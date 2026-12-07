@@ -1,6 +1,15 @@
-name: TTR R44 - Online Reconnect UI Polish 3
+name: TTR R44 - Gameplay Unification
 on:
   workflow_dispatch:
+    inputs:
+      phase:
+        description: Fase di pubblicazione
+        required: true
+        type: choice
+        default: prepara_server
+        options:
+          - prepara_server
+          - pubblica_client
 permissions:
   contents: write
   pages: write
@@ -13,8 +22,6 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    outputs:
-      artifact_name: ${{ steps.artifact.outputs.name }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,16 +33,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Verifica pacchetto unico R44
+      - name: Verifica pacchetto unico Gameplay Unification
         shell: bash
         run: |
           set -euo pipefail
-          echo 'f3f15ac5c1c07fcfaca12ce488b139d68f86275fecd5bd3e6e9414a73abf4190  TTR-R44-ONLINE-RECONNECT-UI3.zip' | sha256sum -c -
-          unzip -tq TTR-R44-ONLINE-RECONNECT-UI3.zip
+          echo '83c14cb8335b2bf4b83b140e02a38d89f31b97061ff3f5b85e41628328f0b94f  TTR-R44-GAMEPLAY-UNIFICATION.zip' | sha256sum -c -
+          unzip -tq TTR-R44-GAMEPLAY-UNIFICATION.zip
           mkdir -p "$RUNNER_TEMP/r44-package"
-          unzip -q TTR-R44-ONLINE-RECONNECT-UI3.zip -d "$RUNNER_TEMP/r44-package"
+          unzip -q TTR-R44-GAMEPLAY-UNIFICATION.zip -d "$RUNNER_TEMP/r44-package"
           (cd "$RUNNER_TEMP/r44-package" && sha256sum -c CHECKSUMS.sha256)
-      - name: Recupera la base R43 verificata
+      - name: Recupera base R43 verificata
         shell: bash
         env:
           TTR_TOKEN: ${{ secrets.TTR_ARTIFACT_TOKEN }}
@@ -50,12 +57,13 @@ jobs:
             -o "$RUNNER_TEMP/r43-client.zip"
           echo "c5fd8f26f261ad3f3ed2729d73eab7281521337919e3f6d1fc7912b03d9df85d  $RUNNER_TEMP/r43-client.zip" | sha256sum -c -
           unzip -tq "$RUNNER_TEMP/r43-client.zip"
-      - name: Ricostruisci e configura client R44
+      - name: Ricostruisci e verifica entrambi i client
         shell: bash
         env:
           TTR_R44_SERVER_ORIGIN: ${{ vars.TTR_R44_SERVER_ORIGIN }}
         run: |
           set -euo pipefail
+          test -n "$TTR_R44_SERVER_ORIGIN" || { echo 'Variabile TTR_R44_SERVER_ORIGIN mancante'; exit 1; }
           pkg="$RUNNER_TEMP/r44-package"
           mkdir -p _site
           unzip -q "$RUNNER_TEMP/r43-client.zip" -d _site
@@ -65,57 +73,25 @@ jobs:
           python "$pkg/ci/configure-r44-online.py" "$PWD/_site"
           sha256sum -c "$RUNNER_TEMP/engine-before.sha256"
           while IFS= read -r -d '' f; do node --check "$f"; done < <(find "$pkg/site" -name '*.js' -print0)
-          R44_SITE="$PWD/_site" node --test "$pkg/ci/verify-r44.cjs"
+          R44_SITE="$PWD/_site" node --test "$pkg/ci/verify-r44.cjs" "$pkg/ci/verify-gp1.cjs" "$pkg/ci/verify-gp1-sync.cjs" "$pkg/ci/verify-unification.cjs"
+          GP1_RULES_ROOT="$PWD/_site/lab-r22d" node --test "$pkg/ci/verify-gp1.cjs"
+          GP1_RULES_ROOT="$pkg/server/race/engine" node --test "$pkg/ci/verify-gp1.cjs"
           touch _site/.nojekyll
-      - name: Verifica il server a porta unica
+      - name: Verifica server autorevole, cloud ed Eliminazione
+        timeout-minutes: 12
         shell: bash
         run: |
           set -euo pipefail
           pkg="$RUNNER_TEMP/r44-package"
-          cd "$pkg/server"
-          npm ci --ignore-scripts
-          npm test
-          (cd race && npm test)
-      - name: Verifica cloud ed Eliminazione online
-        shell: bash
-        run: |
-          set -euo pipefail
-          pkg="$RUNNER_TEMP/r44-package"
+          (cd "$pkg/server" && npm ci --ignore-scripts && npm test)
+          (cd "$pkg/server/race" && npm test)
           TTR_R42_SITE="$PWD/_site" TTR_R42_CLOUD="$pkg/server/cloud" node --test "$pkg/server/cloud/ci/r42-tests.cjs"
           TTR_RANKED_SERVER="$pkg/server/race" TTR_R38_CLOUD="$pkg/server/cloud" node "$pkg/server/cloud/ci/r40-elimination-live.cjs"
-      - name: Controlla Altare se configurato
-        run: node "$RUNNER_TEMP/r44-package/ci/check-altare-r44.cjs" "$PWD/_site"
-      - name: Verifica WebSocket pubblico Altare
-        timeout-minutes: 1
-        shell: bash
-        run: |
-          node <<'NODE'
-          const https = require('node:https');
-          const crypto = require('node:crypto');
-          const assert = require('node:assert/strict');
-          const {serverOrigin} = require('./_site/r44-integration.json');
-          if (!serverOrigin) { console.log('Server non configurato'); process.exit(0); }
-          const key = crypto.randomBytes(16).toString('base64');
-          const accept = crypto.createHash('sha1').update(key+'258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
-          const req = https.get(serverOrigin+'/ws-r16', {headers:{
-            Connection:'Upgrade', Upgrade:'websocket', Origin:'https://nfedez94.github.io',
-            'Sec-WebSocket-Version':'13', 'Sec-WebSocket-Key':key
-          }});
-          const timer = setTimeout(()=>req.destroy(new Error('WebSocket handshake timeout')),15000);
-          req.on('upgrade',(res,socket)=>{
-            clearTimeout(timer); socket.destroy();
-            assert.equal(res.statusCode,101);
-            assert.equal(res.headers['sec-websocket-accept'],accept);
-            console.log('PASS WebSocket upgrade HTTPS 101');
-          });
-          req.on('response',res=>{clearTimeout(timer);res.resume();console.error('WebSocket HTTP '+res.statusCode);process.exitCode=1;});
-          req.on('error',e=>{clearTimeout(timer);console.error(e.message);process.exitCode=1;});
-          NODE
       - name: Prepara Chromium
         run: |
           python -m pip install playwright==1.57.0
           python -m playwright install --with-deps chromium
-      - name: Collaudo browser R44 isolato prima della pubblicazione
+      - name: Collaudo browser isolato
         timeout-minutes: 7
         shell: bash
         run: |
@@ -125,48 +101,34 @@ jobs:
           cp -a _site "$smoke"
           python "$pkg/ci/configure-r44-online.py" "$smoke" --origin ''
           timeout --kill-after=10s 360s python -u "$pkg/ci/smoke-r44.py" "$smoke" 2>&1 | tee r44-browser.log
-          echo 'Test browser isolato superato; il client da pubblicare conserva il server Altare.'
       - name: Archivia risultati e schermate
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: r44-browser-verification
+          name: r44-unification-verification
           path: |
             r44-browser.log
             r44-*.png
           if-no-files-found: ignore
       - name: Prepara ramo Altare deploy-r44-online
+        if: inputs.phase == 'prepara_server'
         shell: bash
-        run: |
-          set -euo pipefail
-          target="$RUNNER_TEMP/r44-deploy"
-          branch=deploy-r44-online
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          if git show-ref --verify --quiet "refs/remotes/origin/$branch"; then
-            git worktree add --detach "$target" "refs/remotes/origin/$branch"
-            git -C "$target" rm -r --ignore-unmatch .
-          else
-            git worktree add --detach "$target" HEAD
-            git -C "$target" switch --orphan "r44-build-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          fi
-          cp -a "$RUNNER_TEMP/r44-package/server/." "$target/"
-          git -C "$target" add -A
-          if git -C "$target" diff --cached --quiet; then
-            echo 'Server gia aggiornato, nessuna modifica'
-          else
-            git -C "$target" commit -m 'TTR R44 Online Reconnect - server verificato'
-            git -C "$target" push origin "HEAD:refs/heads/$branch"
-          fi
-      - name: Definisci nome artefatto
-        id: artifact
-        run: echo "name=github-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
+        run: bash "$RUNNER_TEMP/r44-package/ci/prepare-server-branch.sh"
+      - name: Verifica revisione effettiva Altare
+        if: inputs.phase == 'pubblica_client'
+        run: node "$RUNNER_TEMP/r44-package/ci/check-altare-r44.cjs" "$PWD/_site"
+      - name: Verifica WebSocket pubblico Altare
+        if: inputs.phase == 'pubblica_client'
+        timeout-minutes: 1
+        run: node "$RUNNER_TEMP/r44-package/ci/check-websocket.cjs" "$PWD/_site"
       - name: Carica artefatto Pages
+        if: inputs.phase == 'pubblica_client'
         uses: actions/upload-pages-artifact@v4
         with:
           path: _site
-          name: ${{ steps.artifact.outputs.name }}
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
   deploy:
+    if: inputs.phase == 'pubblica_client'
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -176,8 +138,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Pubblica R44 nel laboratorio
+      - name: Pubblica Gameplay Unification nel laboratorio
         id: deployment
         uses: actions/deploy-pages@v4
         with:
-          artifact_name: ${{ needs.build.outputs.artifact_name }}
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
