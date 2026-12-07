@@ -1,0 +1,11 @@
+/* Competitive trial recording: raw commands only, fixed 60 Hz, bounded memory. */
+(function(root,factory){const c=factory();if(typeof module==='object'&&module.exports)module.exports=c;else root.TTRR39Input=c;})(globalThis,()=>{'use strict';
+const VERSION='R39-TRIAL-60HZ-1',FORMAT='ttr-input-v1',MAX_TICKS=36000,MAX_BYTES=128*1024;
+const id=s=>typeof s==='string'&&/^[a-z0-9-]{1,80}$/.test(s);
+function seed(track,car){if(!id(track)||!id(car))throw Error('Invalid trial');let x=2166136261;for(const c of VERSION+'|'+track+'|'+car)x=Math.imul(x^c.charCodeAt(0),16777619)>>>0;return x||1;}
+function random(initial){let x=initial>>>0||1;return ()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296;};}
+function scoped(rng,fn){const old=Math.random;Math.random=rng;try{return fn();}finally{Math.random=old;}}
+function valid(steer,reverse,turbo){return [-1,0,1].includes(steer)&&[0,1].includes(reverse)&&[0,1].includes(turbo);}
+function create(track,car){seed(track,car);let ticks=0,invalid=false,runs=[];function add(steer,reverse,turbo){if(invalid)return false;if(!valid(steer,reverse,turbo)||ticks>=MAX_TICKS){invalid=true;runs=[];return false;}ticks++;const last=runs.at(-1);if(last&&!turbo&&!last[3]&&last[1]===steer&&last[2]===reverse)last[0]++;else runs.push([1,steer,reverse,turbo]);return true;}function finish(){if(invalid||!ticks)return null;const text=JSON.stringify({format:FORMAT,version:VERSION,track,car,runs});return new TextEncoder().encode(text).length<=MAX_BYTES?text:null;}return Object.freeze({add,finish,ticks:()=>ticks,valid:()=>!invalid});}
+function parse(text){if(typeof text!=='string'||new TextEncoder().encode(text).length>MAX_BYTES)throw Error('Invalid transcript');const v=JSON.parse(text);if(!v||v.version!==VERSION||v.format!==FORMAT||!id(v.track)||!id(v.car)||!Array.isArray(v.runs)||!v.runs.length||Object.keys(v).sort().join(',')!=='car,format,runs,track,version')throw Error('Invalid transcript');let ticks=0;for(const r of v.runs){if(!Array.isArray(r)||r.length!==4||!Number.isInteger(r[0])||r[0]<1||!valid(r[1],r[2],r[3])||(r[3]&&r[0]!==1)||(ticks+=r[0])>MAX_TICKS)throw Error('Invalid commands');}return {...v,ticks};}
+return Object.freeze({VERSION,FORMAT,MAX_TICKS,MAX_BYTES,seed,random,scoped,create,parse});});

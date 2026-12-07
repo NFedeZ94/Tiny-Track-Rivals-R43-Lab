@@ -1,0 +1,5 @@
+node_modules/
+.ttr-data/
+*.db
+*.db-wal
+*.db-shm
