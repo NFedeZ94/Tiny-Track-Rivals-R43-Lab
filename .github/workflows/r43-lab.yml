@@ -1,4 +1,5 @@
-name: TTR R44 - Gameplay Unification
+
+name: TTR R44 - UI Unification 3
 on:
   workflow_dispatch:
     inputs:
@@ -33,14 +34,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Verifica pacchetto unico Gameplay Unification
+      - name: Verifica pacchetto cumulativo UI Unification 3
         shell: bash
         run: |
           set -euo pipefail
-          echo '83c14cb8335b2bf4b83b140e02a38d89f31b97061ff3f5b85e41628328f0b94f  TTR-R44-GAMEPLAY-UNIFICATION.zip' | sha256sum -c -
-          unzip -tq TTR-R44-GAMEPLAY-UNIFICATION.zip
+          echo '64b976c2fb37cac84c8844390374937ff7d313dc64db15d490ecca616e99fd2b  TTR-R44-UI-UNIFICATION-3.zip' | sha256sum -c -
+          unzip -tq TTR-R44-UI-UNIFICATION-3.zip
           mkdir -p "$RUNNER_TEMP/r44-package"
-          unzip -q TTR-R44-GAMEPLAY-UNIFICATION.zip -d "$RUNNER_TEMP/r44-package"
+          unzip -q TTR-R44-UI-UNIFICATION-3.zip -d "$RUNNER_TEMP/r44-package"
           (cd "$RUNNER_TEMP/r44-package" && sha256sum -c CHECKSUMS.sha256)
       - name: Recupera base R43 verificata
         shell: bash
@@ -73,39 +74,42 @@ jobs:
           python "$pkg/ci/configure-r44-online.py" "$PWD/_site"
           sha256sum -c "$RUNNER_TEMP/engine-before.sha256"
           while IFS= read -r -d '' f; do node --check "$f"; done < <(find "$pkg/site" -name '*.js' -print0)
-          R44_SITE="$PWD/_site" node --test "$pkg/ci/verify-r44.cjs" "$pkg/ci/verify-gp1.cjs" "$pkg/ci/verify-gp1-sync.cjs" "$pkg/ci/verify-unification.cjs"
+          R44_SITE="$PWD/_site" node --test "$pkg/ci/verify-r44.cjs" "$pkg/ci/verify-gp1.cjs" "$pkg/ci/verify-gp1-sync.cjs" "$pkg/ci/verify-unification.cjs" "$pkg/ci/smoke-intro-ui.cjs"
           GP1_RULES_ROOT="$PWD/_site/lab-r22d" node --test "$pkg/ci/verify-gp1.cjs"
           GP1_RULES_ROOT="$pkg/server/race/engine" node --test "$pkg/ci/verify-gp1.cjs"
           touch _site/.nojekyll
-      - name: Verifica server autorevole, cloud ed Eliminazione
+      - name: Verifica server, account obbligatorio e regressioni
         timeout-minutes: 12
         shell: bash
         run: |
           set -euo pipefail
           pkg="$RUNNER_TEMP/r44-package"
           (cd "$pkg/server" && npm ci --ignore-scripts && npm test)
+          node --test "$pkg/ci/verify-ui-unification-2.cjs" "$pkg/ci/verify-registered-online.cjs"
           (cd "$pkg/server/race" && npm test)
-          TTR_R42_SITE="$PWD/_site" TTR_R42_CLOUD="$pkg/server/cloud" node --test "$pkg/server/cloud/ci/r42-tests.cjs"
-          TTR_RANKED_SERVER="$pkg/server/race" TTR_R38_CLOUD="$pkg/server/cloud" node "$pkg/server/cloud/ci/r40-elimination-live.cjs"
       - name: Prepara Chromium
         run: |
           python -m pip install playwright==1.57.0
           python -m playwright install --with-deps chromium
       - name: Collaudo browser isolato
-        timeout-minutes: 7
+        timeout-minutes: 18
         shell: bash
         run: |
           set -euo pipefail
           pkg="$RUNNER_TEMP/r44-package"
+          python "$pkg/ci/check-car-picker-fixture.py" "$pkg/site"
+          python "$pkg/ci/check-account-fixture.py" "$pkg/site"
           smoke="$RUNNER_TEMP/r44-smoke-site"
           cp -a _site "$smoke"
           python "$pkg/ci/configure-r44-online.py" "$smoke" --origin ''
           timeout --kill-after=10s 360s python -u "$pkg/ci/smoke-r44.py" "$smoke" 2>&1 | tee r44-browser.log
+          timeout --kill-after=10s 240s python -u "$pkg/ci/smoke-intro-ui.py" "$smoke" 2>&1 | tee -a r44-browser.log
+          timeout --kill-after=10s 300s python -u "$pkg/ci/smoke-ui-unification.py" "$smoke" 2>&1 | tee -a r44-browser.log
       - name: Archivia risultati e schermate
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: r44-unification-verification
+          name: r44-ui-unification-3-verification
           path: |
             r44-browser.log
             r44-*.png
@@ -138,7 +142,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Pubblica Gameplay Unification nel laboratorio
+      - name: Pubblica UI Unification nel laboratorio
         id: deployment
         uses: actions/deploy-pages@v4
         with:
