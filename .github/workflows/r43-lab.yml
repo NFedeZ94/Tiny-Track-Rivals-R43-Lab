@@ -1,5 +1,5 @@
 
-name: TTR R44 - UI Unification 3 FIX1
+name: TTR R44 - UI Unification 3 FIX2 Social
 on:
   workflow_dispatch:
     inputs:
@@ -7,7 +7,7 @@ on:
         description: Fase di pubblicazione
         required: true
         type: choice
-        default: prepara_server
+        default: pubblica_client
         options:
           - prepara_server
           - pubblica_client
@@ -84,6 +84,48 @@ jobs:
               assert source.count(old) == 1, str(html)
               html.write_text(source.replace(old, '62-r44.css?v=r44uiunify3fix1'))
           PYFIX
+          # Anteprima social: usa esclusivamente l'icona ufficiale gia inclusa nella base R43.
+          python - <<'PYSOCIAL'
+          from pathlib import Path
+          import hashlib, shutil, struct
+          root = Path('_site')
+          icon = root / 'icon-512.png'
+          data = icon.read_bytes()
+          assert hashlib.sha256(data).hexdigest() == '025d6f5b40cbbe101ee97113e2a25592e24d4c3c074e66003599393d3f5f4836', 'Icona ufficiale inattesa'
+          assert data[:8] == b'\x89PNG\r\n\x1a\n' and struct.unpack('>II', data[16:24]) == (512, 512)
+          share = root / 'ttr-share-r44-fix2.png'
+          shutil.copyfile(icon, share)
+          base = 'https://nfedez94.github.io/Tiny-Track-Rivals-R43-Lab/'
+          image = base + share.name
+          meta = (
+              '<meta name="description" content="Tiny Track Rivals - Corse arcade in miniatura, offline e online.">\n'
+              '<link rel="canonical" href="' + base + '">\n'
+              '<meta property="og:type" content="website">\n'
+              '<meta property="og:site_name" content="Tiny Track Rivals">\n'
+              '<meta property="og:title" content="Tiny Track Rivals">\n'
+              '<meta property="og:description" content="Corse arcade in miniatura, offline e online.">\n'
+              '<meta property="og:url" content="' + base + '">\n'
+              '<meta property="og:image" content="' + image + '">\n'
+              '<meta property="og:image:type" content="image/png">\n'
+              '<meta property="og:image:width" content="512">\n'
+              '<meta property="og:image:height" content="512">\n'
+              '<meta property="og:image:alt" content="Tiny Track Rivals, logo dorato e Scatto GT rossa su sfondo viola">\n'
+              '<meta name="twitter:card" content="summary">\n'
+              '<meta name="twitter:title" content="Tiny Track Rivals">\n'
+              '<meta name="twitter:description" content="Corse arcade in miniatura, offline e online.">\n'
+              '<meta name="twitter:image" content="' + image + '">\n'
+          )
+          for html in (root / 'index.html', root / 'lab-r22d/index.html'):
+              source = html.read_text()
+              assert source.count('</head>') == 1, str(html)
+              assert 'property="og:' not in source and 'name="twitter:' not in source and 'rel="canonical"' not in source and 'name="description"' not in source, str(html)
+              html.write_text(source.replace('</head>', meta + '</head>', 1))
+              final = html.read_text()
+              assert final.index('property="og:image"') < final.lower().index('</head>'), str(html)
+              assert final.count('property="og:image"') == 1
+          assert share.read_bytes() == data
+          print('PASS: anteprima social ufficiale, 512x512, URL assoluto, entrambi i client')
+          PYSOCIAL
           python "$pkg/ci/configure-r44-online.py" "$PWD/_site"
           sha256sum -c "$RUNNER_TEMP/engine-before.sha256"
           while IFS= read -r -d '' f; do node --check "$f"; done < <(find "$pkg/site" -name '*.js' -print0)
