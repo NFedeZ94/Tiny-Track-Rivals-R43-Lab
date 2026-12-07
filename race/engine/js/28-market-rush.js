@@ -38,7 +38,7 @@ function fits(c,lip=0){const a=K.angleDiff(c.a,beltHeading),extent=Math.abs(Math
 function gateFits(c){return fits(c,7)&&Math.abs(K.angleDiff(c.a,beltHeading))<=.32&&c.speed>0;}
 function deckFits(c){return fits(c,7); }
 function deckHeight(y){return 42*clamp(Math.min((y-y0)/(2.65*S),(y1-y)/(2.65*S)),0,1);}
-function renderRampPose(c){const near=Math.abs(c.x-bx)<half+(c.width||44)*.6&&c.y>=y0-32&&c.y<=y1+32;const above=!!c.onBridge||near;return {above,hop:near?deckHeight(c.y)*.364:0};}
+function renderRampPose(c){const near=Math.abs(c.x-bx)<half+(c.width||44)*.6&&c.y>=y0-32&&c.y<=y1+32;const above=!!c.onBridge||near&&!!c.marketState;return {above,hop:above&&near?deckHeight(c.y)*.364:0};}
 function finish(c,p){c.routeStableP=p;c.routeResolvedNear={...point(p),p,distance:0,shortcut:false};c.offtrack=false;c.offtrackSeconds=0;c.routePinch=null;c.lastValidPosition=snapshot(c,p);c.lastCheckpoint=p;clear(c);c.shortcutCompleted=(c.shortcutCompleted||0)+1;}
 function fail(c,recover){c.shortcutFailed=(c.shortcutFailed||0)+1;restoreBefore(c);recover(c,'market-shortcut-failed');return false;}
 function environment(c,old,dt,race,recover,SND){const p=mod(c.routeStableP??c.p,1),travel=K.distance(c,old),n=roadPose(c,p),b=shortcutNearest(c),prev=shortcutNearest(old);let phase=p;const s=c.marketState;
@@ -60,7 +60,8 @@ function environment(c,old,dt,race,recover,SND){const p=mod(c.routeStableP??c.p,
  if(c.offtrack){if(!c.marketRoadSafe)c.marketRoadSafe=c.lastValidPosition||snapshot(c,p);c.marketOffTravel=(c.marketOffTravel||0)+movement;c.routePinch={phase:c.marketRoadSafe.p,safe:c.marketRoadSafe};}
  else {c.marketOffTravel=0;c.marketRoadSafe=null;c.routePinch=null;}
  c.routeDecision=c.offtrack?'market-outside':'market-road';
- if(c.offtrack&&!(c.respawnGrace>0)&&((otherArm&&c.offtrackSeconds>.40)||(n.distance>roadLimit(n.p)+62&&c.offtrackSeconds>1.10)||(c.offtrackSeconds>2.8&&c.marketOffTravel>240)))return recoverRoad(c,p,recover);
+ const returning=!otherArm&&n.distance<roadPose(old,p).distance&&Math.abs(delta(p,n.p))<.012;
+ if(c.offtrack&&!(c.respawnGrace>0)&&((otherArm&&c.offtrackSeconds>.40)||(n.distance>roadLimit(n.p)+62&&c.offtrackSeconds>(returning?1.40:1.10))||(c.offtrackSeconds>(returning?3.15:2.8)&&c.marketOffTravel>240)))return recoverRoad(c,p,recover);
  if(legal&&!otherArm&&n.distance<width(n.p)-25&&Math.abs(delta(phase,n.p))*main.length<28&&c.speed>=0&&Math.cos(K.angleDiff(c.a,tangent(n.p)))>.35&&!(c.respawnGrace>0)){c.lastValidPosition=snapshot(c,phase);c.lastCheckpoint=phase;}
  if((c.marketTraceAt??-1)+.10<race.time){c.marketTraceAt=race.time;(c.routeTrace??=[]).push({x:+c.x.toFixed(1),y:+c.y.toFixed(1),p:+phase.toFixed(5),near:+n.p.toFixed(5),distance:+n.distance.toFixed(1),state:c.routeDecision});if(c.routeTrace.length>24)c.routeTrace.shift();}
  cartJump(c,old,SND);
@@ -74,7 +75,7 @@ function drive(c,race,s,list){
  const n=roadPose(c,anchor),p=n.distance<roadLimit(n.p)+45?n.p:anchor;
  const look=clamp(40+speed*.28,42,110);let q=point(p+look/main.length),use=false;
  const visit=`${race.elim?.round||0}:${c.lapsCompleted}`;
- if(Math.abs(delta(p,entry))<.032&&c.marketChoice!==visit){c.marketChoice=visit;c.marketTry=Math.random()<[.12,.40,.82][level];c.shortcutDecisionCount=(c.shortcutDecisionCount||0)+1;c.shortcutAttemptCount=(c.shortcutAttemptCount||0)+(c.marketTry?1:0);}
+ if(Math.abs(delta(p,entry))<.032&&c.marketChoice!==visit){c.marketChoice=visit;c.marketTry=Math.random()<[.12,.40,.90][level];c.shortcutDecisionCount=(c.shortcutDecisionCount||0)+1;c.shortcutAttemptCount=(c.shortcutAttemptCount||0)+(c.marketTry?1:0);}
  if(c.marketState){const b=shortcutNearest(c),step=clamp(speed*.27+22,25,70)/branch.length;q=branch.point(Math.min(1,b.t+step));use=true;if(c.marketState==='approach'&&b.t>gate-.055)q=branch.point(Math.min(merge,Math.max(gate+.055,b.t+step)));}
  else if(c.marketTry&&delta(entry,p)>-.021&&delta(entry,p)<.014&&n.distance<width(p)+10){const b=shortcutNearest(c),mouth=branch.point(gate-.015),busy=race.cars.some(v=>v!==c&&!v.done&&!v.eliminated&&((v.marketState==='approach'&&K.distance(v,mouth)<180)||(v.marketState==='deck'&&K.distance(v,mouth)<150)));if(!busy){q=branch.point(Math.max(.045,b.t+Math.min(.07,look/branch.length)));use=true;}else if(delta(entry,p)>.002)c.marketTry=false;}
  if(!use){
@@ -93,18 +94,18 @@ function drive(c,race,s,list){
  // A speed plan based on turning radius and available braking distance, not a difficulty-dependent engine.
  let desired=cap;const step=32,turn=(c.profile.turn||2.4)*(c.profile.gripFactor||1);
  if(!use){for(let d=0;d<=220;d+=step){const a=tangent(p+(d-16)/main.length),b=tangent(p+(d+16)/main.length),curv=Math.abs(K.angleDiff(b,a))/32;if(curv>.001){const safe=Math.max(52,turn*[.67,.76,.86][level]/curv);desired=Math.min(desired,Math.sqrt(safe*safe+2*360*d));}}}
- else {const alignment=Math.abs(K.angleDiff(c.a,beltHeading)),lateral=Math.abs(c.x-bx);if(c.marketState==='deck')desired=Math.min(desired,(alignment>.16||lateral>9)?[150,168,195][level]:cap);else if(c.marketState==='exit')desired=Math.min(desired,[195,220,245][level]);else desired=Math.min(desired,alignment<.22&&lateral<11?[182,213,cap][level]:[132,158,188][level]);}
+ else {const alignment=Math.abs(K.angleDiff(c.a,beltHeading)),lateral=Math.abs(c.x-bx);if(c.marketState==='deck')desired=Math.min(desired,(alignment>.16||lateral>9)?[150,168,195][level]:cap);else if(c.marketState==='exit')desired=Math.min(desired,[195,220,245][level]);else {const mouth=branch.point(gate),remaining=K.distance(c,mouth);if(remaining<115)desired=Math.min(desired,Math.abs(err)<.23?[190,225,cap][level]:[142,170,205][level]);}}
  if(Math.abs(err)>.38)desired=Math.min(desired,Math.max(47,look*turn/(2*Math.max(.2,Math.abs(Math.sin(err))))*.83));
  if(Math.abs(err)>1.05)desired=Math.min(desired,55);
  if(c.aiRecoveryUntil>race.time&&!use)desired=Math.min(desired,105);
  if(c.reverseRecovery>0)return {steer:clamp(-err*1.6,-1,1),gas:false,brake:true};
  const brake=false;const steer=clamp(err*[2.4,3.0,3.6][level],-1,1);
  if((c.marketPlanAt??-1)+.25<race.time){c.marketPlanAt=race.time;c.aiLinePlans=(c.aiLinePlans||0)+1;const shift=use?0:(c.marketLineOffset||0);c.aiLineOffsetSum=(c.aiLineOffsetSum||0)+Math.abs(shift);const key=shift<-5?'aiLineLeftPlans':shift>5?'aiLineRightPlans':'aiLineCenterPlans';c[key]=(c[key]||0)+1;}c.marketTargetP=p;c.marketDesired=desired;c.marketSteerError=err;
- return {steer,gas:!brake&&speed<desired+2,brake,marketPace:true};
+ return {steer,gas:!brake&&(desired>=cap-2||speed<desired+4),brake,marketPace:true};
 }
-const noop=()=>false;window.TTRMarketRules=Object.freeze({environment,drive,enter:noop,transit:noop,renderRampPose,exitAssistDuration:.75,resetObjects,hitObject,stepObjects,restoreBefore,clear,fits,contactSnapshot:noop,softenContact:noop,markOil:(c,o)=>{o.deskDeck=!!c.onBridge;},sameOilSurface:(c,o)=>!!c.onBridge===!!o.deskDeck,drawDeckOil:(g,o,t,draw)=>{g.save();g.beginPath();g.rect(bx-half,y0,2*half,y1-y0);g.clip();draw(g,o,t);g.restore();},beltPush:c=>c.onBridge&&c.y>y0+2.65*S&&c.y<y1-2.65*S?1.15:1});
+const noop=()=>false;window.TTRMarketRules=Object.freeze({environment,drive,enter:noop,transit:noop,renderRampPose,exitAssistDuration:.75,resetObjects,hitObject,stepObjects,restoreBefore,clear,fits,contactSnapshot:noop,softenContact:noop,markOil:(c,o)=>{o.deskDeck=!!c.onBridge;},sameOilSurface:(c,o)=>!!c.onBridge===!!o.deskDeck,drawDeckOil:(g,o,t,draw)=>{g.save();g.beginPath();g.rect(bx-half,y0,2*half,y1-y0);g.clip();draw(g,o,t);g.restore();},beltPush:c=>c.onBridge&&c.y>y0+2.65*S&&c.y<y1-2.65*S?1.04:1});
 // 3D meshes projected offline at the same camera elevation used by the game. Images cached once.
-const imgs={};const names=['floor','deck',...Object.keys(G.sprites)];const ready=typeof Image==='undefined'?Promise.resolve(true):Promise.all(names.map(n=>new Promise(resolve=>{let i=new Image();i.onload=()=>resolve(true);i.onerror=()=>resolve(false);i.src='assets/market-r3b/'+n+(['floor','deck'].includes(n)?'.webp':'.png')+'?v=market-fix5-events';imgs[n]=i;}))).then(a=>a.every(Boolean));
+const imgs={};const names=['floor','deck',...Object.keys(G.sprites)];const ready=typeof Image==='undefined'?Promise.resolve(true):Promise.all(names.map(n=>new Promise(resolve=>{let i=new Image();i.onload=()=>resolve(true);i.onerror=()=>resolve(false);i.src='assets/market-r3b/'+n+(['floor','deck'].includes(n)?'.webp':'.png')+'?v=r23-market-curbs1';imgs[n]=i;}))).then(a=>a.every(Boolean));
 function render(g,b){g.clearRect(0,0,T.world.w,T.world.h);g.fillStyle='#ded8c9';g.fillRect(0,0,T.world.w,T.world.h);if(imgs.floor?.complete&&imgs.floor.naturalWidth)g.drawImage(imgs.floor,0,0);b.clearRect(0,0,T.world.w,T.world.h);if(imgs.deck?.complete&&imgs.deck.naturalWidth)b.drawImage(imgs.deck,0,0);}
 function drawProp(g,o){if(o.type==='market-proxy')return;let img=imgs[o.kind],r=G.sprites[o.kind];if(!img?.complete||!img.naturalWidth)return;g.save();g.translate(o.x,o.y);g.rotate(o.a||0);g.drawImage(img,-r,-r,r*2,r*2);g.restore();}
 function drawCart(g){const img=imgs.cart;if(!img?.complete||!img.naturalWidth)return;g.save();g.translate(cart.x,cart.y);g.rotate(cart.a);g.drawImage(img,-53,-cartHalf-10,106,(cartHalf+10)*2);g.restore();}
@@ -127,7 +128,7 @@ function eventStep(race,dt){if(!race.marketEvents)race.marketEvents=eventDefs.ma
  const q=point(e.p),a=tangent(e.p);e.x=q.x-Math.sin(a)*e.offset;e.y=q.y+Math.cos(a)*e.offset;e.age=Math.max(0,race.time-(e.spawnAt??race.time));e.a=a+Math.PI/2;e.fall=e.kind==='egg'&&e.active?clamp(e.age/.72,0,1):1;e.broken=e.kind==='egg'&&e.fall>=1;if(e.kind==='sauce'){const m=saucePoint((sauceStart+sauceEnd)/2,.25);e.x=m.x;e.y=m.y;}}}
 function eventEffect(race,c,dt=1/60,SND){if(c.done||c.eliminated||c.jump>0||c.onBridge)return;for(const e of race.marketEvents||[]){if(!e.active)continue;if(e.kind==='sauce'){if(sauceContains(c)){c.jamTimer=Math.max(c.jamTimer||0,.20);c.speed*=Math.exp(-dt*1.5);if(!c.marketSauce){e.hits++;if(c===race.player)SND?.sfx('jamSurface');}c.marketSauce=true;}else c.marketSauce=false;continue;}
  if(e.kind==='egg'&&(!e.broken||e.consumer!=null))continue;
- if(K.distance(c,e)>(c.width||40)*.5+(e.kind==='egg'?22:16))continue;const key=e.id+':'+e.serial;c.marketEventHits??={};if((c.marketEventHits[key]??-Infinity)>race.time)continue;// Consume on contact, including during an existing skid; avoid stacking spin.
+ if(e.kind==='egg'?!K.circleRotatedRect(e,c,12):K.distance(c,e)>(c.width||40)*.5+16)continue;const key=e.id+':'+e.serial;c.marketEventHits??={};if((c.marketEventHits[key]??-Infinity)>race.time)continue;// Consume on contact, including during an existing skid; avoid stacking spin.
  const wasSpinning=c.oilCooldown>0||c.oilSpin>0;c.marketEventHits[key]=race.time+3;e.hits++;if(e.kind==='egg'){e.consumer=c.id;}else{e.active=false;e.nextSpawn=race.time+e.period;}if(e.kind==='banana'&&wasSpinning)continue;
  if(e.kind==='banana'){const sign=Math.abs(c.steer)>.16?Math.sign(c.steer):(c.id%2?1:-1);c.slip=Math.max(c.slip||0,1.22);c.oilCooldown=1.55;c.oilSpin=1.16;c.oilSpinDir=sign;c.skidVX=(c.skidVX||0)-Math.sin(c.a)*sign*65;c.skidVY=(c.skidVY||0)+Math.cos(c.a)*sign*65;c.speed*=.80;if(c===race.player)SND?.sfx('oilSkid');}
  else if(e.kind==='egg'){c.jamTimer=Math.max(c.jamTimer||0,.65);c.marketEggBump=.30;c.speed*=.82;if(c===race.player)SND?.sfx('jamSurface');}

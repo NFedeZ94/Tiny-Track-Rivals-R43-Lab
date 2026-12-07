@@ -123,13 +123,12 @@ if(race?.mode==='online'&&onlineSession?.host&&c.id!==0){const net=onlineHostInp
    if(c.bridgeFallAudit?.breakfastJumpMiss){const safe=c.bridgeFallAudit.safe,near=K.nearestTrackWindow(c,points,safe.p,.065),target=trackPoint(clamp(near.p+.008,K.shortcutFrom-.075,K.shortcutFrom+.075)),d=angleDiff(Math.atan2(target.y-c.y,target.x-c.x),c.a);return {steer:clamp(d*s.steer,-1,1),gas:true,brake:false};}
    const r=ramp(),inZone=c.p>.515&&c.p<.63,visit=(race.elim?.round||0)+':'+c.lapsCompleted;
    if(r&&inZone&&c.shortcutDecisionLap!==visit&&!c.bridgeMissActive){
-     c.shortcutDecisionLap=visit;
      const chance=hardLevel?({aggressive:.90,technical:.83,strategic:.87}[c.aiPersonality]??.85):s.shortcut;
      const clear=!hardLevel||!race.cars.some(o=>o!==c&&!o.done&&!o.eliminated&&o.tryShortcut&&Math.hypot(o.x-c.x,o.y-c.y)<95);
-     c.tryShortcut=Math.random()<chance&&clear;
-     c.shortcutDecisionCount=(c.shortcutDecisionCount||0)+1;
-     if(c.tryShortcut)c.shortcutAttemptCount=(c.shortcutAttemptCount||0)+1;
-     c.rampAimOffset=(Math.random()*2-1)*s.aim;
+     if(clear||!hardLevel||c.p>=.55){c.shortcutDecisionLap=visit;c.tryShortcut=Math.random()<chance&&clear;
+       c.shortcutDecisionCount=(c.shortcutDecisionCount||0)+1;
+       if(c.tryShortcut)c.shortcutAttemptCount=(c.shortcutAttemptCount||0)+1;
+       c.rampAimOffset=(Math.random()*2-1)*s.aim;}
    }
    if(c.bridgeMissActive||c.respawnGrace>0||c.p>.82||c.p<.50||c.aiRecoveryUntil>race.time)c.tryShortcut=false;
    // Protect the mandatory coffee-cup apex; no shortcut or gate bypass.

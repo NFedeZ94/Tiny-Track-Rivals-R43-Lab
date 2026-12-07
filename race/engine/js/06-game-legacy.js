@@ -1172,7 +1172,7 @@ function initRace(mode){
 }
 // One recovery path for excessive shortcut, tabletop edge and blocked obstacles.
 // All recoveries are silent on the HUD; the audio cue is subtle and never prints text.
-function recoverCar(c,reason='edge'){c.knifeRoute=null;if(isSeason()||isSofa())DR.restoreBefore(c);if(isMarket())DR.restoreBefore(c);if(isGarden())DR.reset(c);
+function recoverCar(c,reason='edge'){c.gp1Finish=null;c.knifeRoute=null;if(isSeason()||isSofa())DR.restoreBefore(c);if(isMarket())DR.restoreBefore(c);if(isGarden())DR.reset(c);
  if(isBox())c.boxRailRejoin=null;
  if(isDesk()&&!isBath()){c.deskExitRamp=false;if((reason==='desk-bridge-fall'||reason==='garage-bridge-fall')&&c!==race.player){c.deskRetryUntil=race.time+5;c.aiPassUntil=0;c.aiPassCooldown=race.time+4;}}
  c.aiOilSeen=null;c.inkPlan=null;
@@ -1424,7 +1424,7 @@ function update(dt,refreshHud=true){clock+=dt;if(!race)return;if(race.mode==='on
  if(c===race.player&&Math.abs(c.speed)>70&&race.time-(c.gardenCueAt??-10)>(gardenProfile.name==='patio'?.22:.30)){const cue={patio:'gardenTile',dirt:'gardenDirt',pebbles:'gardenPebble',hose:'bathBrushRib',wood:'boxWood'}[gardenProfile.name];if(cue){SND.sfx(cue);c.gardenCueAt=race.time;}}}
  if(perfEnabled&&perfCars[c.id])perfShortcutSpeed(c,perfCars[c.id],dt);
  c.greaseGripTime=Math.max(0,(c.greaseGripTime||0)-dt);
- c.dynamicSlowTime=Math.max(0,(c.dynamicSlowTime||0)-dt);if(c.dynamicSlowTime>0&&race.mode!=='online')vmax*=c.dynamicSlowFactor??1;
+ c.dynamicSlowTime=Math.max(0,(c.dynamicSlowTime||0)-dt);if(c.dynamicSlowTime>0)vmax*=c.dynamicSlowFactor??1;
  c.speed=stepDriveSpeed(c.speed,ctl,dt,{max:vmax,acc:accelerate},boost&&c.jamTimer<=0);
  if(gardenProfile&&perfEnabled&&perfCars[c.id]){const m=perfCars[c.id];m.gardenSurfaces??={};const mat=m.gardenSurfaces[gardenProfile.name]??={seconds:0,sum:0,min:Infinity,max:0};const v=Math.abs(c.speed);mat.seconds+=dt;mat.sum+=v*dt;mat.min=Math.min(mat.min,v);mat.max=Math.max(mat.max,v);}
  if(c.jamTimer>0){const target=Math.max(54,vmax*.46);

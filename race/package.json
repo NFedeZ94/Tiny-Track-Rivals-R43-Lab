@@ -7,7 +7,7 @@
   },
   "scripts": {
     "start": "node server.js",
-    "test": "node --test --test-concurrency=1 verify.test.cjs verify-host.cjs verify-public.cjs verify-garden.cjs verify-fix22.cjs verify-binary.cjs",
+    "test": "node --test --test-force-exit --test-concurrency=1 verify.test.cjs verify-host.cjs verify-public.cjs verify-garden.cjs verify-fix22.cjs verify-binary.cjs",
     "test:host": "node --test verify-host.cjs verify-public.cjs",
     "load": "node load-r16c.cjs",
     "test:binary": "node --test verify-binary.cjs",

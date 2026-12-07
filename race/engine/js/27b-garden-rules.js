@@ -1,6 +1,6 @@
 /* Giardino Mini GP R6: shared geometry/surface and safe route policy. No DOM. */
 (function(root){'use strict';const G=root.Garden||(typeof require==='function'?require('./track.js'):null), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),diff=(a,b)=>G.mod(a-b+.5,1)-.5;
-const profiles=Object.freeze({patio:{grip:1,speed:1},ground:{grip:1,speed:1},dirt:{grip:.96,speed:.96},grass:{grip:.72,speed:.60},water:{grip:.62,speed:.42},green:{grip:.98,speed:.97},pebbles:{grip:.98,speed:.96},damp:{grip:.92,speed:.98},hose:{grip:.98,speed:.98},wood:{grip:1,speed:1},ceramic:{grip:1,speed:1}});
+const profiles=Object.freeze({patio:{grip:1,speed:1},ground:{grip:1,speed:1},dirt:{grip:.96,speed:.96},grass:{grip:.72,speed:.60},water:{grip:.62,speed:.42},green:{grip:.98,speed:.97},pebbles:{grip:.98,speed:.96},damp:{grip:.64,speed:.98},hose:{grip:.98,speed:.98},wood:{grip:1,speed:1},ceramic:{grip:1,speed:1}});
 const points=Array.from({length:960},(_,i)=>G.main.point(i/960));
 function localNearest(q,anchor,window=.028){let best={distance:Infinity};let n=points.length,mid=Math.floor(G.mod(anchor,1)*n),r=Math.ceil(window*n);for(let i=mid-r;i<=mid+r;i++){let a=points[G.mod(i,n)],b=points[G.mod(i+1,n)],dx=b.x-a.x,dy=b.y-a.y,t=clamp(((q.x-a.x)*dx+(q.y-a.y)*dy)/(dx*dx+dy*dy||1),0,1),x=a.x+t*dx,y=a.y+t*dy,d=Math.hypot(q.x-x,q.y-y);if(d<best.distance)best={x,y,distance:d,p:G.mod((i+t)/n,1)};}return best;}
 function inside(q,a){let hit=false;for(let i=0,j=a.length-1;i<a.length;j=i++){const [x,y]=a[i],[u,v]=a[j];if((y>q.y)!=(v>q.y)&&q.x<(u-x)*(q.y-y)/(v-y)+x)hit=!hit;}return hit;}

@@ -38,7 +38,7 @@
  // remain hidden in the tunnel; no collision immunity is added on release.
  const exitDuration=.8,entryDuration=.38,exitAssistDuration=1.05;
  function visualScale(c){if(!(c.boxTransit>0))return 1;if(c.boxEntryPose&&c.boxTransit>B.transit-entryDuration){const u=K.clamp((B.transit-c.boxTransit)/entryDuration,0,1);return Math.max(0,1-u*u);}if(c.boxTransit>=exitDuration)return 0;const u=K.clamp(1-c.boxTransit/exitDuration,0,1);return .28+.72*u;}
- function exitPose(u){const v=1-u,a=B.tangent(B.exit+.009),handle=70;
+ function exitPose(u,c){const v=1-u,a=B.tangent(B.exit+.009),handle=Math.min(112,(c.profile?.max||250)*.40)*exitDuration*.5;
    const q={x:B.outlet.x-Math.cos(a)*handle,y:B.outlet.y-Math.sin(a)*handle},p=B.exitPocket,r=B.outlet;
    return {x:v*v*p.x+2*v*u*q.x+u*u*r.x,y:v*v*p.y+2*v*u*q.y+u*u*r.y,
      a:Math.atan2(v*(q.y-p.y)+u*(r.y-q.y),v*(q.x-p.x)+u*(r.x-q.x))};}
@@ -55,7 +55,7 @@
     c.x=q.x+(B.entryPocket.x-q.x)*v;c.y=q.y+(B.entryPocket.y-q.y)*v;c.a=q.a;c.boxTransit=next;
     if(u>=1)c.boxEntryPose=null;return true;
   }
-  if(next<exitDuration){const pose=exitPose(1-next/exitDuration);
+  if(next<exitDuration){const pose=exitPose(1-next/exitDuration,c);
     // FIFO progress and physical clearance permit multiple visible cars, but
     // a follower can never overtake or overlap its predecessor in the tunnel.
     if(priorWaiting(c,next,race)||!clearOf(c,pose,race)){
