@@ -1,68 +1,88 @@
-name: TTR R43 - Pubblica laboratorio iPhone
-
+name: TTR R44 - Verifica e pubblica laboratorio iPhone
 on:
   workflow_dispatch:
-
 permissions:
   contents: read
   pages: write
   id-token: write
-
 concurrency:
   group: r43-lab-pages
   cancel-in-progress: false
-
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - name: Configura GitHub Pages
-        uses: actions/configure-pages@v5
-
-      - name: Recupera pacchetto R43 verificato
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verifica pacchetto R44
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "2a953ab483604ed602c80b44ef251eace157d777d78e3b52861c31bdaf3ff6b4  TTR-R44-UI-POLISH.zip" | sha256sum -c -
+          unzip -tq TTR-R44-UI-POLISH.zip
+          mkdir -p "$RUNNER_TEMP/r44-patch"
+          unzip -q TTR-R44-UI-POLISH.zip -d "$RUNNER_TEMP/r44-patch"
+          (cd "$RUNNER_TEMP/r44-patch" && sha256sum -c CHECKSUMS.sha256)
+      - name: Scarica la base R43 verificata
         shell: bash
         env:
           TTR_TOKEN: ${{ secrets.TTR_ARTIFACT_TOKEN }}
         run: |
           set -euo pipefail
-
-          if [[ -z "$TTR_TOKEN" ]]; then
-            echo "::error::Secret TTR_ARTIFACT_TOKEN mancante"
-            exit 1
-          fi
-
-          curl --fail --silent --show-error --location \
-            --retry 3 \
+          test -n "$TTR_TOKEN" || { echo 'Secret TTR_ARTIFACT_TOKEN mancante'; exit 1; }
+          curl --fail --silent --show-error --location --retry 3 \
             -H "Authorization: Bearer $TTR_TOKEN" \
             -H "Accept: application/vnd.github+json" \
             -H "X-GitHub-Api-Version: 2022-11-28" \
-            "https://api.github.com/repos/NFedeZ94/Tiny-Track-Rivals-Next/actions/artifacts/16014018563/zip" \
+            'https://api.github.com/repos/NFedeZ94/Tiny-Track-Rivals-Next/actions/artifacts/16014018563/zip' \
             -o "$RUNNER_TEMP/r43-client.zip"
-
-      - name: Verifica integrita del pacchetto
-        shell: bash
-        run: |
-          set -euo pipefail
           echo "c5fd8f26f261ad3f3ed2729d73eab7281521337919e3f6d1fc7912b03d9df85d  $RUNNER_TEMP/r43-client.zip" | sha256sum -c -
           unzip -tq "$RUNNER_TEMP/r43-client.zip"
-
-      - name: Prepara laboratorio R43
+      - name: Integra R44 senza modificare la fisica
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p _site
-          unzip -oq "$RUNNER_TEMP/r43-client.zip" -d _site
+          unzip -q "$RUNNER_TEMP/r43-client.zip" -d _site
           test -f _site/index.html
+          sha256sum _site/js/01-core.js _site/lab-r22d/js/01-core.js _site/lab-r22d/js/snapshot-wire.js _site/lab-r22d/js/snapshot-binary.js > "$RUNNER_TEMP/r44-engine-before.sha256"
+          cp -a "$RUNNER_TEMP/r44-patch/site/." _site/
+          sha256sum -c "$RUNNER_TEMP/r44-engine-before.sha256"
+          while IFS= read -r -d '' f; do node --check "$f"; done < <(find "$RUNNER_TEMP/r44-patch/site" -name '*.js' -print0)
+          R44_SITE="$PWD/_site" node --test "$RUNNER_TEMP/r44-patch/ci/verify-r44.cjs"
           touch _site/.nojekyll
-          echo "Pacchetto R43 pronto"
-          du -sh _site
-
+      - name: Prepara Chromium per collaudo
+        run: |
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+      - name: Collaudo browser R44 prima della pubblicazione
+        run: |
+          set -euo pipefail
+          python "$RUNNER_TEMP/r44-patch/ci/smoke-r44.py" "$PWD/_site" 2>&1 | tee r44-browser.log
+      - name: Archivia risultati e schermate
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r44-browser-verification
+          path: |
+            r44-browser.log
+            r44-pilot.png
+            r44-online.png
+          if-no-files-found: ignore
       - name: Carica artefatto Pages
         uses: actions/upload-pages-artifact@v4
         with:
           path: _site
-
   deploy:
     needs: build
     runs-on: ubuntu-24.04
@@ -70,6 +90,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Pubblica laboratorio R43
+      - name: Pubblica R44 nel laboratorio
         id: deployment
         uses: actions/deploy-pages@v4
