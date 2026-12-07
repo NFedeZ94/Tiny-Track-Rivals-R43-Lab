@@ -1,4 +1,4 @@
-name: TTR R44 - Online Reconnect e collaudo
+name: TTR R44 - Online Reconnect UI Polish 3
 on:
   workflow_dispatch:
 permissions:
@@ -30,10 +30,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo 'fa36c2f1c9fb35beb29296ce4c3765fc3d42bc1f6331ef3b135f8b9bdae2d464  TTR-R44-ONLINE-RECONNECT.zip' | sha256sum -c -
-          unzip -tq TTR-R44-ONLINE-RECONNECT.zip
+          echo 'f3f15ac5c1c07fcfaca12ce488b139d68f86275fecd5bd3e6e9414a73abf4190  TTR-R44-ONLINE-RECONNECT-UI3.zip' | sha256sum -c -
+          unzip -tq TTR-R44-ONLINE-RECONNECT-UI3.zip
           mkdir -p "$RUNNER_TEMP/r44-package"
-          unzip -q TTR-R44-ONLINE-RECONNECT.zip -d "$RUNNER_TEMP/r44-package"
+          unzip -q TTR-R44-ONLINE-RECONNECT-UI3.zip -d "$RUNNER_TEMP/r44-package"
           (cd "$RUNNER_TEMP/r44-package" && sha256sum -c CHECKSUMS.sha256)
       - name: Recupera la base R43 verificata
         shell: bash
