@@ -85,14 +85,47 @@ jobs:
           TTR_RANKED_SERVER="$pkg/server/race" TTR_R38_CLOUD="$pkg/server/cloud" node "$pkg/server/cloud/ci/r40-elimination-live.cjs"
       - name: Controlla Altare se configurato
         run: node "$RUNNER_TEMP/r44-package/ci/check-altare-r44.cjs" "$PWD/_site"
+      - name: Verifica WebSocket pubblico Altare
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          node <<'NODE'
+          const https = require('node:https');
+          const crypto = require('node:crypto');
+          const assert = require('node:assert/strict');
+          const {serverOrigin} = require('./_site/r44-integration.json');
+          if (!serverOrigin) { console.log('Server non configurato'); process.exit(0); }
+          const key = crypto.randomBytes(16).toString('base64');
+          const accept = crypto.createHash('sha1').update(key+'258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
+          const req = https.get(serverOrigin+'/ws-r16', {headers:{
+            Connection:'Upgrade', Upgrade:'websocket', Origin:'https://nfedez94.github.io',
+            'Sec-WebSocket-Version':'13', 'Sec-WebSocket-Key':key
+          }});
+          const timer = setTimeout(()=>req.destroy(new Error('WebSocket handshake timeout')),15000);
+          req.on('upgrade',(res,socket)=>{
+            clearTimeout(timer); socket.destroy();
+            assert.equal(res.statusCode,101);
+            assert.equal(res.headers['sec-websocket-accept'],accept);
+            console.log('PASS WebSocket upgrade HTTPS 101');
+          });
+          req.on('response',res=>{clearTimeout(timer);res.resume();console.error('WebSocket HTTP '+res.statusCode);process.exitCode=1;});
+          req.on('error',e=>{clearTimeout(timer);console.error(e.message);process.exitCode=1;});
+          NODE
       - name: Prepara Chromium
         run: |
           python -m pip install playwright==1.57.0
           python -m playwright install --with-deps chromium
-      - name: Collaudo browser R44 prima della pubblicazione
+      - name: Collaudo browser R44 isolato prima della pubblicazione
+        timeout-minutes: 7
+        shell: bash
         run: |
           set -euo pipefail
-          python "$RUNNER_TEMP/r44-package/ci/smoke-r44.py" "$PWD/_site" 2>&1 | tee r44-browser.log
+          pkg="$RUNNER_TEMP/r44-package"
+          smoke="$RUNNER_TEMP/r44-smoke-site"
+          cp -a _site "$smoke"
+          python "$pkg/ci/configure-r44-online.py" "$smoke" --origin ''
+          timeout --kill-after=10s 360s python -u "$pkg/ci/smoke-r44.py" "$smoke" 2>&1 | tee r44-browser.log
+          echo 'Test browser isolato superato; il client da pubblicare conserva il server Altare.'
       - name: Archivia risultati e schermate
         if: always()
         uses: actions/upload-artifact@v4
