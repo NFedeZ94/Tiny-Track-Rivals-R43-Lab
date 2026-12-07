@@ -1,5 +1,5 @@
 
-name: TTR R44 - UI Unification 3
+name: TTR R44 - UI Unification 3 FIX1
 on:
   workflow_dispatch:
     inputs:
@@ -71,6 +71,19 @@ jobs:
           test -f _site/index.html
           sha256sum _site/js/01-core.js _site/lab-r22d/js/01-core.js _site/lab-r22d/js/snapshot-wire.js _site/lab-r22d/js/snapshot-binary.js > "$RUNNER_TEMP/engine-before.sha256"
           cp -a "$pkg/site/." _site/
+          # Correzione della cascata CSS: Audio e pannelli Pilota/Extra a 2 px.
+          python - <<'PYFIX'
+          from pathlib import Path
+          rule = '\nhtml body #retroSettings .v11-settings-card button#menuMute.mini-btn{border-radius:var(--ttr-ui-radius)!important;}\n'
+          for root in (Path('_site'), Path('_site/lab-r22d')):
+              css = root / 'css/62-r44.css'
+              css.write_text(css.read_text() + rule)
+              html = root / 'index.html'
+              source = html.read_text()
+              old = '62-r44.css?v=r44uiunify2'
+              assert source.count(old) == 1, str(html)
+              html.write_text(source.replace(old, '62-r44.css?v=r44uiunify3fix1'))
+          PYFIX
           python "$pkg/ci/configure-r44-online.py" "$PWD/_site"
           sha256sum -c "$RUNNER_TEMP/engine-before.sha256"
           while IFS= read -r -d '' f; do node --check "$f"; done < <(find "$pkg/site" -name '*.js' -print0)
