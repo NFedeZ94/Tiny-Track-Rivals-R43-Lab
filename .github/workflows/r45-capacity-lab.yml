@@ -1,0 +1,187 @@
+name: TTR R45 RC14 LAB - Capacita progressiva (NON PUBBLICARE)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: r45-integration-verification
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verifica pacchetto cumulativo R45
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '7827094b369baf7d05a878aa0bc7e7fe243a2a4d67b9c85a392746ea54f555f6  TTR-R45-CONSOLIDATED-RC14-LAB.zip' | sha256sum -c -
+          unzip -tq TTR-R45-CONSOLIDATED-RC14-LAB.zip
+          mkdir -p "$RUNNER_TEMP/r44-package"
+          unzip -q TTR-R45-CONSOLIDATED-RC14-LAB.zip -d "$RUNNER_TEMP/r44-package"
+          (cd "$RUNNER_TEMP/r44-package" && sha256sum -c CHECKSUMS.sha256)
+      - name: Recupera base R43 verificata
+        shell: bash
+        env:
+          TTR_TOKEN: ${{ secrets.TTR_ARTIFACT_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$TTR_TOKEN" || { echo 'Secret TTR_ARTIFACT_TOKEN mancante'; exit 1; }
+          curl --fail --silent --show-error --location --retry 3 \
+            -H "Authorization: Bearer $TTR_TOKEN" \
+            -H 'Accept: application/vnd.github+json' \
+            -H 'X-GitHub-Api-Version: 2022-11-28' \
+            'https://api.github.com/repos/NFedeZ94/Tiny-Track-Rivals-Next/actions/artifacts/16014018563/zip' \
+            -o "$RUNNER_TEMP/r43-client.zip"
+          echo "c5fd8f26f261ad3f3ed2729d73eab7281521337919e3f6d1fc7912b03d9df85d  $RUNNER_TEMP/r43-client.zip" | sha256sum -c -
+          unzip -tq "$RUNNER_TEMP/r43-client.zip"
+      - name: Ricostruisci e verifica entrambi i client
+        shell: bash
+        run: |
+          set -euo pipefail
+          pkg="$RUNNER_TEMP/r44-package"
+          mkdir -p _site
+          unzip -q "$RUNNER_TEMP/r43-client.zip" -d _site
+          test -f _site/index.html
+          sha256sum _site/js/01-core.js _site/lab-r22d/js/01-core.js _site/lab-r22d/js/snapshot-wire.js _site/lab-r22d/js/snapshot-binary.js > "$RUNNER_TEMP/engine-before.sha256"
+          cp -a "$pkg/site/." _site/
+          # Correzione della cascata CSS: Audio e pannelli Pilota/Extra a 2 px.
+          python - <<'PYFIX'
+          from pathlib import Path
+          rule = '\nhtml body #retroSettings .v11-settings-card button#menuMute.mini-btn{border-radius:var(--ttr-ui-radius)!important;}\n'
+          for root in (Path('_site'), Path('_site/lab-r22d')):
+              css = root / 'css/62-r44.css'
+              css.write_text(css.read_text() + rule)
+              html = root / 'index.html'
+              source = html.read_text()
+              old = '62-r44.css?v=r44uiunify2'
+              assert source.count(old) == 1, str(html)
+              html.write_text(source.replace(old, '62-r44.css?v=r44final2'))
+          PYFIX
+          # Anteprima social: usa esclusivamente l'icona ufficiale gia inclusa nella base R43.
+          python - <<'PYSOCIAL'
+          from pathlib import Path
+          import hashlib, shutil, struct
+          root = Path('_site')
+          icon = root / 'icon-512.png'
+          data = icon.read_bytes()
+          assert hashlib.sha256(data).hexdigest() == '025d6f5b40cbbe101ee97113e2a25592e24d4c3c074e66003599393d3f5f4836', 'Icona ufficiale inattesa'
+          assert data[:8] == b'\x89PNG\r\n\x1a\n' and struct.unpack('>II', data[16:24]) == (512, 512)
+          share = root / 'ttr-share-r44-fix2.png'
+          shutil.copyfile(icon, share)
+          base = 'https://nfedez94.github.io/Tiny-Track-Rivals-R43-Lab/'
+          image = base + share.name
+          meta = (
+              '<meta name="description" content="Tiny Track Rivals - Corse arcade in miniatura, offline e online.">\n'
+              '<link rel="canonical" href="' + base + '">\n'
+              '<meta property="og:type" content="website">\n'
+              '<meta property="og:site_name" content="Tiny Track Rivals">\n'
+              '<meta property="og:title" content="Tiny Track Rivals">\n'
+              '<meta property="og:description" content="Corse arcade in miniatura, offline e online.">\n'
+              '<meta property="og:url" content="' + base + '">\n'
+              '<meta property="og:image" content="' + image + '">\n'
+              '<meta property="og:image:type" content="image/png">\n'
+              '<meta property="og:image:width" content="512">\n'
+              '<meta property="og:image:height" content="512">\n'
+              '<meta property="og:image:alt" content="Tiny Track Rivals, logo dorato e Scatto GT rossa su sfondo viola">\n'
+              '<meta name="twitter:card" content="summary">\n'
+              '<meta name="twitter:title" content="Tiny Track Rivals">\n'
+              '<meta name="twitter:description" content="Corse arcade in miniatura, offline e online.">\n'
+              '<meta name="twitter:image" content="' + image + '">\n'
+          )
+          for html in (root / 'index.html', root / 'lab-r22d/index.html'):
+              source = html.read_text()
+              assert source.count('</head>') == 1, str(html)
+              assert 'property="og:' not in source and 'name="twitter:' not in source and 'rel="canonical"' not in source and 'name="description"' not in source, str(html)
+              html.write_text(source.replace('</head>', meta + '</head>', 1))
+              final = html.read_text()
+              assert final.index('property="og:image"') < final.lower().index('</head>'), str(html)
+              assert final.count('property="og:image"') == 1
+          assert share.read_bytes() == data
+          print('PASS: anteprima social ufficiale, 512x512, URL assoluto, entrambi i client')
+          PYSOCIAL
+          python "$pkg/ci/configure-r44-online.py" "$PWD/_site" --origin ''
+          sha256sum -c "$RUNNER_TEMP/engine-before.sha256"
+          while IFS= read -r -d '' f; do node --check "$f"; done < <(find "$pkg/site" -name '*.js' -print0)
+          R44_SITE="$PWD/_site" node --test "$pkg/ci/verify-r44.cjs" "$pkg/ci/verify-gp1.cjs" "$pkg/ci/verify-gp1-sync.cjs" "$pkg/ci/verify-unification.cjs" "$pkg/ci/smoke-intro-ui.cjs"
+          GP1_RULES_ROOT="$PWD/_site/lab-r22d" node --test "$pkg/ci/verify-gp1.cjs"
+          GP1_RULES_ROOT="$pkg/server/race/engine" node --test "$pkg/ci/verify-gp1.cjs"
+          touch _site/.nojekyll
+      - name: Verifica server, account obbligatorio e regressioni
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          pkg="$RUNNER_TEMP/r44-package"
+          (cd "$pkg/server" && npm ci --ignore-scripts && npm test)
+          node --test "$pkg/ci/verify-ui-unification-2.cjs" "$pkg/ci/verify-registered-online.cjs" "$pkg/ci/verify-final-polish.cjs" "$pkg/ci/verify-smart-preload.cjs" "$pkg/ci/verify-two-pilots.cjs"
+          node --test "$pkg/r45-prototype/test-driving.cjs"
+          (cd "$pkg/server/race" && npm test)
+      - name: Integra R45 in copie isolate e verifica il motore reale
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          pkg="$RUNNER_TEMP/r44-package"
+          export R45_STAGE="$RUNNER_TEMP/r45-stage"
+          export R45_RC12_BASELINE="$RUNNER_TEMP/r45-rc11-baseline"
+          python "$pkg/ci/stage-r45-driving.py" "$PWD/_site" "$pkg/server" "$R45_STAGE"
+          python "$pkg/ci/configure-r44-online.py" "$R45_STAGE/site" --origin ''
+          for root in "$R45_STAGE/site" "$R45_STAGE/site/lab-r22d" "$R45_STAGE/server/race/engine"; do
+            node --check "$root/js/01-core.js"
+            node --check "$root/js/06-game-legacy.js"
+            node --check "$root/js/16-desk-drift-track.js"
+          done
+          node --check "$R45_STAGE/server/race/server.js"
+          node --test "$pkg/ci/verify-r45-staged.cjs" "$pkg/ci/verify-r45-recovery.cjs" "$pkg/ci/verify-r45-balance.cjs" "$pkg/ci/verify-r45-release.cjs" "$pkg/ci/verify-r45-certified.cjs" "$pkg/ci/verify-r45-grid.cjs" "$pkg/ci/verify-r45-replay-queue.cjs" "$pkg/ci/verify-r45-career-proofs.cjs" "$pkg/ci/verify-r45-career-proof-policy.cjs" "$pkg/ci/verify-r45-automation.cjs" "$pkg/ci/verify-r45-moderation-net.cjs" "$pkg/ci/verify-r45-rankings.cjs" "$pkg/ci/verify-r45-trial.cjs" "$pkg/ci/verify-r45-rc6.cjs" "$pkg/ci/verify-r45-rewards.cjs" "$pkg/ci/verify-r45-weekly-calendar.cjs" "$pkg/ci/verify-r45-markers.cjs" "$pkg/ci/verify-r45-rc13.cjs" | tee r45-tests.log
+          node --test "$pkg/ci/verify-r45-public-preflight.cjs" | tee r45-public-preflight.log
+          node --test "$R45_STAGE/server/race/verify-binary.cjs" | tee r45-binary.log
+          R45_RC12_COMPARE_TICKS=1200 R45_RC12_PARITY_REPORT="$PWD/r45-rc12-parity.json" node "$pkg/ci/benchmark-r45-rc12.cjs" "$R45_RC12_BASELINE" "$R45_STAGE" | tee r45-rc12-parity.log
+          node "$pkg/ci/benchmark-r45-binary-v2.cjs" | tee r45-binary-v2-benchmark.json
+          node --test "$pkg/ci/verify-r45-availability.cjs" | tee r45-availability-tests.log
+      - name: Misura capacita progressiva 10 12 16 20 stanze
+        timeout-minutes: 32
+        shell: bash
+        run: |
+          set -euo pipefail
+          pkg="$RUNNER_TEMP/r44-package"
+          export R45_STAGE="$RUNNER_TEMP/r45-stage"
+          export R45_CGROUP="/sys/fs/cgroup/ttr-r45-soak-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          sudo mkdir "$R45_CGROUP"
+          trap 'sudo rmdir "$R45_CGROUP" || true' EXIT
+          test -f "$R45_CGROUP/cpu.max" && test -f "$R45_CGROUP/memory.max"
+          echo '125000 100000' | sudo tee "$R45_CGROUP/cpu.max"
+          echo '4294967296' | sudo tee "$R45_CGROUP/memory.max"
+          chmod +x "$pkg/ci/r45-cgroup-exec.sh"
+          export R45_SMOKE=1 R45_SECONDS=240 R45_CAPACITY_SCAN=1
+          for rooms in 10 12 16 20; do
+            echo "=== SCENARIO $rooms STANZE ==="
+            export R45_LAB_ROOMS="$rooms" R45_REPORT="$PWD/r45-capacity-$rooms.json"
+            node "$pkg/ci/r45-soak-30m.cjs" 2>&1 | tee "r45-capacity-$rooms.log"
+            test -s "$R45_REPORT"
+          done
+          python "$pkg/ci/r45-capacity-summary.py" "$PWD" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Archivia risultati diagnostici - nessuna promozione
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r45-capacity-scan-NON-PUBBLICARE
+          path: |
+            r45-capacity-*.json
+            r45-capacity-*.log
+            r45-tests.log
+            r45-binary.log
+            r45-public-preflight.log
+            r45-rc12-parity.json
+            r45-availability-tests.log
+          if-no-files-found: warn
