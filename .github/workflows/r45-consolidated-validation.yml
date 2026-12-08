@@ -1,12 +1,12 @@
-name: TTR R45 Consolidata RC11 FIX1 - Collaudo e pubblicazione protetta
+name: TTR R45 Consolidata RC12 Performance - Collaudo e pubblicazione protetta
 on:
   workflow_dispatch:
     inputs:
       phase:
-        description: "Collaudo, prepara branch server oppure pubblica client dopo deploy Altare"
+        description: "Benchmark breve, collaudo completo, prepara server o pubblica client"
         type: choice
-        options: [collaudo, prepara_server, pubblica_client]
-        default: collaudo
+        options: [benchmark, collaudo, prepara_server, pubblica_client]
+        default: benchmark
       validation_run_id:
         description: "ID della run di collaudo riuscita (solo per promozione)"
         type: string
@@ -26,7 +26,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    if: github.ref == 'refs/heads/main' && inputs.phase == 'collaudo'
+    if: github.ref == 'refs/heads/main' && (inputs.phase == 'collaudo' || inputs.phase == 'benchmark')
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -43,10 +43,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo '0b9a435503e1af92374bffe91ad61943ae00d0dcd1480d6492aef9bd65fa0228  TTR-R45-CONSOLIDATED-RC11.zip' | sha256sum -c -
-          unzip -tq TTR-R45-CONSOLIDATED-RC11.zip
+          echo '6df58ad8b9522ac33e7390a300f8e29b9edb6bc3db344c4e3c534107728e96a0  TTR-R45-CONSOLIDATED-RC12.zip' | sha256sum -c -
+          unzip -tq TTR-R45-CONSOLIDATED-RC12.zip
           mkdir -p "$RUNNER_TEMP/r44-package"
-          unzip -q TTR-R45-CONSOLIDATED-RC11.zip -d "$RUNNER_TEMP/r44-package"
+          unzip -q TTR-R45-CONSOLIDATED-RC12.zip -d "$RUNNER_TEMP/r44-package"
           (cd "$RUNNER_TEMP/r44-package" && sha256sum -c CHECKSUMS.sha256)
       - name: Recupera base R43 verificata
         shell: bash
@@ -146,10 +146,12 @@ jobs:
           node --test "$pkg/r45-prototype/test-driving.cjs"
           (cd "$pkg/server/race" && npm test)
       - name: Prepara Chromium
+        if: inputs.phase == 'collaudo'
         run: |
           python -m pip install playwright==1.57.0
           python -m playwright install --with-deps chromium
       - name: Collaudo browser isolato
+        if: inputs.phase == 'collaudo'
         timeout-minutes: 18
         shell: bash
         run: |
@@ -171,6 +173,7 @@ jobs:
           set -euo pipefail
           pkg="$RUNNER_TEMP/r44-package"
           export R45_STAGE="$RUNNER_TEMP/r45-stage"
+          export R45_RC12_BASELINE="$RUNNER_TEMP/r45-rc11-baseline"
           python "$pkg/ci/stage-r45-driving.py" "$PWD/_site" "$pkg/server" "$R45_STAGE"
           python "$pkg/ci/configure-r44-online.py" "$R45_STAGE/site" --origin ''
           for root in "$R45_STAGE/site" "$R45_STAGE/site/lab-r22d" "$R45_STAGE/server/race/engine"; do
@@ -182,10 +185,14 @@ jobs:
           node --test "$pkg/ci/verify-r45-staged.cjs" "$pkg/ci/verify-r45-recovery.cjs" "$pkg/ci/verify-r45-balance.cjs" "$pkg/ci/verify-r45-release.cjs" "$pkg/ci/verify-r45-certified.cjs" "$pkg/ci/verify-r45-grid.cjs" "$pkg/ci/verify-r45-replay-queue.cjs" "$pkg/ci/verify-r45-career-proofs.cjs" "$pkg/ci/verify-r45-career-proof-policy.cjs" "$pkg/ci/verify-r45-automation.cjs" "$pkg/ci/verify-r45-moderation-net.cjs" "$pkg/ci/verify-r45-rankings.cjs" "$pkg/ci/verify-r45-trial.cjs" "$pkg/ci/verify-r45-rc6.cjs" "$pkg/ci/verify-r45-rewards.cjs" "$pkg/ci/verify-r45-weekly-calendar.cjs" "$pkg/ci/verify-r45-markers.cjs" | tee r45-tests.log
           node --test "$pkg/ci/verify-r45-public-preflight.cjs" | tee r45-public-preflight.log
           node --test "$R45_STAGE/server/race/verify-binary.cjs" | tee r45-binary.log
+          R45_RC12_COMPARE_TICKS=1200 R45_RC12_PARITY_REPORT="$PWD/r45-rc12-parity.json" node "$pkg/ci/benchmark-r45-rc12.cjs" "$R45_RC12_BASELINE" "$R45_STAGE" | tee r45-rc12-parity.log
           node "$pkg/ci/benchmark-r45-binary-v2.cjs" | tee r45-binary-v2-benchmark.json
+          if [[ "${{ inputs.phase }}" == collaudo ]]; then
           R45_SEED=4504 node "$pkg/ci/benchmark-r45-paired.cjs" | tee r45-cpu.log
           R45_SEED=4505 node "$pkg/ci/benchmark-r45-paired.cjs" | tee -a r45-cpu.log
+          fi
       - name: Collaudo browser R45 isolato
+        if: inputs.phase == 'collaudo'
         timeout-minutes: 7
         shell: bash
         run: |
@@ -213,8 +220,26 @@ jobs:
           print('PASS correzione test RC11: avvio effettivo dopo caricamento')
           PY
           timeout --kill-after=10s 360s python -u "$pkg/ci/smoke-r45-release.py" "$RUNNER_TEMP/r45-stage/site" 2>&1 | tee r45-browser.log
+      - name: Benchmark preliminare 4 minuti (limite CPU 125%)
+        if: ${{ inputs.phase == 'benchmark' }}
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          pkg="$RUNNER_TEMP/r44-package"
+          export R45_STAGE="$RUNNER_TEMP/r45-stage"
+          export R45_CGROUP="/sys/fs/cgroup/ttr-r45-soak-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          sudo mkdir "$R45_CGROUP"
+          trap 'sudo rmdir "$R45_CGROUP" || true' EXIT
+          test -f "$R45_CGROUP/cpu.max" && test -f "$R45_CGROUP/memory.max" || { echo 'Controlli cgroup non disponibili: test non valido'; exit 1; }
+          echo '125000 100000' | sudo tee "$R45_CGROUP/cpu.max"
+          echo '4294967296' | sudo tee "$R45_CGROUP/memory.max"
+          export R45_SMOKE=1 R45_SECONDS=240 R45_REPORT="$PWD/r45-capacity-short.json"
+          chmod +x "$pkg/ci/r45-cgroup-exec.sh"
+          node "$pkg/ci/r45-soak-30m.cjs" 2>&1 | tee r45-capacity-short.log
+          jq -e ' .smoke==true and .pass==false and .gates.quota and .gates.peak20 and .gates.peak160 and .gates.sustained20 and .gates.occupancy and .gates.physics and .gates.snapshots and .gates.rtt and .gates.connections and .gates.engine and .gates.cloud and .gates.trialWorkload and .gates.allTracks ' r45-capacity-short.json
       - name: Stress test dinamico 30 minuti (limite CPU 125%)
-        if: ${{ inputs.stress_test }}
+        if: ${{ inputs.phase == 'collaudo' && inputs.stress_test }}
         timeout-minutes: 42
         shell: bash
         run: |
@@ -231,7 +256,7 @@ jobs:
           chmod +x "$pkg/ci/r45-cgroup-exec.sh"
           node "$pkg/ci/r45-soak-30m.cjs" 2>&1 | tee r45-soak-30m.log
       - name: Archivia client e server isolati (NON pubblicare)
-        if: always()
+        if: ${{ always() && inputs.phase == 'collaudo' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -240,7 +265,7 @@ jobs:
             tar --exclude=node_modules -czf "$PWD/r45-client-server-isolated.tar.gz" -C "$stage" site server EXPERIMENTAL-NOT-FOR-DEPLOY.txt
           fi
       - name: Archivia build isolata
-        if: always()
+        if: ${{ always() && inputs.phase == 'collaudo' }}
         uses: actions/upload-artifact@v4
         with:
           name: r45-client-server-isolated-NON-PUBBLICARE
@@ -263,6 +288,10 @@ jobs:
             r45-browser.log
             r45-license-parity.log
             r45-career-proof-parity.log
+            r45-capacity-short.json
+            r45-capacity-short.log
+            r45-rc12-parity.json
+            r45-rc12-parity.log
             r45-soak-30m.json
             r45-soak-30m.log
             r45-binary.log
@@ -273,7 +302,7 @@ jobs:
             r44-*.png
           if-no-files-found: ignore
   promotion:
-    if: github.ref == 'refs/heads/main' && inputs.phase != 'collaudo'
+    if: github.ref == 'refs/heads/main' && (inputs.phase == 'prepara_server' || inputs.phase == 'pubblica_client')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -321,17 +350,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo '0b9a435503e1af92374bffe91ad61943ae00d0dcd1480d6492aef9bd65fa0228  TTR-R45-CONSOLIDATED-RC11.zip' | sha256sum -c -
+          echo '6df58ad8b9522ac33e7390a300f8e29b9edb6bc3db344c4e3c534107728e96a0  TTR-R45-CONSOLIDATED-RC12.zip' | sha256sum -c -
           mkdir -p "$RUNNER_TEMP/r44-package" "$RUNNER_TEMP/r45-promotion"
-          unzip -q TTR-R45-CONSOLIDATED-RC11.zip -d "$RUNNER_TEMP/r44-package"
+          unzip -q TTR-R45-CONSOLIDATED-RC12.zip -d "$RUNNER_TEMP/r44-package"
           (cd "$RUNNER_TEMP/r44-package" && sha256sum -c CHECKSUMS.sha256)
           report="$RUNNER_TEMP/validated-reports/r45-soak-30m.json"
-          jq -e '.seconds>=1800 and .quota=="125000/100000 cgroup" and .pass==true and (.gates|length)>0 and (.gates|all(.==true)) and .summary.maxActive==20 and .summary.syncAccounts==600 and .summary.trialSubmitted==12' "$report"
+          jq -e '.seconds>=1800 and .smoke==false and .gates.peak160==true and .quota=="125000/100000 cgroup" and .pass==true and (.gates|length)>0 and (.gates|all(.==true)) and .summary.maxActive==20 and .summary.syncAccounts==600 and .summary.trialSubmitted==12' "$report"
           tar -xzf "$RUNNER_TEMP/validated-build/r45-client-server-isolated.tar.gz" -C "$RUNNER_TEMP/r45-promotion"
           test -f "$RUNNER_TEMP/r45-promotion/EXPERIMENTAL-NOT-FOR-DEPLOY.txt"
           test -f "$RUNNER_TEMP/r45-promotion/site/index.html"
           test -f "$RUNNER_TEMP/r45-promotion/server/start.cjs"
-      - name: Prepara branch server RC11 (deploy Altare manuale)
+      - name: Prepara branch server RC12 (deploy Altare manuale)
         if: inputs.phase == 'prepara_server'
         shell: bash
         run: |
@@ -339,7 +368,7 @@ jobs:
           export R45_PROMOTION_STAGE="$RUNNER_TEMP/r45-promotion"
           export R45_VALIDATION_REPORT="$RUNNER_TEMP/validated-reports/r45-soak-30m.json"
           bash "$RUNNER_TEMP/r44-package/ci/prepare-r45-public-branch.sh"
-      - name: Verifica server pubblico RC11 e prepara client
+      - name: Verifica server pubblico RC12 e prepara client
         if: inputs.phase == 'pubblica_client'
         env:
           SERVER_ORIGIN: ${{ vars.TTR_R44_SERVER_ORIGIN }}
@@ -370,6 +399,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Pubblica client RC11 verificato
+      - name: Pubblica client RC12 verificato
         id: deployment
         uses: actions/deploy-pages@v4
