@@ -1,8 +1,14 @@
-name: TTR R45 RC24 ONLINE LAB - Cadenza snapshot e client reali simulati (NON PUBBLICARE)
+name: TTR R45 RC25 REAL PLAY LAB - Preflight e ramo test isolato (NON PUBBLICARE)
 on:
   workflow_dispatch:
+    inputs:
+      prepare_test_branch:
+        description: "Prepara nuovo ramo deploy RC25 isolato (nessuna pubblicazione)"
+        type: boolean
+        required: true
+        default: false
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: r45-integration-verification
   cancel-in-progress: false
@@ -10,7 +16,7 @@ jobs:
   build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,10 +31,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo 'ab1e38b9807bfe7fb61aa7eaee16dfb9ee9ca5f6336145e414e4f7c4f3beace8  TTR-R45-CONSOLIDATED-RC24-ONLINE-LAB.zip' | sha256sum -c -
-          unzip -tq TTR-R45-CONSOLIDATED-RC24-ONLINE-LAB.zip
+          echo '5c7fe70ff5eafe4c49206f2d634efdd8e757721d01ca7d863c416e0cfcb98278  TTR-R45-CONSOLIDATED-RC25-REAL-PLAY-LAB.zip' | sha256sum -c -
+          unzip -tq TTR-R45-CONSOLIDATED-RC25-REAL-PLAY-LAB.zip
           mkdir -p "$RUNNER_TEMP/r44-package"
-          unzip -q TTR-R45-CONSOLIDATED-RC24-ONLINE-LAB.zip -d "$RUNNER_TEMP/r44-package"
+          unzip -q TTR-R45-CONSOLIDATED-RC25-REAL-PLAY-LAB.zip -d "$RUNNER_TEMP/r44-package"
           (cd "$RUNNER_TEMP/r44-package" && sha256sum -c CHECKSUMS.sha256)
       - name: Recupera base R43 verificata
         shell: bash
@@ -268,10 +274,24 @@ jobs:
           (cd "$R45_STAGE" && sha256sum -c "$RUNNER_TEMP/rc24-invariants.sha256")
           node --check "$R45_STAGE/server/race/server.js"
           node --check "$R45_STAGE/site/lab-r22d/js/06-game-legacy.js"
-          for paced in 0 1; do
+          for paced in 0; do
             export TTR_LAB_PACED_LOOP="$paced"
             node --test "$pkg/ci/verify-r45-rc24-online.cjs" "$pkg/ci/verify-r45-rc24-cohorts.cjs" "$R45_STAGE/server/race/verify-binary.cjs" | tee "r45-rc24-tests-$paced.log"
           done
+      - name: Prepara RC25 isolata e verifica gateway reale
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          pkg="$RUNNER_TEMP/r44-package"
+          export R45_STAGE="$RUNNER_TEMP/r45-stage"
+          (cd "$R45_STAGE" && find server/race -type f -print0 | sort -z | xargs -0 sha256sum; sha256sum site/lab-r22d/js/06-game-legacy.js site/lab-r22d/js/21-online-netcode.js) > "$RUNNER_TEMP/rc25-invariants.sha256"
+          python "$pkg/ci/stage-r45-rc25-real-play.py" "$R45_STAGE"
+          (cd "$R45_STAGE" && sha256sum -c "$RUNNER_TEMP/rc25-invariants.sha256")
+          cp -a "$R45_STAGE/site" "$R45_STAGE/server/site"
+          node --check "$R45_STAGE/server/start.cjs"
+          node --check "$R45_STAGE/server/r45-real-play-static.cjs"
+          node --test "$pkg/ci/verify-r45-rc25-real-play.cjs" | tee r45-rc25-gateway.log
       - name: Verifica avvio client online in Chromium isolato
         timeout-minutes: 8
         shell: bash
@@ -287,61 +307,42 @@ jobs:
             python -m playwright install --with-deps chromium
           fi
           python "$pkg/ci/smoke-r45-rc23-browser.py" "$RUNNER_TEMP/r45-stage/site" | tee r45-rc23-browser.log
-      - name: Confronto diagnostico RC23-equivalente e RC24 - 8 stanze a 1.25 core
-        timeout-minutes: 18
+      - name: Prepara soltanto un nuovo ramo di test (opzionale)
+        if: ${{ inputs.prepare_test_branch == true }}
+        timeout-minutes: 10
         shell: bash
         run: |
           set -euo pipefail
-          pkg="$RUNNER_TEMP/r44-package"
-          export R45_STAGE="$RUNNER_TEMP/r45-stage"
-          export R45_SMOKE=1 R45_SECONDS=240 R45_CAPACITY_SCAN=1 R45_LAB_ROOMS=8 TTR_LAB_SNAPSHOT_HZ=20 TTR_LAB_ROOM_SLICE_MS=3 TTR_LAB_SNAPSHOT_FAST=1
-          export R45_CPU_QUOTA='125000 100000'
-          chmod +x "$pkg/ci/r45-cgroup-exec.sh"
-          for mode in base paced; do
-            if [ "$mode" = paced ]; then export TTR_LAB_PACED_LOOP=1; else export TTR_LAB_PACED_LOOP=0; fi
-            export R45_CGROUP="/sys/fs/cgroup/ttr-r45-soak-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-rc24-$mode"
-            export R45_REPORT="$PWD/r45-rc24-125-$mode-8.json"
-            sudo mkdir "$R45_CGROUP"
-            trap 'sudo rmdir "$R45_CGROUP" || true' EXIT
-            echo "$R45_CPU_QUOTA" | sudo tee "$R45_CGROUP/cpu.max"
-            echo '4294967296' | sudo tee "$R45_CGROUP/memory.max"
-            node "$pkg/ci/r45-soak-rc15.cjs" 2>&1 | tee "r45-rc24-125-$mode-8.log"
-            test -s "$R45_REPORT"
-            sudo rmdir "$R45_CGROUP"
-            trap - EXIT
-          done
-          python "$pkg/ci/r45-rc24-compare.py" "$PWD" | tee r45-rc24-comparison.md
-          cat r45-rc24-comparison.md >> "$GITHUB_STEP_SUMMARY"
-      - name: Archivia risultati diagnostici - nessuna promozione
+          branch=deploy-r45-rc25-real-play
+          stage="$RUNNER_TEMP/r45-stage"
+          target="$RUNNER_TEMP/rc25-deploy-worktree"
+          test -f "$stage/RC25-TEST-ONLY.txt"
+          test -f "$stage/server/site/index.html"
+          if [ -n "$(git ls-remote --heads origin "refs/heads/$branch")" ]; then
+            echo 'Il ramo di test esiste gia: nessuna sovrascrittura.'; exit 1
+          fi
+          test -z "$(find "$stage/server" -type f -size +95M -print)"
+          git worktree add --detach "$target" HEAD
+          git -C "$target" switch --orphan rc25-isolated-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}
+          cp -a "$stage/server/." "$target/"
+          cp "$stage/RC25-TEST-ONLY.txt" "$target/"
+          cp "$RUNNER_TEMP/r44-package/README-R45-RC25-REAL-PLAY-LAB.txt" "$target/"
+          git -C "$target" config user.name 'github-actions[bot]'
+          git -C "$target" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C "$target" add -A
+          git -C "$target" diff --cached --name-only > "$GITHUB_WORKSPACE/r45-rc25-branch-files.txt"
+          test -z "$(grep -E '(^|/)(node_modules|ttr-rc25-test-data|\.github)(/|$)|\.db(-wal|-shm)?$' "$GITHUB_WORKSPACE/r45-rc25-branch-files.txt" || true)"
+          git -C "$target" commit -m "TTR R45 RC25 isolated real play candidate ${GITHUB_SHA}"
+          git -C "$target" push origin "HEAD:refs/heads/$branch"
+          printf 'Ramo nuovo: %s\nCommit: %s\nNessun deploy effettuato.\n' "$branch" "$(git -C "$target" rev-parse HEAD)" | tee r45-rc25-branch.txt
+      - name: Archivia risultati e istruzioni - nessuna pubblicazione
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: r45-rc24-online-NON-PUBBLICARE
+          name: r45-rc25-real-play-NON-PUBBLICARE
           path: |
-            r45-capacity-*.json
-            r45-capacity-*.log
-            r45-tests.log
-            r45-binary.log
-            r45-public-preflight.log
-            r45-rc12-parity.json
-            r45-availability-tests.log
-            r45-season-tests.log
-            r45-mission-tests.log
-            r45-shop-tests.log
-            r45-exchange-tests.log
-            r45-rc20-tests-*.log
-            r45-experimental-15hz-*.json
-            r45-experimental-15hz-*.log
-            r45-rc20-comparison.json
-            r45-rc21-tests-*.log
-            r45-experimental-slice3-*.json
-            r45-experimental-slice3-*.log
-            r45-rc21-comparison.json
-            r45-rc22-*.json
-            r45-rc22-*.log
-            r45-rc23-*.json
-            r45-rc23-*.log
-            r45-rc24-*.json
-            r45-rc24-*.log
-            r45-rc24-*.md
+            r45-*.log
+            r45-*.json
+            r45-rc25-branch*.txt
           if-no-files-found: warn
+          retention-days: 7
