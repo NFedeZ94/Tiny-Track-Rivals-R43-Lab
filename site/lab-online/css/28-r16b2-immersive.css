@@ -1,0 +1,11 @@
+/* Safe viewport, including landscape camera cutouts on either side. */
+:root{--ttr-safe-top:env(safe-area-inset-top,0px);--ttr-safe-right:env(safe-area-inset-right,0px);--ttr-safe-bottom:env(safe-area-inset-bottom,0px);--ttr-safe-left:env(safe-area-inset-left,0px);}
+html,body{background-color:#101839!important;color-scheme:dark;overscroll-behavior:none;}
+html:fullscreen,html:fullscreen::backdrop{background:#101839;}
+#game{width:100%;height:100dvh;max-width:100%;}
+@supports not (height:100dvh){#game{height:100vh;}}
+html body #controls{left:max(21px,calc(var(--ttr-safe-left) + 13px))!important;right:max(21px,calc(var(--ttr-safe-right) + 13px))!important;bottom:max(17px,calc(var(--ttr-safe-bottom) + 13px))!important;}
+html body #hud .hudTop{left:max(16px,calc(var(--ttr-safe-left) + 10px))!important;right:max(88px,calc(var(--ttr-safe-right) + 80px))!important;top:max(12px,calc(var(--ttr-safe-top) + 8px))!important;}
+html body #pauseBtn{right:max(12px,calc(var(--ttr-safe-right) + 8px))!important;top:max(12px,calc(var(--ttr-safe-top) + 8px))!important;}
+
+#use.net-item-pending { opacity:.7; outline:2px solid #ffe7a4; }

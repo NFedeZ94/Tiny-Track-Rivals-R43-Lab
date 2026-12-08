@@ -1,0 +1,202 @@
+/* R44 visual-only changes, scoped to tutorial, menu cards, portraits and live view. */
+#r24TutorialHud{transition:opacity 160ms ease-out;}#r24TutorialHud.r44-shortcut-fade{opacity:.15;}@media(prefers-reduced-motion:reduce){#r24TutorialHud{transition:none;}}
+.r29-portrait img{image-rendering:pixelated;}.r29-portrait{border-radius:8%;}
+.r44-live-frame{position:fixed;inset:0;width:100%;height:100%;border:0;visibility:hidden;pointer-events:none;z-index:50000;background:#21143f;}.r44-live-frame.r44-live-visible{visibility:visible;pointer-events:auto;}.r44-online-wait{position:fixed;z-index:50001;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 14px;border:1px solid #ffe04c;border-radius:8px;background:#21143f;color:#ffe04c;font-weight:800;max-width:90vw;}.r44-online-wait button{background:#302659;border:1px solid #ffe04c;border-radius:5px;color:#ffe04c;padding:6px 12px;}
+
+.r29-avatar-grid button{position:relative}.r44-avatar-locked .r29-portrait{filter:grayscale(.8) brightness(.6)}.r44-avatar-lock{position:absolute;bottom:2px;right:2px;font-size:clamp(10px,3vh,16px);line-height:1.2}.r44-title-option{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px;margin-top:6px;font-size:clamp(10px,2.7vh,13px)}.r44-title-option select{min-width:0;background:#17172c;color:white;border:1px solid #8e84bd;border-radius:5px;padding:4px}.r44-result-title{display:inline-block;margin-left:6px;color:#ffdc42;font-size:.55em}.r29-portrait img{image-rendering:pixelated}
+
+/* R44 UI polish 2 — one menu vocabulary, eight equal rows. */
+#screen.v11-screen .v11-options{display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(8,minmax(0,1fr));gap:clamp(3px,1.05vh,6px)!important;flex:1;min-height:0;}
+#screen.v11-screen .v11-options .retro-option{height:100%;min-height:0!important;max-height:none!important;margin:0!important;font-size:clamp(11px,3.05vh,19px);box-sizing:border-box;}
+#screen.v11-screen .v11-options #garageBtn{top:auto!important;}
+@media (orientation:landscape){#screen.v11-screen .v11-menu-left{height:calc(100% + var(--fix41-lift,0px));align-self:start;box-sizing:border-box;}}
+#screen.v11-screen .v11-options #r44Extra::after{mask-image:url("../assets/images/ui/extra.svg")!important;-webkit-mask-image:url("../assets/images/ui/extra.svg")!important;}
+#screen.v11-screen .v11-options #r44Pilot::after{mask-image:url("../assets/images/ui/pilot.svg")!important;-webkit-mask-image:url("../assets/images/ui/pilot.svg")!important;}
+/* Career: same checkerboard surround, blue controls, cream ink and gold selection as main menu. */
+html body #careerScreen.c19{background:linear-gradient(145deg,#352261,#171943)!important;padding:max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))!important;}
+#careerScreen.c19 .c19-panel{width:min(100%,1040px);border:3px solid #d5b9ef;border-radius:0;background:linear-gradient(#2e185ca9,#2e185ca9),repeating-conic-gradient(#6543a3 0 25%,#3c2a87 0 50%) 0 0/42px 42px;box-shadow:inset 0 0 0 2px #22143f,0 3px 0 #120d2b;padding:clamp(5px,1.8vh,10px) clamp(6px,1.8vw,14px);gap:clamp(4px,1.5vh,8px);}
+#careerScreen.c19 .c19-head{border-bottom:1px solid #ceabea9e;padding-bottom:4px;}
+#careerScreen.c19 .c19-head h2,#c19Reward h2{font:italic 1000 clamp(18px,4.4vh,30px)/1.08 Impact,'Arial Black',Arial,sans-serif;color:#ffe7a4;letter-spacing:.045em;text-shadow:2px 2px #11143f;}
+html body #careerScreen.c19 button,html body #c19Reward button{box-sizing:border-box;border:2px solid #b0d9ff!important;border-radius:3px!important;background:linear-gradient(#233b8f,#0f2457)!important;color:#fff0b4!important;box-shadow:2px 2px 0 #140e35!important;font:italic 900 clamp(10px,2.85vh,17px)/1.12 Impact,'Arial Black',Arial,sans-serif!important;letter-spacing:.035em;text-shadow:1px 2px #11143f;touch-action:manipulation;}
+html body #careerScreen.c19 button:not(:disabled):is(:active,:focus-visible),html body #careerScreen.c19 button.primary,html body #c19Reward button{background:linear-gradient(#fff27a,#ffb820 53%,#f58a1d)!important;border-color:#fffad5!important;color:#14254d!important;text-shadow:none!important;}
+html body #careerScreen.c19 .c19-back{font-size:clamp(22px,6vh,36px)!important;min-width:35px;padding:0 10px!important;}
+html body #careerScreen.c19 .c19-tier b,#careerScreen.c19 .c19-boss b,#careerScreen.c19 .c19-track-name{font-family:Impact,'Arial Black',Arial,sans-serif;font-style:italic;letter-spacing:.035em;color:#ffe7a4;}
+html body #careerScreen.c19 .c19-tier:disabled,html body #careerScreen.c19 .c19-boss:disabled{opacity:.55!important;}
+#careerScreen.c19 :is(.c19-objective,.c19-stats div,.c19-mission-list article,.c19-event-map,.c19-preview){border:1px solid #9db8ec;border-radius:3px;background:linear-gradient(145deg,#263d79,#14244e);box-sizing:border-box;}
+#careerScreen.c19 .c19-objective.done,#careerScreen.c19 .c19-mission-list article.done{border-color:#65d2a3;}
+#careerScreen.c19 .c19-objective.boss{border-color:#c49aff;}
+#careerScreen.c19 .c19-track canvas{border-radius:2px;}
+#careerScreen.c19 .c19-stats{min-height:0;}
+#careerScreen.c19 .c19-preview{overflow:hidden;}
+#careerScreen.c19 .c19-foot button{min-height:clamp(25px,7vh,38px);}
+#careerScreen.c19 .c19-collection button{overflow-wrap:anywhere;}
+#careerScreen.c19 .c19-mission-list article{align-items:center;}
+#c19Reward .c19-reward-card{border:3px solid #ffe7a4;border-radius:3px;background:linear-gradient(145deg,#263d79,#21143f);}
+#c19Reward.neon .c19-reward-card{border-color:#c49aff;}
+/* Garage customization uses precisely the same action style as Collection and Back. */
+html body #garageScreen #r30Garage{box-sizing:border-box!important;border:2px solid var(--ttr-action-frame)!important;background:var(--ttr-action-secondary)!important;color:var(--ttr-action-text)!important;border-radius:2px!important;box-shadow:none!important;text-shadow:none!important;-webkit-text-stroke:0!important;font:900 clamp(11px,2.6vh,15px)/1.13 Impact,Arial,sans-serif!important;letter-spacing:.025em!important;text-transform:uppercase!important;min-height:33px!important;padding:5px 12px!important;cursor:pointer;touch-action:manipulation!important;white-space:nowrap!important;}
+@media (orientation:landscape) and (max-height:470px){html body #garageScreen #r30Garage{min-height:29px!important;padding:3px 8px!important;font-size:clamp(10px,2.65vh,13px)!important;}}
+
+/* R44 UI polish 3: single menu ink; purple dialog palette; career vector set. */
+#screen.v11-screen .v11-options .retro-option:not(.selected){color:#fff0b4!important;}
+#screen.v11-screen .v11-options .retro-option.selected{color:#152451!important;}
+/* The same inline back button as other pages, not an italicized glyph. */
+html body #careerScreen.c19 .c19-head .c19-back{font:italic 900 clamp(10px,2.85vh,17px)/1.12 Impact,'Arial Black',Arial,sans-serif!important;min-width:0;min-height:clamp(28px,8vh,40px);padding:4px clamp(7px,1.6vw,14px)!important;white-space:nowrap;}
+#careerScreen .c19-head>div:not(.c19-totals){min-width:0;}
+#careerScreen .c19-icon{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;flex:none;color:inherit;}
+#careerScreen .c19-trophy{line-height:1;color:#ffe7a4;}
+#careerScreen .c19-trophy .c19-icon{width:1.05em;height:1.05em;}
+#careerScreen .c19-boss-icon,#careerScreen .c19-totals{color:#ffe7a4;}
+#careerScreen .c19-medal{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:0;}
+#careerScreen .c19-medal .c19-icon{width:.9em;height:.9em;}
+#careerScreen .c19-collection button .c19-icon{margin-right:3px;}
+/* One palette for the three top-level popup panels and their action tiles. */
+:root{--r44-dialog-bg:linear-gradient(155deg,#302659,#15172c);--r44-dialog-tile:#352a60;--r44-dialog-border:#a99ad9;--r44-dialog-ink:#ffe7a4;--r44-dialog-frame:#ffe04c;}
+html body #r28Panel .r24-card,html body #retroSettings .v11-settings-card{background:var(--r44-dialog-bg)!important;border:2px solid var(--r44-dialog-frame)!important;border-radius:9px!important;box-shadow:0 12px 40px #000b!important;}
+html body #retroSettings .v11-settings-card{--ttr-setting-bg:var(--r44-dialog-tile);--ttr-setting-border:var(--r44-dialog-border);--ttr-setting-ink:var(--r44-dialog-ink);}
+html body #r28Panel .r24-card h2{color:var(--r44-dialog-ink);font:italic 900 clamp(18px,4.7vh,30px)/1.1 Impact,'Arial Black',Arial,sans-serif;letter-spacing:.045em;}
+html body #r28Panel .r24-card button:not(.r24-primary),html body #retroSettings .v11-settings-card #closeSettings,html body #retroSettings .v11-settings-card #ttrSettingsLanguageButton,html body #retroSettings .ttr-settings-choice-grid button{background:var(--r44-dialog-tile)!important;border:2px solid var(--r44-dialog-border)!important;border-radius:3px!important;color:var(--r44-dialog-ink)!important;box-shadow:2px 2px 0 #140e35!important;}
+html body #retroSettings .v11-settings-card :is(.mini-btn,.ttr-quality-select,.ttr-diagnostic-toggle,#settingsLanguage){border-radius:3px!important;}
+html body #r28Panel .r30-home .r24-mode{display:flex;align-items:flex-start;justify-content:center;min-height:clamp(43px,12vh,72px);padding:clamp(4px,1vh,8px) 9px;white-space:normal;overflow-wrap:normal;line-height:1.08;font:italic 900 clamp(11px,3.2vh,17px)/1.12 Impact,'Arial Black',Arial,sans-serif;letter-spacing:.035em;text-shadow:1px 2px #11143f;}
+html body #r28Panel .r30-home .r24-mode small{color:#e2dff4;font:500 clamp(9px,2.4vh,12px)/1.2 system-ui,sans-serif;letter-spacing:0;text-shadow:none;margin-top:3px;}
+html body #r28Panel .r24-card button:not(:disabled):is(:active,:focus-visible),html body #retroSettings .ttr-settings-choice-grid button[aria-pressed=true]{background:linear-gradient(#fff27a,#ffb820 53%,#f58a1d)!important;color:#14254d!important;border-color:#fffad5!important;text-shadow:none!important;}
+html body #r28Panel .r30-home .r24-mode:is(:active,:focus-visible) small{color:#14254d;}
+html body #r28Panel .r24-card .r28-tile,html body #r28Panel .r24-card .r28-list-row{background:var(--r44-dialog-tile);border:1px solid var(--r44-dialog-border);border-radius:3px;}
+html body #r28Panel .r24-card .r24-close,html body #retroSettings .v11-settings-card #closeSettings{width:clamp(30px,8vh,44px);height:clamp(30px,8vh,44px);min-width:0;flex:0 0 auto;padding:0!important;display:grid;place-items:center;font:700 clamp(15px,4vh,22px)/1 system-ui!important;text-shadow:none;}
+html body #retroSettings .ttr-settings-choice-box{background:var(--r44-dialog-bg);border-color:var(--r44-dialog-frame);border-radius:9px;}
+html body #retroSettings .ttr-quality-select>span{border-color:var(--r44-dialog-border);}
+html body #retroSettings #ttrPerfToggle{accent-color:#c49aff;}
+html body #retroSettings :is(#settingsLanguage,#ttrQuality) option{background:var(--r44-dialog-tile);color:var(--r44-dialog-ink);}
+html body #retroSettings .ttr-settings-choice-grid button.ttr-choice-danger{background:var(--r44-dialog-tile)!important;color:#ff9b9b!important;}
+
+#careerScreen .c19-trophy{position:relative;display:inline-flex;align-items:center;justify-content:center;}
+#careerScreen .c19-trophy .c19-tier-lock{position:absolute;right:-.38em;bottom:-.05em;width:.47em;height:.47em;padding:2px;box-sizing:content-box;border:1px solid #a99ad9;border-radius:3px;background:#1a173b;color:#ffe7a4;}
+#careerScreen .c19-medal{width:clamp(24px,6.2vh,33px);font-size:clamp(9px,2.4vh,12px);}
+html body #retroSettings .v11-settings-card #closeSettings{min-height:0!important;}
+
+/* R44 Intro/UI Fix: welcome uses the same palette and arcade controls as Extra/Pilota. */
+html body #r24Panel .r24-card.r44-tutorial-welcome{background:var(--r44-dialog-bg)!important;border:2px solid var(--r44-dialog-frame)!important;border-radius:9px!important;box-shadow:0 12px 40px #000b!important;}
+html body #r24Panel .r44-tutorial-welcome :is(h2,.r24-welcome strong){color:var(--r44-dialog-ink);font:italic 900 clamp(18px,4.7vh,30px)/1.1 Impact,'Arial Black',Arial,sans-serif;letter-spacing:.045em;text-shadow:1px 2px #11143f;}
+html body #r24Panel .r44-tutorial-welcome .r24-welcome strong{font-size:clamp(13px,3.8vh,22px);display:block;margin-bottom:4px;}
+html body #r24Panel .r44-tutorial-welcome .r24-welcome{background:var(--r44-dialog-tile);border:1px solid var(--r44-dialog-border);border-radius:3px;padding:clamp(6px,2vh,12px);}
+html body #r24Panel .r44-tutorial-welcome footer button{box-sizing:border-box;min-width:0;flex:1 1 0;min-height:clamp(30px,9vh,48px);background:var(--r44-dialog-tile)!important;border:2px solid var(--r44-dialog-border)!important;border-radius:3px!important;color:var(--r44-dialog-ink)!important;font:italic 900 clamp(10px,3.2vh,17px)/1.12 Impact,'Arial Black',Arial,sans-serif!important;letter-spacing:.035em;text-shadow:1px 2px #11143f;white-space:normal;overflow-wrap:normal;box-shadow:2px 2px 0 #140e35!important;}
+html body #r24Panel .r44-tutorial-welcome footer button:is(.r24-primary,:active,:focus-visible){background:linear-gradient(#fff27a,#ffb820 53%,#f58a1d)!important;border-color:#fffad5!important;color:#14254d!important;text-shadow:none!important;}
+
+/* R44 UI UNIFICATION 1 — visual layer only; no global button/canvas rules. */
+:root {
+ --ttr-ui-surface:linear-gradient(155deg,#302659,#15172c);
+ --ttr-ui-screen:linear-gradient(145deg,#352261,#171943);
+ --ttr-ui-tile:linear-gradient(180deg,#233b8f,#0f2457);
+ --ttr-ui-selected:linear-gradient(180deg,#fff27a,#ffb820 53%,#f58a1d);
+ --ttr-ui-frame:#ffe04c;
+ --ttr-ui-border:#b0d9ff;
+ --ttr-ui-text:#fff0b4;
+ --ttr-ui-selected-text:#152451;
+ --ttr-ui-radius:2px;
+ --ttr-ui-shadow:2px 2px 0 #140e35;
+ --r44-dialog-bg:var(--ttr-ui-surface);
+ --r44-dialog-frame:var(--ttr-ui-frame);
+ --r44-dialog-border:#a99ad9;
+ --r44-dialog-tile:#352a60;
+ --r44-dialog-ink:#ffe7a4;
+}
+/* Top-level surroundings: never recolor the actual track maps or vehicle canvases. */
+html body #trackSelect,html body #garageScreen{background:var(--ttr-ui-screen)!important;}
+html body #trackSelect .ttr-track-panel,html body #garageScreen .garage-panel,
+html body #raceConfig .ttr-mode-config-card,html body #loadingTrack .circuit-load-card,
+html body #ttrGarageLoading .ttr-garage-load-card,html body #retroSettings .v11-settings-card,
+html body #retroSettings .ttr-settings-choice-box,html body :is(#r24Panel,#r28Panel,#r29Panel,#r30Panel,#r31Panel) .r24-card,
+html body #r24Panel .r24-card.r44-tutorial-welcome,html body #pauseOverlay .pause-card{
+ background:var(--ttr-ui-surface)!important;border:2px solid var(--ttr-ui-frame)!important;
+ border-radius:var(--ttr-ui-radius)!important;box-shadow:0 12px 40px #0009!important;
+}
+html body :is(#raceConfig,#ttrGarageLoading,#r24Panel,#r28Panel,#r29Panel,#r30Panel,#r31Panel){background:#17132bd9!important;}
+html body #loadingTrack{background:var(--ttr-ui-screen)!important;}
+html body #trackSelect .ttr-track-preview,html body #garageScreen :is(.garage-stage,.garage-list),
+html body #loadingTrack :is(.circuit-load-side,.ttr-loading-guide),html body #r29Panel .r29-preview,
+html body #r28Panel .r24-card :is(.r28-tile,.r28-list-row),html body #r24Panel .r24-welcome{
+ background:var(--r44-dialog-tile)!important;border-color:var(--r44-dialog-border)!important;border-radius:var(--ttr-ui-radius)!important;
+}
+/* Same option vocabulary in the main menu, circuit picker, garage and pack tabs.
+   Layout, font sizes, labels, thumbnails, disabled/locked logic remain owned by existing UI. */
+html body #screen.v11-screen .v11-options .retro-option,
+html body #trackSelect .ttr-track-grid .ttr-track-card,
+html body #garageScreen #garageChoices .car-choice,
+html body #garageScreen #ttrGaragePacks .ttr-pack-button{
+ background:var(--ttr-ui-tile)!important;border:2px solid var(--ttr-ui-border)!important;
+ border-radius:var(--ttr-ui-radius)!important;color:var(--ttr-ui-text)!important;
+ box-shadow:var(--ttr-ui-shadow)!important;box-sizing:border-box;
+}
+html body #screen.v11-screen .v11-options .retro-option.selected,
+html body #trackSelect .ttr-track-grid .ttr-track-card.is-selected,
+html body #garageScreen #garageChoices .car-choice.active,
+html body #garageScreen #ttrGaragePacks .ttr-pack-button.active{
+ background:var(--ttr-ui-selected)!important;border-color:#fffad5!important;color:var(--ttr-ui-selected-text)!important;text-shadow:none!important;-webkit-text-stroke:0!important;
+}
+html body #garageScreen #garageChoices .car-choice :is(b,small),html body #trackSelect .ttr-track-card .ttr-track-info :is(b,small),html body #garageScreen #ttrGaragePacks .ttr-pack-button :is(b,span,small){color:inherit!important;}
+html body #garageScreen #garageChoices .car-choice.active :is(b,small),html body #trackSelect .ttr-track-card.is-selected .ttr-track-info :is(b,small),html body #garageScreen #ttrGaragePacks .ttr-pack-button.active :is(b,span,small){color:var(--ttr-ui-selected-text)!important;text-shadow:none!important;-webkit-text-stroke:0!important;}
+html body #trackSelect .ttr-track-card:disabled,html body #garageScreen #garageChoices .car-choice:disabled{opacity:.55!important;}
+html body #trackSelect .ttr-track-card canvas{border-radius:1px!important;}
+/* Standard actions and popup geometry; preserve the existing distinct danger/primary states. */
+html body #trackSelect :is(#trackSelectBack,#trackSelectClose),html body #raceConfig #raceConfigCancel,
+html body #loadingTrack #ttrLoadingBack,html body #ttrGarageLoading :is(#ttrGarageCancel,#ttrGarageRetry){
+ background:var(--ttr-ui-tile)!important;border:2px solid var(--ttr-ui-border)!important;color:var(--ttr-ui-text)!important;
+ border-radius:var(--ttr-ui-radius)!important;box-shadow:var(--ttr-ui-shadow)!important;
+}
+html body #trackSelect #trackSelectNext,html body #raceConfig #raceConfigStart,html body #loadingTrack #ttrLaunchRace,html body #garageScreen #garageSelect{
+ background:var(--ttr-ui-selected)!important;border:2px solid #fffad5!important;color:var(--ttr-ui-selected-text)!important;
+ border-radius:var(--ttr-ui-radius)!important;text-shadow:none!important;-webkit-text-stroke:0!important;
+}
+html body :is(#r24Panel,#r28Panel,#r29Panel,#r30Panel,#r31Panel) .r24-card :is(button,input:not([type=range]),select),
+html body #retroSettings .v11-settings-card :is(button,select,.ttr-quality-select,.ttr-diagnostic-toggle),
+html body #retroSettings .ttr-settings-choice-grid button,html body #raceConfig .ttr-mode-fields :is(label,select),
+html body #pauseOverlay :is(.pause-choice,.pause-audio,.pause-preview),html body #garageScreen :is(#r30Garage,#garageClose,#ttrRosterOpen){border-radius:var(--ttr-ui-radius)!important;}
+/* Also cover the dynamically injected collection dialog without changing its car art/locks. */
+html body :is(#ttrRosterPanel,#ttrRosterOverlay,#ttrRosterModal,#ttrCollection,#ttrCollectionScreen) :is(.panel,.ttr-roster-panel,.ttr-roster-card,.ttr-collection-panel){background:var(--ttr-ui-surface)!important;border-color:var(--ttr-ui-frame)!important;border-radius:var(--ttr-ui-radius)!important;}
+html body :is(#ttrRosterPanel,#ttrRosterOverlay,#ttrRosterModal,#ttrCollection,#ttrCollectionScreen) :is(button,article){border-radius:var(--ttr-ui-radius)!important;}
+html body #ttrGarageLoading .ttr-garage-load-bar,html body #loadingTrack .circuit-load-bar{
+ background:#17172c!important;border:1px solid var(--r44-dialog-border)!important;border-radius:var(--ttr-ui-radius)!important;overflow:hidden;
+}
+html body #ttrGarageLoading .ttr-garage-load-bar>i,html body #loadingTrack #loadingRaceFill{background:var(--ttr-ui-selected)!important;border-radius:0!important;}
+html body :is(#trackSelect,#garageScreen,#loadingTrack,#ttrGarageLoading,#raceConfig) :is(h2,h3){color:#ffe7a4!important;}
+/* Focus stays visible without substituting selection for keyboard focus. */
+html body :is(#trackSelect,#garageScreen,#raceConfig,#loadingTrack,#ttrGarageLoading) button:focus-visible{outline:2px solid #fffad5;outline-offset:1px;}
+
+html body #r24Panel .r44-tutorial-welcome footer button{border-radius:var(--ttr-ui-radius)!important;}
+
+/* R44 car set picker: same arcade surfaces; only the four displayed thumbnails load. */
+html body #onlineChoiceLayer .r44-car-picker{box-sizing:border-box;width:min(92vw,640px)!important;max-height:90vh!important;overflow:auto;background:var(--ttr-ui-surface)!important;border:2px solid var(--ttr-ui-frame)!important;border-radius:var(--ttr-ui-radius)!important;padding:clamp(8px,2vh,14px)!important;}
+html body #onlineChoiceLayer .r44-car-page-nav{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:8px;margin:6px 0;color:#ffe7a4;text-align:center;font-weight:800;font-size:clamp(11px,3vh,17px);}
+html body #onlineChoiceLayer .r44-car-picker .cars{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;touch-action:pan-y;max-height:none!important;overflow:visible!important;}
+html body #onlineChoiceLayer .r44-car-picker :is(.cars button,.r44-car-page-nav button,.ttr-online-choice-close){background:var(--ttr-ui-tile)!important;border:2px solid var(--ttr-ui-border)!important;border-radius:var(--ttr-ui-radius)!important;color:var(--ttr-ui-text)!important;box-shadow:var(--ttr-ui-shadow)!important;}
+html body #onlineChoiceLayer .r44-car-picker .cars button{display:flex!important;align-items:center;justify-content:flex-start;gap:8px;min-width:0;min-height:clamp(42px,16vh,72px);padding:4px 8px;text-align:left;font-size:clamp(11px,3.2vh,17px);}
+html body #onlineChoiceLayer .r44-car-picker .cars button[aria-pressed=true]{background:var(--ttr-ui-selected)!important;border-color:#fffad5!important;color:var(--ttr-ui-selected-text)!important;text-shadow:none!important;-webkit-text-stroke:0!important;}
+html body #onlineChoiceLayer .r44-car-picker button:disabled{opacity:.5!important;}html body #onlineChoiceLayer .r44-car-picker button:focus-visible{outline:2px solid #fffad5;outline-offset:1px;}
+.r44-online-car-thumb{width:clamp(36px,12vh,60px);height:clamp(28px,10vh,48px);object-fit:contain;flex:none;pointer-events:none;}.r44-car-picker .cars button span{min-width:0;overflow-wrap:anywhere;}
+
+/* R44 Final Polish — canonical violet surfaces, no gameplay changes. */
+:root{--ttr-ui-tile:linear-gradient(180deg,#49396e,#30264f);--ttr-ui-border:#a99ad9;--ttr-ui-selected-text:#241d3d;}
+html body .r44-online-wait,html body .r44-online-wait button,html body #retroSettings .v11-settings-card button#menuMute.mini-btn{border-radius:var(--ttr-ui-radius)!important;}
+html body #onlineChoiceLayer .r44-car-picker :is(.cars button,.r44-car-page-nav button,.ttr-online-choice-close){border-radius:2px!important;}
+html body #onlineChoiceLayer .r44-car-picker .r44-online-car-thumb{width:clamp(48px,17vh,84px)!important;height:clamp(38px,14vh,68px)!important;}
+html body #onlineModal .online-panel{box-sizing:border-box!important;display:grid!important;grid-template-rows:auto minmax(0,1fr) auto!important;max-height:calc(100dvh - 12px)!important;height:calc(100dvh - 12px)!important;overflow:hidden!important;background:var(--ttr-ui-surface)!important;border-color:var(--ttr-ui-frame)!important;border-radius:2px!important;padding:clamp(4px,1.3vh,9px)!important;}
+html body #onlineModal .online-main{min-height:0!important;overflow:hidden!important;display:grid!important;grid-template-columns:1.04fr 1fr!important;gap:6px!important;}
+html body #onlineModal .online-main>:is(.online-config,.online-room){min-height:0!important;overflow:auto!important;padding:5px!important;background:#24203e!important;border-color:#a99ad9!important;border-radius:2px!important;}
+html body #onlineModal :is(button,input,select,.online-member,.online-actions,.r29-lobby-avatar){border-radius:2px!important;}
+html body #onlineModal button:not([aria-pressed=true]):not(:disabled){background:var(--ttr-ui-tile)!important;border-color:var(--ttr-ui-border)!important;color:var(--ttr-ui-text)!important;}
+html body #onlineModal :is(input,select){background:#39305d!important;border-color:#a99ad9!important;}
+html body #onlineModal .online-head{gap:5px!important;padding:0 0 4px!important;min-height:0!important;}
+html body #onlineModal .online-head h2{font-size:clamp(13px,4vh,24px)!important;}
+html body #onlineModal .online-head button{min-height:24px!important;padding:3px 8px!important;}
+html body #onlineModal .online-fields{gap:4px!important;}
+html body #onlineModal .online-fields :is(input,button,select),html body #onlineModal .online-actions button{min-height:clamp(22px,7vh,38px)!important;font-size:clamp(10px,2.7vh,15px)!important;padding:3px 5px!important;}
+html body #onlineModal .online-footer{min-height:0!important;padding:3px 0 0!important;}
+html body #onlineModal #onlineStatus{font-size:clamp(9px,2.5vh,13px)!important;margin:0 0 3px!important;}
+html body #onlineModal .online-lobby-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important;}
+html body #onlineModal[data-r44-kind=private] :is(#onlinePublic,#r34RankedFind,#r35EventFind,#r38EventFind,#r40EliminationFind,#r40RankEliminationFind),html body #onlineModal[data-r44-kind=race] :is(#onlineCreate,#onlineJoin,#r40EliminationFind,#r40RankEliminationFind),html body #onlineModal[data-r44-kind=elimination] :is(#onlineCreate,#onlineJoin,#onlinePublic,#r34RankedFind,#r35EventFind,#r38EventFind){display:none!important;}
+html body #onlineModal[data-r44-kind=race] #onlineCode,html body #onlineModal[data-r44-kind=elimination] #onlineCode{display:none!important;}
+html body #onlineModal[data-r44-kind=race] label:has(>#onlineCode),html body #onlineModal[data-r44-kind=elimination] label:has(>#onlineCode){display:none!important;}
+.r44-quality{display:inline-flex;align-items:center;gap:4px;color:#c5bbd9;font:700 clamp(9px,2.5vh,13px)/1.1 system-ui;white-space:nowrap;}.r44-quality[data-quality=good]{color:#71df9b}.r44-quality[data-quality=medium]{color:#ffcb62}.r44-quality[data-quality=poor]{color:#ff8181}.r44-bars{display:inline-flex;gap:2px;align-items:flex-end;height:14px;}.r44-bars i{display:block;width:4px;background:currentColor;opacity:.22;}.r44-bars i.on{opacity:1}.r44-bars i:nth-child(1){height:5px}.r44-bars i:nth-child(2){height:9px}.r44-bars i:nth-child(3){height:14px}
+html body #onlineModal button#onlineStart:not(:disabled){background:var(--ttr-ui-selected)!important;border-color:#fffad5!important;color:var(--ttr-ui-selected-text)!important;}
+
+html body #retroSettings .v11-settings-card button#menuMute.mini-btn{border-radius:var(--ttr-ui-radius)!important;}

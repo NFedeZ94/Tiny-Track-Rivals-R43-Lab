@@ -1,0 +1,5 @@
+/* R16B.2: Android immersive launch; safe fallback to browser mode. */
+(()=>{'use strict';const root=document.documentElement;
+ function info(){const vv=window.visualViewport,cs=getComputedStyle(root);return {innerWidth,innerHeight,visualWidth:vv?.width??null,visualHeight:vv?.height??null,screenWidth:screen.width,screenHeight:screen.height,dpr:devicePixelRatio,fullscreen:!!document.fullscreenElement,standalone:matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,displayModeFullscreen:matchMedia('(display-mode: fullscreen)').matches,insets:Object.fromEntries(['top','right','bottom','left'].map(k=>[k,parseFloat(cs.getPropertyValue('--ttr-safe-'+k))||0]))};}
+ function enterOnTap(){if(!/Android/i.test(navigator.userAgent)||document.fullscreenElement||matchMedia('(display-mode: fullscreen)').matches||!document.fullscreenEnabled||typeof root.requestFullscreen!=='function')return;try{Promise.resolve(root.requestFullscreen()).catch(()=>{});}catch(_){} }
+ window.TTRImmersive=Object.freeze({enterOnTap,info});})();

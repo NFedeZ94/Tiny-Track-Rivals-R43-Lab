@@ -1,0 +1,5 @@
+/* Keep the complete results table in a single landscape panel. */
+.resultsPanel .results.classified{table-layout:fixed;width:100%}
+.resultsPanel .results.classified td.result-finish-time{width:24%;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.resultsPanel .results.classified td.result-gap:last-child{width:20%;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.resultsPanel .result-estimate-note{font-size:clamp(8px,1.7vh,12px);line-height:1.05;color:#cfe5ff;text-align:right;flex:0 0 auto;margin:0}

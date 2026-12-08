@@ -1,0 +1,58 @@
+{
+  "garden-bridge-70": {
+    "bounds": [
+      -75,
+      -446,
+      145,
+      464
+    ],
+    "anchor": [
+      2001.87424816697,
+      1400.7968387506007
+    ],
+    "faces": 1619,
+    "file": "garden-bridge-70.webp"
+  },
+  "garden-hose-70": {
+    "bounds": [
+      -527,
+      -397,
+      600,
+      489
+    ],
+    "anchor": [
+      786.167919793557,
+      1124.628677106876
+    ],
+    "faces": 4486,
+    "file": "garden-hose-70.webp"
+  },
+  "bath-towel-70": {
+    "bounds": [
+      -199,
+      -198,
+      401,
+      399
+    ],
+    "anchor": [
+      740.0000125654516,
+      1400.0000045158313
+    ],
+    "faces": 2990,
+    "file": "bath-towel-70.webp"
+  },
+  "bath-towel-flat": {
+    "bounds": [
+      -199,
+      -198,
+      401,
+      399
+    ],
+    "anchor": [
+      740.0000125654516,
+      1400.0000045158313
+    ],
+    "faces": 2990,
+    "file": "bath-towel-flat.webp"
+  }
+}

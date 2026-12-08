@@ -1,0 +1,26 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>TTR R22D - Diagnosi connessione</title><style>body{background:#121826;color:#eef2ff;font:16px system-ui;margin:24px;max-width:760px}button{padding:12px 16px;margin:6px 6px 6px 0;font:inherit;border:0;border-radius:8px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#222d40;padding:16px;border-radius:10px;font-size:14px}a{color:#8acbff}</style></head><body><h1>TTR - Diagnosi R44 GP1 SYNC</h1><p>Il test apre una stanza privata temporanea e la chiude subito. Non avvia gare e non modifica i salvataggi.</p><button id="run">Esegui diagnosi</button><button id="copy">Copia report</button><pre id="report">Pronto.</pre><p><a href="./">Torna al gioco</a></p><script src="js/r22-config.js?v=r22e-e3"></script><script>
+'use strict';
+const out=document.getElementById('report'),run=document.getElementById('run');
+const expected='';
+let lines=[];function log(s){lines.push(s);out.textContent=lines.join('\n');}
+async function probe(){run.disabled=true;lines=[];let ws,timer,phase='configurazione',done=false,start=performance.now();
+function finish(result){if(done)return;done=true;clearTimeout(timer);log('ESITO: '+result);if(ws&&ws.readyState<2)ws.close();run.disabled=false;}
+log('Origine: '+location.origin);log('Pagina: '+location.pathname);log('Endpoint: '+(window.TTRR22Config?.url||'MANCANTE'));
+if(window.TTRR22Config?.url!==expected){finish('Configurazione endpoint errata');return;}
+try{const r=await fetch('./version.txt?diagnosi='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(6000)});log('Build: HTTP '+r.status+' '+(await r.text()).trim().slice(0,100));}catch(e){log('Lettura build: '+e.message);}
+phase='apertura WebSocket';start=performance.now();
+try{ws=new WebSocket(expected);}catch(e){finish('Errore apertura: '+e.message);return;}
+function limit(ms){clearTimeout(timer);timer=setTimeout(()=>finish('Timeout: '+phase),ms);}
+limit(18000);
+ws.onopen=()=>{if(done)return;log('WebSocket APERTO in '+Math.round(performance.now()-start)+' ms');phase='attesa hello';limit(8000);};
+ws.onerror=()=>{if(!done)log('Evento WebSocket error durante: '+phase);};
+ws.onclose=e=>{if(!done){log('Chiusura: '+e.code+' / '+(e.reason||'nessun dettaglio'));finish('Connessione chiusa durante: '+phase);}};
+ws.onmessage=e=>{if(done)return;let d;try{d=JSON.parse(e.data);}catch(_){log('Frame non JSON');return;}
+if(d.type==='hello'&&phase==='attesa hello'){log('HELLO: '+d.release+' / '+d.engine+' / '+d.protocol);log('Gameplay: '+(d.gameplaySync||d.gameplayRevision));log('Circuiti: '+(d.tracks?.length??0)+'; vetture: '+(d.roster?.length??0));if(d.gameplaySync!=='R44-GAMEPLAY-UNIFICATION'||d.gameplayRevision!=='R22E-E3'||d.release!=='R22C.1-candidate'||d.engine!=='R22C.1-engine-candidate'||d.protocol!=='ttr-r16a-2'||d.authority!=='server'){finish('Versione server incompatibile');return;}phase='attesa pong';start=performance.now();limit(8000);ws.send(JSON.stringify({type:'ping',seq:1}));return;}
+if(d.type==='pong'&&d.seq===1&&phase==='attesa pong'){log('PING: '+Math.round(performance.now()-start)+' ms RTT');phase='creazione stanza';limit(10000);if(d.type==='pong'){ws.send(JSON.stringify({type:'snapshot_mode',mode:'binary-v1'}));ws.send(JSON.stringify({type:'create',name:'Diagnosi R22D',track:'colazione-turbo',car:0,capacity:2}));}return;}
+if(d.type==='error'){finish('Errore server durante '+phase+': '+String(d.message||'nessun dettaglio'));return;}
+if(d.type==='joined'&&phase==='creazione stanza'){log('STANZA PRIVATA CREATA');phase='chiusura stanza';limit(5000);ws.send(JSON.stringify({type:'leave'}));return;}
+if(d.type==='left'&&phase==='chiusura stanza'){log('STANZA CHIUSA');finish('PASS - collegamento e creazione stanza funzionanti');}
+};}
+run.onclick=probe;document.getElementById('copy').onclick=async()=>{try{await navigator.clipboard.writeText(out.textContent);}catch(_){const sel=window.getSelection(),r=document.createRange();r.selectNodeContents(out);sel.removeAllRanges();sel.addRange(r);}};
+</script></body></html>

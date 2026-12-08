@@ -1,0 +1,54 @@
+/* R15M16 — loading screen safe-area adaptation for iPhone notch */
+.circuit-loading{
+  position:fixed;
+  inset:0;
+  width:100vw;
+  height:100dvh;
+  box-sizing:border-box;
+  padding-top:max(12px, env(safe-area-inset-top));
+  padding-right:max(12px, env(safe-area-inset-right));
+  padding-bottom:max(12px, env(safe-area-inset-bottom));
+  padding-left:max(12px, env(safe-area-inset-left));
+  display:flex;
+  align-items:stretch;
+  justify-content:center;
+}
+@supports not (height: 100dvh){
+  .circuit-loading{height:100vh;}
+}
+.circuit-load-card{
+  width:min(1480px, 100%);
+  min-height:calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
+  box-sizing:border-box;
+  margin:0 auto;
+}
+@supports not (height: 100dvh){
+  .circuit-load-card{min-height:calc(100vh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));}
+}
+.circuit-load-head,
+.circuit-load-content,
+.circuit-load-footer{
+  box-sizing:border-box;
+}
+@media (max-width: 900px){
+  .circuit-loading{
+    padding-top:max(10px, env(safe-area-inset-top));
+    padding-right:max(10px, env(safe-area-inset-right));
+    padding-bottom:max(10px, env(safe-area-inset-bottom));
+    padding-left:max(10px, env(safe-area-inset-left));
+  }
+  .circuit-load-card{
+    width:100%;
+    min-height:calc(100dvh - max(10px, env(safe-area-inset-top)) - max(10px, env(safe-area-inset-bottom)));
+  }
+}
+
+/* R15M17: balanced title stack; keep the mode baseline and the header height. */
+#loadingTrack .circuit-load-head>div {display:flex;flex-direction:column;align-items:flex-start;}
+#loadingTrack .circuit-load-kicker {display:block;line-height:1.08;}
+#loadingTrack #loadingTrackName {margin:3px 0 0;line-height:1.0;}
+#loadingTrack #loadingMode {margin:7px 0 4px;line-height:1.08;}
+@media(max-height:470px) and (orientation:landscape){
+ #loadingTrack #loadingTrackName {margin-top:3px;}
+ #loadingTrack #loadingMode {margin-top:7px;margin-bottom:3px;}
+}

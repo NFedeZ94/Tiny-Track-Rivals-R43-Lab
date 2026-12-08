@@ -1,0 +1,14 @@
+'use strict';
+// Bounded durable queue for rare review signals only; no disk writes in simulation loop.
+const fs=require('node:fs/promises'),path=require('node:path'),{randomUUID}=require('node:crypto');
+const validId=s=>typeof s==='string'&&/^[a-f0-9-]{36}$/.test(s);
+function create(host,{directory,intervalMs=30000,maxPending=256}={}){
+ if(!path.isAbsolute(directory)||typeof host.automationReview!=='function')throw Error('Moderation outbox configuration');
+ const ready=fs.mkdir(directory,{recursive:true,mode:0o700}),inflight=new Map();let closed=false,draining=false;
+ const file=id=>path.join(directory,id+'.json');const syncDir=async()=>{const h=await fs.open(directory,'r');try{await h.sync();}finally{await h.close();}};
+ async function persist(id,raw){await ready;try{if(await fs.readFile(file(id),'utf8')!==raw)throw Error('Conflicting review');return;}catch(e){if(e.code!=='ENOENT')throw e;}if((await fs.readdir(directory)).filter(x=>x.endsWith('.json')).length>=maxPending)throw Error('Moderation outbox full');const tmp=path.join(directory,'.'+randomUUID()+'.tmp');let h;try{h=await fs.open(tmp,'wx',0o600);await h.writeFile(raw);await h.sync();await h.close();h=null;await fs.rename(tmp,file(id));await syncDir();}finally{if(h)await h.close();await fs.unlink(tmp).catch(()=>{});}}
+ function submit(entries){if(closed||!Array.isArray(entries)||entries.length<1||entries.length>8||!validId(entries[0]?.race)||entries.some(e=>e?.race!==entries[0].race))return Promise.reject(Error('Invalid review batch'));const id=entries[0].race,raw=JSON.stringify(entries);if(Buffer.byteLength(raw)>8192)return Promise.reject(Error('Review batch too large'));const prior=inflight.get(id);if(prior)return prior.raw===raw?prior.promise:Promise.reject(Error('Conflicting review'));const promise=(async()=>{await persist(id,raw);const reply=await host.automationReview(entries);if(!Array.isArray(reply)||reply.length!==entries.length||entries.some(e=>!reply.some(r=>r.pilot===e.pilot)))throw Error('Review commit not acknowledged');await fs.unlink(file(id));await syncDir();return reply;})().finally(()=>inflight.delete(id));inflight.set(id,{raw,promise});return promise;}
+ async function drain(){if(closed||draining)return;draining=true;try{await ready;for(const f of (await fs.readdir(directory)).filter(x=>/^[a-f0-9-]{36}\.json$/.test(x)).slice(0,8)){try{const entries=JSON.parse(await fs.readFile(path.join(directory,f),'utf8'));if(f!==entries[0]?.race+'.json')throw Error('Invalid review filename');await submit(entries);}catch(e){console.warn('[moderation outbox] pending:',f,e.message);}}}finally{draining=false;}}
+ const timer=setInterval(()=>drain().catch(e=>console.warn('[moderation outbox]',e.message)),intervalMs);timer.unref();return {submit,drain,close(){closed=true;clearInterval(timer);}};
+}
+module.exports={create};

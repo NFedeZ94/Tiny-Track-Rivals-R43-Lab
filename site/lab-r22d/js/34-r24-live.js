@@ -1,0 +1,33 @@
+/* R24: real server voting, no fabricated peers. Does not touch simulation or snapshots. */
+(()=>{'use strict';const $=id=>document.getElementById(id);let api,room=null,ownVote=null,roundKey='',queued=false,deadline=0,entry=null,initialized=false;
+const create=(tag,label)=>{const e=document.createElement(tag);if(label!==undefined)e.textContent=label;return e;};
+function button(label,fn){const b=create('button',label);b.type='button';b.onclick=fn;return b;}
+function box(){let el=$('r24LiveVote');if(!el){el=create('section');el.id='r24LiveVote';el.hidden=true;el.setAttribute('aria-label',window.TTRI18N.ui("Votazione circuito"));$('onlineMembers')?.after(el);}return el;}
+function name(id){return Array.from($('onlineTrack')?.options||[]).find(o=>o.value===id)?.textContent||String(id).replaceAll('-',' ');}
+function refresh(){const el=box();if(!el?.isConnected)return;const v=room?.vote;el.replaceChildren();el.hidden=!v||!room.public||room.started;if(el.hidden)return;const track=$('onlineTrack');if(track){track.disabled=true;api.sync?.();}
+ const title=create('strong',v.phase==='spin'?window.TTRI18N.ui("CIRCUITO ESTRATTO"):v.phase==='waiting'?window.TTRI18N.ui("IN ATTESA DEL SERVER"):'TRACK ROULETTE');el.append(title);
+ const phase=create('small',v.phase==='open'?window.TTRI18N.ui("Vota e premi Sono pronto"):v.phase==='voting'?window.TTRI18N.ui("Votazione in corso"):v.phase==='spin'?window.TTRI18N.ui("Estrazione del server"):window.TTRI18N.ui("Gara in coda"));phase.id='r24LivePhase';el.append(phase);
+ const grid=create('div');grid.className='r24-live-grid';(v.candidates||[]).forEach((id,i)=>{const b=button(name(id),()=>api.send({type:'vote',track:id}));const n=Number(v.counts?.[i])||0;const w=Number(v.weights?.[i])||0;const total=(v.weights||[]).reduce((a,b)=>a+Number(b||0),0);b.append(create('small',n+' '+(n===1?window.TTRI18N.ui("voto"):window.TTRI18N.ui("voti"))+(total?' · '+Math.round(w/total*100)+'%':'')));b.disabled=!['open','voting'].includes(v.phase);b.setAttribute('aria-pressed',String(ownVote===id));if(v.selected===id)b.classList.add('r24-live-winner');grid.append(b);});el.append(grid);
+ if(v.selected)el.append(create('small',window.TTRI18N.ui("Selezionato:")+" "+name(v.selected)));
+ // The R22 server uses four tracks and one base ticket per candidate. Report this accurately.
+ if(v.phase==='open'||v.phase==='voting')el.append(create('small',room.ranked?window.TTRI18N.ui("Estrazione ponderata sui voti effettivi."):window.TTRI18N.ui("Le probabilità includono un biglietto iniziale per circuito.")));
+}
+function receive(d){if(!d||typeof d.type!=='string')return;
+ if(d.type==='room_state'){const key=d.code+':'+(d.vote?.round??'');if(key!==roundKey){roundKey=key;ownVote=null;}room=d;queued=false;deadline=Date.now()+Math.max(0,Number(d.vote?.remainingMs)||0);queueMicrotask(refresh);}
+ if(d.type==='vote_self'){ownVote=d.track;refresh();}
+ if(d.type==='queue_state'){queued=true;window.TTRR45Availability?.queue(d.position);queueMicrotask(()=>{$('onlineStatus').textContent=window.TTRI18N.ui("In coda · posizione")+" "+d.position;const e=$('r24CancelQueue');if(e)e.hidden=false;});}
+ if(['joined','queue_cancelled','left','room_closed','error'].includes(d.type)){queued=false;window.TTRR45Availability?.clearQueue();if(d.type!=='joined'&&d.type!=='error'){room=null;ownVote=null;refresh();}const e=$('r24CancelQueue');if(e)e.hidden=true;}
+ if(d.type==='start'){room=null;refresh();}
+ if(d.type==='return_wait')queueMicrotask(()=>{$('onlineStatus').textContent=window.TTRI18N.ui("Attesa del rientro degli altri piloti…");});
+ if(d.type==='round_reset'){room=null;ownVote=null;roundKey='';refresh();}
+}
+function result(){if($('r24ReturnLobby'))return;const screen=$('screen');if(!screen)return;const b=button(window.TTRI18N.ui("TORNA ALLA SALA"),()=>{b.disabled=true;api.returnLobby();});b.id='r24ReturnLobby';screen.append(b);}
+function clear(){window.TTRR45Availability?.clearQueue();room=null;ownVote=null;roundKey='';queued=false;refresh();const b=$('r24CancelQueue');if(b)b.hidden=true;}
+function setup(){const modal=$('onlineModal');if(!modal||$('r24MainReturn'))return;const head=modal.querySelector('.online-head');if(head){if(window.TTRR29){const a=window.TTRR29.portrait();a.classList.add('r29-lobby-avatar');a.title=window.TTRI18N.ui("Il tuo avatar locale");head.prepend(a);}const back=button(window.TTRI18N.ui("MENU TTR"),()=>{api.quit();if(!window.TTRR44Embedded?.leave())location.assign('../');});back.id='r24MainReturn';head.append(back);}const footer=modal.querySelector('.online-race-actions');if(footer){const cancel=button(window.TTRI18N.ui("Annulla coda"),()=>api.send({type:'cancel_queue'}));cancel.id='r24CancelQueue';cancel.hidden=true;footer.append(cancel);}box();
+ const original=$('onlineBtn');if(!original)return;
+}
+function enter(){setup();if(!entry)return;const p=entry;entry=null;api.open();window.TTRR45Availability?.mount($('onlineModal').querySelector('.online-footer'),()=>!$('onlineModal').hidden&&!room?.started);if(p.name)$('onlineName').value=p.name;$('onlineName').readOnly=true;$('onlineName').disabled=true;if(Number.isInteger(p.car)&&p.car>=0&&p.car<20){$('onlineCar').value=String(p.car);api.sync();}if(p.kind==='public'){if(p.mode==='elimination'){window.TTRR41FocusElimination=true;$('onlineStatus').textContent=window.TTRI18N.ui(window.TTRI18N.ui("Eliminazione casuale o classificata · verifica nella lobby"));}else{$('onlineStatus').textContent=window.TTRI18N.ui("Gara veloce: scegli la vettura e premi Cerca pubblica.");$('onlinePublic')?.focus();}}else if(p.code&&$('onlineCode')){$('onlineCode').value=p.code;$('onlineJoin')?.focus();}else $('onlineCreate')?.focus();}
+function init(adapter){api=adapter;if(initialized)return;initialized=true;const q=new URLSearchParams(location.search).get('entry');if(['public','private'].includes(q)){entry={kind:q,mode:new URLSearchParams(location.search).get('mode')==='elimination'?'elimination':'race'};const code=new URLSearchParams(location.search).get('room');if(q==='private'&&/^[A-Z0-9]{4,8}$/.test(code||''))entry.code=code;try{const p=JSON.parse(sessionStorage.getItem('ttr_r24_handoff')||'null');sessionStorage.removeItem('ttr_r24_handoff');if(p&&p.kind===q&&Date.now()-p.at<120000&&typeof p.name==='string'&&p.name.length<=18)entry={...entry,...p};}catch(_){}history.replaceState(null,'',location.pathname);}
+ setInterval(()=>{if(!room?.vote||room.vote.phase!=='voting')return;const p=$('r24LivePhase');if(p)p.textContent=window.TTRI18N.ui("Votazione")+" · "+Math.ceil(Math.max(0,deadline-Date.now())/1000)+' s';},250);
+}
+window.TTRR24Live={init,enter,receive,clear,refresh,result,embeddedEntry:p=>{entry=p;enter();}};})();

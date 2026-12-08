@@ -1,0 +1,53 @@
+/* R15M12 — settings-only arcade controls. Native selects, checkboxes and events retained. */
+body #retroSettings .v11-settings-card{--ttr-setting-bg:#293f7c;--ttr-setting-border:#a3caff;--ttr-setting-ink:#ffe7a4;--ttr-setting-height:clamp(31px,8.5vh,42px);--ttr-setting-font:800 clamp(11px,3.1vh,15px)/1.12 Impact,'Arial Narrow','Arial Black',Arial,sans-serif;width:min(750px,96vw);}
+body #retroSettings .ttr-v66-settings-common .mini-btn,body #retroSettings #settingsLanguage,body #retroSettings .ttr-quality-row button.mini-btn,body #retroSettings .ttr-quality-row .ttr-quality-select,body #retroSettings .ttr-quality-row .ttr-diagnostic-toggle{box-sizing:border-box;min-height:var(--ttr-setting-height);height:var(--ttr-setting-height);border:2px solid var(--ttr-setting-border)!important;border-radius:5px!important;background:var(--ttr-setting-bg)!important;color:var(--ttr-setting-ink)!important;font:var(--ttr-setting-font)!important;text-transform:uppercase;box-shadow:none!important;text-shadow:none!important;margin:0!important;padding:4px 8px!important;cursor:pointer;touch-action:manipulation;}
+body #retroSettings #settingsLanguage,body #retroSettings #ttrQuality{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23ffe7a4' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 8px center!important;background-size:13px 13px!important;padding-right:27px!important;}
+body #retroSettings #settingsLanguage option,body #retroSettings #ttrQuality option{background:#172957;color:#ffe7a4;}
+body #retroSettings .ttr-quality-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:9px 0 0;}
+body #retroSettings .ttr-diagnostic-controls,body #retroSettings .ttr-diagnostic-actions{display:contents;}
+body #retroSettings .ttr-quality-row .ttr-quality-select{grid-area:1/1;display:flex;align-items:center;gap:7px;padding-right:0!important;}
+body #retroSettings .ttr-quality-select>span{flex:0 0 auto;border-right:1px solid #a3caff;padding-right:7px;}
+body #retroSettings .ttr-quality-row #ttrQuality{flex:1 1 0;width:0;min-width:0;min-height:0;height:100%;border:0!important;border-radius:0!important;background-color:transparent!important;color:inherit!important;font:inherit!important;padding:0 27px 0 0!important;text-transform:uppercase;box-shadow:none!important;cursor:pointer;}
+body #retroSettings .ttr-quality-row .ttr-diagnostic-toggle{grid-area:1/2;display:flex;align-items:center;justify-content:center;gap:7px;}
+body #retroSettings #ttrPerfToggle{flex:0 0 auto;width:16px;height:16px;margin:0;accent-color:#52b4fa;cursor:pointer;}
+body #retroSettings .ttr-quality-row button.mini-btn{display:flex;align-items:center;justify-content:center;gap:6px;white-space:normal;text-align:center;min-width:0;width:100%;}
+body #retroSettings #ttrPerfCopy{grid-area:1/3;}body #retroSettings #ttrPerfExport{grid-area:2/1;}body #retroSettings #ttrPerfAnomalies{grid-area:2/2;}body #retroSettings #ttrPerfHistoryClear{grid-area:2/3;}
+body #retroSettings #ttrPerfHistoryStatus{grid-area:3/1/4/4;margin:0;color:#cdeaf6;font:750 11px/1.2 system-ui,sans-serif;text-align:left;}
+body #retroSettings .ttr-quality-row button.mini-btn::before{content:"";display:block;flex:0 0 auto;width:1.1em;height:1.1em;background:currentColor;-webkit-mask:var(--report-icon) center/contain no-repeat;mask:var(--report-icon) center/contain no-repeat;}
+body #retroSettings .ttr-quality-row :is(button,select,input):focus-visible,body #retroSettings #settingsLanguage:focus-visible,body #retroSettings .ttr-v66-settings-common .mini-btn:focus-visible{outline:2px solid #ffe7a4;outline-offset:2px;}
+body #retroSettings .ttr-quality-row .ttr-quality-select:focus-within,body #retroSettings .ttr-quality-row .ttr-diagnostic-toggle:focus-within{border-color:#ffe7a4!important;}
+body #retroSettings .ttr-quality-row button:active,body #retroSettings .ttr-v66-settings-common .mini-btn:active{filter:brightness(1.15);}
+@media (max-width:740px) and (orientation:landscape){body #retroSettings .audio-settings{grid-template-columns:repeat(4,minmax(0,1fr));}body #retroSettings .v11-settings-card{--ttr-setting-font:800 clamp(10px,2.9vh,13px)/1.1 Impact,'Arial Narrow','Arial Black',Arial,sans-serif;}body #retroSettings .ttr-quality-row button.mini-btn{gap:4px;padding:3px 4px!important;}}
+@media (max-width:560px) and (orientation:portrait){body #retroSettings .ttr-quality-row{grid-template-columns:repeat(2,minmax(0,1fr));}body #retroSettings #ttrPerfCopy{grid-area:2/1;}body #retroSettings #ttrPerfExport{grid-area:2/2;}body #retroSettings #ttrPerfAnomalies{grid-area:3/1;}body #retroSettings #ttrPerfHistoryClear{grid-area:3/2;}body #retroSettings #ttrPerfHistoryStatus{grid-area:4/1/5/3;}}
+body #retroSettings #ttrPerfCopy{--report-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M5%203h9l5%205v13H5z%20M14%203v6h5%20M8%2012h8%20M8%2016h8%22%2F%3E%3C%2Fsvg%3E");}
+body #retroSettings #ttrPerfExport{--report-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M12%203v12m-5-5%205%205%205-5M4%2015v5h16v-5%22%2F%3E%3C%2Fsvg%3E");}
+body #retroSettings #ttrPerfAnomalies{--report-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Crect%20x%3D%228%22%20y%3D%228%22%20width%3D%2212%22%20height%3D%2213%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M16%208V3H4v13h4%22%2F%3E%3C%2Fsvg%3E");}
+body #retroSettings #ttrPerfHistoryClear{--report-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M4%206h16M9%206V3h6v3M6%206l1%2015h10l1-15M10%2010v7m4-7v7%22%2F%3E%3C%2Fsvg%3E");}
+
+#retroSettings .ttr-settings-choice-layer{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:#101839dc;padding:12px;box-sizing:border-box;}
+#retroSettings .ttr-settings-choice-box{width:min(440px,88vw);max-height:90vh;overflow:auto;background:#182b57;border:2px solid #a3caff;border-radius:12px;padding:12px;color:#ffe7a4;text-align:center;box-shadow:0 12px 30px #0008;}
+#retroSettings .ttr-settings-choice-box h3{margin:0 0 10px;font:900 clamp(14px,4vh,21px)/1.15 system-ui;}
+#retroSettings .ttr-settings-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+#retroSettings .ttr-settings-choice-grid button,#retroSettings #ttrSettingsLanguageButton{min-height:32px;background:#293f7c;color:#ffe7a4;border:2px solid #a3caff;border-radius:5px;font:800 clamp(10px,3vh,14px)/1.1 system-ui;cursor:pointer;}
+#retroSettings .ttr-settings-choice-grid button[aria-pressed=true]{border-color:#ffe7a4;background:#4169a4;}
+
+/* ELIM1: native-free settings choices */
+#retroSettings .ttr-settings-choice-box{position:relative;padding:14px 15px 12px;max-height:85dvh;}
+#retroSettings .ttr-settings-choice-box:not(.is-confirm) h3{padding:0 36px;}
+#retroSettings .ttr-settings-choice-box .ttr-choice-close{position:absolute;top:3px;right:4px;width:40px;height:40px;background:transparent;border:0;color:#ffe7a4;font:900 28px/1 system-ui;padding:0;cursor:pointer;}
+#retroSettings .ttr-settings-choice-grid button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:4px 8px;}
+#retroSettings .ttr-lang-flag{width:29px;height:20px;object-fit:contain;flex:0 0 auto;vertical-align:middle;}
+#retroSettings #ttrSettingsLanguageButton{display:flex;align-items:center;justify-content:center;gap:6px;}
+#retroSettings .ttr-settings-choice-grid button.ttr-choice-danger{color:#ff6969!important;background:#293f7c!important;}
+/* ELIM2: native-free choices, centered value and common close-button styling. */
+body #retroSettings .ttr-quality-row #ttrQuality{padding:0 27px!important;text-align:center;line-height:1.05;white-space:normal;overflow-wrap:normal;}
+#retroSettings .ttr-settings-choice-grid button{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;text-transform:uppercase;gap:2px;min-height:44px;padding:5px 9px;}
+#retroSettings .ttr-settings-choice-grid button:has(.ttr-lang-flag){padding-inline:36px;}
+#retroSettings .ttr-settings-choice-grid button .ttr-lang-flag{position:absolute;left:4px;top:50%;transform:translateY(-50%);}
+#retroSettings .ttr-choice-label{display:block;width:100%;text-align:center;}
+#retroSettings .ttr-choice-selected{display:block;font:800 9px/1.1 system-ui,sans-serif;text-align:center;color:#ffe7a4;}
+#retroSettings .ttr-settings-choice-box .ttr-choice-close{top:5px;right:6px;min-width:40px;height:40px;width:40px;background:#e6b541;border:2px solid #fff2bf;color:#111c46;border-radius:0;font:900 clamp(16px,4vh,24px)/1 system-ui;padding:2px 6px;box-sizing:border-box;cursor:pointer;}
+#retroSettings .ttr-choice-close:active{filter:brightness(1.15);}
+#retroSettings .ttr-choice-close:focus-visible{outline:2px solid #ffe7a4;outline-offset:2px;}
+@media (max-height:420px) and (orientation:landscape){#retroSettings .ttr-settings-choice-grid button{min-height:36px;padding-block:3px;}#retroSettings .ttr-settings-choice-box .ttr-choice-close{height:34px;min-width:34px;width:34px;}}
+

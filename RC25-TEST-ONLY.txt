@@ -1,0 +1,1 @@
+RC25 real play: separate test origin and new isolated database only. No public promotion, no production accounts. One active race, eight players.

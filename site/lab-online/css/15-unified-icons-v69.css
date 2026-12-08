@@ -1,0 +1,23 @@
+
+/* v0.13.6.70: a single canonical SVG is shared by selected menu, pause/resume and sound test. */
+:root{--ttr-v69-upcoming:url("../assets/images/ui/cursor-unified.svg");--ttr-v69-approved-arrow:url("../assets/images/ui/cursor-play.svg");}
+#screen.v11-screen .v11-head{justify-content:flex-start;}
+/* The data-i18n pipeline writes textContent; the icon is CSS and survives language changes. */
+#resumeRace.ttr-v69-arrow-action,
+#retroSettings #audioTest.ttr-v69-arrow-action{position:relative!important;box-sizing:border-box!important;}
+#resumeRace.ttr-v69-arrow-action{padding-left:clamp(42px,7vw,63px)!important;}
+#retroSettings #audioTest.ttr-v69-arrow-action{padding-left:clamp(27px,4vw,40px)!important;}
+#resumeRace.ttr-v69-arrow-action::before,
+#retroSettings #audioTest.ttr-v69-arrow-action::before{content:""!important;position:absolute!important;display:block!important;left:clamp(8px,1.2vw,15px)!important;top:50%!important;width:clamp(17px,3.9vh,28px)!important;height:clamp(17px,3.9vh,28px)!important;background-image:var(--ttr-v69-approved-arrow)!important;background-repeat:no-repeat!important;background-size:contain!important;background-position:center!important;transform:translate3d(0,-50%,0);animation:ttrV67Selector .78s ease-in-out infinite!important;pointer-events:none!important;}
+#retroSettings #audioTest.ttr-v69-arrow-action::before{left:clamp(4px,.8vw,9px)!important;width:clamp(15px,3vh,22px)!important;height:clamp(15px,3vh,22px)!important;}
+/* Locked-content padlock: same retro palette/outline as all menu icons. */
+.ttr-v69-upcoming{position:relative!important;color:transparent!important;}
+.ttr-v69-upcoming::before{content:""!important;position:absolute!important;display:block!important;inset:0!important;margin:auto!important;width:min(36px,72%)!important;height:min(36px,84%)!important;background-image:var(--ttr-v69-upcoming)!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;pointer-events:none!important;}
+#trackSelect .ttr-track-empty.ttr-v69-upcoming::before{width:27px!important;height:27px!important;}
+.ttr-roster-placeholder.ttr-v69-upcoming::before{width:27px!important;height:27px!important;}
+.career-mission-icon.ttr-v69-upcoming::before{width:clamp(21px,5vh,30px)!important;height:clamp(21px,5vh,30px)!important;}
+#careerCircuitCatalog .ttr-career-circuit:not(.ready){padding-right:13px;position:relative;}
+#careerCircuitCatalog .ttr-career-circuit:not(.ready)::after{content:"";display:inline-block;vertical-align:-2px;width:11px;height:11px;margin-left:3px;background:var(--ttr-v69-upcoming) center/contain no-repeat;}
+@media(prefers-reduced-motion:reduce){#resumeRace.ttr-v69-arrow-action::before,#retroSettings #audioTest.ttr-v69-arrow-action::before{animation:none!important;}}
+/* v74 · Tuono V8 thumbnails remain unmirrored, matching the other vehicles. */
+

@@ -1,0 +1,25 @@
+
+/* All SEVEN mode/navigation glyphs obey the same foreground palette, contrast and dimensions. */
+#screen.v11-screen .v11-options #garageBtn:not(.selected),
+#screen.v11-screen .v11-options #settingsBtn:not(.selected){color:#fff0b4!important;}
+#screen.v11-screen .v11-options #garageBtn.selected,
+#screen.v11-screen .v11-options #settingsBtn.selected{color:#152451!important;}
+#screen.v11-screen .v11-options #garageBtn::after,
+#screen.v11-screen .v11-options #settingsBtn::after{
+  content:""!important;background-color:currentColor!important;opacity:.95!important;
+  width:clamp(18px,3.9vh,25px)!important;height:clamp(18px,3.9vh,25px)!important;
+  mask-repeat:no-repeat;mask-position:center;mask-size:contain;
+  -webkit-mask-repeat:no-repeat;-webkit-mask-position:center;-webkit-mask-size:contain;
+}
+#screen.v11-screen .v11-options #garageBtn::after{
+  -webkit-mask-image:url("../assets/images/ui/garage.svg")!important;
+  mask-image:url("../assets/images/ui/garage.svg")!important;
+}
+#screen.v11-screen .v11-options #settingsBtn::after{
+  -webkit-mask-image:url("../assets/images/ui/settings.svg")!important;
+  mask-image:url("../assets/images/ui/settings.svg")!important;
+}
+@media(max-width:620px) and (orientation:landscape){
+  #screen.v11-screen .v11-options #garageBtn::after,
+  #screen.v11-screen .v11-options #settingsBtn::after{width:18px!important;height:18px!important;}
+}

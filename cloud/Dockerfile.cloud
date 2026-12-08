@@ -1,0 +1,22 @@
+FROM node:22-bookworm-slim
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-venv chromium ca-certificates && rm -rf /var/lib/apt/lists/* \
+ && python3 -m venv /opt/ttr-python && /opt/ttr-python/bin/pip install --no-cache-dir playwright==1.57.0
+COPY server-foundation/ ./server-foundation/
+COPY r29/js/37-r29-core.js ./r29/js/37-r29-core.js
+COPY r30/js/39-r30-core.js ./r30/js/39-r30-core.js
+COPY extension/js/35-r28-core.js ./extension/js/35-r28-core.js
+COPY r33/js/46-r33-career.js ./r33/js/46-r33-career.js
+COPY r36/ ./r36/
+COPY r37/server/ ./r37/server/
+COPY r38/server/ ./r38/server/
+COPY r39/ ./r39/
+COPY r41/js/ ./r41/js/
+COPY r42/js/ ./r42/js/
+COPY ci/r39-engine-browser.py ./ci/r39-engine-browser.py
+RUN mkdir -p /data /trusted-site && chown node:node /data
+USER node
+ENV TTR_DB_PATH=/data/pilots.db PORT=8080 CHROMIUM=/usr/bin/chromium TTR_R39_PYTHON=/opt/ttr-python/bin/python TTR_R39_SITE=/trusted-site
+VOLUME ["/data"]
+EXPOSE 8080
+CMD ["node","server-foundation/http.cjs"]

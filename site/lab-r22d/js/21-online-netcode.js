@@ -1,0 +1,113 @@
+/* TTR .160: tick-based playback and bounded client-side visual correction.
+ * No authoritative game state is written here. All times are monotonic ms. */
+(()=>{'use strict';
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), angle=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
+// R16B.2: server tick clock with a resilient interpolation reserve.
+function timeline(){return {offset:null,jitter:0,delay:115,lastTick:null,lastAt:null,play:null,localPlay:null,gaps:0,duplicates:0,lateness:[],gapExcess:[],offsets:[],underruns:0,heldFrames:0,localHeldFrames:0,reserve:null,delayPeak:115,recoveryFrames:0,maxPresentationLagMs:0,lagSamples:[],reserveSamples:[],nextMetricAt:0};}
+function observe(t,tick,now){if(!Number.isSafeInteger(tick)||tick<0||!Number.isFinite(now))return false;if(t.lastTick!==null&&tick<=t.lastTick){t.duplicates++;return false;}
+ const ms=tick*1000/60,offset=now-ms;
+ if(t.lastTick!==null){const actual=now-t.lastAt,expected=(tick-t.lastTick)*1000/60;t.jitter=.85*t.jitter+.15*Math.abs(actual-expected);if(actual>150)t.gaps++;append(t.gapExcess,Math.max(0,actual-50),40);append(t.lateness,Math.max(0,offset-t.offset),40);}
+ append(t.offsets,offset,120);const floor=Math.min(...t.offsets);t.offset=t.offset===null?floor:Math.min(floor,t.offset+.8);
+ const target=clamp(85+Math.max(3*t.jitter,quantile(t.lateness,.95)||0,quantile(t.gapExcess,.95)||0),95,280);
+ // Fast attack, measured release: an isolated stall must not inflate reserve for many seconds.
+ t.delay+=clamp(target-t.delay,-2,40);t.delayPeak=Math.max(t.delayPeak,t.delay);t.lastTick=tick;t.lastAt=now;return true;}
+function playback(t,now,dt){if(t.offset===null)return null;const latest=t.lastTick*1000/60,target=now-t.offset-t.delay,limit=latest+100;
+ if(t.play===null)t.play=Math.min(target,latest);else{const step=clamp(dt*1000,0,100),delta=target-t.play,reserve=latest-t.play;const recovering=delta>80&&reserve>=90;let rate=1+clamp(delta*.0018,-.20,recovering?.18:.08);if(recovering&&rate>1.08&&step>0)t.recoveryFrames++;if(reserve<30&&delta>0)rate=Math.min(rate,clamp(.82+reserve*.004,.65,1));const prev=t.play;t.play=Math.max(prev,Math.min(limit,prev+step*rate));if(step>0&&t.play<=prev+1e-6)t.heldFrames++;}
+ t.reserve=latest-t.play;if(t.play>latest)t.underruns++;
+ const lag=Math.max(0,now-t.offset-t.play);t.maxPresentationLagMs=Math.max(t.maxPresentationLagMs,lag);
+ if(now>=t.nextMetricAt){append(t.lagSamples,lag,480);append(t.reserveSamples,t.reserve,480);t.nextMetricAt=now+250;}
+ return t.play;}
+// The local presentation clock is advanced once per frame, never per car.
+function localPlayback(t,now,rtt,dt,debt=0){if(t.lastTick===null)return null;const latest=t.lastTick*1000/60,limit=latest+(debt>250?75:100),target=Math.min(limit-25,now-t.offset+clamp((rtt??90)/2,0,25)-20);
+ if(t.localPlay===null)t.localPlay=Math.min(target,latest+65);else{const step=clamp(dt*1000,0,100),prev=t.localPlay,rate=Math.min(1+clamp((target-prev)*.003,-.25,.08),clamp((limit-prev)/35,.30,1.08));t.localPlay=Math.max(prev,Math.min(limit,prev+step*rate));if(step>0&&t.localPlay<=prev+1e-6)t.localHeldFrames++;}return t.localPlay;}
+// Replay from the snapshot tick to the visual clock using server-acknowledged
+// controls and timestamped outstanding inputs; the physics server is unchanged.
+// Same time reference across prediction and authoritative interpolation. A late
+// packet may require catching up, never revisiting an older rendered tick.
+function localHorizon(previous,target,latest,dt,special=false){
+ if(!Number.isFinite(target))return previous??null;
+ // One horizon for ordinary driving and supported decks. Never pause merely
+ const limit=latest+100,desired=Math.min(target,limit-25);
+ if(!Number.isFinite(previous))return desired;
+ if(previous<latest-180)return Math.max(previous,desired);
+ return Math.max(previous,Math.min(limit,previous+clamp(dt*1000,0,100)*Math.min(1+clamp((desired-previous)*.004,-.22,.12),clamp((limit-previous)/35,.30,1.12))));
+}
+function replayLead(tick,previousMs,rtt,debt,near){const latest=tick*1000/60,cap=debt>250?55:100;return clamp(Number.isFinite(previousMs)?previousMs-latest:clamp((rtt??90)/2,0,20),0,cap);}
+function followPlayback(prev,target,limit,dt,near=false){const catchup=!near&&target-prev>80&&limit-100-prev>=90;const advance=clamp(dt*1000,0,100)*(1+clamp((target-prev)*.003,-.30,catchup?.18:.08));return Math.max(prev,Math.min(limit,prev+advance));}
+function correctionLimit(speed,near=false){return clamp(Math.abs(speed)*(near?.18:.26),18,near?48:78);}
+// Shape-preserving Hermite interpolation: tangents are derived from actual
+// neighboring samples, not commanded speed. Never overshoot the interval.
+function smoothAxis(p,a,b,q,ta,tb,tp,tq,u){const span=tb-ta,d=b-a;if(!Number.isFinite(d)||Math.abs(d)<1e-8||span<=0)return a+d*u;const v=d/span;
+ const tangent=(l,r)=>l*r>0?2*l*r/(l+r):0;let m0=Number.isFinite(p)&&ta>tp?tangent((a-p)/(ta-tp),v):v,m1=Number.isFinite(q)&&tq>tb?tangent(v,(q-b)/(tq-tb)):v;
+ m0=clamp(m0/v,0,2)*d;m1=clamp(m1/v,0,2)*d;const u2=u*u,u3=u2*u;return clamp((2*u3-3*u2+1)*a+(u3-2*u2+u)*m0+(-2*u3+3*u2)*b+(u3-u2)*m1,Math.min(a,b),Math.max(a,b));}
+function continuousPair(a,b){if(!a||!b||b.ms<=a.ms||b.ms-a.ms>120)return false;const x=a.visual||{},y=b.visual||{};return ![x,y].some(v=>v.tableFalling||v.bridgeFalling||v.boxTransit||v.gardenFallLatched||v.oilSpin||v.jump>0)&&!!x.onBridge===!!y.onBridge&&x.gardenBranch===y.gardenBranch&&Math.hypot(a.vx||0,a.vy||0)<12&&Math.hypot(b.vx||0,b.vy||0)<12&&a.s*b.s>=0&&Math.hypot(b.x-a.x,b.y-a.y)<=Math.max(12,(Math.max(Math.abs(a.s),Math.abs(b.s))+40)*(b.ms-a.ms)/1000);}
+function pose(frames,target,maxExtra=100,local=false){if(!frames?.length||target===null)return null;let i=0;while(i<frames.length-2&&frames[i+1].ms<=target)i++;const a=frames[i],b=frames[i+1];if(!b||target<=a.ms){if(b||target<=a.ms)return a;}if(b&&target<=b.ms){const u=clamp((target-a.ms)/(b.ms-a.ms||1),0,1);const p=frames[i-1],q=frames[i+2],curved=continuousPair(a,b)&&continuousPair(p,a)&&continuousPair(b,q);const axis=k=>curved?smoothAxis(p[k],a[k],b[k],q[k],a.ms,b.ms,p.ms,q.ms,u):a[k]+(b[k]-a[k])*u;return {x:axis('x'),y:axis('y'),a:a.a+angle(b.a,a.a)*u,s:a.s+(b.s-a.s)*u,visual:blendVisual(a.visual,b.visual,u)};}
+ const l=frames[frames.length-1],prev=frames[frames.length-2],special=l.visual&&(l.visual.onBridge||l.visual.jump>0||l.visual.boxTransit>0||l.visual.tableFalling>0||l.visual.bridgeFalling>0||l.visual.gardenFallLatched);const discontinuous=l.visual&&(l.visual.tableFalling>0||l.visual.bridgeFalling>0||l.visual.boxTransit>0||l.visual.gardenFallLatched);const dt=clamp((target-l.ms)/1000,0,Math.min(maxExtra,discontinuous||special&&!local?35:100)/1000);
+ let vx=Math.cos(l.a)*l.s+(l.vx||0),vy=Math.sin(l.a)*l.s+(l.vy||0);const span=prev?(l.ms-prev.ms)/1000:0;
+ if(span>0&&span<=.15){vx=(l.x-prev.x)/span;vy=(l.y-prev.y)/span;const speed=Math.hypot(vx,vy),cap=Math.abs(l.s)+Math.hypot(l.vx||0,l.vy||0)+40;if(speed>cap&&speed>0){vx*=cap/speed;vy*=cap/speed;}}
+ const yaw=span>0&&span<=.15?clamp(angle(l.a,prev.a)/span,-5,5):0;
+ // Continue a measured turn only when three samples agree on direction and
+ // the car is actually moving. Falls, collisions and blocked cars stay linear.
+ const pp=frames[frames.length-3],before=pp&&prev?angle(prev.a,pp.a)/((prev.ms-pp.ms)/1000):0,move=Math.hypot(vx,vy);
+ if(!special&&continuousPair(pp,prev)&&continuousPair(prev,l)&&Math.abs(yaw)>.08&&yaw*before>0&&Math.abs(yaw-before)<2&&move>20&&Math.hypot(l.vx||0,l.vy||0)<12){const theta=yaw*(span+dt)*.5,cs=Math.cos(theta),sn=Math.sin(theta),scale=Math.sin(yaw*dt/2)/(yaw*dt/2||1);const x=vx*cs-vy*sn,y=vx*sn+vy*cs;vx=x*scale;vy=y*scale;}
+ return {x:l.x+vx*dt,y:l.y+vy*dt,a:l.a+yaw*dt,s:l.s,visual:l.visual};}
+function blendVisual(a,b,u){if(!a||!b)return a||b;const out={...(u<1?a:b)};for(const k of ['jump','wheelPhase','bridgeExitVisual','tableFalling','boxTransit','oilSpin','boost','seasonRenderLift'])if(Number.isFinite(a[k])&&Number.isFinite(b[k])&&(k==='wheelPhase'||k==='seasonRenderLift'||!!a[k]===!!b[k]))out[k]=a[k]+(k==='wheelPhase'?angle(b[k],a[k]):b[k]-a[k])*u;return out;}
+function correction(visual,base){return {x:visual.x-base.x,y:visual.y-base.y,a:angle(visual.a,base.a)};}
+function limitOffset(c,max){const mag=Math.hypot(c.x,c.y);if(mag>max){c.x*=max/mag;c.y*=max/mag;}return c;}
+function decay(c,dt,maxSpeed=78){const elapsed=Math.min(.12,Math.max(0,dt)),alpha=1-Math.exp(-elapsed*5.5),mag=Math.hypot(c.x,c.y),move=Math.min(alpha*mag,(maxSpeed+clamp((mag-18)*3,0,320))*elapsed);if(mag>1e-7){const k=1-move/mag;c.x*=k;c.y*=k;}else{c.x=0;c.y=0;}c.a=angle(c.a,0);const yawRate=clamp(1.5+Math.abs(c.a)*3,1.5,4);c.a-=clamp(c.a*(1-Math.exp(-elapsed*9)),-yawRate*elapsed,yawRate*elapsed);return c;}
+// Rebase at the same playback time when a previously extrapolated pose changes.
+// Keep the visual position continuous, then dissipate the error on render frames.
+function rebase(frames,sample,target,oldCorrection,local=false){if(!frames.length||target===null)return null;const before=pose(frames.slice(),target,100,local),after=pose([...frames,sample],target,100,local);if(!before||!after)return null;const old=oldCorrection||{x:0,y:0,a:0};return correction({x:before.x+old.x,y:before.y+old.y,a:before.a+old.a},after);}
+
+// Near rivals share the local playback horizon. Project only presentation poses,
+// preserving server physics; the authoritative pair gates visual separation.
+function nearWeight(a,b){const d=Math.hypot(a.x-b.x,a.y-b.y);return clamp((210-d)/100,0,1);}
+function groundPair(a,b){return !(Number.isFinite(a.height)&&Number.isFinite(b.height)&&Math.abs(a.height-b.height)>15)&&!a.d&&!b.d&&!a.tf&&!b.tf&&!a.bt&&!b.bt&&!!a.db===!!b.db&&(!(a.j>0||b.j>0)||(a.db&&b.db));}
+function visualContact(a,b,pa,pb){
+ if(!a.netState||!b.netState||!groundPair(a.netState,b.netState)||!groundPair({d:a.done,height:pa.height,j:pa.jump,db:pa.onBridge,tf:pa.tableFalling,bt:pa.boxTransit},{d:b.done,height:pb.height,j:pb.jump,db:pb.onBridge,tf:pb.tableFalling,bt:pb.boxTransit}))return null;
+ const sa=a.netState,sb=b.netState;if(Math.hypot(sa.x-sb.x,sa.y-sb.y)>130)return null;
+ const ca=Math.cos(pa.a),si=Math.sin(pa.a),cb=Math.cos(pb.a),sj=Math.sin(pb.a),dx=pb.x-pa.x,dy=pb.y-pa.y;
+ let depth=Infinity,nx=0,ny=0;for(const [ux,uy] of [[ca,si],[-si,ca],[cb,sj],[-sj,cb]]){
+ const ra=a.length*.5*Math.abs(ux*ca+uy*si)+a.width*.5*Math.abs(-ux*si+uy*ca),rb=b.length*.5*Math.abs(ux*cb+uy*sj)+b.width*.5*Math.abs(-ux*sj+uy*cb),d=dx*ux+dy*uy,over=ra+rb-Math.abs(d);
+ if(over<=0)return null;if(over<depth){depth=over;nx=ux*(d>=0?1:-1);ny=uy*(d>=0?1:-1);}}
+ // Bound correction to one body width: large errors remain visible in telemetry.
+ const correction=Math.min(depth+.5,3);return {x:nx*correction,y:ny*correction,depth};
+}
+function separateVisual(cars){let count=0,max=0;for(let k=0;k<1;k++)for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){
+ const a=cars[i],b=cars[j],pa=a.netRender,pb=b.netRender;if(!pa||!pb||!Number.isFinite(pa.x)||!Number.isFinite(pb.x))continue;
+ const hit=visualContact(a,b,pa,pb);if(!hit)continue;const ma=a.profile?.mass||1,mb=b.profile?.mass||1,wa=mb/(ma+mb);pa.x-=hit.x*wa;pa.y-=hit.y*wa;pb.x+=hit.x*(1-wa);pb.y+=hit.y*(1-wa);if(k===0){count++;max=Math.max(max,hit.depth);}}
+ return {count,max};}
+
+function smoothVisualSeparation(cars,dt){
+ const slots=[];
+ for(const c of cars){const p=c.netRender,old=c.netContactVisual;if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)){c.netContactVisual=null;continue;}
+  // A stale render object may be reused; remove its old display-only offset.
+  if(old?.render===p){p.x-=old.x;p.y-=old.y;}
+  const key=[!!p.onBridge,p.gardenBranch||'',!!(p.jump>0),!!p.tableFalling,!!p.bridgeFalling,!!p.boxTransit,!!p.gardenFallLatched,!!c.done].join(':');
+  const prior=old?.key===key?old:{x:0,y:0};slots.push({c,p,key,x:p.x,y:p.y,prior});
+ }
+ const result=separateVisual(cars),elapsed=clamp(dt||0,0,.05),alpha=1-Math.exp(-elapsed*24);
+ for(const v of slots){const {c,p,key,prior}=v,dx=p.x-v.x,dy=p.y-v.y;const desired=limitOffset({x:dx,y:dy},3),change=limitOffset({x:(desired.x-prior.x)*alpha,y:(desired.y-prior.y)*alpha},90*elapsed);const off=limitOffset({x:prior.x+change.x,y:prior.y+change.y},3);
+  if(c.done||p.tableFalling||p.bridgeFalling||p.boxTransit||p.gardenFallLatched)off.x=off.y=0;
+  p.x=v.x+off.x;p.y=v.y+off.y;c.netContactVisual={...off,key,render:p};
+ }
+ return result;
+}
+function environmentPose(frames,target){
+ if(!frames.length||!Number.isFinite(target))return null;
+ let i=0;while(i<frames.length-1&&frames[i+1].ms<=target)i++;
+ const a=frames[i],b=frames[i+1];if(!b||target<=a.ms)return a;
+ const u=clamp((target-a.ms)/(b.ms-a.ms||1),0,1),x=a.environment,y=b.environment;
+ const blend=(v,w)=>Number.isFinite(v)&&Number.isFinite(w)?v+(w-v)*u:v;
+ let environment=x;
+ if(x&&y){environment={...x,e:blend(x.e,y.e)};
+  if(Array.isArray(x.m)&&Array.isArray(y.m)){const by=new Map(y.m.map(r=>[r[0],r]));environment.m=x.m.map(r=>{const q=by.get(r[0]);return q?[r[0],blend(r[1],q[1]),blend(r[2],q[2]),r[3]+angle(q[3],r[3])*u]:r;});}
+  if(Array.isArray(x.b)&&Array.isArray(y.b)){const by=new Map(y.b.map(r=>[r[0],r]));environment.b=x.b.map(r=>{const q=by.get(r[0]);return q&&q[5]===r[5]?[r[0],blend(r[1],q[1]),blend(r[2],q[2]),blend(r[3],q[3]),blend(r[4],q[4]),r[5],r[6],r[7],r[8]]:r;});}
+ }
+ let marketEvents=a.marketEvents;if(Array.isArray(marketEvents)&&Array.isArray(b.marketEvents)){const by=new Map(b.marketEvents.map(e=>[e.id,e]));marketEvents=marketEvents.map(e=>{const n=by.get(e.id);return n&&n.serial===e.serial&&n.active===e.active&&n.broken===e.broken?{...e,age:blend(e.age,n.age),fall:blend(e.fall,n.fall)}:e;});}
+ const rules=window.TTRSeason?.get(a.seasonTrack||a.season?.track)?.rules;const season=rules?rules.interpolateNet(a.season,b.season,u):a.season;return {ms:target,environment,marketEvents,season};
+}
+function quantile(a,p){if(!a.length)return null;const b=a.slice().sort((x,y)=>x-y);return +b[Math.min(b.length-1,Math.max(0,Math.ceil(b.length*p)-1))].toFixed(2);}
+function append(a,v,limit=512){if(!Number.isFinite(v))return;a.push(v);if(a.length>limit)a.shift();}
+window.TTROnlineNet=Object.freeze({timeline,observe,playback,localPlayback,pose,correction,decay,limitOffset,rebase,replayLead,followPlayback,correctionLimit,localHorizon,nearWeight,groundPair,visualContact,separateVisual,smoothVisualSeparation,environmentPose,quantile,append});
+})();

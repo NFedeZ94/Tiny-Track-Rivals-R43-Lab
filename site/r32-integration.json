@@ -1,0 +1,12 @@
+{
+  "trustedHostApi": true,
+  "altareAdapterInstalled": false,
+  "invitesUI": true,
+  "invitePrefill": true,
+  "ghostBrowser": true,
+  "replayValidation": false,
+  "pwaOfflineNotice": true,
+  "fullOfflineCache": false,
+  "newPanelTranslations": 6,
+  "allNewMenusTranslated": false
+}

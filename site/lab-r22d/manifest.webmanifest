@@ -1,0 +1,31 @@
+{
+  "id": "./",
+  "name": "Tiny Track Rivals R22E-E3 - Collaudo",
+  "short_name": "TTR Test",
+  "description": "Laboratorio multiplayer R22E-E3 - Altare Amsterdam",
+  "start_url": "./?build=r22e-e3",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#21143f",
+  "theme_color": "#21143f",
+  "orientation": "landscape",
+  "icons": [
+    {
+      "src": "icon-192.png?v=fix57",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png?v=fix57",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "version": "R22E-E3-ALTARE-COLLAUDO",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ]
+}

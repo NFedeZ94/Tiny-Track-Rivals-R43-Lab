@@ -1,0 +1,1 @@
+(()=>{'use strict';if(!('serviceWorker' in navigator)||!window.isSecureContext)return;window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw-r32.js',{scope:'./',updateViaCache:'none'}).catch(e=>console.warn('TTR PWA registration unavailable',e));},{once:true});})();

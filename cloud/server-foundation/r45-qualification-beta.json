@@ -1,0 +1,134 @@
+{
+  "version": "r45-qualification-beta-1",
+  "status": "provisional_not_player_validated",
+  "laps": 3,
+  "method": "ceil to 5s(max(mean of two C4 Hard times for same car * 1.35, C4 Medium time for same car * 1.15 when present))",
+  "source": [
+    "R45-BENCHMARK-C4-SEED4504.jsonl",
+    "R45-BENCHMARK-C4-SEED4505.jsonl",
+    "R45-BENCHMARK-C4-MEDIUM.jsonl"
+  ],
+  "caveat": "CPU races with opponents, not human or solo time-trial results. Car indices mapped using staged R45 roster; provisional until full device trials. No dates assigned; operator reviews before create.",
+  "events": [
+    {
+      "track": "colazione-turbo",
+      "car": "polvere",
+      "hardSeconds": [
+        63.367,
+        60.167
+      ],
+      "mediumSeconds": 63.517,
+      "qualifyingMs": 85000
+    },
+    {
+      "track": "box-di-biliardo",
+      "car": "aero",
+      "hardSeconds": [
+        60.7,
+        63.0
+      ],
+      "mediumSeconds": null,
+      "qualifyingMs": 85000
+    },
+    {
+      "track": "desk-drift",
+      "car": "roccia",
+      "hardSeconds": [
+        93.75,
+        94.667
+      ],
+      "mediumSeconds": 122.967,
+      "qualifyingMs": 145000
+    },
+    {
+      "track": "bagno-sprint",
+      "car": "titan",
+      "hardSeconds": [
+        84.867,
+        81.433
+      ],
+      "mediumSeconds": null,
+      "qualifyingMs": 115000
+    },
+    {
+      "track": "garage-grid",
+      "car": "apex",
+      "hardSeconds": [
+        104.517,
+        106.267
+      ],
+      "mediumSeconds": null,
+      "qualifyingMs": 145000
+    },
+    {
+      "track": "giardino-mini-gp",
+      "car": "scatto",
+      "hardSeconds": [
+        107.317,
+        108.667
+      ],
+      "mediumSeconds": null,
+      "qualifyingMs": 150000
+    },
+    {
+      "track": "market-rush",
+      "car": "enduro",
+      "hardSeconds": [
+        95.733,
+        95.733
+      ],
+      "mediumSeconds": null,
+      "qualifyingMs": 130000
+    },
+    {
+      "track": "sofa-loop",
+      "car": "turbovan",
+      "hardSeconds": [
+        102.317,
+        102.033
+      ],
+      "mediumSeconds": null,
+      "qualifyingMs": 140000
+    },
+    {
+      "track": "playroom-panic",
+      "car": "hotflash",
+      "hardSeconds": [
+        78.517,
+        78.283
+      ],
+      "mediumSeconds": null,
+      "qualifyingMs": 110000
+    },
+    {
+      "track": "laundry-slide",
+      "car": "retrosprint",
+      "hardSeconds": [
+        102.067,
+        102.1
+      ],
+      "mediumSeconds": null,
+      "qualifyingMs": 140000
+    },
+    {
+      "track": "terrazza-veloce",
+      "car": "lampo",
+      "hardSeconds": [
+        86.317,
+        86.467
+      ],
+      "mediumSeconds": null,
+      "qualifyingMs": 120000
+    },
+    {
+      "track": "lab-finale",
+      "car": "volt",
+      "hardSeconds": [
+        113.933,
+        113.733
+      ],
+      "mediumSeconds": 136.867,
+      "qualifyingMs": 160000
+    }
+  ]
+}

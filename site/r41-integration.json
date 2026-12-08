@@ -1,0 +1,136 @@
+{
+  "build": "R41-FINAL-QA",
+  "physicsVersion": "R39-TRIAL-60HZ-1",
+  "translations": "tutorial and selected client panels; not full translation",
+  "ghostMatrix": [
+    {
+      "track": "colazione-turbo",
+      "car": "scatto",
+      "status": "PASS",
+      "ticks": 4480,
+      "ms": 74667,
+      "respawns": 0,
+      "bytes": 70045
+    },
+    {
+      "track": "colazione-turbo",
+      "car": "tuono",
+      "status": "PASS",
+      "ticks": 4426,
+      "ms": 73767,
+      "respawns": 0,
+      "bytes": 69188
+    },
+    {
+      "track": "colazione-turbo",
+      "car": "polvere",
+      "status": "PASS",
+      "ticks": 4525,
+      "ms": 75417,
+      "respawns": 0,
+      "bytes": 70748
+    },
+    {
+      "track": "box-di-biliardo",
+      "car": "scatto",
+      "status": "PASS",
+      "ticks": 5033,
+      "ms": 83883,
+      "respawns": 0,
+      "bytes": 79011
+    },
+    {
+      "track": "desk-drift",
+      "car": "scatto",
+      "status": "PASS",
+      "ticks": 6637,
+      "ms": 110617,
+      "respawns": 0,
+      "bytes": 105252
+    },
+    {
+      "track": "bagno-sprint",
+      "car": "scatto",
+      "status": "PASS",
+      "ticks": 5285,
+      "ms": 88083,
+      "respawns": 0,
+      "bytes": 81656
+    },
+    {
+      "track": "garage-grid",
+      "car": "scatto",
+      "status": "PASS",
+      "ticks": 7628,
+      "ms": 127133,
+      "respawns": 0,
+      "bytes": 118678
+    },
+    {
+      "track": "giardino-mini-gp",
+      "car": "scatto",
+      "status": "PASS",
+      "ticks": 7576,
+      "ms": 126267,
+      "respawns": 0,
+      "bytes": 117507
+    },
+    {
+      "track": "market-rush",
+      "car": "scatto",
+      "status": "PASS",
+      "ticks": 7891,
+      "ms": 131517,
+      "respawns": 0,
+      "bytes": 125177
+    },
+    {
+      "track": "sofa-loop",
+      "car": "scatto",
+      "status": "PASS",
+      "ticks": 6875,
+      "ms": 114583,
+      "respawns": 0,
+      "bytes": 106731
+    },
+    {
+      "track": "playroom-panic",
+      "car": "scatto",
+      "status": "PASS",
+      "ticks": 6089,
+      "ms": 101483,
+      "respawns": 0,
+      "bytes": 94390
+    },
+    {
+      "track": "laundry-slide",
+      "car": "scatto",
+      "status": "PASS",
+      "ticks": 7529,
+      "ms": 125483,
+      "respawns": 0,
+      "bytes": 118883
+    },
+    {
+      "track": "terrazza-veloce",
+      "car": "scatto",
+      "status": "PASS",
+      "ticks": 6742,
+      "ms": 112367,
+      "respawns": 0,
+      "bytes": 104875
+    },
+    {
+      "track": "lab-finale",
+      "car": "scatto",
+      "status": "PASS",
+      "ticks": 9174,
+      "ms": 152900,
+      "bytes": 72198,
+      "frames": 1536,
+      "respawns": null,
+      "detail": "Exact full real replay; visual bounded decimation"
+    }
+  ],
+  "publish": false
+}

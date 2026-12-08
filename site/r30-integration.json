@@ -1,0 +1,10 @@
+{
+  "clientEventCatalog": true,
+  "garageEntry": true,
+  "offlineRaceDetails": true,
+  "serverModulesInZip": true,
+  "liveEvents": false,
+  "liveAccounts": false,
+  "liveElimination": false,
+  "liveGhostValidation": false
+}

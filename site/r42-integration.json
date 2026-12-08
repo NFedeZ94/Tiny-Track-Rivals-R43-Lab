@@ -1,0 +1,8 @@
+{
+  "build": "R42-STAGING-CANDIDATE",
+  "physicsVersion": "R39-TRIAL-60HZ-1",
+  "ghostPolicy": "14 certified, all known pairs optional with per-run dual validation",
+  "sync": "bidirectional career and R28; explicit opt-in, conflict-safe",
+  "translations": "additional selected UI and all 24 career mission objectives",
+  "publish": false
+}

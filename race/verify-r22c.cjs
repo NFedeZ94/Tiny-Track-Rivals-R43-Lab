@@ -1,0 +1,13 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),http=require('node:http'),{spawn}=require('node:child_process'),{once}=require('node:events');
+const {makeFactory,TRACKS,roster}=require('./engine.cjs'),{createService}=require('./server');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const listen=s=>new Promise((resolve,reject)=>{s.once('error',reject);s.listen(0,'127.0.0.1',()=>resolve(s.address().port));});
+const stop=s=>new Promise(r=>s.close(r));
+const launch=port=>{const p=spawn(process.execPath,['server.js'],{cwd:__dirname,env:{...process.env,PORT:String(port),NODE_ENV:'production',TTR_ALLOWED_ORIGINS:'https://nfedez94.github.io'},stdio:['ignore','pipe','pipe']});let log='';p.stdout.on('data',d=>log+=d);p.stderr.on('data',d=>log+=d);return {p,log:()=>log};};
+async function until(fn,ms=12000){for(let i=0;i<ms/50;i++){if(fn())return;await sleep(50);}throw Error('timeout');}
+test('candidate: exact public roster count, twelve tracks',()=>{assert.equal(roster().length,20);assert.equal(new Set(TRACKS).size,12);});
+const f=makeFactory();
+for(const track of TRACKS)test('candidate eight cars, 900 ticks: '+track,()=>{const sim=f({track,capacity:8,members:[{slot:0,car:0},{slot:1,car:1}]});sim.loaded();for(let i=0;i<300;i++){sim.input(0,{gas:true,brake:false,steer:i%40<10?.45:0});sim.input(1,{gas:true,brake:i%60===0,steer:i%35<10?-.4:0});sim.step(3);}const s=sim.state();assert.equal(s.tick,900);assert.equal(s.trackId,track);assert.equal(s.cars.length,8);for(const c of s.cars)assert([c.x,c.y,c.a,c.s].every(Number.isFinite));});
+test('idempotent close releases port even with WebSocket',async()=>{const s=createService({allowNoOrigin:true});const port=await listen(s.server);const w=new WebSocket(`ws://127.0.0.1:${port}/ws-r16`);await new Promise((r,j)=>{w.onopen=r;w.onerror=j;});const a=s.close(),b=s.close();assert.equal(a,b);await a;const replacement=http.createServer();await new Promise((r,j)=>{replacement.once('error',j);replacement.listen(port,'127.0.0.1',r);});await stop(replacement);});
+test('occupied port retry and SIGTERM release', {timeout:20000},async()=>{const blocker=http.createServer();const port=await listen(blocker);const c=launch(port);let released=false;try{await until(()=>c.log().includes('occupied; retry'));await stop(blocker);released=true;await until(()=>c.log().includes('listening on'));const exit=once(c.p,'exit');c.p.kill('SIGTERM');const [code]=await exit;assert.equal(code,0);const s=http.createServer();await new Promise((r,j)=>{s.once('error',j);s.listen(port,'127.0.0.1',r);});await stop(s);}finally{if(!released)await stop(blocker);if(c.p.exitCode===null)c.p.kill('SIGKILL');}});

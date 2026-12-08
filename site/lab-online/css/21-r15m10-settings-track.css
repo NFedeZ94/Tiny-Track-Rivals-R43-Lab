@@ -1,0 +1,16 @@
+/* R15M10 — settings and course selection only. */
+body #retroSettings #audioTest{display:inline-flex;align-items:center;justify-content:center;gap:.4em;padding:4px 6px!important;}
+body #retroSettings #audioTest::before{content:"";display:inline-block;flex:0 0 auto;width:.85em;height:.85em;background:currentColor;clip-path:polygon(12% 0,100% 50%,12% 100%);}
+body #retroSettings #settingsLanguage,body #retroSettings .ttr-quality-row :is(select,button.mini-btn){box-sizing:border-box;border:2px solid #88bada!important;background:#101e4a!important;color:#f2f6ff!important;border-radius:999px!important;min-height:31px;padding:4px 9px!important;font:750 12px/1.15 system-ui,sans-serif!important;box-shadow:none!important;text-shadow:none!important;}
+body #retroSettings .ttr-quality-row{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:7px 0 0;}
+body #retroSettings .ttr-diagnostic-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;}
+body #retroSettings .ttr-diagnostic-controls label{display:flex;align-items:center;gap:5px;min-width:0;margin:0;}
+body #retroSettings .ttr-diagnostic-controls small{margin-left:auto;font-size:11px;}
+body #retroSettings .ttr-diagnostic-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
+body #retroSettings .ttr-diagnostic-actions .mini-btn{width:100%;min-width:0;white-space:normal;margin:0!important;cursor:pointer;}
+body #retroSettings .ttr-quality-row :is(select,button):focus-visible{outline:2px solid #ffe7a4;outline-offset:2px;}
+@media(max-width:560px){body #retroSettings .ttr-diagnostic-actions{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+/* R15M11: font-independent musical note, only in the settings toggle. */
+body #retroSettings #menuMute{display:inline-flex;align-items:center;justify-content:center;gap:.4em;}
+body #retroSettings #menuMute::before{content:"";display:inline-block;flex:0 0 auto;width:.9em;height:.9em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M8 4v12.2a4 3.5 0 1 0 2 3V9l10-3v7.2a4 3.5 0 1 0 2 3V0L8 4Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M8 4v12.2a4 3.5 0 1 0 2 3V9l10-3v7.2a4 3.5 0 1 0 2 3V0L8 4Z'/%3E%3C/svg%3E") center/contain no-repeat;}

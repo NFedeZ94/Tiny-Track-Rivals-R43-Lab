@@ -1,0 +1,5508 @@
+{
+  "status": "candidate_not_integrated",
+  "projection_elevation_deg": 70,
+  "frames": 32,
+  "degrees_per_frame": 11.25,
+  "yaw": "positive rotation about canonical Z; source orientation R15, verify in actual game",
+  "cell_px": 128,
+  "columns": 8,
+  "rows": 4,
+  "anchor_px": [
+    64,
+    64
+  ],
+  "anchor": "ground plane center",
+  "pixels_per_scatto_length": 60.37735849056603,
+  "shadow": "separate, not baked",
+  "vehicles": [
+    {
+      "id": "scatto",
+      "name": "Scatto GT",
+      "source": "Scatto_GT_v0_13_6_Modello_3D.glb",
+      "sha256_glb": "0b3a3e6f0cb1a5913b4a17dd328086f5555afa92b72536a659b4cf04063c242c",
+      "width_relative": 66.6331292277421,
+      "length_relative": 100.0,
+      "file": "ATLANTI/scatto_70.webp",
+      "frame_alpha_bounds": [
+        [
+          41,
+          26,
+          87,
+          93
+        ],
+        [
+          37,
+          25,
+          91,
+          95
+        ],
+        [
+          34,
+          24,
+          95,
+          96
+        ],
+        [
+          31,
+          24,
+          98,
+          96
+        ],
+        [
+          28,
+          26,
+          100,
+          96
+        ],
+        [
+          27,
+          28,
+          101,
+          94
+        ],
+        [
+          27,
+          32,
+          101,
+          92
+        ],
+        [
+          28,
+          35,
+          100,
+          88
+        ],
+        [
+          30,
+          37,
+          98,
+          85
+        ],
+        [
+          28,
+          34,
+          100,
+          88
+        ],
+        [
+          27,
+          31,
+          101,
+          91
+        ],
+        [
+          27,
+          28,
+          101,
+          93
+        ],
+        [
+          28,
+          26,
+          100,
+          95
+        ],
+        [
+          31,
+          25,
+          98,
+          96
+        ],
+        [
+          34,
+          24,
+          95,
+          96
+        ],
+        [
+          37,
+          25,
+          91,
+          95
+        ],
+        [
+          41,
+          27,
+          87,
+          93
+        ],
+        [
+          37,
+          25,
+          91,
+          95
+        ],
+        [
+          33,
+          24,
+          94,
+          96
+        ],
+        [
+          30,
+          25,
+          97,
+          96
+        ],
+        [
+          28,
+          26,
+          100,
+          95
+        ],
+        [
+          27,
+          28,
+          101,
+          93
+        ],
+        [
+          27,
+          31,
+          101,
+          91
+        ],
+        [
+          28,
+          34,
+          100,
+          88
+        ],
+        [
+          30,
+          37,
+          98,
+          85
+        ],
+        [
+          28,
+          35,
+          100,
+          88
+        ],
+        [
+          27,
+          32,
+          101,
+          92
+        ],
+        [
+          27,
+          28,
+          101,
+          94
+        ],
+        [
+          28,
+          26,
+          100,
+          96
+        ],
+        [
+          30,
+          24,
+          97,
+          96
+        ],
+        [
+          33,
+          24,
+          94,
+          96
+        ],
+        [
+          37,
+          25,
+          91,
+          95
+        ]
+      ],
+      "glb": "GLB/scatto.glb",
+      "paint_nodes": [
+        "roof_spoiler",
+        "rear_quarter_port",
+        "mirror_port",
+        "B_pillar_port",
+        "rear_quarter_starboard",
+        "mirror_starboard",
+        "B_pillar_starboard",
+        "roof_pan",
+        "closed_greenhouse_frame",
+        "rear_fascia",
+        "front_fascia",
+        "hood_top",
+        "complete_body_shell"
+      ],
+      "variants": [
+        {
+          "id": "scatto",
+          "file": "ATLANTI/scatto_70.webp",
+          "bytes": 148078
+        },
+        {
+          "id": "scatto_color1",
+          "file": "ATLANTI/scatto_color1_70.webp",
+          "bytes": 153990,
+          "variant": 1,
+          "reference_pixels": 80714,
+          "base_rgb": [
+            240.0,
+            62.0,
+            69.0
+          ],
+          "target_rgb": [
+            151.0,
+            67.0,
+            240.0
+          ],
+          "reference_sha256": "fc9819c2603effa4aa1bba6e0827883a8840c28c9b7c876787006f46f334b2fa"
+        },
+        {
+          "id": "scatto_color2",
+          "file": "ATLANTI/scatto_color2_70.webp",
+          "bytes": 138818,
+          "variant": 2,
+          "reference_pixels": 80792,
+          "base_rgb": [
+            240.0,
+            62.0,
+            69.0
+          ],
+          "target_rgb": [
+            64.0,
+            240.0,
+            240.0
+          ],
+          "reference_sha256": "4e87cf7c2383da3abc8eb46d7be09985fa421088872c619584a80aac61b73c9a"
+        },
+        {
+          "id": "scatto_color3",
+          "file": "ATLANTI/scatto_color3_70.webp",
+          "bytes": 142592,
+          "variant": 3,
+          "reference_pixels": 80655,
+          "base_rgb": [
+            240.0,
+            62.0,
+            69.0
+          ],
+          "target_rgb": [
+            240.0,
+            188.0,
+            68.0
+          ],
+          "reference_sha256": "e40da8a7ad23bf17385172080553e91845cf1fe24b9f105ca3de28e8a0032cf1"
+        }
+      ],
+      "rotation_iou_min": 0.8213114754098361,
+      "rotation_seam_iou": 0.8213114754098361
+    },
+    {
+      "id": "tuono",
+      "name": "Tuono V8",
+      "source": "Tiny_Track_Rivals_Tuono_V8_v11_1_PARAURTI_SOLIDI_SORGENTI/tuono_v11_1/Tuono_V8_BlueThunder_v11_RACE_NON_APPROVATO.glb",
+      "sha256_glb": "85a00e2fe806188edb98ab86891df6a8ea67e493a7e9e1f0f5d61efbff279735",
+      "width_relative": 68.03821204810379,
+      "length_relative": 120.65217391304348,
+      "file": "ATLANTI/tuono_70.webp",
+      "frame_alpha_bounds": [
+        [
+          40,
+          23,
+          88,
+          100
+        ],
+        [
+          36,
+          22,
+          92,
+          102
+        ],
+        [
+          32,
+          21,
+          96,
+          102
+        ],
+        [
+          28,
+          22,
+          99,
+          101
+        ],
+        [
+          25,
+          24,
+          103,
+          99
+        ],
+        [
+          23,
+          28,
+          105,
+          96
+        ],
+        [
+          22,
+          30,
+          106,
+          93
+        ],
+        [
+          23,
+          34,
+          106,
+          90
+        ],
+        [
+          24,
+          38,
+          104,
+          86
+        ],
+        [
+          23,
+          34,
+          106,
+          90
+        ],
+        [
+          22,
+          31,
+          106,
+          93
+        ],
+        [
+          23,
+          27,
+          105,
+          96
+        ],
+        [
+          25,
+          23,
+          103,
+          99
+        ],
+        [
+          29,
+          21,
+          99,
+          101
+        ],
+        [
+          32,
+          21,
+          96,
+          102
+        ],
+        [
+          36,
+          21,
+          92,
+          101
+        ],
+        [
+          40,
+          23,
+          88,
+          100
+        ],
+        [
+          36,
+          21,
+          92,
+          101
+        ],
+        [
+          32,
+          21,
+          96,
+          102
+        ],
+        [
+          29,
+          21,
+          99,
+          101
+        ],
+        [
+          25,
+          23,
+          103,
+          99
+        ],
+        [
+          23,
+          27,
+          105,
+          96
+        ],
+        [
+          22,
+          31,
+          106,
+          93
+        ],
+        [
+          22,
+          34,
+          105,
+          90
+        ],
+        [
+          24,
+          38,
+          104,
+          86
+        ],
+        [
+          22,
+          34,
+          105,
+          90
+        ],
+        [
+          22,
+          30,
+          106,
+          93
+        ],
+        [
+          23,
+          28,
+          105,
+          96
+        ],
+        [
+          25,
+          24,
+          103,
+          99
+        ],
+        [
+          29,
+          22,
+          100,
+          101
+        ],
+        [
+          32,
+          21,
+          96,
+          102
+        ],
+        [
+          36,
+          22,
+          92,
+          102
+        ]
+      ],
+      "glb": "GLB/tuono.glb",
+      "paint_nodes": [
+        "v11_Low_Curved_Wingtip_1",
+        "v11_Low_Curved_Wingtip_-1",
+        "v11_Visible_Cambered_Rear_Aerofoil_3D",
+        "v11_Swept_Spoiler_Pedestal_1",
+        "v11_Swept_Spoiler_Pedestal_-1",
+        "v11_Integrated_Soft_Rear_Deck_Ducktail",
+        "Sculpted_Blended_Hood_Induction_Bulge",
+        "v11_1_Solid_Rear_Bumper",
+        "v11_1_Solid_Front_Bumper",
+        "1_Mirror_Shell",
+        "1_Door_Rear_Seam",
+        "1_Gentle_Roof_Rail",
+        "1_C_Pillar",
+        "1_B_Pillar",
+        "1_A_Pillar",
+        "-1_Mirror_Shell",
+        "-1_Door_Rear_Seam",
+        "-1_Gentle_Roof_Rail",
+        "-1_C_Pillar",
+        "-1_B_Pillar",
+        "-1_A_Pillar",
+        "OnePiece_Swept_Rounded_Cabin_Roof",
+        "1_Subtle_Pressed_Metal_Waist",
+        "1_v11_Continuous_Fender_Door_Quarter",
+        "-1_Subtle_Pressed_Metal_Waist",
+        "-1_v11_Continuous_Fender_Door_Quarter",
+        "OnePiece_Rounded_Body_UpperSurface"
+      ],
+      "variants": [
+        {
+          "id": "tuono",
+          "file": "ATLANTI/tuono_70.webp",
+          "bytes": 209202
+        },
+        {
+          "id": "tuono_color1",
+          "file": "ATLANTI/tuono_color1_70.webp",
+          "bytes": 188308,
+          "variant": 1,
+          "reference_pixels": 44899,
+          "base_rgb": [
+            23.0,
+            114.0,
+            255.0
+          ],
+          "target_rgb": [
+            166.0,
+            40.0,
+            255.0
+          ],
+          "reference_sha256": "74e1cce2a10274e6d1a0a872c0f5176926856f3951c4db2e956a2354ce8e3050"
+        },
+        {
+          "id": "tuono_color2",
+          "file": "ATLANTI/tuono_color2_70.webp",
+          "bytes": 193476,
+          "variant": 2,
+          "reference_pixels": 45275,
+          "base_rgb": [
+            23.0,
+            114.0,
+            255.0
+          ],
+          "target_rgb": [
+            255.0,
+            146.0,
+            40.0
+          ],
+          "reference_sha256": "e80cbed77e07d0e4cc1032362ecdfe94ef1831542a769e0c062a0834bd931fef"
+        },
+        {
+          "id": "tuono_color3",
+          "file": "ATLANTI/tuono_color3_70.webp",
+          "bytes": 199786,
+          "variant": 3,
+          "reference_pixels": 45054,
+          "base_rgb": [
+            23.0,
+            114.0,
+            255.0
+          ],
+          "target_rgb": [
+            40.0,
+            255.0,
+            177.0
+          ],
+          "reference_sha256": "4b17fa160eda2f5200c35bb99d34a400f96c32e127ff6c0b99370842f773846e"
+        }
+      ],
+      "rotation_iou_min": 0.8056737588652483,
+      "rotation_seam_iou": 0.8056737588652483
+    },
+    {
+      "id": "polvere",
+      "name": "Polvere X",
+      "source": "Polvere_X_BUGGY_GAME_READY.glb",
+      "sha256_glb": "28000cb5614bb5d874c365e4acab2402be541276b2fc2e736f4694d5abb141b2",
+      "width_relative": 82.58938925985012,
+      "length_relative": 110.86956521739131,
+      "file": "ATLANTI/polvere_70.webp",
+      "frame_alpha_bounds": [
+        [
+          36,
+          25,
+          92,
+          96
+        ],
+        [
+          30,
+          22,
+          98,
+          100
+        ],
+        [
+          26,
+          19,
+          103,
+          102
+        ],
+        [
+          23,
+          18,
+          106,
+          103
+        ],
+        [
+          21,
+          18,
+          108,
+          103
+        ],
+        [
+          20,
+          20,
+          108,
+          102
+        ],
+        [
+          22,
+          23,
+          107,
+          99
+        ],
+        [
+          25,
+          26,
+          104,
+          95
+        ],
+        [
+          27,
+          30,
+          101,
+          90
+        ],
+        [
+          25,
+          26,
+          104,
+          95
+        ],
+        [
+          22,
+          22,
+          107,
+          98
+        ],
+        [
+          20,
+          19,
+          108,
+          101
+        ],
+        [
+          21,
+          18,
+          108,
+          103
+        ],
+        [
+          23,
+          17,
+          106,
+          103
+        ],
+        [
+          26,
+          19,
+          103,
+          101
+        ],
+        [
+          30,
+          19,
+          98,
+          99
+        ],
+        [
+          36,
+          21,
+          92,
+          95
+        ],
+        [
+          30,
+          19,
+          98,
+          99
+        ],
+        [
+          25,
+          19,
+          102,
+          101
+        ],
+        [
+          22,
+          17,
+          105,
+          103
+        ],
+        [
+          20,
+          18,
+          107,
+          103
+        ],
+        [
+          20,
+          19,
+          108,
+          101
+        ],
+        [
+          21,
+          22,
+          106,
+          98
+        ],
+        [
+          24,
+          26,
+          103,
+          95
+        ],
+        [
+          27,
+          30,
+          101,
+          90
+        ],
+        [
+          24,
+          26,
+          103,
+          95
+        ],
+        [
+          21,
+          23,
+          106,
+          99
+        ],
+        [
+          20,
+          20,
+          108,
+          102
+        ],
+        [
+          20,
+          18,
+          107,
+          103
+        ],
+        [
+          22,
+          18,
+          105,
+          103
+        ],
+        [
+          25,
+          19,
+          102,
+          102
+        ],
+        [
+          30,
+          22,
+          98,
+          100
+        ]
+      ],
+      "glb": "GLB/polvere.glb",
+      "paint_nodes": [
+        "Buggy_narrow_tail_wing",
+        "Dashboard_yellow_indicator",
+        "Harness_band_1",
+        "Seat_base_yellow_stripe_1",
+        "Harness_band_-1",
+        "Seat_base_yellow_stripe_-1",
+        "Pontoon_highlight_1",
+        "Pontoon_1",
+        "Pontoon_highlight_-1",
+        "Pontoon_-1",
+        "Sunlit_hood_panel",
+        "Yellow_pointed_nose"
+      ],
+      "variants": [
+        {
+          "id": "polvere",
+          "file": "ATLANTI/polvere_70.webp",
+          "bytes": 264250
+        },
+        {
+          "id": "polvere_color1",
+          "file": "ATLANTI/polvere_color1_70.webp",
+          "bytes": 240852,
+          "variant": 1,
+          "reference_pixels": 21164,
+          "base_rgb": [
+            255.0,
+            255.0,
+            80.0
+          ],
+          "target_rgb": [
+            58.0,
+            156.0,
+            218.0
+          ],
+          "reference_sha256": "a735611509b0e2679d4ba90f0f3182a4961dc2e445acd07856bb799375c74e00"
+        },
+        {
+          "id": "polvere_color2",
+          "file": "ATLANTI/polvere_color2_70.webp",
+          "bytes": 241692,
+          "variant": 2,
+          "reference_pixels": 21164,
+          "base_rgb": [
+            255.0,
+            255.0,
+            80.0
+          ],
+          "target_rgb": [
+            218.0,
+            74.0,
+            58.0
+          ],
+          "reference_sha256": "f72ee7b7a130d9ca08e17f5a5e11acb6e3c9db2eec794c067297b409bdc8984e"
+        },
+        {
+          "id": "polvere_color3",
+          "file": "ATLANTI/polvere_color3_70.webp",
+          "bytes": 242182,
+          "variant": 3,
+          "reference_pixels": 21164,
+          "base_rgb": [
+            255.0,
+            255.0,
+            80.0
+          ],
+          "target_rgb": [
+            130.0,
+            58.0,
+            218.0
+          ],
+          "reference_sha256": "cb6914228848e81594048e4a13ea1b796e2c3751f337995e2772a04560a06f9c"
+        }
+      ],
+      "rotation_iou_min": 0.7523837902264601,
+      "rotation_seam_iou": 0.7523837902264601
+    },
+    {
+      "id": "lampo",
+      "name": "Lampo ZX",
+      "source": "Lampo_ZX_V4_2_RACE.glb",
+      "sha256_glb": "93a1c9b7143e8138e9dd4ff7d46b5c215877f220d05c0b8163913652b0bff831",
+      "width_relative": 63.31032227528273,
+      "length_relative": 109.99999999999999,
+      "file": "ATLANTI/lampo_70.webp",
+      "frame_alpha_bounds": [
+        [
+          42,
+          27,
+          86,
+          97
+        ],
+        [
+          38,
+          26,
+          90,
+          98
+        ],
+        [
+          35,
+          25,
+          93,
+          99
+        ],
+        [
+          32,
+          26,
+          97,
+          98
+        ],
+        [
+          29,
+          28,
+          100,
+          96
+        ],
+        [
+          27,
+          31,
+          101,
+          93
+        ],
+        [
+          26,
+          34,
+          102,
+          90
+        ],
+        [
+          26,
+          37,
+          102,
+          87
+        ],
+        [
+          27,
+          39,
+          101,
+          84
+        ],
+        [
+          26,
+          36,
+          102,
+          87
+        ],
+        [
+          26,
+          32,
+          102,
+          90
+        ],
+        [
+          27,
+          29,
+          101,
+          93
+        ],
+        [
+          29,
+          26,
+          100,
+          96
+        ],
+        [
+          32,
+          25,
+          97,
+          98
+        ],
+        [
+          35,
+          24,
+          93,
+          99
+        ],
+        [
+          38,
+          25,
+          90,
+          98
+        ],
+        [
+          42,
+          26,
+          86,
+          97
+        ],
+        [
+          38,
+          25,
+          90,
+          98
+        ],
+        [
+          35,
+          24,
+          93,
+          99
+        ],
+        [
+          31,
+          25,
+          96,
+          98
+        ],
+        [
+          28,
+          26,
+          99,
+          96
+        ],
+        [
+          27,
+          29,
+          101,
+          93
+        ],
+        [
+          26,
+          32,
+          102,
+          90
+        ],
+        [
+          26,
+          36,
+          102,
+          87
+        ],
+        [
+          27,
+          39,
+          101,
+          84
+        ],
+        [
+          26,
+          37,
+          102,
+          87
+        ],
+        [
+          26,
+          34,
+          102,
+          90
+        ],
+        [
+          27,
+          31,
+          101,
+          93
+        ],
+        [
+          28,
+          28,
+          99,
+          96
+        ],
+        [
+          31,
+          26,
+          96,
+          98
+        ],
+        [
+          35,
+          25,
+          93,
+          99
+        ],
+        [
+          38,
+          26,
+          90,
+          98
+        ]
+      ],
+      "glb": "GLB/lampo.glb",
+      "paint_nodes": [
+        "integrated_arch_R_R_paint_lip",
+        "integrated_arch_R_L_paint_lip",
+        "integrated_arch_F_R_paint_lip",
+        "integrated_arch_F_L_paint_lip",
+        "V42_wing_small_endcap_R",
+        "V42_wing_small_endcap_L",
+        "V42_swept_90s_wing_upper",
+        "V42_spoiler_mount_base_R",
+        "V42_spoiler_mount_base_L",
+        "V42_popup_flap_R",
+        "V42_popup_flap_L",
+        "V42_pillar_C_R",
+        "V42_pillar_B_R",
+        "V42_pillar_A_R",
+        "V42_pillar_C_L",
+        "V42_pillar_B_L",
+        "V42_pillar_A_L",
+        "roof_painted_center",
+        "roof_curved_shell",
+        "mirror_body_R",
+        "continuous_shouldering_R",
+        "mirror_body_L",
+        "continuous_shouldering_L",
+        "tail_rear_cap",
+        "nose_front_cap",
+        "ZX_v4_body_continuous_sculpt"
+      ],
+      "variants": [
+        {
+          "id": "lampo",
+          "file": "ATLANTI/lampo_70.webp",
+          "bytes": 171240
+        },
+        {
+          "id": "lampo_color1",
+          "file": "ATLANTI/lampo_color1_70.webp",
+          "bytes": 165914,
+          "variant": 1,
+          "reference_pixels": 54376,
+          "base_rgb": [
+            156.0,
+            231.0,
+            59.0
+          ],
+          "target_rgb": [
+            226.0,
+            154.0,
+            70.0
+          ],
+          "reference_sha256": "971e8bec0a57680b4e9fa85d406c38cdf0ee8431831db88fb52992003724d53a"
+        },
+        {
+          "id": "lampo_color2",
+          "file": "ATLANTI/lampo_color2_70.webp",
+          "bytes": 167370,
+          "variant": 2,
+          "reference_pixels": 54410,
+          "base_rgb": [
+            156.0,
+            231.0,
+            59.0
+          ],
+          "target_rgb": [
+            144.0,
+            104.0,
+            223.0
+          ],
+          "reference_sha256": "15dfd0920ba22d4b3e80d5686e188df1adb3e21630c93eca7b9626d768f3c892"
+        },
+        {
+          "id": "lampo_color3",
+          "file": "ATLANTI/lampo_color3_70.webp",
+          "bytes": 168554,
+          "variant": 3,
+          "reference_pixels": 54410,
+          "base_rgb": [
+            156.0,
+            231.0,
+            59.0
+          ],
+          "target_rgb": [
+            231.0,
+            91.0,
+            136.0
+          ],
+          "reference_sha256": "c414481bafa9cd3fc23818f9d261e10c6a096e0e08b6107d66c6fc2b54e1899b"
+        }
+      ],
+      "rotation_iou_min": 0.8236982369823698,
+      "rotation_seam_iou": 0.8290954564401835
+    },
+    {
+      "id": "aero",
+      "name": "Aero R",
+      "source": "Aero_R_V6_4_Modello_3D_Sorgenti/AERO_R_V6_4/Aero_R_V64_GARA.glb",
+      "sha256_glb": "f081a68c4995a24eeb57eb02a4338fd34bbdd69447bcb88534068fb4c7fc4fd9",
+      "width_relative": 66.74484555117878,
+      "length_relative": 110.00000000000001,
+      "file": "ATLANTI/aero_70.webp",
+      "frame_alpha_bounds": [
+        [
+          41,
+          27,
+          87,
+          97
+        ],
+        [
+          37,
+          26,
+          91,
+          98
+        ],
+        [
+          34,
+          27,
+          94,
+          98
+        ],
+        [
+          31,
+          28,
+          97,
+          97
+        ],
+        [
+          30,
+          29,
+          98,
+          95
+        ],
+        [
+          28,
+          31,
+          100,
+          94
+        ],
+        [
+          26,
+          33,
+          102,
+          91
+        ],
+        [
+          26,
+          36,
+          102,
+          88
+        ],
+        [
+          27,
+          39,
+          101,
+          85
+        ],
+        [
+          26,
+          36,
+          102,
+          88
+        ],
+        [
+          26,
+          33,
+          102,
+          91
+        ],
+        [
+          28,
+          30,
+          100,
+          94
+        ],
+        [
+          30,
+          27,
+          98,
+          95
+        ],
+        [
+          31,
+          25,
+          97,
+          97
+        ],
+        [
+          34,
+          24,
+          94,
+          98
+        ],
+        [
+          37,
+          24,
+          91,
+          98
+        ],
+        [
+          41,
+          26,
+          87,
+          97
+        ],
+        [
+          37,
+          24,
+          91,
+          98
+        ],
+        [
+          34,
+          24,
+          94,
+          98
+        ],
+        [
+          31,
+          25,
+          97,
+          97
+        ],
+        [
+          30,
+          27,
+          98,
+          95
+        ],
+        [
+          28,
+          30,
+          100,
+          94
+        ],
+        [
+          26,
+          33,
+          102,
+          91
+        ],
+        [
+          26,
+          36,
+          102,
+          88
+        ],
+        [
+          27,
+          39,
+          101,
+          85
+        ],
+        [
+          26,
+          36,
+          102,
+          88
+        ],
+        [
+          26,
+          33,
+          102,
+          91
+        ],
+        [
+          28,
+          31,
+          100,
+          94
+        ],
+        [
+          30,
+          29,
+          98,
+          95
+        ],
+        [
+          31,
+          28,
+          97,
+          97
+        ],
+        [
+          34,
+          27,
+          94,
+          98
+        ],
+        [
+          37,
+          26,
+          91,
+          98
+        ]
+      ],
+      "glb": "GLB/aero.glb",
+      "paint_nodes": [
+        "AERO_R_V6_orange_shadow",
+        "AERO_R_V6_orange_light",
+        "AERO_R_V6_orange"
+      ],
+      "variants": [
+        {
+          "id": "aero",
+          "file": "ATLANTI/aero_70.webp",
+          "bytes": 182540
+        },
+        {
+          "id": "aero_color1",
+          "file": "ATLANTI/aero_color1_70.webp",
+          "bytes": 165218,
+          "variant": 1,
+          "reference_pixels": 48934,
+          "base_rgb": [
+            243.0,
+            120.0,
+            39.0
+          ],
+          "target_rgb": [
+            59.0,
+            183.0,
+            237.0
+          ],
+          "reference_sha256": "c5b6eab013b531dbe00cf7c70ed8124802db67c008f59d42c85d7299726a740b"
+        },
+        {
+          "id": "aero_color2",
+          "file": "ATLANTI/aero_color2_70.webp",
+          "bytes": 155858,
+          "variant": 2,
+          "reference_pixels": 48460,
+          "base_rgb": [
+            243.0,
+            120.0,
+            39.0
+          ],
+          "target_rgb": [
+            237.0,
+            59.0,
+            59.0
+          ],
+          "reference_sha256": "97b231aa742f5046e70c098a9bd02e62e84cc60f0d3e605f44f148fb117c8292"
+        },
+        {
+          "id": "aero_color3",
+          "file": "ATLANTI/aero_color3_70.webp",
+          "bytes": 163748,
+          "variant": 3,
+          "reference_pixels": 48934,
+          "base_rgb": [
+            243.0,
+            120.0,
+            39.0
+          ],
+          "target_rgb": [
+            180.0,
+            59.0,
+            237.0
+          ],
+          "reference_sha256": "f55e646ac0548bbd30c68c4c5d4a6fcc3b2299ac314e8255bfdd962dfea118ac"
+        }
+      ],
+      "rotation_iou_min": 0.8218893050353725,
+      "rotation_seam_iou": 0.8247422680412371
+    },
+    {
+      "id": "enduro",
+      "name": "Enduro SP",
+      "source": "Tiny_Track_Rivals_Enduro_SP_V3_Modello_3D.glb",
+      "sha256_glb": "d260a7f42b9e2d4aa6fe4ed5fef6654e76cc4b8749bd54b7d563a2282ce2b312",
+      "width_relative": 70.15486725663716,
+      "length_relative": 105.0,
+      "file": "ATLANTI/enduro_70.webp",
+      "frame_alpha_bounds": [
+        [
+          39,
+          30,
+          89,
+          95
+        ],
+        [
+          36,
+          28,
+          93,
+          97
+        ],
+        [
+          33,
+          26,
+          98,
+          98
+        ],
+        [
+          30,
+          27,
+          101,
+          98
+        ],
+        [
+          27,
+          28,
+          104,
+          97
+        ],
+        [
+          25,
+          30,
+          105,
+          95
+        ],
+        [
+          25,
+          32,
+          104,
+          92
+        ],
+        [
+          26,
+          35,
+          102,
+          89
+        ],
+        [
+          29,
+          36,
+          99,
+          86
+        ],
+        [
+          26,
+          31,
+          102,
+          89
+        ],
+        [
+          25,
+          26,
+          104,
+          92
+        ],
+        [
+          25,
+          23,
+          105,
+          96
+        ],
+        [
+          27,
+          21,
+          104,
+          98
+        ],
+        [
+          30,
+          21,
+          101,
+          100
+        ],
+        [
+          33,
+          21,
+          98,
+          100
+        ],
+        [
+          36,
+          23,
+          93,
+          99
+        ],
+        [
+          39,
+          26,
+          89,
+          96
+        ],
+        [
+          35,
+          23,
+          92,
+          99
+        ],
+        [
+          30,
+          21,
+          95,
+          100
+        ],
+        [
+          27,
+          21,
+          98,
+          100
+        ],
+        [
+          24,
+          21,
+          101,
+          98
+        ],
+        [
+          23,
+          23,
+          103,
+          96
+        ],
+        [
+          24,
+          26,
+          103,
+          92
+        ],
+        [
+          26,
+          31,
+          102,
+          89
+        ],
+        [
+          29,
+          36,
+          99,
+          86
+        ],
+        [
+          26,
+          35,
+          102,
+          89
+        ],
+        [
+          24,
+          32,
+          103,
+          92
+        ],
+        [
+          23,
+          30,
+          103,
+          95
+        ],
+        [
+          24,
+          28,
+          101,
+          97
+        ],
+        [
+          27,
+          27,
+          98,
+          98
+        ],
+        [
+          30,
+          26,
+          95,
+          98
+        ],
+        [
+          35,
+          28,
+          92,
+          97
+        ]
+      ],
+      "glb": "GLB/enduro.glb",
+      "paint_nodes": [
+        "material_23",
+        "material_21",
+        "material_09",
+        "material_07",
+        "material_05",
+        "material_00"
+      ],
+      "variants": [
+        {
+          "id": "enduro",
+          "file": "ATLANTI/enduro_70.webp",
+          "bytes": 190700
+        },
+        {
+          "id": "enduro_color1",
+          "file": "ATLANTI/enduro_color1_70.webp",
+          "bytes": 203120,
+          "variant": 1,
+          "reference_pixels": 10747,
+          "base_rgb": [
+            245.0,
+            47.0,
+            66.0
+          ],
+          "target_rgb": [
+            157.0,
+            47.0,
+            245.0
+          ],
+          "reference_sha256": "4eecfd7deeee54190e0fa8ba556272b376e7c5184333cf6c4fca25ee9eb82f32"
+        },
+        {
+          "id": "enduro_color2",
+          "file": "ATLANTI/enduro_color2_70.webp",
+          "bytes": 197482,
+          "variant": 2,
+          "reference_pixels": 10747,
+          "base_rgb": [
+            245.0,
+            47.0,
+            66.0
+          ],
+          "target_rgb": [
+            47.0,
+            245.0,
+            209.0
+          ],
+          "reference_sha256": "cb08e36a3a32027e8cb19f03cbec07111ff869abc0e223a552e650e065ed3f27"
+        },
+        {
+          "id": "enduro_color3",
+          "file": "ATLANTI/enduro_color3_70.webp",
+          "bytes": 201766,
+          "variant": 3,
+          "reference_pixels": 10747,
+          "base_rgb": [
+            245.0,
+            47.0,
+            66.0
+          ],
+          "target_rgb": [
+            245.0,
+            153.0,
+            47.0
+          ],
+          "reference_sha256": "1baac05f34173697fae242da98ec909f46f1f17b0f462a7f94ed6913b8648437"
+        }
+      ],
+      "rotation_iou_min": 0.7975708502024291,
+      "rotation_seam_iou": 0.8196920583468396
+    },
+    {
+      "id": "brezza",
+      "name": "Brezza RS",
+      "source": "TTR_14_20t_sorgenti_3D/brezza/brezza_V8.glb",
+      "sha256_glb": "f4701e831bca80a436008ddc006dff79e0a73d57c609042682deefbf7b306ffc",
+      "width_relative": 59.22879728950869,
+      "length_relative": 108.16304347826089,
+      "file": "ATLANTI/brezza_70.webp",
+      "frame_alpha_bounds": [
+        [
+          43,
+          27,
+          85,
+          96
+        ],
+        [
+          40,
+          27,
+          88,
+          97
+        ],
+        [
+          36,
+          26,
+          92,
+          97
+        ],
+        [
+          32,
+          27,
+          95,
+          95
+        ],
+        [
+          30,
+          29,
+          97,
+          94
+        ],
+        [
+          28,
+          31,
+          99,
+          91
+        ],
+        [
+          27,
+          34,
+          101,
+          89
+        ],
+        [
+          27,
+          37,
+          101,
+          86
+        ],
+        [
+          28,
+          38,
+          100,
+          83
+        ],
+        [
+          27,
+          37,
+          101,
+          86
+        ],
+        [
+          27,
+          34,
+          101,
+          89
+        ],
+        [
+          28,
+          32,
+          99,
+          92
+        ],
+        [
+          30,
+          30,
+          97,
+          95
+        ],
+        [
+          32,
+          27,
+          95,
+          97
+        ],
+        [
+          36,
+          26,
+          92,
+          98
+        ],
+        [
+          40,
+          26,
+          88,
+          98
+        ],
+        [
+          43,
+          27,
+          85,
+          97
+        ],
+        [
+          40,
+          26,
+          88,
+          98
+        ],
+        [
+          36,
+          26,
+          92,
+          98
+        ],
+        [
+          33,
+          27,
+          96,
+          97
+        ],
+        [
+          31,
+          30,
+          98,
+          95
+        ],
+        [
+          29,
+          32,
+          100,
+          92
+        ],
+        [
+          27,
+          34,
+          101,
+          89
+        ],
+        [
+          27,
+          37,
+          101,
+          86
+        ],
+        [
+          28,
+          38,
+          100,
+          83
+        ],
+        [
+          27,
+          37,
+          101,
+          86
+        ],
+        [
+          27,
+          34,
+          101,
+          89
+        ],
+        [
+          29,
+          31,
+          100,
+          91
+        ],
+        [
+          31,
+          29,
+          98,
+          94
+        ],
+        [
+          33,
+          27,
+          96,
+          95
+        ],
+        [
+          36,
+          26,
+          92,
+          97
+        ],
+        [
+          40,
+          27,
+          88,
+          97
+        ]
+      ],
+      "glb": "GLB/brezza.glb",
+      "paint_nodes": [
+        "paint"
+      ],
+      "variants": [
+        {
+          "id": "brezza",
+          "file": "ATLANTI/brezza_70.webp",
+          "bytes": 160478
+        },
+        {
+          "id": "brezza_color1",
+          "file": "ATLANTI/brezza_color1_70.webp",
+          "bytes": 171982,
+          "variant": 1,
+          "reference_pixels": 46146,
+          "base_rgb": [
+            32.0,
+            149.0,
+            230.0
+          ],
+          "target_rgb": [
+            234.0,
+            136.0,
+            60.0
+          ],
+          "reference_sha256": "aedceceec190f49990b9784e2d1262a8e2b04873f5367736d3b26de71aebd122"
+        },
+        {
+          "id": "brezza_color2",
+          "file": "ATLANTI/brezza_color2_70.webp",
+          "bytes": 176256,
+          "variant": 2,
+          "reference_pixels": 46107,
+          "base_rgb": [
+            32.0,
+            149.0,
+            230.0
+          ],
+          "target_rgb": [
+            151.0,
+            95.0,
+            213.0
+          ],
+          "reference_sha256": "8009ea41367adc1bf95fe5104a40ff50ad7fc1108be5cce3cda70ec2c3b1110a"
+        },
+        {
+          "id": "brezza_color3",
+          "file": "ATLANTI/brezza_color3_70.webp",
+          "bytes": 180740,
+          "variant": 3,
+          "reference_pixels": 46130,
+          "base_rgb": [
+            32.0,
+            149.0,
+            230.0
+          ],
+          "target_rgb": [
+            105.0,
+            191.0,
+            87.0
+          ],
+          "reference_sha256": "2be77be98691e53a7b50667c4a819916b57fd6594d6c56fd4b5470e8e2f803e9"
+        }
+      ],
+      "rotation_iou_min": 0.8054198134162595,
+      "rotation_seam_iou": 0.8244656662119145
+    },
+    {
+      "id": "volt",
+      "name": "Volt GX",
+      "source": "Volt_GX_V1_revisione/Volt_GX_V1.glb",
+      "sha256_glb": "c4aceefa9f432e6fcba7028d8f978adad7b2bdfc6e0fb19d84534ba9dbe8eea1",
+      "width_relative": 67.90045827788703,
+      "length_relative": 119.56521739130434,
+      "file": "ATLANTI/volt_70.webp",
+      "frame_alpha_bounds": [
+        [
+          41,
+          25,
+          87,
+          100
+        ],
+        [
+          35,
+          23,
+          92,
+          102
+        ],
+        [
+          31,
+          22,
+          97,
+          103
+        ],
+        [
+          28,
+          23,
+          102,
+          103
+        ],
+        [
+          24,
+          25,
+          105,
+          101
+        ],
+        [
+          22,
+          27,
+          106,
+          98
+        ],
+        [
+          21,
+          30,
+          107,
+          94
+        ],
+        [
+          22,
+          33,
+          105,
+          90
+        ],
+        [
+          25,
+          36,
+          103,
+          86
+        ],
+        [
+          22,
+          30,
+          105,
+          90
+        ],
+        [
+          21,
+          24,
+          106,
+          93
+        ],
+        [
+          22,
+          20,
+          106,
+          97
+        ],
+        [
+          24,
+          17,
+          105,
+          101
+        ],
+        [
+          28,
+          16,
+          102,
+          103
+        ],
+        [
+          31,
+          16,
+          97,
+          103
+        ],
+        [
+          35,
+          18,
+          92,
+          103
+        ],
+        [
+          41,
+          22,
+          87,
+          100
+        ],
+        [
+          36,
+          18,
+          93,
+          103
+        ],
+        [
+          31,
+          16,
+          97,
+          103
+        ],
+        [
+          26,
+          16,
+          100,
+          103
+        ],
+        [
+          23,
+          17,
+          104,
+          101
+        ],
+        [
+          22,
+          20,
+          106,
+          97
+        ],
+        [
+          22,
+          24,
+          107,
+          93
+        ],
+        [
+          23,
+          30,
+          106,
+          90
+        ],
+        [
+          25,
+          36,
+          103,
+          86
+        ],
+        [
+          23,
+          33,
+          106,
+          90
+        ],
+        [
+          21,
+          30,
+          107,
+          94
+        ],
+        [
+          22,
+          27,
+          106,
+          98
+        ],
+        [
+          23,
+          25,
+          104,
+          101
+        ],
+        [
+          26,
+          23,
+          100,
+          103
+        ],
+        [
+          31,
+          22,
+          97,
+          103
+        ],
+        [
+          36,
+          23,
+          93,
+          102
+        ]
+      ],
+      "glb": "GLB/volt.glb",
+      "paint_nodes": [
+        "paint"
+      ],
+      "variants": [
+        {
+          "id": "volt",
+          "file": "ATLANTI/volt_70.webp",
+          "bytes": 220008
+        },
+        {
+          "id": "volt_color1",
+          "file": "ATLANTI/volt_color1_70.webp",
+          "bytes": 225464,
+          "variant": 1,
+          "reference_pixels": 40730,
+          "base_rgb": [
+            231.0,
+            238.0,
+            244.0
+          ],
+          "target_rgb": [
+            238.0,
+            72.0,
+            67.0
+          ],
+          "reference_sha256": "ba12beb875cbede6dc997fb1115a466913886d1b8010401e70b168984cabc86b"
+        },
+        {
+          "id": "volt_color2",
+          "file": "ATLANTI/volt_color2_70.webp",
+          "bytes": 241354,
+          "variant": 2,
+          "reference_pixels": 40732,
+          "base_rgb": [
+            231.0,
+            238.0,
+            244.0
+          ],
+          "target_rgb": [
+            235.0,
+            193.0,
+            58.0
+          ],
+          "reference_sha256": "80f546946cd6b7c2db0b25a767338cd52ae5d854fa99932be9b06e16cd2dc2f4"
+        },
+        {
+          "id": "volt_color3",
+          "file": "ATLANTI/volt_color3_70.webp",
+          "bytes": 231804,
+          "variant": 3,
+          "reference_pixels": 40721,
+          "base_rgb": [
+            231.0,
+            238.0,
+            244.0
+          ],
+          "target_rgb": [
+            80.0,
+            113.0,
+            215.0
+          ],
+          "reference_sha256": "75e5d44e53d8c6101d8030d61f9b71467e33f8ef5d25834c1b48f7cf0f94c959"
+        }
+      ],
+      "rotation_iou_min": 0.8160125588697017,
+      "rotation_seam_iou": 0.8322214809873248
+    },
+    {
+      "id": "roccia",
+      "name": "Roccia SUV",
+      "source": "TTR_Veicoli_Pesanti_V1_Sorgenti/roccia/Roccia_SUV_V1.glb",
+      "sha256_glb": "0d19dac6ebef8cfe1725c93a0f4d9bd2536dd667a9580c0c6dd7250df17af6bb",
+      "width_relative": 84.25449788948042,
+      "length_relative": 145.0,
+      "file": "ATLANTI/roccia_70.webp",
+      "frame_alpha_bounds": [
+        [
+          36,
+          15,
+          92,
+          106
+        ],
+        [
+          31,
+          14,
+          98,
+          110
+        ],
+        [
+          25,
+          14,
+          104,
+          111
+        ],
+        [
+          20,
+          15,
+          110,
+          111
+        ],
+        [
+          17,
+          16,
+          114,
+          109
+        ],
+        [
+          15,
+          19,
+          116,
+          105
+        ],
+        [
+          15,
+          24,
+          116,
+          100
+        ],
+        [
+          16,
+          28,
+          114,
+          95
+        ],
+        [
+          17,
+          29,
+          111,
+          90
+        ],
+        [
+          16,
+          27,
+          114,
+          94
+        ],
+        [
+          15,
+          21,
+          116,
+          99
+        ],
+        [
+          15,
+          17,
+          116,
+          103
+        ],
+        [
+          17,
+          13,
+          114,
+          107
+        ],
+        [
+          20,
+          11,
+          110,
+          108
+        ],
+        [
+          25,
+          11,
+          104,
+          108
+        ],
+        [
+          31,
+          12,
+          98,
+          107
+        ],
+        [
+          36,
+          15,
+          92,
+          105
+        ],
+        [
+          30,
+          12,
+          97,
+          107
+        ],
+        [
+          24,
+          11,
+          103,
+          108
+        ],
+        [
+          18,
+          11,
+          108,
+          108
+        ],
+        [
+          14,
+          13,
+          111,
+          107
+        ],
+        [
+          12,
+          17,
+          113,
+          103
+        ],
+        [
+          12,
+          21,
+          113,
+          99
+        ],
+        [
+          14,
+          27,
+          112,
+          94
+        ],
+        [
+          17,
+          29,
+          111,
+          90
+        ],
+        [
+          14,
+          28,
+          112,
+          95
+        ],
+        [
+          12,
+          24,
+          113,
+          100
+        ],
+        [
+          12,
+          19,
+          113,
+          105
+        ],
+        [
+          14,
+          16,
+          111,
+          109
+        ],
+        [
+          18,
+          15,
+          108,
+          111
+        ],
+        [
+          24,
+          14,
+          103,
+          111
+        ],
+        [
+          30,
+          14,
+          97,
+          110
+        ]
+      ],
+      "glb": "GLB/roccia.glb",
+      "paint_nodes": [
+        "paint"
+      ],
+      "variants": [
+        {
+          "id": "roccia",
+          "file": "ATLANTI/roccia_70.webp",
+          "bytes": 201670
+        },
+        {
+          "id": "roccia_color1",
+          "file": "ATLANTI/roccia_color1_70.webp",
+          "bytes": 208884,
+          "variant": 1,
+          "reference_pixels": 55365,
+          "base_rgb": [
+            87.0,
+            94.0,
+            105.0
+          ],
+          "target_rgb": [
+            47.0,
+            81.0,
+            123.0
+          ],
+          "reference_sha256": "26b12d6db377b1e18b35f11a72f0d2bd5261018f5b9cb2e8529be6f127834427"
+        },
+        {
+          "id": "roccia_color2",
+          "file": "ATLANTI/roccia_color2_70.webp",
+          "bytes": 215258,
+          "variant": 2,
+          "reference_pixels": 58286,
+          "base_rgb": [
+            87.0,
+            94.0,
+            105.0
+          ],
+          "target_rgb": [
+            134.0,
+            70.0,
+            52.0
+          ],
+          "reference_sha256": "577bc9af2f300779b5e2c7b5bc0ab5fdd5151637eae71953bd4aa73eb112d181"
+        },
+        {
+          "id": "roccia_color3",
+          "file": "ATLANTI/roccia_color3_70.webp",
+          "bytes": 194022,
+          "variant": 3,
+          "reference_pixels": 59437,
+          "base_rgb": [
+            87.0,
+            94.0,
+            105.0
+          ],
+          "target_rgb": [
+            217.0,
+            220.0,
+            221.0
+          ],
+          "reference_sha256": "1fb0eaeb666f2b072db5428d419cb697665ff942de30837fac79d117b80d4475"
+        }
+      ],
+      "rotation_iou_min": 0.8404974907265983,
+      "rotation_seam_iou": 0.8502994011976048
+    },
+    {
+      "id": "martello",
+      "name": "Martello PX",
+      "source": "TTR_Veicoli_Pesanti_V1_Sorgenti/martello/Martello_PX_V1.glb",
+      "sha256_glb": "c6dd902e840f2c761008517d7dd69664e1b1be18bf10f37570f9dce7f519f864",
+      "width_relative": 83.16581654992903,
+      "length_relative": 130.43478260869566,
+      "file": "ATLANTI/martello_70.webp",
+      "frame_alpha_bounds": [
+        [
+          36,
+          19,
+          92,
+          102
+        ],
+        [
+          32,
+          18,
+          97,
+          105
+        ],
+        [
+          27,
+          18,
+          102,
+          107
+        ],
+        [
+          23,
+          18,
+          107,
+          107
+        ],
+        [
+          20,
+          19,
+          110,
+          105
+        ],
+        [
+          19,
+          22,
+          112,
+          102
+        ],
+        [
+          19,
+          25,
+          112,
+          98
+        ],
+        [
+          20,
+          29,
+          110,
+          94
+        ],
+        [
+          21,
+          30,
+          107,
+          90
+        ],
+        [
+          20,
+          28,
+          110,
+          93
+        ],
+        [
+          19,
+          23,
+          112,
+          97
+        ],
+        [
+          19,
+          18,
+          112,
+          101
+        ],
+        [
+          20,
+          16,
+          110,
+          104
+        ],
+        [
+          23,
+          14,
+          107,
+          105
+        ],
+        [
+          27,
+          14,
+          102,
+          105
+        ],
+        [
+          32,
+          16,
+          97,
+          103
+        ],
+        [
+          36,
+          19,
+          92,
+          101
+        ],
+        [
+          31,
+          16,
+          96,
+          103
+        ],
+        [
+          26,
+          14,
+          101,
+          105
+        ],
+        [
+          21,
+          14,
+          105,
+          105
+        ],
+        [
+          18,
+          16,
+          108,
+          104
+        ],
+        [
+          16,
+          18,
+          109,
+          101
+        ],
+        [
+          16,
+          23,
+          109,
+          97
+        ],
+        [
+          18,
+          28,
+          108,
+          93
+        ],
+        [
+          21,
+          30,
+          107,
+          90
+        ],
+        [
+          18,
+          29,
+          108,
+          94
+        ],
+        [
+          16,
+          25,
+          109,
+          98
+        ],
+        [
+          16,
+          22,
+          109,
+          102
+        ],
+        [
+          18,
+          19,
+          108,
+          105
+        ],
+        [
+          21,
+          18,
+          105,
+          107
+        ],
+        [
+          26,
+          18,
+          101,
+          107
+        ],
+        [
+          31,
+          18,
+          96,
+          105
+        ]
+      ],
+      "glb": "GLB/martello.glb",
+      "paint_nodes": [
+        "paint"
+      ],
+      "variants": [
+        {
+          "id": "martello",
+          "file": "ATLANTI/martello_70.webp",
+          "bytes": 233314
+        },
+        {
+          "id": "martello_color1",
+          "file": "ATLANTI/martello_color1_70.webp",
+          "bytes": 249004,
+          "variant": 1,
+          "reference_pixels": 46239,
+          "base_rgb": [
+            215.0,
+            44.0,
+            49.0
+          ],
+          "target_rgb": [
+            50.0,
+            92.0,
+            150.0
+          ],
+          "reference_sha256": "9c3b0341991e8f011e21795fc44966877c73c70a5fb158d26899448841d57dbf"
+        },
+        {
+          "id": "martello_color2",
+          "file": "ATLANTI/martello_color2_70.webp",
+          "bytes": 262314,
+          "variant": 2,
+          "reference_pixels": 46195,
+          "base_rgb": [
+            215.0,
+            44.0,
+            49.0
+          ],
+          "target_rgb": [
+            228.0,
+            154.0,
+            44.0
+          ],
+          "reference_sha256": "9551dbaae10149956ef627c9aebabc93535e2a6e16085c927e5bde93ab027377"
+        },
+        {
+          "id": "martello_color3",
+          "file": "ATLANTI/martello_color3_70.webp",
+          "bytes": 221126,
+          "variant": 3,
+          "reference_pixels": 46229,
+          "base_rgb": [
+            215.0,
+            44.0,
+            49.0
+          ],
+          "target_rgb": [
+            77.0,
+            88.0,
+            81.0
+          ],
+          "reference_sha256": "c096b246e17cfc29af89ab2cb7b5f2f7501f5f53431cc7bb1cc5d690f4f04296"
+        }
+      ],
+      "rotation_iou_min": 0.8508232981076431,
+      "rotation_seam_iou": 0.8583312326695236
+    },
+    {
+      "id": "turbovan",
+      "name": "Turbo Van",
+      "source": "TTR_14_20t_sorgenti_3D/turbovan/turbovan_V4.glb",
+      "sha256_glb": "e95a2bc8016496c84ea2130429417717d4313b2c75f6ed312830cfc333c8caba",
+      "width_relative": 78.71516641410761,
+      "length_relative": 125.0,
+      "file": "ATLANTI/turbovan_70.webp",
+      "frame_alpha_bounds": [
+        [
+          37,
+          21,
+          91,
+          101
+        ],
+        [
+          33,
+          19,
+          95,
+          104
+        ],
+        [
+          27,
+          18,
+          100,
+          105
+        ],
+        [
+          23,
+          18,
+          105,
+          105
+        ],
+        [
+          19,
+          20,
+          108,
+          104
+        ],
+        [
+          18,
+          22,
+          110,
+          101
+        ],
+        [
+          18,
+          25,
+          110,
+          96
+        ],
+        [
+          20,
+          30,
+          108,
+          93
+        ],
+        [
+          23,
+          31,
+          105,
+          89
+        ],
+        [
+          20,
+          25,
+          108,
+          92
+        ],
+        [
+          18,
+          21,
+          110,
+          97
+        ],
+        [
+          18,
+          17,
+          110,
+          101
+        ],
+        [
+          19,
+          14,
+          108,
+          105
+        ],
+        [
+          23,
+          13,
+          105,
+          106
+        ],
+        [
+          27,
+          13,
+          100,
+          106
+        ],
+        [
+          33,
+          15,
+          95,
+          104
+        ],
+        [
+          37,
+          17,
+          91,
+          101
+        ],
+        [
+          33,
+          15,
+          95,
+          104
+        ],
+        [
+          28,
+          13,
+          101,
+          106
+        ],
+        [
+          23,
+          13,
+          105,
+          106
+        ],
+        [
+          20,
+          14,
+          109,
+          105
+        ],
+        [
+          18,
+          17,
+          110,
+          101
+        ],
+        [
+          18,
+          21,
+          110,
+          97
+        ],
+        [
+          20,
+          25,
+          108,
+          92
+        ],
+        [
+          23,
+          31,
+          105,
+          89
+        ],
+        [
+          20,
+          30,
+          108,
+          93
+        ],
+        [
+          18,
+          25,
+          110,
+          96
+        ],
+        [
+          18,
+          22,
+          110,
+          101
+        ],
+        [
+          20,
+          20,
+          109,
+          104
+        ],
+        [
+          23,
+          18,
+          105,
+          105
+        ],
+        [
+          28,
+          18,
+          101,
+          105
+        ],
+        [
+          33,
+          19,
+          95,
+          104
+        ]
+      ],
+      "glb": "GLB/turbovan.glb",
+      "paint_nodes": [
+        "paint"
+      ],
+      "variants": [
+        {
+          "id": "turbovan",
+          "file": "ATLANTI/turbovan_70.webp",
+          "bytes": 207766
+        },
+        {
+          "id": "turbovan_color1",
+          "file": "ATLANTI/turbovan_color1_70.webp",
+          "bytes": 207678,
+          "variant": 1,
+          "reference_pixels": 62887,
+          "base_rgb": [
+            247.0,
+            192.0,
+            35.0
+          ],
+          "target_rgb": [
+            53.0,
+            127.0,
+            193.0
+          ],
+          "reference_sha256": "9121cf1e99ec0ffb98ae864994e1c43f39d4aa1ec71023901e42a3a8e74af7cf"
+        },
+        {
+          "id": "turbovan_color2",
+          "file": "ATLANTI/turbovan_color2_70.webp",
+          "bytes": 191966,
+          "variant": 2,
+          "reference_pixels": 62869,
+          "base_rgb": [
+            247.0,
+            192.0,
+            35.0
+          ],
+          "target_rgb": [
+            209.0,
+            58.0,
+            66.0
+          ],
+          "reference_sha256": "b123ef7a9cf9f8a19d8496d29a4e061bf94f2e58fea2d8e0695d9bababa72d42"
+        },
+        {
+          "id": "turbovan_color3",
+          "file": "ATLANTI/turbovan_color3_70.webp",
+          "bytes": 194106,
+          "variant": 3,
+          "reference_pixels": 62887,
+          "base_rgb": [
+            247.0,
+            192.0,
+            35.0
+          ],
+          "target_rgb": [
+            234.0,
+            236.0,
+            228.0
+          ],
+          "reference_sha256": "ed33901c7281362350d2e3e2ed651f8da8771f4a700e73eba874ff467e733956"
+        }
+      ],
+      "rotation_iou_min": 0.840080971659919,
+      "rotation_seam_iou": 0.8481973434535104
+    },
+    {
+      "id": "titan",
+      "name": "Titan 4X",
+      "source": "TTR_14_20u_Titan_sorgenti/titan/titan_V9.glb",
+      "sha256_glb": "f3371468096d415ee727eaad43482e667f5fd6cb97c70c6f87c5279cc22fc689",
+      "width_relative": 70.36816578064312,
+      "length_relative": 119.66304347826089,
+      "file": "ATLANTI/titan_70.webp",
+      "frame_alpha_bounds": [
+        [
+          39,
+          22,
+          89,
+          97
+        ],
+        [
+          34,
+          21,
+          94,
+          98
+        ],
+        [
+          29,
+          20,
+          99,
+          100
+        ],
+        [
+          25,
+          20,
+          102,
+          100
+        ],
+        [
+          23,
+          21,
+          104,
+          99
+        ],
+        [
+          22,
+          23,
+          105,
+          97
+        ],
+        [
+          21,
+          27,
+          105,
+          94
+        ],
+        [
+          22,
+          30,
+          103,
+          90
+        ],
+        [
+          25,
+          31,
+          103,
+          86
+        ],
+        [
+          22,
+          29,
+          103,
+          90
+        ],
+        [
+          21,
+          24,
+          105,
+          94
+        ],
+        [
+          22,
+          21,
+          105,
+          98
+        ],
+        [
+          23,
+          19,
+          104,
+          100
+        ],
+        [
+          25,
+          18,
+          102,
+          101
+        ],
+        [
+          29,
+          18,
+          99,
+          102
+        ],
+        [
+          34,
+          19,
+          94,
+          101
+        ],
+        [
+          39,
+          20,
+          89,
+          99
+        ],
+        [
+          34,
+          19,
+          94,
+          101
+        ],
+        [
+          29,
+          18,
+          99,
+          102
+        ],
+        [
+          26,
+          18,
+          103,
+          101
+        ],
+        [
+          24,
+          19,
+          105,
+          100
+        ],
+        [
+          23,
+          21,
+          106,
+          98
+        ],
+        [
+          23,
+          24,
+          107,
+          94
+        ],
+        [
+          25,
+          29,
+          106,
+          90
+        ],
+        [
+          25,
+          31,
+          103,
+          86
+        ],
+        [
+          25,
+          30,
+          106,
+          90
+        ],
+        [
+          23,
+          27,
+          107,
+          94
+        ],
+        [
+          23,
+          23,
+          106,
+          97
+        ],
+        [
+          24,
+          21,
+          105,
+          99
+        ],
+        [
+          26,
+          20,
+          103,
+          100
+        ],
+        [
+          29,
+          20,
+          99,
+          100
+        ],
+        [
+          34,
+          21,
+          94,
+          98
+        ]
+      ],
+      "glb": "GLB/titan.glb",
+      "paint_nodes": [
+        "paint"
+      ],
+      "variants": [
+        {
+          "id": "titan",
+          "file": "ATLANTI/titan_70.webp",
+          "bytes": 161688
+        },
+        {
+          "id": "titan_color1",
+          "file": "ATLANTI/titan_color1_70.webp",
+          "bytes": 159194,
+          "variant": 1,
+          "reference_pixels": 25993,
+          "base_rgb": [
+            94.0,
+            124.0,
+            60.0
+          ],
+          "target_rgb": [
+            132.0,
+            108.0,
+            67.0
+          ],
+          "reference_sha256": "2e6b04d12e040f058db8ffd3fb7703bab74b15e151e5cbb2b17918935f48e7f2"
+        },
+        {
+          "id": "titan_color2",
+          "file": "ATLANTI/titan_color2_70.webp",
+          "bytes": 160474,
+          "variant": 2,
+          "reference_pixels": 26820,
+          "base_rgb": [
+            94.0,
+            124.0,
+            60.0
+          ],
+          "target_rgb": [
+            60.0,
+            89.0,
+            124.0
+          ],
+          "reference_sha256": "2dba1333630b1db24a617c5a29b00f849a77f5356518189facbf100e79bc12e4"
+        },
+        {
+          "id": "titan_color3",
+          "file": "ATLANTI/titan_color3_70.webp",
+          "bytes": 160618,
+          "variant": 3,
+          "reference_pixels": 27047,
+          "base_rgb": [
+            94.0,
+            124.0,
+            60.0
+          ],
+          "target_rgb": [
+            197.0,
+            199.0,
+            193.0
+          ],
+          "reference_sha256": "1e024d72dd3f0308d69c72bebdaf1a1484d43a66475848934c85c0e2fde85de5"
+        }
+      ],
+      "rotation_iou_min": 0.8353808353808354,
+      "rotation_seam_iou": 0.8388671875
+    },
+    {
+      "id": "hotflash",
+      "name": "Hot Flash",
+      "source": "TTR_Ultimi_7_modellini_V5_sorgenti/hotflash/Hot_Flash_V3.glb",
+      "sha256_glb": "e45e34d2731380b67dd5bdd89259147d83c20e8571fd4e062c17455734192d85",
+      "width_relative": 61.541563794992385,
+      "length_relative": 100.0,
+      "file": "ATLANTI/hotflash_70.webp",
+      "frame_alpha_bounds": [
+        [
+          43,
+          27,
+          85,
+          94
+        ],
+        [
+          38,
+          27,
+          91,
+          95
+        ],
+        [
+          34,
+          26,
+          95,
+          96
+        ],
+        [
+          32,
+          27,
+          98,
+          97
+        ],
+        [
+          30,
+          29,
+          100,
+          96
+        ],
+        [
+          30,
+          30,
+          101,
+          94
+        ],
+        [
+          29,
+          33,
+          101,
+          91
+        ],
+        [
+          29,
+          35,
+          100,
+          88
+        ],
+        [
+          30,
+          37,
+          98,
+          84
+        ],
+        [
+          29,
+          34,
+          100,
+          87
+        ],
+        [
+          29,
+          30,
+          101,
+          90
+        ],
+        [
+          30,
+          28,
+          101,
+          92
+        ],
+        [
+          30,
+          26,
+          100,
+          94
+        ],
+        [
+          32,
+          25,
+          98,
+          94
+        ],
+        [
+          34,
+          25,
+          95,
+          94
+        ],
+        [
+          38,
+          26,
+          91,
+          93
+        ],
+        [
+          43,
+          28,
+          85,
+          93
+        ],
+        [
+          37,
+          26,
+          90,
+          93
+        ],
+        [
+          33,
+          25,
+          94,
+          94
+        ],
+        [
+          30,
+          25,
+          96,
+          94
+        ],
+        [
+          28,
+          26,
+          98,
+          94
+        ],
+        [
+          27,
+          28,
+          98,
+          92
+        ],
+        [
+          27,
+          30,
+          99,
+          90
+        ],
+        [
+          28,
+          34,
+          99,
+          87
+        ],
+        [
+          30,
+          37,
+          98,
+          84
+        ],
+        [
+          28,
+          35,
+          99,
+          88
+        ],
+        [
+          27,
+          33,
+          99,
+          91
+        ],
+        [
+          27,
+          30,
+          98,
+          94
+        ],
+        [
+          28,
+          29,
+          98,
+          96
+        ],
+        [
+          30,
+          27,
+          96,
+          97
+        ],
+        [
+          33,
+          26,
+          94,
+          96
+        ],
+        [
+          37,
+          27,
+          90,
+          95
+        ]
+      ],
+      "glb": "GLB/hotflash.glb",
+      "paint_nodes": [
+        "paint"
+      ],
+      "variants": [
+        {
+          "id": "hotflash",
+          "file": "ATLANTI/hotflash_70.webp",
+          "bytes": 148152
+        },
+        {
+          "id": "hotflash_color1",
+          "file": "ATLANTI/hotflash_color1_70.webp",
+          "bytes": 156714,
+          "variant": 1,
+          "reference_pixels": 46607,
+          "base_rgb": [
+            216.0,
+            40.0,
+            45.0
+          ],
+          "target_rgb": [
+            57.0,
+            113.0,
+            209.0
+          ],
+          "reference_sha256": "94c15d8297a6c456ecc341298f2bb26849359af282497d0151c9fd017c30e303"
+        },
+        {
+          "id": "hotflash_color2",
+          "file": "ATLANTI/hotflash_color2_70.webp",
+          "bytes": 160500,
+          "variant": 2,
+          "reference_pixels": 46592,
+          "base_rgb": [
+            216.0,
+            40.0,
+            45.0
+          ],
+          "target_rgb": [
+            249.0,
+            194.0,
+            44.0
+          ],
+          "reference_sha256": "0c3361ff5cffc7062ab0d138d198bc0ea39bc4c5307d91efdbae69de06ad2839"
+        },
+        {
+          "id": "hotflash_color3",
+          "file": "ATLANTI/hotflash_color3_70.webp",
+          "bytes": 133068,
+          "variant": 3,
+          "reference_pixels": 46598,
+          "base_rgb": [
+            216.0,
+            40.0,
+            45.0
+          ],
+          "target_rgb": [
+            55.0,
+            59.0,
+            63.0
+          ],
+          "reference_sha256": "657822e8e6a5e4a9b906f63894da8730001ec1af3f9817fddaaa5d39a5e50d7e"
+        }
+      ],
+      "rotation_iou_min": 0.8151476251604621,
+      "rotation_seam_iou": 0.8151476251604621
+    },
+    {
+      "id": "metrocab",
+      "name": "Metro Cab",
+      "source": "TTR_Revisioni_3D_14_20o/metrocab/Metro_Cab_V3.glb",
+      "sha256_glb": "167ce87c4c5ad933763c5a38bc666804d2a6e9546c5151a5e7514b96de777eb2",
+      "width_relative": 62.580826864915636,
+      "length_relative": 118.4782608695652,
+      "file": "ATLANTI/metrocab_70.webp",
+      "frame_alpha_bounds": [
+        [
+          42,
+          23,
+          86,
+          99
+        ],
+        [
+          38,
+          22,
+          90,
+          101
+        ],
+        [
+          34,
+          21,
+          94,
+          102
+        ],
+        [
+          29,
+          22,
+          98,
+          101
+        ],
+        [
+          26,
+          24,
+          102,
+          98
+        ],
+        [
+          23,
+          28,
+          105,
+          95
+        ],
+        [
+          22,
+          32,
+          106,
+          91
+        ],
+        [
+          23,
+          35,
+          105,
+          88
+        ],
+        [
+          25,
+          39,
+          103,
+          84
+        ],
+        [
+          23,
+          35,
+          105,
+          88
+        ],
+        [
+          22,
+          32,
+          106,
+          91
+        ],
+        [
+          23,
+          28,
+          105,
+          95
+        ],
+        [
+          26,
+          25,
+          102,
+          99
+        ],
+        [
+          29,
+          23,
+          98,
+          101
+        ],
+        [
+          34,
+          22,
+          94,
+          102
+        ],
+        [
+          38,
+          22,
+          90,
+          101
+        ],
+        [
+          42,
+          24,
+          86,
+          99
+        ],
+        [
+          38,
+          22,
+          90,
+          101
+        ],
+        [
+          34,
+          22,
+          94,
+          102
+        ],
+        [
+          30,
+          23,
+          99,
+          101
+        ],
+        [
+          26,
+          25,
+          102,
+          99
+        ],
+        [
+          23,
+          28,
+          105,
+          95
+        ],
+        [
+          22,
+          32,
+          106,
+          91
+        ],
+        [
+          23,
+          35,
+          105,
+          88
+        ],
+        [
+          25,
+          39,
+          103,
+          84
+        ],
+        [
+          23,
+          35,
+          105,
+          88
+        ],
+        [
+          22,
+          32,
+          106,
+          91
+        ],
+        [
+          23,
+          28,
+          105,
+          95
+        ],
+        [
+          26,
+          24,
+          102,
+          98
+        ],
+        [
+          30,
+          22,
+          99,
+          101
+        ],
+        [
+          34,
+          21,
+          94,
+          102
+        ],
+        [
+          38,
+          22,
+          90,
+          101
+        ]
+      ],
+      "glb": "GLB/metrocab.glb",
+      "paint_nodes": [
+        "paint"
+      ],
+      "variants": [
+        {
+          "id": "metrocab",
+          "file": "ATLANTI/metrocab_70.webp",
+          "bytes": 169768
+        },
+        {
+          "id": "metrocab_color1",
+          "file": "ATLANTI/metrocab_color1_70.webp",
+          "bytes": 172768,
+          "variant": 1,
+          "reference_pixels": 54764,
+          "base_rgb": [
+            243.0,
+            228.0,
+            180.0
+          ],
+          "target_rgb": [
+            241.0,
+            191.0,
+            58.0
+          ],
+          "reference_sha256": "0b1aca3a625127ca8e39b21615bbb5f3d3f486cb45a294debb307693847dd9ff"
+        },
+        {
+          "id": "metrocab_color2",
+          "file": "ATLANTI/metrocab_color2_70.webp",
+          "bytes": 146232,
+          "variant": 2,
+          "reference_pixels": 54258,
+          "base_rgb": [
+            243.0,
+            228.0,
+            180.0
+          ],
+          "target_rgb": [
+            248.0,
+            251.0,
+            253.0
+          ],
+          "reference_sha256": "0db356450601c62bc515a72b1b89be0263d9d20b9c26281c463ce4da813c046b"
+        },
+        {
+          "id": "metrocab_color3",
+          "file": "ATLANTI/metrocab_color3_70.webp",
+          "bytes": 163148,
+          "variant": 3,
+          "reference_pixels": 54801,
+          "base_rgb": [
+            243.0,
+            228.0,
+            180.0
+          ],
+          "target_rgb": [
+            70.0,
+            119.0,
+            171.0
+          ],
+          "reference_sha256": "49ebc55138a6dbf0a634dac9dd986ec4ed7547f32722854569f4f36c03e3c968"
+        }
+      ],
+      "rotation_iou_min": 0.8215560314061384,
+      "rotation_seam_iou": 0.8239795918367347
+    },
+    {
+      "id": "interceptor",
+      "name": "Interceptor",
+      "source": "TTR_Ultimi_7_modellini_V5_sorgenti/interceptor/Interceptor_V3.glb",
+      "sha256_glb": "e6d78266caea7d6301599b4a28bd31e0c96c331762416c3f391de2974df9d34f",
+      "width_relative": 60.330417770334186,
+      "length_relative": 119.56521739130434,
+      "file": "ATLANTI/interceptor_70.webp",
+      "frame_alpha_bounds": [
+        [
+          43,
+          24,
+          85,
+          99
+        ],
+        [
+          39,
+          23,
+          90,
+          101
+        ],
+        [
+          35,
+          23,
+          95,
+          102
+        ],
+        [
+          30,
+          24,
+          99,
+          101
+        ],
+        [
+          27,
+          26,
+          102,
+          98
+        ],
+        [
+          24,
+          29,
+          105,
+          95
+        ],
+        [
+          24,
+          33,
+          106,
+          91
+        ],
+        [
+          24,
+          37,
+          105,
+          88
+        ],
+        [
+          25,
+          40,
+          103,
+          84
+        ],
+        [
+          24,
+          36,
+          105,
+          87
+        ],
+        [
+          24,
+          31,
+          106,
+          90
+        ],
+        [
+          24,
+          27,
+          105,
+          95
+        ],
+        [
+          27,
+          24,
+          102,
+          98
+        ],
+        [
+          30,
+          22,
+          99,
+          100
+        ],
+        [
+          35,
+          21,
+          95,
+          101
+        ],
+        [
+          39,
+          21,
+          90,
+          100
+        ],
+        [
+          43,
+          23,
+          85,
+          99
+        ],
+        [
+          38,
+          21,
+          89,
+          100
+        ],
+        [
+          33,
+          21,
+          93,
+          101
+        ],
+        [
+          29,
+          22,
+          98,
+          100
+        ],
+        [
+          26,
+          24,
+          101,
+          98
+        ],
+        [
+          23,
+          27,
+          104,
+          95
+        ],
+        [
+          22,
+          31,
+          104,
+          90
+        ],
+        [
+          23,
+          36,
+          104,
+          87
+        ],
+        [
+          25,
+          40,
+          103,
+          84
+        ],
+        [
+          23,
+          37,
+          104,
+          88
+        ],
+        [
+          22,
+          33,
+          104,
+          91
+        ],
+        [
+          23,
+          29,
+          104,
+          95
+        ],
+        [
+          26,
+          26,
+          101,
+          98
+        ],
+        [
+          29,
+          24,
+          98,
+          101
+        ],
+        [
+          33,
+          23,
+          93,
+          102
+        ],
+        [
+          38,
+          23,
+          89,
+          101
+        ]
+      ],
+      "glb": "GLB/interceptor.glb",
+      "paint_nodes": [
+        "paint"
+      ],
+      "variants": [
+        {
+          "id": "interceptor",
+          "file": "ATLANTI/interceptor_70.webp",
+          "bytes": 112336
+        },
+        {
+          "id": "interceptor_color1",
+          "file": "ATLANTI/interceptor_color1_70.webp",
+          "bytes": 141768,
+          "variant": 1,
+          "reference_pixels": 53861,
+          "base_rgb": [
+            36.0,
+            41.0,
+            48.0
+          ],
+          "target_rgb": [
+            51.0,
+            76.0,
+            133.0
+          ],
+          "reference_sha256": "4bda7fc4952fdc9252ad552eddd715c1eca2816977f1ce97f82c3ccc2e4b627d"
+        },
+        {
+          "id": "interceptor_color2",
+          "file": "ATLANTI/interceptor_color2_70.webp",
+          "bytes": 116136,
+          "variant": 2,
+          "reference_pixels": 52864,
+          "base_rgb": [
+            37.0,
+            41.0,
+            48.0
+          ],
+          "target_rgb": [
+            85.0,
+            97.0,
+            104.0
+          ],
+          "reference_sha256": "ab0255c02cea33a7afa535fe7bab4a78b5791c820d96bb77cef726f11a1116d5"
+        },
+        {
+          "id": "interceptor_color3",
+          "file": "ATLANTI/interceptor_color3_70.webp",
+          "bytes": 126738,
+          "variant": 3,
+          "reference_pixels": 52845,
+          "base_rgb": [
+            37.0,
+            41.0,
+            48.0
+          ],
+          "target_rgb": [
+            42.0,
+            93.0,
+            67.0
+          ],
+          "reference_sha256": "c69c0e9cffe70eb9931892ac6ccd8f4f8bd1921fa49e812fc80a34cf778ea29a"
+        }
+      ],
+      "rotation_iou_min": 0.813323296951449,
+      "rotation_seam_iou": 0.8250950570342205
+    },
+    {
+      "id": "retrosprint",
+      "name": "Retro Sprint",
+      "source": "TTR_Ultimi_7_modellini_V5_sorgenti/retrosprint/Retro_Sprint_V3.glb",
+      "sha256_glb": "e4f63f6f2318c72ae3688e2027c7c5daff7ee27c40a10e3888d9b946564d9d54",
+      "width_relative": 58.11745848637986,
+      "length_relative": 108.16304347826087,
+      "file": "ATLANTI/retrosprint_70.webp",
+      "frame_alpha_bounds": [
+        [
+          44,
+          26,
+          84,
+          96
+        ],
+        [
+          39,
+          26,
+          89,
+          98
+        ],
+        [
+          36,
+          26,
+          92,
+          98
+        ],
+        [
+          33,
+          26,
+          95,
+          97
+        ],
+        [
+          30,
+          28,
+          98,
+          94
+        ],
+        [
+          28,
+          31,
+          100,
+          91
+        ],
+        [
+          26,
+          35,
+          102,
+          89
+        ],
+        [
+          27,
+          37,
+          101,
+          86
+        ],
+        [
+          28,
+          41,
+          100,
+          83
+        ],
+        [
+          27,
+          37,
+          101,
+          86
+        ],
+        [
+          26,
+          35,
+          102,
+          89
+        ],
+        [
+          28,
+          32,
+          100,
+          91
+        ],
+        [
+          30,
+          29,
+          98,
+          94
+        ],
+        [
+          33,
+          27,
+          95,
+          97
+        ],
+        [
+          36,
+          26,
+          92,
+          98
+        ],
+        [
+          39,
+          26,
+          89,
+          98
+        ],
+        [
+          44,
+          28,
+          84,
+          96
+        ],
+        [
+          39,
+          26,
+          89,
+          98
+        ],
+        [
+          36,
+          26,
+          92,
+          98
+        ],
+        [
+          33,
+          27,
+          95,
+          97
+        ],
+        [
+          30,
+          29,
+          98,
+          94
+        ],
+        [
+          28,
+          32,
+          100,
+          91
+        ],
+        [
+          26,
+          35,
+          102,
+          89
+        ],
+        [
+          27,
+          37,
+          101,
+          86
+        ],
+        [
+          28,
+          41,
+          100,
+          83
+        ],
+        [
+          27,
+          37,
+          101,
+          86
+        ],
+        [
+          26,
+          35,
+          102,
+          89
+        ],
+        [
+          28,
+          31,
+          100,
+          91
+        ],
+        [
+          30,
+          28,
+          98,
+          94
+        ],
+        [
+          33,
+          26,
+          95,
+          97
+        ],
+        [
+          36,
+          26,
+          92,
+          98
+        ],
+        [
+          39,
+          26,
+          89,
+          98
+        ]
+      ],
+      "glb": "GLB/retrosprint.glb",
+      "paint_nodes": [
+        "paint"
+      ],
+      "variants": [
+        {
+          "id": "retrosprint",
+          "file": "ATLANTI/retrosprint_70.webp",
+          "bytes": 144662
+        },
+        {
+          "id": "retrosprint_color1",
+          "file": "ATLANTI/retrosprint_color1_70.webp",
+          "bytes": 149032,
+          "variant": 1,
+          "reference_pixels": 58270,
+          "base_rgb": [
+            20.0,
+            166.0,
+            182.0
+          ],
+          "target_rgb": [
+            196.0,
+            40.0,
+            46.0
+          ],
+          "reference_sha256": "b43d72fb0f7954d96c0f8d13fcc3f4b0bcdbeb00a0cad8bb3619d3980c14ecb0"
+        },
+        {
+          "id": "retrosprint_color2",
+          "file": "ATLANTI/retrosprint_color2_70.webp",
+          "bytes": 160462,
+          "variant": 2,
+          "reference_pixels": 58276,
+          "base_rgb": [
+            20.0,
+            166.0,
+            182.0
+          ],
+          "target_rgb": [
+            223.0,
+            184.0,
+            63.0
+          ],
+          "reference_sha256": "53891f712fae7f2f07a6ab128f7f883b80f4ece650c0d69cfede66ed6cf68f14"
+        },
+        {
+          "id": "retrosprint_color3",
+          "file": "ATLANTI/retrosprint_color3_70.webp",
+          "bytes": 136460,
+          "variant": 3,
+          "reference_pixels": 58273,
+          "base_rgb": [
+            20.0,
+            166.0,
+            182.0
+          ],
+          "target_rgb": [
+            209.0,
+            214.0,
+            218.0
+          ],
+          "reference_sha256": "084f4efa40f2e0e2a53fd447d8a2a1f1b76b771431f0d2dae6ae4cbcc3dca04b"
+        }
+      ],
+      "rotation_iou_min": 0.8232949512843224,
+      "rotation_seam_iou": 0.8318385650224215
+    },
+    {
+      "id": "apex",
+      "name": "Apex 1",
+      "source": "TTR_Revisioni_3D_14_20o/apex/Apex_1_V5.glb",
+      "sha256_glb": "2ae848e0960c6cd7a0e1600819454033a213a891f239f8af94e7efd3bc478df3",
+      "width_relative": 75.14502680612168,
+      "length_relative": 123.91304347826086,
+      "file": "ATLANTI/apex_70.webp",
+      "frame_alpha_bounds": [
+        [
+          38,
+          23,
+          90,
+          101
+        ],
+        [
+          35,
+          20,
+          96,
+          103
+        ],
+        [
+          30,
+          19,
+          102,
+          105
+        ],
+        [
+          25,
+          19,
+          106,
+          105
+        ],
+        [
+          21,
+          21,
+          109,
+          104
+        ],
+        [
+          20,
+          24,
+          110,
+          102
+        ],
+        [
+          19,
+          29,
+          109,
+          98
+        ],
+        [
+          20,
+          33,
+          108,
+          93
+        ],
+        [
+          23,
+          35,
+          105,
+          88
+        ],
+        [
+          20,
+          29,
+          108,
+          90
+        ],
+        [
+          19,
+          24,
+          109,
+          95
+        ],
+        [
+          20,
+          19,
+          110,
+          100
+        ],
+        [
+          21,
+          16,
+          109,
+          103
+        ],
+        [
+          25,
+          14,
+          106,
+          105
+        ],
+        [
+          30,
+          14,
+          102,
+          105
+        ],
+        [
+          35,
+          15,
+          96,
+          104
+        ],
+        [
+          38,
+          18,
+          90,
+          101
+        ],
+        [
+          32,
+          15,
+          93,
+          104
+        ],
+        [
+          26,
+          14,
+          98,
+          105
+        ],
+        [
+          22,
+          14,
+          103,
+          105
+        ],
+        [
+          19,
+          16,
+          107,
+          103
+        ],
+        [
+          18,
+          19,
+          108,
+          100
+        ],
+        [
+          19,
+          24,
+          109,
+          95
+        ],
+        [
+          20,
+          29,
+          108,
+          90
+        ],
+        [
+          23,
+          35,
+          105,
+          88
+        ],
+        [
+          20,
+          33,
+          108,
+          93
+        ],
+        [
+          19,
+          29,
+          109,
+          98
+        ],
+        [
+          18,
+          24,
+          108,
+          102
+        ],
+        [
+          19,
+          21,
+          107,
+          104
+        ],
+        [
+          22,
+          19,
+          103,
+          105
+        ],
+        [
+          26,
+          19,
+          98,
+          105
+        ],
+        [
+          32,
+          20,
+          93,
+          103
+        ]
+      ],
+      "glb": "GLB/apex.glb",
+      "paint_nodes": [
+        "paint"
+      ],
+      "variants": [
+        {
+          "id": "apex",
+          "file": "ATLANTI/apex_70.webp",
+          "bytes": 212898
+        },
+        {
+          "id": "apex_color1",
+          "file": "ATLANTI/apex_color1_70.webp",
+          "bytes": 233884,
+          "variant": 1,
+          "reference_pixels": 36946,
+          "base_rgb": [
+            225.0,
+            41.0,
+            49.0
+          ],
+          "target_rgb": [
+            42.0,
+            104.0,
+            229.0
+          ],
+          "reference_sha256": "f02a00b09cd1d7fb91a34b4c20b83ab5cff4448b9de9aa4012925b50f6641aa7"
+        },
+        {
+          "id": "apex_color2",
+          "file": "ATLANTI/apex_color2_70.webp",
+          "bytes": 216502,
+          "variant": 2,
+          "reference_pixels": 36935,
+          "base_rgb": [
+            225.0,
+            41.0,
+            49.0
+          ],
+          "target_rgb": [
+            255.0,
+            195.0,
+            43.0
+          ],
+          "reference_sha256": "05279bc36dc0ff0f66ff55ffd13ce96470e0adc0a6c8b409cb7a49ea59dd122f"
+        },
+        {
+          "id": "apex_color3",
+          "file": "ATLANTI/apex_color3_70.webp",
+          "bytes": 182222,
+          "variant": 3,
+          "reference_pixels": 36944,
+          "base_rgb": [
+            225.0,
+            41.0,
+            49.0
+          ],
+          "target_rgb": [
+            56.0,
+            56.0,
+            63.0
+          ],
+          "reference_sha256": "1b0ed433d551ccc6aa0aa0524c0d2fab38620c98fdf1c0ea89c29af698465e5c"
+        }
+      ],
+      "rotation_iou_min": 0.7006613296206057,
+      "rotation_seam_iou": 0.7006613296206057
+    },
+    {
+      "id": "tempesta",
+      "name": "Tempesta RX",
+      "source": "TTR_Tempesta_RX_V6_sorgenti/tempesta/Tempesta_RX_V6.glb",
+      "sha256_glb": "09b4e52cc75e9d8b9438203c2866244044a55d7a566719c7ed5e91fe4a7408a9",
+      "width_relative": 62.98121364031114,
+      "length_relative": 111.19565217391303,
+      "file": "ATLANTI/tempesta_70.webp",
+      "frame_alpha_bounds": [
+        [
+          42,
+          26,
+          86,
+          97
+        ],
+        [
+          38,
+          25,
+          90,
+          98
+        ],
+        [
+          34,
+          24,
+          94,
+          99
+        ],
+        [
+          30,
+          25,
+          97,
+          98
+        ],
+        [
+          27,
+          26,
+          100,
+          96
+        ],
+        [
+          25,
+          28,
+          102,
+          94
+        ],
+        [
+          24,
+          31,
+          103,
+          91
+        ],
+        [
+          25,
+          35,
+          102,
+          87
+        ],
+        [
+          27,
+          36,
+          101,
+          83
+        ],
+        [
+          25,
+          31,
+          102,
+          87
+        ],
+        [
+          24,
+          26,
+          103,
+          91
+        ],
+        [
+          25,
+          23,
+          102,
+          95
+        ],
+        [
+          27,
+          20,
+          100,
+          98
+        ],
+        [
+          30,
+          19,
+          97,
+          100
+        ],
+        [
+          34,
+          19,
+          94,
+          100
+        ],
+        [
+          38,
+          20,
+          90,
+          100
+        ],
+        [
+          42,
+          22,
+          86,
+          98
+        ],
+        [
+          38,
+          20,
+          90,
+          100
+        ],
+        [
+          34,
+          19,
+          94,
+          100
+        ],
+        [
+          31,
+          19,
+          98,
+          100
+        ],
+        [
+          28,
+          20,
+          101,
+          98
+        ],
+        [
+          26,
+          23,
+          103,
+          95
+        ],
+        [
+          25,
+          26,
+          104,
+          91
+        ],
+        [
+          26,
+          31,
+          103,
+          87
+        ],
+        [
+          27,
+          36,
+          101,
+          83
+        ],
+        [
+          26,
+          35,
+          103,
+          87
+        ],
+        [
+          25,
+          31,
+          104,
+          91
+        ],
+        [
+          26,
+          28,
+          103,
+          94
+        ],
+        [
+          28,
+          26,
+          101,
+          96
+        ],
+        [
+          31,
+          25,
+          98,
+          98
+        ],
+        [
+          34,
+          24,
+          94,
+          99
+        ],
+        [
+          38,
+          25,
+          90,
+          98
+        ]
+      ],
+      "glb": "GLB/tempesta.glb",
+      "paint_nodes": [
+        "paint"
+      ],
+      "variants": [
+        {
+          "id": "tempesta",
+          "file": "ATLANTI/tempesta_70.webp",
+          "bytes": 184310
+        },
+        {
+          "id": "tempesta_color1",
+          "file": "ATLANTI/tempesta_color1_70.webp",
+          "bytes": 182030,
+          "variant": 1,
+          "reference_pixels": 60020,
+          "base_rgb": [
+            46.0,
+            109.0,
+            240.0
+          ],
+          "target_rgb": [
+            212.0,
+            48.0,
+            55.0
+          ],
+          "reference_sha256": "a45b13be276de29f5d604adda8477052f36ab3fbc3dadb0aa34ea9c002c4ffc4"
+        },
+        {
+          "id": "tempesta_color2",
+          "file": "ATLANTI/tempesta_color2_70.webp",
+          "bytes": 190234,
+          "variant": 2,
+          "reference_pixels": 59975,
+          "base_rgb": [
+            46.0,
+            109.0,
+            240.0
+          ],
+          "target_rgb": [
+            52.0,
+            164.0,
+            107.0
+          ],
+          "reference_sha256": "9297738a6ae5780b3fb0cbf131e30cff3812e6f0ee6e92db100f65ae70bc2151"
+        },
+        {
+          "id": "tempesta_color3",
+          "file": "ATLANTI/tempesta_color3_70.webp",
+          "bytes": 191104,
+          "variant": 3,
+          "reference_pixels": 59512,
+          "base_rgb": [
+            46.0,
+            109.0,
+            240.0
+          ],
+          "target_rgb": [
+            117.0,
+            54.0,
+            186.0
+          ],
+          "reference_sha256": "9eca236bc317a23709f4a8d75bf44a5ede60e33cdb8108eadc19233580779fbe"
+        }
+      ],
+      "rotation_iou_min": 0.8246753246753247,
+      "rotation_seam_iou": 0.8380582524271845
+    },
+    {
+      "id": "neon",
+      "name": "Neon EV",
+      "source": "Neon_EV_V2_sorgenti/V2/Neon_EV_V2.glb",
+      "sha256_glb": "81e9a5f01fc24ac887447e7910ff9adcc01211e07391d8bd65bbebb64ed002ee",
+      "width_relative": 63.88512065300166,
+      "length_relative": 119.56521739130434,
+      "file": "ATLANTI/neon_70.webp",
+      "frame_alpha_bounds": [
+        [
+          41,
+          26,
+          87,
+          100
+        ],
+        [
+          37,
+          25,
+          92,
+          102
+        ],
+        [
+          33,
+          25,
+          97,
+          102
+        ],
+        [
+          29,
+          25,
+          101,
+          101
+        ],
+        [
+          27,
+          26,
+          104,
+          98
+        ],
+        [
+          25,
+          28,
+          106,
+          95
+        ],
+        [
+          24,
+          30,
+          106,
+          91
+        ],
+        [
+          24,
+          34,
+          105,
+          88
+        ],
+        [
+          25,
+          35,
+          103,
+          84
+        ],
+        [
+          24,
+          29,
+          105,
+          88
+        ],
+        [
+          24,
+          23,
+          106,
+          92
+        ],
+        [
+          25,
+          20,
+          106,
+          95
+        ],
+        [
+          27,
+          17,
+          104,
+          98
+        ],
+        [
+          29,
+          16,
+          101,
+          99
+        ],
+        [
+          33,
+          15,
+          97,
+          100
+        ],
+        [
+          37,
+          18,
+          92,
+          100
+        ],
+        [
+          41,
+          21,
+          87,
+          100
+        ],
+        [
+          36,
+          18,
+          91,
+          100
+        ],
+        [
+          31,
+          15,
+          95,
+          100
+        ],
+        [
+          27,
+          16,
+          99,
+          99
+        ],
+        [
+          24,
+          17,
+          101,
+          98
+        ],
+        [
+          22,
+          20,
+          103,
+          95
+        ],
+        [
+          22,
+          23,
+          104,
+          92
+        ],
+        [
+          23,
+          29,
+          104,
+          88
+        ],
+        [
+          25,
+          35,
+          103,
+          84
+        ],
+        [
+          23,
+          34,
+          104,
+          88
+        ],
+        [
+          22,
+          30,
+          104,
+          91
+        ],
+        [
+          22,
+          28,
+          103,
+          95
+        ],
+        [
+          24,
+          26,
+          101,
+          98
+        ],
+        [
+          27,
+          25,
+          99,
+          101
+        ],
+        [
+          31,
+          25,
+          95,
+          102
+        ],
+        [
+          36,
+          25,
+          91,
+          102
+        ]
+      ],
+      "glb": "GLB/neon.glb",
+      "paint_nodes": [
+        "paint"
+      ],
+      "variants": [
+        {
+          "id": "neon",
+          "file": "ATLANTI/neon_70.webp",
+          "bytes": 198418
+        },
+        {
+          "id": "neon_color1",
+          "file": "ATLANTI/neon_color1_70.webp",
+          "bytes": 207778,
+          "variant": 1,
+          "reference_pixels": 48839,
+          "base_rgb": [
+            107.0,
+            30.0,
+            180.0
+          ],
+          "target_rgb": [
+            30.0,
+            149.0,
+            180.0
+          ],
+          "reference_sha256": "e2b5d7ff5cf6a156d20944f85d13f8c4b396f6da99032d19f80638feea5b3a49"
+        },
+        {
+          "id": "neon_color2",
+          "file": "ATLANTI/neon_color2_70.webp",
+          "bytes": 212554,
+          "variant": 2,
+          "reference_pixels": 50722,
+          "base_rgb": [
+            105.0,
+            29.0,
+            178.0
+          ],
+          "target_rgb": [
+            178.0,
+            121.0,
+            29.0
+          ],
+          "reference_sha256": "1ca28339f804256e586e0252517705d9ee988d165e3a70aacbd550fd38d304bd"
+        },
+        {
+          "id": "neon_color3",
+          "file": "ATLANTI/neon_color3_70.webp",
+          "bytes": 205990,
+          "variant": 3,
+          "reference_pixels": 50722,
+          "base_rgb": [
+            105.0,
+            29.0,
+            178.0
+          ],
+          "target_rgb": [
+            29.0,
+            178.0,
+            65.0
+          ],
+          "reference_sha256": "07832540dd1317b81a65b7717ceb3f39552f6d9335add8825bb7683eaf3ac4ad"
+        }
+      ],
+      "rotation_iou_min": 0.7761680550525172,
+      "rotation_seam_iou": 0.8048498845265589
+    },
+    {
+      "id": "behemoth",
+      "name": "Mini Behemoth",
+      "source": "Mini_Behemoth_V3_sorgenti/revision/Mini_Behemoth_V3.glb",
+      "sha256_glb": "1f613f40de69b036f152e004256cff9453ea4ae00cf11b2e17dfdc7f0a418aa3",
+      "width_relative": 103.51431948716194,
+      "length_relative": 141.30434782608697,
+      "file": "ATLANTI/behemoth_70.webp",
+      "frame_alpha_bounds": [
+        [
+          30,
+          13,
+          98,
+          102
+        ],
+        [
+          24,
+          11,
+          105,
+          107
+        ],
+        [
+          19,
+          11,
+          111,
+          110
+        ],
+        [
+          15,
+          9,
+          115,
+          111
+        ],
+        [
+          13,
+          9,
+          118,
+          111
+        ],
+        [
+          13,
+          11,
+          119,
+          108
+        ],
+        [
+          15,
+          14,
+          117,
+          105
+        ],
+        [
+          16,
+          18,
+          114,
+          100
+        ],
+        [
+          18,
+          22,
+          110,
+          95
+        ],
+        [
+          16,
+          17,
+          114,
+          99
+        ],
+        [
+          15,
+          12,
+          118,
+          103
+        ],
+        [
+          13,
+          9,
+          119,
+          106
+        ],
+        [
+          13,
+          6,
+          118,
+          108
+        ],
+        [
+          15,
+          6,
+          115,
+          108
+        ],
+        [
+          19,
+          7,
+          111,
+          106
+        ],
+        [
+          24,
+          10,
+          105,
+          104
+        ],
+        [
+          30,
+          12,
+          98,
+          102
+        ],
+        [
+          23,
+          10,
+          104,
+          104
+        ],
+        [
+          17,
+          7,
+          109,
+          106
+        ],
+        [
+          13,
+          6,
+          113,
+          108
+        ],
+        [
+          10,
+          6,
+          115,
+          108
+        ],
+        [
+          9,
+          9,
+          115,
+          106
+        ],
+        [
+          10,
+          12,
+          113,
+          103
+        ],
+        [
+          14,
+          17,
+          112,
+          99
+        ],
+        [
+          18,
+          22,
+          110,
+          95
+        ],
+        [
+          14,
+          18,
+          112,
+          100
+        ],
+        [
+          11,
+          14,
+          113,
+          105
+        ],
+        [
+          9,
+          11,
+          115,
+          108
+        ],
+        [
+          10,
+          9,
+          115,
+          111
+        ],
+        [
+          13,
+          9,
+          113,
+          111
+        ],
+        [
+          17,
+          11,
+          109,
+          110
+        ],
+        [
+          23,
+          11,
+          104,
+          107
+        ]
+      ],
+      "glb": "GLB/behemoth.glb",
+      "paint_nodes": [
+        "green",
+        "paint"
+      ],
+      "variants": [
+        {
+          "id": "behemoth",
+          "file": "ATLANTI/behemoth_70.webp",
+          "bytes": 311948
+        },
+        {
+          "id": "behemoth_color1",
+          "file": "ATLANTI/behemoth_color1_70.webp",
+          "bytes": 318284,
+          "variant": 1,
+          "reference_pixels": 36122,
+          "base_rgb": [
+            117.0,
+            210.0,
+            34.0
+          ],
+          "target_rgb": [
+            232.0,
+            69.0,
+            46.0
+          ],
+          "reference_sha256": "fccfb0d2b105dcc5d8d5fb76598e51058ace01c92331bd0cd7569c1a9c125a13"
+        },
+        {
+          "id": "behemoth_color2",
+          "file": "ATLANTI/behemoth_color2_70.webp",
+          "bytes": 318782,
+          "variant": 2,
+          "reference_pixels": 36156,
+          "base_rgb": [
+            117.0,
+            210.0,
+            34.0
+          ],
+          "target_rgb": [
+            47.0,
+            139.0,
+            223.0
+          ],
+          "reference_sha256": "21bdabda5a1d4f63ba5f18f9e0f41b064333a2a98c8611ec17301371e9675d75"
+        },
+        {
+          "id": "behemoth_color3",
+          "file": "ATLANTI/behemoth_color3_70.webp",
+          "bytes": 321782,
+          "variant": 3,
+          "reference_pixels": 36112,
+          "base_rgb": [
+            117.0,
+            210.0,
+            34.0
+          ],
+          "target_rgb": [
+            249.0,
+            181.0,
+            41.0
+          ],
+          "reference_sha256": "d39dcb3ddd068ba993ecae72e8502e6615711a4fe72e183092d12b1d030803ed"
+        }
+      ],
+      "rotation_iou_min": 0.7951047654366772,
+      "rotation_seam_iou": 0.7961531208749765
+    }
+  ],
+  "variant_method": "semantic paint masks projected from GLB; palette sampled from original race sprites; candidate color transfer",
+  "format": "lossless webp",
+  "total_atlases": 80,
+  "total_frames": 2560,
+  "total_bytes": 15360568,
+  "decoded_rgba_bytes_if_all_loaded": 167772160,
+  "recommended_loading": "Only model+variant participating in the race; not implemented in client"
+}

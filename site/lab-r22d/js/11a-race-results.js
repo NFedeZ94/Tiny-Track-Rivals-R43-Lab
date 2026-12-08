@@ -1,0 +1,68 @@
+/* Tiny Track Rivals — Fase 11a. Presentazione risultati, miniature e musica post-gara.
+ * Estrazione conservativa della Fase 10: non modifica classifiche, tempi, punti o regole.
+ */
+(()=>{'use strict';
+ function create(deps){
+  const {getRace,$,SND,t,fmtTime,hideEliminationUI,profiles,getShowroomStarts,getMembers,flow,navigation}=deps;
+  let resultsMusicTimer=null;
+  function cancelMusicTimer(){if(resultsMusicTimer!==null){clearTimeout(resultsMusicTimer);resultsMusicTimer=null;}}
+  function resultMusic(completedRace,cue,theme,reward=null){
+   cancelMusicTimer();SND.stopMusic();if(cue)SND.sfx(cue);void SND.preloadTheme?.(theme,()=>getRace()===completedRace&&completedRace.finished);
+   const begin=()=>{resultsMusicTimer=null;if(getRace()!==completedRace||!completedRace.finished)return;if(reward){const reveal=reward;reward=null;reveal();}if($('c19Reward')){resultsMusicTimer=setTimeout(begin,200);return;}SND.music(theme);};
+   resultsMusicTimer=setTimeout(begin,cue?Math.ceil((SND.cueDuration?.(cue)||1.7)*1000)+80:0);
+  }
+
+function ttrResultCarCell(car,isPlayer=false){
+ const d=window.TTRR45Drivers?.identity(car,getRace(),getMembers?.()),accent=window.TTRR45Drivers?.color(car.id,isPlayer)||car.profile.color;
+ const driver=d?`<span class="r45-result-driver"><img class="r45-driver-avatar" src="${window.TTRR29Core.avatarPath(d.avatar)}" alt=""><span class="r45-driver-name">${window.TTRR45Drivers.escape(d.name)}</span>${d.cpu?'<span class="r45-cpu-tag">CPU</span>':''}</span>`:'';
+ return `<span class="result-car-identity"><canvas class="result-car-thumb" data-racer-id="${car.id}" width="192" height="108" aria-hidden="true"></canvas><span class="result-car-label"><span class="variantDot" style="background:${accent}" aria-hidden="true"></span><span class="result-car-name">${car.profile.name}</span>${driver}</span></span>`;
+}
+function ttrRenderResultThumbnails(panel,completedRace){
+ const paint=()=>{
+  if(getRace()!==completedRace||!panel.isConnected)return;
+  panel.querySelectorAll('.result-car-thumb').forEach(canvas=>{
+   const car=completedRace.cars.find(c=>c.id===Number(canvas.dataset.racerId));
+   if(car)window.TTRResultVisuals.drawResultThumbnail(canvas,car,getShowroomStarts());
+  });
+ };
+ paint();window.TTRAssets?.ready?.then(paint);
+}
+function showEliminationResults(){
+ const race=getRace();if(!race||race.mode!=='elimination'&&!race.r40Elimination)return;
+ const e=race.r40Elimination||race.elim;const sorted=race.cars.slice().sort((a,b)=>(e.points[b.id]-e.points[a.id])||(race.r40Elimination?e.order.indexOf(b.id)-e.order.indexOf(a.id):a.id-b.id));
+ const champion=sorted[0];const won=champion===race.player;
+ const completedRace=race,place=sorted.indexOf(race.player)+1;resultMusic(race,won?'victoryJingle':place<=3?'podiumJingle':'defeatJingle','menuCalm');
+ const panel=document.createElement('div');panel.className='panel resultsPanel compact elimResults';
+ panel.innerHTML=`<div class="flag-tape"></div><p class="eyebrow">${window.TTRI18N.ui("ELIMINAZIONE")} · ${String(window.TTRTrackCatalog?.find(t=>t.id===race.trackId)?.name||'—').toUpperCase()}</p><h2>${won?window.TTRI18N.ui("VITTORIA!"):window.TTRI18N.ui("FINE SFIDA")}</h2><p class="sub">${champion.profile.name} · ${e.points[champion.id]} ${window.TTRI18N.ui("punti")} · ${e.roundsCompleted??e.round} ${window.TTRI18N.ui("manche")}</p>
+ <table class="results compact"><tbody>${sorted.map((c,i)=>`<tr class="${c===race.player?'me':''}"><td>${i+1}°</td><td class="result-car-td">${ttrResultCarCell(c,c===race.player)}</td><td><b>${e.points[c.id]} / ${e.goal} pt.</b></td></tr>`).join('')}</tbody></table>
+ <div class="menu-row"><button class="btn" id="again">${t('again')}</button><button class="btn secondary" id="toMenu">${t('menu')}</button></div>
+ <p class="note">${race.r40Elimination?window.TTRI18N.ui("Punteggio autorevole del server"):window.TTRI18N.ui("Punteggio per manche")}</p>`;
+ $('screen').innerHTML='';$('screen').appendChild(panel);$('screen').hidden=false;$('screen').style.display='flex';
+ $('controls').style.display='none';$('hud').style.display='none';hideEliminationUI();
+ ttrRenderResultThumbnails(panel,completedRace);
+ const actions=flow.resultActions(race.r40Elimination?'online':'elimination',navigation);$('again').onclick=actions.again;$('toMenu').onclick=actions.toMenu;
+}
+
+function showResults(){
+ const race=getRace();if(!race)return;
+ if(race.mode==='elimination'||race.r40Elimination)return showEliminationResults();const c=race.player,mode=race.mode,classification=window.TTRClassification.freeze(race),finished=classification.map(row=>race.cars.find(car=>car.id===row.id));let best='';
+ const format=(n,estimated=false)=>{const scale=estimated?10:1000,ms=Math.round(n*scale);return `${String(Math.floor(ms/(60*scale))).padStart(2,'0')}:${String(Math.floor(ms/scale)%60).padStart(2,'0')}.${String(ms%scale).padStart(estimated?1:3,'0')}`;};
+ const estimatedNote=({it:'Tempo / distacco dal primo · ≈ stima',en:'Time / gap to leader · ≈ estimate',es:'Tiempo / diferencia · ≈ estimación',de:'Zeit / Rückstand · ≈ geschätzt',fr:'Temps / écart · ≈ estimation',pt:'Tempo / diferença · ≈ estimativa'})[window.TTRI18N?.getLang?.()]||'≈ Tempo stimato';
+ 
+ const place=finished.indexOf(c)+1,compact=finished.length>=4;
+ let careerAward=flow.recordCareerResult(race,c,place,finished.length);
+
+ const trialRecord=mode==='trial'?window.TTRModeTrial.save?.(race,profiles):null;
+ const outcome=mode==='trial'?(trialRecord?.newRecord?'record':null):place===1?'victoryJingle':place<=3?'podiumJingle':'defeatJingle';
+ const completedRace=race;const resultTheme='menuCalm';resultMusic(race,race.careerBoss&&place!==1?'defeatJingle':outcome,resultTheme,mode==='career'&&careerAward?.newUnlocks?.length?()=>window.TTRCareer?.showRewards():null);
+ const rows=finished.map((r,i)=>{const a=classification[i],time=a.time==null?t('racing'):(a.estimated?'≈ ':'')+format(a.time,a.estimated),gap=a.gap==null||i===0?'—':(a.estimated?'≈ ':'')+'+'+a.gap.toFixed(a.estimated?1:3)+' s';return `<tr class="${r===c?'me':''}"><td>${i+1}°</td><td class="result-car-td">${ttrResultCarCell(r,r===c)}</td><td class="result-finish-time">${time}</td><td class="result-gap">${gap}</td></tr>`;}).join('');
+ const panel=document.createElement('div');if(mode==='trial'){panel.className='panel resultsPanel trial-results';panel.innerHTML=`<h2>${t('trialDone')}</h2>${window.TTRModeTrial.results(race,profiles,t)}<div class="menu-row"><button class="btn" id="again">${t('again')}</button><button class="btn secondary" id="toMenu">${t('menu')}</button></div>`;$('screen').innerHTML='';$('screen').appendChild(panel);$('screen').hidden=false;$('screen').style.display='flex';$('controls').style.display='none';$('hud').style.display='none';const a=flow.resultActions(mode,navigation);$('again').onclick=a.again;$('toMenu').onclick=a.toMenu;return;}panel.className=`panel resultsPanel${compact?' compact':''}`;panel.innerHTML=`<div class="flag-tape"></div><p class="eyebrow">${race.trackId==='box-di-biliardo'?'Box di Biliardo':t('trackName')} · ${t('results')}</p><h2 class="resultTitle">${mode==='trial'?t('trialDone'):`${t('finish')}: ${place}° ${t('place')}`}</h2><div class="resultSummary"><div class="resultCard"><b>${t('place')}</b>${place}° / ${finished.length}</div><div class="resultCard"><b>${t('yourTime')}</b>${format(c.finishTime??race.time)}</div>${best?`<div class="resultCard" style="grid-column:${compact?'1 / -1':'auto'}"><b>${mode==='trial'?'TIME TRIAL':'INFO'}</b>${best}</div>`:''}</div>${mode==='career'?`<div class="career-result">${careerAward?.newUnlocks?.length?'🏆 MISSIONE COMPLETATA · '+careerAward.newUnlocks.map(id=>(window.TTRVehicleRoster||[]).find(v=>v.id===id)?.name||id).join(', '):careerAward?.newMedals?.length?'🏅 '+careerAward.newMedals.map(id=>id.split(':')[1].toUpperCase()).join(' · ')+' · NUOVE MEDAGLIE':race.careerBoss&&place===1?'⚡ NEON SCONFITTO':'🏁 Progressi Carriera aggiornati'}</div>`:''}<table class="results classified ${compact?'compact':''}"><tbody>${rows}</tbody></table>${classification.some(r=>r.estimated)?`<div class="result-estimate-note">${estimatedNote}</div>`:''}<div class="menu-row"><button class="btn" id="again">${t('again')}</button>${mode==='career'?`<button class="btn secondary" id="resultMissions">${window.TTRI18N.ui("MISSIONI")}</button>`:''}<button class="btn secondary" id="toMenu">${t('menu')}</button></div>${compact?'':`<p class="note">${t('demoNote')}</p>`}`;
+ $('screen').innerHTML='';$('screen').appendChild(panel);$('screen').hidden=false;$('screen').style.display='flex';$('controls').style.display='none';$('hud').style.display='none';
+ ttrRenderResultThumbnails(panel,completedRace);
+ const actions=flow.resultActions(mode,navigation);$('again').onclick=actions.again;$('toMenu').onclick=actions.toMenu;
+ const missions=$('resultMissions');if(missions)missions.onclick=()=>{actions.toMenu();$('careerAllMissions')?.click();};
+}
+ return Object.freeze({showResults,showEliminationResults,cancelMusicTimer});
+ }
+ window.TTRRaceResults=Object.freeze({create});
+})();

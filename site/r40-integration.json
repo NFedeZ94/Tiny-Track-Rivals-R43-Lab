@@ -1,0 +1,6 @@
+{
+  "eliminationGuest": true,
+  "eliminationRanked": true,
+  "activation": "server opt-in; pending full client gameplay QA",
+  "offlinePhysicsUnchanged": true
+}

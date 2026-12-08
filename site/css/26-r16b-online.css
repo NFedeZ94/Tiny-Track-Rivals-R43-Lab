@@ -1,0 +1,7 @@
+/* R16B: preserve cutout insets on both landscape orientations. */
+html body #onlineModal{padding:max(6px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))!important;}
+html body #onlineModal .online-panel{max-width:100%!important;max-height:100%!important;overflow:auto!important;overscroll-behavior:contain;}
+#hud .hudTop #onlineGameTag.reconnecting{max-width:48%;border-color:#ffe7a4;color:#ffe7a4;}
+#hud .hudTop #onlineGameTag.reconnecting #onlineGameRole{display:inline!important;white-space:normal;}
+#hud .hudTop #onlineGameTag.reconnecting #onlineGameLabel{display:none!important;}
+@media(orientation:landscape) and (max-height:380px){html body #onlineModal{--mode-h:25px;--mode-font:800 11px/1.1 Impact,Arial,sans-serif;}html body #onlineModal .online-panel{gap:3px;padding:5px!important;}html body #onlineModal .online-fields{gap:3px;}html body #onlineModal button{padding:3px 4px!important;}}

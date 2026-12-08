@@ -1,0 +1,31 @@
+{
+  "id": "./",
+  "name": "Tiny Track Rivals R16C Lab",
+  "short_name": "TTR Lab",
+  "description": "Arcade racing · 6 circuiti offline · 6 circuiti online",
+  "start_url": "./?build=r16c4",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#101839",
+  "theme_color": "#101839",
+  "orientation": "landscape",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "version": "R16C.4-garden-FIX22",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ]
+}

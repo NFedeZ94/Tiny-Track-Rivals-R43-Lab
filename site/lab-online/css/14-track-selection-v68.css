@@ -1,0 +1,137 @@
+
+/* v68: Two-step race setup: track -> mode-specific options. Consistent approved selector. */
+#trackSelect[hidden]{display:none!important}
+body #trackSelect:not([hidden]){position:fixed;inset:0;z-index:81;display:flex;align-items:center;justify-content:center;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:rgba(2,8,29,.94);}
+#trackSelect .ttr-track-panel{width:min(1040px,98vw);height:min(520px,95dvh);display:flex;flex-direction:column;gap:7px;min-height:0;border:3px solid #ffe6a0;background:linear-gradient(146deg,#344b95,#0d1a49);color:#f5f4fa;box-shadow:0 9px 32px #000b;padding:clamp(8px,1.5vh,14px);box-sizing:border-box;}
+#trackSelect .ttr-track-head{display:flex;gap:10px;align-items:center;justify-content:space-between;flex:none;min-height:34px;}
+#trackSelect .ttr-track-head h2{font:900 clamp(17px,4.6vh,29px)/1 Impact,Arial,sans-serif;letter-spacing:.07em;color:#ffdf81;margin:0;}
+#trackSelect .ttr-track-subtitle{font:700 clamp(9px,2.3vh,12px)/1.2 system-ui,sans-serif;color:#c4e6f7;}
+#trackSelect .ttr-track-dismiss{flex:none;min-width:36px;height:30px;background:#152353;border:2px solid #c3d8ff;color:#fff4c1;font:900 20px Arial;cursor:pointer;}
+#trackSelect .ttr-track-body{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(205px,1fr);gap:9px;flex:1;min-height:0;}
+#trackSelect .ttr-track-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-content:start;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:2px;min-height:0;}
+#trackSelect .ttr-track-card{display:flex;align-items:center;gap:7px;text-align:left;min-width:0;min-height:57px;padding:5px 7px;border:2px solid #698eb7;background:#172c5e;color:#f5f3ee;border-radius:4px;font:800 clamp(10px,2.3vh,13px) system-ui,sans-serif;cursor:pointer;}
+#trackSelect .ttr-track-card.is-selected{background:#ffdc86;color:#162753;border-color:#fff4c1;box-shadow:0 0 0 1px #ffdc86;}
+#trackSelect .ttr-track-card:disabled{opacity:.58;cursor:not-allowed;background:#182445;border-color:#5e6e8e;color:#c8d5e4;}
+#trackSelect .ttr-track-card canvas,#trackSelect .ttr-track-empty{display:block;flex:none;width:clamp(54px,8.4vw,83px);height:43px;border-radius:2px;background:#0a1736;border:1px solid #657ca7;}
+#trackSelect .ttr-track-empty{font-size:17px;text-align:center;line-height:41px;color:#8392b6;}
+#trackSelect .ttr-track-card span.ttr-track-info{min-width:0;display:flex;flex-direction:column;gap:3px;}
+#trackSelect .ttr-track-card b{font-size:clamp(10px,2.3vh,13px);line-height:1.05;}
+#trackSelect .ttr-track-card small{font-size:clamp(8px,1.7vh,10px);font-weight:850;letter-spacing:.04em;}
+#trackSelect .ttr-track-preview{border:2px solid #6184b5;background:#0b1b40;padding:8px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;min-width:0;min-height:0;}
+#trackSelect .ttr-track-preview h3{margin:0;font:900 clamp(14px,3vh,20px) Impact,Arial,sans-serif;color:#ffdf81;text-align:center;letter-spacing:.05em;}
+#trackSelect .ttr-track-preview canvas{display:block;width:100%;max-height:56%;aspect-ratio:440/260;object-fit:contain;background:#09142d;border:1px solid #466c91;}
+#trackSelect .ttr-track-preview p{color:#d1e1ee;font:700 clamp(9px,2vh,12px)/1.25 system-ui,sans-serif;margin:0;text-align:center;}
+#trackSelect .ttr-track-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;flex:none;min-height:34px;}
+#trackSelect .ttr-track-bottom button{min-height:33px;border:2px solid #ecdbab;background:#243973;color:#ffe8aa;font:900 clamp(11px,2.6vh,15px) Impact,Arial,sans-serif;padding:5px 12px;cursor:pointer;}
+#trackSelect .ttr-track-bottom .ttr-track-continue{background:#ffe5a5;color:#142447;min-width:160px;}
+/* Same SVG, dimensions, translation and animation as selected options on the main menu. */
+#raceConfig #raceConfigStart,#loadingTrack #ttrLaunchRace,#trackSelect #trackSelectNext{position:relative!important;padding-left:clamp(33px,5.5vw,46px)!important;}
+#raceConfig #raceConfigStart::before,#loadingTrack #ttrLaunchRace::before,#trackSelect #trackSelectNext::before{
+ content:'';position:absolute;left:clamp(5px,.85vw,10px);top:50%;width:clamp(17px,3.9vh,28px);height:clamp(17px,3.9vh,28px);
+ background-image:url("../assets/images/ui/cursor-play.svg");background-size:100% 100%;background-repeat:no-repeat;background-position:center;
+ transform:translate3d(0,-50%,0);animation:ttrV67Selector .78s ease-in-out infinite;pointer-events:none;
+}
+#trackSelect #trackSelectNext:disabled{opacity:.5;cursor:not-allowed;}
+#trackSelect #trackSelectNext:disabled::before{animation:none;}
+#raceConfig .ttr-selected-track{border:1px solid #728ebe;background:#10214e;color:#ffdea5;padding:7px 10px;font:900 12px system-ui,sans-serif;margin:0 0 9px;}
+#careerCircuitCatalog{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;max-height:110px;overflow-y:auto;margin-top:5px;}
+#careerCircuitCatalog .ttr-career-circuit{font:750 10px system-ui,sans-serif;color:#bfcfea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#careerCircuitCatalog .ttr-career-circuit.ready{color:#ffe18d;}
+@media(max-width:700px){#trackSelect .ttr-track-body{grid-template-columns:minmax(0,1.35fr) minmax(150px,1fr);gap:6px;}#trackSelect .ttr-track-grid{grid-template-columns:1fr;}#trackSelect .ttr-track-panel{padding:6px;gap:4px;}#trackSelect .ttr-track-card{min-height:48px;padding:3px 5px;}#trackSelect .ttr-track-card canvas,#trackSelect .ttr-track-empty{width:51px;height:36px;line-height:35px;}#trackSelect .ttr-track-preview{padding:4px;}}
+@media(orientation:portrait){#trackSelect .ttr-track-body{grid-template-columns:1fr;grid-template-rows:minmax(110px,35%) minmax(0,1fr);}#trackSelect .ttr-track-grid{grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr));}#trackSelect .ttr-track-preview{grid-row:1;}#trackSelect .ttr-track-preview canvas{width:65%;max-height:60%;}#trackSelect .ttr-track-card{min-height:50px;}#trackSelect .ttr-track-subtitle{font-size:9px;}}
+@media(prefers-reduced-motion:reduce){#raceConfig #raceConfigStart::before,#loadingTrack #ttrLaunchRace::before,#trackSelect #trackSelectNext::before{animation:none;}}
+
+/* GARDEN UI1: six playable tracks in a fixed, readable 2 x 3 grid. */
+#trackSelect .ttr-track-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));align-content:stretch;overflow:hidden;gap:6px;min-height:0;}
+#trackSelect .ttr-track-card{min-height:0;height:100%;padding:4px 6px;overflow:hidden;}
+#trackSelect .ttr-track-card canvas,#trackSelect .ttr-track-empty{height:auto;max-height:100%;aspect-ratio:180/94;object-fit:contain;}
+#trackSelect .ttr-track-card b{overflow-wrap:anywhere;}
+@media (orientation:landscape) and (max-height:400px){#trackSelect .ttr-track-panel{gap:4px;padding:6px;}#trackSelect .ttr-track-head{min-height:28px;}#trackSelect .ttr-track-bottom{min-height:30px;}#trackSelect .ttr-track-grid{gap:4px;}#trackSelect .ttr-track-card{gap:5px;padding:3px 4px;}}
+@media (orientation:landscape) and (max-width:700px){#trackSelect .ttr-track-body{grid-template-columns:minmax(0,1.65fr) minmax(135px,1fr);}#trackSelect .ttr-track-card canvas,#trackSelect .ttr-track-empty{width:clamp(35px,8vw,51px);}}
+
+/* FIX1: native selectors remain state-only; arcade buttons are the visible controls. */
+html body #raceConfig .ttr-mode-fields select[hidden]{display:none!important;}
+html body #raceConfig .ttr-mode-choice-group{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;min-width:0;}
+html body #raceConfig .ttr-mode-choice-group button{min-width:0;padding:2px!important;height:var(--mode-h);min-height:var(--mode-h);border:2px solid #a3caff!important;border-radius:5px!important;background:#293f7c!important;color:#ffe7a4!important;font:800 clamp(9px,2.7vh,14px)/1 Impact,'Arial Narrow',Arial,sans-serif!important;white-space:nowrap;box-shadow:none!important;text-shadow:none!important;}
+html body #raceConfig .ttr-mode-choice-group button[aria-pressed=true]{background:#ffe7a4!important;border-color:#ffe7a4!important;color:#172957!important;}
+html body #retroSettings .ttr-quality-row #ttrQuality{white-space:nowrap!important;overflow-wrap:normal!important;letter-spacing:-.035em;font:var(--ttr-setting-font)!important;padding:0 18px 0 2px!important;background-position:right 3px center!important;background-size:11px 11px!important;}
+html body #retroSettings .ttr-quality-row .ttr-quality-select{gap:3px!important;padding-left:4px!important;}
+html body #retroSettings .ttr-quality-select>span{padding-right:4px!important;font-size:clamp(9px,1.6vw,15px)!important;}
+
+/* FIX3: one original-style catalog, all twelve cards in view. */
+#trackSelect .ttr-track-body{grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:8px;}
+#trackSelect .ttr-track-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));gap:4px;padding:2px;overflow:hidden;}
+#trackSelect .ttr-track-card{box-sizing:border-box;min-height:0;height:100%;padding:2px 5px;gap:6px;}
+#trackSelect .ttr-track-card canvas,#trackSelect .ttr-track-empty{width:clamp(42px,8vw,80px);height:auto;max-height:100%;aspect-ratio:180/94;}
+#trackSelect .ttr-track-card span.ttr-track-info{gap:1px;}
+#trackSelect .ttr-track-card b{font-size:clamp(10px,2.6vh,13px);line-height:1.08;overflow-wrap:normal;}
+#trackSelect .ttr-track-card small{font-size:clamp(7px,1.8vh,10px);line-height:1;}
+#trackSelect .ttr-track-card:disabled{opacity:.72;}
+@media (orientation:landscape) and (max-height:340px){
+ #trackSelect .ttr-track-body{grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:5px;}
+ #trackSelect .ttr-track-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:3px;}
+ #trackSelect .ttr-track-card{gap:3px;padding:2px 3px;}
+ #trackSelect .ttr-track-card canvas,#trackSelect .ttr-track-empty{width:clamp(30px,6.6vw,54px);}
+ #trackSelect .ttr-track-card b{font-size:clamp(9px,2.8vh,11px);}
+ #trackSelect .ttr-track-card small{font-size:8px;}
+}
+@media (orientation:landscape) and (max-width:560px){
+ #trackSelect .ttr-track-body{grid-template-columns:minmax(0,3.8fr) minmax(0,1fr);gap:4px;}
+ #trackSelect .ttr-track-grid{gap:2px;}
+ #trackSelect .ttr-track-card{gap:3px;padding:2px;}
+ #trackSelect .ttr-track-card canvas,#trackSelect .ttr-track-empty{width:27px;}
+ #trackSelect .ttr-track-card b{font-size:9px;overflow-wrap:anywhere;}
+ #trackSelect .ttr-track-card small{display:none;}
+ #trackSelect .ttr-track-preview{padding:3px;gap:3px;}
+ #trackSelect .ttr-track-preview h3{font-size:12px;overflow-wrap:anywhere;}
+ #trackSelect .ttr-track-preview p{font-size:8px;overflow-wrap:anywhere;}
+}
+@media(orientation:portrait){#trackSelect .ttr-track-body{grid-template-columns:1fr;grid-template-rows:minmax(90px,27%) minmax(0,1fr);}#trackSelect .ttr-track-grid{grid-row:2;}}
+@media (orientation:landscape) and (max-width:560px){html body #trackSelect .ttr-track-empty.ttr-v69-upcoming::before{width:16px!important;height:16px!important;}}
+
+/* FIX4 UI: separate configuration groups without affecting circuit selection. */
+html body #raceConfig .ttr-mode-fields{gap:clamp(12px,2.1vw,22px);}
+html body #raceConfig .ttr-mode-fields>label{position:relative;}
+html body #raceConfig .ttr-mode-fields>label:not([hidden])+label:not([hidden])::before{content:"";position:absolute;left:calc(-1 * clamp(6px,1.05vw,11px));top:0;bottom:0;width:1px;background:rgba(163,202,255,.55);pointer-events:none;}
+html body .ttr-trial-menu .ttr-ghost-field{display:flex;flex-direction:column;gap:6px;margin-top:8px;min-width:0;}
+html body .ttr-trial-menu #ttrGhostTitle{margin:0;padding:0;line-height:1.15;font:900 clamp(12px,3vh,19px)/1.15 Impact,'Arial Black',Arial,sans-serif;color:var(--mode-ink);letter-spacing:.035em;text-align:left;}
+html body .ttr-trial-menu .ttr-ghost-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;min-width:0;}
+html body .ttr-trial-menu .ttr-ghost-choices button{box-sizing:border-box;min-width:0;min-height:var(--mode-h);padding:4px 5px!important;border:2px solid var(--mode-border)!important;border-radius:5px!important;background:var(--mode-bg)!important;color:var(--mode-ink)!important;font:var(--mode-font)!important;text-transform:uppercase;white-space:normal;overflow-wrap:normal;box-shadow:none!important;text-shadow:none!important;touch-action:manipulation;cursor:pointer;}
+html body .ttr-trial-menu .ttr-ghost-choices button[aria-pressed=true]{background:var(--mode-ink)!important;color:#172957!important;border-color:var(--mode-ink)!important;}
+html body .ttr-trial-menu .ttr-ghost-status{margin:0;line-height:1.2;min-height:1.2em;}
+@media (orientation:landscape) and (max-height:340px){html body .ttr-trial-menu .ttr-ghost-field{gap:4px;margin-top:5px;}html body .ttr-trial-menu .ttr-ghost-choices button{padding:3px!important;font:800 clamp(9px,2.8vh,11px)/1.1 Impact,'Arial Narrow',Arial,sans-serif!important;}html body .ttr-trial-menu .ttr-ghost-status{font-size:10px;}html body #raceConfig .ttr-mode-fields{gap:12px;}html body #raceConfig .ttr-mode-fields>label:not([hidden])+label:not([hidden])::before{left:-6px;}}
+/* More specific than the legacy mode stylesheet loaded after this file. */
+html body #raceConfig .ttr-mode-config-card .ttr-mode-fields{gap:clamp(12px,2.1vw,22px);}
+@media (orientation:landscape) and (max-height:340px){html body #raceConfig .ttr-mode-config-card .ttr-mode-fields{gap:12px;}}
+@media (orientation:landscape) and (max-width:570px){
+ html body #raceConfig .ttr-mode-fields:has(#eliminationGoalField:not([hidden]))>label>span{min-height:2.24em;}
+ html body #raceConfig .ttr-mode-fields .ttr-mode-choice-group button{font:800 9px/1.05 Impact,'Arial Narrow',Arial,sans-serif!important;padding:1px!important;white-space:normal;overflow-wrap:anywhere;}
+ html body .ttr-trial-menu .ttr-ghost-choices button{overflow-wrap:anywhere;}
+}
+
+/* FIX12: retain the same text height as all settings; fit only long labels horizontally. */
+html body #retroSettings .ttr-quality-row #ttrQuality{position:relative;overflow:hidden!important;padding:0 20px 0 2px!important;}
+html body #retroSettings #ttrQuality .ttr-quality-value{position:absolute;left:calc(50% - 8px);top:50%;width:max-content;white-space:nowrap;transform:translate(-50%,-50%) scaleX(var(--quality-fit,1));transform-origin:center;font:inherit;color:inherit;}
+
+/* FIX13 — same font shorthand for GRAFICA and the selection; no width-dependent oversized label. */
+html body #retroSettings .ttr-quality-row .ttr-quality-select>span{font:var(--ttr-setting-font)!important;letter-spacing:normal!important;}
+html body #onlineModal select[hidden]{display:none!important;}
+html body #onlineModal .ttr-online-choice-trigger{min-width:0;width:100%;min-height:30px;text-align:left;background:#293f7c;color:#ffe7a4;border:2px solid #a3caff;border-radius:5px;font:800 clamp(10px,3vh,15px)/1.1 Impact,'Arial Narrow',Arial,sans-serif;text-transform:uppercase;padding:4px 20px 4px 7px;position:relative;}
+html body #onlineModal .ttr-online-choice-trigger::after{content:'⌄';position:absolute;right:6px;top:50%;transform:translateY(-50%);}
+html body #onlineModal .ttr-online-choice-trigger:disabled{opacity:.55;}
+html body #onlineModal .ttr-online-choice-layer{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:#101839df;padding:8px;box-sizing:border-box;}
+html body #onlineModal .ttr-online-choice-box{position:relative;width:min(680px,91vw);max-height:90dvh;overflow:auto;background:#182b57;border:3px solid #ffe7a4;border-radius:10px;padding:10px;color:#ffe7a4;box-sizing:border-box;}
+html body #onlineModal .ttr-online-choice-box h3{margin:0 40px 8px 0;font:900 clamp(14px,4vh,23px)/1.1 Impact,Arial,sans-serif;}
+html body #onlineModal .ttr-online-choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;}
+html body #onlineModal .ttr-online-choice-grid.cars{grid-template-columns:repeat(5,minmax(0,1fr));}
+html body #onlineModal .ttr-online-choice-grid button,html body #onlineModal .ttr-online-choice-close{min-width:0;min-height:clamp(24px,8vh,40px);padding:3px;background:#293f7c;color:#ffe7a4;border:2px solid #a3caff;border-radius:5px;font:800 clamp(10px,3vh,15px)/1.1 Impact,'Arial Narrow',Arial,sans-serif;text-transform:uppercase;white-space:normal;overflow-wrap:anywhere;}
+html body #onlineModal .ttr-online-choice-grid button[aria-pressed=true]{background:#ffe7a4;color:#172957;border-color:#ffe7a4;}
+html body #onlineModal .ttr-online-choice-close{position:absolute;top:5px;right:5px;width:32px;}
+
+html body #onlineModal .ttr-online-choice-box h3{min-height:32px;display:flex;align-items:center;}
+html body #onlineModal #onlineChoiceLayer .ttr-online-choice-grid button[aria-pressed=true]{background:#ffe7a4!important;color:#172957!important;border-color:#ffe7a4!important;}
+
+/* FIX14: identical chevron to the settings menu; opaque portrait lock. */
+html body #onlineModal button.ttr-online-choice-trigger:is(#onlineTrackArcade,#onlineCarArcade){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23ffe7a4' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 8px center!important;background-size:11px 11px!important;padding-right:27px!important;}
+html body #onlineModal .ttr-online-choice-trigger::after{content:none!important;display:none!important;}
+html body #orientationLock{background:linear-gradient(150deg,#07172d,#164269)!important;opacity:1!important;z-index:2147483647!important;}

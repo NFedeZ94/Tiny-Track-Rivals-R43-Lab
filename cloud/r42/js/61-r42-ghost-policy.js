@@ -1,0 +1,4 @@
+(function(root,factory){const c=factory();if(typeof module==='object'&&module.exports)module.exports=c;else root.TTRR42GhostPolicy=c;})(globalThis,()=>{'use strict';
+const tracks=Object.freeze(['colazione-turbo','box-di-biliardo','desk-drift','bagno-sprint','garage-grid','giardino-mini-gp','market-rush','sofa-loop','playroom-panic','laundry-slide','terrazza-veloce','lab-finale']);
+const cars=Object.freeze(['scatto','tuono','polvere','lampo','aero','enduro','brezza','volt','neon','roccia','martello','turbovan','titan','hotflash','metrocab','interceptor','retrosprint','apex','tempesta','behemoth']);
+const known=(track,car)=>tracks.includes(track)&&cars.includes(car);const allowed=(track,car,certified,all=false)=>known(track,car)&&(all===true||certified.has(track,car));return Object.freeze({tracks,cars,known,allowed});});

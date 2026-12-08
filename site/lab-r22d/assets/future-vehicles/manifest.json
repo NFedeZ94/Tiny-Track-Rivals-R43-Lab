@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "activeRosterUnchanged": true,
+  "vehicles": [
+    {
+      "id": "future-mini-rally",
+      "revision": "V19",
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "model": "minis/Mini-Rally.glb"
+    },
+    {
+      "id": "future-atv-trike",
+      "revision": "V5",
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "model": "trike/trike_3_v5.glb"
+    }
+  ],
+  "sha256": {
+    "minis/Mini-Rally-batched.glb": "6edef10894b7660913ba367a846727a8572d187a9f31844e3c709b2c5ba202fd",
+    "minis/Mini-Rally.glb": "8ce9ae303bc7088f2928755be7759a16deb027d8d539958fb7ef61aed70fd97f",
+    "minis/preview.png": "b747ae594e5476553672db6c52b3ab87b1bab98afd70fe74179e4c5de12b0d7c",
+    "trike/trike_3_v5.glb": "83e2276bc7e9fe5075516477ad77d85cd31ba90e30968a69641c4386c7409a43",
+    "trike/trike_3_v5_grouped.glb": "eff09c02a8802fdc93f8e3d459c1b9c9197040e6a1905af994bd1f63aff644f6",
+    "trike/trike_70.webp": "165735bb05128e92318188cb2c30e841ed6a9e295482c549300fe565aed611a0",
+    "trike/trike_garage80.webp": "b92c68c645ec52b80648f922897128645b986b5077c6375614c5a894b41f40f9"
+  }
+}

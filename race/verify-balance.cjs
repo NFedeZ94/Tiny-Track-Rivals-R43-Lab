@@ -1,0 +1,11 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const dir=fs.existsSync(path.join(__dirname,'../js/01-core.js'))?path.join(__dirname,'../js'):path.join(__dirname,'engine/js');
+const ctx=vm.createContext({console,TTRR22Config:{environmentV2:true}});ctx.window=ctx;
+for(const f of ['01-core.js','16-desk-drift-track.js','20-garage-grid.js','19-environment-events.js'])vm.runInContext(fs.readFileSync(path.join(dir,f),'utf8'),ctx,{filename:f});
+const K=ctx.TTRCore,E=ctx.TTREnvironmentEvents;
+const race=(track,mode='race')=>({trackId:track,mode,cars:[],countdown:0});
+function simulate(track,mode='race',seconds=170){const r=race(track,mode),props=[],state=E.create(r,props,()=>.5),events=[];let last=null;for(let i=0;i<seconds*60;i++){E.step(state,r,props,1/60,null);if(state.active?.def&&state.active!==last){last=state.active;events.push(last.def);}}return {state,events};}
+test('20 profiles: Neon is uniquely fastest; compressed range; Scatto unchanged',()=>{const p=K.profiles.map(K.ttrCalibratedProfile);assert.equal(p.length,20);const neon=p.find(x=>x.id==='neon'),scatto=p.find(x=>x.id==='scatto');assert.equal(neon.max,267);assert.equal(scatto.max,257);assert.equal(neon.acc,219);assert.equal(scatto.acc,195);assert(p.filter(x=>x.id!=='neon').every(x=>x.max<neon.max));assert.equal(Math.min(...p.map(x=>x.max)),255);});
+test('time trial: R21A paper/ink and tyre durations and deterministic locations retained',()=>{const a=simulate('garage-grid','trial'),b=simulate('desk-drift','trial');assert(a.events.every(e=>e.p===.875&&e.duration===4.5));assert.deepEqual(b.events.slice(0,4).map(e=>e.kind),['paper','ink','paper','ink']);assert(b.events.filter(e=>e.kind==='ink').every(e=>e.duration===17));});
+test('online: remote director resolves identical tyre location and timing by definition index',()=>{const r=race('garage-grid','online'),props=[],s=E.create(r,props,()=>.5),remote=E.create(r,props,()=>.1);for(let i=0;i<900;i++)E.step(s,r,props,1/60,null);assert(s.active);assert(E.applyNet(remote,E.net(s,props),props,r,null));assert.equal(remote.active.def.p,s.active.def.p);assert.equal(remote.active.def.duration,s.active.def.duration);});

@@ -1,0 +1,10 @@
+{
+  "careerManualBackup": true,
+  "careerSchema": 2,
+  "pwaOptionalSnapshot": true,
+  "rankedHostIntegrated": false,
+  "replayVerifierIntegrated": false,
+  "adminLocalOnly": true,
+  "mainSpectator": true,
+  "labSpectator": true
+}

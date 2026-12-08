@@ -1,0 +1,7 @@
+{
+  "build": "R43-FINAL-POLISH",
+  "base": "R42-STAGING-CANDIDATE",
+  "physicsVersion": "R39-TRIAL-60HZ-1",
+  "translationEntries": 56,
+  "publish": false
+}

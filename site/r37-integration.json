@@ -1,0 +1,9 @@
+{
+  "realClientArtifactBaseline": true,
+  "liveryAssets": 4,
+  "liveryEquipmentClient": true,
+  "liveryServerPatchRequired": true,
+  "fullLiveTest": false,
+  "eliminationOnline": false,
+  "replayVerifierIntegrated": false
+}

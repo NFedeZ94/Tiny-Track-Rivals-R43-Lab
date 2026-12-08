@@ -1,0 +1,113 @@
+/* R17: isolated startup presentation; original splash retained as fallback. */
+#splash.r17 {background:radial-gradient(ellipse at 50% 34%,#304a73 0%,#1b2b47 44%,#0d162a 85%)!important;isolation:isolate;}
+#splash.r17 .ttr-splash-picture{display:none!important}
+#splash.r17 .splash-inner{padding:0!important;justify-content:center!important;}
+#splash.r17 .loader-rail,#splash.r17 #splashLoadingCopy,#splash.r17 .flag-stripe{display:none!important}
+#r17Logo{position:absolute;left:50%;top:44%;width:min(87vw,158vh);max-height:68vh;transform:translate(-50%,-50%);object-fit:contain;filter:drop-shadow(0 9px 10px #02071280);pointer-events:none;opacity:0;}
+#splash.r17-landscape #r17Logo{animation:r17Drop .78s cubic-bezier(.15,.83,.3,1.05) both;}
+#splash.r17-running #r17Logo{animation:none;opacity:1;transition:opacity .25s ease;}
+#splash.r17-fade #r17Logo{opacity:0;}
+@keyframes r17Drop{0%{opacity:0;transform:translate(-50%,-210%)}72%{opacity:1;transform:translate(-50%,-45%)}100%{opacity:1;transform:translate(-50%,-50%)}}
+#splash.r17 #enterGame{position:absolute!important;bottom:max(7%,env(safe-area-inset-bottom))!important;left:50%!important;transform:translateX(-50%);width:auto!important;max-width:90%!important;min-width: min(250px,60vw);min-height:44px!important;padding:9px 23px!important;border:2px solid #fff3a7!important;border-radius:8px!important;background:linear-gradient(#ffe97c,#e9aa2a)!important;color:#13213c!important;font-weight:950!important;font-size:clamp(14px,3.8vh,22px)!important;letter-spacing:.055em;text-shadow:none!important;box-shadow:0 4px #92501b,0 6px 12px #070d1d99!important;z-index:4!important;}
+#splash.r17 #enterGame[hidden]{display:none!important}
+#r17Cars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;opacity:0;}
+#splash.r17-running #r17Cars{opacity:1}
+#splash.r17-fade{opacity:0;transition:opacity .23s ease;pointer-events:none;}
+#orientationLock .phone-homebar{display:none!important}
+#orientationLock p{text-transform:none!important}
+.v11-brand.r17-menu-brand{transform:none!important;filter:none!important;display:flex;align-items:center;justify-content:center;max-width:100%;height:100%;min-height:0;}
+.v11-brand.r17-menu-brand img{display:block;width:auto;height:100%;max-height:100%;max-width:min(280px,42vw);object-fit:contain;}
+@media (orientation:portrait){#splash.r17 #enterGame{visibility:hidden!important}#splash.r17 #r17Logo{opacity:0;animation:none}}
+@media (prefers-reduced-motion:reduce){#splash.r17-landscape #r17Logo{animation:r17Soft .4s ease both;}@keyframes r17Soft{from{opacity:0;transform:translate(-50%,-58%)}to{opacity:1;transform:translate(-50%,-50%)}}}
+
+#splash.r17 #r17Logo,#splash.r17 #r17Cars{display:block!important}
+#splash.r17 #enterGame{inset:auto!important;left:50%!important;bottom:max(7%,env(safe-area-inset-bottom))!important;height:auto!important;max-height:58px!important;margin:0!important;display:flex;align-items:center!important;justify-content:center!important;}
+
+/* FIX39: same navy racing identity as approved app icon, logo above cars. */
+#splash.r17{background:linear-gradient(145deg,transparent 30%,#1376d12b 48%,transparent 65%),linear-gradient(35deg,#a2263420,transparent 36%),radial-gradient(ellipse at 50% 40%,#17558c 0%,#102d55 43%,#07162f 90%)!important;}
+#r17Logo{z-index:5;top:40%;max-height:62vh;filter:drop-shadow(0 2px 2px #57d9ff70) drop-shadow(0 10px 12px #020712aa);}
+#r17Cars{z-index:3;}
+#splash.r17-running #r17Logo{opacity:1;}
+#splash.r17-fade #r17Logo{opacity:0;}
+#screen .v11-brand{visibility:hidden!important;}
+
+/* FIX40: layout original, animation strictly gated by the viewport. */
+#splash.r17>.ttr-splash-picture{display:none!important;}
+#splash.r17 #enterGame[hidden]{display:none!important;}
+#splash.r17 #enterGame:disabled{visibility:hidden!important;pointer-events:none!important;}
+#splash.r17 #r17Cars{visibility:hidden;}
+#splash.r17-running #r17Cars{visibility:visible;}
+@media (orientation:portrait){#splash.r17 #r17Logo,#splash.r17 #r17Cars{visibility:hidden!important;animation:none!important;} }
+
+/* FIX41: keep original grid and all control dimensions; reclaim only left header. */
+#screen .fix41-menu-mark{display:none;}
+@media (orientation:landscape){
+ #screen .v11-shell{--fix41-lift:clamp(36px,17vh,84px);}
+ #screen .v11-head{border-bottom-color:transparent;}
+ #screen .v11-head::after{content:"";position:absolute;bottom:-2px;left:49%;right:12px;height:2px;background:#ceabea9e;pointer-events:none;}
+ #screen .fix41-menu-mark{display:block;position:absolute;left:75%;top:50%;transform:translate(-50%,-50%);height:76%;width:auto;max-width:38%;object-fit:contain;filter:drop-shadow(0 3px 4px #0b092577);pointer-events:none;}
+ #screen .v11-menu-left{position:relative;top:calc(-1 * var(--fix41-lift));}
+ #screen #garageBtn{position:relative;top:var(--fix41-lift);}
+}
+
+/* FIX42: only the splash changes. Keep the approved FIX41 menu exactly as is. */
+#splash.r17 #r17Logo{top:32%;max-height:54vh;width:min(87vw,158vh);}
+#splash.r17.r17-cars-visible #r17Cars{visibility:visible;opacity:1;}
+#splash.r17 #enterGame{bottom:max(2%,env(safe-area-inset-bottom))!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:#fff4b0!important;text-shadow:0 2px 3px #08152b,0 0 14px #f8c64745!important;min-height:44px!important;padding:5px 16px!important;letter-spacing:.13em;font-size:clamp(14px,3.8vh,22px)!important;}
+#splash.r17[data-intro-phase="ready"] #enterGame{animation:fix42Prompt 2s ease-in-out infinite;}
+@keyframes fix42Prompt{0%,100%{opacity:1}50%{opacity:.68}}
+#splash.r17.r17-fade{transition-duration:.26s;}
+@media (prefers-reduced-motion:reduce){#splash.r17[data-intro-phase="ready"] #enterGame{animation:none;}}
+
+/* FIX43: deliberately visible title descent, original full-screen tap surface. */
+#splash.r17-landscape #r17Logo{animation:r17Drop43 1.4s cubic-bezier(.36,.02,.25,1) both!important;}
+#splash.r17-running #r17Logo{animation:none!important;opacity:1;}
+#splash.r17-fade #r17Logo{opacity:0;}
+@keyframes r17Drop43{0%{opacity:0;transform:translate(-50%,calc(-50% - 85vh))}15%{opacity:1}85%{opacity:1;transform:translate(-50%,-46%)}100%{opacity:1;transform:translate(-50%,-50%)}}
+#splash.r17 #enterGame{inset:0!important;transform:none!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-width:0!important;align-items:flex-end!important;padding:0 12px max(5%,env(safe-area-inset-bottom))!important;z-index:6!important;touch-action:manipulation!important;pointer-events:auto!important;}
+#splash.r17 #enterGame[hidden]{display:none!important;pointer-events:none!important;}
+@media (prefers-reduced-motion:reduce){#splash.r17-landscape #r17Logo{animation:r17Drop43Soft .9s ease-out both!important;}#splash.r17-running #r17Logo{animation:none!important;}@keyframes r17Drop43Soft{0%{opacity:0;transform:translate(-50%,-85%)}100%{opacity:1;transform:translate(-50%,-50%)}}}
+@media (orientation:portrait){#splash.r17 #r17Logo,#splash.r17 #r17Cars{visibility:hidden!important;animation:none!important;}}
+
+/* FIX44: purple/gold palette; menu overlays do not participate in the existing layout. */
+#splash.r17{background:linear-gradient(145deg,transparent 30%,#9f6dda24 48%,transparent 65%),linear-gradient(35deg,#a84b8e22,transparent 36%),radial-gradient(ellipse at 50% 40%,#54358a 0%,#34245e 43%,#180f35 90%)!important;}
+#r17Logo{filter:drop-shadow(0 2px 2px #c3a9f360) drop-shadow(0 10px 12px #100920aa);}
+#splash.r17-running #r17Logo{opacity:var(--fix44-title-opacity,1);transition:none;}
+#splash.r17-fade #r17Logo{opacity:0;}
+#screen .fix44-cards{display:flex;position:absolute;left:0;right:0;top:var(--fix44-card-top,0px);height:var(--fix44-card-height,0px);gap:clamp(4px,1vw,8px);pointer-events:none;overflow:hidden;}
+#screen .fix44-cards[hidden]{display:none!important;}
+#screen .fix44-card{display:flex;flex-direction:column;justify-content:center;min-width:0;flex:1;gap:3px;padding:3px 8px;border:1px solid #aa91dd;border-radius:4px;background:linear-gradient(160deg,#49357fdd,#221c4ce8);box-shadow:inset 0 1px 0 #e3c9ff26;color:#f0e5ff;font:600 clamp(9px,2.4vh,13px) system-ui,sans-serif;line-height:1.15;overflow:hidden;}
+#screen .fix44-card strong{color:#ffdf83;font-size:clamp(10px,2.8vh,15px);letter-spacing:.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#screen .fix44-detail{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#screen .fix44-card:last-child{border-style:dashed;background:#241b48bb;}
+
+/* FIX45: real compositor motion independent of canvas RAF, and direct menu crossfade. */
+#splash.r17.r17-running #r17Logo{animation:none!important;transition:none!important;}
+#splash.r17.r17-compositor #r17Cars{visibility:hidden!important;opacity:0!important;}
+.fix45-launch-layer{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden;}
+.fix45-car{position:absolute;top:0;left:0;will-change:transform,opacity;}
+.fix45-car::before{content:"";position:absolute;left:16%;right:16%;top:70%;height:22%;background:radial-gradient(ellipse,#0c071cbb,transparent 71%);}
+.fix45-sprite{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat;transform-origin:50% 70%;}
+.fix45-sprite.fix45-sheet{background-size:700% 700%;background-position:33.333333% 16.666667%;}
+#splash.r17.r17-fade{transition:opacity .35s ease-in-out!important;}
+/* The game canvas is beige by design. Never expose it during startup. */
+html.fix45-boot-active #game{visibility:hidden!important;}
+#splash.r17:not([hidden]){z-index:30;}
+
+html.fix45-boot-active{background:#21143f!important;}
+
+/* FIX46: full wordmark occupies only the existing right-hand header. */
+@media (orientation:landscape){#screen .fix41-menu-mark{height:88%;max-width:38%;}}
+
+/* FIX55: high quality interpolation for the original turntable art. */
+#splash.r17 #r17Cars,.fix45-sprite{image-rendering:auto!important;}
+
+/* FIX57: vector effects are behind the original sprite, never obscure the wordmark or receive input. */
+.fix57-effects{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0;}
+.fix45-car .fix45-sprite{z-index:1;}
+/* FIX64: expanded SVG viewport, no reliance on out-of-box SVG overflow in Safari. */
+.fix45-car .fix57-effects{inset:auto;left:-160%;top:-213.333333%;width:420%;height:526.666667%;overflow:hidden;}
+
+
+/* R44 Intro Fix: one persistent canvas; launch above wordmark, no CSS sprite handoff. */
+#splash.r17.r17-running #r17Cars{visibility:visible!important;opacity:1!important;z-index:6;}

@@ -1,0 +1,17 @@
+{
+  "name": "tiny-track-rivals-r22c1-candidate",
+  "version": "0.22.1",
+  "private": true,
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test --test-force-exit --test-concurrency=1 verify.test.cjs verify-host.cjs verify-public.cjs verify-garden.cjs verify-fix22.cjs verify-binary.cjs",
+    "test:host": "node --test verify-host.cjs verify-public.cjs",
+    "load": "node load-r16c.cjs",
+    "test:binary": "node --test verify-binary.cjs",
+    "test:candidate": "node --test verify-binary.cjs verify-r22c.cjs",
+    "test:revision": "node --test verify-r22c1.cjs"
+  }
+}

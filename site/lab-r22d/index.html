@@ -1,0 +1,180 @@
+<!-- HOTFIX RISULTATI: thumbnail a tre quarti dal garage con tinte di gara; nomi senza suffissi. -->
+<!-- v0.13.6.86 HOTFIX: roster previews normalized from real turntables; consistent garage alignment, Enduro rotation, portrait collection lock, safe duplicate vehicle palettes. -->
+<!-- v0.13.6.86: elimination jump-safe restarts, stable course-leader camera, reliable sustained far-offscreen KOs; based on 85. -->
+<!-- v0.13.6.85: Enduro SP race sprite reoriented; elimination multi-KO, legal bend camera, recovery-loop, round HUD, physical jam jar. -->
+<!-- Tiny Track Rivals v0.13.6.160: legal corner overtakes, fixed elimination grid camera, adaptive pickups, six-stat impact balancing. 82 remains intact. -->
+<!-- Tiny Track Rivals v0.13.6.81: entry ramp overpass depth, diamond power-up map legend, wide animated jam spill; based on 78. Previous notes: v0.13.6.78: legal corner overtake camera, top-down victory 360, bridge exit overpass and minimap shortcut; based on 77. Previous notes: v0.13.6.77: ramp/bridge underpass, elimination smooth group camera, milk layering, coffee and jam motion; based on 76. Previous notes: v0.13.6.76: Aero R race facing +180, 384-frame seam-continuous 360 and garage silhouette-size match. Based on v75. Original notes: Tuono V8 garage thumbnail isolated orientation fix; Aero R V6.4 solid fender shell and sporty five twin-spoke wheels, updated 192-frame garage, equalized presentation size; unchanged menu Tuono and race physics. -->
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#21143f"><meta name="ttr-build" content="R44-GAMEPLAY-UNIFICATION"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Tiny Track Rivals"><meta name="application-name" content="Tiny Track Rivals"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=fix57"><link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png?v=fix57"><link rel="manifest" href="manifest.webmanifest?v=fix57"><title>Tiny Track Rivals - R22E-E3 collaudo</title><link rel="stylesheet" href="css/00-core.css?v=r45rc11"><link id="ttr-eliminazione-style" rel="stylesheet" href="css/01-elimination.css?v=r45rc11"><link id="online-preview-style" rel="stylesheet" href="css/02-online-preview.css?v=r45rc11"><link rel="stylesheet" href="css/03-career.css?v=r45rc11">
+<link rel="stylesheet" href="css/04-compact-landscape.css?v=r45rc11"><link id="ttr-v41-layout-and-elimination" rel="stylesheet" href="css/05-layout-elimination-v41.css?v=r45rc11"><link id="ttr-v42-garage-layout" rel="stylesheet" href="css/06-garage-layout-v42.css?v=r45rc11"><link id="ttr-v43-garage-readability" rel="stylesheet" href="css/07-garage-readability-v43.css?v=r45rc11"><link id="ttr-garage-six-stats-v45" rel="stylesheet" href="css/08-garage-six-stats-v45.css?v=r45rc11"><link id="ttr-v61-menu-icons" rel="stylesheet" href="css/09-menu-icons-v61.css?v=r45rc11">
+
+<link id="ttr-v64-icons-consistency" rel="stylesheet" href="css/10-icons-consistency-v64.css?v=r45rc11">
+
+<link id="ttr-v65-menu-alignment-pointer" rel="stylesheet" href="css/11-menu-alignment-v65.css?v=r45rc11">
+
+<link id="ttr-v66-menu-settings-cursor" rel="stylesheet" href="css/12-menu-settings-cursor-v66.css?v=r45rc11">
+
+<link id="ttr-v67-ui-mode-and-cursor" rel="stylesheet" href="css/13-ui-mode-cursor-v67.css?v=r45rc11">
+
+<link id="ttr-v68-track-selection" rel="stylesheet" href="css/14-track-selection-v68.css?v=r45rc11">
+
+<link id="ttr-v69-unified-ui-icons" rel="stylesheet" href="css/15-unified-icons-v69.css?v=r45rc11">
+<style id="ttr-garage-tuono-thumbnail-hotfix">
+/* Garage list only: align Tuono V8's static thumbnail with the other cars. */
+#garageScreen #garageChoices img.car-choice-preview[data-image="tuono"] {
+  scale: -1 1;
+}
+</style>
+<style id="ttr-android-theme">:root{color-scheme:only light!important}html,body{background-color:#081324;color:#f0f7ff}input,select,textarea,button{color-scheme:dark}#loadingTrack #ttrLoadingBack{min-height:28px;padding:3px 10px;font-size:12px}</style><style id="ttr-154-ui">
+#loadingTrack .circuit-load-head{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:8px!important;position:sticky;top:0;z-index:3;background:#132547}
+#loadingTrack .circuit-load-head>div{min-width:0;flex:1 1 auto}
+#loadingTrack #ttrLoadingBack{flex:0 0 auto;align-self:flex-start;white-space:nowrap;width:auto!important;min-height:30px;padding:4px 10px!important;font-size:clamp(10px,2.7vh,13px)!important;line-height:1.1;margin:0!important;border:1px solid #9ab7d8;background:#182e56;color:#e6efff;box-shadow:none;touch-action:manipulation}
+#ttrGarageLoading[hidden]{display:none!important}
+#ttrGarageLoading{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#091631f5;color:#f0f7ff;font-family:system-ui,sans-serif;touch-action:manipulation}
+#ttrGarageLoading .ttr-garage-load-card{width:min(420px,88vw);max-height:96dvh;overflow:auto;border:2px solid #77c9ef;border-radius:12px;background:linear-gradient(145deg,#243d75,#131f45);padding:clamp(10px,3vh,22px);text-align:center;box-shadow:0 8px 22px #040b24}
+#ttrGarageLoading h2{font:900 clamp(18px,5vh,26px)/1.1 system-ui;margin:5px 0;color:#ffe28b}
+#ttrGarageLoading p{margin:8px 0;color:#e1f0ff;font-size:clamp(12px,3vh,15px)}
+#ttrGarageLoading .ttr-garage-load-bar{height:9px;margin:12px 0;background:#081632;border:1px solid #6da6da;border-radius:5px;overflow:hidden}
+#ttrGarageLoading .ttr-garage-load-bar>i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#4ebbea,#ffe28b);transition:width .18s linear}
+@keyframes ttrGarageWait{from{transform:translateX(0)}to{transform:translateX(210%)}}
+#ttrGarageLoading[data-failed="true"] .ttr-garage-load-bar>i{animation:none;width:0}
+#ttrGarageLoading button{min-height:32px;margin:3px;padding:5px 13px;font-weight:800;color:#fff;background:#244776;border:1px solid #90c8ee;border-radius:6px;touch-action:manipulation}
+#ttrGarageLoading button[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){#ttrGarageLoading .ttr-garage-load-bar>i{animation:none}}
+</style><link rel="stylesheet" href="css/20-unified-menu-actions.css?v=r45rc11"><link rel="stylesheet" href="css/21-r15m10-settings-track.css?v=r45rc11"><link rel="stylesheet" href="css/22-r15m12-settings-arcade.css?v=r45rc11"><link rel="stylesheet" href="css/23-r15m13-mode-arcade.css?v=r45rc11"><link rel="stylesheet" href="css/24-r15m14-classification.css?v=r45rc11"><link rel="stylesheet" href="css/26-r16b-online.css?v=r45rc11"><link rel="stylesheet" href="css/27-r16b1.css?v=r45rc11"><link rel="stylesheet" href="css/28-r16b2-immersive.css?v=r45rc11"><link rel="stylesheet" href="css/29-r17-intro.css?v=r45rc11"><link rel="stylesheet" href="css/30-career-edition.css?v=r45rc11">
+<meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="css/33-r24-live.css?v=r45rc11"><link rel="stylesheet" href="css/37-r29.css?v=r45rc11"><link rel="stylesheet" href="css/46-r33.css?v=r45rc11"><meta name="description" content="Tiny Track Rivals - Corse arcade in miniatura, offline e online.">
+<link rel="canonical" href="https://nfedez94.github.io/Tiny-Track-Rivals-R43-Lab/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tiny Track Rivals">
+<meta property="og:title" content="Tiny Track Rivals">
+<meta property="og:description" content="Corse arcade in miniatura, offline e online.">
+<meta property="og:url" content="https://nfedez94.github.io/Tiny-Track-Rivals-R43-Lab/">
+<meta property="og:image" content="https://nfedez94.github.io/Tiny-Track-Rivals-R43-Lab/ttr-share-r44-fix2.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="Tiny Track Rivals, logo dorato e Scatto GT rossa su sfondo viola">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Tiny Track Rivals">
+<meta name="twitter:description" content="Corse arcade in miniatura, offline e online.">
+<meta name="twitter:image" content="https://nfedez94.github.io/Tiny-Track-Rivals-R43-Lab/ttr-share-r44-fix2.png">
+<meta name="robots" content="noindex,nofollow">
+<meta name="robots" content="noindex,nofollow">
+</head>
+<body>
+<canvas id="game" aria-label="Circuito Colazione Turbo"></canvas><section id="onlineModal" hidden aria-label="Online: sale reali" role="dialog" aria-modal="true"><div class="online-panel">
+ <header class="online-head"><h2>ONLINE</h2><button id="onlineClose" type="button">← INDIETRO</button></header>
+ <div class="online-main">
+  <section class="online-config" aria-label="Configurazione online">
+   <h3>CONFIGURAZIONE</h3>
+   <div class="online-fields"><label>Circuito<select id="onlineTrack"><option value="colazione-turbo">Colazione Turbo</option><option value="box-di-biliardo">Box di Biliardo</option><option value="desk-drift">Desk Drift</option><option value="bagno-sprint">Bagno Sprint</option><option value="garage-grid">Garage Grid</option><option value="giardino-mini-gp">Garden</option><option value="market-rush">Market Rush</option><option value="sofa-loop">Sofà</option><option value="playroom-panic">Playroom</option><option value="laundry-slide">Lavanderia</option><option value="terrazza-veloce">Terrazza</option><option value="lab-finale">Laboratorio</option></select></label><label>Nome pilota<input id="onlineName" type="text" maxlength="18" placeholder="Pilota" autocomplete="nickname"></label><label>Auto<select id="onlineCar"><option value="0">Scatto GT</option><option value="1">Tuono V8</option><option value="2">Polvere X</option><option value="3">Lampo ZX</option><option value="4">Aero R</option><option value="5">Enduro SP</option><option value="6">Brezza RS</option><option value="7">Volt GX</option><option value="8">Neon EV</option><option value="9">Roccia SUV</option><option value="10">Martello PX</option><option value="11">Turbo Van</option><option value="12">Titan 4X</option><option value="13">Hot Flash</option><option value="14">Metro Cab</option><option value="15">Interceptor</option><option value="16">Retro Sprint</option><option value="17">Apex 1</option><option value="18">Tempesta RX</option><option value="19">Mini Behemoth</option></select></label><label>Difficoltà CPU<select id="r45CpuDifficulty"><option value="easy">Facile</option><option value="medium">Media</option><option value="hard" selected>Difficile</option></select></label><div class="online-capacity-field"><span id="onlineCapacityLabel">Numero vetture</span><input type="hidden" id="onlineCapacity" value="4"><div id="onlineCapacityButtons" role="group" aria-labelledby="onlineCapacityLabel"><button type="button" data-capacity="2" aria-pressed="false">2</button><button type="button" data-capacity="4" aria-pressed="true">4</button><button type="button" data-capacity="6" aria-pressed="false">6</button><button type="button" data-capacity="8" aria-pressed="false">8</button></div></div><label>Codice sala<input id="onlineCode" maxlength="6" placeholder="ABC234" style="text-transform:uppercase"></label></div>
+   <div class="online-actions online-lobby-actions"><button id="onlineCreate">Crea privata</button><button id="onlineJoin">Entra con codice</button><button id="onlinePublic">Cerca pubblica</button></div>
+  </section>
+  <section class="online-room" aria-label="Giocatori nella sala">
+   <div class="online-room-head"><h3>SALA</h3><span class="room-code" id="onlineRoomCode"></span><button id="onlineCopy" hidden>Copia codice</button></div>
+   <div id="onlineMembers" aria-live="polite"></div>
+  </section>
+ </div>
+ <footer class="online-footer"><div id="onlineStatus" aria-live="polite">Connessione automatica al server. Scegli come giocare.</div><div class="online-actions online-race-actions"><button id="onlineLeave" disabled>Esci dalla sala</button><button id="onlineReady" disabled>Sono pronto</button><button id="onlineStart" disabled>Avvia gara</button></div></footer>
+ </div></section>
+<div id="splash" class="splash-overlay" role="group" aria-label="Avvio Tiny Track Rivals"><picture class="ttr-splash-picture"><source media="(min-aspect-ratio: 39/20)" srcset="assets/images/splash-landscape.jpg"><img class="splash-wallpaper" src="assets/images/splash-portrait.jpg" alt="Tiny Track Rivals: auto rossa e fuoristrada giallo sulla pista giocattolo"></picture><div class="splash-inner"><img id="r17Logo" src="assets/r17/logo.svg?v=fix57" alt="Tiny Track Rivals" style="display:none"><canvas id="r17Cars" aria-hidden="true" style="display:none"></canvas><div class="loader-rail" hidden><div id="loadbar" class="loader-fill"></div></div><p id="splashLoadingCopy" class="loading-copy" data-i18n="loading" hidden>CARICAMENTO CIRCUITO...</p><button id="enterGame" class="btn btn-big enter-game" hidden data-i18n="tapToStart">TOCCA PER AVVIARE</button><span class="flag-stripe" hidden></span></div></div>
+<link id="ttr-54-loading-style" rel="stylesheet" href="css/16-loading-style.css?v=r45rc11">
+<link rel="stylesheet" href="css/19-loading-polish.css?v=r45rc11">
+<link rel="stylesheet" href="css/25-r15m16-loading-safearea.css?v=r45rc11">
+<section id="loadingTrack" class="circuit-loading" hidden aria-labelledby="loadingTrackName">
+ <div class="circuit-load-card">
+  <div class="circuit-load-head"><div><span class="circuit-load-kicker">TINY TRACK RIVALS <b id="loadingTrackIndex"></b></span><h2 id="loadingTrackName"></h2><p id="loadingMode"></p></div><button id="ttrLoadingBack" type="button" class="btn">INDIETRO</button></div>
+  <div class="circuit-load-content"><div class="circuit-load-side"><div class="circuit-map-label" id="loadingMapLabel"></div><canvas id="loadingCircuitMap" width="360" height="220"></canvas><div class="circuit-load-key" id="loadingMapKey"></div></div><div class="ttr-loading-guide"><section><h3>POWER-UP</h3><div class="load-powerups" id="loadingPowerups"></div></section><section><h3 id="loadingTipsTitle"></h3><div id="loadingTips" class="ttr-loading-tips"></div></section></div></div>
+   <div class="circuit-load-bottom"><span id="loadingStateLabel" data-i18n="loading">CARICAMENTO CIRCUITO...</span><div class="circuit-load-bar"><div id="loadingRaceFill"></div></div><button id="ttrLaunchRace" type="button" class="btn ttr-launch-race" hidden>AVVIA GARA</button></div>
+ </div>
+</section>
+<section id="languageScreen" class="screen" hidden><div class="panel lang-panel"><div class="flag-tape"></div><div class="logo-mark small-logo"><span class="logo-tiny">TINY TRACK</span><span class="logo-rivals">RIVALS</span></div><p class="eyebrow">SELECT LANGUAGE · SELEZIONA LA LINGUA · ELIGE TU IDIOMA</p><h1 class="lang-head">Scegli la tua lingua</h1><div class="language-options"><button class="btn language-btn" data-lang="it">🇮🇹 ITALIANO</button><button class="btn language-btn" data-lang="en">🇬🇧 ENGLISH</button><button class="btn language-btn" data-lang="es">🇪🇸 ESPAÑOL</button><button class="btn language-btn" data-lang="de">🇩🇪 DEUTSCH</button><button class="btn language-btn" data-lang="fr">🇫🇷 FRANÇAIS</button><button class="btn language-btn" data-lang="pt">🇵🇹 PORTUGUÊS</button></div></div></section>
+<section id="screen" class="screen v11-screen" hidden>
+<div class="v11-shell">
+ <header class="v11-head">
+  <div class="v11-brand r17-menu-brand" aria-hidden="true"><img src="assets/r17/logo.svg?v=fix57" alt="Tiny Track Rivals"></div><img class="fix41-menu-mark" src="assets/r17/menu-mark.webp?v=fix57" alt="Tiny Track Rivals" width="1072" height="420">
+  
+ </header>
+ <div class="v11-main">
+  <div class="v11-menu-left"><h2 class="v11-prompt" data-i18n="chooseMode">SCEGLI LA MODALITÀ</h2>
+   <nav class="v11-options" aria-label="Opzioni principali">
+    <button id="careerBtn" class="retro-option">CARRIERA</button>
+     <button id="raceBtn" class="retro-option selected" data-i18n="quickRace">GARA VELOCE</button>
+    <button id="trialBtn" class="retro-option" data-i18n="timeTrial">PROVA A TEMPO</button>
+    <button id="eliminationBtn" class="retro-option" data-i18n="elimination">ELIMINAZIONE</button>
+    <button id="onlineBtn" class="retro-option">ONLINE</button>
+    <button id="garageBtn" class="retro-option" data-i18n="garage">GARAGE</button>
+   </nav><div class="fix44-cards" hidden><div class="fix44-card"><strong data-fix44-copy>Statistiche carriera</strong><span class="fix44-detail" data-fix44-copy>Gare: 0 · Vittorie: 0</span></div><div class="fix44-card"><strong data-fix44-copy>In arrivo</strong><span class="fix44-detail" data-fix44-copy>Nuove modalità</span></div></div>
+  </div>
+  <aside class="v11-showcase">
+   <div class="v11-car-stage"><canvas id="menuCar" width="520" height="300" aria-label="Auto selezionata, piccola accelerazione e saltello periodico"></canvas>
+    <span class="v11-turn-label">ANTEPRIMA AUTO</span></div>
+   <div class="v11-car-name" id="menuCarName">SCATTO GT</div>
+   
+  </aside>
+ </div>
+ <footer class="v11-foot"><div class="v11-footer-btns"><button class="mini-btn ttr-settings-launch" id="settingsBtn" type="button" aria-controls="retroSettings" aria-haspopup="dialog"><span class="ttr-settings-gear" aria-hidden="true">⚙︎</span><span data-i18n="settings">IMPOSTAZIONI</span></button><button class="mini-btn" id="ttrFullscreen" type="button" hidden aria-label="Schermo intero" title="Schermo intero">⛶</button></div><span class="v11-version">R22E-E3-ALTARE-COLLAUDO · ONLINE BETA</span></footer>
+</div>
+<details class="v11-settings" id="retroSettings" role="dialog" aria-modal="true" aria-label="Impostazioni"><summary data-i18n="settings">IMPOSTAZIONI</summary>
+ <div class="v11-settings-card"><div class="v11-settings-head"><b data-i18n="settings">IMPOSTAZIONI</b><button id="closeSettings" type="button" aria-label="Chiudi">✕</button></div>
+  <div id="ttrBuildLabel" style="font-size:10px;color:#cfe5ff;text-align:center;font-weight:800;line-height:1.2">R43-FINAL-POLISH · ONLINE · CAMERA 70°</div>
+  <div class="ttr-v66-settings-common" aria-label="Lingua e suoni">
+   <label class="ttr-v66-language"><span data-i18n="changeLang">LINGUA</span><select id="settingsLanguage" aria-label="Lingua / Language / Idioma"><option value="it">ITALIANO</option><option value="en">ENGLISH</option><option value="es">ESPAÑOL</option><option value="de">DEUTSCH</option><option value="fr">FRANÇAIS</option><option value="pt">PORTUGUÊS</option></select></label>
+   <button type="button" class="mini-btn ttr-v66-audio-toggle" id="menuMute" aria-pressed="false">AUDIO ON</button>
+   <button type="button" class="mini-btn ttr-v66-audio-test" id="audioTest" data-i18n="testSound">PROVA AUDIO</button>
+   <span id="audioStatus" class="ttr-v66-audio-status" role="status" aria-live="polite"></span>
+  </div>
+<div class="audio-settings"><label><span data-i18n="volumeMaster">Volume generale</span><input id="volMaster" type="range" min="0" max="100" value="76"></label>
+ <label><span data-i18n="volumeMusic">Musica</span><input id="volMusic" type="range" min="0" max="100" value="52"></label>
+ <label><span data-i18n="volumeEngine">Motori</span><input id="volEngine" type="range" min="0" max="100" value="54"></label>
+ <label><span data-i18n="volumeEffects">Effetti</span><input id="volEffects" type="range" min="0" max="100" value="70"></label></div></div>
+ </details>
+
+<section id="trackSelect" role="dialog" aria-modal="true" aria-labelledby="trackSelectTitle" hidden>
+ <div class="ttr-track-panel">
+  <header class="ttr-track-head"><div><h2 id="trackSelectTitle">SCEGLI IL CIRCUITO</h2><div id="trackSelectSubtitle" class="ttr-track-subtitle">GARA VELOCE · 6 / 12</div></div><button class="ttr-track-dismiss" id="trackSelectClose" type="button" aria-label="Chiudi">×</button></header>
+  <div class="ttr-track-body">
+   <div id="trackSelectGrid" class="ttr-track-grid" role="group" aria-label="Catalogo tracciati"></div>
+   <aside class="ttr-track-preview"><h3 id="trackSelectSelected">COLAZIONE TURBO</h3><canvas id="trackSelectMap" width="440" height="260" aria-label="Minimappa reale del circuito selezionato"></canvas><p id="trackSelectInfo">Pista disponibile · power-up su tutto il percorso</p></aside>
+  </div>
+  <div class="ttr-track-bottom"><button type="button" id="trackSelectBack">← INDIETRO</button><button type="button" class="ttr-track-continue" id="trackSelectNext">CONTINUA</button></div>
+ </div>
+</section>
+<section id="raceConfig" class="ttr-mode-config" role="dialog" aria-modal="true" aria-labelledby="raceConfigTitle" hidden>
+ <div class="ttr-mode-config-card">
+  <header class="ttr-mode-config-head"><h2 id="raceConfigTitle" data-i18n="quickRace">GARA VELOCE</h2></header>
+  <p id="raceSelectedTrack" class="ttr-selected-track">01 · COLAZIONE TURBO</p><p class="ttr-mode-config-tip" data-i18n="raceSettingsIntro">Regola la gara e poi vai in pista. L'auto si sceglie nel Garage.</p>
+  <div class="ttr-mode-fields">
+   <label><span data-i18n="racers">Concorrenti</span><select id="racers"><option value="4">4</option><option value="6">6</option><option value="8">8</option></select></label>
+   <label><span data-i18n="difficulty">Difficoltà CPU</span><select id="difficulty"><option value="0.8" data-i18n="easy">Facile</option><option value="1" data-i18n="medium">Media</option><option value="1.13" data-i18n="hard">Difficile</option></select></label>
+   <label id="eliminationGoalField"><span data-i18n="eliminationGoal">Punti per vincere</span><select id="elimGoal"><option value="3">3</option><option value="5">5</option><option value="7">7</option></select></label>
+  </div>
+  <div class="ttr-mode-config-actions"><button type="button" id="raceConfigCancel" data-i18n="back">← INDIETRO</button><button type="button" id="raceConfigStart" data-i18n="startConfiguredRace">AVVIA GARA</button></div>
+ </div>
+</section>
+</section>
+<section id="careerScreen" class="screen c19" hidden aria-label="Carriera"></section>
+<section id="careerMissionsScreen" class="screen" hidden></section>
+<section id="garageScreen" class="screen" hidden><div class="panel garage-panel"><div class="flag-tape"></div><div class="garage-header"><div><p class="eyebrow">TINY TRACK RIVALS</p><h2 data-i18n="garageTitle">IL TUO GARAGE</h2></div><button id="garageClose" class="btn secondary" data-i18n="back">← INDIETRO</button></div><div class="garage-layout"><div class="garage-stage"><canvas id="garageCanvas" width="560" height="290" aria-label="Auto del garage, rotazione continua a 360 gradi"></canvas><div class="garage-specs"><h3 id="garageName">Scatto GT</h3><p id="garageDesc"></p><div id="garageBars"></div></div><div class="garage-actions"><button id="garageSelect" class="btn" data-i18n="selectCar">✓ SELEZIONA AUTO</button></div></div><div class="garage-list"><p class="eyebrow" data-i18n="availableCars">AUTO DISPONIBILI</p><div class="ttr-pack-head"><span id="ttrGaragePackLabel">ORIGINALS</span><span id="ttrGaragePackStatus" role="status" aria-live="polite"></span></div><nav id="ttrGaragePacks" aria-label="Pack veicoli"></nav><div id="garageChoices" class="car-choice-list"></div><div class="garage-lock"><b data-i18n="futureCars">16 VEICOLI SBLOCCABILI</b><span data-i18n="comingSoon">In sviluppo per la Carriera</span></div><div class="upcoming-preview"><h4 data-i18n="newModelsTitle">PRIMI STUDI · NON GIOCABILI</h4><div class="upcoming-grid"><figure><img src="assets/images/brezza-rs-concept.png" alt="Brezza RS, studio roadster leggera"><figcaption>BREZZA RS <span>WIP</span></figcaption></figure></div></div></div></div></div></section>
+<section id="ttrGarageLoading" role="dialog" aria-modal="true" aria-labelledby="ttrGarageLoadingTitle" hidden><div class="ttr-garage-load-card"><small>TINY TRACK RIVALS</small><h2 id="ttrGarageLoadingTitle">GARAGE</h2><p id="ttrGarageLoadingStatus" role="status" aria-live="polite"></p><div class="ttr-garage-load-bar" aria-hidden="true"><i></i></div><button id="ttrGarageRetry" type="button" hidden>RIPROVA</button><button id="ttrGarageCancel" type="button">INDIETRO</button></div></section>
+<div id="hud"><div class="hudTop"><div class="statBlock"><small data-i18n="position">POSIZIONE</small><strong id="position">1 / 4</strong></div><div id="onlineGameTag" aria-live="off"><span id="onlineGameLabel"></span><span id="onlineGameRole"></span><span id="onlineLatency" class="online-game-latency" data-quality="waiting" aria-label="Latenza di rete">RTT — ms</span></div><div class="statBlock"><small data-i18n="lap">GIRO</small><strong id="lap">1 / 3</strong></div><div class="statBlock"><small data-i18n="time">TEMPO</small><strong id="time">00:00.0</strong></div><div class="statBlock itemBlock"><small data-i18n="powerup">POWER-UP</small><strong id="item">—</strong></div></div><canvas id="mini" width="280" height="180"></canvas><button id="pauseBtn" type="button" aria-label="Pausa" title="Pausa">Ⅱ</button><div id="hint"></div></div>
+<section id="pauseOverlay" class="race-pause" hidden role="dialog" aria-modal="true" aria-label="Pausa gara"><div class="pause-card"><div class="pause-heading"><span class="pause-emblem">Ⅱ</span><div><p>TINY TRACK RIVALS</p><h2 data-i18n="pauseTitle">GARA IN PAUSA</h2></div></div><div class="pause-preview">COLAZIONE TURBO <span>★ ARCADE RACE</span></div><div class="pause-choices"><button id="resumeRace" class="pause-choice active ttr-v69-arrow-action" data-i18n="resume">RIPRENDI</button><button id="restartRace" class="pause-choice" data-i18n="restart">↻ RICOMINCIA</button><button id="exitRace" class="pause-choice danger" data-i18n="exitRace">⌂ ESCI DALLA CORSA</button></div><details id="pauseAudio" class="pause-audio"><summary data-i18n="pauseAudio">REGOLA AUDIO</summary>
+<div class="pause-audio-controls">
+ <label><span data-i18n="volumeMaster">Volume generale</span><input type="range" id="pauseVolMaster" min="0" max="100" step="1" value="76" aria-label="Volume generale"></label>
+ <label><span data-i18n="volumeMusic">Musica</span><input type="range" id="pauseVolMusic" min="0" max="100" step="1" value="52" aria-label="Musica"></label>
+ <label><span data-i18n="volumeEngine">Motori</span><input type="range" id="pauseVolEngine" min="0" max="100" step="1" value="54" aria-label="Motori"></label>
+ <label><span data-i18n="volumeEffects">Effetti</span><input type="range" id="pauseVolEffects" min="0" max="100" step="1" value="70" aria-label="Effetti"></label>
+ <button type="button" id="pauseMute" class="pause-audio-mute" aria-pressed="false">♫ AUDIO ON</button>
+</div></details><p class="pause-footer">A · SELECT &nbsp; B · BACK</p></div></section>
+<div id="orientationLock" class="orientation-overlay"><div class="rotate-phone" aria-hidden="true"><div class="phone-shell"><div class="phone-speaker"></div><div class="phone-display"><div class="phone-wheel">◉</div><div class="phone-track">⌁</div></div></div></div><h2 data-i18n="rotate">RUOTA IL TELEFONO</h2><p data-i18n="landscapeHelp">Tiny Track Rivals si gioca in orizzontale.</p></div>
+<div id="controls"><div class="ctrlGroup"><button class="control" id="left" aria-label="Sinistra">◀</button><button class="control" id="right" aria-label="Destra">▶</button></div><div class="ctrlGroup"><button class="control small" id="brake" aria-label="Freno / Retromarcia — Brake / Reverse" title="Brake / Reverse">B/R</button><button class="control small" id="use">?</button></div></div>
+<script>(()=>{try{const store=window.localStorage,p=Storage.prototype,get=p.getItem,set=p.setItem,remove=p.removeItem,ns='TTR_R22D_LAB::',shared=(parent!==window&&new URLSearchParams(location.search).get('r44embed')==='1'),cloudKey='TTR_R44_CLOUD::'+new URL('../',location.href).pathname+'::ttr_r31_session_v1',key=k=>shared&&k==='ttr_r31_session_v1'?cloudKey:shared&&['ttr_diagnostic_history_v1','r45_cosmetic_cache_v1'].includes(k)?'TTR_NEXT_R15H::'+k:ns+k;p.getItem=function(k){return get.call(this,this===store?key(k):k)};p.setItem=function(k,v){return set.call(this,this===store?key(k):k,v)};p.removeItem=function(k){return remove.call(this,this===store?key(k):k)}}catch(e){}})();</script><script src="js/01-core.js?v=r45rc11"></script><script src="js/07e-racing-intelligence.js?v=r45rc11"></script><script src="js/02-i18n.js?v=r45rc11"></script><script src="js/03-vehicle-art.js?v=r45rc11"></script><script src="js/25-r15m14-sizing.js?v=r45rc11"></script><script src="js/23-vehicle-art-70.js?v=r45rc11"></script><script src="js/24-showroom-r15i.js?v=r45rc11"></script><script src="js/04-assets.js?v=r45rc17missions"></script><script src="js/05-audio.js?v=r45rc11"></script><script>(()=>{const angle=70;window.TTRCameraLab=Object.freeze({angle,tilted:true,factor:Math.sin(angle*Math.PI/180),heightFactor:Math.cos(angle*Math.PI/180),offline:true});})();</script><script src="js/22-prop-art-r10.js?v=r45rc11"></script><script src="js/06a-game-draw-utils.js?v=r45rc11"></script><script src="js/06b-game-results-visuals.js?v=r45rc11"></script><script src="js/06c-game-effects-visuals.js?v=r45rc11"></script><script src="js/06d-game-circuit-visuals.js?v=r45rc11"></script><script src="js/06e-game-obstacle-visuals.js?v=r45rc11"></script><script src="js/06f-game-vehicle-visuals.js?v=r45rc11"></script><script src="js/06g-game-canvas-primitives.js?v=r45rc11"></script><script src="js/06h-game-minimap-visuals.js?v=r45rc11"></script><script src="js/06i-game-hud-visuals.js?v=r45rc11"></script><script src="js/07a-race-grid-logic.js?v=r45rc11"></script><script src="js/07b-race-powerups-logic.js?v=r45rc11"></script><script src="js/07c-race-driver-logic.js?v=r45rc11"></script><script src="js/07d-race-safety-logic.js?v=r45rc11"></script><script src="js/08a-race-progress-logic.js?v=r45rc11"></script><script src="js/08b-race-timing-logic.js?v=r45rc11"></script><script src="js/09a-race-cpu-logic.js?v=r45rc11"></script><script src="js/09b-race-oil-logic.js?v=r45rc11"></script><script src="js/09c-race-pickup-logic.js?v=r45rc11"></script><script src="js/09d-race-collision-logic.js?v=r45rc11"></script><script src="js/10a-mode-race.js?v=r45rc11"></script><script src="js/10d-trial-session.js?v=r45rc11"></script><script src="js/10b-mode-trial.js?v=r45rc11"></script><script src="js/10c-mode-elimination.js?v=r45rc11"></script><script src="js/25b-race-classification.js?v=r45rc11"></script><script src="js/11a-race-results.js?v=r45rc11"></script><script src="js/11b-race-flow.js?v=r45rc11"></script><script src="js/15-box-biliardo-track.js?v=r45rc11"></script><script src="js/15a-box-biliardo-visuals.js?v=r45rc11"></script><script src="js/15b-box-biliardo-rules.js?v=r45rc11"></script><script src="js/16-desk-drift-track.js?v=r45rc11"></script><script src="js/16a-desk-drift-visuals.js?v=r45rc11"></script><script src="js/20-garage-grid.js?v=r45rc11"></script><script src="js/16b-desk-drift-rules.js?v=r45rc11"></script><script src="js/17-bagno-sprint-track.js?v=r45rc11"></script><script src="js/17a-bagno-sprint-visuals.js?v=r45rc11"></script><script src="js/17b-bagno-sprint-rules.js?v=r45rc11"></script><script src="js/18-diagnostics-history.js?v=r45rc11"></script><script src="js/19-environment-events.js?v=r45rc11"></script><script src="js/21-online-netcode.js?v=r45rc23fluidity"></script><script src="js/26-r16b2-immersive.js?v=r45rc11"></script><script src="js/27-garden-track.js?v=r45rc11"></script><script src="js/27a-garden-paving.js?v=r45rc11"></script><script src="js/27b-garden-rules.js?v=r45rc11"></script><script src="js/27c-garden-engine-adapter.js?v=r45rc11"></script><script src="js/27d-garden-art.js?v=r45rc11"></script><script src="js/27e-garden-visuals.js?v=r45rc11"></script><script src="js/28-market-rush.js?v=r45rc11"></script><script src="js/29-sofa-loop-track.js?v=r45rc11"></script><script src="js/29b-sofa-loop-rules.js?v=r45rc11"></script><script src="js/29c-sofa-loop-visuals.js?v=r45rc11"></script><script src="js/30-season-tracks.js?v=r45rc11"></script><script src="js/30b-season-rules.js?v=r45rc11"></script><script src="js/30c-season-visuals.js?v=r45rc11"></script><script src="js/31-r17-intro.js?v=r45rc11"></script><script src="js/snapshot-wire.js?v=r45rc11"></script><script src="js/snapshot-binary.js?v=r45rc11"></script><script src="js/r22-config.js?v=r45rc25realplay"></script><script src="js/34-r24-live.js?v=r45lab14"></script><script src="js/37-r29-core.js?v=r45rc11"></script><script src="js/38-r29-ui.js?v=r45rc17missions"></script><script src="js/49-r33-spectator.js?v=r45rc11"></script><script src="js/41-r31-config.js?v=r45rc25realplay"></script><script src="js/41-r31-cloud.js?v=r44online-e67a79a955a8"></script><script src="js/50-r34-ranked.js?v=r45rc11"></script><script src="js/53-r35-events.js?v=r45rc11"></script><script src="js/r45-localization.js?v=r45rc11"></script>
+<script src="js/r45-reward-catalog.js?v=r45rc17missions"></script><script src="js/55-r37-livery.js?v=r45rc17missions"></script><script src="js/62-r44-embedded.js?v=r45rc11"></script><script src="js/r45-race-markers.js?v=r45rc11"></script><script src="js/r45-availability.js?v=r45lab14"></script><script src="js/06-game-legacy.js?v=r45rc24online"></script><link id="ttr-roster-styles" rel="stylesheet" href="css/17-roster.css?v=r45rc11"><link rel="stylesheet" href="css/18-roster-design.css?v=r45rc11"><script id="ttr-roster-script" src="js/07-vehicle-roster.js?v=r45rc11"></script><script src="js/08-career-core.js?v=r45rc11"></script>
+<script src="js/09-career-ui.js?v=r45rc11"></script>
+
+<script id="ttr-legends-hidden-v49" src="js/10-legends-hidden.js?v=r45rc11"></script>
+<script id="ttr-v54-audit" src="js/11-patch54-audit.js?v=r45rc11"></script>
+<script id='ttr-v56-visual-audit' src="js/12-patch56-visual-audit.js?v=r45rc11"></script><script id='ttr-v58-lampo-style' src="js/13-lampo-style-audit.js?v=r45rc11"></script><script src="js/14-aero-build-audit.js?v=r45rc11"></script><section id="r29Panel" hidden role="dialog" aria-modal="true" aria-label="Personalizzazione pilota"><div class="r24-card"></div></section><script>window.TTRR29.init();</script><link rel="stylesheet" href="css/62-r44.css?v=r45rc11">
+<script src="js/r45-rewards-ui.js?v=r45rc19exchange"></script><link rel="stylesheet" href="css/r45-rewards.css?v=r45rc18shop">
+<script src="js/r45-driver-identity.js?v=r45rc11"></script>
+</body></html>

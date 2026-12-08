@@ -1,0 +1,61 @@
+
+
+/* v0.13.6.61 — five consistent retro menu glyphs (CSS mask, no emoji).
+   Restrict to these five buttons; Garage/Options and all other screens stay unchanged. */
+#screen.v11-screen .v11-options .retro-option{padding-right:clamp(31px,5vw,43px)!important;}
+#screen.v11-screen .v11-options .retro-option:nth-child(-n+5)::after{
+ content:'';position:absolute;right:clamp(6px,1.5vw,12px);top:50%;
+ width:clamp(18px,3.9vh,25px);height:clamp(18px,3.9vh,25px);
+ transform:translateY(-50%);display:block;opacity:.95;
+ background-color:currentColor;pointer-events:none;
+ -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+ -webkit-mask-position:center;mask-position:center;
+ -webkit-mask-size:contain;mask-size:contain;
+ filter:none;
+}
+#screen.v11-screen .v11-options .retro-option:nth-child(-n+5):not(.selected){color:#fff0b4;}
+#screen.v11-screen .v11-options .retro-option:nth-child(-n+5).selected{color:#152451;}
+@media(max-width:620px) and (orientation:landscape){
+ #screen.v11-screen .v11-options .retro-option{padding-right:28px!important;}
+ #screen.v11-screen .v11-options .retro-option:nth-child(-n+5)::after{right:6px;width:18px;height:18px;}
+}
+@media(prefers-reduced-motion:reduce){
+ /* The existing menu canvas renderer handles the preference; no CSS motion here. */
+ #screen.v11-screen #menuCar{animation:none!important;}
+}
+#screen.v11-screen .v11-options #careerBtn::after{-webkit-mask-image:url("../assets/images/ui/career.svg");mask-image:url("../assets/images/ui/career.svg");}
+#screen.v11-screen .v11-options #raceBtn::after{-webkit-mask-image:url("../assets/images/ui/race.svg");mask-image:url("../assets/images/ui/race.svg");}
+#screen.v11-screen .v11-options #trialBtn::after{-webkit-mask-image:url("../assets/images/ui/trial.svg");mask-image:url("../assets/images/ui/trial.svg");}
+#screen.v11-screen .v11-options #eliminationBtn::after{-webkit-mask-image:url("../assets/images/ui/elimination.svg");mask-image:url("../assets/images/ui/elimination.svg");}
+#screen.v11-screen .v11-options #onlineBtn::after{-webkit-mask-image:url("../assets/images/ui/online.svg");mask-image:url("../assets/images/ui/online.svg");}
+
+/* v62: genuine garage shutter and settings gear; same monochrome mask treatment as modes. */
+#screen.v11-screen .v11-options .retro-option:nth-child(n+6)::after{
+ content:'';position:absolute;right:clamp(6px,1.5vw,12px);top:50%;
+ width:clamp(18px,3.9vh,25px);height:clamp(18px,3.9vh,25px);
+ transform:translateY(-50%);display:block;opacity:.95;
+ background-color:currentColor;pointer-events:none;
+ -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+ -webkit-mask-position:center;mask-position:center;
+ -webkit-mask-size:contain;mask-size:contain;
+}
+#screen.v11-screen .v11-options #garageBtn::after{-webkit-mask-image:url("../assets/images/ui/garage-legacy.svg");mask-image:url("../assets/images/ui/garage-legacy.svg");}
+#screen.v11-screen .v11-options #settingsBtn::after{-webkit-mask-image:url("../assets/images/ui/settings-legacy.svg");mask-image:url("../assets/images/ui/settings-legacy.svg");}
+/* Animate the white selector arrow itself, never the menu text/button. */
+#screen.v11-screen .v11-options .retro-option.selected::before,
+#screen.v11-screen .v11-options .retro-option:focus-visible::before{
+ content:'➜';display:block;left:3px;top:50%;
+ animation:ttrV62SelectorArrow .7s ease-in-out infinite!important;
+ will-change:transform,opacity;
+}
+@keyframes ttrV62SelectorArrow{
+ 0%,100%{transform:translate3d(0,-50%,0) scale(1);opacity:.85}
+ 50%{transform:translate3d(7px,-50%,0) scale(1.09);opacity:1}
+}
+@media(max-width:620px) and (orientation:landscape){
+ #screen.v11-screen .v11-options .retro-option:nth-child(n+6)::after{right:6px;width:18px;height:18px;}
+}
+@media(prefers-reduced-motion:reduce){
+ #screen.v11-screen .v11-options .retro-option.selected::before,
+ #screen.v11-screen .v11-options .retro-option:focus-visible::before{animation:none!important;transform:translateY(-50%);}
+}

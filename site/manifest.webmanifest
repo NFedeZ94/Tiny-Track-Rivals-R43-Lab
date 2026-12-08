@@ -1,0 +1,31 @@
+{
+  "id": "./",
+  "name": "Tiny Track Rivals",
+  "short_name": "TTR",
+  "description": "Arcade racing · 12 circuiti · scuola di guida e multiplayer",
+  "start_url": "./?build=r43a1",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#21143f",
+  "theme_color": "#21143f",
+  "orientation": "landscape",
+  "icons": [
+    {
+      "src": "icon-192.png?v=fix57",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png?v=fix57",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "version": "R43-FINAL-POLISH",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ]
+}

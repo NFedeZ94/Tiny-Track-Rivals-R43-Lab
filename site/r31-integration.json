@@ -1,0 +1,9 @@
+{
+  "cloudEndpointConfigured": false,
+  "accountHttpClient": true,
+  "r28ManualBackup": true,
+  "raceHostConnected": false,
+  "liveElimination": false,
+  "liveEvents": false,
+  "replayValidation": false
+}
