@@ -1,4 +1,4 @@
-name: TTR R45 RC21 SCHEDULER LAB - Confronto rete e scheduler (NON PUBBLICARE)
+name: TTR R45 RC22 STABILITY LAB - Confronto CPU e snapshot (NON PUBBLICARE)
 on:
   workflow_dispatch:
 permissions:
@@ -25,10 +25,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo 'dc82f988f384f1a8c42b3ed9b86c5ffdc91696064bcb714cb3c28f4136b99533  TTR-R45-CONSOLIDATED-RC21-SCHEDULER-LAB.zip' | sha256sum -c -
-          unzip -tq TTR-R45-CONSOLIDATED-RC21-SCHEDULER-LAB.zip
+          echo 'c433bed39f266a8bf440d2ff3fb912d2ff17a4042059a4bad9b8a6ff1bbf828e  TTR-R45-CONSOLIDATED-RC22-STABILITY-LAB.zip' | sha256sum -c -
+          unzip -tq TTR-R45-CONSOLIDATED-RC22-STABILITY-LAB.zip
           mkdir -p "$RUNNER_TEMP/r44-package"
-          unzip -q TTR-R45-CONSOLIDATED-RC21-SCHEDULER-LAB.zip -d "$RUNNER_TEMP/r44-package"
+          unzip -q TTR-R45-CONSOLIDATED-RC22-STABILITY-LAB.zip -d "$RUNNER_TEMP/r44-package"
           (cd "$RUNNER_TEMP/r44-package" && sha256sum -c CHECKSUMS.sha256)
       - name: Recupera base R43 verificata
         shell: bash
@@ -229,70 +229,53 @@ jobs:
             export TTR_LAB_ROOM_SLICE_MS="$slice"
             node --test "$pkg/ci/verify-r45-rc21-scheduler.cjs" "$R45_STAGE/server/race/verify-binary.cjs" | tee "r45-rc21-tests-$slice.log"
           done
-      - name: Misura baseline 20 Hz a 8 e 12 stanze
-        timeout-minutes: 18
+      - name: Applica RC22, verifica byte identici e benchmark encoder
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          pkg="$RUNNER_TEMP/r44-package"
+          export R45_STAGE="$RUNNER_TEMP/r45-stage" TTR_LAB_ROOM_SLICE_MS=3 TTR_LAB_SNAPSHOT_HZ=20
+          python "$pkg/ci/stage-r45-rc22-stability.py" "$R45_STAGE"
+          node --check "$R45_STAGE/server/race/server.js"
+          for fast in 0 1; do
+            export TTR_LAB_SNAPSHOT_FAST="$fast"
+            node --test "$pkg/ci/verify-r45-rc22-stability.cjs" "$R45_STAGE/server/race/verify-binary.cjs" | tee "r45-rc22-tests-$fast.log"
+          done
+          node "$pkg/ci/benchmark-r45-rc22-stability.cjs" | tee r45-rc22-encoder.json
+      - name: Confronto controllato CPU e snapshot - 8 scenari
+        timeout-minutes: 65
         shell: bash
         run: |
           set -euo pipefail
           pkg="$RUNNER_TEMP/r44-package"
           export R45_STAGE="$RUNNER_TEMP/r45-stage"
-          export R45_CGROUP="/sys/fs/cgroup/ttr-r45-soak-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          sudo mkdir "$R45_CGROUP"
-          trap 'sudo rmdir "$R45_CGROUP" || true' EXIT
-          test -f "$R45_CGROUP/cpu.max" && test -f "$R45_CGROUP/memory.max"
-          echo '125000 100000' | sudo tee "$R45_CGROUP/cpu.max"
-          echo '4294967296' | sudo tee "$R45_CGROUP/memory.max"
+          export R45_SMOKE=1 R45_SECONDS=360 R45_CAPACITY_SCAN=1 TTR_LAB_SNAPSHOT_HZ=20 TTR_LAB_ROOM_SLICE_MS=3
           chmod +x "$pkg/ci/r45-cgroup-exec.sh"
-          export R45_SMOKE=1 R45_SECONDS=240 R45_CAPACITY_SCAN=1 TTR_LAB_SNAPSHOT_HZ=20 TTR_LAB_ROOM_SLICE_MS=0
-          for rooms in 8 12; do
-            echo "=== SCENARIO $rooms STANZE ==="
-            export R45_LAB_ROOMS="$rooms" R45_REPORT="$PWD/r45-capacity-$rooms.json"
-            node "$pkg/ci/r45-soak-rc15.cjs" 2>&1 | tee "r45-capacity-$rooms.log"
-            test -s "$R45_REPORT"
+          for cpu in 125 150; do
+            for scenario in base:12 fast:8 fast:10 fast:12; do
+              mode=${scenario%:*}; rooms=${scenario#*:}
+              export R45_CPU_QUOTA="$((cpu*1000)) 100000"
+              export R45_CGROUP="/sys/fs/cgroup/ttr-r45-soak-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${cpu}-${mode}-${rooms}"
+              sudo mkdir "$R45_CGROUP"
+              trap 'sudo rmdir "$R45_CGROUP" || true' EXIT
+              echo "$R45_CPU_QUOTA" | sudo tee "$R45_CGROUP/cpu.max"
+              echo '4294967296' | sudo tee "$R45_CGROUP/memory.max"
+              export R45_LAB_ROOMS="$rooms" R45_REPORT="$PWD/r45-rc22-$cpu-$mode-$rooms.json"
+              export TTR_LAB_SNAPSHOT_FAST=0
+              if [[ "$mode" == fast ]]; then export TTR_LAB_SNAPSHOT_FAST=1; fi
+              node "$pkg/ci/r45-soak-rc15.cjs" 2>&1 | tee "r45-rc22-$cpu-$mode-$rooms.log"
+              test -s "$R45_REPORT"
+              sudo rmdir "$R45_CGROUP"
+              trap - EXIT
+            done
           done
-      - name: Esperimento separato 15 Hz a 8 e 12 stanze
-        timeout-minutes: 18
-        shell: bash
-        run: |
-          set -euo pipefail
-          pkg="$RUNNER_TEMP/r44-package"
-          export R45_STAGE="$RUNNER_TEMP/r45-stage"
-          export R45_CGROUP="/sys/fs/cgroup/ttr-r45-soak-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-15hz"
-          sudo mkdir "$R45_CGROUP"
-          trap 'sudo rmdir "$R45_CGROUP" || true' EXIT
-          echo '125000 100000' | sudo tee "$R45_CGROUP/cpu.max"
-          echo '4294967296' | sudo tee "$R45_CGROUP/memory.max"
-          export R45_SMOKE=1 R45_SECONDS=240 R45_CAPACITY_SCAN=1 TTR_LAB_SNAPSHOT_HZ=15 TTR_LAB_ROOM_SLICE_MS=0
-          for rooms in 8 12; do
-            export R45_LAB_ROOMS="$rooms" R45_REPORT="$PWD/r45-experimental-15hz-$rooms.json"
-            node "$pkg/ci/r45-soak-rc15.cjs" 2>&1 | tee "r45-experimental-15hz-$rooms.log"
-            test -s "$R45_REPORT"
-          done
-          python "$pkg/ci/r45-rc20-compare.py" "$PWD" | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Esperimento scheduler 3 ms a 20 Hz, 8 e 12 stanze
-        timeout-minutes: 18
-        shell: bash
-        run: |
-          set -euo pipefail
-          pkg="$RUNNER_TEMP/r44-package"
-          export R45_STAGE="$RUNNER_TEMP/r45-stage"
-          export R45_CGROUP="/sys/fs/cgroup/ttr-r45-soak-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-slice3"
-          sudo mkdir "$R45_CGROUP"
-          trap 'sudo rmdir "$R45_CGROUP" || true' EXIT
-          echo '125000 100000' | sudo tee "$R45_CGROUP/cpu.max"
-          echo '4294967296' | sudo tee "$R45_CGROUP/memory.max"
-          export R45_SMOKE=1 R45_SECONDS=240 R45_CAPACITY_SCAN=1 TTR_LAB_SNAPSHOT_HZ=20 TTR_LAB_ROOM_SLICE_MS=3
-          for rooms in 8 12; do
-            export R45_LAB_ROOMS="$rooms" R45_REPORT="$PWD/r45-experimental-slice3-$rooms.json"
-            node "$pkg/ci/r45-soak-rc15.cjs" 2>&1 | tee "r45-experimental-slice3-$rooms.log"
-            test -s "$R45_REPORT"
-          done
-          python "$pkg/ci/r45-rc21-compare.py" "$PWD" | tee -a "$GITHUB_STEP_SUMMARY"
+          python "$pkg/ci/r45-rc22-compare.py" "$PWD" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Archivia risultati diagnostici - nessuna promozione
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: r45-rc21-scheduler-comparison-NON-PUBBLICARE
+          name: r45-rc22-stability-comparison-NON-PUBBLICARE
           path: |
             r45-capacity-*.json
             r45-capacity-*.log
@@ -313,4 +296,6 @@ jobs:
             r45-experimental-slice3-*.json
             r45-experimental-slice3-*.log
             r45-rc21-comparison.json
+            r45-rc22-*.json
+            r45-rc22-*.log
           if-no-files-found: warn
