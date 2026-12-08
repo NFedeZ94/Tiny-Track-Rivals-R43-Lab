@@ -1,4 +1,4 @@
-name: TTR R45 RC14 LAB - Capacita progressiva (NON PUBBLICARE)
+name: TTR R45 RC19 EXCHANGE LAB - Capacita progressiva (NON PUBBLICARE)
 on:
   workflow_dispatch:
 permissions:
@@ -25,10 +25,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo '7827094b369baf7d05a878aa0bc7e7fe243a2a4d67b9c85a392746ea54f555f6  TTR-R45-CONSOLIDATED-RC14-LAB.zip' | sha256sum -c -
-          unzip -tq TTR-R45-CONSOLIDATED-RC14-LAB.zip
+          echo '8ffd689ec57b7a88b6592e5bd06e643efb6048ae4f31746c96e1238b8d11327f  TTR-R45-CONSOLIDATED-RC19-EXCHANGE-LAB.zip' | sha256sum -c -
+          unzip -tq TTR-R45-CONSOLIDATED-RC19-EXCHANGE-LAB.zip
           mkdir -p "$RUNNER_TEMP/r44-package"
-          unzip -q TTR-R45-CONSOLIDATED-RC14-LAB.zip -d "$RUNNER_TEMP/r44-package"
+          unzip -q TTR-R45-CONSOLIDATED-RC19-EXCHANGE-LAB.zip -d "$RUNNER_TEMP/r44-package"
           (cd "$RUNNER_TEMP/r44-package" && sha256sum -c CHECKSUMS.sha256)
       - name: Recupera base R43 verificata
         shell: bash
@@ -136,6 +136,7 @@ jobs:
           export R45_STAGE="$RUNNER_TEMP/r45-stage"
           export R45_RC12_BASELINE="$RUNNER_TEMP/r45-rc11-baseline"
           python "$pkg/ci/stage-r45-driving.py" "$PWD/_site" "$pkg/server" "$R45_STAGE"
+          python "$pkg/ci/stage-r45-rc15-lite.py" "$R45_STAGE"
           python "$pkg/ci/configure-r44-online.py" "$R45_STAGE/site" --origin ''
           for root in "$R45_STAGE/site" "$R45_STAGE/site/lab-r22d" "$R45_STAGE/server/race/engine"; do
             node --check "$root/js/01-core.js"
@@ -143,13 +144,68 @@ jobs:
             node --check "$root/js/16-desk-drift-track.js"
           done
           node --check "$R45_STAGE/server/race/server.js"
-          node --test "$pkg/ci/verify-r45-staged.cjs" "$pkg/ci/verify-r45-recovery.cjs" "$pkg/ci/verify-r45-balance.cjs" "$pkg/ci/verify-r45-release.cjs" "$pkg/ci/verify-r45-certified.cjs" "$pkg/ci/verify-r45-grid.cjs" "$pkg/ci/verify-r45-replay-queue.cjs" "$pkg/ci/verify-r45-career-proofs.cjs" "$pkg/ci/verify-r45-career-proof-policy.cjs" "$pkg/ci/verify-r45-automation.cjs" "$pkg/ci/verify-r45-moderation-net.cjs" "$pkg/ci/verify-r45-rankings.cjs" "$pkg/ci/verify-r45-trial.cjs" "$pkg/ci/verify-r45-rc6.cjs" "$pkg/ci/verify-r45-rewards.cjs" "$pkg/ci/verify-r45-weekly-calendar.cjs" "$pkg/ci/verify-r45-markers.cjs" "$pkg/ci/verify-r45-rc13.cjs" | tee r45-tests.log
+          node --test "$pkg/ci/verify-r45-staged.cjs" "$pkg/ci/verify-r45-recovery.cjs" "$pkg/ci/verify-r45-balance.cjs" "$pkg/ci/verify-r45-release.cjs" "$pkg/ci/verify-r45-certified.cjs" "$pkg/ci/verify-r45-grid.cjs" "$pkg/ci/verify-r45-replay-queue.cjs" "$pkg/ci/verify-r45-career-proofs.cjs" "$pkg/ci/verify-r45-career-proof-policy.cjs" "$pkg/ci/verify-r45-automation.cjs" "$pkg/ci/verify-r45-moderation-net.cjs" "$pkg/ci/verify-r45-rankings.cjs" "$pkg/ci/verify-r45-trial.cjs" "$pkg/ci/verify-r45-rc6.cjs" "$pkg/ci/verify-r45-rewards-lite.cjs" "$pkg/ci/verify-r45-weekly-calendar.cjs" "$pkg/ci/verify-r45-markers.cjs" "$pkg/ci/verify-r45-rc13.cjs" | tee r45-tests.log
           node --test "$pkg/ci/verify-r45-public-preflight.cjs" | tee r45-public-preflight.log
           node --test "$R45_STAGE/server/race/verify-binary.cjs" | tee r45-binary.log
           R45_RC12_COMPARE_TICKS=1200 R45_RC12_PARITY_REPORT="$PWD/r45-rc12-parity.json" node "$pkg/ci/benchmark-r45-rc12.cjs" "$R45_RC12_BASELINE" "$R45_STAGE" | tee r45-rc12-parity.log
           node "$pkg/ci/benchmark-r45-binary-v2.cjs" | tee r45-binary-v2-benchmark.json
           node --test "$pkg/ci/verify-r45-availability.cjs" | tee r45-availability-tests.log
-      - name: Misura capacita progressiva 10 12 16 20 stanze
+      - name: Applica e valida RC16 stagioni cosmetiche
+        shell: bash
+        run: |
+          set -euo pipefail
+          pkg="$RUNNER_TEMP/r44-package"
+          export R45_STAGE="$RUNNER_TEMP/r45-stage"
+          export TTR_COSMETIC_SEASON=1
+          python "$pkg/ci/stage-r45-rc16-seasons.py" "$R45_STAGE"
+          for root in "$R45_STAGE/site" "$R45_STAGE/site/lab-r22d"; do
+            for file in 04-assets.js 38-r29-ui.js r45-reward-catalog.js r45-rewards-ui.js; do
+              node --check "$root/js/$file"
+            done
+          done
+          node --test "$pkg/ci/verify-r45-seasons.cjs" | tee r45-season-tests.log
+      - name: Applica e valida RC17 missioni e doppioni
+        shell: bash
+        run: |
+          set -euo pipefail
+          pkg="$RUNNER_TEMP/r44-package"
+          export R45_STAGE="$RUNNER_TEMP/r45-stage"
+          export TTR_COSMETIC_SEASON=1
+          python "$pkg/ci/stage-r45-rc17-missions.py" "$R45_STAGE"
+          node --check "$R45_STAGE/server/cloud/server-foundation/r45-rewards.cjs"
+          for root in "$R45_STAGE/site" "$R45_STAGE/site/lab-r22d"; do
+            node --check "$root/js/r45-reward-catalog.js"
+            node --check "$root/js/r45-rewards-ui.js"
+          done
+          node --test "$pkg/ci/verify-r45-rc17-missions.cjs" | tee r45-mission-tests.log
+      - name: Applica e valida RC18 negozio scambio
+        shell: bash
+        run: |
+          set -euo pipefail
+          pkg="$RUNNER_TEMP/r44-package"
+          export R45_STAGE="$RUNNER_TEMP/r45-stage"
+          export TTR_COSMETIC_SEASON=1
+          python "$pkg/ci/stage-r45-rc18-shop.py" "$R45_STAGE"
+          node --check "$R45_STAGE/server/cloud/server-foundation/r45-rewards.cjs"
+          node --check "$R45_STAGE/server/cloud/server-foundation/http.cjs"
+          for root in "$R45_STAGE/site" "$R45_STAGE/site/lab-r22d"; do
+            node --check "$root/js/r45-rewards-ui.js"
+          done
+          node --test "$pkg/ci/verify-r45-rc17-missions.cjs" "$pkg/ci/verify-r45-rc18-shop.cjs" | tee r45-shop-tests.log
+      - name: Applica e valida RC19 scambio solo doppioni
+        shell: bash
+        run: |
+          set -euo pipefail
+          pkg="$RUNNER_TEMP/r44-package"
+          export R45_STAGE="$RUNNER_TEMP/r45-stage"
+          export TTR_COSMETIC_SEASON=1
+          python "$pkg/ci/stage-r45-rc19-exchange.py" "$R45_STAGE"
+          node --check "$R45_STAGE/server/cloud/server-foundation/r45-rewards.cjs"
+          for root in "$R45_STAGE/site" "$R45_STAGE/site/lab-r22d"; do
+            node --check "$root/js/r45-rewards-ui.js"
+          done
+          node --test "$pkg/ci/verify-r45-rc17-missions.cjs" "$pkg/ci/verify-r45-rc19-exchange.cjs" | tee r45-exchange-tests.log
+      - name: Misura capacita progressiva 6 8 10 12 stanze
         timeout-minutes: 32
         shell: bash
         run: |
@@ -164,18 +220,18 @@ jobs:
           echo '4294967296' | sudo tee "$R45_CGROUP/memory.max"
           chmod +x "$pkg/ci/r45-cgroup-exec.sh"
           export R45_SMOKE=1 R45_SECONDS=240 R45_CAPACITY_SCAN=1
-          for rooms in 10 12 16 20; do
+          for rooms in 6 8 10 12; do
             echo "=== SCENARIO $rooms STANZE ==="
             export R45_LAB_ROOMS="$rooms" R45_REPORT="$PWD/r45-capacity-$rooms.json"
-            node "$pkg/ci/r45-soak-30m.cjs" 2>&1 | tee "r45-capacity-$rooms.log"
+            node "$pkg/ci/r45-soak-rc15.cjs" 2>&1 | tee "r45-capacity-$rooms.log"
             test -s "$R45_REPORT"
           done
-          python "$pkg/ci/r45-capacity-summary.py" "$PWD" | tee -a "$GITHUB_STEP_SUMMARY"
+          python "$pkg/ci/r45-capacity-summary-rc15.py" "$PWD" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Archivia risultati diagnostici - nessuna promozione
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: r45-capacity-scan-NON-PUBBLICARE
+          name: r45-rc19-exchange-capacity-NON-PUBBLICARE
           path: |
             r45-capacity-*.json
             r45-capacity-*.log
@@ -184,4 +240,8 @@ jobs:
             r45-public-preflight.log
             r45-rc12-parity.json
             r45-availability-tests.log
+            r45-season-tests.log
+            r45-mission-tests.log
+            r45-shop-tests.log
+            r45-exchange-tests.log
           if-no-files-found: warn
