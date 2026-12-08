@@ -1,4 +1,4 @@
-name: TTR R45 RC23 FLUIDITY LAB - Recupero visivo e regressioni (NON PUBBLICARE)
+name: TTR R45 RC24 ONLINE LAB - Cadenza snapshot e client reali simulati (NON PUBBLICARE)
 on:
   workflow_dispatch:
 permissions:
@@ -10,7 +10,7 @@ jobs:
   build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,10 +25,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo '7ab1d4a06bbc303cc5659251e486cf31b22ecd3b898f9d232d107a5cd99763c7  TTR-R45-CONSOLIDATED-RC23-FLUIDITY-LAB.zip' | sha256sum -c -
-          unzip -tq TTR-R45-CONSOLIDATED-RC23-FLUIDITY-LAB.zip
+          echo 'ab1e38b9807bfe7fb61aa7eaee16dfb9ee9ca5f6336145e414e4f7c4f3beace8  TTR-R45-CONSOLIDATED-RC24-ONLINE-LAB.zip' | sha256sum -c -
+          unzip -tq TTR-R45-CONSOLIDATED-RC24-ONLINE-LAB.zip
           mkdir -p "$RUNNER_TEMP/r44-package"
-          unzip -q TTR-R45-CONSOLIDATED-RC23-FLUIDITY-LAB.zip -d "$RUNNER_TEMP/r44-package"
+          unzip -q TTR-R45-CONSOLIDATED-RC24-ONLINE-LAB.zip -d "$RUNNER_TEMP/r44-package"
           (cd "$RUNNER_TEMP/r44-package" && sha256sum -c CHECKSUMS.sha256)
       - name: Recupera base R43 verificata
         shell: bash
@@ -256,6 +256,22 @@ jobs:
           node --check "$R45_STAGE/site/lab-r22d/js/21-online-netcode.js"
           node --check "$R45_STAGE/site/lab-r22d/js/06-game-legacy.js"
           node --test "$pkg/ci/verify-r45-rc23-fluidity.cjs" | tee r45-rc23-trace-tests.log
+      - name: Applica RC24 e controlla integrita fisica, rete e diagnostica
+        shell: bash
+        run: |
+          set -euo pipefail
+          pkg="$RUNNER_TEMP/r44-package"
+          export R45_STAGE="$RUNNER_TEMP/r45-stage" TTR_LAB_SNAPSHOT_HZ=20 TTR_LAB_ROOM_SLICE_MS=3 TTR_LAB_SNAPSHOT_FAST=1
+          (cd "$R45_STAGE" && find server/race/engine -type f -print0 | sort -z | xargs -0 sha256sum; sha256sum server/race/engine.cjs server/race/snapshot-binary.js server/race/snapshot-binary-fast.cjs server/race/snapshot-wire.js site/lab-r22d/js/21-online-netcode.js) > "$RUNNER_TEMP/rc24-invariants.sha256"
+          python "$pkg/ci/stage-r45-rc24-online.py" "$R45_STAGE"
+          python "$pkg/ci/configure-r44-online.py" "$R45_STAGE/site" --origin ''
+          (cd "$R45_STAGE" && sha256sum -c "$RUNNER_TEMP/rc24-invariants.sha256")
+          node --check "$R45_STAGE/server/race/server.js"
+          node --check "$R45_STAGE/site/lab-r22d/js/06-game-legacy.js"
+          for paced in 0 1; do
+            export TTR_LAB_PACED_LOOP="$paced"
+            node --test "$pkg/ci/verify-r45-rc24-online.cjs" "$pkg/ci/verify-r45-rc24-cohorts.cjs" "$R45_STAGE/server/race/verify-binary.cjs" | tee "r45-rc24-tests-$paced.log"
+          done
       - name: Verifica avvio client online in Chromium isolato
         timeout-minutes: 8
         shell: bash
@@ -271,8 +287,8 @@ jobs:
             python -m playwright install --with-deps chromium
           fi
           python "$pkg/ci/smoke-r45-rc23-browser.py" "$RUNNER_TEMP/r45-stage/site" | tee r45-rc23-browser.log
-      - name: Regressione diagnostica breve - 8 stanze a 1.25 core
-        timeout-minutes: 10
+      - name: Confronto diagnostico RC23-equivalente e RC24 - 8 stanze a 1.25 core
+        timeout-minutes: 18
         shell: bash
         run: |
           set -euo pipefail
@@ -280,22 +296,27 @@ jobs:
           export R45_STAGE="$RUNNER_TEMP/r45-stage"
           export R45_SMOKE=1 R45_SECONDS=240 R45_CAPACITY_SCAN=1 R45_LAB_ROOMS=8 TTR_LAB_SNAPSHOT_HZ=20 TTR_LAB_ROOM_SLICE_MS=3 TTR_LAB_SNAPSHOT_FAST=1
           export R45_CPU_QUOTA='125000 100000'
-          export R45_CGROUP="/sys/fs/cgroup/ttr-r45-soak-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-rc23"
-          export R45_REPORT="$PWD/r45-rc23-125-fast-8.json"
           chmod +x "$pkg/ci/r45-cgroup-exec.sh"
-          sudo mkdir "$R45_CGROUP"
-          trap 'sudo rmdir "$R45_CGROUP" || true' EXIT
-          echo "$R45_CPU_QUOTA" | sudo tee "$R45_CGROUP/cpu.max"
-          echo '4294967296' | sudo tee "$R45_CGROUP/memory.max"
-          node "$pkg/ci/r45-soak-rc15.cjs" 2>&1 | tee r45-rc23-125-fast-8.log
-          test -s "$R45_REPORT"
-          sudo rmdir "$R45_CGROUP"
-          trap - EXIT
+          for mode in base paced; do
+            if [ "$mode" = paced ]; then export TTR_LAB_PACED_LOOP=1; else export TTR_LAB_PACED_LOOP=0; fi
+            export R45_CGROUP="/sys/fs/cgroup/ttr-r45-soak-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-rc24-$mode"
+            export R45_REPORT="$PWD/r45-rc24-125-$mode-8.json"
+            sudo mkdir "$R45_CGROUP"
+            trap 'sudo rmdir "$R45_CGROUP" || true' EXIT
+            echo "$R45_CPU_QUOTA" | sudo tee "$R45_CGROUP/cpu.max"
+            echo '4294967296' | sudo tee "$R45_CGROUP/memory.max"
+            node "$pkg/ci/r45-soak-rc15.cjs" 2>&1 | tee "r45-rc24-125-$mode-8.log"
+            test -s "$R45_REPORT"
+            sudo rmdir "$R45_CGROUP"
+            trap - EXIT
+          done
+          python "$pkg/ci/r45-rc24-compare.py" "$PWD" | tee r45-rc24-comparison.md
+          cat r45-rc24-comparison.md >> "$GITHUB_STEP_SUMMARY"
       - name: Archivia risultati diagnostici - nessuna promozione
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: r45-rc23-fluidity-NON-PUBBLICARE
+          name: r45-rc24-online-NON-PUBBLICARE
           path: |
             r45-capacity-*.json
             r45-capacity-*.log
@@ -320,4 +341,7 @@ jobs:
             r45-rc22-*.log
             r45-rc23-*.json
             r45-rc23-*.log
+            r45-rc24-*.json
+            r45-rc24-*.log
+            r45-rc24-*.md
           if-no-files-found: warn
