@@ -1,9 +1,9 @@
-name: TTR R45 RC25 REAL PLAY LAB - Preflight e ramo test isolato (NON PUBBLICARE)
+name: TTR R45 RC25 SINGLE SLOT - Preflight e ramo test (NON PUBBLICARE)
 on:
   workflow_dispatch:
     inputs:
       prepare_test_branch:
-        description: "Prepara nuovo ramo deploy RC25 isolato (nessuna pubblicazione)"
+        description: "Crea nuovo ramo test single slot (nessun deploy)"
         type: boolean
         required: true
         default: false
@@ -16,7 +16,7 @@ jobs:
   build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,325 +24,187 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Verifica pacchetto cumulativo R45
+      - name: Recupera RC25 esatta gia collaudata
         shell: bash
         run: |
           set -euo pipefail
-          echo '5c7fe70ff5eafe4c49206f2d634efdd8e757721d01ca7d863c416e0cfcb98278  TTR-R45-CONSOLIDATED-RC25-REAL-PLAY-LAB.zip' | sha256sum -c -
-          unzip -tq TTR-R45-CONSOLIDATED-RC25-REAL-PLAY-LAB.zip
-          mkdir -p "$RUNNER_TEMP/r44-package"
-          unzip -q TTR-R45-CONSOLIDATED-RC25-REAL-PLAY-LAB.zip -d "$RUNNER_TEMP/r44-package"
-          (cd "$RUNNER_TEMP/r44-package" && sha256sum -c CHECKSUMS.sha256)
-      - name: Recupera base R43 verificata
-        shell: bash
-        env:
-          TTR_TOKEN: ${{ secrets.TTR_ARTIFACT_TOKEN }}
-        run: |
-          set -euo pipefail
-          test -n "$TTR_TOKEN" || { echo 'Secret TTR_ARTIFACT_TOKEN mancante'; exit 1; }
-          curl --fail --silent --show-error --location --retry 3 \
-            -H "Authorization: Bearer $TTR_TOKEN" \
-            -H 'Accept: application/vnd.github+json' \
-            -H 'X-GitHub-Api-Version: 2022-11-28' \
-            'https://api.github.com/repos/NFedeZ94/Tiny-Track-Rivals-Next/actions/artifacts/16014018563/zip' \
-            -o "$RUNNER_TEMP/r43-client.zip"
-          echo "c5fd8f26f261ad3f3ed2729d73eab7281521337919e3f6d1fc7912b03d9df85d  $RUNNER_TEMP/r43-client.zip" | sha256sum -c -
-          unzip -tq "$RUNNER_TEMP/r43-client.zip"
-      - name: Ricostruisci e verifica entrambi i client
+          git fetch origin refs/heads/deploy-r45-rc25-real-play
+          test "$(git rev-parse FETCH_HEAD)" = 'd03cc8b17a1d68d0fe9be01075107b7491f58ddc'
+          target="$RUNNER_TEMP/rc25-single-slot"
+          git worktree add --detach "$target" 'd03cc8b17a1d68d0fe9be01075107b7491f58ddc'
+          cd "$target"
+          echo 'fdcf7a36b4c104bb3bd4ebbba2609ca83d844799fadf7e128b5bb1b1e234be05  start.cjs' | sha256sum -c -
+          test -f site/index.html
+          test -f RC25-TEST-ONLY.txt
+      - name: Applica patch single slot e verifica che il motore resti invariato
         shell: bash
         run: |
           set -euo pipefail
-          pkg="$RUNNER_TEMP/r44-package"
-          mkdir -p _site
-          unzip -q "$RUNNER_TEMP/r43-client.zip" -d _site
-          test -f _site/index.html
-          sha256sum _site/js/01-core.js _site/lab-r22d/js/01-core.js _site/lab-r22d/js/snapshot-wire.js _site/lab-r22d/js/snapshot-binary.js > "$RUNNER_TEMP/engine-before.sha256"
-          cp -a "$pkg/site/." _site/
-          # Correzione della cascata CSS: Audio e pannelli Pilota/Extra a 2 px.
-          python - <<'PYFIX'
-          from pathlib import Path
-          rule = '\nhtml body #retroSettings .v11-settings-card button#menuMute.mini-btn{border-radius:var(--ttr-ui-radius)!important;}\n'
-          for root in (Path('_site'), Path('_site/lab-r22d')):
-              css = root / 'css/62-r44.css'
-              css.write_text(css.read_text() + rule)
-              html = root / 'index.html'
-              source = html.read_text()
-              old = '62-r44.css?v=r44uiunify2'
-              assert source.count(old) == 1, str(html)
-              html.write_text(source.replace(old, '62-r44.css?v=r44final2'))
-          PYFIX
-          # Anteprima social: usa esclusivamente l'icona ufficiale gia inclusa nella base R43.
-          python - <<'PYSOCIAL'
-          from pathlib import Path
-          import hashlib, shutil, struct
-          root = Path('_site')
-          icon = root / 'icon-512.png'
-          data = icon.read_bytes()
-          assert hashlib.sha256(data).hexdigest() == '025d6f5b40cbbe101ee97113e2a25592e24d4c3c074e66003599393d3f5f4836', 'Icona ufficiale inattesa'
-          assert data[:8] == b'\x89PNG\r\n\x1a\n' and struct.unpack('>II', data[16:24]) == (512, 512)
-          share = root / 'ttr-share-r44-fix2.png'
-          shutil.copyfile(icon, share)
-          base = 'https://nfedez94.github.io/Tiny-Track-Rivals-R43-Lab/'
-          image = base + share.name
-          meta = (
-              '<meta name="description" content="Tiny Track Rivals - Corse arcade in miniatura, offline e online.">\n'
-              '<link rel="canonical" href="' + base + '">\n'
-              '<meta property="og:type" content="website">\n'
-              '<meta property="og:site_name" content="Tiny Track Rivals">\n'
-              '<meta property="og:title" content="Tiny Track Rivals">\n'
-              '<meta property="og:description" content="Corse arcade in miniatura, offline e online.">\n'
-              '<meta property="og:url" content="' + base + '">\n'
-              '<meta property="og:image" content="' + image + '">\n'
-              '<meta property="og:image:type" content="image/png">\n'
-              '<meta property="og:image:width" content="512">\n'
-              '<meta property="og:image:height" content="512">\n'
-              '<meta property="og:image:alt" content="Tiny Track Rivals, logo dorato e Scatto GT rossa su sfondo viola">\n'
-              '<meta name="twitter:card" content="summary">\n'
-              '<meta name="twitter:title" content="Tiny Track Rivals">\n'
-              '<meta name="twitter:description" content="Corse arcade in miniatura, offline e online.">\n'
-              '<meta name="twitter:image" content="' + image + '">\n'
-          )
-          for html in (root / 'index.html', root / 'lab-r22d/index.html'):
-              source = html.read_text()
-              assert source.count('</head>') == 1, str(html)
-              assert 'property="og:' not in source and 'name="twitter:' not in source and 'rel="canonical"' not in source and 'name="description"' not in source, str(html)
-              html.write_text(source.replace('</head>', meta + '</head>', 1))
-              final = html.read_text()
-              assert final.index('property="og:image"') < final.lower().index('</head>'), str(html)
-              assert final.count('property="og:image"') == 1
-          assert share.read_bytes() == data
-          print('PASS: anteprima social ufficiale, 512x512, URL assoluto, entrambi i client')
-          PYSOCIAL
-          python "$pkg/ci/configure-r44-online.py" "$PWD/_site" --origin ''
-          sha256sum -c "$RUNNER_TEMP/engine-before.sha256"
-          while IFS= read -r -d '' f; do node --check "$f"; done < <(find "$pkg/site" -name '*.js' -print0)
-          R44_SITE="$PWD/_site" node --test "$pkg/ci/verify-r44.cjs" "$pkg/ci/verify-gp1.cjs" "$pkg/ci/verify-gp1-sync.cjs" "$pkg/ci/verify-unification.cjs" "$pkg/ci/smoke-intro-ui.cjs"
-          GP1_RULES_ROOT="$PWD/_site/lab-r22d" node --test "$pkg/ci/verify-gp1.cjs"
-          GP1_RULES_ROOT="$pkg/server/race/engine" node --test "$pkg/ci/verify-gp1.cjs"
-          touch _site/.nojekyll
-      - name: Verifica server, account obbligatorio e regressioni
-        timeout-minutes: 12
-        shell: bash
-        run: |
-          set -euo pipefail
-          pkg="$RUNNER_TEMP/r44-package"
-          (cd "$pkg/server" && npm ci --ignore-scripts && npm test)
-          node --test "$pkg/ci/verify-ui-unification-2.cjs" "$pkg/ci/verify-registered-online.cjs" "$pkg/ci/verify-final-polish.cjs" "$pkg/ci/verify-smart-preload.cjs" "$pkg/ci/verify-two-pilots.cjs"
-          node --test "$pkg/r45-prototype/test-driving.cjs"
-          (cd "$pkg/server/race" && npm test)
-      - name: Integra R45 in copie isolate e verifica il motore reale
-        timeout-minutes: 10
-        shell: bash
-        run: |
-          set -euo pipefail
-          pkg="$RUNNER_TEMP/r44-package"
-          export R45_STAGE="$RUNNER_TEMP/r45-stage"
-          export R45_RC12_BASELINE="$RUNNER_TEMP/r45-rc11-baseline"
-          python "$pkg/ci/stage-r45-driving.py" "$PWD/_site" "$pkg/server" "$R45_STAGE"
-          python "$pkg/ci/stage-r45-rc15-lite.py" "$R45_STAGE"
-          python "$pkg/ci/configure-r44-online.py" "$R45_STAGE/site" --origin ''
-          for root in "$R45_STAGE/site" "$R45_STAGE/site/lab-r22d" "$R45_STAGE/server/race/engine"; do
-            node --check "$root/js/01-core.js"
-            node --check "$root/js/06-game-legacy.js"
-            node --check "$root/js/16-desk-drift-track.js"
-          done
-          node --check "$R45_STAGE/server/race/server.js"
-          node --test "$pkg/ci/verify-r45-staged.cjs" "$pkg/ci/verify-r45-recovery.cjs" "$pkg/ci/verify-r45-balance.cjs" "$pkg/ci/verify-r45-release.cjs" "$pkg/ci/verify-r45-certified.cjs" "$pkg/ci/verify-r45-grid.cjs" "$pkg/ci/verify-r45-replay-queue.cjs" "$pkg/ci/verify-r45-career-proofs.cjs" "$pkg/ci/verify-r45-career-proof-policy.cjs" "$pkg/ci/verify-r45-automation.cjs" "$pkg/ci/verify-r45-moderation-net.cjs" "$pkg/ci/verify-r45-rankings.cjs" "$pkg/ci/verify-r45-trial.cjs" "$pkg/ci/verify-r45-rc6.cjs" "$pkg/ci/verify-r45-rewards-lite.cjs" "$pkg/ci/verify-r45-weekly-calendar.cjs" "$pkg/ci/verify-r45-markers.cjs" "$pkg/ci/verify-r45-rc13.cjs" | tee r45-tests.log
-          node --test "$pkg/ci/verify-r45-public-preflight.cjs" | tee r45-public-preflight.log
-          node --test "$R45_STAGE/server/race/verify-binary.cjs" | tee r45-binary.log
-          R45_RC12_COMPARE_TICKS=1200 R45_RC12_PARITY_REPORT="$PWD/r45-rc12-parity.json" node "$pkg/ci/benchmark-r45-rc12.cjs" "$R45_RC12_BASELINE" "$R45_STAGE" | tee r45-rc12-parity.log
-          node "$pkg/ci/benchmark-r45-binary-v2.cjs" | tee r45-binary-v2-benchmark.json
-          node --test "$pkg/ci/verify-r45-availability.cjs" | tee r45-availability-tests.log
-      - name: Applica e valida RC16 stagioni cosmetiche
-        shell: bash
-        run: |
-          set -euo pipefail
-          pkg="$RUNNER_TEMP/r44-package"
-          export R45_STAGE="$RUNNER_TEMP/r45-stage"
-          export TTR_COSMETIC_SEASON=1
-          python "$pkg/ci/stage-r45-rc16-seasons.py" "$R45_STAGE"
-          for root in "$R45_STAGE/site" "$R45_STAGE/site/lab-r22d"; do
-            for file in 04-assets.js 38-r29-ui.js r45-reward-catalog.js r45-rewards-ui.js; do
-              node --check "$root/js/$file"
-            done
-          done
-          node --test "$pkg/ci/verify-r45-seasons.cjs" | tee r45-season-tests.log
-      - name: Applica e valida RC17 missioni e doppioni
-        shell: bash
-        run: |
-          set -euo pipefail
-          pkg="$RUNNER_TEMP/r44-package"
-          export R45_STAGE="$RUNNER_TEMP/r45-stage"
-          export TTR_COSMETIC_SEASON=1
-          python "$pkg/ci/stage-r45-rc17-missions.py" "$R45_STAGE"
-          node --check "$R45_STAGE/server/cloud/server-foundation/r45-rewards.cjs"
-          for root in "$R45_STAGE/site" "$R45_STAGE/site/lab-r22d"; do
-            node --check "$root/js/r45-reward-catalog.js"
-            node --check "$root/js/r45-rewards-ui.js"
-          done
-          node --test "$pkg/ci/verify-r45-rc17-missions.cjs" | tee r45-mission-tests.log
-      - name: Applica e valida RC18 negozio scambio
-        shell: bash
-        run: |
-          set -euo pipefail
-          pkg="$RUNNER_TEMP/r44-package"
-          export R45_STAGE="$RUNNER_TEMP/r45-stage"
-          export TTR_COSMETIC_SEASON=1
-          python "$pkg/ci/stage-r45-rc18-shop.py" "$R45_STAGE"
-          node --check "$R45_STAGE/server/cloud/server-foundation/r45-rewards.cjs"
-          node --check "$R45_STAGE/server/cloud/server-foundation/http.cjs"
-          for root in "$R45_STAGE/site" "$R45_STAGE/site/lab-r22d"; do
-            node --check "$root/js/r45-rewards-ui.js"
-          done
-          node --test "$pkg/ci/verify-r45-rc17-missions.cjs" "$pkg/ci/verify-r45-rc18-shop.cjs" | tee r45-shop-tests.log
-      - name: Applica e valida RC19 scambio solo doppioni
-        shell: bash
-        run: |
-          set -euo pipefail
-          pkg="$RUNNER_TEMP/r44-package"
-          export R45_STAGE="$RUNNER_TEMP/r45-stage"
-          export TTR_COSMETIC_SEASON=1
-          python "$pkg/ci/stage-r45-rc19-exchange.py" "$R45_STAGE"
-          node --check "$R45_STAGE/server/cloud/server-foundation/r45-rewards.cjs"
-          for root in "$R45_STAGE/site" "$R45_STAGE/site/lab-r22d"; do
-            node --check "$root/js/r45-rewards-ui.js"
-          done
-          node --test "$pkg/ci/verify-r45-rc17-missions.cjs" "$pkg/ci/verify-r45-rc19-exchange.cjs" | tee r45-exchange-tests.log
-      - name: Applica RC20 e verifica entrambe le frequenze
-        shell: bash
-        run: |
-          set -euo pipefail
-          pkg="$RUNNER_TEMP/r44-package"
-          export R45_STAGE="$RUNNER_TEMP/r45-stage"
-          python "$pkg/ci/stage-r45-rc20-network.py" "$R45_STAGE"
-          node --check "$R45_STAGE/server/race/server.js"
-          for hz in 20 15; do
-            export TTR_LAB_SNAPSHOT_HZ="$hz"
-            node --test "$pkg/ci/verify-r45-rc20-network.cjs" "$R45_STAGE/server/race/verify-binary.cjs" | tee "r45-rc20-tests-$hz.log"
-          done
-      - name: Applica RC21 e verifica scheduler
-        shell: bash
-        run: |
-          set -euo pipefail
-          pkg="$RUNNER_TEMP/r44-package"
-          export R45_STAGE="$RUNNER_TEMP/r45-stage" TTR_LAB_SNAPSHOT_HZ=20
-          python "$pkg/ci/stage-r45-rc21-scheduler.py" "$R45_STAGE"
-          node --check "$R45_STAGE/server/race/server.js"
-          for slice in 0 3; do
-            export TTR_LAB_ROOM_SLICE_MS="$slice"
-            node --test "$pkg/ci/verify-r45-rc21-scheduler.cjs" "$R45_STAGE/server/race/verify-binary.cjs" | tee "r45-rc21-tests-$slice.log"
-          done
-      - name: Applica RC22, verifica byte identici e benchmark encoder
-        timeout-minutes: 8
-        shell: bash
-        run: |
-          set -euo pipefail
-          pkg="$RUNNER_TEMP/r44-package"
-          export R45_STAGE="$RUNNER_TEMP/r45-stage" TTR_LAB_ROOM_SLICE_MS=3 TTR_LAB_SNAPSHOT_HZ=20
-          python "$pkg/ci/stage-r45-rc22-stability.py" "$R45_STAGE"
-          node --check "$R45_STAGE/server/race/server.js"
-          for fast in 0 1; do
-            export TTR_LAB_SNAPSHOT_FAST="$fast"
-            node --test "$pkg/ci/verify-r45-rc22-stability.cjs" "$R45_STAGE/server/race/verify-binary.cjs" | tee "r45-rc22-tests-$fast.log"
-          done
-          node "$pkg/ci/benchmark-r45-rc22-stability.cjs" | tee r45-rc22-encoder.json
-      - name: Applica RC23 e confronta le tracce client
-        shell: bash
-        run: |
-          set -euo pipefail
-          pkg="$RUNNER_TEMP/r44-package"
-          export R45_STAGE="$RUNNER_TEMP/r45-stage"
-          sha256sum "$R45_STAGE/server/race/server.js" "$R45_STAGE/server/race/snapshot-binary-fast.cjs" > "$RUNNER_TEMP/rc23-server-before.sha256"
-          python "$pkg/ci/stage-r45-rc23-fluidity.py" "$R45_STAGE"
-          python "$pkg/ci/configure-r44-online.py" "$R45_STAGE/site" --origin ''
-          sha256sum -c "$RUNNER_TEMP/rc23-server-before.sha256"
-          node --check "$R45_STAGE/site/lab-r22d/js/21-online-netcode.js"
-          node --check "$R45_STAGE/site/lab-r22d/js/06-game-legacy.js"
-          node --test "$pkg/ci/verify-r45-rc23-fluidity.cjs" | tee r45-rc23-trace-tests.log
-      - name: Applica RC24 e controlla integrita fisica, rete e diagnostica
-        shell: bash
-        run: |
-          set -euo pipefail
-          pkg="$RUNNER_TEMP/r44-package"
-          export R45_STAGE="$RUNNER_TEMP/r45-stage" TTR_LAB_SNAPSHOT_HZ=20 TTR_LAB_ROOM_SLICE_MS=3 TTR_LAB_SNAPSHOT_FAST=1
-          (cd "$R45_STAGE" && find server/race/engine -type f -print0 | sort -z | xargs -0 sha256sum; sha256sum server/race/engine.cjs server/race/snapshot-binary.js server/race/snapshot-binary-fast.cjs server/race/snapshot-wire.js site/lab-r22d/js/21-online-netcode.js) > "$RUNNER_TEMP/rc24-invariants.sha256"
-          python "$pkg/ci/stage-r45-rc24-online.py" "$R45_STAGE"
-          python "$pkg/ci/configure-r44-online.py" "$R45_STAGE/site" --origin ''
-          (cd "$R45_STAGE" && sha256sum -c "$RUNNER_TEMP/rc24-invariants.sha256")
-          node --check "$R45_STAGE/server/race/server.js"
-          node --check "$R45_STAGE/site/lab-r22d/js/06-game-legacy.js"
-          for paced in 0; do
-            export TTR_LAB_PACED_LOOP="$paced"
-            node --test "$pkg/ci/verify-r45-rc24-online.cjs" "$pkg/ci/verify-r45-rc24-cohorts.cjs" "$R45_STAGE/server/race/verify-binary.cjs" | tee "r45-rc24-tests-$paced.log"
-          done
-      - name: Prepara RC25 isolata e verifica gateway reale
-        timeout-minutes: 5
-        shell: bash
-        run: |
-          set -euo pipefail
-          pkg="$RUNNER_TEMP/r44-package"
-          export R45_STAGE="$RUNNER_TEMP/r45-stage"
-          (cd "$R45_STAGE" && find server/race -type f -print0 | sort -z | xargs -0 sha256sum; sha256sum site/lab-r22d/js/06-game-legacy.js site/lab-r22d/js/21-online-netcode.js) > "$RUNNER_TEMP/rc25-invariants.sha256"
-          python "$pkg/ci/stage-r45-rc25-real-play.py" "$R45_STAGE"
-          (cd "$R45_STAGE" && sha256sum -c "$RUNNER_TEMP/rc25-invariants.sha256")
-          cp -a "$R45_STAGE/site" "$R45_STAGE/server/site"
-          node --check "$R45_STAGE/server/start.cjs"
-          node --check "$R45_STAGE/server/r45-real-play-static.cjs"
-          node --test "$pkg/ci/verify-r45-rc25-real-play.cjs" | tee r45-rc25-gateway.log
-      - name: Verifica avvio client online in Chromium isolato
-        timeout-minutes: 8
-        shell: bash
-        run: |
-          set -euo pipefail
-          pkg="$RUNNER_TEMP/r44-package"
-          python -m pip install playwright==1.57.0
-          if command -v google-chrome >/dev/null; then
-            export TTR_CHROMIUM="$(command -v google-chrome)"
-          elif command -v chromium >/dev/null; then
-            export TTR_CHROMIUM="$(command -v chromium)"
-          else
-            python -m playwright install --with-deps chromium
-          fi
-          python "$pkg/ci/smoke-r45-rc23-browser.py" "$RUNNER_TEMP/r45-stage/site" | tee r45-rc23-browser.log
-      - name: Prepara soltanto un nuovo ramo di test (opzionale)
+          target="$RUNNER_TEMP/rc25-single-slot"
+          cd "$target"
+          cat > "$RUNNER_TEMP/rc25-single-slot.patch" <<'TTRPATCH'
+          --- a/start.cjs
+          +++ b/start.cjs
+          @@ -3,18 +3,24 @@
+           const http=require('node:http'), fs=require('node:fs'), path=require('node:path'),os=require('node:os');
+           const {fork}=require('node:child_process'),{randomBytes}=require('node:crypto');
+           const REAL=process.env.TTR_R45_REAL_PLAY==='1';
+          +const SINGLE=process.env.TTR_RC25_SINGLE_SLOT==='1';
+          +const SINGLE_ORIGIN='https://tiny-track-rivals-online.go.altare.global';
+          +if(SINGLE&&(!REAL||process.env.TTR_RC25_BACKUP_CONFIRMED!=='1'||process.env.TTR_RC25_ORIGIN!==SINGLE_ORIGIN))throw Error('RC25 single slot requires real play, explicit backup confirmation and exact existing origin');
+          +if(REAL&&!SINGLE&&process.env.TTR_RC25_ORIGIN===SINGLE_ORIGIN)throw Error('RC25 existing origin requires explicit single slot mode');
+          +const TEST_DIR=SINGLE?'ttr-rc25-single-slot-test-data':'ttr-rc25-test-data';
+          +const MARKER_TEXT=SINGLE?'RC25 SINGLE SLOT TEST ONLY\n':'RC25 ISOLATED TEST ONLY\n';
+           if(REAL){for(const [k,v] of Object.entries({TTR_LAB_PACED_LOOP:'0',TTR_LAB_ROOM_SLICE_MS:'3',TTR_LAB_SNAPSHOT_HZ:'20',TTR_LAB_SNAPSHOT_FAST:'1',TTR_MAX_ROOMS:'2',TTR_MAX_ACTIVE_RACES:'1',TTR_MAX_QUEUE:'8'})){if(process.env[k]!==undefined&&process.env[k]!==v)throw Error('RC25 real play requires '+k+'='+v);process.env[k]=v;}}
+           const {createService}=require('./race/server.js'),Ranked=require('./race/ranked-runtime.cjs'),Durable=require('./race/durable-finish.cjs');
+           const PORT=Number(process.env.PORT||process.env.SERVER_PORT||10000);
+           if(!Number.isInteger(PORT)||PORT<1||PORT>65535)throw Error('Invalid public port');
+           if(process.env.TTR_R45_ISOLATED!=='1'||!process.env.TTR_DATA_DIR)throw Error('R45 candidate requires explicit isolated data directory');
+          -if(REAL&&(process.env.TTR_R45_PUBLIC==='1'||!path.isAbsolute(process.env.TTR_DATA_DIR)||path.basename(process.env.TTR_DATA_DIR)!=='ttr-rc25-test-data'))throw Error('RC25 requires a separate absolute ttr-rc25-test-data directory; never use production data');
+          +if(REAL&&(process.env.TTR_R45_PUBLIC==='1'||!path.isAbsolute(process.env.TTR_DATA_DIR)||path.basename(process.env.TTR_DATA_DIR)!==TEST_DIR))throw Error('RC25 requires a separate absolute '+TEST_DIR+' directory; never use production data');
+           const DATA=path.resolve(process.env.TTR_DATA_DIR);if(DATA===path.join(os.homedir(),'.ttr-r44-data')||DATA==='/data')throw Error('Production data directory forbidden');
+           process.umask(0o077);fs.mkdirSync(DATA,{recursive:true,mode:0o700});
+          -if(REAL){if(fs.realpathSync(DATA)!==DATA)throw Error('RC25 test directory must not be a symlink');const marker=path.join(DATA,'.rc25-test-only');if(!fs.existsSync(marker)){if(fs.readdirSync(DATA).length)throw Error('RC25 refuses existing unmarked data directory');fs.writeFileSync(marker,'RC25 ISOLATED TEST ONLY\n',{flag:'wx',mode:0o600});}else if(fs.lstatSync(marker).isSymbolicLink()||fs.readFileSync(marker,'utf8')!=='RC25 ISOLATED TEST ONLY\n')throw Error('Invalid RC25 isolation marker');for(const n of ['pilots.db','pilots.db-wal','pilots.db-shm','outbox']){const f=path.join(DATA,n);if(fs.existsSync(f)&&fs.lstatSync(f).isSymbolicLink())throw Error('RC25 refuses linked data');}}
+          +if(REAL){if(fs.realpathSync(DATA)!==DATA)throw Error('RC25 test directory must not be a symlink');const marker=path.join(DATA,'.rc25-test-only');if(!fs.existsSync(marker)){if(fs.readdirSync(DATA).length)throw Error('RC25 refuses existing unmarked data directory');fs.writeFileSync(marker,MARKER_TEXT,{flag:'wx',mode:0o600});}else if(fs.lstatSync(marker).isSymbolicLink()||fs.readFileSync(marker,'utf8')!==MARKER_TEXT)throw Error('Invalid RC25 isolation marker');for(const n of ['pilots.db','pilots.db-wal','pilots.db-shm','outbox']){const f=path.join(DATA,n);if(fs.existsSync(f)&&fs.lstatSync(f).isSymbolicLink())throw Error('RC25 refuses linked data');}}
+           const origins=REAL?[process.env.TTR_RC25_ORIGIN]:[...new Set(['http://127.0.0.1:8765',...(process.env.TTR_ALLOWED_ORIGINS||'').split(',').map(s=>s.trim()).filter(Boolean)])];
+           if(REAL&&!origins[0])throw Error('TTR_RC25_ORIGIN required');
+          -for(const o of origins){const u=new URL(o);if(!REAL&&!['127.0.0.1','localhost'].includes(u.hostname))throw Error('Non-local origin forbidden in R45 candidate');if(REAL&&(u.hostname.endsWith('.github.io')||u.hostname==='tiny-track-rivals-online.go.altare.global'))throw Error('RC25 requires a distinct test origin, never the existing game');if(u.origin!==o||!(u.protocol==='https:'||u.protocol==='http:'&&['127.0.0.1','localhost'].includes(u.hostname)))throw Error('Invalid allowed origin');}
+          +for(const o of origins){const u=new URL(o);if(!REAL&&!['127.0.0.1','localhost'].includes(u.hostname))throw Error('Non-local origin forbidden in R45 candidate');if(REAL&&(u.hostname.endsWith('.github.io')||(!SINGLE&&u.hostname==='tiny-track-rivals-online.go.altare.global')))throw Error('RC25 requires a distinct test origin, never the existing game');if(u.origin!==o||!(u.protocol==='https:'||u.protocol==='http:'&&['127.0.0.1','localhost'].includes(u.hostname)))throw Error('Invalid allowed origin');}
+           const serveSite=REAL?require('./r45-real-play-static.cjs').staticHandler(path.join(__dirname,'site')):null;
+           const secret=randomBytes(32).toString('base64url');
+           const child=fork(path.join(__dirname,'cloud-worker.cjs'),[],{env:{...process.env,TTR_R44_ORIGINS:JSON.stringify(origins),TTR_DB_PATH:path.join(DATA,'pilots.db'),TTR_RACE_HOST_SECRET:secret,TTR_GHOST_ALL_PAIRS:'0',TTR_ENABLE_R39_VALIDATOR:'0'},stdio:['ignore','inherit','inherit','ipc']});
+          @@ -35,6 +41,6 @@
+            service=createService({origins,maxActive:Number(process.env.TTR_MAX_ACTIVE_RACES||1),rankedHost:ranked,eventsEnabled:true,eventRewardsEnabled:true,eliminationEnabled:true,requireRegistered:true});
+            const licenseHeartbeat=setInterval(()=>{if(child.connected)child.send({type:'license-budget',allow:service.licenseBudget()});},1000);licenseHeartbeat.unref();
+            const original=service.server.listeners('request');if(original.length!==1)throw Error('Unexpected HTTP handler');service.server.removeListener('request',original[0]);
+          - service.server.on('request',(req,res)=>{res.setHeader('X-TTR-Deployment',REAL?'R45-RC25-REAL-PLAY-TEST':'R44-ONLINE-RECONNECT');res.setHeader('X-TTR-Gameplay','R45-DRIVING-C6');res.setHeader('X-TTR-Account-Policy','registered-only-v1');res.setHeader('X-TTR-Polish','R44-FINAL-1');if(req.url==='/cloud/health'||req.url?.startsWith('/v1/'))return cloudProxy(req,res);if(req.url?.startsWith('/internal/')){res.writeHead(404,{'Cache-Control':'no-store'});return res.end('Not found');}if(serveSite&&serveSite(req,res))return;return original[0].call(service.server,req,res);});
+          + service.server.on('request',(req,res)=>{res.setHeader('X-TTR-Deployment',SINGLE?'R45-RC25-SINGLE-SLOT-TEST':REAL?'R45-RC25-REAL-PLAY-TEST':'R44-ONLINE-RECONNECT');res.setHeader('X-TTR-Gameplay','R45-DRIVING-C6');res.setHeader('X-TTR-Account-Policy','registered-only-v1');res.setHeader('X-TTR-Polish','R44-FINAL-1');if(req.url==='/cloud/health'||req.url?.startsWith('/v1/'))return cloudProxy(req,res);if(req.url?.startsWith('/internal/')){res.writeHead(404,{'Cache-Control':'no-store'});return res.end('Not found');}if(serveSite&&serveSite(req,res))return;return original[0].call(service.server,req,res);});
+            service.server.on('error',e=>{console.error('Race startup failed:',e.code||e.message);stop(1);});service.server.listen(PORT,REAL?'0.0.0.0':'127.0.0.1',()=>{clearTimeout(startupTimer);console.log('TTR R44 online listening on '+PORT+' (bounded active races; cloud isolated; verified ghost upload disabled)');ranked.drain().catch(e=>console.warn('Outbox:',e.message));});
+            }catch(e){console.error('Startup failed:',e.message);stop(1);}});
+          TTRPATCH
+          git apply --check "$RUNNER_TEMP/rc25-single-slot.patch"
+          git apply "$RUNNER_TEMP/rc25-single-slot.patch"
+          echo 'e78827180b60e2408cb77f4dc58bb7ea8ddb46bbed541c7d347491b4faa4d1f7  start.cjs' | sha256sum -c -
+          test "$(git diff --name-only)" = 'start.cjs'
+          node --check start.cjs
+          npm ci --ignore-scripts
+          cat > verify-rc25-single-slot.cjs <<'TTRTEST'
+          'use strict';
+          const test=require('node:test'),a=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),net=require('node:net');
+          const {spawn,spawnSync}=require('node:child_process'),{randomBytes}=require('node:crypto');
+          const server=process.env.RC25_SERVER_ROOT||path.join(process.env.R45_STAGE,'server'),start=path.join(server,'start.cjs');
+          const {staticHandler}=require(path.join(server,'r45-real-play-static.cjs'));
+          const wait=ms=>new Promise(r=>setTimeout(r,ms));
+          function freePort(){return new Promise(r=>{const s=net.createServer();s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>r(p));});});}
+          function handshake(port,origin){return new Promise((resolve,reject)=>{const s=net.connect(port,'127.0.0.1');let b='';const timer=setTimeout(()=>{s.destroy();reject(Error('WS timeout'));},4000);s.on('error',e=>{clearTimeout(timer);reject(e);});s.on('connect',()=>s.write(`GET /ws-r16 HTTP/1.1\r\nHost: 127.0.0.1:${port}\r\nOrigin: ${origin}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: ${randomBytes(16).toString('base64')}\r\nSec-WebSocket-Version: 13\r\n\r\n`));s.on('data',d=>{b+=d.toString('latin1');if(b.includes('\r\n\r\n')){clearTimeout(timer);s.destroy();resolve(Number(b.split(' ')[1]));}});});}
+          function environment(base,origin){const env={...process.env,TTR_R45_REAL_PLAY:'1',TTR_R45_ISOLATED:'1',TTR_DATA_DIR:base,TTR_RC25_ORIGIN:origin};for(const k of ['TTR_LAB_PACED_LOOP','TTR_LAB_ROOM_SLICE_MS','TTR_LAB_SNAPSHOT_HZ','TTR_LAB_SNAPSHOT_FAST','TTR_MAX_ROOMS','TTR_MAX_ACTIVE_RACES','TTR_MAX_QUEUE','TTR_R45_PUBLIC','TTR_RC25_SINGLE_SLOT','TTR_RC25_BACKUP_CONFIRMED'])delete env[k];return env;}
+          test('RC25 refuses production path, old unmarked data, previous origin and paced scheduler',()=>{const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'rc25-guard-'));try{const dir=path.join(tmp,'ttr-rc25-test-data');fs.mkdirSync(dir);fs.writeFileSync(path.join(dir,'pilots.db'),'do not touch');const env=environment(dir,'http://127.0.0.1:8765');for(const [e,expected] of [[{...env,TTR_DATA_DIR:tmp},/separate absolute/],[env,/unmarked/],[{...env,TTR_LAB_PACED_LOOP:'1'},/requires TTR_LAB_PACED_LOOP=0/]]){const r=spawnSync(process.execPath,[start],{env:e,encoding:'utf8',timeout:5000});a.notEqual(r.status,0);a.match(r.stderr,expected);}a.equal(fs.readFileSync(path.join(dir,'pilots.db'),'utf8'),'do not touch');fs.rmSync(dir,{recursive:true});const r=spawnSync(process.execPath,[start],{env:{...env,TTR_RC25_ORIGIN:'https://nfedez94.github.io'},encoding:'utf8',timeout:5000});a.notEqual(r.status,0);a.match(r.stderr,/distinct test origin/);}finally{fs.rmSync(tmp,{recursive:true,force:true});}});
+          test('RC25 standalone gateway, same-origin client, real WS, registration, ticket, restart and range support',{timeout:35000},async()=>{const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'rc25-live-'));const dir=path.join(tmp,'ttr-rc25-test-data');let child;const port=await freePort(),url=`http://127.0.0.1:${port}`,env={...environment(dir,url),PORT:String(port)};let logs='';async function stop(){if(!child)return;const x=child;child=null;if(x.exitCode!==null)return;x.kill('SIGTERM');for(let i=0;i<60&&x.exitCode===null;i++)await wait(100);if(x.exitCode===null)x.kill('SIGKILL');}async function launch(){child=spawn(process.execPath,[start],{env,stdio:['ignore','pipe','pipe']});child.stdout.on('data',b=>logs+=b);child.stderr.on('data',b=>logs+=b);for(let i=0;i<120;i++){try{const r=await fetch(url+'/health');if(r.ok)return r;}catch{}if(child.exitCode!==null)break;await wait(100);}throw Error(logs);}async function post(action,data={},token,origin=url){return fetch(url+'/v1/'+action,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(data)});}try{const r=await launch();a.equal(r.headers.get('x-ttr-deployment'),'R45-RC25-REAL-PLAY-TEST');const h=await r.json();a.equal(h.tickHz,60);a.equal(h.snapshotHz,20);a.equal(h.roomSliceMs,3);a.equal(h.snapshotFast,true);a.equal(h.pacedLoop,false);a.equal(h.limits.activeRaces,1);a.equal(h.limits.rooms,2);a.equal(h.limits.maxQueue,8);a.equal(h.vehicles,20);a.equal(h.tracks.length,12);a.equal((await fetch(url+'/cloud/health')).status,200);a.match(await(await fetch(url+'/')).text(),/Tiny Track Rivals/i);a.match(await(await fetch(url+'/lab-r22d/js/r22-config.js')).text(),/location.host/);a.match(await(await fetch(url+'/js/41-r31-config.js')).text(),/location.origin/);a.equal((await fetch(url+'/server/start.cjs')).status,404);a.equal((await fetch(url+'/internal/race/admit')).status,404);a.equal((await fetch(url+'/index.html',{headers:{Range:'bytes=0-9'}})).status,206);a.equal(await handshake(port,url),101);a.notEqual(await handshake(port,'https://evil.example'),101);a.equal((await post('register',{name:'Not allowed'},null,'https://evil.example')).status,403);const response=await post('register',{name:'RC25 Pilot',cosmetic:{avatar:13}});a.equal(response.status,200);const registered=(await response.json()).data;a.equal((await post('race/ticket',{},registered.session)).status,200);await stop();await launch();const profile=await post('profile',{},registered.session);a.equal(profile.status,200);a.equal((await profile.json()).data.id,registered.profile.id);}finally{await stop();fs.rmSync(tmp,{recursive:true,force:true});}});
+
+          test('RC25 single-slot gateway: old domain, isolated registration, restart, legacy origin denied',{timeout:35000},async()=>{const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'rc25-live-'));const dir=path.join(tmp,'ttr-rc25-single-slot-test-data');let child;const port=await freePort(),url=`http://127.0.0.1:${port}`,origin='https://tiny-track-rivals-online.go.altare.global',env={...environment(dir,origin),PORT:String(port),TTR_RC25_SINGLE_SLOT:'1',TTR_RC25_BACKUP_CONFIRMED:'1'};const sentinel=path.join(tmp,'production.db');fs.writeFileSync(sentinel,'old data');let logs='';async function stop(){if(!child)return;const x=child;child=null;if(x.exitCode!==null)return;x.kill('SIGTERM');for(let i=0;i<60&&x.exitCode===null;i++)await wait(100);if(x.exitCode===null)x.kill('SIGKILL');}async function launch(){child=spawn(process.execPath,[start],{env,stdio:['ignore','pipe','pipe']});child.stdout.on('data',b=>logs+=b);child.stderr.on('data',b=>logs+=b);for(let i=0;i<120;i++){try{const r=await fetch(url+'/health');if(r.ok)return r;}catch{}if(child.exitCode!==null)break;await wait(100);}throw Error(logs);}async function post(action,data={},token,requestOrigin=origin){return fetch(url+'/v1/'+action,{method:'POST',headers:{Origin:requestOrigin,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(data)});}try{const r=await launch();a.equal(r.headers.get('x-ttr-deployment'),'R45-RC25-SINGLE-SLOT-TEST');const h=await r.json();a.equal(h.tickHz,60);a.equal(h.snapshotHz,20);a.equal(h.roomSliceMs,3);a.equal(h.snapshotFast,true);a.equal(h.pacedLoop,false);a.equal(h.limits.activeRaces,1);a.equal(h.limits.rooms,2);a.equal(h.limits.maxQueue,8);a.equal(h.vehicles,20);a.equal(h.tracks.length,12);a.equal((await fetch(url+'/cloud/health')).status,200);a.match(await(await fetch(url+'/')).text(),/Tiny Track Rivals/i);a.match(await(await fetch(url+'/lab-r22d/js/r22-config.js')).text(),/location.host/);a.match(await(await fetch(url+'/js/41-r31-config.js')).text(),/location.origin/);a.equal((await fetch(url+'/server/start.cjs')).status,404);a.equal((await fetch(url+'/internal/race/admit')).status,404);a.equal((await fetch(url+'/index.html',{headers:{Range:'bytes=0-9'}})).status,206);a.equal(await handshake(port,origin),101);a.notEqual(await handshake(port,'https://evil.example'),101);a.notEqual(await handshake(port,'https://nfedez94.github.io'),101);a.equal((await post('register',{name:'Legacy client'},null,'https://nfedez94.github.io')).status,403);a.equal((await post('register',{name:'Not allowed'},null,'https://evil.example')).status,403);const response=await post('register',{name:'RC25 Pilot',cosmetic:{avatar:13}});a.equal(response.status,200);const registered=(await response.json()).data;a.equal((await post('race/ticket',{},registered.session)).status,200);await stop();await launch();const profile=await post('profile',{},registered.session);a.equal(profile.status,200);a.equal((await profile.json()).data.id,registered.profile.id);a.equal(fs.readFileSync(sentinel,'utf8'),'old data');a.equal(fs.readFileSync(path.join(dir,'.rc25-test-only'),'utf8'),'RC25 SINGLE SLOT TEST ONLY\n');a.ok(fs.existsSync(path.join(dir,'pilots.db')));}finally{await stop();fs.rmSync(tmp,{recursive:true,force:true});}});
+
+          test('single-slot safeguards: require opt-in and exact origin, backup confirmation and fresh isolated directory',()=>{
+           const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'rc25-single-guard-'));
+           try {
+            const dir=path.join(tmp,'ttr-rc25-single-slot-test-data'), origin='https://tiny-track-rivals-online.go.altare.global';
+            const env={...environment(dir,origin),TTR_RC25_SINGLE_SLOT:'1',TTR_RC25_BACKUP_CONFIRMED:'1'};
+            const cases=[
+             [{...env,TTR_RC25_SINGLE_SLOT:'0'},/requires explicit single slot mode/],
+             [{...env,TTR_RC25_BACKUP_CONFIRMED:'0'},/explicit backup confirmation/],
+             [{...env,TTR_R45_REAL_PLAY:'0'},/explicit backup confirmation/],
+             [{...env,TTR_RC25_ORIGIN:'https://nfedez94.github.io'},/exact existing origin/],
+             [{...env,TTR_DATA_DIR:path.join(tmp,'ttr-rc25-test-data')},/separate absolute/],
+             [{...env,TTR_DATA_DIR:'relative/ttr-rc25-single-slot-test-data'},/separate absolute/],
+             [{...env,TTR_R45_PUBLIC:'1'},/separate absolute/],
+             [{...env,TTR_LAB_PACED_LOOP:'1'},/requires TTR_LAB_PACED_LOOP=0/]
+            ];
+            function reject(e,expected){const r=spawnSync(process.execPath,[start],{env:e,encoding:'utf8',timeout:5000});a.notEqual(r.status,0);a.match(r.stderr,expected);}
+            for(const [e,expected] of cases)reject(e,expected);
+            a.equal(fs.existsSync(dir),false);
+            fs.mkdirSync(dir);fs.writeFileSync(path.join(dir,'pilots.db'),'do not touch');reject(env,/unmarked/);a.equal(fs.readFileSync(path.join(dir,'pilots.db'),'utf8'),'do not touch');
+            fs.writeFileSync(path.join(dir,'.rc25-test-only'),'RC25 ISOLATED TEST ONLY\n');reject(env,/Invalid RC25 isolation marker/);
+            fs.rmSync(dir,{recursive:true});fs.mkdirSync(path.join(tmp,'other'));fs.symlinkSync(path.join(tmp,'other'),dir);reject(env,/must not be a symlink/);
+           } finally {fs.rmSync(tmp,{recursive:true,force:true});}
+          });
+          TTRTEST
+          cat > README-RC25-SINGLE-SLOT.txt <<'TTRREADME'
+          TINY TRACK RIVALS — RC25 SINGLE SLOT (TEST ONLY)
+          Base: deploy-r45-rc25-real-play @ d03cc8b17a1d68d0fe9be01075107b7491f58ddc
+          Only start.cjs is changed in executable runtime. The RC21 cooperative scheduler,
+          RC22 encoder, RC23 interpolation and RC24 telemetry remain unchanged.
+
+          This mode is a temporary replacement of the currently allocated Altare app,
+          NOT a second application and NOT a production upgrade. Existing production
+          clients will be unable to connect during the test. This is not a private portal.
+          Before deployment:
+          1. Recover verified access to the existing Altare application.
+          2. Record current branch/commit, install/start commands, runtime, env (store
+             secrets privately), resource configuration and persistent storage paths.
+          3. Create an application snapshot and verify restore is available. Export an
+             external recoverable backup of the existing database and associated durable
+             data. For SQLite use a consistent backup (SQLite online backup or stopped
+             writer with WAL handled); do not copy only a live .db file. Never upload
+             actual account data or credentials to a public GitHub repository.
+          4. Confirm the deployment and rollback preserve the existing disk and that a
+             new separate writable directory is available. Do not delete the app or disk.
+          5. Only after these checks, schedule a short test maintenance window and select
+             the new branch deploy-r45-rc25-single-slot. No automatic Altare deploy.
+
+          Runtime: Node 22 (>=22.13 <23), root /, npm ci, npm start, health /health.
+          Set the following environment variables for the test only:
+          TTR_R45_REAL_PLAY=1
+          TTR_R45_ISOLATED=1
+          TTR_RC25_SINGLE_SLOT=1
+          TTR_RC25_BACKUP_CONFIRMED=1 (manual acknowledgement; NOT proof of a backup)
+          TTR_RC25_ORIGIN=https://tiny-track-rivals-online.go.altare.global
+          TTR_DATA_DIR=<verified absolute fresh writable directory>/ttr-rc25-single-slot-test-data
+          Do not set TTR_R45_PUBLIC=1. Remove conflicting lab override values; do not
+          replace unrelated settings blindly. No production DB import. The startup guard
+          requires the exact origin, isolated data directory basename and acknowledgement.
+          It refuses non-empty unmarked directories and symlinked data paths.
+
+          Health checks: /health header X-TTR-Deployment: R45-RC25-SINGLE-SLOT-TEST;
+          60 Hz tick, 20 Hz snapshot, roomSliceMs=3, snapshotFast=true, pacedLoop=false,
+          limits.activeRaces=1, limits.rooms=2, limits.maxQueue=8. /cloud/health must pass.
+          Use https://tiny-track-rivals-online.go.altare.global/ in a fresh browser session,
+          not the existing GitHub Pages game. Test accounts only, no real data. Origin
+          checking is not access control; share the test URL only with testers and keep
+          the test window limited. Test 2, 4, then 8 real players; collect race diagnostics.
+
+          Rollback: stop test, restore previous deployment AND its exact environment and
+          persistent disk configuration; restore backup only if required. Verify original
+          /health, /cloud/health, existing test/production account access and old client.
+          The rollback is an operator procedure; not an automated restoration or guarantee.
+          TTRREADME
+          RC25_SERVER_ROOT="$target" node --test --test-concurrency=1 verify-rc25-single-slot.cjs | tee "$GITHUB_WORKSPACE/r45-rc25-single-slot-tests.log"
+          git diff --stat | tee "$GITHUB_WORKSPACE/r45-rc25-single-slot-diff.txt"
+          cp README-RC25-SINGLE-SLOT.txt "$GITHUB_WORKSPACE/r45-rc25-single-slot-instructions.txt"
+          test "$(git diff --name-only)" = 'start.cjs'
+      - name: Prepara nuovo ramo single slot (opzionale)
         if: ${{ inputs.prepare_test_branch == true }}
-        timeout-minutes: 10
         shell: bash
         run: |
           set -euo pipefail
-          branch=deploy-r45-rc25-real-play
-          stage="$RUNNER_TEMP/r45-stage"
-          target="$RUNNER_TEMP/rc25-deploy-worktree"
-          test -f "$stage/RC25-TEST-ONLY.txt"
-          test -f "$stage/server/site/index.html"
+          branch=deploy-r45-rc25-single-slot
+          target="$RUNNER_TEMP/rc25-single-slot"
           if [ -n "$(git ls-remote --heads origin "refs/heads/$branch")" ]; then
-            echo 'Il ramo di test esiste gia: nessuna sovrascrittura.'; exit 1
+            echo 'Il ramo esiste gia: nessuna sovrascrittura.'; exit 1
           fi
-          test -z "$(find "$stage/server" -type f -size +95M -print)"
-          git worktree add --detach "$target" HEAD
-          git -C "$target" switch --orphan rc25-isolated-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}
-          cp -a "$stage/server/." "$target/"
-          cp "$stage/RC25-TEST-ONLY.txt" "$target/"
-          cp "$RUNNER_TEMP/r44-package/README-R45-RC25-REAL-PLAY-LAB.txt" "$target/"
           git -C "$target" config user.name 'github-actions[bot]'
           git -C "$target" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git -C "$target" add -A
-          git -C "$target" diff --cached --name-only > "$GITHUB_WORKSPACE/r45-rc25-branch-files.txt"
-          test -z "$(grep -E '(^|/)(node_modules|ttr-rc25-test-data|\.github)(/|$)|\.db(-wal|-shm)?$' "$GITHUB_WORKSPACE/r45-rc25-branch-files.txt" || true)"
-          git -C "$target" commit -m "TTR R45 RC25 isolated real play candidate ${GITHUB_SHA}"
+          git -C "$target" add -- start.cjs verify-rc25-single-slot.cjs README-RC25-SINGLE-SLOT.txt
+          expected="$(printf '%s\n' README-RC25-SINGLE-SLOT.txt start.cjs verify-rc25-single-slot.cjs)"
+          test "$(git -C "$target" diff --cached --name-only)" = "$expected"
+          git -C "$target" commit -m 'TTR RC25 single slot test only'
           git -C "$target" push origin "HEAD:refs/heads/$branch"
-          printf 'Ramo nuovo: %s\nCommit: %s\nNessun deploy effettuato.\n' "$branch" "$(git -C "$target" rev-parse HEAD)" | tee r45-rc25-branch.txt
+          printf 'Ramo: %s\nCommit: %s\nNessun deploy effettuato.\n' "$branch" "$(git -C "$target" rev-parse HEAD)" | tee r45-rc25-single-slot-branch.txt
       - name: Archivia risultati e istruzioni - nessuna pubblicazione
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: r45-rc25-real-play-NON-PUBBLICARE
+          name: r45-rc25-single-slot-NON-PUBBLICARE
           path: |
-            r45-*.log
-            r45-*.json
-            r45-rc25-branch*.txt
+            r45-rc25-single-slot-*.log
+            r45-rc25-single-slot-*.txt
           if-no-files-found: warn
           retention-days: 7
