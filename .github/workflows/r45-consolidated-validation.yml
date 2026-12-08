@@ -1,4 +1,4 @@
-name: TTR R45 Consolidata RC11 - Collaudo e pubblicazione protetta
+name: TTR R45 Consolidata RC11 FIX1 - Collaudo e pubblicazione protetta
 on:
   workflow_dispatch:
     inputs:
@@ -198,6 +198,20 @@ jobs:
           python -u "$pkg/ci/check-r45-trial-parity.py" "$RUNNER_TEMP/r45-stage" | tee r45-trial-parity.log
           python -u "$pkg/ci/check-r45-license-parity.py" "$RUNNER_TEMP/r45-stage" 2>&1 | tee r45-license-parity.log
           python -u "$pkg/ci/check-r45-career-proof-parity.py" "$RUNNER_TEMP/r45-stage" 2>&1 | tee r45-career-proof-parity.log
+          # RC11 FIX1: il gioco attende il secondo tocco AVVIA GARA. Corregge solo lo smoke test.
+          python - "$pkg/ci/smoke-r45-release.py" <<'PY'
+          from pathlib import Path
+          import ast,sys
+          p=Path(sys.argv[1])
+          s=p.read_text()
+          changes=[('    page.wait_for_function("!document.querySelector(\'#raceConfig\').hidden");page.locator(\'#raceConfigStart\').click()\n    page.wait_for_function("window.TTRTrackDebug?.info().mode===\'race\'&&window.TTRTrackDebug.info().trackId===\'desk-drift\'",timeout=90000)\n    page.wait_for_function("document.querySelector(\'#loadingTrack\').hidden",timeout=90000)','    page.wait_for_function("!document.querySelector(\'#raceConfig\').hidden");page.locator(\'#raceConfigStart\').click()\n    try:\n        page.wait_for_function("!document.querySelector(\'#loadingTrack\').hidden",timeout=15000)\n        page.wait_for_function("!document.querySelector(\'#ttrLaunchRace\').hidden && !document.querySelector(\'#ttrLaunchRace\').disabled",timeout=90000)\n        assert page.locator(\'#loadingStateLabel\').inner_text().strip() == \'CIRCUITO PRONTO\', page.locator(\'#loadingStateLabel\').inner_text()\n        print(\'PASS Desk Drift assets ready; launching via the real player button\',flush=True)\n        page.screenshot(path=\'r45-desk-ready.png\')\n        page.locator(\'#ttrLaunchRace\').click()\n        page.wait_for_function("window.TTRTrackDebug?.info().mode===\'race\'&&window.TTRTrackDebug.info().trackId===\'desk-drift\'",timeout=90000)\n        page.wait_for_function("document.querySelector(\'#loadingTrack\').hidden",timeout=15000)\n    except Exception:\n        print(\'Desk Drift diagnostic:\',page.evaluate("()=>({track:window.TTRTrackDebug?.info(),loadingHidden:document.querySelector(\'#loadingTrack\')?.hidden,state:document.querySelector(\'#loadingStateLabel\')?.textContent,launchDisabled:document.querySelector(\'#ttrLaunchRace\')?.disabled,launchText:document.querySelector(\'#ttrLaunchRace\')?.textContent})"),flush=True)\n        print(\'Browser errors:\',errors,flush=True)\n        page.screenshot(path=\'r45-desk-failure.png\')\n        raise'),("    page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))","    page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))\n    console_errors=[];page.on('console',lambda msg:console_errors.append(msg.text) if msg.type=='error' else None)"),("print('Browser errors:',errors,flush=True)","print('Browser errors:',errors,'Console errors:',console_errors[-20:],flush=True)")]
+          for before,after in changes:
+              if s.count(before)!=1: raise SystemExit('Smoke RC11 inatteso: patch non applicata')
+              s=s.replace(before,after,1)
+          ast.parse(s)
+          p.write_text(s)
+          print('PASS correzione test RC11: avvio effettivo dopo caricamento')
+          PY
           timeout --kill-after=10s 360s python -u "$pkg/ci/smoke-r45-release.py" "$RUNNER_TEMP/r45-stage/site" 2>&1 | tee r45-browser.log
       - name: Stress test dinamico 30 minuti (limite CPU 125%)
         if: ${{ inputs.stress_test }}
