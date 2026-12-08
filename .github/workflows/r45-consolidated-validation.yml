@@ -1,6 +1,24 @@
-name: TTR R45 RC14 LAB - Capacita progressiva (NON PUBBLICARE)
+name: TTR R45 Consolidata RC13 Performance - Collaudo e pubblicazione protetta
 on:
   workflow_dispatch:
+    inputs:
+      phase:
+        description: "Benchmark breve, collaudo completo, prepara server o pubblica client"
+        type: choice
+        options: [benchmark, collaudo, prepara_server, pubblica_client]
+        default: benchmark
+      validation_run_id:
+        description: "ID della run di collaudo riuscita (solo per promozione)"
+        type: string
+        default: ''
+      accounts_verified:
+        description: "Confermo verifica dei due account e backup esterno del DB persistente; auto-deploy Altare disabilitato prima della preparazione"
+        type: boolean
+        default: false
+      stress_test:
+        description: "Stress test 30 minuti: 20 lobby, 160 giocatori, 80 in coda, 600 account, CPU 125%"
+        type: boolean
+        default: true
 permissions:
   contents: read
 concurrency:
@@ -8,7 +26,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (inputs.phase == 'collaudo' || inputs.phase == 'benchmark')
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -25,10 +43,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo '7827094b369baf7d05a878aa0bc7e7fe243a2a4d67b9c85a392746ea54f555f6  TTR-R45-CONSOLIDATED-RC14-LAB.zip' | sha256sum -c -
-          unzip -tq TTR-R45-CONSOLIDATED-RC14-LAB.zip
+          echo '839d9095a3fcb17b98bcf23f47804408c9ceece256f402787920e62e196cf0b9  TTR-R45-CONSOLIDATED-RC13.zip' | sha256sum -c -
+          unzip -tq TTR-R45-CONSOLIDATED-RC13.zip
           mkdir -p "$RUNNER_TEMP/r44-package"
-          unzip -q TTR-R45-CONSOLIDATED-RC14-LAB.zip -d "$RUNNER_TEMP/r44-package"
+          unzip -q TTR-R45-CONSOLIDATED-RC13.zip -d "$RUNNER_TEMP/r44-package"
           (cd "$RUNNER_TEMP/r44-package" && sha256sum -c CHECKSUMS.sha256)
       - name: Recupera base R43 verificata
         shell: bash
@@ -127,6 +145,27 @@ jobs:
           node --test "$pkg/ci/verify-ui-unification-2.cjs" "$pkg/ci/verify-registered-online.cjs" "$pkg/ci/verify-final-polish.cjs" "$pkg/ci/verify-smart-preload.cjs" "$pkg/ci/verify-two-pilots.cjs"
           node --test "$pkg/r45-prototype/test-driving.cjs"
           (cd "$pkg/server/race" && npm test)
+      - name: Prepara Chromium
+        if: inputs.phase == 'collaudo'
+        run: |
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+      - name: Collaudo browser isolato
+        if: inputs.phase == 'collaudo'
+        timeout-minutes: 18
+        shell: bash
+        run: |
+          set -euo pipefail
+          pkg="$RUNNER_TEMP/r44-package"
+          python "$pkg/r45-prototype/smoke-preview.py"
+          python "$pkg/ci/check-car-picker-fixture.py" "$pkg/site"
+          python "$pkg/ci/check-account-fixture.py" "$pkg/site"
+          smoke="$RUNNER_TEMP/r44-smoke-site"
+          cp -a _site "$smoke"
+          python "$pkg/ci/configure-r44-online.py" "$smoke" --origin ''
+          timeout --kill-after=10s 360s python -u "$pkg/ci/smoke-r44.py" "$smoke" 2>&1 | tee r44-browser.log
+          timeout --kill-after=10s 240s python -u "$pkg/ci/smoke-intro-ui.py" "$smoke" 2>&1 | tee -a r44-browser.log
+          timeout --kill-after=10s 300s python -u "$pkg/ci/smoke-ui-unification.py" "$smoke" 2>&1 | tee -a r44-browser.log
       - name: Integra R45 in copie isolate e verifica il motore reale
         timeout-minutes: 10
         shell: bash
@@ -148,9 +187,42 @@ jobs:
           node --test "$R45_STAGE/server/race/verify-binary.cjs" | tee r45-binary.log
           R45_RC12_COMPARE_TICKS=1200 R45_RC12_PARITY_REPORT="$PWD/r45-rc12-parity.json" node "$pkg/ci/benchmark-r45-rc12.cjs" "$R45_RC12_BASELINE" "$R45_STAGE" | tee r45-rc12-parity.log
           node "$pkg/ci/benchmark-r45-binary-v2.cjs" | tee r45-binary-v2-benchmark.json
-          node --test "$pkg/ci/verify-r45-availability.cjs" | tee r45-availability-tests.log
-      - name: Misura capacita progressiva 10 12 16 20 stanze
-        timeout-minutes: 32
+          if [[ "${{ inputs.phase }}" == collaudo ]]; then
+          R45_SEED=4504 node "$pkg/ci/benchmark-r45-paired.cjs" | tee r45-cpu.log
+          R45_SEED=4505 node "$pkg/ci/benchmark-r45-paired.cjs" | tee -a r45-cpu.log
+          fi
+      - name: Collaudo browser R45 isolato
+        if: inputs.phase == 'collaudo'
+        timeout-minutes: 7
+        shell: bash
+        run: |
+          set -euo pipefail
+          pkg="$RUNNER_TEMP/r44-package"
+          python -u "$pkg/ci/check-r45-rankings-ui.py" "$RUNNER_TEMP/r45-stage" | tee r45-rankings-ui.log
+          python -u "$pkg/ci/check-r45-markers-ui.py" "$RUNNER_TEMP/r45-stage" | tee r45-markers-ui.log
+          python -u "$pkg/ci/check-r45-rewards-ui.py" "$RUNNER_TEMP/r45-stage" | tee r45-rewards-ui.log
+          python -u "$pkg/ci/check-r45-rc6-worker.py" "$RUNNER_TEMP/r45-stage" | tee r45-rc6-worker.log
+          python -u "$pkg/ci/check-r45-trial-parity.py" "$RUNNER_TEMP/r45-stage" | tee r45-trial-parity.log
+          python -u "$pkg/ci/check-r45-license-parity.py" "$RUNNER_TEMP/r45-stage" 2>&1 | tee r45-license-parity.log
+          python -u "$pkg/ci/check-r45-career-proof-parity.py" "$RUNNER_TEMP/r45-stage" 2>&1 | tee r45-career-proof-parity.log
+          # RC11 FIX1: il gioco attende il secondo tocco AVVIA GARA. Corregge solo lo smoke test.
+          python - "$pkg/ci/smoke-r45-release.py" <<'PY'
+          from pathlib import Path
+          import ast,sys
+          p=Path(sys.argv[1])
+          s=p.read_text()
+          changes=[('    page.wait_for_function("!document.querySelector(\'#raceConfig\').hidden");page.locator(\'#raceConfigStart\').click()\n    page.wait_for_function("window.TTRTrackDebug?.info().mode===\'race\'&&window.TTRTrackDebug.info().trackId===\'desk-drift\'",timeout=90000)\n    page.wait_for_function("document.querySelector(\'#loadingTrack\').hidden",timeout=90000)','    page.wait_for_function("!document.querySelector(\'#raceConfig\').hidden");page.locator(\'#raceConfigStart\').click()\n    try:\n        page.wait_for_function("!document.querySelector(\'#loadingTrack\').hidden",timeout=15000)\n        page.wait_for_function("!document.querySelector(\'#ttrLaunchRace\').hidden && !document.querySelector(\'#ttrLaunchRace\').disabled",timeout=90000)\n        assert page.locator(\'#loadingStateLabel\').inner_text().strip() == \'CIRCUITO PRONTO\', page.locator(\'#loadingStateLabel\').inner_text()\n        print(\'PASS Desk Drift assets ready; launching via the real player button\',flush=True)\n        page.screenshot(path=\'r45-desk-ready.png\')\n        page.locator(\'#ttrLaunchRace\').click()\n        page.wait_for_function("window.TTRTrackDebug?.info().mode===\'race\'&&window.TTRTrackDebug.info().trackId===\'desk-drift\'",timeout=90000)\n        page.wait_for_function("document.querySelector(\'#loadingTrack\').hidden",timeout=15000)\n    except Exception:\n        print(\'Desk Drift diagnostic:\',page.evaluate("()=>({track:window.TTRTrackDebug?.info(),loadingHidden:document.querySelector(\'#loadingTrack\')?.hidden,state:document.querySelector(\'#loadingStateLabel\')?.textContent,launchDisabled:document.querySelector(\'#ttrLaunchRace\')?.disabled,launchText:document.querySelector(\'#ttrLaunchRace\')?.textContent})"),flush=True)\n        print(\'Browser errors:\',errors,flush=True)\n        page.screenshot(path=\'r45-desk-failure.png\')\n        raise'),("    page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))","    page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))\n    console_errors=[];page.on('console',lambda msg:console_errors.append(msg.text) if msg.type=='error' else None)"),("print('Browser errors:',errors,flush=True)","print('Browser errors:',errors,'Console errors:',console_errors[-20:],flush=True)")]
+          for before,after in changes:
+              if s.count(before)!=1: raise SystemExit('Smoke RC11 inatteso: patch non applicata')
+              s=s.replace(before,after,1)
+          ast.parse(s)
+          p.write_text(s)
+          print('PASS correzione test RC11: avvio effettivo dopo caricamento')
+          PY
+          timeout --kill-after=10s 360s python -u "$pkg/ci/smoke-r45-release.py" "$RUNNER_TEMP/r45-stage/site" 2>&1 | tee r45-browser.log
+      - name: Benchmark preliminare 4 minuti (limite CPU 125%)
+        if: ${{ inputs.phase == 'benchmark' }}
+        timeout-minutes: 10
         shell: bash
         run: |
           set -euo pipefail
@@ -159,29 +231,174 @@ jobs:
           export R45_CGROUP="/sys/fs/cgroup/ttr-r45-soak-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           sudo mkdir "$R45_CGROUP"
           trap 'sudo rmdir "$R45_CGROUP" || true' EXIT
-          test -f "$R45_CGROUP/cpu.max" && test -f "$R45_CGROUP/memory.max"
+          test -f "$R45_CGROUP/cpu.max" && test -f "$R45_CGROUP/memory.max" || { echo 'Controlli cgroup non disponibili: test non valido'; exit 1; }
           echo '125000 100000' | sudo tee "$R45_CGROUP/cpu.max"
           echo '4294967296' | sudo tee "$R45_CGROUP/memory.max"
+          export R45_SMOKE=1 R45_SECONDS=240 R45_REPORT="$PWD/r45-capacity-short.json"
           chmod +x "$pkg/ci/r45-cgroup-exec.sh"
-          export R45_SMOKE=1 R45_SECONDS=240 R45_CAPACITY_SCAN=1
-          for rooms in 10 12 16 20; do
-            echo "=== SCENARIO $rooms STANZE ==="
-            export R45_LAB_ROOMS="$rooms" R45_REPORT="$PWD/r45-capacity-$rooms.json"
-            node "$pkg/ci/r45-soak-30m.cjs" 2>&1 | tee "r45-capacity-$rooms.log"
-            test -s "$R45_REPORT"
-          done
-          python "$pkg/ci/r45-capacity-summary.py" "$PWD" | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Archivia risultati diagnostici - nessuna promozione
+          node "$pkg/ci/r45-soak-30m.cjs" 2>&1 | tee r45-capacity-short.log
+          jq -e ' .smoke==true and .pass==false and .gates.quota and .gates.peak20 and .gates.peak160 and .gates.sustained20 and .gates.occupancy and .gates.physics and .gates.snapshots and .gates.rtt and .gates.connections and .gates.engine and .gates.cloud and .gates.trialWorkload and .gates.allTracks ' r45-capacity-short.json
+      - name: Stress test dinamico 30 minuti (limite CPU 125%)
+        if: ${{ inputs.phase == 'collaudo' && inputs.stress_test }}
+        timeout-minutes: 42
+        shell: bash
+        run: |
+          set -euo pipefail
+          pkg="$RUNNER_TEMP/r44-package"
+          export R45_STAGE="$RUNNER_TEMP/r45-stage"
+          export R45_CGROUP="/sys/fs/cgroup/ttr-r45-soak-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          sudo mkdir "$R45_CGROUP"
+          trap 'sudo rmdir "$R45_CGROUP" || true' EXIT
+          test -f "$R45_CGROUP/cpu.max" && test -f "$R45_CGROUP/memory.max" || { echo 'Controlli cgroup non disponibili: test non valido'; exit 1; }
+          echo '125000 100000' | sudo tee "$R45_CGROUP/cpu.max"
+          echo '4294967296' | sudo tee "$R45_CGROUP/memory.max"
+          export R45_SECONDS=1800 R45_REPORT="$PWD/r45-soak-30m.json"
+          chmod +x "$pkg/ci/r45-cgroup-exec.sh"
+          node "$pkg/ci/r45-soak-30m.cjs" 2>&1 | tee r45-soak-30m.log
+      - name: Archivia client e server isolati (NON pubblicare)
+        if: ${{ always() && inputs.phase == 'collaudo' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/r45-stage"
+          if [ -f "$stage/EXPERIMENTAL-NOT-FOR-DEPLOY.txt" ]; then
+            tar --exclude=node_modules -czf "$PWD/r45-client-server-isolated.tar.gz" -C "$stage" site server EXPERIMENTAL-NOT-FOR-DEPLOY.txt
+          fi
+      - name: Archivia build isolata
+        if: ${{ always() && inputs.phase == 'collaudo' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: r45-client-server-isolated-NON-PUBBLICARE
+          path: r45-client-server-isolated.tar.gz
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Archivia risultati e schermate
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: r45-capacity-scan-NON-PUBBLICARE
+          name: r45-consolidated-validation-reports
           path: |
-            r45-capacity-*.json
-            r45-capacity-*.log
+            r44-browser.log
             r45-tests.log
-            r45-binary.log
             r45-public-preflight.log
+            r45-rc6-worker.log
+            r45-rewards-ui.log
+            r45-markers-ui.log
+            r45-cpu.log
+            r45-browser.log
+            r45-license-parity.log
+            r45-career-proof-parity.log
+            r45-capacity-short.json
+            r45-capacity-short.log
             r45-rc12-parity.json
-            r45-availability-tests.log
-          if-no-files-found: warn
+            r45-rc12-parity.log
+            r45-soak-30m.json
+            r45-soak-30m.log
+            r45-binary.log
+            r45-rankings-ui.log
+            r45-trial-parity.log
+            r45-binary-v2-benchmark.json
+            r45-*.png
+            r44-*.png
+          if-no-files-found: ignore
+  promotion:
+    if: github.ref == 'refs/heads/main' && (inputs.phase == 'prepara_server' || inputs.phase == 'pubblica_client')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: write
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Controlla autorizzazione, provenienza e commit del collaudo
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.validation_run_id }}
+          ACCOUNTS_VERIFIED: ${{ inputs.accounts_verified }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$ACCOUNTS_VERIFIED" == true ]] || { echo 'Verifica account e backup obbligatori'; exit 1; }
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" > "$RUNNER_TEMP/validated-run.json"
+          jq -e --arg sha "$GITHUB_SHA" '.conclusion=="success" and .event=="workflow_dispatch" and .head_branch=="main" and .head_sha==$sha and (.path|split("@")[0])==".github/workflows/r45-consolidated-validation.yml"' "$RUNNER_TEMP/validated-run.json"
+      - uses: actions/download-artifact@v4
+        with:
+          name: r45-client-server-isolated-NON-PUBBLICARE
+          path: ${{ runner.temp }}/validated-build
+          run-id: ${{ inputs.validation_run_id }}
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: r45-consolidated-validation-reports
+          path: ${{ runner.temp }}/validated-reports
+          run-id: ${{ inputs.validation_run_id }}
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+      - name: Controlla pacchetto e tutti i criteri del collaudo
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '839d9095a3fcb17b98bcf23f47804408c9ceece256f402787920e62e196cf0b9  TTR-R45-CONSOLIDATED-RC13.zip' | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/r44-package" "$RUNNER_TEMP/r45-promotion"
+          unzip -q TTR-R45-CONSOLIDATED-RC13.zip -d "$RUNNER_TEMP/r44-package"
+          (cd "$RUNNER_TEMP/r44-package" && sha256sum -c CHECKSUMS.sha256)
+          report="$RUNNER_TEMP/validated-reports/r45-soak-30m.json"
+          jq -e '.seconds>=1800 and .smoke==false and .gates.peak160==true and .quota=="125000/100000 cgroup" and .pass==true and (.gates|length)>0 and (.gates|all(.==true)) and .summary.maxActive==20 and .summary.syncAccounts==600 and .summary.trialSubmitted==12 and (.cloud.waves|length)==3 and (.cloud.waves|all(.completed==600))' "$report"
+          tar -xzf "$RUNNER_TEMP/validated-build/r45-client-server-isolated.tar.gz" -C "$RUNNER_TEMP/r45-promotion"
+          test -f "$RUNNER_TEMP/r45-promotion/EXPERIMENTAL-NOT-FOR-DEPLOY.txt"
+          test -f "$RUNNER_TEMP/r45-promotion/site/index.html"
+          test -f "$RUNNER_TEMP/r45-promotion/server/start.cjs"
+      - name: Prepara branch server RC13 (deploy Altare manuale)
+        if: inputs.phase == 'prepara_server'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export R45_PROMOTION_STAGE="$RUNNER_TEMP/r45-promotion"
+          export R45_VALIDATION_REPORT="$RUNNER_TEMP/validated-reports/r45-soak-30m.json"
+          bash "$RUNNER_TEMP/r44-package/ci/prepare-r45-public-branch.sh"
+      - name: Verifica server pubblico RC13 e prepara client
+        if: inputs.phase == 'pubblica_client'
+        env:
+          SERVER_ORIGIN: ${{ vars.TTR_R44_SERVER_ORIGIN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$SERVER_ORIGIN" = 'https://tiny-track-rivals-online.go.altare.global'
+          pkg="$RUNNER_TEMP/r44-package"
+          site="$RUNNER_TEMP/r45-promotion/site"
+          node "$pkg/ci/check-altare-r45-rc6.cjs" "$SERVER_ORIGIN" "$GITHUB_SHA"
+          python "$pkg/ci/configure-r44-online.py" "$site" --origin "$SERVER_ORIGIN"
+          node "$pkg/ci/check-websocket.cjs" "$site"
+          touch "$site/.nojekyll"
+      - uses: actions/configure-pages@v5
+        if: inputs.phase == 'pubblica_client'
+      - uses: actions/upload-pages-artifact@v3
+        if: inputs.phase == 'pubblica_client'
+        with:
+          path: ${{ runner.temp }}/r45-promotion/site
+  deploy:
+    if: github.ref == 'refs/heads/main' && inputs.phase == 'pubblica_client'
+    needs: promotion
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Pubblica client RC13 verificato
+        id: deployment
+        uses: actions/deploy-pages@v4
