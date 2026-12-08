@@ -1,4 +1,4 @@
-name: TTR R45 Consolidata RC12 Performance - Collaudo e pubblicazione protetta
+name: TTR R45 Consolidata RC13 Performance - Collaudo e pubblicazione protetta
 on:
   workflow_dispatch:
     inputs:
@@ -43,10 +43,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo '6df58ad8b9522ac33e7390a300f8e29b9edb6bc3db344c4e3c534107728e96a0  TTR-R45-CONSOLIDATED-RC12.zip' | sha256sum -c -
-          unzip -tq TTR-R45-CONSOLIDATED-RC12.zip
+          echo '839d9095a3fcb17b98bcf23f47804408c9ceece256f402787920e62e196cf0b9  TTR-R45-CONSOLIDATED-RC13.zip' | sha256sum -c -
+          unzip -tq TTR-R45-CONSOLIDATED-RC13.zip
           mkdir -p "$RUNNER_TEMP/r44-package"
-          unzip -q TTR-R45-CONSOLIDATED-RC12.zip -d "$RUNNER_TEMP/r44-package"
+          unzip -q TTR-R45-CONSOLIDATED-RC13.zip -d "$RUNNER_TEMP/r44-package"
           (cd "$RUNNER_TEMP/r44-package" && sha256sum -c CHECKSUMS.sha256)
       - name: Recupera base R43 verificata
         shell: bash
@@ -182,7 +182,7 @@ jobs:
             node --check "$root/js/16-desk-drift-track.js"
           done
           node --check "$R45_STAGE/server/race/server.js"
-          node --test "$pkg/ci/verify-r45-staged.cjs" "$pkg/ci/verify-r45-recovery.cjs" "$pkg/ci/verify-r45-balance.cjs" "$pkg/ci/verify-r45-release.cjs" "$pkg/ci/verify-r45-certified.cjs" "$pkg/ci/verify-r45-grid.cjs" "$pkg/ci/verify-r45-replay-queue.cjs" "$pkg/ci/verify-r45-career-proofs.cjs" "$pkg/ci/verify-r45-career-proof-policy.cjs" "$pkg/ci/verify-r45-automation.cjs" "$pkg/ci/verify-r45-moderation-net.cjs" "$pkg/ci/verify-r45-rankings.cjs" "$pkg/ci/verify-r45-trial.cjs" "$pkg/ci/verify-r45-rc6.cjs" "$pkg/ci/verify-r45-rewards.cjs" "$pkg/ci/verify-r45-weekly-calendar.cjs" "$pkg/ci/verify-r45-markers.cjs" | tee r45-tests.log
+          node --test "$pkg/ci/verify-r45-staged.cjs" "$pkg/ci/verify-r45-recovery.cjs" "$pkg/ci/verify-r45-balance.cjs" "$pkg/ci/verify-r45-release.cjs" "$pkg/ci/verify-r45-certified.cjs" "$pkg/ci/verify-r45-grid.cjs" "$pkg/ci/verify-r45-replay-queue.cjs" "$pkg/ci/verify-r45-career-proofs.cjs" "$pkg/ci/verify-r45-career-proof-policy.cjs" "$pkg/ci/verify-r45-automation.cjs" "$pkg/ci/verify-r45-moderation-net.cjs" "$pkg/ci/verify-r45-rankings.cjs" "$pkg/ci/verify-r45-trial.cjs" "$pkg/ci/verify-r45-rc6.cjs" "$pkg/ci/verify-r45-rewards.cjs" "$pkg/ci/verify-r45-weekly-calendar.cjs" "$pkg/ci/verify-r45-markers.cjs" "$pkg/ci/verify-r45-rc13.cjs" | tee r45-tests.log
           node --test "$pkg/ci/verify-r45-public-preflight.cjs" | tee r45-public-preflight.log
           node --test "$R45_STAGE/server/race/verify-binary.cjs" | tee r45-binary.log
           R45_RC12_COMPARE_TICKS=1200 R45_RC12_PARITY_REPORT="$PWD/r45-rc12-parity.json" node "$pkg/ci/benchmark-r45-rc12.cjs" "$R45_RC12_BASELINE" "$R45_STAGE" | tee r45-rc12-parity.log
@@ -350,17 +350,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo '6df58ad8b9522ac33e7390a300f8e29b9edb6bc3db344c4e3c534107728e96a0  TTR-R45-CONSOLIDATED-RC12.zip' | sha256sum -c -
+          echo '839d9095a3fcb17b98bcf23f47804408c9ceece256f402787920e62e196cf0b9  TTR-R45-CONSOLIDATED-RC13.zip' | sha256sum -c -
           mkdir -p "$RUNNER_TEMP/r44-package" "$RUNNER_TEMP/r45-promotion"
-          unzip -q TTR-R45-CONSOLIDATED-RC12.zip -d "$RUNNER_TEMP/r44-package"
+          unzip -q TTR-R45-CONSOLIDATED-RC13.zip -d "$RUNNER_TEMP/r44-package"
           (cd "$RUNNER_TEMP/r44-package" && sha256sum -c CHECKSUMS.sha256)
           report="$RUNNER_TEMP/validated-reports/r45-soak-30m.json"
-          jq -e '.seconds>=1800 and .smoke==false and .gates.peak160==true and .quota=="125000/100000 cgroup" and .pass==true and (.gates|length)>0 and (.gates|all(.==true)) and .summary.maxActive==20 and .summary.syncAccounts==600 and .summary.trialSubmitted==12' "$report"
+          jq -e '.seconds>=1800 and .smoke==false and .gates.peak160==true and .quota=="125000/100000 cgroup" and .pass==true and (.gates|length)>0 and (.gates|all(.==true)) and .summary.maxActive==20 and .summary.syncAccounts==600 and .summary.trialSubmitted==12 and (.cloud.waves|length)==3 and (.cloud.waves|all(.completed==600))' "$report"
           tar -xzf "$RUNNER_TEMP/validated-build/r45-client-server-isolated.tar.gz" -C "$RUNNER_TEMP/r45-promotion"
           test -f "$RUNNER_TEMP/r45-promotion/EXPERIMENTAL-NOT-FOR-DEPLOY.txt"
           test -f "$RUNNER_TEMP/r45-promotion/site/index.html"
           test -f "$RUNNER_TEMP/r45-promotion/server/start.cjs"
-      - name: Prepara branch server RC12 (deploy Altare manuale)
+      - name: Prepara branch server RC13 (deploy Altare manuale)
         if: inputs.phase == 'prepara_server'
         shell: bash
         run: |
@@ -368,7 +368,7 @@ jobs:
           export R45_PROMOTION_STAGE="$RUNNER_TEMP/r45-promotion"
           export R45_VALIDATION_REPORT="$RUNNER_TEMP/validated-reports/r45-soak-30m.json"
           bash "$RUNNER_TEMP/r44-package/ci/prepare-r45-public-branch.sh"
-      - name: Verifica server pubblico RC12 e prepara client
+      - name: Verifica server pubblico RC13 e prepara client
         if: inputs.phase == 'pubblica_client'
         env:
           SERVER_ORIGIN: ${{ vars.TTR_R44_SERVER_ORIGIN }}
@@ -399,6 +399,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Pubblica client RC12 verificato
+      - name: Pubblica client RC13 verificato
         id: deployment
         uses: actions/deploy-pages@v4
