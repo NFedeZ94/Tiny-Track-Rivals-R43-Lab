@@ -1,12 +1,12 @@
-name: TTR R45 RC26 NETWORK RESILIENCE - NON PUBBLICARE
+name: TTR R45 RC26BC ADAPTIVE NETCODE - FULL RACE - NON PUBBLICARE
 on:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  network-lab:
+  adaptive-lab:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - name: Checkout RC25 SINGLE SLOT immutabile
         uses: actions/checkout@v4
@@ -18,18 +18,75 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.16.0'
-      - name: Prepara laboratorio isolato
+      - name: Prepara candidato isolato e sorgenti test
         shell: bash
         run: |
           set -euo pipefail
           test "$(git -C rc25 rev-parse HEAD)" = b360b8955624d751ed650be07e2b1b1af6fa1fcf
           test -f rc25/RC25-TEST-ONLY.txt
-          test -f rc25/race/server.js
-          test -f rc25/site/lab-r22d/js/21-online-netcode.js
-          mkdir -p rc26-results
-          git -C rc25 rev-parse HEAD > rc26-results/base-commit.txt
-          sha256sum rc25/race/server.js rc25/site/lab-r22d/js/21-online-netcode.js > rc26-results/base-sha256.txt
-          cat > rc26-results/rc26-network.cjs <<'RC26_EOF'
+          mkdir -p rc26bc-results candidate
+          git -C rc25 rev-parse HEAD > rc26bc-results/base-commit.txt
+          sha256sum rc25/race/server.js rc25/site/lab-r22d/js/21-online-netcode.js rc25/site/lab-r22d/js/06-game-legacy.js > rc26bc-results/base-sha256.txt
+          test "$(sha256sum rc25/race/server.js | cut -d' ' -f1)" = 8e5774897172064172e8868fc0b7e68b0b095efdfcd3913533875e25082aab91
+          cp -a rc25/site candidate/
+          cat > rc26bc-results/patch-rc26bc.py <<'RC26BC_EOF'
+          import sys,hashlib,pathlib
+          root=pathlib.Path(sys.argv[1]); dest=root/'site/lab-r22d'; js=dest/'js'; n=js/'21-online-netcode.js'; l=js/'06-game-legacy.js'; h=dest/'index.html'
+          # exact pinned RC25 files; no production writes by workflow.
+          for p,expected in [(n,'e3093adac656381f65d66af19e3249e9d2bf946a44bb425d4bc477b22d00796b'),(l,'17a8d3b506ca29c71f1baf9a2c70695557ac8708435bb86eb28f402604e5a5f8')]:
+           assert hashlib.sha256(p.read_bytes()).hexdigest()==expected, f'Unexpected baseline: {p}'
+          def replace(s,a,b):
+           assert s.count(a)==1, f'Expected exactly one match: {a[:90]}'
+           return s.replace(a,b)
+          s=n.read_text()
+          s=replace(s,'nextMetricAt:0};','nextMetricAt:0,stallReserve:0};')
+          s=replace(s,'const target=clamp(85+Math.max(3*t.jitter,quantile(t.lateness,.95)||0,quantile(t.gapExcess,.95)||0),95,280);','''// Retain a short-lived reserve after a burst. It decays per received tick,
+           // not per wall-clock frame; no unbounded extrapolation or clock rewind.
+           const excess=t.lastAt===null?0:Math.max(0,now-t.lastAt-50);
+           t.stallReserve=Math.max(excess,t.stallReserve*.965);
+           const target=clamp(85+Math.max(3*t.jitter,quantile(t.lateness,.95)||0,quantile(t.gapExcess,.95)||0,.8*t.stallReserve),95,280);''')
+          s=replace(s,'t.delay+=clamp(target-t.delay,-2,40);','t.delay+=clamp(target-t.delay,-2,40);')
+          s=replace(s,'function correctionLimit(speed,near=false)', '''// Extra prediction is an experiment for isolated, ordinary, straight driving.
+          // A special/unsafe snapshot, uncertain input, stale state or server debt disables it.
+          function adaptiveCap(t,now,rtt,debt,safe){if(!safe||!t||t.lastAt===null||!Number.isFinite(now)||!Number.isFinite(rtt)||!Number.isFinite(debt)||debt>75||now-t.lastAt>250||now<t.lastAt||rtt>120)return 100;
+           const stress=Math.max(t.jitter*3,t.stallReserve||0,quantile(t.gapExcess,.95)||0);
+           return clamp(100+Math.max(0,Math.min(50,(stress-10)*.65)),100,150);}
+          function adaptiveGoal(t,now,rtt,debt,safe,prev,dt,fallback){const latest=t.lastTick*1000/60,cap=adaptiveCap(t,now,rtt,debt,safe);
+           if(cap<=100)return Math.min(latest+(debt>250?75:100),localHorizon(prev,fallback,latest,dt));
+           const desired=Math.min(latest+cap-10,now-t.offset+clamp(rtt/2,0,25)-20);
+           return Math.max(prev,Math.min(latest+cap,prev+clamp(dt*1000,0,100)*clamp(1+(desired-prev)*.004,.65,1.18)));}
+          function adaptiveReplay(t,tick,now,previous,rtt,debt,safe,near){const cap=near?100:adaptiveCap(t,now,rtt,debt,safe);return cap<=100?replayLead(tick,previous,rtt,debt,near):clamp(Number.isFinite(previous)?previous-tick*1000/60:0,0,cap);}
+          function correctionLimit(speed,near=false)''')
+          s=replace(s,'correctionLimit,localHorizon,nearWeight','correctionLimit,localHorizon,adaptiveCap,adaptiveGoal,adaptiveReplay,nearWeight')
+          a=l.read_text()
+          a=replace(a,'function onlineCanPredict(c){','''// Conservative extension: use actual authoritative pose and course geometry.
+           // Ordinary prediction remains unchanged when extra headroom is not safe.
+          function onlineExtraPredictionSafe(c,r,cars){if(!c||!r||!Array.isArray(cars)||!onlineCanPredict(c)||onlineUnsafePrediction(r,cars,230)||!isBreakfast()||r.rev||r.bev||r.de||r.bf||r.swet||r.jm||r.bo||r.sl||r.br||Math.abs(r.st||0)>.18||Math.abs(onlineLocalInput().steer)>.18||onlineLocalInput().brake||!Number.isFinite(r.s)||r.s<70||r.s>400)return false;
+           const near=nearestTrackWindow(r,points,r.p,.035);if(near.distance>LANE_HALF*.45)return false;
+           const ahead=trackPoint(r.p+.015),heading=Math.atan2(ahead.y-r.y,ahead.x-r.x);return Math.abs(angleDiff(heading,r.a))<.20&&Math.abs(angleDiff(tangent(r.p+.015),tangent(r.p)))<.24;}
+          function onlineCanPredict(c){''')
+          a=replace(a,'lead=Net.replayLead(state.tick,c.netPoseMs??c.netPrediction?.ms??onlineTimeline.localPlay,onlineRttMs,debt,near);','lead=Net.adaptiveReplay(onlineTimeline,state.tick,now,c.netPoseMs??c.netPrediction?.ms??onlineTimeline.localPlay,onlineRttMs,debt,onlineExtraPredictionSafe(c,r,state.cars),near);')
+          a=replace(a,'const p=c.netPrediction,limit=latest+(debt>250?75:100),goal=Math.min(limit,Net.localHorizon(p.ms,localTarget,latest,dt));','const p=c.netPrediction,extraSafe=onlineExtraPredictionSafe(c,c.netState,onlineLatest?.cars),goal=Net.adaptiveGoal(onlineTimeline,now,onlineRttMs,debt,extraSafe,p.ms,dt,localTarget);')
+          # preserve remote shared horizon cap even when player predicts further
+          a=replace(a,'const shared=race.player.netPoseMs??safeLocal;','const shared=race.player.netPoseMs==null?safeLocal:Math.min(latest+100,race.player.netPoseMs);')
+          # no worker/engine changes; these files only used on lab website.
+          n.write_text(s);l.write_text(a)
+          html=h.read_text();html=replace(html,'js/21-online-netcode.js?v=r45rc23fluidity','js/21-online-netcode.js?v=r45rc26bc');html=replace(html,'js/06-game-legacy.js?v=r45rc24online','js/06-game-legacy.js?v=r45rc26bc');h.write_text(html)
+          print('RC26BC experimental patch: 3 client files only; Colazione Turbo extension only, remote reserve all tracks.')
+          RC26BC_EOF
+          cat > rc26bc-results/rc26-pilot.cjs <<'RC26BC_EOF'
+          'use strict';
+          // Closed-loop black-box input generator. Uses publicly visible course and snapshot
+          // positions, no simulation internals or position writes. Only Colazione Turbo.
+          module.exports=K=>{const points=Array.from({length:520},(_,i)=>K.trackPoint(i/520));const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));return (car,i)=>{if(!car||car.d)return {steer:0,gas:true,brake:false};const near=K.nearestTrackWindow(car,points,car.p,.055);let phase=Number.isFinite(near.p)?near.p:car.p;
+           const look=clamp(75+Math.max(0,car.s)*.16,75,155)/K.TRACK_LENGTH;
+           const target=K.trackPoint(phase+look),heading=K.tangent(phase+look),lane=(i%3-1)*12;
+           target.x-=Math.sin(heading)*lane;target.y+=Math.cos(heading)*lane;
+           const angle=K.angleDiff(Math.atan2(target.y-car.y,target.x-car.x),car.a),turn=Math.abs(K.angleDiff(K.tangent(phase+look*2),K.tangent(phase)));
+           const limit=clamp(305-155*turn-125*Math.abs(angle),100,280);
+           const brake=car.s>limit+12;return {steer:clamp(angle*3.1,-1,1),gas:true,brake};};};
+          RC26BC_EOF
+          cat > rc26bc-results/rc26bc-network.cjs <<'RC26BC_EOF'
           'use strict';
           // Lab only: actual TCP/WebSocket streams through a bounded, ordered byte relay.
           // Loss is NOT injected: stallChance models retransmission-like blocking per TCP read.
@@ -40,6 +97,9 @@ jobs:
           for(const [k,v] of Object.entries({TTR_LAB_PACED_LOOP:'0',TTR_LAB_ROOM_SLICE_MS:'3',TTR_LAB_SNAPSHOT_HZ:'20',TTR_LAB_SNAPSHOT_FAST:'1',TTR_MAX_ROOMS:'2',TTR_MAX_ACTIVE_RACES:'1',TTR_MAX_QUEUE:'8'}))process.env[k]=v;
           const {createService}=require(path.join(race,'server.js')),B=require(path.join(race,'snapshot-binary.js')),W=require(path.join(race,'snapshot-wire.js'));
           const context={window:{}};vm.runInNewContext(fs.readFileSync(site,'utf8'),context);const N=context.window.TTROnlineNet;
+          const altPath=process.env.RC26_CANDIDATE;if(!altPath)throw Error('RC26_CANDIDATE required');const alt={window:{}};vm.runInNewContext(fs.readFileSync(path.join(altPath,'site/lab-r22d/js/21-online-netcode.js'),'utf8'),alt);const C=alt.window.TTROnlineNet;
+          const pilot=require('./rc26-pilot.cjs')(require(path.join(root,'site/lab-r22d/js/01-core.js')));const K=require(path.join(root,'site/lab-r22d/js/01-core.js')),pts=Array.from({length:520},(_,i)=>K.trackPoint(i/520));
+          const full=process.env.RC26_RACE==='1';const safeSnapshot=(car,cars,ctl,track)=>{if(track!=='colazione-turbo'||!car||!ctl||car.d||car.db||car.rev||car.bev||car.de||car.bf||car.swet||car.jm||car.bo||car.sl||car.br||car.tf||car.bt||car.gc||car.gfl||car.os||car.j||car.cl||car.height>8||Math.hypot(car.hvx||0,car.hvy||0)>12||Math.abs(car.st||0)>.18||Math.abs(ctl.steer)>.18||ctl.brake||car.s<70||car.s>400||cars.some(o=>o.i!==car.i&&!o.d&&Math.hypot(o.x-car.x,o.y-car.y)<230))return false;const near=K.nearestTrackWindow(car,pts,car.p,.035),ahead=K.trackPoint(car.p+.015);return near.distance<K.LANE_HALF*.45&&Math.abs(K.angleDiff(Math.atan2(ahead.y-car.y,ahead.x-car.x),car.a))<.20&&Math.abs(K.angleDiff(K.tangent(car.p+.015),K.tangent(car.p)))<.24;};
           const sleep=ms=>new Promise(r=>setTimeout(r,ms)),q=(a,p=.95)=>a.length?+a.slice().sort((x,y)=>x-y)[Math.ceil(a.length*p)-1].toFixed(2):null,max=a=>a.length?+Math.max(...a).toFixed(2):null;
           const scenarios=[{name:'ottimo',rtt:20,jitter:2,stallChance:0,stallMs:0},{name:'buono',rtt:40,jitter:5,stallChance:0,stallMs:0},{name:'normale',rtt:60,jitter:10,stallChance:.005,stallMs:180},{name:'instabile',rtt:90,jitter:25,stallChance:.01,stallMs:300},{name:'critico',rtt:150,jitter:40,stallChance:.03,stallMs:450}];
           function rng(seed){return()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
@@ -49,16 +109,19 @@ jobs:
              src.on('data',data=>{stats.bytes+=data.length;let delay=Math.max(0,s.rtt/2+(rand()*2-1)*s.jitter);if(rand()<s.stallChance){stats.stalls++;delay+=s.stallMs;}const due=Math.max(lastDue,performance.now()+delay);lastDue=due;pending+=data.length;stats.maxQueue=Math.max(stats.maxQueue,pending);if(pending>2*1024*1024){stats.overflow++;return clean();}queue.push({data,due});pump();});src.on('close',()=>{if(timer){clearTimeout(timer);timers.delete(timer);timer=null;}queue=[];});}
            lane(client,upstream);lane(upstream,client);});await new Promise(r=>server.listen(0,'127.0.0.1',r));return {port:server.address().port,stats,close:async()=>{for(const t of timers)clearTimeout(t);for(const socket of sockets)socket.destroy();await new Promise(r=>server.close(r));}};}
           async function run(s,count,track,seed){const svc=createService({allowNoOrigin:true}),peers=[];let proxy,measurement=false;const reports=[];try{await new Promise(r=>svc.server.listen(0,'127.0.0.1',r));proxy=await relay(svc.server.address().port,s,seed);
-           function peer(slot){const ws=new WebSocket(`ws://127.0.0.1:${proxy.port}/ws-r16`);ws.binaryType='arraybuffer';const w=W.decoder(),messages=[],gaps=[],acks=[],pings=[],lag=[],pending=new Map(),pingAt=new Map(),t=N.timeline();let errors=0,last=null,lastAck=-1,lastArrival=null,frames=0,local=0,remote=0,held=0,prevLocal=null,prevRemote=null,powerAck=0;const p={ws,send:d=>ws.send(JSON.stringify({...d,ruleset:'R45-DRIVING-C6'})),wait:async(type,fn=()=>true)=>{const end=performance.now()+15000;while(performance.now()<end){const k=messages.findIndex(x=>x?.type===type&&fn(x));if(k>=0)return messages.splice(k,1)[0];await sleep(10);}throw Error('timeout '+type+' '+slot);},report:()=>({slot,snapshots:frames,decodeOrOrderErrors:errors,ackSamples:acks.length,ackP95Ms:q(acks),pingP95Ms:q(pings),gapP95Ms:q(gaps),gapMaxMs:max(gaps),remoteLagP95Ms:q(lag),heldFrames:held,localHeldFrames:t.localHeldFrames,powerAck,finalAck:lastAck}),pending,pingAt};
-           ws.onmessage=e=>{try{let m=typeof e.data==='string'?JSON.parse(e.data):B.decode(e.data);if(!m){errors++;return;}if(m.type==='snapshot'||m.type==='snapshot_delta'){m=w.decode(m);if(!m){errors++;return;}const now=performance.now(),tick=m.state.tick;if(last!==null&&tick<=last){errors++;return;}last=tick;if(measurement){frames++;if(lastArrival!==null)gaps.push(now-lastArrival);lastArrival=now;N.observe(t,tick,now);const ack=m.state.inputAcks[slot];if(ack<lastAck)errors++;if(pending.has(ack))acks.push(now-pending.get(ack));for(const seq of pending.keys())if(seq<=ack)pending.delete(seq);lastAck=ack;}if(!measurement||messages.length<2)messages.push(m);return;}if(m.type==='pong'&&pingAt.has(m.seq)){pings.push(performance.now()-pingAt.get(m.seq));pingAt.delete(m.seq);}if(m.type==='action_ack')powerAck++;if(m.type==='error')errors++;if(messages.length<200)messages.push(m);}catch(e){errors++;}};
-           p.render=()=>{if(!measurement||t.lastTick===null)return;const now=performance.now(),latest=t.lastTick*1000/60;remote=N.playback(t,now,1/60);local=N.localPlayback(t,now,s.rtt,1/60);if(prevRemote!==null&&remote<prevRemote-1e-6||prevLocal!==null&&local<prevLocal-1e-6||remote>latest+100+1e-6||local>latest+100+1e-6)errors++;if(prevRemote!==null&&remote<=prevRemote+1e-6)held++;prevRemote=remote;prevLocal=local;lag.push(Math.max(0,now-t.offset-remote));};peers.push(p);return p;}
+           function peer(slot){const ws=new WebSocket(`ws://127.0.0.1:${proxy.port}/ws-r16`);ws.binaryType='arraybuffer';const w=W.decoder(),messages=[],gaps=[],acks=[],pings=[],lag=[],pending=new Map(),pingAt=new Map(),t=N.timeline();const ct=C.timeline(),comparison={frames:0,eligibleFrames:0,baseline:{localHeld:0,remoteHeld:0,localSlow:0,remoteSlow:0,lag:[],lead:[]},candidate:{localHeld:0,remoteHeld:0,localSlow:0,remoteSlow:0,lag:[],lead:[]}};let latestState=null,ctl={steer:0,gas:true,brake:false},finished=null,oldGoal=null,newGoal=null,oldRemote=null,newRemote=null;
+          let errors=0,last=null,lastAck=-1,lastArrival=null,frames=0,local=0,remote=0,held=0,prevLocal=null,prevRemote=null,powerAck=0;const p={ws,send:d=>ws.send(JSON.stringify({...d,ruleset:'R45-DRIVING-C6'})),wait:async(type,fn=()=>true)=>{const end=performance.now()+15000;while(performance.now()<end){const k=messages.findIndex(x=>x?.type===type&&fn(x));if(k>=0)return messages.splice(k,1)[0];await sleep(10);}throw Error('timeout '+type+' '+slot);},report:()=>({slot,snapshots:frames,decodeOrOrderErrors:errors,ackSamples:acks.length,ackP95Ms:q(acks),pingP95Ms:q(pings),gapP95Ms:q(gaps),gapMaxMs:max(gaps),remoteLagP95Ms:q(lag),heldFrames:held,localHeldFrames:t.localHeldFrames,powerAck,finalAck:lastAck,finish:finished,comparison:{frames:comparison.frames,eligibleFrames:comparison.eligibleFrames,...Object.fromEntries(['baseline','candidate'].map(k=>{const x=comparison[k];return [k,{localHeld:x.localHeld,remoteHeld:x.remoteHeld,localSlow:x.localSlow,remoteSlow:x.remoteSlow,lagP95:q(x.lag),leadP95:q(x.lead)}];}))}}),pending,pingAt,finished:()=>finished,control:(seq)=>{ctl=full?pilot(latestState?.cars?.[slot],slot):{steer:Math.sin(seq*.15+slot)*.6,gas:seq%30<25,brake:seq%30>=25};return ctl;}};
+           ws.onmessage=e=>{try{let m=typeof e.data==='string'?JSON.parse(e.data):B.decode(e.data);if(!m){errors++;return;}if(m.type==='snapshot'||m.type==='snapshot_delta'){m=w.decode(m);if(!m){errors++;return;}const now=performance.now(),tick=m.state.tick;if(last!==null&&tick<=last){errors++;return;}last=tick;latestState=m.state;if(measurement){frames++;if(lastArrival!==null)gaps.push(now-lastArrival);lastArrival=now;N.observe(t,tick,now);C.observe(ct,tick,now);const ack=m.state.inputAcks[slot];if(ack<lastAck)errors++;if(pending.has(ack))acks.push(now-pending.get(ack));for(const seq of pending.keys())if(seq<=ack)pending.delete(seq);lastAck=ack;}if(!measurement||messages.length<2)messages.push(m);return;}if(m.type==='pong'&&pingAt.has(m.seq)){pings.push(performance.now()-pingAt.get(m.seq));pingAt.delete(m.seq);}if(m.type==='action_ack')powerAck++;if(m.type==='finish')finished=m.results;if(m.type==='error')errors++;if(messages.length<200)messages.push(m);}catch(e){errors++;}};
+           p.render=()=>{if(!measurement||t.lastTick===null)return;const now=performance.now(),latest=t.lastTick*1000/60;remote=N.playback(t,now,1/60);local=N.localPlayback(t,now,s.rtt,1/60);if(prevRemote!==null&&remote<prevRemote-1e-6||prevLocal!==null&&local<prevLocal-1e-6||remote>latest+100+1e-6||local>latest+100+1e-6)errors++;if(prevRemote!==null&&remote<=prevRemote+1e-6)held++;prevRemote=remote;prevLocal=local;lag.push(Math.max(0,now-t.offset-remote));const debt=latestState?.server?.debtMs??0,car=latestState?.cars?.[slot],safe=safeSnapshot(car,latestState?.cars||[],ctl,track),cr=C.playback(ct,now,1/60),cl=C.localPlayback(ct,now,s.rtt,1/60,debt);const baseGoal=oldGoal==null?local:Math.max(oldGoal,Math.min(latest+(debt>250?75:100),N.localHorizon(oldGoal,local,latest,1/60)));const candGoal=newGoal==null?cl:Math.max(newGoal,C.adaptiveGoal(ct,now,s.rtt,debt,safe,newGoal,1/60,cl));
+           const collect=(m,goal,lastGoal,rem,lastRem,clock)=>{if(lastGoal!==null){if(goal-lastGoal<=1e-6)m.localHeld++;if(goal-lastGoal<8.333)m.localSlow++;}if(lastRem!==null){if(rem-lastRem<=1e-6)m.remoteHeld++;if(rem-lastRem<8.333)m.remoteSlow++;}m.lag.push(Math.max(0,now-clock.offset-rem));m.lead.push(Math.max(0,goal-latest));};
+           if(!Number.isFinite(candGoal)||candGoal>latest+150+1e-6||cr>latest+100+1e-6||newRemote!==null&&cr<newRemote-1e-6)errors++;
+           comparison.frames++;if(safe)comparison.eligibleFrames++;collect(comparison.baseline,baseGoal,oldGoal,remote,oldRemote,t);collect(comparison.candidate,candGoal,newGoal,cr,newRemote,ct);oldGoal=baseGoal;newGoal=candGoal;oldRemote=remote;newRemote=cr;};peers.push(p);return p;}
            const host=peer(0);await host.wait('hello');host.send({type:'snapshot_mode',mode:'binary-v2'});host.send({type:'create',name:'Pilot0',car:0,capacity:count,track});const j=await host.wait('joined');await Promise.all(Array.from({length:count-1},async(_,i)=>{const p=peer(i+1);await p.wait('hello');p.send({type:'snapshot_mode',mode:'binary-v2'});p.send({type:'join',name:'Pilot'+(i+1),car:0,code:j.code});await p.wait('joined');}));for(const p of peers)p.send({type:'ready',ready:true});await host.wait('room_state',d=>d.members.length===count&&d.members.every(m=>m.ready));host.send({type:'start'});await Promise.all(peers.map(async p=>{await p.wait('start');p.send({type:'loaded',track});}));await host.wait('all_loaded');await Promise.all(peers.map(p=>p.wait('snapshot')));await sleep(3200);measurement=true;
-           let seq=0,renderTimer=setInterval(()=>peers.forEach(p=>p.render()),1000/60);try{const duration=Number(process.env.RC26_DURATION_MS||5000),begin=performance.now();while(performance.now()-begin<duration){seq++;for(const [i,p] of peers.entries()){p.pending.set(seq,performance.now());p.send({type:'input',seq,steer:Math.sin(seq*.15+i)*.6,gas:seq%30<25,brake:seq%30>=25});if(seq%10===1){p.pingAt.set(seq,performance.now());p.send({type:'ping',seq});}if(seq===15)p.send({type:'action',action:'item',id:1,expected:'turbo'});}await sleep(50);}await sleep(s.rtt+2*s.stallMs+500);}finally{clearInterval(renderTimer);}for(const p of peers)reports.push(p.report());const h=await(await fetch(`http://127.0.0.1:${svc.server.address().port}/health`)).json();const failures=[];for(const p of reports){if(p.decodeOrOrderErrors||p.snapshots<20||p.finalAck!==seq||!p.powerAck)failures.push(p);}if(h.counters.engineErrors||h.runningPlayers!==count||proxy.stats.overflow||h.pacedLoop!==false||h.snapshotHz!==20||h.roomSliceMs!==3||!h.snapshotFast)failures.push({health:h});return {scenario:s.name,seed,track,count,inputsPerPeer:seq,relay:proxy.stats,peers:reports,server:{runningPlayers:h.runningPlayers,engineErrors:h.counters.engineErrors,overloads:h.counters.overloads,dispatchGapMaxMs:h.hostMetrics.snapshotDispatchGapMaxMs},pass:!failures.length,failures};
+           let seq=0,renderTimer=setInterval(()=>peers.forEach(p=>p.render()),1000/60);try{const duration=Number(process.env.RC26_DURATION_MS||5000),begin=performance.now();while(performance.now()-begin<duration&&!(full&&peers.every(p=>p.finished()))){seq++;for(const [i,p] of peers.entries()){p.pending.set(seq,performance.now());p.send({type:'input',seq,...p.control(seq)});if(seq%10===1){p.pingAt.set(seq,performance.now());p.send({type:'ping',seq});}if(seq===15)p.send({type:'action',action:'item',id:1,expected:'turbo'});}await sleep(50);}await sleep(s.rtt+2*s.stallMs+500);}finally{clearInterval(renderTimer);}for(const p of peers)reports.push(p.report());const h=await(await fetch(`http://127.0.0.1:${svc.server.address().port}/health`)).json();const failures=[];for(const p of reports){if(p.decodeOrOrderErrors||p.snapshots<20||(!full&&p.finalAck!==seq)||!p.powerAck)failures.push(p);if(full&&(!Array.isArray(p.finish)||p.finish.length!==count||!p.finish.every(x=>x.done&&x.laps===3&&Number.isFinite(x.finishTime))))failures.push({slot:p.slot,error:'FULL RACE NOT COMPLETED BY EVERY DRIVER',finish:p.finish});}if(full&&reports.every(p=>Array.isArray(p.finish))&&new Set(reports.map(p=>JSON.stringify(p.finish))).size!==1)failures.push({error:'FINISH RESULTS DIFFER BETWEEN PEERS'});if(h.counters.engineErrors||(!full&&h.runningPlayers!==count)||proxy.stats.overflow||h.pacedLoop!==false||h.snapshotHz!==20||h.roomSliceMs!==3||!h.snapshotFast)failures.push({health:h});return {scenario:s.name,seed,track,count,inputsPerPeer:seq,relay:proxy.stats,peers:reports,server:{runningPlayers:h.runningPlayers,engineErrors:h.counters.engineErrors,overloads:h.counters.overloads,dispatchGapMaxMs:h.hostMetrics.snapshotDispatchGapMaxMs},pass:!failures.length,failures};
            }finally{measurement=false;for(const p of peers)p.ws.close();if(proxy)await proxy.close();await svc.close();}}
-          (async()=>{const matrix=process.env.RC26_MATRIX==='full'?scenarios.flatMap((s,i)=>[2,4,8].map(n=>({s,n,track:['colazione-turbo','box-di-biliardo','desk-drift','bagno-sprint','market-rush'][i]}))):scenarios.map((s,i)=>({s,n:[2,4,8,8,8][i],track:['colazione-turbo','box-di-biliardo','desk-drift','bagno-sprint','market-rush'][i]}));const report={schema:1,transport:'ordered TCP byte relay; simulated retransmission-like stalls, not actual packet loss',scope:'real loopback WebSocket, real race engine, standalone client presentation clocks; no browser rendering or full client prediction',base:'RC25 / RC23 scheduler / RC24 telemetry',durationMs:Number(process.env.RC26_DURATION_MS||5000),results:[]};for(const [i,m] of matrix.entries()){try{const r=await run(m.s,m.n,m.track,26001+i);report.results.push(r);console.log(JSON.stringify({scenario:r.scenario,count:r.count,pass:r.pass,pingP95:max(r.peers.map(p=>p.pingP95Ms)),gapMax:max(r.peers.map(p=>p.gapMaxMs)),ackP95:max(r.peers.map(p=>p.ackP95Ms)),stalls:r.relay.stalls,failures:r.failures}));}catch(e){report.results.push({scenario:m.s.name,count:m.n,pass:false,error:String(e.stack)});console.error(e);}fs.writeFileSync(out,JSON.stringify(report,null,2));}if(report.results.some(r=>!r.pass))process.exitCode=1;})().catch(e=>{console.error(e);process.exitCode=1;});
-          RC26_EOF
-          node --check rc26-results/rc26-network.cjs
-          cat > rc26-results/rc26-visual.cjs <<'RC26_EOF'
+          (async()=>{const matrix=full?[{s:scenarios[1],n:2,track:'colazione-turbo'},{s:scenarios[2],n:4,track:'colazione-turbo'},{s:scenarios[3],n:8,track:'colazione-turbo'}].filter(m=>!process.env.RC26_COUNT||m.n===+process.env.RC26_COUNT):process.env.RC26_MATRIX==='full'?scenarios.flatMap((s,i)=>[2,4,8].map(n=>({s,n,track:['colazione-turbo','box-di-biliardo','desk-drift','bagno-sprint','market-rush'][i]}))):scenarios.map((s,i)=>({s,n:[2,4,8,8,8][i],track:['colazione-turbo','box-di-biliardo','desk-drift','bagno-sprint','market-rush'][i]}));const report={schema:1,transport:'ordered TCP byte relay; simulated retransmission-like stalls, not actual packet loss',scope:'paired presentation clocks on identical actual WebSocket snapshot arrivals; extra safety approximation excludes prop geometry; full mode requires real finish messages and 3 laps per driver; no browser rendering or actual client prediction',base:'RC25 / RC23 scheduler / RC24 telemetry',durationMs:Number(process.env.RC26_DURATION_MS||5000),results:[]};for(const [i,m] of matrix.entries()){try{const r=await run(m.s,m.n,m.track,26001+i);report.results.push(r);console.log(JSON.stringify({scenario:r.scenario,count:r.count,pass:r.pass,pingP95:max(r.peers.map(p=>p.pingP95Ms)),gapMax:max(r.peers.map(p=>p.gapMaxMs)),ackP95:max(r.peers.map(p=>p.ackP95Ms)),stalls:r.relay.stalls,completed:r.peers.filter(p=>p.finish).length,comparison:r.peers.map(p=>p.comparison),failureCount:r.failures.length}));}catch(e){report.results.push({scenario:m.s.name,count:m.n,pass:false,error:String(e.stack)});console.error(e);}fs.writeFileSync(out,JSON.stringify(report,null,2));}if(report.results.some(r=>!r.pass))process.exitCode=1;})().catch(e=>{console.error(e);process.exitCode=1;});
+          RC26BC_EOF
+          cat > rc26bc-results/rc26-visual.cjs <<'RC26BC_EOF'
           'use strict';
           const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),test=require('node:test'),a=require('node:assert/strict');const root=process.env.RC26_ROOT;if(!root)throw Error('RC26_ROOT required');const c={window:{}};vm.runInNewContext(fs.readFileSync(path.join(root,'site/lab-r22d/js/21-online-netcode.js'),'utf8'),c);const N=c.window.TTROnlineNet;
           function car(x,y,height=0){return {length:42,width:22,profile:{mass:1},netState:{x,y,height},netRender:{x,y,a:0,height}};}
@@ -68,14 +131,92 @@ jobs:
           test('rebase preserves visual continuity at the same tick',()=>{const frame=(ms,x)=>({ms,x,y:0,a:0,s:200,vx:0,vy:0,visual:{}});const frames=[frame(0,0),frame(50,10)],sample=frame(100,14),target=90,old={x:2,y:0,a:0};const before=N.pose(frames,target),after=N.pose([...frames,sample],target),off=N.rebase(frames,sample,target,old);a(Math.abs(before.x+old.x-after.x-off.x)<1e-8);const mag=Math.hypot(off.x,off.y);for(let i=0;i<60;i++)N.decay(off,1/60);a(Math.hypot(off.x,off.y)<mag);});
           test('special-state extrapolation <=35 ms, ordinary <=100 ms',()=>{const f={ms:0,x:0,y:0,a:0,s:200,vx:0,vy:0,visual:{}};a(Math.abs(N.pose([f],1000).x-20)<1e-6);a(Math.abs(N.pose([{...f,visual:{tableFalling:1}}],1000).x-7)<1e-6);});
           test('local lead never exceeds 100 ms and congested server reduces it to 55 ms',()=>{a.equal(N.replayLead(60,2000,90,0,false),100);a.equal(N.replayLead(60,2000,90,300,false),55);});
-          RC26_EOF
-          node --check rc26-results/rc26-visual.cjs
-      - name: Verifica presentazione collisioni e riconciliazione
+          RC26BC_EOF
+          cat > rc26bc-results/verify-rc26bc.cjs <<'RC26BC_EOF'
+          'use strict';const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),a=require('node:assert/strict'),test=require('node:test');const root=process.env.RC26_ROOT;if(!root)throw Error('RC26_ROOT required');const c={window:{}};vm.runInNewContext(fs.readFileSync(path.join(root,'site/lab-r22d/js/21-online-netcode.js'),'utf8'),c);const N=c.window.TTROnlineNet;
+          function stressed(){const t=N.timeline();N.observe(t,0,20);N.observe(t,3,70);N.observe(t,6,320);return t;}
+          test('safe ordinary cap finite and at most 150 ms',()=>{const t=stressed();a.equal(N.adaptiveCap(t,330,60,0,true),150);a.equal(N.adaptiveReplay(t,6,330,280,60,0,true,false),150);});
+          test('unsafe, nearby, stale, excessive RTT and debt use original cap',()=>{const t=stressed();for(const args of [[330,60,0,false],[330,60,90,true],[600,60,0,true],[330,150,0,true],[330,NaN,0,true]])a.equal(N.adaptiveCap(t,...args),100);a.equal(N.adaptiveReplay(t,6,330,280,60,0,true,true),100);a.equal(N.adaptiveReplay(t,6,330,280,60,300,true,false),55);});
+          test('extended goal bounded and safety transition does not advance past old cap',()=>{const t=stressed();let p=100;for(let i=0;i<30;i++){const q=N.adaptiveGoal(t,330,60,0,true,p,1/60,180);a(q>=p&&q<=250);p=q;}a(p>200);a(N.adaptiveGoal(t,330,60,0,false,p,1/60,180)<=200);});
+          test('remote timeline and pose never extrapolate past RC25 limits',()=>{const t=stressed();let prev=-Infinity;for(let i=0;i<120;i++){const p=N.playback(t,330+i*16.67,1/60);a(p>=prev&&p<=200);prev=p;}const f={ms:100,x:0,y:0,a:0,s:200,vx:0,vy:0,visual:{tableFalling:1}};a(Math.abs(N.pose([f],1000).x-7)<1e-6);});
+          test('reserve reacts to stall and releases in stable flow',()=>{const t=stressed(),peak=t.stallReserve;a(peak>100);N.observe(t,18,321);for(let i=1;i<=200;i++)N.observe(t,18+3*i,321+50*i);a(t.stallReserve<1);a(t.delay<=120);});
+          test('debt and invalid data do not extend prediction',()=>{const t=stressed();a.equal(N.adaptiveCap(t,330,60,Infinity,true),100);a(N.adaptiveGoal(t,330,60,300,true,170,1/60,180)<=175);});
+          RC26BC_EOF
+          cat > rc26bc-results/smoke-rc26bc.py <<'RC26BC_EOF'
+          """Load the actual embedded race client in Chromium. All external traffic blocked."""
+          from pathlib import Path
+          from urllib.parse import urlsplit,unquote
+          import mimetypes,os,sys
+          from playwright.sync_api import sync_playwright
+          base=Path(sys.argv[1]).resolve(); origin='http://127.0.0.1:8765'
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch(**({'executable_path':os.environ['TTR_CHROMIUM']} if os.environ.get('TTR_CHROMIUM') else {}),headless=True,args=['--no-sandbox','--disable-dev-shm-usage','--autoplay-policy=no-user-gesture-required'])
+              ctx=browser.new_context(viewport={'width':926,'height':428},device_scale_factor=1,is_mobile=True,has_touch=True,service_workers='block')
+              def route(r):
+                  u=urlsplit(r.request.url)
+                  if not r.request.url.startswith(origin+'/'): return r.abort()
+                  p=(base/unquote(u.path).lstrip('/')).resolve()
+                  if p.is_dir(): p=p/'index.html'
+                  if not p.is_relative_to(base) or not p.is_file(): return r.fulfill(status=404,body='Not found')
+                  return r.fulfill(status=200,content_type=mimetypes.guess_type(p.name)[0] or 'application/octet-stream',path=p)
+              ctx.route('**/*',route);ctx.route_web_socket('**/*',lambda w:w.close(code=1000,reason='test'))
+              page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+              page.goto(origin+'/lab-r22d/?r44embed=1&v=r45rc26bc',wait_until='domcontentloaded',timeout=90000)
+              page.wait_for_function("window.TTROnlineNet && window.TTROnlineDebug && window.TTRCore",timeout=30000)
+              assert page.evaluate('''()=>{const N=TTROnlineNet,t=N.timeline();N.observe(t,0,20);N.playback(t,20,1/60);return typeof N.adaptiveGoal==='function' && typeof N.adaptiveReplay==='function' && t.lagSamples.length===1 && t.delayPeak===115 && Number.isFinite(t.maxPresentationLagMs) && N.followPlayback(0,200,300,1/60,false)>18 && N.followPlayback(0,200,300,1/60,true)<=18.000001}''')
+              assert not errors,errors
+              print('PASS: actual embedded race client boot, RC26BC presentation code and telemetry, no browser JS exception',flush=True)
+              browser.close()
+          RC26BC_EOF
+          cat > rc26bc-results/compare-rc26bc.py <<'RC26BC_EOF'
+          import json,sys,pathlib
+          root=pathlib.Path(sys.argv[1]); rows=[]
+          for filename in ('paired.json','full-races.json'):
+           p=root/filename
+           if not p.exists(): continue
+           doc=json.loads(p.read_text())
+           for r in doc['results']:
+            peers=r.get('peers',[])
+            if not peers: rows.append(dict(file=filename,scenario=r['scenario'],count=r['count'],passFunctional=False,error=r.get('error')));continue
+            entry=dict(file=filename,scenario=r['scenario'],count=r['count'],passFunctional=r['pass'],frames=sum(p['comparison']['frames'] for p in peers),eligible=sum(p['comparison']['eligibleFrames'] for p in peers),completePeers=sum(bool(p.get('finish')) for p in peers))
+            for v in ('baseline','candidate'):
+             m=[p['comparison'][v] for p in peers]
+             entry[v]={k:sum(x[k] for x in m) for k in ('localHeld','remoteHeld','localSlow','remoteSlow')}
+             for k in ('lagP95','leadP95'): entry[v][k]=max((x[k] for x in m if x[k] is not None),default=None)
+            rows.append(entry)
+          # The thresholds are informational only, not a deployment approval. Slow-frame counts
+          # prevent a cosmetic improvement caused by playing substantially below real time.
+          full=[r for r in rows if r['file']=='full-races.json' and 'candidate' in r]
+          paired=[r for r in rows if r['file']=='paired.json' and 'candidate' in r]
+          critical=[r for r in full if r['scenario'] in ('normale','instabile')]
+          def aggregate(keys,field):return sum(r[field][keys] for r in critical)
+          bl=aggregate('localHeld','baseline');cl=aggregate('localHeld','candidate');br=aggregate('remoteHeld','baseline');cr=aggregate('remoteHeld','candidate')
+          checks=dict(all_functional_pass=len(rows)==18 and all(r['passFunctional'] for r in rows),full_race_completed=len(full)==3 and all(r['completePeers']==r['count'] for r in full),eligible_frames=sum(r['eligible'] for r in critical)>0,local_target=bl>0 and cl<=.5*bl,remote_target=br>0 and cr<=.6*br,slow_no_regression=bool(critical) and all(aggregate(k,'candidate')<=aggregate(k,'baseline') for k in ('localSlow','remoteSlow')),good_no_regression=bool(paired) and all(r['candidate'][k]<=r['baseline'][k]+2 for r in paired if r['scenario'] in ('ottimo','buono') for k in ('localHeld','remoteHeld','localSlow','remoteSlow')),lag_no_regression=bool(critical) and all(r['candidate']['lagP95'] is not None and r['baseline']['lagP95'] is not None and r['candidate']['lagP95']<=r['baseline']['lagP95']+15 for r in critical))
+          report=dict(scope='paired clock surrogate, not true client prediction, not approval for deployment',checks=checks,decision='REVIEW_ON_REAL_DEVICES' if all(checks.values()) else 'KEEP_RC25',rows=rows)
+          (root/'comparison-summary.json').write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
+          RC26BC_EOF
+          python3 rc26bc-results/patch-rc26bc.py candidate | tee rc26bc-results/patch.log
+          node --check candidate/site/lab-r22d/js/21-online-netcode.js
+          node --check candidate/site/lab-r22d/js/06-game-legacy.js
+          node --check rc26bc-results/rc26bc-network.cjs
+          sha256sum candidate/site/lab-r22d/js/21-online-netcode.js candidate/site/lab-r22d/js/06-game-legacy.js candidate/site/lab-r22d/index.html > rc26bc-results/candidate-sha256.txt
+          cp candidate/site/lab-r22d/js/21-online-netcode.js rc26bc-results/candidate-netcode.js
+          cp candidate/site/lab-r22d/js/06-game-legacy.js rc26bc-results/candidate-legacy.js
+          test -z "$(git -C rc25 status --porcelain)"
+      - name: Sicurezza predizione e regressioni collisioni
         shell: bash
         run: |
           set -euo pipefail
-          RC26_ROOT="$PWD/rc25" node --test rc26-results/rc26-visual.cjs | tee rc26-results/visual.log
-      - name: Matrice rete 5 profili x 2-4-8 client
+          RC26_ROOT="$PWD/candidate" node --test rc26bc-results/verify-rc26bc.cjs rc26bc-results/rc26-visual.cjs | tee rc26bc-results/unit.log
+      - name: Verifica avvio browser Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/rc26bc-venv"
+          "$RUNNER_TEMP/rc26bc-venv/bin/python" -m pip install playwright==1.51.0
+          "$RUNNER_TEMP/rc26bc-venv/bin/python" -m playwright install --with-deps chromium
+          "$RUNNER_TEMP/rc26bc-venv/bin/python" rc26bc-results/smoke-rc26bc.py "$PWD/candidate/site" | tee rc26bc-results/browser.log
+      - name: Confronto affiancato 15 scenari su stream identico
         if: ${{ !cancelled() }}
         shell: bash
         env:
@@ -83,13 +224,28 @@ jobs:
           RC26_DURATION_MS: '15000'
         run: |
           set -euo pipefail
-          test -f rc26-results/rc26-network.cjs
-          node rc26-results/rc26-network.cjs "$PWD/rc25" rc26-results/network-report.json | tee rc26-results/network.log
+          RC26_CANDIDATE="$PWD/candidate" node rc26bc-results/rc26bc-network.cjs "$PWD/rc25" rc26bc-results/paired.json | tee rc26bc-results/paired.log
+      - name: Tre gare complete con 2 4 8 client WebSocket
+        if: ${{ !cancelled() }}
+        shell: bash
+        env:
+          RC26_RACE: '1'
+          RC26_DURATION_MS: '180000'
+        run: |
+          set -euo pipefail
+          RC26_CANDIDATE="$PWD/candidate" node rc26bc-results/rc26bc-network.cjs "$PWD/rc25" rc26bc-results/full-races.json | tee rc26bc-results/full-races.log
+      - name: Report obiettivi e decisione conservativa
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 rc26bc-results/compare-rc26bc.py rc26bc-results | tee rc26bc-results/comparison.log
+          test -z "$(git -C rc25 status --porcelain)"
       - name: Conserva diagnosi senza distribuzione
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: r45-rc26-network-resilience-NON-PUBBLICARE
-          path: rc26-results/
+          name: r45-rc26bc-adaptive-full-race-NON-PUBBLICARE
+          path: rc26bc-results/
           if-no-files-found: warn
           retention-days: 14
