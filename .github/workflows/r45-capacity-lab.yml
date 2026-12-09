@@ -1,12 +1,16 @@
-name: TTR R45 RC27 SERVER PORTABILITY - NON PUBBLICARE
+name: TTR R45 RC28-RC29 INTEGRATION ENDURANCE - NON PUBBLICARE
 on:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  portability-lab:
+  endurance:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        cpu: ['1.25', '1.50']
     steps:
       - name: Checkout RC25 SINGLE SLOT immutabile
         uses: actions/checkout@v5
@@ -19,16 +23,20 @@ jobs:
         with:
           node-version: '22.16.0'
           package-manager-cache: false
-      - name: Prepara strumenti RC27 fuori dalla base
+      - name: Integra RC27 e prepara test senza cambiare la base
         shell: bash
         run: |
           set -euo pipefail
           test "$(git -C rc25 rev-parse HEAD)" = b360b8955624d751ed650be07e2b1b1af6fa1fcf
           test -f rc25/RC25-TEST-ONLY.txt
-          mkdir -p rc27-results
-          git -C rc25 rev-parse HEAD > rc27-results/base-commit.txt
-          sha256sum rc25/start.cjs rc25/race/server.js rc25/cloud/server-foundation/progression.cjs > rc27-results/base-sha256.txt
-          cat > rc27-results/rc27-backup.cjs <<'RC27_EOF_0'
+          mkdir -p rc28-results "$RUNNER_TEMP/rc28-stage"
+          git -C rc25 rev-parse HEAD > rc28-results/base-commit.txt
+          printf '%s\n'             'e78827180b60e2408cb77f4dc58bb7ea8ddb46bbed541c7d347491b4faa4d1f7  rc25/start.cjs'             '8e5774897172064172e8868fc0b7e68b0b095efdfcd3913533875e25082aab91  rc25/race/server.js'             'f8792ba3dcace05ed5ad0f325de76dacccf06174ff98155200f1b29f3bb0b0c4  rc25/cloud/server-foundation/progression.cjs' > rc28-results/base-sha256.txt
+          sha256sum -c rc28-results/base-sha256.txt
+          rsync -a --exclude=.git rc25/ "$RUNNER_TEMP/rc28-stage/"
+          test ! -e "$RUNNER_TEMP/rc28-stage/ops/rc27"
+          mkdir -p "$RUNNER_TEMP/rc28-stage/ops/rc27"
+          cat > rc28-results/rc27-backup.cjs <<'RC28_SRC_0'
           'use strict';
           // RC27 offline recovery toolkit. No HTTP routes; never used in the race loop.
           const fs=require('node:fs/promises'),p=require('node:path'),os=require('node:os');
@@ -53,21 +61,21 @@ jobs:
           async function verify(file){const tmp=await fs.mkdtemp(p.join(os.tmpdir(),'ttr27-verify-'));try{return await restore(file,p.join(tmp,'verify'),{verify:true});}finally{await fs.rm(tmp,{recursive:true,force:true});}}
           async function main(){process.umask(0o077);const [cmd,a,b,c]=process.argv.slice(2);let result;if(cmd==='backup'){if(c!=='--sqlite-only'&&c!=='--server-stopped')throw Error('Select --sqlite-only or --server-stopped (actual service must be stopped)');result=await create(a,b,c==='--server-stopped'?'offline-full':'sqlite-only');}else if(cmd==='verify'&&!b)result=await verify(a);else if(cmd==='restore'&&c==='--new-directory')result=await restore(a,b);else throw Error('Usage: backup SOURCE FILE --sqlite-only|--server-stopped; verify FILE; restore FILE NEW_DIR --new-directory');console.log(JSON.stringify(result));}
           module.exports={create,restore,verify};if(require.main===module)main().catch(e=>{console.error('RC27:',e.message);process.exitCode=1;});
-          RC27_EOF_0
-          cat > rc27-results/rc27-health.cjs <<'RC27_EOF_1'
+          RC28_SRC_0
+          cat > rc28-results/rc27-health.cjs <<'RC28_SRC_1'
           'use strict';
           // Independent, read-only monitor. Never restarts or deploys anything.
           async function probe(origin,{timeout=5000,expectedDeployment}={}){const u=new URL(origin);if(u.origin!==origin||!(u.protocol==='https:'||u.protocol==='http:'&&['127.0.0.1','localhost'].includes(u.hostname)))throw Error('Provide exact HTTPS origin (HTTP only on localhost)');const results=await Promise.all(['/health','/cloud/health'].map(async path=>{const t=performance.now();try{const r=await fetch(origin+path,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(timeout),headers:{Accept:'application/json'}});const deployment=r.headers.get('x-ttr-deployment');if(!r.ok)throw Error('HTTP '+r.status);const body=await r.json();return {path,ok:body.ok===true&&(!expectedDeployment||deployment===expectedDeployment),status:r.status,deployment,ms:Math.round(performance.now()-t)};}catch(e){return {path,ok:false,error:e.name==='TimeoutError'?'timeout':String(e.message).slice(0,120),ms:Math.round(performance.now()-t)};}}));return {ok:results.every(x=>x.ok),checkedAt:new Date().toISOString(),results};}
           module.exports={probe};if(require.main===module)probe(process.argv[2],{expectedDeployment:process.env.TTR_EXPECTED_DEPLOYMENT||undefined}).then(r=>{console.log(JSON.stringify(r));if(!r.ok)process.exitCode=1;}).catch(e=>{console.error(e.message);process.exitCode=1;});
-          RC27_EOF_1
-          cat > rc27-results/rc27-altare-readonly.cjs <<'RC27_EOF_2'
+          RC28_SRC_1
+          cat > rc28-results/rc27-altare-readonly.cjs <<'RC28_SRC_2'
           'use strict';
           // Read-only management diagnostic using documented Altare API. No mutation methods.
           const API='https://console.altare.gg/api';
           async function inspect(token,app='tiny-track-rivals-online',request=fetch){if(typeof token!=='string'||!token.startsWith('alt_')||/\s/.test(token))throw Error('Missing or invalid ALTARE_READ_TOKEN');async function get(path){const r=await request(API+path,{method:'GET',headers:{Authorization:'Bearer '+token,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('Altare API '+r.status+' on '+(path==='/api-tokens/self'?'token verification':'app lookup'));return r.json();}const self=await get('/api-tokens/self');if(!self.team?.id||!Array.isArray(self.scopes)||!self.scopes.includes('servers:view'))throw Error('Token has no readable team or servers:view scope');const base='/tenants/'+encodeURIComponent(self.team.id)+'/servers',list=await get(base);if(!Array.isArray(list.items))throw Error('Unexpected app list format');const matches=list.items.filter(x=>x.name===app);if(matches.length!==1)return {ok:false,visible:matches.length,reason:'No unique matching app visible to this token; does not prove deletion'};const x=matches[0];if(typeof x.id!=='string'||!x.id)throw Error('App ID missing');const detail=await get(base+'/'+encodeURIComponent(x.id)+'/details');return {ok:true,visible:1,name:app,cpuPercent:x.cpuPercent,memoryMb:x.memoryMb,diskMb:x.diskMb,node:detail.node?.name??null,location:detail.location?.name??null,gitConfigured:!!detail.git};}
           module.exports={inspect};if(require.main===module)inspect(process.env.ALTARE_READ_TOKEN).then(r=>{console.log(JSON.stringify(r));if(!r.ok)process.exitCode=1;}).catch(e=>{console.error(e.message);process.exitCode=1;});
-          RC27_EOF_2
-          cat > rc27-results/rc27-scheduled-backup.sh <<'RC27_EOF_3'
+          RC28_SRC_2
+          cat > rc28-results/rc27-scheduled-backup.sh <<'RC28_SRC_3'
           #!/usr/bin/env bash
           # Linux job, to be configured manually AFTER verifying external storage and load.
           set -euo pipefail
@@ -83,8 +91,8 @@ jobs:
           timeout 300 node "$script_dir/rc27-backup.cjs" backup "$TTR_DATA_DIR" "$file" --sqlite-only
           timeout 300 node "$script_dir/rc27-backup.cjs" verify "$file"
           # Do not delete earlier backups automatically until retention is approved.
-          RC27_EOF_3
-          cat > rc27-results/verify-rc27.cjs <<'RC27_EOF_4'
+          RC28_SRC_3
+          cat > rc28-results/verify-rc27.cjs <<'RC28_SRC_4'
           'use strict';
           const test=require('node:test'),a=require('node:assert/strict'),fs=require('node:fs/promises'),p=require('node:path'),os=require('node:os');
           const {DatabaseSync}=require('node:sqlite'),{randomBytes}=require('node:crypto'),{create,verify,restore}=require('./rc27-backup.cjs');
@@ -101,8 +109,56 @@ jobs:
           if(process.env.RC27_SERVER_ROOT)test('application progression module: account, session and profile survive full backup and restore',async()=>{const t=await fs.mkdtemp(p.join(os.tmpdir(),'rc27-real-schema-'));try{const src=p.join(t,'original');await fs.mkdir(src);const P=require(p.join(process.env.RC27_SERVER_ROOT,'cloud/server-foundation/progression.cjs'));let core=P.open(p.join(src,'pilots.db'));let registered,profile;try{registered=core.register('RC27 Test',{avatar:13});profile=core.get(registered.session);a.ok(profile.id);}finally{core.close();}await fs.mkdir(p.join(src,'outbox'));await fs.writeFile(p.join(src,'outbox','sample.json'),'{"match":"synthetic-only"}');const file=p.join(t,'encrypted.ttr27'),dest=p.join(t,'restored');await create(src,file,'offline-full');await restore(file,dest);core=P.open(p.join(dest,'pilots.db'));try{a.deepEqual(core.get(registered.session),profile);}finally{core.close();}}finally{await fs.rm(t,{recursive:true,force:true});}});
           test('health monitor distinguishes race service from cloud and rejects redirects',async()=>{const {probe}=require('./rc27-health.cjs'),http=require('node:http');let cloud='ok';const s=http.createServer((req,res)=>{if(req.url==='/cloud/health'&&cloud==='redirect'){res.writeHead(302,{Location:'/health'});return res.end();}res.setHeader('content-type','application/json');res.setHeader('X-TTR-Deployment','test');res.end(JSON.stringify({ok:req.url==='/health'||cloud==='ok'}));});await new Promise(r=>s.listen(0,'127.0.0.1',r));try{const url='http://127.0.0.1:'+s.address().port;a.equal((await probe(url,{expectedDeployment:'test'})).ok,true);a.equal((await probe(url,{expectedDeployment:'wrong'})).ok,false);cloud='bad';const result=await probe(url);a.deepEqual(result.results.map(x=>x.ok),[true,false]);cloud='redirect';a.equal((await probe(url)).ok,false);}finally{await new Promise(r=>s.close(r));}});
           test('Altare diagnostic uses only GET and excludes actor, token and SFTP information',async()=>{const {inspect}=require('./rc27-altare-readonly.cjs');const calls=[];const mock=async(url,o)=>{calls.push(url);a.equal(o.method,'GET');a.equal(o.redirect,'error');const json=url.endsWith('/self')?{team:{id:'team1'},scopes:['servers:view'],prefix:'private'}:url.endsWith('/details')?{node:{name:'ams'},location:{name:'Amsterdam'},sftp:{username:'private'},git:{secret:'private'}}:{items:[{id:'app1',name:'tiny-track-rivals-online',cpuPercent:125,memoryMb:4096,diskMb:15360,lastActivity:{actor:{email:'private'}}}]};return {ok:true,json:async()=>json};};const r=await inspect('alt_test','tiny-track-rivals-online',mock);a.equal(r.ok,true);a.equal(r.cpuPercent,125);a.equal(r.node,'ams');a.equal(calls.length,3);a.ok(!JSON.stringify(r).includes('private'));await a.rejects(inspect('',undefined,mock),/invalid/);const none=await inspect('alt_test','other',mock);a.equal(none.ok,false);});
-          RC27_EOF_4
-          cat > rc27-results/README-RC27.txt <<'RC27_EOF_5'
+          RC28_SRC_4
+          cat > rc28-results/rc26-pilot.cjs <<'RC28_SRC_5'
+          'use strict';
+          // Closed-loop black-box input generator. Uses publicly visible course and snapshot
+          // positions, no simulation internals or position writes. Only Colazione Turbo.
+          module.exports=K=>{const points=Array.from({length:520},(_,i)=>K.trackPoint(i/520));const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));return (car,i)=>{if(!car||car.d)return {steer:0,gas:true,brake:false};const near=K.nearestTrackWindow(car,points,car.p,.055);let phase=Number.isFinite(near.p)?near.p:car.p;
+           const look=clamp(75+Math.max(0,car.s)*.16,75,155)/K.TRACK_LENGTH;
+           const target=K.trackPoint(phase+look),heading=K.tangent(phase+look),lane=(i%3-1)*12;
+           target.x-=Math.sin(heading)*lane;target.y+=Math.cos(heading)*lane;
+           const angle=K.angleDiff(Math.atan2(target.y-car.y,target.x-car.x),car.a),turn=Math.abs(K.angleDiff(K.tangent(phase+look*2),K.tangent(phase)));
+           const limit=clamp(305-155*turn-125*Math.abs(angle),100,280);
+           const brake=car.s>limit+12;return {steer:clamp(angle*3.1,-1,1),gas:true,brake};};};
+          RC28_SRC_5
+          cat > rc28-results/rc29-endurance.cjs <<'RC28_SRC_6'
+          'use strict';
+          // Actual RC25 gateway, synthetic accounts, loopback only. No live credentials.
+          const fs=require('node:fs/promises'),p=require('node:path'),os=require('node:os'),net=require('node:net'),a=require('node:assert/strict');
+          const {spawn,execFile}=require('node:child_process'),exec=require('node:util').promisify(execFile),{randomBytes}=require('node:crypto');
+          const root=p.resolve(process.argv[2]),out=p.resolve(process.argv[3]),short=process.env.RC29_SHORT==='1',cpu=process.env.RC29_CPU||'',sleep=ms=>new Promise(r=>setTimeout(r,ms));
+          if(cpu&&!['1.25','1.50'].includes(cpu))throw Error('invalid CPU');
+          const B=require(p.join(root,'race/snapshot-binary.js')),W=require(p.join(root,'race/snapshot-wire.js')),pilot=require('./rc26-pilot.cjs')(require(p.join(root,'site/lab-r22d/js/01-core.js')));
+          const report={mode:short?'SMOKE':'ENDURANCE',requestedCpu:cpu||null,scope:'synthetic accounts; actual HTTP and WebSocket; ordinary career backups, not certified progress; loopback',checks:[],rounds:[],samples:[],errors:[]};
+          let tmp,data,base,port,child,docker,peers=[],key=randomBytes(32).toString('hex');
+          const pass=s=>{report.checks.push(s);console.log('PASS',s);},q=xs=>xs.length?+xs.slice().sort((x,y)=>x-y)[Math.ceil(xs.length*.95)-1].toFixed(2):null;
+          async function health(){const r=await fetch(base+'/health',{signal:AbortSignal.timeout(5000)});a.equal(r.status,200);return r.json();}
+          async function launch(){const env={TTR_R45_REAL_PLAY:'1',TTR_R45_ISOLATED:'1',TTR_RC25_ORIGIN:base,TTR_DATA_DIR:data,PORT:String(port)};
+           if(cpu){docker='ttr-rc29-'+randomBytes(6).toString('hex');await exec('docker',['run','-d','--name',docker,'--cpus',cpu,'--memory','4g','--user',`${process.getuid()}:${process.getgid()}`,'-p',`127.0.0.1:${port}:10000`,'-v',`${root}:/app:ro`,'-v',`${tmp}:/lab`,'-w','/app',...Object.entries({...env,PORT:'10000',TTR_DATA_DIR:'/lab/'+p.relative(tmp,data)}).flatMap(([k,v])=>['-e',`${k}=${v}`]),'node:22.16.0-bookworm-slim','node','start.cjs'],{timeout:180000});}
+           else {const clean=Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.startsWith('TTR_')));child=spawn(process.execPath,[p.join(root,'start.cjs')],{env:{...clean,...env},stdio:['ignore','inherit','inherit']});}
+           for(let i=0;i<200;i++){try{const h=await health();a.equal(h.tickHz,60);a.equal(h.snapshotHz,20);a.equal(h.pacedLoop,false);a.equal(h.roomSliceMs,3);a.equal(h.snapshotFast,true);a.equal(h.limits.activeRaces,1);if(cpu){const [n,d]=String(h.cpuQuota).split(' ').map(Number);a.equal(n/d,Number(cpu));}a.equal((await(await fetch(base+'/cloud/health')).json()).ok,true);return h;}catch(e){if(i===199)throw e;await sleep(100);}}}
+          async function stop(){if(docker){const n=docker;docker=null;try{await exec('docker',['stop','-t','10',n],{timeout:20000});a.equal((await exec('docker',['inspect','--format','{{.State.ExitCode}}',n])).stdout.trim(),'0');}finally{await exec('docker',['rm','-f',n]).catch(()=>{});}}if(child){const x=child;child=null;if(x.exitCode===null&&x.signalCode===null){x.kill('SIGTERM');for(let i=0;i<100&&x.exitCode===null&&x.signalCode===null;i++)await sleep(100);if(x.exitCode===null&&x.signalCode===null){x.kill('SIGKILL');throw Error('shutdown timeout');}}a.equal(x.exitCode,0);}}
+          async function post(route,body={},token,status=200){const r=await fetch(base+'/v1/'+route,{method:'POST',headers:{Origin:base,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});const d=await r.json();a.equal(r.status,status,`${route}: ${r.status} ${d.error||''}`);return d.data;}
+          function peer(label){const c={label,slot:null,seq:0,msg:[],errors:[],closed:true,active:false,gaps:[],pings:[],pingAt:new Map(),ack:-1,arrivals:0};c.send=d=>c.ws.send(JSON.stringify({...d,ruleset:'R45-DRIVING-C6'}));c.wait=async(type,fn=()=>true)=>{for(let i=0;i<1000;i++){const j=c.msg.findIndex(m=>m.type===type&&fn(m));if(j>=0)return c.msg.splice(j,1)[0];if(c.errors.length)throw Error('peer '+label+': '+c.errors.join(';'));await sleep(20);}throw Error('peer '+label+' timeout '+type);};
+           c.connect=async()=>{const ws=new WebSocket(base.replace('http','ws')+'/ws-r16',{headers:{Origin:base}});c.ws=ws;c.closed=false;c.last=null;c.previous=null;c.msg=[];let decoder=W.decoder();ws.binaryType='arraybuffer';ws.onclose=()=>{if(c.ws===ws)c.closed=true;};ws.onerror=()=>{if(c.ws===ws)c.errors.push('socket error');};ws.onmessage=e=>{if(c.ws!==ws)return;try{let m=typeof e.data==='string'?JSON.parse(e.data):B.decode(e.data);if(!m)throw Error('decode');if(m.type==='start'){decoder=W.decoder();Object.assign(c,{last:null,previous:null,state:null,seq:0,ack:-1,finish:null,arrivals:0,gaps:[],pings:[],active:true,firstTick:null,firstAt:null,lastAt:null});c.pingAt.clear();}if(m.type==='snapshot'||m.type==='snapshot_delta'){m=decoder.decode(m);if(!m)throw Error('wire decode');const tick=m.state.tick,now=performance.now();if(c.last!==null&&tick<c.last)throw Error('tick regression');if(c.last===tick)return;c.last=tick;c.state=m.state;if(c.active){if(c.previous!==null)c.gaps.push(now-c.previous);c.previous=now;c.arrivals++;if(c.firstTick===null){c.firstTick=tick;c.firstAt=now;}c.lastAt=now;const ack=m.state.inputAcks?.[c.slot];if(Number.isInteger(ack)){if(ack<c.ack)throw Error('ack regression');c.ack=ack;}}return;}if(m.type==='pong'&&c.pingAt.has(m.seq)){c.pings.push(performance.now()-c.pingAt.get(m.seq));c.pingAt.delete(m.seq);return;}if(m.type==='finish'){c.finish=m.results;c.active=false;}if(m.type==='error')c.errors.push(m.message);if(c.msg.length>=250)c.msg.shift();c.msg.push(m);}catch(e){c.errors.push(e.message);}};await c.wait('hello');c.send({type:'snapshot_mode',mode:'binary-v2'});};c.disconnect=async()=>{c.ws.close();for(let i=0;i<150&&!c.closed;i++)await sleep(20);a.equal(c.closed,true);};return c;}
+          async function backup(name,hot){const file=p.join(tmp,name+'.ttr27'),script=p.join(root,'ops/rc27/rc27-backup.cjs'),env={...process.env,TTR_BACKUP_KEY_HEX:key},mode=hot?'--sqlite-only':'--server-stopped',t=performance.now();if(hot&&cpu)await exec('docker',['exec','-e','TTR_BACKUP_KEY_HEX',docker,'node','/app/ops/rc27/rc27-backup.cjs','backup','/lab/'+p.relative(tmp,data),'/lab/'+p.basename(file),mode],{env,timeout:60000});else await exec(process.execPath,[script,'backup',data,file,mode],{env,timeout:60000});await exec(process.execPath,[script,'verify',file],{env,timeout:60000});return {file,ms:Math.round(performance.now()-t)};}
+          async function main(){tmp=await fs.mkdtemp(p.join(os.tmpdir(),'ttr-rc29-'));data=p.join(tmp,'initial','ttr-rc25-test-data');port=await new Promise(r=>{const s=net.createServer();s.listen(0,'127.0.0.1',()=>{const n=s.address().port;s.close(()=>r(n));});});base='http://127.0.0.1:'+port;
+           try{report.actualCpuQuota=(await launch()).cpuQuota;pass('gateway and cloud health; RC25 settings');await post('profile',{},undefined,401);pass('anonymous account access denied');const accounts=[],career={version:3,finishes:1,podiums:1,wins:1,finalWon:false,medals:{'0:race':true}};
+           for(let i=0;i<8;i++){const r=await post('register',{name:'RC29 Pilot '+i,cosmetic:{avatar:13}});accounts.push({session:r.session,id:r.profile.id});a.equal((await post('career/write',{revision:0,data:career},r.session)).ok,true);const s=await post('sync/state',{},r.session);a.equal(s.profile.id,r.profile.id);a.equal(s.career.revision,1);a.deepEqual(s.career.data,career);}a.equal((await post('career/write',{revision:0,data:career},accounts[0].session)).conflict,true);a.equal(new Set(accounts.map(x=>x.id)).size,8);pass('8 accounts; ordinary career sync and stale revision rejection');
+           peers=accounts.map((_,i)=>peer(i));await Promise.all(peers.map(c=>c.connect()));const host=peers[0];for(let i=0;i<8;i++){const c=peers[i],ticket=(await post('race/ticket',{},accounts[i].session)).ticket;c.send({type:i?'join':'create',...(i?{code:host.code}:{capacity:8,track:'colazione-turbo'}),car:0,ticket});const j=await c.wait('joined');Object.assign(c,{slot:j.slot,token:j.resumeToken,code:j.code});a.equal(c.code,host.code);}a.equal(new Set(peers.map(c=>c.slot)).size,8);pass('8 authenticated WebSocket slots');
+           for(let round=0;round<(short?1:3);round++){const row={round:round+1,finished:0,cloudReads:0,reconnected:false,backup:null,pass:false};report.rounds.push(row);for(const c of peers)c.send({type:'ready',ready:true});await host.wait('room_state',m=>m.members.length===8&&m.members.every(x=>x.ready)&&!m.finished);host.send({type:'start'});await Promise.all(peers.map(async c=>{const s=await c.wait('start');c.send({type:'loaded',track:s.track});}));await Promise.all(peers.map(c=>c.wait('all_loaded')));
+           const start=performance.now();let nextSample=0,nextSync=5000,nextMemory=15000,syncJob=null,bJob=null,rJob=null,mJob=null,err=null;row.containerMemory=[];const watch=x=>x.catch(e=>{err=e;});while(performance.now()-start<(short?16000:240000)&&!peers.every(c=>c.finish)){if(err)throw err;const elapsed=performance.now()-start;for(const c of peers){if(c.errors.length)throw Error('peer '+c.label+': '+c.errors.join(';'));if(c.closed||c.reconnecting||c.finish||c.ws.readyState!==WebSocket.OPEN)continue;c.send({type:'input',seq:++c.seq,...pilot(c.state?.cars?.find(x=>x.i===c.slot),c.slot)});if(c.seq%20===1){c.pingAt.set(c.seq,performance.now());c.send({type:'ping',seq:c.seq});}}
+           if(elapsed>=nextSample){nextSample+=2000;const h=await health();report.samples.push({round:round+1,ms:Math.round(elapsed),active:h.active,rssBytes:h.hostMetrics.rssBytes,heapUsedBytes:h.hostMetrics.heapUsedBytes,dispatchGapMaxMs:h.hostMetrics.snapshotDispatchGapMaxMs,cpuMsPerSec:h.hostMetrics.cpuMsPerSec,overloads:h.counters.overloads,engineErrors:h.counters.engineErrors,connected:h.connectedPeers});a.equal(h.counters.engineErrors,0);}
+           if(cpu&&elapsed>=nextMemory&&!mJob){nextMemory+=15000;mJob=watch(exec('docker',['exec',docker,'cat','/sys/fs/cgroup/memory.current'],{timeout:5000}).then(r=>{const bytes=Number(r.stdout.trim());a.ok(Number.isFinite(bytes)&&bytes>0);row.containerMemory.push({ms:Math.round(elapsed),bytes});})).finally(()=>{mJob=null;});}if(elapsed>=nextSync&&!syncJob){nextSync+=5000;syncJob=watch(Promise.all(accounts.map(async x=>{const s=await post('sync/state',{},x.session);a.equal(s.profile.id,x.id);a.equal(s.career.revision,1);row.cloudReads++;}))).finally(()=>{syncJob=null;});}
+           if((short||round===1)&&elapsed>5000&&!rJob){const c=peers[7];const reconnectStart=performance.now();c.reconnecting=true;rJob=watch((async()=>{await c.disconnect();await host.wait('player_disconnected',m=>m.slot===c.slot);await sleep(400);await c.connect();c.send({type:'resume',code:c.code,token:c.token});const m=await c.wait('resumed');a.equal(m.slot,c.slot);a.equal(m.running,true);c.seq=Math.max(c.seq,m.lastSeq);c.reconnecting=false;row.reconnected=true;row.reconnectMs=Math.round(performance.now()-reconnectStart);})());}
+           if((short||round>0)&&elapsed>9000&&!bJob)bJob=watch(backup('hot-'+round,true).then(x=>{row.backup={verified:true,ms:x.ms};}));await sleep(50);}
+           await Promise.all([syncJob,bJob,rJob,mJob]);if(err)throw err;row.durationMs=Math.round(performance.now()-start);row.finished=host.finish?.filter(x=>x.done&&x.laps===3&&Number.isFinite(x.finishTime)).length||0;row.clients=peers.map(c=>({slot:c.slot,snapshots:c.arrivals,tickHz:c.lastAt>c.firstAt?+((c.last-c.firstTick)*1000/(c.lastAt-c.firstAt)).toFixed(2):null,snapshotHz:c.lastAt>c.firstAt?+((c.arrivals-1)*1000/(c.lastAt-c.firstAt)).toFixed(2):null,gapP95Ms:q(c.gaps),gapMaxMs:c.gaps.length?+Math.max(...c.gaps).toFixed(2):null,pingP95Ms:q(c.pings),ack:c.ack,errors:c.errors}));a.ok(peers.every(c=>c.arrivals>20&&c.ack>0&&!c.errors.length));if(short||round===1)a.equal(row.reconnected,true);if(short||round>0)a.equal(row.backup?.verified,true);a.ok(row.cloudReads>=8);if(!short){a.ok(row.clients.every(c=>c.tickHz>=58.5&&c.snapshotHz>=17.5),'minimum observed simulation and snapshot frequency');a.equal(row.finished,8,'8 drivers must complete 3 laps');a.ok(peers.every(c=>JSON.stringify(c.finish)===JSON.stringify(host.finish)));for(const c of peers)c.send({type:'return_lobby'});await Promise.all(peers.map(c=>c.wait('round_reset')));await host.wait('room_state',m=>!m.started&&!m.finished&&m.members.length===8&&m.members.every(x=>!x.ready));for(const c of peers)c.msg=[];}row.pass=true;console.log('ROUND',JSON.stringify(row));await fs.writeFile(out,JSON.stringify(report,null,2));}
+           pass(short?'short race, reconnect, concurrent sync and hot backup':'3 consecutive full races, reconnect, concurrent sync and hot backup');for(const c of peers){c.send({type:'leave'});await c.wait('left');await c.disconnect();}const h=await health();a.equal(h.counters.engineErrors,0);a.equal(h.counters.overloads,0);a.equal(h.active,0);a.equal(h.rooms,0);report.final={counters:h.counters,metrics:h.hostMetrics};pass('zero engine errors/overloads; room released');await stop();const cold=await backup('cold',false),dest=p.join(tmp,'restored','ttr-rc25-test-data');await fs.mkdir(p.dirname(dest));await exec(process.execPath,[p.join(root,'ops/rc27/rc27-backup.cjs'),'restore',cold.file,dest,'--new-directory'],{env:{...process.env,TTR_BACKUP_KEY_HEX:key},timeout:60000});data=dest;await launch();for(const x of accounts){const s=await post('sync/state',{},x.session);a.equal(s.profile.id,x.id);a.equal(s.career.revision,1);a.deepEqual(s.career.data,career);}pass('encrypted full restore; 8 sessions and career backups survive restart');report.pass=true;
+           }catch(e){report.errors.push(e.message);process.exitCode=1;console.error('FAIL',e.message);}finally{for(const c of peers)try{c.ws?.close();}catch{}try{await stop();}catch(e){report.errors.push(e.message);process.exitCode=1;}report.pass=report.pass===true&&!report.errors.length;await fs.writeFile(out,JSON.stringify(report,null,2)+'\n');if(tmp)await fs.rm(tmp,{recursive:true,force:true});}}
+          main().catch(e=>{console.error(e.message);process.exitCode=1;});
+          RC28_SRC_6
+          cat > rc28-results/README-RC27.txt <<'RC28_SRC_7'
           TINY TRACK RIVALS — RC27 SERVER PORTABILITY LAB (NON PUBBLICARE)
           Base: RC25 SINGLE SLOT, commit b360b8955624d751ed650be07e2b1b1af6fa1fcf.
           This package adds independent administration tools. It does not change or deploy
@@ -178,22 +234,139 @@ jobs:
           this test. Rollback: preserve original deployment, environment configuration
           and persistent data; validate restore before stopping old app; no destructive
           change until explicit approval.
-          RC27_EOF_5
-          for f in rc27-results/*.cjs; do node --check "$f"; done
-          bash -n rc27-results/rc27-scheduled-backup.sh
-          test -z "$(git -C rc25 status --porcelain)"
-      - name: Backup cifrato, ripristino, monitoraggio e schema RC25 reale
+          RC28_SRC_7
+          cat > rc28-results/README-RC28-RC29.txt <<'RC28_SRC_8'
+          TINY TRACK RIVALS — RC28 FINAL INTEGRATION + RC29 ENDURANCE (NON PUBBLICARE)
+          Immutable base: b360b8955624d751ed650be07e2b1b1af6fa1fcf (RC25 SINGLE SLOT).
+          Keep RC25 netcode/scheduler; RC26BC2 adaptive netcode is not adopted.
+          RC28 adds RC27 ops tools to an isolated copy at ops/rc27; all tracked base files
+          remain byte-identical. Nothing is deployed, no branch is created, no production
+          data, Altare credentials or external backup storage are accessed. Only synthetic
+          accounts, a fresh ephemeral key and a new test database. RC27 remains a manually
+          invoked backup/restore toolkit, not an enabled production backup schedule.
+          
+          GitHub: replace ONLY .github/workflows/r45-capacity-lab.yml with the supplied
+          complete text workflow. Manual run on main. No ZIP upload. Two independent jobs
+          use the exact same base, Node 22.16.0, Docker with 1.25 or 1.50 CPU quota and
+          4 GiB memory limit. Host drives eight authenticated WebSockets; server and hot
+          backup subprocess share the container quota. Actual cpu.max must match request.
+          The server uses loopback test origin, not Altare's origin. The local smoke was
+          unrestricted by a configured test quota; it did not complete a race.
+          
+          Each job repeats 11 RC27 tests, then three consecutive complete races on Colazione
+          Turbo, using the existing RC26 pilot and authoritative slot mapping. Same lobby,
+          8 drivers, three laps each, all results must agree. Round 1 no backup; round 2
+          one intentional disconnect/resume plus backup; round 3 backup. Concurrent
+          ordinary career/profile sync reads every five seconds. Verify stale-revision
+          conflict handling, no anonymous profile, eight registered accounts, clean room
+          release, zero engine errors and overloads, and full encrypted backup/restore
+          followed by restart and authenticated read of all eight profiles and career
+          records. The ordinary career backup is NOT certification of online unlocks.
+          Capture snapshot/tick rate, P95 ping and snapshot gaps, server process RSS and
+          heap, container memory.current samples, reconnection duration, backup latency.
+          Full race minimum observed rates: 58.5 Hz physics and 17.5 Hz snapshots; these
+          are lab gates, not guarantees. Intentional disconnect duration excluded from
+          inter-snapshot gap series but included in observed average snapshot frequency.
+          Grid randomness and runner hardware may vary, so this is not a controlled
+          causal estimate of +0.25 core. One active race only. No 12-room capacity claim.
+          Docker quota simulation and three consecutive races have not been run locally.
+          Local smoke: seven integration checks passed; 11 RC27 tests passed. 16 seconds,
+          24 sync reads, 462 ms reconnect, 113 ms backup+verification; see JSON/log.
+          No external backup storage or automatic schedule enabled; RC27 archive limit
+          128 MiB remains. Do not copy real data or keys to GitHub. All lab DBs, archives,
+          keys and session tokens are temporary and not included in CI artifacts.
+          
+          Download consolidated artifact r45-rc28-29-integration-endurance-NON-PUBBLICARE
+          from GitHub even if red. Intermediate CPU artifacts are retained for diagnosis.
+          Do not deploy the isolated candidate. After successful lab validation, decide
+          whether to package ops tools into a separate deployment branch and perform
+          RC25 real play on actual devices when Altare management returns.
+          RC28_SRC_8
+          cp rc28-results/rc27-*.cjs rc28-results/rc27-*.sh "$RUNNER_TEMP/rc28-stage/ops/rc27/"
+          python - <<'PYVERIFY'
+          import os, subprocess, hashlib
+          from pathlib import Path
+          src=Path('rc25'); dst=Path(os.environ['RUNNER_TEMP'])/'rc28-stage'
+          files=subprocess.check_output(['git','-C',str(src),'ls-files','-z']).split(b'\0')
+          files=[os.fsdecode(f) for f in files if f]
+          for name in files:
+              a,b=src/name,dst/name
+              assert a.is_symlink()==b.is_symlink(),name
+              if a.is_symlink(): assert os.readlink(a)==os.readlink(b),name
+              else: assert hashlib.sha256(a.read_bytes()).digest()==hashlib.sha256(b.read_bytes()).digest(),name
+          Path('rc28-results/integration.txt').write_text(f'{len(files)} tracked base files byte-identical; only RC27 ops added.\n')
+          PYVERIFY
+          git -C rc25 diff --exit-code
+          node --check rc28-results/rc29-endurance.cjs
+          for file in "$RUNNER_TEMP/rc28-stage/ops/rc27/"*.cjs; do node --check "$file"; done
+      - name: Ripeti undici test RC27 sulla base consolidata
         shell: bash
         run: |
           set -euo pipefail
-          RC27_SERVER_ROOT="$PWD/rc25" node --test --test-concurrency=1 rc27-results/verify-rc27.cjs 2>&1 | tee rc27-results/tests.log
-          test -z "$(git -C rc25 status --porcelain)"
-          sha256sum -c rc27-results/base-sha256.txt
-      - name: Conserva diagnosi senza distribuzione
+          RC27_SERVER_ROOT="$RUNNER_TEMP/rc28-stage" node --test rc28-results/verify-rc27.cjs | tee rc28-results/rc27-tests.log
+      - name: Tre gare complete con otto account e quota CPU reale del container
+        shell: bash
+        env:
+          RC29_CPU: ${{ matrix.cpu }}
+        run: |
+          set -euo pipefail
+          docker info --format '{{.CgroupVersion}}' | tee rc28-results/docker-cgroup.txt
+          test "$(cat rc28-results/docker-cgroup.txt)" = 2
+          docker pull node:22.16.0-bookworm-slim
+          node rc28-results/rc29-endurance.cjs "$RUNNER_TEMP/rc28-stage" "$PWD/rc28-results/endurance.json" | tee rc28-results/endurance.log
+      - name: Conserva diagnosi per quota
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v4
         with:
-          name: r45-rc27-server-portability-NON-PUBBLICARE
-          path: rc27-results/
+          name: r45-rc28-29-cpu-${{ matrix.cpu }}
+          path: rc28-results/
           if-no-files-found: warn
+          retention-days: 7
+  consolidated-report:
+    if: always()
+    needs: endurance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Scarica i risultati delle due quote
+        uses: actions/download-artifact@v5
+        with:
+          pattern: r45-rc28-29-cpu-*
+          path: rc28-29-report
+      - name: Confronta i risultati senza promozione automatica
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p rc28-29-report
+          python - <<'PYREPORT'
+          from pathlib import Path
+          import json
+          root=Path('rc28-29-report'); rows=[]
+          for cpu in ['1.25','1.50']:
+              f=root/('r45-rc28-29-cpu-'+cpu)/'endurance.json'
+              if not f.exists(): rows.append({'cpu':cpu,'pass':False,'error':'missing endurance report'});continue
+              d=json.loads(f.read_text()); rs=d.get('rounds',[]); peers=[c for r in rs for c in r.get('clients',[])]
+              def extreme(key,fn):
+                  vals=[x[key] for x in peers if isinstance(x.get(key),(int,float))];return fn(vals) if vals else None
+              samples=d.get('samples',[])
+              rows.append({'cpu':cpu,'actualCpuQuota':d.get('actualCpuQuota'),'pass':d.get('pass') is True and len(rs)==3 and all(r.get('pass') and r.get('finished')==8 for r in rs),'completedRaces':sum(r.get('finished')==8 for r in rs),'minTickHz':extreme('tickHz',min),'minSnapshotHz':extreme('snapshotHz',min),'worstPingP95Ms':extreme('pingP95Ms',max),'worstGapP95Ms':extreme('gapP95Ms',max),'maxRaceRssBytes':max((s.get('rssBytes') or 0 for s in samples),default=0),'maxContainerMemoryBytes':max((m['bytes'] for r in rs for m in r.get('containerMemory',[])),default=None),'backups':[r.get('backup') for r in rs],'errors':d.get('errors',[])})
+          result={'scope':'one active race; loopback; synthetic accounts; independent hosted runners, not Altare; no deployment or capacity certification','pass':all(r['pass'] for r in rows),'rows':rows}
+          (root/'comparison-summary.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2))
+          PYREPORT
+      - name: Artifact unico per Federico
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r45-rc28-29-integration-endurance-NON-PUBBLICARE
+          path: rc28-29-report/
+          if-no-files-found: error
           retention-days: 14
+      - name: Gate finale (nessuna pubblicazione)
+        if: always()
+        shell: bash
+        env:
+          LAB_RESULT: ${{ needs.endurance.result }}
+        run: |
+          set -euo pipefail
+          test "$LAB_RESULT" = success
+          python -c 'import json; assert json.load(open("rc28-29-report/comparison-summary.json"))["pass"] is True'
