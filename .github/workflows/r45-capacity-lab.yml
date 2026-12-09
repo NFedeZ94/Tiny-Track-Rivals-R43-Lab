@@ -1,210 +1,95 @@
-name: TTR R45 RC25 SINGLE SLOT - Preflight e ramo test (NON PUBBLICARE)
+name: TTR R45 RC26 NETWORK RESILIENCE - NON PUBBLICARE
 on:
   workflow_dispatch:
-    inputs:
-      prepare_test_branch:
-        description: "Crea nuovo ramo test single slot (nessun deploy)"
-        type: boolean
-        required: true
-        default: false
 permissions:
-  contents: write
-concurrency:
-  group: r45-integration-verification
-  cancel-in-progress: false
+  contents: read
 jobs:
-  build:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
+  network-lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout RC25 SINGLE SLOT immutabile
+        uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          ref: b360b8955624d751ed650be07e2b1b1af6fa1fcf
+          path: rc25
+          persist-credentials: false
+          fetch-depth: 1
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-      - name: Recupera RC25 esatta gia collaudata
+          node-version: '22.16.0'
+      - name: Prepara laboratorio isolato
         shell: bash
         run: |
           set -euo pipefail
-          git fetch origin refs/heads/deploy-r45-rc25-real-play
-          test "$(git rev-parse FETCH_HEAD)" = 'd03cc8b17a1d68d0fe9be01075107b7491f58ddc'
-          target="$RUNNER_TEMP/rc25-single-slot"
-          git worktree add --detach "$target" 'd03cc8b17a1d68d0fe9be01075107b7491f58ddc'
-          cd "$target"
-          echo 'fdcf7a36b4c104bb3bd4ebbba2609ca83d844799fadf7e128b5bb1b1e234be05  start.cjs' | sha256sum -c -
-          test -f site/index.html
-          test -f RC25-TEST-ONLY.txt
-      - name: Applica patch single slot e verifica che il motore resti invariato
-        shell: bash
-        run: |
-          set -euo pipefail
-          target="$RUNNER_TEMP/rc25-single-slot"
-          cd "$target"
-          cat > "$RUNNER_TEMP/rc25-single-slot.patch" <<'TTRPATCH'
-          --- a/start.cjs
-          +++ b/start.cjs
-          @@ -3,18 +3,24 @@
-           const http=require('node:http'), fs=require('node:fs'), path=require('node:path'),os=require('node:os');
-           const {fork}=require('node:child_process'),{randomBytes}=require('node:crypto');
-           const REAL=process.env.TTR_R45_REAL_PLAY==='1';
-          +const SINGLE=process.env.TTR_RC25_SINGLE_SLOT==='1';
-          +const SINGLE_ORIGIN='https://tiny-track-rivals-online.go.altare.global';
-          +if(SINGLE&&(!REAL||process.env.TTR_RC25_BACKUP_CONFIRMED!=='1'||process.env.TTR_RC25_ORIGIN!==SINGLE_ORIGIN))throw Error('RC25 single slot requires real play, explicit backup confirmation and exact existing origin');
-          +if(REAL&&!SINGLE&&process.env.TTR_RC25_ORIGIN===SINGLE_ORIGIN)throw Error('RC25 existing origin requires explicit single slot mode');
-          +const TEST_DIR=SINGLE?'ttr-rc25-single-slot-test-data':'ttr-rc25-test-data';
-          +const MARKER_TEXT=SINGLE?'RC25 SINGLE SLOT TEST ONLY\n':'RC25 ISOLATED TEST ONLY\n';
-           if(REAL){for(const [k,v] of Object.entries({TTR_LAB_PACED_LOOP:'0',TTR_LAB_ROOM_SLICE_MS:'3',TTR_LAB_SNAPSHOT_HZ:'20',TTR_LAB_SNAPSHOT_FAST:'1',TTR_MAX_ROOMS:'2',TTR_MAX_ACTIVE_RACES:'1',TTR_MAX_QUEUE:'8'})){if(process.env[k]!==undefined&&process.env[k]!==v)throw Error('RC25 real play requires '+k+'='+v);process.env[k]=v;}}
-           const {createService}=require('./race/server.js'),Ranked=require('./race/ranked-runtime.cjs'),Durable=require('./race/durable-finish.cjs');
-           const PORT=Number(process.env.PORT||process.env.SERVER_PORT||10000);
-           if(!Number.isInteger(PORT)||PORT<1||PORT>65535)throw Error('Invalid public port');
-           if(process.env.TTR_R45_ISOLATED!=='1'||!process.env.TTR_DATA_DIR)throw Error('R45 candidate requires explicit isolated data directory');
-          -if(REAL&&(process.env.TTR_R45_PUBLIC==='1'||!path.isAbsolute(process.env.TTR_DATA_DIR)||path.basename(process.env.TTR_DATA_DIR)!=='ttr-rc25-test-data'))throw Error('RC25 requires a separate absolute ttr-rc25-test-data directory; never use production data');
-          +if(REAL&&(process.env.TTR_R45_PUBLIC==='1'||!path.isAbsolute(process.env.TTR_DATA_DIR)||path.basename(process.env.TTR_DATA_DIR)!==TEST_DIR))throw Error('RC25 requires a separate absolute '+TEST_DIR+' directory; never use production data');
-           const DATA=path.resolve(process.env.TTR_DATA_DIR);if(DATA===path.join(os.homedir(),'.ttr-r44-data')||DATA==='/data')throw Error('Production data directory forbidden');
-           process.umask(0o077);fs.mkdirSync(DATA,{recursive:true,mode:0o700});
-          -if(REAL){if(fs.realpathSync(DATA)!==DATA)throw Error('RC25 test directory must not be a symlink');const marker=path.join(DATA,'.rc25-test-only');if(!fs.existsSync(marker)){if(fs.readdirSync(DATA).length)throw Error('RC25 refuses existing unmarked data directory');fs.writeFileSync(marker,'RC25 ISOLATED TEST ONLY\n',{flag:'wx',mode:0o600});}else if(fs.lstatSync(marker).isSymbolicLink()||fs.readFileSync(marker,'utf8')!=='RC25 ISOLATED TEST ONLY\n')throw Error('Invalid RC25 isolation marker');for(const n of ['pilots.db','pilots.db-wal','pilots.db-shm','outbox']){const f=path.join(DATA,n);if(fs.existsSync(f)&&fs.lstatSync(f).isSymbolicLink())throw Error('RC25 refuses linked data');}}
-          +if(REAL){if(fs.realpathSync(DATA)!==DATA)throw Error('RC25 test directory must not be a symlink');const marker=path.join(DATA,'.rc25-test-only');if(!fs.existsSync(marker)){if(fs.readdirSync(DATA).length)throw Error('RC25 refuses existing unmarked data directory');fs.writeFileSync(marker,MARKER_TEXT,{flag:'wx',mode:0o600});}else if(fs.lstatSync(marker).isSymbolicLink()||fs.readFileSync(marker,'utf8')!==MARKER_TEXT)throw Error('Invalid RC25 isolation marker');for(const n of ['pilots.db','pilots.db-wal','pilots.db-shm','outbox']){const f=path.join(DATA,n);if(fs.existsSync(f)&&fs.lstatSync(f).isSymbolicLink())throw Error('RC25 refuses linked data');}}
-           const origins=REAL?[process.env.TTR_RC25_ORIGIN]:[...new Set(['http://127.0.0.1:8765',...(process.env.TTR_ALLOWED_ORIGINS||'').split(',').map(s=>s.trim()).filter(Boolean)])];
-           if(REAL&&!origins[0])throw Error('TTR_RC25_ORIGIN required');
-          -for(const o of origins){const u=new URL(o);if(!REAL&&!['127.0.0.1','localhost'].includes(u.hostname))throw Error('Non-local origin forbidden in R45 candidate');if(REAL&&(u.hostname.endsWith('.github.io')||u.hostname==='tiny-track-rivals-online.go.altare.global'))throw Error('RC25 requires a distinct test origin, never the existing game');if(u.origin!==o||!(u.protocol==='https:'||u.protocol==='http:'&&['127.0.0.1','localhost'].includes(u.hostname)))throw Error('Invalid allowed origin');}
-          +for(const o of origins){const u=new URL(o);if(!REAL&&!['127.0.0.1','localhost'].includes(u.hostname))throw Error('Non-local origin forbidden in R45 candidate');if(REAL&&(u.hostname.endsWith('.github.io')||(!SINGLE&&u.hostname==='tiny-track-rivals-online.go.altare.global')))throw Error('RC25 requires a distinct test origin, never the existing game');if(u.origin!==o||!(u.protocol==='https:'||u.protocol==='http:'&&['127.0.0.1','localhost'].includes(u.hostname)))throw Error('Invalid allowed origin');}
-           const serveSite=REAL?require('./r45-real-play-static.cjs').staticHandler(path.join(__dirname,'site')):null;
-           const secret=randomBytes(32).toString('base64url');
-           const child=fork(path.join(__dirname,'cloud-worker.cjs'),[],{env:{...process.env,TTR_R44_ORIGINS:JSON.stringify(origins),TTR_DB_PATH:path.join(DATA,'pilots.db'),TTR_RACE_HOST_SECRET:secret,TTR_GHOST_ALL_PAIRS:'0',TTR_ENABLE_R39_VALIDATOR:'0'},stdio:['ignore','inherit','inherit','ipc']});
-          @@ -35,6 +41,6 @@
-            service=createService({origins,maxActive:Number(process.env.TTR_MAX_ACTIVE_RACES||1),rankedHost:ranked,eventsEnabled:true,eventRewardsEnabled:true,eliminationEnabled:true,requireRegistered:true});
-            const licenseHeartbeat=setInterval(()=>{if(child.connected)child.send({type:'license-budget',allow:service.licenseBudget()});},1000);licenseHeartbeat.unref();
-            const original=service.server.listeners('request');if(original.length!==1)throw Error('Unexpected HTTP handler');service.server.removeListener('request',original[0]);
-          - service.server.on('request',(req,res)=>{res.setHeader('X-TTR-Deployment',REAL?'R45-RC25-REAL-PLAY-TEST':'R44-ONLINE-RECONNECT');res.setHeader('X-TTR-Gameplay','R45-DRIVING-C6');res.setHeader('X-TTR-Account-Policy','registered-only-v1');res.setHeader('X-TTR-Polish','R44-FINAL-1');if(req.url==='/cloud/health'||req.url?.startsWith('/v1/'))return cloudProxy(req,res);if(req.url?.startsWith('/internal/')){res.writeHead(404,{'Cache-Control':'no-store'});return res.end('Not found');}if(serveSite&&serveSite(req,res))return;return original[0].call(service.server,req,res);});
-          + service.server.on('request',(req,res)=>{res.setHeader('X-TTR-Deployment',SINGLE?'R45-RC25-SINGLE-SLOT-TEST':REAL?'R45-RC25-REAL-PLAY-TEST':'R44-ONLINE-RECONNECT');res.setHeader('X-TTR-Gameplay','R45-DRIVING-C6');res.setHeader('X-TTR-Account-Policy','registered-only-v1');res.setHeader('X-TTR-Polish','R44-FINAL-1');if(req.url==='/cloud/health'||req.url?.startsWith('/v1/'))return cloudProxy(req,res);if(req.url?.startsWith('/internal/')){res.writeHead(404,{'Cache-Control':'no-store'});return res.end('Not found');}if(serveSite&&serveSite(req,res))return;return original[0].call(service.server,req,res);});
-            service.server.on('error',e=>{console.error('Race startup failed:',e.code||e.message);stop(1);});service.server.listen(PORT,REAL?'0.0.0.0':'127.0.0.1',()=>{clearTimeout(startupTimer);console.log('TTR R44 online listening on '+PORT+' (bounded active races; cloud isolated; verified ghost upload disabled)');ranked.drain().catch(e=>console.warn('Outbox:',e.message));});
-            }catch(e){console.error('Startup failed:',e.message);stop(1);}});
-          TTRPATCH
-          git apply --check "$RUNNER_TEMP/rc25-single-slot.patch"
-          git apply "$RUNNER_TEMP/rc25-single-slot.patch"
-          echo 'e78827180b60e2408cb77f4dc58bb7ea8ddb46bbed541c7d347491b4faa4d1f7  start.cjs' | sha256sum -c -
-          test "$(git diff --name-only)" = 'start.cjs'
-          node --check start.cjs
-          npm ci --ignore-scripts
-          cat > verify-rc25-single-slot.cjs <<'TTRTEST'
+          test "$(git -C rc25 rev-parse HEAD)" = b360b8955624d751ed650be07e2b1b1af6fa1fcf
+          test -f rc25/RC25-TEST-ONLY.txt
+          test -f rc25/race/server.js
+          test -f rc25/site/lab-r22d/js/21-online-netcode.js
+          mkdir -p rc26-results
+          git -C rc25 rev-parse HEAD > rc26-results/base-commit.txt
+          sha256sum rc25/race/server.js rc25/site/lab-r22d/js/21-online-netcode.js > rc26-results/base-sha256.txt
+          cat > rc26-results/rc26-network.cjs <<'RC26_EOF'
           'use strict';
-          const test=require('node:test'),a=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),net=require('node:net');
-          const {spawn,spawnSync}=require('node:child_process'),{randomBytes}=require('node:crypto');
-          const server=process.env.RC25_SERVER_ROOT||path.join(process.env.R45_STAGE,'server'),start=path.join(server,'start.cjs');
-          const {staticHandler}=require(path.join(server,'r45-real-play-static.cjs'));
-          const wait=ms=>new Promise(r=>setTimeout(r,ms));
-          function freePort(){return new Promise(r=>{const s=net.createServer();s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>r(p));});});}
-          function handshake(port,origin){return new Promise((resolve,reject)=>{const s=net.connect(port,'127.0.0.1');let b='';const timer=setTimeout(()=>{s.destroy();reject(Error('WS timeout'));},4000);s.on('error',e=>{clearTimeout(timer);reject(e);});s.on('connect',()=>s.write(`GET /ws-r16 HTTP/1.1\r\nHost: 127.0.0.1:${port}\r\nOrigin: ${origin}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: ${randomBytes(16).toString('base64')}\r\nSec-WebSocket-Version: 13\r\n\r\n`));s.on('data',d=>{b+=d.toString('latin1');if(b.includes('\r\n\r\n')){clearTimeout(timer);s.destroy();resolve(Number(b.split(' ')[1]));}});});}
-          function environment(base,origin){const env={...process.env,TTR_R45_REAL_PLAY:'1',TTR_R45_ISOLATED:'1',TTR_DATA_DIR:base,TTR_RC25_ORIGIN:origin};for(const k of ['TTR_LAB_PACED_LOOP','TTR_LAB_ROOM_SLICE_MS','TTR_LAB_SNAPSHOT_HZ','TTR_LAB_SNAPSHOT_FAST','TTR_MAX_ROOMS','TTR_MAX_ACTIVE_RACES','TTR_MAX_QUEUE','TTR_R45_PUBLIC','TTR_RC25_SINGLE_SLOT','TTR_RC25_BACKUP_CONFIRMED'])delete env[k];return env;}
-          test('RC25 refuses production path, old unmarked data, previous origin and paced scheduler',()=>{const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'rc25-guard-'));try{const dir=path.join(tmp,'ttr-rc25-test-data');fs.mkdirSync(dir);fs.writeFileSync(path.join(dir,'pilots.db'),'do not touch');const env=environment(dir,'http://127.0.0.1:8765');for(const [e,expected] of [[{...env,TTR_DATA_DIR:tmp},/separate absolute/],[env,/unmarked/],[{...env,TTR_LAB_PACED_LOOP:'1'},/requires TTR_LAB_PACED_LOOP=0/]]){const r=spawnSync(process.execPath,[start],{env:e,encoding:'utf8',timeout:5000});a.notEqual(r.status,0);a.match(r.stderr,expected);}a.equal(fs.readFileSync(path.join(dir,'pilots.db'),'utf8'),'do not touch');fs.rmSync(dir,{recursive:true});const r=spawnSync(process.execPath,[start],{env:{...env,TTR_RC25_ORIGIN:'https://nfedez94.github.io'},encoding:'utf8',timeout:5000});a.notEqual(r.status,0);a.match(r.stderr,/distinct test origin/);}finally{fs.rmSync(tmp,{recursive:true,force:true});}});
-          test('RC25 standalone gateway, same-origin client, real WS, registration, ticket, restart and range support',{timeout:35000},async()=>{const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'rc25-live-'));const dir=path.join(tmp,'ttr-rc25-test-data');let child;const port=await freePort(),url=`http://127.0.0.1:${port}`,env={...environment(dir,url),PORT:String(port)};let logs='';async function stop(){if(!child)return;const x=child;child=null;if(x.exitCode!==null)return;x.kill('SIGTERM');for(let i=0;i<60&&x.exitCode===null;i++)await wait(100);if(x.exitCode===null)x.kill('SIGKILL');}async function launch(){child=spawn(process.execPath,[start],{env,stdio:['ignore','pipe','pipe']});child.stdout.on('data',b=>logs+=b);child.stderr.on('data',b=>logs+=b);for(let i=0;i<120;i++){try{const r=await fetch(url+'/health');if(r.ok)return r;}catch{}if(child.exitCode!==null)break;await wait(100);}throw Error(logs);}async function post(action,data={},token,origin=url){return fetch(url+'/v1/'+action,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(data)});}try{const r=await launch();a.equal(r.headers.get('x-ttr-deployment'),'R45-RC25-REAL-PLAY-TEST');const h=await r.json();a.equal(h.tickHz,60);a.equal(h.snapshotHz,20);a.equal(h.roomSliceMs,3);a.equal(h.snapshotFast,true);a.equal(h.pacedLoop,false);a.equal(h.limits.activeRaces,1);a.equal(h.limits.rooms,2);a.equal(h.limits.maxQueue,8);a.equal(h.vehicles,20);a.equal(h.tracks.length,12);a.equal((await fetch(url+'/cloud/health')).status,200);a.match(await(await fetch(url+'/')).text(),/Tiny Track Rivals/i);a.match(await(await fetch(url+'/lab-r22d/js/r22-config.js')).text(),/location.host/);a.match(await(await fetch(url+'/js/41-r31-config.js')).text(),/location.origin/);a.equal((await fetch(url+'/server/start.cjs')).status,404);a.equal((await fetch(url+'/internal/race/admit')).status,404);a.equal((await fetch(url+'/index.html',{headers:{Range:'bytes=0-9'}})).status,206);a.equal(await handshake(port,url),101);a.notEqual(await handshake(port,'https://evil.example'),101);a.equal((await post('register',{name:'Not allowed'},null,'https://evil.example')).status,403);const response=await post('register',{name:'RC25 Pilot',cosmetic:{avatar:13}});a.equal(response.status,200);const registered=(await response.json()).data;a.equal((await post('race/ticket',{},registered.session)).status,200);await stop();await launch();const profile=await post('profile',{},registered.session);a.equal(profile.status,200);a.equal((await profile.json()).data.id,registered.profile.id);}finally{await stop();fs.rmSync(tmp,{recursive:true,force:true});}});
-
-          test('RC25 single-slot gateway: old domain, isolated registration, restart, legacy origin denied',{timeout:35000},async()=>{const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'rc25-live-'));const dir=path.join(tmp,'ttr-rc25-single-slot-test-data');let child;const port=await freePort(),url=`http://127.0.0.1:${port}`,origin='https://tiny-track-rivals-online.go.altare.global',env={...environment(dir,origin),PORT:String(port),TTR_RC25_SINGLE_SLOT:'1',TTR_RC25_BACKUP_CONFIRMED:'1'};const sentinel=path.join(tmp,'production.db');fs.writeFileSync(sentinel,'old data');let logs='';async function stop(){if(!child)return;const x=child;child=null;if(x.exitCode!==null)return;x.kill('SIGTERM');for(let i=0;i<60&&x.exitCode===null;i++)await wait(100);if(x.exitCode===null)x.kill('SIGKILL');}async function launch(){child=spawn(process.execPath,[start],{env,stdio:['ignore','pipe','pipe']});child.stdout.on('data',b=>logs+=b);child.stderr.on('data',b=>logs+=b);for(let i=0;i<120;i++){try{const r=await fetch(url+'/health');if(r.ok)return r;}catch{}if(child.exitCode!==null)break;await wait(100);}throw Error(logs);}async function post(action,data={},token,requestOrigin=origin){return fetch(url+'/v1/'+action,{method:'POST',headers:{Origin:requestOrigin,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(data)});}try{const r=await launch();a.equal(r.headers.get('x-ttr-deployment'),'R45-RC25-SINGLE-SLOT-TEST');const h=await r.json();a.equal(h.tickHz,60);a.equal(h.snapshotHz,20);a.equal(h.roomSliceMs,3);a.equal(h.snapshotFast,true);a.equal(h.pacedLoop,false);a.equal(h.limits.activeRaces,1);a.equal(h.limits.rooms,2);a.equal(h.limits.maxQueue,8);a.equal(h.vehicles,20);a.equal(h.tracks.length,12);a.equal((await fetch(url+'/cloud/health')).status,200);a.match(await(await fetch(url+'/')).text(),/Tiny Track Rivals/i);a.match(await(await fetch(url+'/lab-r22d/js/r22-config.js')).text(),/location.host/);a.match(await(await fetch(url+'/js/41-r31-config.js')).text(),/location.origin/);a.equal((await fetch(url+'/server/start.cjs')).status,404);a.equal((await fetch(url+'/internal/race/admit')).status,404);a.equal((await fetch(url+'/index.html',{headers:{Range:'bytes=0-9'}})).status,206);a.equal(await handshake(port,origin),101);a.notEqual(await handshake(port,'https://evil.example'),101);a.notEqual(await handshake(port,'https://nfedez94.github.io'),101);a.equal((await post('register',{name:'Legacy client'},null,'https://nfedez94.github.io')).status,403);a.equal((await post('register',{name:'Not allowed'},null,'https://evil.example')).status,403);const response=await post('register',{name:'RC25 Pilot',cosmetic:{avatar:13}});a.equal(response.status,200);const registered=(await response.json()).data;a.equal((await post('race/ticket',{},registered.session)).status,200);await stop();await launch();const profile=await post('profile',{},registered.session);a.equal(profile.status,200);a.equal((await profile.json()).data.id,registered.profile.id);a.equal(fs.readFileSync(sentinel,'utf8'),'old data');a.equal(fs.readFileSync(path.join(dir,'.rc25-test-only'),'utf8'),'RC25 SINGLE SLOT TEST ONLY\n');a.ok(fs.existsSync(path.join(dir,'pilots.db')));}finally{await stop();fs.rmSync(tmp,{recursive:true,force:true});}});
-
-          test('single-slot safeguards: require opt-in and exact origin, backup confirmation and fresh isolated directory',()=>{
-           const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'rc25-single-guard-'));
-           try {
-            const dir=path.join(tmp,'ttr-rc25-single-slot-test-data'), origin='https://tiny-track-rivals-online.go.altare.global';
-            const env={...environment(dir,origin),TTR_RC25_SINGLE_SLOT:'1',TTR_RC25_BACKUP_CONFIRMED:'1'};
-            const cases=[
-             [{...env,TTR_RC25_SINGLE_SLOT:'0'},/requires explicit single slot mode/],
-             [{...env,TTR_RC25_BACKUP_CONFIRMED:'0'},/explicit backup confirmation/],
-             [{...env,TTR_R45_REAL_PLAY:'0'},/explicit backup confirmation/],
-             [{...env,TTR_RC25_ORIGIN:'https://nfedez94.github.io'},/exact existing origin/],
-             [{...env,TTR_DATA_DIR:path.join(tmp,'ttr-rc25-test-data')},/separate absolute/],
-             [{...env,TTR_DATA_DIR:'relative/ttr-rc25-single-slot-test-data'},/separate absolute/],
-             [{...env,TTR_R45_PUBLIC:'1'},/separate absolute/],
-             [{...env,TTR_LAB_PACED_LOOP:'1'},/requires TTR_LAB_PACED_LOOP=0/]
-            ];
-            function reject(e,expected){const r=spawnSync(process.execPath,[start],{env:e,encoding:'utf8',timeout:5000});a.notEqual(r.status,0);a.match(r.stderr,expected);}
-            for(const [e,expected] of cases)reject(e,expected);
-            a.equal(fs.existsSync(dir),false);
-            fs.mkdirSync(dir);fs.writeFileSync(path.join(dir,'pilots.db'),'do not touch');reject(env,/unmarked/);a.equal(fs.readFileSync(path.join(dir,'pilots.db'),'utf8'),'do not touch');
-            fs.writeFileSync(path.join(dir,'.rc25-test-only'),'RC25 ISOLATED TEST ONLY\n');reject(env,/Invalid RC25 isolation marker/);
-            fs.rmSync(dir,{recursive:true});fs.mkdirSync(path.join(tmp,'other'));fs.symlinkSync(path.join(tmp,'other'),dir);reject(env,/must not be a symlink/);
-           } finally {fs.rmSync(tmp,{recursive:true,force:true});}
-          });
-          TTRTEST
-          cat > README-RC25-SINGLE-SLOT.txt <<'TTRREADME'
-          TINY TRACK RIVALS — RC25 SINGLE SLOT (TEST ONLY)
-          Base: deploy-r45-rc25-real-play @ d03cc8b17a1d68d0fe9be01075107b7491f58ddc
-          Only start.cjs is changed in executable runtime. The RC21 cooperative scheduler,
-          RC22 encoder, RC23 interpolation and RC24 telemetry remain unchanged.
-
-          This mode is a temporary replacement of the currently allocated Altare app,
-          NOT a second application and NOT a production upgrade. Existing production
-          clients will be unable to connect during the test. This is not a private portal.
-          Before deployment:
-          1. Recover verified access to the existing Altare application.
-          2. Record current branch/commit, install/start commands, runtime, env (store
-             secrets privately), resource configuration and persistent storage paths.
-          3. Create an application snapshot and verify restore is available. Export an
-             external recoverable backup of the existing database and associated durable
-             data. For SQLite use a consistent backup (SQLite online backup or stopped
-             writer with WAL handled); do not copy only a live .db file. Never upload
-             actual account data or credentials to a public GitHub repository.
-          4. Confirm the deployment and rollback preserve the existing disk and that a
-             new separate writable directory is available. Do not delete the app or disk.
-          5. Only after these checks, schedule a short test maintenance window and select
-             the new branch deploy-r45-rc25-single-slot. No automatic Altare deploy.
-
-          Runtime: Node 22 (>=22.13 <23), root /, npm ci, npm start, health /health.
-          Set the following environment variables for the test only:
-          TTR_R45_REAL_PLAY=1
-          TTR_R45_ISOLATED=1
-          TTR_RC25_SINGLE_SLOT=1
-          TTR_RC25_BACKUP_CONFIRMED=1 (manual acknowledgement; NOT proof of a backup)
-          TTR_RC25_ORIGIN=https://tiny-track-rivals-online.go.altare.global
-          TTR_DATA_DIR=<verified absolute fresh writable directory>/ttr-rc25-single-slot-test-data
-          Do not set TTR_R45_PUBLIC=1. Remove conflicting lab override values; do not
-          replace unrelated settings blindly. No production DB import. The startup guard
-          requires the exact origin, isolated data directory basename and acknowledgement.
-          It refuses non-empty unmarked directories and symlinked data paths.
-
-          Health checks: /health header X-TTR-Deployment: R45-RC25-SINGLE-SLOT-TEST;
-          60 Hz tick, 20 Hz snapshot, roomSliceMs=3, snapshotFast=true, pacedLoop=false,
-          limits.activeRaces=1, limits.rooms=2, limits.maxQueue=8. /cloud/health must pass.
-          Use https://tiny-track-rivals-online.go.altare.global/ in a fresh browser session,
-          not the existing GitHub Pages game. Test accounts only, no real data. Origin
-          checking is not access control; share the test URL only with testers and keep
-          the test window limited. Test 2, 4, then 8 real players; collect race diagnostics.
-
-          Rollback: stop test, restore previous deployment AND its exact environment and
-          persistent disk configuration; restore backup only if required. Verify original
-          /health, /cloud/health, existing test/production account access and old client.
-          The rollback is an operator procedure; not an automated restoration or guarantee.
-          TTRREADME
-          RC25_SERVER_ROOT="$target" node --test --test-concurrency=1 verify-rc25-single-slot.cjs | tee "$GITHUB_WORKSPACE/r45-rc25-single-slot-tests.log"
-          git diff --stat | tee "$GITHUB_WORKSPACE/r45-rc25-single-slot-diff.txt"
-          cp README-RC25-SINGLE-SLOT.txt "$GITHUB_WORKSPACE/r45-rc25-single-slot-instructions.txt"
-          test "$(git diff --name-only)" = 'start.cjs'
-      - name: Prepara nuovo ramo single slot (opzionale)
-        if: ${{ inputs.prepare_test_branch == true }}
+          // Lab only: actual TCP/WebSocket streams through a bounded, ordered byte relay.
+          // Loss is NOT injected: stallChance models retransmission-like blocking per TCP read.
+          const net=require('node:net'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+          const root=path.resolve(process.argv[2]||'.'),out=process.argv[3]||'rc26-report.json';
+          const race=fs.existsSync(path.join(root,'race/server.js'))?path.join(root,'race'):path.join(root,'server/race');
+          const site=path.join(root,'site/lab-r22d/js/21-online-netcode.js');
+          for(const [k,v] of Object.entries({TTR_LAB_PACED_LOOP:'0',TTR_LAB_ROOM_SLICE_MS:'3',TTR_LAB_SNAPSHOT_HZ:'20',TTR_LAB_SNAPSHOT_FAST:'1',TTR_MAX_ROOMS:'2',TTR_MAX_ACTIVE_RACES:'1',TTR_MAX_QUEUE:'8'}))process.env[k]=v;
+          const {createService}=require(path.join(race,'server.js')),B=require(path.join(race,'snapshot-binary.js')),W=require(path.join(race,'snapshot-wire.js'));
+          const context={window:{}};vm.runInNewContext(fs.readFileSync(site,'utf8'),context);const N=context.window.TTROnlineNet;
+          const sleep=ms=>new Promise(r=>setTimeout(r,ms)),q=(a,p=.95)=>a.length?+a.slice().sort((x,y)=>x-y)[Math.ceil(a.length*p)-1].toFixed(2):null,max=a=>a.length?+Math.max(...a).toFixed(2):null;
+          const scenarios=[{name:'ottimo',rtt:20,jitter:2,stallChance:0,stallMs:0},{name:'buono',rtt:40,jitter:5,stallChance:0,stallMs:0},{name:'normale',rtt:60,jitter:10,stallChance:.005,stallMs:180},{name:'instabile',rtt:90,jitter:25,stallChance:.01,stallMs:300},{name:'critico',rtt:150,jitter:40,stallChance:.03,stallMs:450}];
+          function rng(seed){return()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
+          async function relay(port,s,seed){const sockets=new Set(),timers=new Set(),random=rng(seed),stats={stalls:0,bytes:0,maxQueue:0,overflow:0};let serial=0;
+           const server=net.createServer(client=>{const upstream=net.connect(port,'127.0.0.1');client.setNoDelay(true);upstream.setNoDelay(true);sockets.add(client);sockets.add(upstream);const clean=()=>{client.destroy();upstream.destroy();sockets.delete(client);sockets.delete(upstream);};client.on('error',clean);upstream.on('error',clean);client.on('close',clean);upstream.on('close',clean);
+            function lane(src,dst){let queue=[],pending=0,timer=null,lastDue=0;const rand=rng(seed+ ++serial*977);function pump(){if(timer||!queue.length||dst.destroyed)return;timer=setTimeout(()=>{timers.delete(timer);timer=null;if(dst.destroyed)return;const now=performance.now();while(queue.length&&queue[0].due<=now+1){const x=queue.shift();pending-=x.data.length;if(!dst.write(x.data)){dst.once('drain',pump);return;}}pump();},Math.max(1,queue[0].due-performance.now()));timers.add(timer);}
+             src.on('data',data=>{stats.bytes+=data.length;let delay=Math.max(0,s.rtt/2+(rand()*2-1)*s.jitter);if(rand()<s.stallChance){stats.stalls++;delay+=s.stallMs;}const due=Math.max(lastDue,performance.now()+delay);lastDue=due;pending+=data.length;stats.maxQueue=Math.max(stats.maxQueue,pending);if(pending>2*1024*1024){stats.overflow++;return clean();}queue.push({data,due});pump();});src.on('close',()=>{if(timer){clearTimeout(timer);timers.delete(timer);timer=null;}queue=[];});}
+           lane(client,upstream);lane(upstream,client);});await new Promise(r=>server.listen(0,'127.0.0.1',r));return {port:server.address().port,stats,close:async()=>{for(const t of timers)clearTimeout(t);for(const socket of sockets)socket.destroy();await new Promise(r=>server.close(r));}};}
+          async function run(s,count,track,seed){const svc=createService({allowNoOrigin:true}),peers=[];let proxy,measurement=false;const reports=[];try{await new Promise(r=>svc.server.listen(0,'127.0.0.1',r));proxy=await relay(svc.server.address().port,s,seed);
+           function peer(slot){const ws=new WebSocket(`ws://127.0.0.1:${proxy.port}/ws-r16`);ws.binaryType='arraybuffer';const w=W.decoder(),messages=[],gaps=[],acks=[],pings=[],lag=[],pending=new Map(),pingAt=new Map(),t=N.timeline();let errors=0,last=null,lastAck=-1,lastArrival=null,frames=0,local=0,remote=0,held=0,prevLocal=null,prevRemote=null,powerAck=0;const p={ws,send:d=>ws.send(JSON.stringify({...d,ruleset:'R45-DRIVING-C6'})),wait:async(type,fn=()=>true)=>{const end=performance.now()+15000;while(performance.now()<end){const k=messages.findIndex(x=>x?.type===type&&fn(x));if(k>=0)return messages.splice(k,1)[0];await sleep(10);}throw Error('timeout '+type+' '+slot);},report:()=>({slot,snapshots:frames,decodeOrOrderErrors:errors,ackSamples:acks.length,ackP95Ms:q(acks),pingP95Ms:q(pings),gapP95Ms:q(gaps),gapMaxMs:max(gaps),remoteLagP95Ms:q(lag),heldFrames:held,localHeldFrames:t.localHeldFrames,powerAck,finalAck:lastAck}),pending,pingAt};
+           ws.onmessage=e=>{try{let m=typeof e.data==='string'?JSON.parse(e.data):B.decode(e.data);if(!m){errors++;return;}if(m.type==='snapshot'||m.type==='snapshot_delta'){m=w.decode(m);if(!m){errors++;return;}const now=performance.now(),tick=m.state.tick;if(last!==null&&tick<=last){errors++;return;}last=tick;if(measurement){frames++;if(lastArrival!==null)gaps.push(now-lastArrival);lastArrival=now;N.observe(t,tick,now);const ack=m.state.inputAcks[slot];if(ack<lastAck)errors++;if(pending.has(ack))acks.push(now-pending.get(ack));for(const seq of pending.keys())if(seq<=ack)pending.delete(seq);lastAck=ack;}if(!measurement||messages.length<2)messages.push(m);return;}if(m.type==='pong'&&pingAt.has(m.seq)){pings.push(performance.now()-pingAt.get(m.seq));pingAt.delete(m.seq);}if(m.type==='action_ack')powerAck++;if(m.type==='error')errors++;if(messages.length<200)messages.push(m);}catch(e){errors++;}};
+           p.render=()=>{if(!measurement||t.lastTick===null)return;const now=performance.now(),latest=t.lastTick*1000/60;remote=N.playback(t,now,1/60);local=N.localPlayback(t,now,s.rtt,1/60);if(prevRemote!==null&&remote<prevRemote-1e-6||prevLocal!==null&&local<prevLocal-1e-6||remote>latest+100+1e-6||local>latest+100+1e-6)errors++;if(prevRemote!==null&&remote<=prevRemote+1e-6)held++;prevRemote=remote;prevLocal=local;lag.push(Math.max(0,now-t.offset-remote));};peers.push(p);return p;}
+           const host=peer(0);await host.wait('hello');host.send({type:'snapshot_mode',mode:'binary-v2'});host.send({type:'create',name:'Pilot0',car:0,capacity:count,track});const j=await host.wait('joined');await Promise.all(Array.from({length:count-1},async(_,i)=>{const p=peer(i+1);await p.wait('hello');p.send({type:'snapshot_mode',mode:'binary-v2'});p.send({type:'join',name:'Pilot'+(i+1),car:0,code:j.code});await p.wait('joined');}));for(const p of peers)p.send({type:'ready',ready:true});await host.wait('room_state',d=>d.members.length===count&&d.members.every(m=>m.ready));host.send({type:'start'});await Promise.all(peers.map(async p=>{await p.wait('start');p.send({type:'loaded',track});}));await host.wait('all_loaded');await Promise.all(peers.map(p=>p.wait('snapshot')));await sleep(3200);measurement=true;
+           let seq=0,renderTimer=setInterval(()=>peers.forEach(p=>p.render()),1000/60);try{const duration=Number(process.env.RC26_DURATION_MS||5000),begin=performance.now();while(performance.now()-begin<duration){seq++;for(const [i,p] of peers.entries()){p.pending.set(seq,performance.now());p.send({type:'input',seq,steer:Math.sin(seq*.15+i)*.6,gas:seq%30<25,brake:seq%30>=25});if(seq%10===1){p.pingAt.set(seq,performance.now());p.send({type:'ping',seq});}if(seq===15)p.send({type:'action',action:'item',id:1,expected:'turbo'});}await sleep(50);}await sleep(s.rtt+2*s.stallMs+500);}finally{clearInterval(renderTimer);}for(const p of peers)reports.push(p.report());const h=await(await fetch(`http://127.0.0.1:${svc.server.address().port}/health`)).json();const failures=[];for(const p of reports){if(p.decodeOrOrderErrors||p.snapshots<20||p.finalAck!==seq||!p.powerAck)failures.push(p);}if(h.counters.engineErrors||h.runningPlayers!==count||proxy.stats.overflow||h.pacedLoop!==false||h.snapshotHz!==20||h.roomSliceMs!==3||!h.snapshotFast)failures.push({health:h});return {scenario:s.name,seed,track,count,inputsPerPeer:seq,relay:proxy.stats,peers:reports,server:{runningPlayers:h.runningPlayers,engineErrors:h.counters.engineErrors,overloads:h.counters.overloads,dispatchGapMaxMs:h.hostMetrics.snapshotDispatchGapMaxMs},pass:!failures.length,failures};
+           }finally{measurement=false;for(const p of peers)p.ws.close();if(proxy)await proxy.close();await svc.close();}}
+          (async()=>{const matrix=process.env.RC26_MATRIX==='full'?scenarios.flatMap((s,i)=>[2,4,8].map(n=>({s,n,track:['colazione-turbo','box-di-biliardo','desk-drift','bagno-sprint','market-rush'][i]}))):scenarios.map((s,i)=>({s,n:[2,4,8,8,8][i],track:['colazione-turbo','box-di-biliardo','desk-drift','bagno-sprint','market-rush'][i]}));const report={schema:1,transport:'ordered TCP byte relay; simulated retransmission-like stalls, not actual packet loss',scope:'real loopback WebSocket, real race engine, standalone client presentation clocks; no browser rendering or full client prediction',base:'RC25 / RC23 scheduler / RC24 telemetry',durationMs:Number(process.env.RC26_DURATION_MS||5000),results:[]};for(const [i,m] of matrix.entries()){try{const r=await run(m.s,m.n,m.track,26001+i);report.results.push(r);console.log(JSON.stringify({scenario:r.scenario,count:r.count,pass:r.pass,pingP95:max(r.peers.map(p=>p.pingP95Ms)),gapMax:max(r.peers.map(p=>p.gapMaxMs)),ackP95:max(r.peers.map(p=>p.ackP95Ms)),stalls:r.relay.stalls,failures:r.failures}));}catch(e){report.results.push({scenario:m.s.name,count:m.n,pass:false,error:String(e.stack)});console.error(e);}fs.writeFileSync(out,JSON.stringify(report,null,2));}if(report.results.some(r=>!r.pass))process.exitCode=1;})().catch(e=>{console.error(e);process.exitCode=1;});
+          RC26_EOF
+          node --check rc26-results/rc26-network.cjs
+          cat > rc26-results/rc26-visual.cjs <<'RC26_EOF'
+          'use strict';
+          const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),test=require('node:test'),a=require('node:assert/strict');const root=process.env.RC26_ROOT;if(!root)throw Error('RC26_ROOT required');const c={window:{}};vm.runInNewContext(fs.readFileSync(path.join(root,'site/lab-r22d/js/21-online-netcode.js'),'utf8'),c);const N=c.window.TTROnlineNet;
+          function car(x,y,height=0){return {length:42,width:22,profile:{mass:1},netState:{x,y,height},netRender:{x,y,a:0,height}};}
+          test('near collision correction bounded and authoritative coordinates unchanged',()=>{const x=car(0,0),y=car(10,0);const sx=JSON.stringify(x.netState),sy=JSON.stringify(y.netState);for(let i=0;i<120;i++){N.smoothVisualSeparation([x,y],1/60);a(Math.hypot(x.netRender.x,x.netRender.y)<=3.00001);a(Math.hypot(y.netRender.x-10,y.netRender.y)<=3.00001);}a.equal(JSON.stringify(x.netState),sx);a.equal(JSON.stringify(y.netState),sy);});
+          test('different heights, bridge transition and fall do not create false contact',()=>{const x=car(0,0),y=car(10,0,50);a.equal(N.visualContact(x,y,x.netRender,y.netRender),null);y.netState.height=y.netRender.height=0;y.netState.db=y.netRender.onBridge=true;a.equal(N.visualContact(x,y,x.netRender,y.netRender),null);y.netState.db=y.netRender.onBridge=false;y.netState.tf=y.netRender.tableFalling=true;a.equal(N.visualContact(x,y,x.netRender,y.netRender),null);});
+          test('distant authoritative cars do not produce client-only collision',()=>{const x=car(0,0),y=car(200,0);y.netRender.x=10;a.equal(N.visualContact(x,y,x.netRender,y.netRender),null);});
+          test('rebase preserves visual continuity at the same tick',()=>{const frame=(ms,x)=>({ms,x,y:0,a:0,s:200,vx:0,vy:0,visual:{}});const frames=[frame(0,0),frame(50,10)],sample=frame(100,14),target=90,old={x:2,y:0,a:0};const before=N.pose(frames,target),after=N.pose([...frames,sample],target),off=N.rebase(frames,sample,target,old);a(Math.abs(before.x+old.x-after.x-off.x)<1e-8);const mag=Math.hypot(off.x,off.y);for(let i=0;i<60;i++)N.decay(off,1/60);a(Math.hypot(off.x,off.y)<mag);});
+          test('special-state extrapolation <=35 ms, ordinary <=100 ms',()=>{const f={ms:0,x:0,y:0,a:0,s:200,vx:0,vy:0,visual:{}};a(Math.abs(N.pose([f],1000).x-20)<1e-6);a(Math.abs(N.pose([{...f,visual:{tableFalling:1}}],1000).x-7)<1e-6);});
+          test('local lead never exceeds 100 ms and congested server reduces it to 55 ms',()=>{a.equal(N.replayLead(60,2000,90,0,false),100);a.equal(N.replayLead(60,2000,90,300,false),55);});
+          RC26_EOF
+          node --check rc26-results/rc26-visual.cjs
+      - name: Verifica presentazione collisioni e riconciliazione
         shell: bash
         run: |
           set -euo pipefail
-          branch=deploy-r45-rc25-single-slot
-          target="$RUNNER_TEMP/rc25-single-slot"
-          if [ -n "$(git ls-remote --heads origin "refs/heads/$branch")" ]; then
-            echo 'Il ramo esiste gia: nessuna sovrascrittura.'; exit 1
-          fi
-          git -C "$target" config user.name 'github-actions[bot]'
-          git -C "$target" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git -C "$target" add -- start.cjs verify-rc25-single-slot.cjs README-RC25-SINGLE-SLOT.txt
-          expected="$(printf '%s\n' README-RC25-SINGLE-SLOT.txt start.cjs verify-rc25-single-slot.cjs)"
-          test "$(git -C "$target" diff --cached --name-only)" = "$expected"
-          git -C "$target" commit -m 'TTR RC25 single slot test only'
-          git -C "$target" push origin "HEAD:refs/heads/$branch"
-          printf 'Ramo: %s\nCommit: %s\nNessun deploy effettuato.\n' "$branch" "$(git -C "$target" rev-parse HEAD)" | tee r45-rc25-single-slot-branch.txt
-      - name: Archivia risultati e istruzioni - nessuna pubblicazione
+          RC26_ROOT="$PWD/rc25" node --test rc26-results/rc26-visual.cjs | tee rc26-results/visual.log
+      - name: Matrice rete 5 profili x 2-4-8 client
+        if: ${{ !cancelled() }}
+        shell: bash
+        env:
+          RC26_MATRIX: full
+          RC26_DURATION_MS: '15000'
+        run: |
+          set -euo pipefail
+          test -f rc26-results/rc26-network.cjs
+          node rc26-results/rc26-network.cjs "$PWD/rc25" rc26-results/network-report.json | tee rc26-results/network.log
+      - name: Conserva diagnosi senza distribuzione
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: r45-rc25-single-slot-NON-PUBBLICARE
-          path: |
-            r45-rc25-single-slot-*.log
-            r45-rc25-single-slot-*.txt
+          name: r45-rc26-network-resilience-NON-PUBBLICARE
+          path: rc26-results/
           if-no-files-found: warn
-          retention-days: 7
+          retention-days: 14
