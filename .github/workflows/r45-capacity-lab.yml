@@ -1,44 +1,141 @@
-name: TTR R45 RC31 MULTIROOM ENDURANCE - NON PUBBLICARE
+name: TTR R45 RC32 RELEASE READINESS - NON PUBBLICARE
 on:
   workflow_dispatch:
+    inputs:
+      prepare_test_branch:
+        description: 'Crea nuovo ramo test RC32 solo dopo tutte le verifiche (nessun deploy)'
+        type: boolean
+        default: false
 permissions:
-  contents: read
+  contents: write
+concurrency:
+  group: r45-rc32-readiness
+  cancel-in-progress: false
 jobs:
-  capacity:
+  readiness:
     runs-on: ubuntu-24.04
-    timeout-minutes: 150
-    strategy:
-      fail-fast: false
-      max-parallel: 2
-      matrix:
-        cpu: ['1.25', '1.50']
-        rooms: [12]
+    timeout-minutes: 30
     steps:
       - name: Checkout RC25 SINGLE SLOT immutabile
         uses: actions/checkout@v5
         with:
           ref: b360b8955624d751ed650be07e2b1b1af6fa1fcf
-          path: rc25
-          persist-credentials: false
+          path: candidate
           fetch-depth: 1
       - uses: actions/setup-node@v5
         with:
           node-version: '22.16.0'
           package-manager-cache: false
-      - name: Prepara RC30 in copia isolata
+      - name: Prepara RC32 senza modificare il motore
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git -C rc25 rev-parse HEAD)" = b360b8955624d751ed650be07e2b1b1af6fa1fcf
-          test -f rc25/RC25-TEST-ONLY.txt
-          mkdir -p rc30-results "$RUNNER_TEMP/rc30-stage"
-          git -C rc25 rev-parse HEAD > rc30-results/base-commit.txt
-          printf '%s\n'             'e78827180b60e2408cb77f4dc58bb7ea8ddb46bbed541c7d347491b4faa4d1f7  rc25/start.cjs'             '8e5774897172064172e8868fc0b7e68b0b095efdfcd3913533875e25082aab91  rc25/race/server.js'             'f8792ba3dcace05ed5ad0f325de76dacccf06174ff98155200f1b29f3bb0b0c4  rc25/cloud/server-foundation/progression.cjs' > rc30-results/base-sha256.txt
-          sha256sum -c rc30-results/base-sha256.txt
-          rsync -a --exclude=.git rc25/ "$RUNNER_TEMP/rc30-stage/"
-          test ! -e "$RUNNER_TEMP/rc30-stage/ops/rc27"
-          mkdir -p "$RUNNER_TEMP/rc30-stage/ops/rc27"
-          cat > rc30-results/rc27-backup.cjs <<'RC30_SRC_0'
+          test "$(git -C candidate rev-parse HEAD)" = b360b8955624d751ed650be07e2b1b1af6fa1fcf
+          mkdir -p rc32-results
+          git -C candidate rev-parse HEAD > rc32-results/base-commit.txt
+          printf '%s\n' 'e78827180b60e2408cb77f4dc58bb7ea8ddb46bbed541c7d347491b4faa4d1f7  candidate/start.cjs' '8e5774897172064172e8868fc0b7e68b0b095efdfcd3913533875e25082aab91  candidate/race/server.js' 'f8792ba3dcace05ed5ad0f325de76dacccf06174ff98155200f1b29f3bb0b0c4  candidate/cloud/server-foundation/progression.cjs' > rc32-results/base-sha256.txt
+          sha256sum -c rc32-results/base-sha256.txt
+          cat > rc32-results/prepare-rc32.py <<'RC32_SOURCE_0'
+          from pathlib import Path
+          import hashlib,sys,shutil
+          root=Path(sys.argv[1]); src=Path(__file__).parent
+          p=root/'start.cjs';s=p.read_text()
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='e78827180b60e2408cb77f4dc58bb7ea8ddb46bbed541c7d347491b4faa4d1f7'
+          assert not (root/'ops').exists()
+          (root/'ops/rc27').mkdir(parents=True);(root/'ops/rc32').mkdir()
+          for n in ['rc27-backup.cjs','rc27-health.cjs','rc27-altare-readonly.cjs','rc27-scheduled-backup.sh']:shutil.copyfile(src/n,root/'ops/rc27'/n)
+          for n in ['rc32-policy.cjs','rc32-monitor.cjs']:shutil.copyfile(src/n,root/'ops/rc32'/n)
+          def rep(a,b):
+           global s
+           assert s.count(a)==1,a
+           s=s.replace(a,b,1)
+          rep("const REAL=process.env.TTR_R45_REAL_PLAY==='1';", "const REAL=process.env.TTR_R45_REAL_PLAY==='1';\nconst RC32=require('./ops/rc32/rc32-policy.cjs').policy(process.env);\nconsole.log('RC32 isolated capacity policy:',JSON.stringify(RC32));")
+          rep("TTR_MAX_ROOMS:'2',TTR_MAX_ACTIVE_RACES:'1',TTR_MAX_QUEUE:'8'", "TTR_MAX_ROOMS:String(RC32.rooms),TTR_MAX_ACTIVE_RACES:String(RC32.active),TTR_MAX_QUEUE:String(RC32.queue)")
+          rep("SINGLE?'R45-RC25-SINGLE-SLOT-TEST':REAL?'R45-RC25-REAL-PLAY-TEST':'R44-ONLINE-RECONNECT'", "SINGLE?'R45-RC32-SINGLE-SLOT-TEST':'R45-RC32-REAL-PLAY-TEST'")
+          p.write_text(s)
+          shutil.copyfile(src/'README-RC32.txt',root/'README-RC32.txt')
+          RC32_SOURCE_0
+          cat > rc32-results/rc32-policy.cjs <<'RC32_SOURCE_1'
+          'use strict';
+          const fs=require('node:fs');
+          // Only the visible cgroup quota is considered; never infer a quota from host CPU count.
+          function quota(raw){const m=/^(\d+)\s+(\d+)$/.exec(String(raw||'').trim());if(!m)return null;const [n,d]=m.slice(1).map(Number);return Number.isSafeInteger(n)&&Number.isSafeInteger(d)&&n>0&&d>0?n/d:null;}
+          function readQuota(){try{return fs.readFileSync('/sys/fs/cgroup/cpu.max','utf8');}catch{return null;}}
+          function policy(env,raw=readQuota()){
+           if(env.TTR_R45_REAL_PLAY!=='1'||env.TTR_R45_ISOLATED!=='1'||env.TTR_R45_PUBLIC==='1')throw Error('RC32 is isolated test only');
+           const profile=env.TTR_RC32_PROFILE??'1';if(!['1','2','4','8','12'].includes(profile))throw Error('Invalid RC32 profile');
+           const rooms=Number(profile),cores=quota(raw);
+           if(rooms>1){if(env.TTR_RC32_APPROVED!=='1')throw Error('RC32 expansion requires explicit approval');if(cores===null||cores<(rooms===12?1.5:1.25))throw Error('RC32 insufficient or unknown CPU quota');}
+           return Object.freeze({cores,profile,active:rooms,rooms:Math.max(2,rooms),queue:rooms===1?8:40});
+          }
+          module.exports={quota,policy};
+          RC32_SOURCE_1
+          cat > rc32-results/rc32-monitor.cjs <<'RC32_SOURCE_2'
+          'use strict';
+          // External read-only sampling, no secrets, no restart and no claim of total network traffic.
+          function finite(n){return typeof n==='number'&&Number.isFinite(n)&&n>=0?n:null;}
+          function summarize(a,b,seconds){if(!(seconds>0))throw Error('Invalid sampling interval');const x=a.hostMetrics||{},y=b.hostMetrics||{},from=finite(x.snapshotPayloadBytes),to=finite(y.snapshotPayloadBytes);const delta=from!==null&&to!==null&&to>=from?to-from:null;return {ok:b.ok===true,seconds,runningRooms:b.runningRooms??null,runningPlayers:b.runningPlayers??null,queued:b.queued??null,cpuQuota:b.cpuQuota??null,raceProcessCpuMsPerSec:finite(y.cpuMsPerSec),raceProcessRssBytes:finite(y.rssBytes),eventLoopUtilization:finite(y.eventLoopUtilization),snapshotPayloadBytesPerSec:delta===null?null:Math.round(delta/seconds),snapshotPayloadMegabitsPerSec:delta===null?null:Math.round(delta*8/seconds/1e4)/100,dispatchGapMaxMs:finite(y.snapshotDispatchGapMaxMs),engineErrors:b.counters?.engineErrors??null,overloads:b.counters?.overloads??null,counterDiscontinuity:delta===null};}
+          async function sample(origin,interval=5000){const u=new URL(origin);if(u.origin!==origin||!(u.protocol==='https:'||u.protocol==='http:'&&['127.0.0.1','localhost'].includes(u.hostname)))throw Error('Exact HTTPS origin required');if(!Number.isInteger(interval)||interval<1000||interval>60000)throw Error('Invalid sampling interval');async function get(){const r=await fetch(origin+'/health',{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(5000)});if(!r.ok||!String(r.headers.get('x-ttr-deployment')).startsWith('R45-RC32-'))throw Error('Not a healthy RC32 endpoint');const body=await r.json();if(body.ok!==true)throw Error('Health not OK');return body;}
+           const a=await get(),t=performance.now();await new Promise(r=>setTimeout(r,interval));const b=await get();return summarize(a,b,(performance.now()-t)/1000);}
+          module.exports={summarize,sample};if(require.main===module)sample(process.argv[2],process.argv[3]===undefined?5000:Number(process.argv[3])).then(x=>console.log(JSON.stringify(x))).catch(e=>{console.error(e.message);process.exitCode=1;});
+          RC32_SOURCE_2
+          cat > rc32-results/verify-rc32-policy.cjs <<'RC32_SOURCE_3'
+          'use strict';const test=require('node:test'),a=require('node:assert/strict');const {quota,policy}=require('./rc32-policy.cjs'),{summarize}=require('./rc32-monitor.cjs');const e={TTR_R45_REAL_PLAY:'1',TTR_R45_ISOLATED:'1'};const approved=p=>({...e,TTR_RC32_PROFILE:p,TTR_RC32_APPROVED:'1'});
+          test('finite cgroup quota, reject unlimited and malformed',()=>{a.equal(quota('150000 100000'),1.5);for(const q of ['max 100000','0 100000','100000 0','1.2 1','',null])a.equal(quota(q),null);});
+          test('default one race even without measurable quota',()=>{a.deepEqual(policy(e,'max 100000'),{cores:null,profile:'1',active:1,rooms:2,queue:8});a.equal(policy(e,'150000 100000').active,1);});
+          test('no implicit expansion, invalid profile, public and non-isolated refused',()=>{a.throws(()=>policy({...e,TTR_RC32_PROFILE:'12'},'150000 100000'),/approval/);a.throws(()=>policy(approved('16'),'400000 100000'),/profile/);a.throws(()=>policy({...e,TTR_R45_PUBLIC:'1'}),/isolated/);a.throws(()=>policy({}),/isolated/);});
+          test('12 blocked at 1.25 and unknown quota',()=>{for(const q of ['125000 100000','max 100000',null])a.throws(()=>policy(approved('12'),q),/quota/);});
+          test('explicit staged 2,4,8 and 12 profiles',()=>{for(const p of ['2','4','8']){const d=policy(approved(p),'125000 100000');a.equal(d.active,+p);a.equal(d.queue,40);a.throws(()=>policy(approved(p),'100000 100000'),/quota/);}a.equal(policy(approved('12'),'150000 100000').active,12);});
+          test('monitor rates in decimal Mbit/s, process scope and reset handling',()=>{const a0={hostMetrics:{snapshotPayloadBytes:100}},b={ok:true,hostMetrics:{snapshotPayloadBytes:1000100,cpuMsPerSec:100,rssBytes:42,eventLoopUtilization:.5}};const v=summarize(a0,b,2);a.equal(v.snapshotPayloadBytesPerSec,500000);a.equal(v.snapshotPayloadMegabitsPerSec,4);a.equal(v.raceProcessRssBytes,42);a.equal(summarize(b,a0,2).snapshotPayloadBytesPerSec,null);a.equal(summarize({},b,2).counterDiscontinuity,true);});
+          RC32_SOURCE_3
+          cat > rc32-results/verify-rc32-gateway.cjs <<'RC32_SOURCE_4'
+          'use strict';
+          const test=require('node:test'),a=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),net=require('node:net');
+          const {spawn,spawnSync}=require('node:child_process'),{randomBytes}=require('node:crypto');
+          const server=process.env.RC25_SERVER_ROOT||path.join(process.env.R45_STAGE,'server'),start=path.join(server,'start.cjs');
+          const {staticHandler}=require(path.join(server,'r45-real-play-static.cjs'));
+          const wait=ms=>new Promise(r=>setTimeout(r,ms));
+          function freePort(){return new Promise(r=>{const s=net.createServer();s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>r(p));});});}
+          function handshake(port,origin){return new Promise((resolve,reject)=>{const s=net.connect(port,'127.0.0.1');let b='';const timer=setTimeout(()=>{s.destroy();reject(Error('WS timeout'));},4000);s.on('error',e=>{clearTimeout(timer);reject(e);});s.on('connect',()=>s.write(`GET /ws-r16 HTTP/1.1\r\nHost: 127.0.0.1:${port}\r\nOrigin: ${origin}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: ${randomBytes(16).toString('base64')}\r\nSec-WebSocket-Version: 13\r\n\r\n`));s.on('data',d=>{b+=d.toString('latin1');if(b.includes('\r\n\r\n')){clearTimeout(timer);s.destroy();resolve(Number(b.split(' ')[1]));}});});}
+          function environment(base,origin){const env={...process.env,TTR_R45_REAL_PLAY:'1',TTR_R45_ISOLATED:'1',TTR_DATA_DIR:base,TTR_RC25_ORIGIN:origin};for(const k of ['TTR_LAB_PACED_LOOP','TTR_LAB_ROOM_SLICE_MS','TTR_LAB_SNAPSHOT_HZ','TTR_LAB_SNAPSHOT_FAST','TTR_MAX_ROOMS','TTR_MAX_ACTIVE_RACES','TTR_MAX_QUEUE','TTR_R45_PUBLIC','TTR_RC25_SINGLE_SLOT','TTR_RC25_BACKUP_CONFIRMED'])delete env[k];return env;}
+          test('RC25 refuses production path, old unmarked data, previous origin and paced scheduler',()=>{const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'rc25-guard-'));try{const dir=path.join(tmp,'ttr-rc25-test-data');fs.mkdirSync(dir);fs.writeFileSync(path.join(dir,'pilots.db'),'do not touch');const env=environment(dir,'http://127.0.0.1:8765');for(const [e,expected] of [[{...env,TTR_DATA_DIR:tmp},/separate absolute/],[env,/unmarked/],[{...env,TTR_LAB_PACED_LOOP:'1'},/requires TTR_LAB_PACED_LOOP=0/]]){const r=spawnSync(process.execPath,[start],{env:e,encoding:'utf8',timeout:5000});a.notEqual(r.status,0);a.match(r.stderr,expected);}a.equal(fs.readFileSync(path.join(dir,'pilots.db'),'utf8'),'do not touch');fs.rmSync(dir,{recursive:true});const r=spawnSync(process.execPath,[start],{env:{...env,TTR_RC25_ORIGIN:'https://nfedez94.github.io'},encoding:'utf8',timeout:5000});a.notEqual(r.status,0);a.match(r.stderr,/distinct test origin/);}finally{fs.rmSync(tmp,{recursive:true,force:true});}});
+          test('RC25 standalone gateway, same-origin client, real WS, registration, ticket, restart and range support',{timeout:35000},async()=>{const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'rc25-live-'));const dir=path.join(tmp,'ttr-rc25-test-data');let child;const port=await freePort(),url=`http://127.0.0.1:${port}`,env={...environment(dir,url),PORT:String(port)};let logs='';async function stop(){if(!child)return;const x=child;child=null;if(x.exitCode!==null)return;x.kill('SIGTERM');for(let i=0;i<60&&x.exitCode===null;i++)await wait(100);if(x.exitCode===null)x.kill('SIGKILL');}async function launch(){child=spawn(process.execPath,[start],{env,stdio:['ignore','pipe','pipe']});child.stdout.on('data',b=>logs+=b);child.stderr.on('data',b=>logs+=b);for(let i=0;i<120;i++){try{const r=await fetch(url+'/health');if(r.ok)return r;}catch{}if(child.exitCode!==null)break;await wait(100);}throw Error(logs);}async function post(action,data={},token,origin=url){return fetch(url+'/v1/'+action,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(data)});}try{const r=await launch();a.equal(r.headers.get('x-ttr-deployment'),'R45-RC32-REAL-PLAY-TEST');const h=await r.json();a.equal(h.tickHz,60);a.equal(h.snapshotHz,20);a.equal(h.roomSliceMs,3);a.equal(h.snapshotFast,true);a.equal(h.pacedLoop,false);a.equal(h.limits.activeRaces,1);a.equal(h.limits.rooms,2);a.equal(h.limits.maxQueue,8);a.equal(h.vehicles,20);a.equal(h.tracks.length,12);a.equal((await fetch(url+'/cloud/health')).status,200);a.match(await(await fetch(url+'/')).text(),/Tiny Track Rivals/i);a.match(await(await fetch(url+'/lab-r22d/js/r22-config.js')).text(),/location.host/);a.match(await(await fetch(url+'/js/41-r31-config.js')).text(),/location.origin/);a.equal((await fetch(url+'/server/start.cjs')).status,404);a.equal((await fetch(url+'/internal/race/admit')).status,404);a.equal((await fetch(url+'/index.html',{headers:{Range:'bytes=0-9'}})).status,206);a.equal(await handshake(port,url),101);a.notEqual(await handshake(port,'https://evil.example'),101);a.equal((await post('register',{name:'Not allowed'},null,'https://evil.example')).status,403);const response=await post('register',{name:'RC25 Pilot',cosmetic:{avatar:13}});a.equal(response.status,200);const registered=(await response.json()).data;a.equal((await post('race/ticket',{},registered.session)).status,200);await stop();await launch();const profile=await post('profile',{},registered.session);a.equal(profile.status,200);a.equal((await profile.json()).data.id,registered.profile.id);}finally{await stop();fs.rmSync(tmp,{recursive:true,force:true});}});
+
+          test('RC25 single-slot gateway: old domain, isolated registration, restart, legacy origin denied',{timeout:35000},async()=>{const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'rc25-live-'));const dir=path.join(tmp,'ttr-rc25-single-slot-test-data');let child;const port=await freePort(),url=`http://127.0.0.1:${port}`,origin='https://tiny-track-rivals-online.go.altare.global',env={...environment(dir,origin),PORT:String(port),TTR_RC25_SINGLE_SLOT:'1',TTR_RC25_BACKUP_CONFIRMED:'1'};const sentinel=path.join(tmp,'production.db');fs.writeFileSync(sentinel,'old data');let logs='';async function stop(){if(!child)return;const x=child;child=null;if(x.exitCode!==null)return;x.kill('SIGTERM');for(let i=0;i<60&&x.exitCode===null;i++)await wait(100);if(x.exitCode===null)x.kill('SIGKILL');}async function launch(){child=spawn(process.execPath,[start],{env,stdio:['ignore','pipe','pipe']});child.stdout.on('data',b=>logs+=b);child.stderr.on('data',b=>logs+=b);for(let i=0;i<120;i++){try{const r=await fetch(url+'/health');if(r.ok)return r;}catch{}if(child.exitCode!==null)break;await wait(100);}throw Error(logs);}async function post(action,data={},token,requestOrigin=origin){return fetch(url+'/v1/'+action,{method:'POST',headers:{Origin:requestOrigin,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(data)});}try{const r=await launch();a.equal(r.headers.get('x-ttr-deployment'),'R45-RC32-SINGLE-SLOT-TEST');const h=await r.json();a.equal(h.tickHz,60);a.equal(h.snapshotHz,20);a.equal(h.roomSliceMs,3);a.equal(h.snapshotFast,true);a.equal(h.pacedLoop,false);a.equal(h.limits.activeRaces,1);a.equal(h.limits.rooms,2);a.equal(h.limits.maxQueue,8);a.equal(h.vehicles,20);a.equal(h.tracks.length,12);a.equal((await fetch(url+'/cloud/health')).status,200);a.match(await(await fetch(url+'/')).text(),/Tiny Track Rivals/i);a.match(await(await fetch(url+'/lab-r22d/js/r22-config.js')).text(),/location.host/);a.match(await(await fetch(url+'/js/41-r31-config.js')).text(),/location.origin/);a.equal((await fetch(url+'/server/start.cjs')).status,404);a.equal((await fetch(url+'/internal/race/admit')).status,404);a.equal((await fetch(url+'/index.html',{headers:{Range:'bytes=0-9'}})).status,206);a.equal(await handshake(port,origin),101);a.notEqual(await handshake(port,'https://evil.example'),101);a.notEqual(await handshake(port,'https://nfedez94.github.io'),101);a.equal((await post('register',{name:'Legacy client'},null,'https://nfedez94.github.io')).status,403);a.equal((await post('register',{name:'Not allowed'},null,'https://evil.example')).status,403);const response=await post('register',{name:'RC25 Pilot',cosmetic:{avatar:13}});a.equal(response.status,200);const registered=(await response.json()).data;a.equal((await post('race/ticket',{},registered.session)).status,200);await stop();await launch();const profile=await post('profile',{},registered.session);a.equal(profile.status,200);a.equal((await profile.json()).data.id,registered.profile.id);a.equal(fs.readFileSync(sentinel,'utf8'),'old data');a.equal(fs.readFileSync(path.join(dir,'.rc25-test-only'),'utf8'),'RC25 SINGLE SLOT TEST ONLY\n');a.ok(fs.existsSync(path.join(dir,'pilots.db')));}finally{await stop();fs.rmSync(tmp,{recursive:true,force:true});}});
+
+          test('single-slot safeguards: require opt-in and exact origin, backup confirmation and fresh isolated directory',()=>{
+           const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'rc25-single-guard-'));
+           try {
+            const dir=path.join(tmp,'ttr-rc25-single-slot-test-data'), origin='https://tiny-track-rivals-online.go.altare.global';
+            const env={...environment(dir,origin),TTR_RC25_SINGLE_SLOT:'1',TTR_RC25_BACKUP_CONFIRMED:'1'};
+            const cases=[
+             [{...env,TTR_RC25_SINGLE_SLOT:'0'},/requires explicit single slot mode/],
+             [{...env,TTR_RC25_BACKUP_CONFIRMED:'0'},/explicit backup confirmation|isolated test only/],
+             [{...env,TTR_R45_REAL_PLAY:'0'},/explicit backup confirmation|isolated test only/],
+             [{...env,TTR_RC25_ORIGIN:'https://nfedez94.github.io'},/exact existing origin/],
+             [{...env,TTR_DATA_DIR:path.join(tmp,'ttr-rc25-test-data')},/separate absolute|isolated test only/],
+             [{...env,TTR_DATA_DIR:'relative/ttr-rc25-single-slot-test-data'},/separate absolute|isolated test only/],
+             [{...env,TTR_R45_PUBLIC:'1'},/separate absolute|isolated test only/],
+             [{...env,TTR_LAB_PACED_LOOP:'1'},/requires TTR_LAB_PACED_LOOP=0/]
+            ];
+            function reject(e,expected){const r=spawnSync(process.execPath,[start],{env:e,encoding:'utf8',timeout:5000});a.notEqual(r.status,0);a.match(r.stderr,expected);}
+            for(const [e,expected] of cases)reject(e,expected);
+            a.equal(fs.existsSync(dir),false);
+            fs.mkdirSync(dir);fs.writeFileSync(path.join(dir,'pilots.db'),'do not touch');reject(env,/unmarked/);a.equal(fs.readFileSync(path.join(dir,'pilots.db'),'utf8'),'do not touch');
+            fs.writeFileSync(path.join(dir,'.rc25-test-only'),'RC25 ISOLATED TEST ONLY\n');reject(env,/Invalid RC25 isolation marker/);
+            fs.rmSync(dir,{recursive:true});fs.mkdirSync(path.join(tmp,'other'));fs.symlinkSync(path.join(tmp,'other'),dir);reject(env,/must not be a symlink/);
+           } finally {fs.rmSync(tmp,{recursive:true,force:true});}
+          });
+          RC32_SOURCE_4
+          cat > rc32-results/README-RC32.txt <<'RC32_SOURCE_5'
+          RC32 RELEASE READINESS — TEST ONLY / DO NOT PUBLISH
+          Base RC25 SINGLE SLOT b360b8955624d751ed650be07e2b1b1af6fa1fcf. Only start.cjs modified; RC27 tools, capacity policy and monitor added. No physics, wire, client or admission-gate modifications. No snapshot optimization claimed.
+          Default profile 1: one active 8-player race, 2 rooms, 8 queued. Explicit TTR_RC32_PROFILE=2,4,8 or 12 plus TTR_RC32_APPROVED=1 enables staged expansion, with readable finite cgroup v2 cpu.max >=1.25 for 2/4/8 and >=1.50 for 12. This is a startup guard, not a capacity guarantee; RC23 runtime admission gate remains. Unavailable quota means no expansion. Changing profile requires restart; do not interrupt races. 12 rooms not authorized until real-play checks and resource verification. RC31 validated 12 only under synthetic 1.50 quota. No production mode.
+          Deployment only after recovering console, confirming old server config, persistent data paths, offline full encrypted backup and verified restore, and rollback image/branch. RC32 retains RC25 SINGLE SLOT origin and data safeguards, no migration. Existing environment: TTR_R45_REAL_PLAY=1, TTR_R45_ISOLATED=1, TTR_RC25_SINGLE_SLOT=1, TTR_RC25_BACKUP_CONFIRMED=1 (ONLY after actual backup), TTR_RC25_ORIGIN=https://tiny-track-rivals-online.go.altare.global, TTR_DATA_DIR=<new absolute persistent path ending ttr-rc25-single-slot-test-data>. Use fresh test accounts, same-origin client, public network endpoint not invite-only. Node 22.16.0, npm ci, npm start, /health. Do not set TTR_R45_PUBLIC. Omit profile/approval for first real test. Never reuse production data or share secrets.
+          Backup: RC27 tools in ops/rc27; hot SQLite-only is not full recovery, offline full includes durable outbox. AES-256-GCM key must be securely generated and kept outside repository/artifacts, destination persistent/external and access controlled; 128 MiB source cap. Scheduled script is not installed or enabled automatically. Verify archive, test restore into new directory, retain source. No data backup on GitHub Actions public artifacts. Monitor: node ops/rc32/rc32-monitor.cjs <exact origin> 5000; health-derived race-process CPU/RSS and snapshot payload rate only, no TLS overhead or total bandwidth. Cumulative counter reset can invalidate rate; cannot detect every restart. External monitoring, destination, credentials, actual bandwidth, backup scheduling and real player checks still pending. No API write actions.
+          Workflow validates local isolated gateway, RC27 and a brief actual 2-room smoke. Optional branch creation requires explicit dispatch and successful checks; no deploy. RC32 is not a public release.
+          RC32_SOURCE_5
+          cat > rc32-results/rc27-backup.cjs <<'RC32_SOURCE_6'
           'use strict';
           // RC27 offline recovery toolkit. No HTTP routes; never used in the race loop.
           const fs=require('node:fs/promises'),p=require('node:path'),os=require('node:os');
@@ -63,21 +160,21 @@ jobs:
           async function verify(file){const tmp=await fs.mkdtemp(p.join(os.tmpdir(),'ttr27-verify-'));try{return await restore(file,p.join(tmp,'verify'),{verify:true});}finally{await fs.rm(tmp,{recursive:true,force:true});}}
           async function main(){process.umask(0o077);const [cmd,a,b,c]=process.argv.slice(2);let result;if(cmd==='backup'){if(c!=='--sqlite-only'&&c!=='--server-stopped')throw Error('Select --sqlite-only or --server-stopped (actual service must be stopped)');result=await create(a,b,c==='--server-stopped'?'offline-full':'sqlite-only');}else if(cmd==='verify'&&!b)result=await verify(a);else if(cmd==='restore'&&c==='--new-directory')result=await restore(a,b);else throw Error('Usage: backup SOURCE FILE --sqlite-only|--server-stopped; verify FILE; restore FILE NEW_DIR --new-directory');console.log(JSON.stringify(result));}
           module.exports={create,restore,verify};if(require.main===module)main().catch(e=>{console.error('RC27:',e.message);process.exitCode=1;});
-          RC30_SRC_0
-          cat > rc30-results/rc27-health.cjs <<'RC30_SRC_1'
+          RC32_SOURCE_6
+          cat > rc32-results/rc27-health.cjs <<'RC32_SOURCE_7'
           'use strict';
           // Independent, read-only monitor. Never restarts or deploys anything.
           async function probe(origin,{timeout=5000,expectedDeployment}={}){const u=new URL(origin);if(u.origin!==origin||!(u.protocol==='https:'||u.protocol==='http:'&&['127.0.0.1','localhost'].includes(u.hostname)))throw Error('Provide exact HTTPS origin (HTTP only on localhost)');const results=await Promise.all(['/health','/cloud/health'].map(async path=>{const t=performance.now();try{const r=await fetch(origin+path,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(timeout),headers:{Accept:'application/json'}});const deployment=r.headers.get('x-ttr-deployment');if(!r.ok)throw Error('HTTP '+r.status);const body=await r.json();return {path,ok:body.ok===true&&(!expectedDeployment||deployment===expectedDeployment),status:r.status,deployment,ms:Math.round(performance.now()-t)};}catch(e){return {path,ok:false,error:e.name==='TimeoutError'?'timeout':String(e.message).slice(0,120),ms:Math.round(performance.now()-t)};}}));return {ok:results.every(x=>x.ok),checkedAt:new Date().toISOString(),results};}
           module.exports={probe};if(require.main===module)probe(process.argv[2],{expectedDeployment:process.env.TTR_EXPECTED_DEPLOYMENT||undefined}).then(r=>{console.log(JSON.stringify(r));if(!r.ok)process.exitCode=1;}).catch(e=>{console.error(e.message);process.exitCode=1;});
-          RC30_SRC_1
-          cat > rc30-results/rc27-altare-readonly.cjs <<'RC30_SRC_2'
+          RC32_SOURCE_7
+          cat > rc32-results/rc27-altare-readonly.cjs <<'RC32_SOURCE_8'
           'use strict';
           // Read-only management diagnostic using documented Altare API. No mutation methods.
           const API='https://console.altare.gg/api';
           async function inspect(token,app='tiny-track-rivals-online',request=fetch){if(typeof token!=='string'||!token.startsWith('alt_')||/\s/.test(token))throw Error('Missing or invalid ALTARE_READ_TOKEN');async function get(path){const r=await request(API+path,{method:'GET',headers:{Authorization:'Bearer '+token,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('Altare API '+r.status+' on '+(path==='/api-tokens/self'?'token verification':'app lookup'));return r.json();}const self=await get('/api-tokens/self');if(!self.team?.id||!Array.isArray(self.scopes)||!self.scopes.includes('servers:view'))throw Error('Token has no readable team or servers:view scope');const base='/tenants/'+encodeURIComponent(self.team.id)+'/servers',list=await get(base);if(!Array.isArray(list.items))throw Error('Unexpected app list format');const matches=list.items.filter(x=>x.name===app);if(matches.length!==1)return {ok:false,visible:matches.length,reason:'No unique matching app visible to this token; does not prove deletion'};const x=matches[0];if(typeof x.id!=='string'||!x.id)throw Error('App ID missing');const detail=await get(base+'/'+encodeURIComponent(x.id)+'/details');return {ok:true,visible:1,name:app,cpuPercent:x.cpuPercent,memoryMb:x.memoryMb,diskMb:x.diskMb,node:detail.node?.name??null,location:detail.location?.name??null,gitConfigured:!!detail.git};}
           module.exports={inspect};if(require.main===module)inspect(process.env.ALTARE_READ_TOKEN).then(r=>{console.log(JSON.stringify(r));if(!r.ok)process.exitCode=1;}).catch(e=>{console.error(e.message);process.exitCode=1;});
-          RC30_SRC_2
-          cat > rc30-results/rc27-scheduled-backup.sh <<'RC30_SRC_3'
+          RC32_SOURCE_8
+          cat > rc32-results/rc27-scheduled-backup.sh <<'RC32_SOURCE_9'
           #!/usr/bin/env bash
           # Linux job, to be configured manually AFTER verifying external storage and load.
           set -euo pipefail
@@ -93,8 +190,8 @@ jobs:
           timeout 300 node "$script_dir/rc27-backup.cjs" backup "$TTR_DATA_DIR" "$file" --sqlite-only
           timeout 300 node "$script_dir/rc27-backup.cjs" verify "$file"
           # Do not delete earlier backups automatically until retention is approved.
-          RC30_SRC_3
-          cat > rc30-results/verify-rc27.cjs <<'RC30_SRC_4'
+          RC32_SOURCE_9
+          cat > rc32-results/verify-rc27.cjs <<'RC32_SOURCE_10'
           'use strict';
           const test=require('node:test'),a=require('node:assert/strict'),fs=require('node:fs/promises'),p=require('node:path'),os=require('node:os');
           const {DatabaseSync}=require('node:sqlite'),{randomBytes}=require('node:crypto'),{create,verify,restore}=require('./rc27-backup.cjs');
@@ -111,33 +208,8 @@ jobs:
           if(process.env.RC27_SERVER_ROOT)test('application progression module: account, session and profile survive full backup and restore',async()=>{const t=await fs.mkdtemp(p.join(os.tmpdir(),'rc27-real-schema-'));try{const src=p.join(t,'original');await fs.mkdir(src);const P=require(p.join(process.env.RC27_SERVER_ROOT,'cloud/server-foundation/progression.cjs'));let core=P.open(p.join(src,'pilots.db'));let registered,profile;try{registered=core.register('RC27 Test',{avatar:13});profile=core.get(registered.session);a.ok(profile.id);}finally{core.close();}await fs.mkdir(p.join(src,'outbox'));await fs.writeFile(p.join(src,'outbox','sample.json'),'{"match":"synthetic-only"}');const file=p.join(t,'encrypted.ttr27'),dest=p.join(t,'restored');await create(src,file,'offline-full');await restore(file,dest);core=P.open(p.join(dest,'pilots.db'));try{a.deepEqual(core.get(registered.session),profile);}finally{core.close();}}finally{await fs.rm(t,{recursive:true,force:true});}});
           test('health monitor distinguishes race service from cloud and rejects redirects',async()=>{const {probe}=require('./rc27-health.cjs'),http=require('node:http');let cloud='ok';const s=http.createServer((req,res)=>{if(req.url==='/cloud/health'&&cloud==='redirect'){res.writeHead(302,{Location:'/health'});return res.end();}res.setHeader('content-type','application/json');res.setHeader('X-TTR-Deployment','test');res.end(JSON.stringify({ok:req.url==='/health'||cloud==='ok'}));});await new Promise(r=>s.listen(0,'127.0.0.1',r));try{const url='http://127.0.0.1:'+s.address().port;a.equal((await probe(url,{expectedDeployment:'test'})).ok,true);a.equal((await probe(url,{expectedDeployment:'wrong'})).ok,false);cloud='bad';const result=await probe(url);a.deepEqual(result.results.map(x=>x.ok),[true,false]);cloud='redirect';a.equal((await probe(url)).ok,false);}finally{await new Promise(r=>s.close(r));}});
           test('Altare diagnostic uses only GET and excludes actor, token and SFTP information',async()=>{const {inspect}=require('./rc27-altare-readonly.cjs');const calls=[];const mock=async(url,o)=>{calls.push(url);a.equal(o.method,'GET');a.equal(o.redirect,'error');const json=url.endsWith('/self')?{team:{id:'team1'},scopes:['servers:view'],prefix:'private'}:url.endsWith('/details')?{node:{name:'ams'},location:{name:'Amsterdam'},sftp:{username:'private'},git:{secret:'private'}}:{items:[{id:'app1',name:'tiny-track-rivals-online',cpuPercent:125,memoryMb:4096,diskMb:15360,lastActivity:{actor:{email:'private'}}}]};return {ok:true,json:async()=>json};};const r=await inspect('alt_test','tiny-track-rivals-online',mock);a.equal(r.ok,true);a.equal(r.cpuPercent,125);a.equal(r.node,'ams');a.equal(calls.length,3);a.ok(!JSON.stringify(r).includes('private'));await a.rejects(inspect('',undefined,mock),/invalid/);const none=await inspect('alt_test','other',mock);a.equal(none.ok,false);});
-          RC30_SRC_4
-          cat > rc30-results/rc26-pilot.cjs <<'RC30_SRC_5'
-          'use strict';
-          // Closed-loop black-box input generator. Uses publicly visible course and snapshot
-          // positions, no simulation internals or position writes. Only Colazione Turbo.
-          module.exports=K=>{const points=Array.from({length:520},(_,i)=>K.trackPoint(i/520));const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));return (car,i)=>{if(!car||car.d)return {steer:0,gas:true,brake:false};const near=K.nearestTrackWindow(car,points,car.p,.055);let phase=Number.isFinite(near.p)?near.p:car.p;
-           const look=clamp(75+Math.max(0,car.s)*.16,75,155)/K.TRACK_LENGTH;
-           const target=K.trackPoint(phase+look),heading=K.tangent(phase+look),lane=(i%3-1)*12;
-           target.x-=Math.sin(heading)*lane;target.y+=Math.cos(heading)*lane;
-           const angle=K.angleDiff(Math.atan2(target.y-car.y,target.x-car.x),car.a),turn=Math.abs(K.angleDiff(K.tangent(phase+look*2),K.tangent(phase)));
-           const limit=clamp(305-155*turn-125*Math.abs(angle),100,280);
-           const brake=car.s>limit+12;return {steer:clamp(angle*3.1,-1,1),gas:true,brake};};};
-          RC30_SRC_5
-          cat > rc30-results/prepare-rc30.py <<'RC30_SRC_6'
-          import hashlib, sys
-          from pathlib import Path
-          f=Path(sys.argv[1])/'start.cjs'; s=f.read_text()
-          assert hashlib.sha256(f.read_bytes()).hexdigest()=='e78827180b60e2408cb77f4dc58bb7ea8ddb46bbed541c7d347491b4faa4d1f7'
-          old="const REAL=process.env.TTR_R45_REAL_PLAY==='1';"
-          new=old+"\nconst LAB_N=Number(process.env.RC30_LAB_ROOMS);\nif(!REAL||process.env.RC30_LAB_ONLY!=='1'||process.env.TTR_RC25_SINGLE_SLOT==='1'||process.env.TTR_R45_PUBLIC==='1'||![2,4,6,8,10,12].includes(LAB_N)||!/^http:\\/\\/127\\.0\\.0\\.1:[0-9]+$/.test(process.env.TTR_RC25_ORIGIN||'')||process.env.TTR_DATA_DIR?.split('/').at(-1)!=='ttr-rc25-test-data')throw Error('RC30 disposable loopback laboratory only');"
-          assert s.count(old)==1;s=s.replace(old,new)
-          old="TTR_MAX_ROOMS:'2',TTR_MAX_ACTIVE_RACES:'1',TTR_MAX_QUEUE:'8'"
-          assert s.count(old)==1;s=s.replace(old,"TTR_MAX_ROOMS:String(LAB_N),TTR_MAX_ACTIVE_RACES:String(LAB_N),TTR_MAX_QUEUE:'40'")
-          f.write_text(s)
-          print('RC30: modified only disposable start.cjs admission limits; scheduler, physics, cloud and protocol unchanged')
-          RC30_SRC_6
-          cat > rc30-results/rc31-endurance.cjs <<'RC31_SRC_RUN'
+          RC32_SOURCE_10
+          cat > rc32-results/rc31-endurance.cjs <<'RC32_SOURCE_11'
           'use strict';
           // Actual RC25 gateway, synthetic accounts, loopback only. No live credentials.
           const fs=require('node:fs/promises'),p=require('node:path'),os=require('node:os'),net=require('node:net'),a=require('node:assert/strict');
@@ -150,7 +222,7 @@ jobs:
           let tmp,data,base,port,child,docker,peers=[],key=randomBytes(32).toString('hex');
           const pass=s=>{report.checks.push(s);console.log('PASS',s);},q=xs=>xs.length?+xs.slice().sort((x,y)=>x-y)[Math.ceil(xs.length*.95)-1].toFixed(2):null;
           async function health(){const r=await fetch(base+'/health',{signal:AbortSignal.timeout(5000)});a.equal(r.status,200);return r.json();}
-          async function launch(){const env={RC30_LAB_ONLY:'1',RC30_LAB_ROOMS:String(rooms),TTR_R45_REAL_PLAY:'1',TTR_R45_ISOLATED:'1',TTR_RC25_ORIGIN:base,TTR_DATA_DIR:data,PORT:String(port)};
+          async function launch(){const env={TTR_RC32_PROFILE:String(rooms),TTR_RC32_APPROVED:'1',TTR_R45_REAL_PLAY:'1',TTR_R45_ISOLATED:'1',TTR_RC25_ORIGIN:base,TTR_DATA_DIR:data,PORT:String(port)};
            if(cpu){docker='ttr-rc30-'+randomBytes(6).toString('hex');await exec('docker',['run','-d','--name',docker,'--cpus',cpu,'--memory','4g','--user',`${process.getuid()}:${process.getgid()}`,'-p',`127.0.0.1:${port}:10000`,'-v',`${root}:/app:ro`,'-v',`${tmp}:/lab`,'-w','/app',...Object.entries({...env,PORT:'10000',TTR_DATA_DIR:'/lab/'+p.relative(tmp,data)}).flatMap(([k,v])=>['-e',`${k}=${v}`]),'node:22.16.0-bookworm-slim','node','start.cjs'],{timeout:180000});}
            else {const clean=Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.startsWith('TTR_')));child=spawn(process.execPath,[p.join(root,'start.cjs')],{env:{...clean,...env},stdio:['ignore','inherit','inherit']});}
            for(let i=0;i<200;i++){try{const h=await health();a.equal(h.tickHz,60);a.equal(h.snapshotHz,20);a.equal(h.pacedLoop,false);a.equal(h.roomSliceMs,3);a.equal(h.snapshotFast,true);a.equal(h.limits.activeRaces,rooms);a.equal(h.limits.rooms,rooms);a.equal(h.limits.maxQueue,queueN);if(cpu){const [n,d]=String(h.cpuQuota).split(' ').map(Number);a.equal(n/d,Number(cpu));}a.equal((await(await fetch(base+'/cloud/health')).json()).ok,true);return h;}catch(e){if(i===199)throw e;await sleep(100);}}}
@@ -222,132 +294,86 @@ jobs:
            report.executed=true;report.elapsedMs=Math.round(performance.now()-began);report.measuredMs=report.rounds.filter(r=>r.pass).reduce((sum,r)=>sum+Math.min(r.durationMs,short?6500:45000),0);report.coveredTracks=[...new Set(report.rounds.flatMap(r=>r.tracks))];report.fullRaces=report.rounds.filter(r=>r.fullRace?.completed===8&&r.fullRace.concordant).length;report.queuePromoted=report.rounds.reduce((sum,r)=>sum+r.queuePromoted,0);report.reconnects=report.rounds.filter(r=>r.reconnected).length;report.pass=report.rounds.length===waves&&report.rounds.every(r=>r.pass)&&report.measuredMs>=report.targetMeasuredMs&&report.queuePromoted===waves*8&&report.reconnects===(short?1:8)&&(short||report.coveredTracks.length===12&&report.fullRaces===3);const h=await health();report.final={counters:h.counters,metrics:h.hostMetrics};
            }catch(e){report.errors.push(e.message);console.error('RC30 infrastructure/protocol error',e.message);process.exitCode=1;}finally{for(const c of peers)try{c.ws?.close();}catch{}try{await stop();}catch(e){report.errors.push(e.message);process.exitCode=1;}report.pass=report.pass===true&&!report.errors.length;await fs.writeFile(out,JSON.stringify(report,null,2)+'\n');if(tmp)await fs.rm(tmp,{recursive:true,force:true});}}
           main().catch(e=>{console.error(e.message);process.exitCode=1;});
-          RC31_SRC_RUN
-          cat > rc30-results/rc31-plan.cjs <<'RC31_SRC_PLAN'
+          RC32_SOURCE_11
+          cat > rc32-results/rc31-plan.cjs <<'RC32_SOURCE_12'
           'use strict';
           const tracks=Object.freeze(['colazione-turbo','box-di-biliardo','desk-drift','bagno-sprint','garage-grid','giardino-mini-gp','market-rush','sofa-loop','playroom-panic','laundry-slide','terrazza-veloce','lab-finale']);
           function track(w,r){if(!Number.isInteger(w)||w<1||w>40||!Number.isInteger(r)||r<1||r>11)throw Error('invalid private room/wave');return r===1?tracks[0]:tracks[1+((w-1+r-2)%11)];}
           const reconnectWave=w=>w%5===1,fullRaceWave=w=>[1,20,40].includes(w);
           module.exports={tracks,track,reconnectWave,fullRaceWave};
-          RC31_SRC_PLAN
-          cat > rc30-results/verify-rc31-plan.cjs <<'RC31_SRC_TEST'
-          'use strict';const test=require('node:test'),a=require('node:assert/strict'),P=require('./rc31-plan.cjs');
-          test('40 x 45 s equals 30 minutes at measured full load',()=>a.equal(40*45000,1800000));
-          test('all 12 tracks covered across rotation, no private duplicates',()=>{const found=new Set();for(let w=1;w<=40;w++){const x=Array.from({length:11},(_,i)=>P.track(w,i+1));a.equal(new Set(x).size,11);a.equal(x[0],P.tracks[0]);x.forEach(t=>found.add(t));}a.deepEqual([...found].sort(),[...P.tracks].sort());});
-          test('8 reconnect waves, 3 complete race waves',()=>{const w=Array.from({length:40},(_,i)=>i+1);a.equal(w.filter(P.reconnectWave).length,8);a.equal(w.filter(P.fullRaceWave).length,3);});
-          test('invalid room and wave rejected',()=>{for(const x of [[0,1],[41,1],[1,0],[1,12],[1.5,2]])a.throws(()=>P.track(...x));});
-          RC31_SRC_TEST
-          cat > rc30-results/README-RC31.txt <<'RC31_README'
-          RC31 MULTIROOM ENDURANCE - LAB ONLY / NON PUBBLICARE
-          Immutable RC25 SINGLE SLOT b360b8955624d751ed650be07e2b1b1af6fa1fcf; RC30 disposable staging limits, RC27 backup utilities, no deployment or secrets.
-          Two independent standard GitHub-hosted Ubuntu 24.04 jobs: 1.25 and 1.50 core (actual cgroup verified), 4 GiB container limit, 12 rooms x 8, 40 native queue peers. Each job first runs RC27 regression and 2-room actual preflight.
-          40 waves of 45 seconds measured simultaneous load = 1800 measured seconds per quota. Same server process and persistent synthetic accounts across waves. Room creation, extra lifecycle operations, and cleanup are outside those 30 measured minutes. Stop on first failed wave, retain partial evidence. Not an uninterrupted 30-minute full-load run.
-          One native public voting room per wave, 11 private rooms with deterministic rotation covering all 12 tracks; public vote/grid random, runners independent. Three selected Colazione Turbo races per quota must end with 8 valid concordant results. Other tracks are load-only; not all tracks completed.
-          Eight same-slot reconnections per quota during active races outside measured windows; eight automatic queue promotions per wave before cleanup. All 40 queue peers present throughout measured windows. Backup verified each wave; container memory samples and server metrics retained. No real players or Internet RTT. No live credentials or production writes.
-          Local verified: 4 planning tests; reconstructed source hashes match RC30; 2-room 6.5s smoke with 16 racing + 40 queue, 8 promoted, one reconnect, backup verified. Long test and Docker quota benchmark pending.
-          Use existing .github/workflows/r45-capacity-lab.yml; paste complete workflow, dispatch on main. No ZIP upload, no branch creation, no deploy. Only standard public repo GitHub runners; do not enable paid runners. Download r45-rc31-multiroom-endurance-NON-PUBBLICARE even on red.
-          RC31_README
-          cp rc30-results/rc27-*.cjs rc30-results/rc27-*.sh "$RUNNER_TEMP/rc30-stage/ops/rc27/"
-          python rc30-results/prepare-rc30.py "$RUNNER_TEMP/rc30-stage"
-          python - <<'PYVERIFY'
-          import os, subprocess, hashlib
-          from pathlib import Path
-          src=Path('rc25'); dst=Path(os.environ['RUNNER_TEMP'])/'rc30-stage'
-          files=[os.fsdecode(f) for f in subprocess.check_output(['git','-C',str(src),'ls-files','-z']).split(b'\0') if f]
-          different=[]
-          for name in files:
-              a,b=src/name,dst/name
-              assert a.is_symlink()==b.is_symlink(),name
-              if a.is_symlink(): assert os.readlink(a)==os.readlink(b),name
-              elif hashlib.sha256(a.read_bytes()).digest()!=hashlib.sha256(b.read_bytes()).digest(): different.append(name)
-          assert different==['start.cjs'],different
-          Path('rc30-results/integration.txt').write_text(f'{len(files)-1} tracked base files byte-identical; only disposable start.cjs changed; RC27 ops added.\n')
-          PYVERIFY
-          git -C rc25 diff --exit-code
-          node --check "$RUNNER_TEMP/rc30-stage/start.cjs"
-          node --check rc30-results/rc31-endurance.cjs
-          node --test rc30-results/verify-rc31-plan.cjs | tee rc30-results/rc31-plan-tests.log
-          if node "$RUNNER_TEMP/rc30-stage/start.cjs" >rc30-results/unsafe-start.log 2>&1; then echo 'Unsafe start unexpectedly allowed'; exit 1; fi
-          grep -q 'RC30 disposable loopback laboratory only' rc30-results/unsafe-start.log
-      - name: Regressione RC27
+          RC32_SOURCE_12
+          cat > rc32-results/rc26-pilot.cjs <<'RC32_SOURCE_13'
+          'use strict';
+          // Closed-loop black-box input generator. Uses publicly visible course and snapshot
+          // positions, no simulation internals or position writes. Only Colazione Turbo.
+          module.exports=K=>{const points=Array.from({length:520},(_,i)=>K.trackPoint(i/520));const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));return (car,i)=>{if(!car||car.d)return {steer:0,gas:true,brake:false};const near=K.nearestTrackWindow(car,points,car.p,.055);let phase=Number.isFinite(near.p)?near.p:car.p;
+           const look=clamp(75+Math.max(0,car.s)*.16,75,155)/K.TRACK_LENGTH;
+           const target=K.trackPoint(phase+look),heading=K.tangent(phase+look),lane=(i%3-1)*12;
+           target.x-=Math.sin(heading)*lane;target.y+=Math.cos(heading)*lane;
+           const angle=K.angleDiff(Math.atan2(target.y-car.y,target.x-car.x),car.a),turn=Math.abs(K.angleDiff(K.tangent(phase+look*2),K.tangent(phase)));
+           const limit=clamp(305-155*turn-125*Math.abs(angle),100,280);
+           const brake=car.s>limit+12;return {steer:clamp(angle*3.1,-1,1),gas:true,brake};};};
+          RC32_SOURCE_13
+          python rc32-results/prepare-rc32.py "$PWD/candidate"
+          test "$(git -C candidate diff --name-only)" = start.cjs
+          git -C candidate diff --stat | tee rc32-results/diff.txt
+          git -C candidate diff --check
+          node --check candidate/start.cjs
+          node --check candidate/ops/rc32/rc32-policy.cjs
+          node --check candidate/ops/rc32/rc32-monitor.cjs
+          sha256sum candidate/race/server.js candidate/cloud/server-foundation/progression.cjs | tee rc32-results/unchanged-sha256.txt
+      - name: Policy, gateway e backup RC27 (21 verifiche)
         shell: bash
         run: |
           set -euo pipefail
-          RC27_SERVER_ROOT="$RUNNER_TEMP/rc30-stage" node --test rc30-results/verify-rc27.cjs | tee rc30-results/rc27-tests.log
-      - name: Preflight reale a due stanze, 40 in coda, riconnessione e promozione
+          node --test rc32-results/verify-rc32-policy.cjs | tee rc32-results/policy.log
+          RC25_SERVER_ROOT="$PWD/candidate" RC27_SERVER_ROOT="$PWD/candidate" node --test --test-concurrency=1 rc32-results/verify-rc32-gateway.cjs rc32-results/verify-rc27.cjs | tee rc32-results/regression.log
+      - name: Quota Docker reale e profili protetti
         shell: bash
         run: |
           set -euo pipefail
-          RC30_SHORT=1 RC30_ROOMS=2 node rc30-results/rc31-endurance.cjs "$RUNNER_TEMP/rc30-stage" "$PWD/rc30-results/preflight.json" | tee rc30-results/preflight.log
-          python -c 'import json; d=json.load(open("rc30-results/preflight.json")); assert d["pass"] and d["queuePromoted"]==8 and d["reconnects"]==1'
-      - name: Endurance 40 finestre a pieno carico
-        shell: bash
-        env:
-          RC30_CPU: ${{ matrix.cpu }}
-          RC30_ROOMS: ${{ matrix.rooms }}
-        run: |
-          set -euo pipefail
-          docker info --format '{{.CgroupVersion}}' | tee rc30-results/docker-cgroup.txt
-          test "$(cat rc30-results/docker-cgroup.txt)" = 2
+          test "$(docker info --format '{{.CgroupVersion}}')" = 2
           docker pull node:22.16.0-bookworm-slim
-          node rc30-results/rc31-endurance.cjs "$RUNNER_TEMP/rc30-stage" "$PWD/rc30-results/endurance.json" | tee rc30-results/endurance.log
-      - name: Conserva diagnosi per quota e stanze
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: r45-rc31-cpu-${{ matrix.cpu }}-rooms-${{ matrix.rooms }}
-          path: rc30-results/
-          if-no-files-found: warn
-          retention-days: 7
-  consolidated-report:
-    if: always()
-    needs: capacity
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - name: Scarica risultati
-        uses: actions/download-artifact@v5
-        with:
-          pattern: r45-rc31-cpu-*
-          path: rc30-report
-      - name: Report consolidato e livelli misurati
-        if: always()
+          for cpu in 1.25 1.50; do
+            docker run --rm --cpus "$cpu" --memory 4g -v "$PWD/candidate:/app:ro" -w /app node:22.16.0-bookworm-slim node -e 'const a=require("node:assert/strict"),p=require("./ops/rc32/rc32-policy.cjs"),q=require("node:fs").readFileSync("/sys/fs/cgroup/cpu.max","utf8"); const cpu=+process.argv[1]; a.equal(p.quota(q),cpu); const e={TTR_R45_REAL_PLAY:"1",TTR_R45_ISOLATED:"1",TTR_RC32_PROFILE:"12",TTR_RC32_APPROVED:"1"}; if(cpu===1.25)a.throws(()=>p.policy(e,q),/insufficient/);else a.equal(p.policy(e,q).active,12); console.log(JSON.stringify({cpu,pass:true,profile12:cpu===1.5?"allowed":"blocked"}));' "$cpu" | tee "rc32-results/quota-$cpu.log"
+          done
+      - name: Due stanze a 1.25 core con 40 in coda
         shell: bash
-        run: |
-          mkdir -p rc30-report
-          python - <<'PYREPORT'
-          from pathlib import Path
-          import json
-          root=Path('rc30-report'); rows=[]
-          for cpu in ['1.25','1.50']:
-              f=root/f'r45-rc31-cpu-{cpu}-rooms-12'/'endurance.json'
-              if not f.exists(): rows.append({'cpu':cpu,'status':'MISSING','pass':False});continue
-              d=json.loads(f.read_text()); rs=d.get('rounds',[]); peers=[c for r in rs for c in r.get('clients',[])]
-              def extreme(k,fn):
-                  v=[c[k] for c in peers if isinstance(c.get(k),(float,int))];return fn(v) if v else None
-              mem=[m['bytes'] for r in rs for m in r.get('containerMemory',[])]
-              rss=[s['metrics']['rssBytes'] for r in rs for s in r.get('samples',[]) if isinstance(s.get('metrics',{}).get('rssBytes'),(int,float))]
-              coverage=d.get('coveredTracks',[])
-              ok=d.get('pass') is True and d.get('executed') is True and len(rs)==40 and all(r.get('pass') and r.get('admitted') and r.get('measured') and r.get('cleanup') for r in rs) and d.get('measuredMs',0)>=1800000 and len(set(coverage))==12 and d.get('fullRaces')==3 and d.get('queuePromoted')==320 and d.get('reconnects')==8 and bool(mem) and max(mem)<4*1024**3
-              status='PASS' if ok else 'ERROR' if d.get('errors') or not d.get('executed') else 'ENDURANCE_LIMIT'
-              rows.append({'cpu':cpu,'actualCpuQuota':d.get('actualCpuQuota'),'rooms':12,'racers':96,'queue':40,'total':136,'status':status,'pass':ok,'waves':len(rs),'passedWaves':sum(r.get('pass') is True for r in rs),'measuredMs':d.get('measuredMs'),'elapsedMs':d.get('elapsedMs'),'coveredTracks':coverage,'fullRaces':d.get('fullRaces'),'queuePromoted':d.get('queuePromoted'),'reconnects':d.get('reconnects'),'minTickHz':extreme('tickHz',min),'minSnapshotHz':extreme('snapshotHz',min),'worstPingP95Ms':extreme('pingP95Ms',max),'worstGapP95Ms':extreme('gapP95Ms',max),'worstGapMaxMs':extreme('gapMaxMs',max),'memoryMaxMiB':round(max(mem)/1024**2,2) if mem else None,'memoryFirstWaveMaxMiB':round(max((m['bytes'] for m in rs[0].get('containerMemory',[])),default=0)/1024**2,2) if rs else None,'memoryLastWaveMaxMiB':round(max((m['bytes'] for m in rs[-1].get('containerMemory',[])),default=0)/1024**2,2) if rs else None,'rssMaxMiB':round(max(rss)/1024**2,2) if rss else None,'backupCount':sum(bool(r.get('backup',{}).get('verified')) for r in rs if r.get('backup')),'cloudReads':sum(r.get('cloudReads',0) for r in rs),'cloudWrites':sum(r.get('cloudWrites',0) for r in rs),'reasons':[r.get('reasons',[]) for r in rs if not r.get('pass')],'errors':d.get('errors',[])})
-          result={'scope':'synthetic authenticated multiroom endurance; 40 x 45 s measured full load per quota within one process, not 30 minutes uninterrupted; 3 selected complete races on Colazione Turbo; other tracks load only; native public voting not fixed; separate runners; loopback, not Altare; no deployment','allScenariosPass':all(r['pass'] for r in rows),'infrastructureComplete':all(r['status'] in ['PASS','ENDURANCE_LIMIT'] for r in rows),'rows':rows}
-          (root/'endurance-summary.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2))
-          PYREPORT
-      - name: Artifact unico per Federico
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: r45-rc31-multiroom-endurance-NON-PUBBLICARE
-          path: rc30-report/
-          if-no-files-found: error
-          retention-days: 14
-      - name: Gate finale (nessuna pubblicazione)
-        if: always()
-        shell: bash
-        env:
-          LAB_RESULT: ${{ needs.capacity.result }}
         run: |
           set -euo pipefail
-          test "$LAB_RESULT" = success
-          python -c 'import json; d=json.load(open("rc30-report/endurance-summary.json")); assert d["infrastructureComplete"], "infrastructure/protocol error"; assert d["allScenariosPass"], "one or more endurance limits; read artifact"'
+          RC30_SHORT=1 RC30_CPU=1.25 RC30_ROOMS=2 node rc32-results/rc31-endurance.cjs "$PWD/candidate" "$PWD/rc32-results/smoke-125.json" | tee rc32-results/smoke-125.log
+          python -c 'import json; d=json.load(open("rc32-results/smoke-125.json")); assert d["pass"] and d["queuePromoted"]==8 and d["reconnects"]==1'
+      - name: Dodici stanze a 1.50 core con 40 in coda (smoke breve)
+        shell: bash
+        run: |
+          set -euo pipefail
+          RC30_SHORT=1 RC30_CPU=1.50 RC30_ROOMS=12 node rc32-results/rc31-endurance.cjs "$PWD/candidate" "$PWD/rc32-results/smoke-150.json" | tee rc32-results/smoke-150.log
+          python -c 'import json; d=json.load(open("rc32-results/smoke-150.json")); assert d["pass"] and d["queuePromoted"]==8 and d["reconnects"]==1'
+      - name: Prepara ramo test isolato solo dopo PASS
+        if: ${{ inputs.prepare_test_branch == true }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch=deploy-r45-rc32-readiness
+          test -z "$(git -C candidate ls-remote --heads origin "refs/heads/$branch")"
+          git -C candidate config user.name 'github-actions[bot]'
+          git -C candidate config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C candidate add -- start.cjs README-RC32.txt ops/rc27 ops/rc32
+          python - <<'PYFILES'
+          import subprocess
+          from pathlib import Path
+          actual=set(subprocess.check_output(['git','-C','candidate','diff','--cached','--name-only'],text=True).splitlines())
+          expected={'start.cjs','README-RC32.txt'}|{str(p.relative_to('candidate')) for p in Path('candidate/ops').rglob('*') if p.is_file()}
+          assert actual==expected,(actual,expected)
+          PYFILES
+          git -C candidate commit -m 'TTR RC32 isolated release readiness test only'
+          git -C candidate push origin "HEAD:refs/heads/$branch"
+          printf 'Ramo: %s\nCommit: %s\nNessun deploy effettuato.\n' "$branch" "$(git -C candidate rev-parse HEAD)" | tee rc32-results/branch.txt
+      - name: Conserva diagnosi e istruzioni
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r45-rc32-release-readiness-NON-PUBBLICARE
+          path: rc32-results/
+          if-no-files-found: warn
+          retention-days: 14
