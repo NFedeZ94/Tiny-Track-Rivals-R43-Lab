@@ -1,12 +1,12 @@
-name: TTR R45 RC26BC2 SLOT FIX - FULL RACE - NON PUBBLICARE
+name: TTR R45 RC27 SERVER PORTABILITY - NON PUBBLICARE
 on:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  adaptive-lab:
+  portability-lab:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 15
     steps:
       - name: Checkout RC25 SINGLE SLOT immutabile
         uses: actions/checkout@v5
@@ -19,246 +19,181 @@ jobs:
         with:
           node-version: '22.16.0'
           package-manager-cache: false
-      - name: Prepara candidato isolato e sorgenti test
+      - name: Prepara strumenti RC27 fuori dalla base
         shell: bash
         run: |
           set -euo pipefail
           test "$(git -C rc25 rev-parse HEAD)" = b360b8955624d751ed650be07e2b1b1af6fa1fcf
           test -f rc25/RC25-TEST-ONLY.txt
-          mkdir -p rc26bc-results candidate
-          git -C rc25 rev-parse HEAD > rc26bc-results/base-commit.txt
-          sha256sum rc25/race/server.js rc25/site/lab-r22d/js/21-online-netcode.js rc25/site/lab-r22d/js/06-game-legacy.js > rc26bc-results/base-sha256.txt
-          test "$(sha256sum rc25/race/server.js | cut -d' ' -f1)" = 8e5774897172064172e8868fc0b7e68b0b095efdfcd3913533875e25082aab91
-          cp -a rc25/site candidate/
-          cat > rc26bc-results/patch-rc26bc.py <<'RC26BC_EOF'
-          import sys,hashlib,pathlib
-          root=pathlib.Path(sys.argv[1]); dest=root/'site/lab-r22d'; js=dest/'js'; n=js/'21-online-netcode.js'; l=js/'06-game-legacy.js'; h=dest/'index.html'
-          # exact pinned RC25 files; no production writes by workflow.
-          for p,expected in [(n,'e3093adac656381f65d66af19e3249e9d2bf946a44bb425d4bc477b22d00796b'),(l,'17a8d3b506ca29c71f1baf9a2c70695557ac8708435bb86eb28f402604e5a5f8')]:
-           assert hashlib.sha256(p.read_bytes()).hexdigest()==expected, f'Unexpected baseline: {p}'
-          def replace(s,a,b):
-           assert s.count(a)==1, f'Expected exactly one match: {a[:90]}'
-           return s.replace(a,b)
-          s=n.read_text()
-          s=replace(s,'nextMetricAt:0};','nextMetricAt:0,stallReserve:0};')
-          s=replace(s,'const target=clamp(85+Math.max(3*t.jitter,quantile(t.lateness,.95)||0,quantile(t.gapExcess,.95)||0),95,280);','''// Retain a short-lived reserve after a burst. It decays per received tick,
-           // not per wall-clock frame; no unbounded extrapolation or clock rewind.
-           const excess=t.lastAt===null?0:Math.max(0,now-t.lastAt-50);
-           t.stallReserve=Math.max(excess,t.stallReserve*.965);
-           const target=clamp(85+Math.max(3*t.jitter,quantile(t.lateness,.95)||0,quantile(t.gapExcess,.95)||0,.8*t.stallReserve),95,280);''')
-          s=replace(s,'t.delay+=clamp(target-t.delay,-2,40);','t.delay+=clamp(target-t.delay,-2,40);')
-          s=replace(s,'function correctionLimit(speed,near=false)', '''// Extra prediction is an experiment for isolated, ordinary, straight driving.
-          // A special/unsafe snapshot, uncertain input, stale state or server debt disables it.
-          function adaptiveCap(t,now,rtt,debt,safe){if(!safe||!t||t.lastAt===null||!Number.isFinite(now)||!Number.isFinite(rtt)||!Number.isFinite(debt)||debt>75||now-t.lastAt>250||now<t.lastAt||rtt>120)return 100;
-           const stress=Math.max(t.jitter*3,t.stallReserve||0,quantile(t.gapExcess,.95)||0);
-           return clamp(100+Math.max(0,Math.min(50,(stress-10)*.65)),100,150);}
-          function adaptiveGoal(t,now,rtt,debt,safe,prev,dt,fallback){const latest=t.lastTick*1000/60,cap=adaptiveCap(t,now,rtt,debt,safe);
-           if(cap<=100)return Math.min(latest+(debt>250?75:100),localHorizon(prev,fallback,latest,dt));
-           const desired=Math.min(latest+cap-10,now-t.offset+clamp(rtt/2,0,25)-20);
-           return Math.max(prev,Math.min(latest+cap,prev+clamp(dt*1000,0,100)*clamp(1+(desired-prev)*.004,.65,1.18)));}
-          function adaptiveReplay(t,tick,now,previous,rtt,debt,safe,near){const cap=near?100:adaptiveCap(t,now,rtt,debt,safe);return cap<=100?replayLead(tick,previous,rtt,debt,near):clamp(Number.isFinite(previous)?previous-tick*1000/60:0,0,cap);}
-          function correctionLimit(speed,near=false)''')
-          s=replace(s,'correctionLimit,localHorizon,nearWeight','correctionLimit,localHorizon,adaptiveCap,adaptiveGoal,adaptiveReplay,nearWeight')
-          a=l.read_text()
-          a=replace(a,'function onlineCanPredict(c){','''// Conservative extension: use actual authoritative pose and course geometry.
-           // Ordinary prediction remains unchanged when extra headroom is not safe.
-          function onlineExtraPredictionSafe(c,r,cars){if(!c||!r||!Array.isArray(cars)||!onlineCanPredict(c)||onlineUnsafePrediction(r,cars,230)||!isBreakfast()||r.rev||r.bev||r.de||r.bf||r.swet||r.jm||r.bo||r.sl||r.br||Math.abs(r.st||0)>.18||Math.abs(onlineLocalInput().steer)>.18||onlineLocalInput().brake||!Number.isFinite(r.s)||r.s<70||r.s>400)return false;
-           const near=nearestTrackWindow(r,points,r.p,.035);if(near.distance>LANE_HALF*.45)return false;
-           const ahead=trackPoint(r.p+.015),heading=Math.atan2(ahead.y-r.y,ahead.x-r.x);return Math.abs(angleDiff(heading,r.a))<.20&&Math.abs(angleDiff(tangent(r.p+.015),tangent(r.p)))<.24;}
-          function onlineCanPredict(c){''')
-          a=replace(a,'lead=Net.replayLead(state.tick,c.netPoseMs??c.netPrediction?.ms??onlineTimeline.localPlay,onlineRttMs,debt,near);','lead=Net.adaptiveReplay(onlineTimeline,state.tick,now,c.netPoseMs??c.netPrediction?.ms??onlineTimeline.localPlay,onlineRttMs,debt,onlineExtraPredictionSafe(c,r,state.cars),near);')
-          a=replace(a,'const p=c.netPrediction,limit=latest+(debt>250?75:100),goal=Math.min(limit,Net.localHorizon(p.ms,localTarget,latest,dt));','const p=c.netPrediction,extraSafe=onlineExtraPredictionSafe(c,c.netState,onlineLatest?.cars),goal=Net.adaptiveGoal(onlineTimeline,now,onlineRttMs,debt,extraSafe,p.ms,dt,localTarget);')
-          # preserve remote shared horizon cap even when player predicts further
-          a=replace(a,'const shared=race.player.netPoseMs??safeLocal;','const shared=race.player.netPoseMs==null?safeLocal:Math.min(latest+100,race.player.netPoseMs);')
-          # no worker/engine changes; these files only used on lab website.
-          n.write_text(s);l.write_text(a)
-          html=h.read_text();html=replace(html,'js/21-online-netcode.js?v=r45rc23fluidity','js/21-online-netcode.js?v=r45rc26bc');html=replace(html,'js/06-game-legacy.js?v=r45rc24online','js/06-game-legacy.js?v=r45rc26bc');h.write_text(html)
-          print('RC26BC experimental patch: 3 client files only; Colazione Turbo extension only, remote reserve all tracks.')
-          RC26BC_EOF
-          cat > rc26bc-results/rc26-pilot.cjs <<'RC26BC_EOF'
+          mkdir -p rc27-results
+          git -C rc25 rev-parse HEAD > rc27-results/base-commit.txt
+          sha256sum rc25/start.cjs rc25/race/server.js rc25/cloud/server-foundation/progression.cjs > rc27-results/base-sha256.txt
+          cat > rc27-results/rc27-backup.cjs <<'RC27_EOF_0'
           'use strict';
-          // Closed-loop black-box input generator. Uses publicly visible course and snapshot
-          // positions, no simulation internals or position writes. Only Colazione Turbo.
-          module.exports=K=>{const points=Array.from({length:520},(_,i)=>K.trackPoint(i/520));const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));return (car,i)=>{if(!car||car.d)return {steer:0,gas:true,brake:false};const near=K.nearestTrackWindow(car,points,car.p,.055);let phase=Number.isFinite(near.p)?near.p:car.p;
-           const look=clamp(75+Math.max(0,car.s)*.16,75,155)/K.TRACK_LENGTH;
-           const target=K.trackPoint(phase+look),heading=K.tangent(phase+look),lane=(i%3-1)*12;
-           target.x-=Math.sin(heading)*lane;target.y+=Math.cos(heading)*lane;
-           const angle=K.angleDiff(Math.atan2(target.y-car.y,target.x-car.x),car.a),turn=Math.abs(K.angleDiff(K.tangent(phase+look*2),K.tangent(phase)));
-           const limit=clamp(305-155*turn-125*Math.abs(angle),100,280);
-           const brake=car.s>limit+12;return {steer:clamp(angle*3.1,-1,1),gas:true,brake};};};
-          RC26BC_EOF
-          cat > rc26bc-results/rc26-slot.cjs <<'RC26BC_EOF'
+          // RC27 offline recovery toolkit. No HTTP routes; never used in the race loop.
+          const fs=require('node:fs/promises'),p=require('node:path'),os=require('node:os');
+          const {DatabaseSync,backup}=require('node:sqlite');
+          const {randomBytes,createCipheriv,createDecipheriv,createHash}=require('node:crypto');
+          const LIMIT=128*1024*1024, MAGIC=Buffer.from('TTR27B01');
+          const sha=b=>createHash('sha256').update(b).digest('hex');
+          function key(){const s=process.env.TTR_BACKUP_KEY_HEX||'';if(!/^[a-fA-F0-9]{64}$/.test(s))throw Error('Set TTR_BACKUP_KEY_HEX to 32 random bytes (64 hex characters)');return Buffer.from(s,'hex');}
+          function absolute(x){if(!x||!p.isAbsolute(x)||p.normalize(x)!==x||x===p.parse(x).root)throw Error('Use an absolute normalized non-root path');return x;}
+          async function dir(x){absolute(x);if(await fs.realpath(x)!==x||!(await fs.lstat(x)).isDirectory())throw Error('Expected real directory, not symlink');return x;}
+          async function regular(x){const s=await fs.lstat(x);if(!s.isFile()||s.isSymbolicLink()||s.nlink!==1||await fs.realpath(x)!==x)throw Error('Expected ordinary unlinked file');return s;}
+          async function absent(x){try{await fs.lstat(x);}catch(e){if(e.code==='ENOENT')return;throw e;}throw Error('Destination already exists: refusing overwrite');}
+          function inside(x,base){return x===base||x.startsWith(base+p.sep);}
+          function validName(n){return n==='pilots.db'||n==='.rc25-test-only'||/^outbox\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.json$/.test(n);}
+          function integrity(file){const db=new DatabaseSync(file,{readOnly:true});try{const rows=db.prepare('PRAGMA integrity_check').all();if(rows.length!==1||Object.values(rows[0])[0]!=='ok')throw Error('SQLite integrity check failed');const fk=db.prepare('PRAGMA foreign_key_check').all();if(fk.length)throw Error('SQLite foreign key check failed');const schema=db.prepare("SELECT name,sql FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all();if(!schema.length)throw Error('No application tables');return sha(JSON.stringify(schema));}finally{db.close();}}
+          async function collect(root,rel='outbox'){const here=p.join(root,rel);let entries;try{await dir(here);entries=await fs.readdir(here,{withFileTypes:true});}catch(e){if(e.code==='ENOENT'&&rel==='outbox')return [];throw e;}const out=[];for(const e of entries.sort((a,b)=>a.name.localeCompare(b.name))){const n=rel+'/'+e.name;if(e.isDirectory()&&/^[A-Za-z0-9_-]+$/.test(e.name))out.push(...await collect(root,n));else if(e.isFile()&&validName(n))out.push(n);else throw Error('Unexpected outbox entry: stop and inspect before full backup');}return out;}
+          async function writeNew(file,bytes){const h=await fs.open(file,'wx',0o600);try{await h.writeFile(bytes);await h.sync();}finally{await h.close();}}
+          async function syncDir(d){const h=await fs.open(d,'r');try{await h.sync();}finally{await h.close();}}
+          async function create(source,destination,mode){if(!['sqlite-only','offline-full'].includes(mode))throw Error('Invalid mode');const k=key();await dir(source);absolute(destination);await dir(p.dirname(destination));if(inside(destination,source))throw Error('Backup must be outside source directory');await absent(destination);await regular(p.join(source,'pilots.db'));for(const n of ['pilots.db-wal','pilots.db-shm']){try{await regular(p.join(source,n));}catch(e){if(e.code!=='ENOENT')throw e;}}const temp=await fs.mkdtemp(p.join(os.tmpdir(),'ttr27-'));try{const snapshot=p.join(temp,'pilots.db'),db=new DatabaseSync(p.join(source,'pilots.db'),{readOnly:true});try{await backup(db,snapshot,{rate:128});}finally{db.close();}const schema=integrity(snapshot);let names=['pilots.db'];if(mode==='offline-full'){for(const name of await fs.readdir(source)){if(!['pilots.db','pilots.db-wal','pilots.db-shm','.rc25-test-only','outbox'].includes(name))throw Error('Unknown source entry: inspect layout before full backup');}const marker=p.join(source,'.rc25-test-only');try{await regular(marker);names.push('.rc25-test-only');}catch(e){if(e.code!=='ENOENT')throw e;}names.push(...await collect(source));}const files=[],chunks=[];let total=0;for(const name of names){const from=name==='pilots.db'?snapshot:p.join(source,name);const st=await regular(from);if((total+=st.size)>LIMIT)throw Error('Archive exceeds 128 MiB limit; use a larger validated backup implementation');const b=await fs.readFile(from);if(b.length!==st.size)throw Error('File changed during backup');if(name.startsWith('outbox/'))JSON.parse(b.toString('utf8'));files.push({name,size:b.length,sha256:sha(b)});chunks.push(b);}const manifest=Buffer.from(JSON.stringify({version:1,mode,createdAt:new Date().toISOString(),schema,files}));if(manifest.length>1024*1024)throw Error('Manifest too large');const len=Buffer.alloc(4);len.writeUInt32BE(manifest.length);const nonce=randomBytes(12),cipher=createCipheriv('aes-256-gcm',k,nonce);cipher.setAAD(MAGIC);const part=p.join(p.dirname(destination),'.rc27-'+randomBytes(12).toString('hex')+'.tmp');try{await writeNew(part,Buffer.concat([MAGIC,nonce,cipher.update(len),cipher.update(manifest),...chunks.map(b=>cipher.update(b)),cipher.final(),cipher.getAuthTag()]));await fs.link(part,destination);await syncDir(p.dirname(destination));}finally{await fs.unlink(part).catch(()=>{});}return {mode,files:files.length,bytes:total,schema};}finally{await fs.rm(temp,{recursive:true,force:true});}}
+          async function unpack(file){const k=key(),st=await regular(absolute(file));if(st.size>LIMIT+1024*1024+64||st.size<40)throw Error('Invalid archive size');const raw=await fs.readFile(file);if(!raw.subarray(0,8).equals(MAGIC))throw Error('Invalid backup format');const dec=createDecipheriv('aes-256-gcm',k,raw.subarray(8,20));dec.setAAD(MAGIC);dec.setAuthTag(raw.subarray(-16));const b=Buffer.concat([dec.update(raw.subarray(20,-16)),dec.final()]);const n=b.readUInt32BE(0);if(n>1024*1024||n>b.length-4)throw Error('Invalid manifest');const m=JSON.parse(b.subarray(4,4+n));if(m.version!==1||!['sqlite-only','offline-full'].includes(m.mode)||!Array.isArray(m.files)||m.files.length===0||m.files.length>10000||!/^([a-f0-9]{64})$/.test(m.schema))throw Error('Invalid metadata');let pos=4+n;const seen=new Set(),files=[];for(const f of m.files){if(!validName(f.name)||seen.has(f.name)||!Number.isSafeInteger(f.size)||f.size<0||f.size>b.length-pos)throw Error('Invalid archive entry');seen.add(f.name);const bytes=b.subarray(pos,pos+f.size);pos+=f.size;if(sha(bytes)!==f.sha256)throw Error('Entry hash mismatch');if(f.name.startsWith('outbox/'))JSON.parse(bytes.toString('utf8'));files.push({name:f.name,bytes});}if(pos!==b.length||!seen.has('pilots.db')||(m.mode==='sqlite-only'&&seen.size!==1))throw Error('Invalid archive contents');return {m,files};}
+          async function restore(file,destination,{verify=false}={}){absolute(destination);await dir(p.dirname(destination));await absent(destination);const {m,files}=await unpack(file);if(!verify&&m.mode!=='offline-full')throw Error('SQLite-only backup is not a full recovery archive');await fs.mkdir(destination,{mode:0o700});try{for(const f of files){const target=p.join(destination,f.name);await fs.mkdir(p.dirname(target),{recursive:true,mode:0o700});await writeNew(target,f.bytes);}if(integrity(p.join(destination,'pilots.db'))!==m.schema)throw Error('Restored schema mismatch');await syncDir(destination);return {mode:m.mode,files:files.length,schema:m.schema,integrity:'ok'};}catch(e){await fs.rm(destination,{recursive:true,force:true});throw e;}}
+          async function verify(file){const tmp=await fs.mkdtemp(p.join(os.tmpdir(),'ttr27-verify-'));try{return await restore(file,p.join(tmp,'verify'),{verify:true});}finally{await fs.rm(tmp,{recursive:true,force:true});}}
+          async function main(){process.umask(0o077);const [cmd,a,b,c]=process.argv.slice(2);let result;if(cmd==='backup'){if(c!=='--sqlite-only'&&c!=='--server-stopped')throw Error('Select --sqlite-only or --server-stopped (actual service must be stopped)');result=await create(a,b,c==='--server-stopped'?'offline-full':'sqlite-only');}else if(cmd==='verify'&&!b)result=await verify(a);else if(cmd==='restore'&&c==='--new-directory')result=await restore(a,b);else throw Error('Usage: backup SOURCE FILE --sqlite-only|--server-stopped; verify FILE; restore FILE NEW_DIR --new-directory');console.log(JSON.stringify(result));}
+          module.exports={create,restore,verify};if(require.main===module)main().catch(e=>{console.error('RC27:',e.message);process.exitCode=1;});
+          RC27_EOF_0
+          cat > rc27-results/rc27-health.cjs <<'RC27_EOF_1'
           'use strict';
-          function bindSlot(joined,capacity){const slot=joined?.slot;if(!Number.isInteger(slot)||slot<0||slot>=capacity)throw Error('Missing/invalid server-assigned slot');return slot;}
-          function ownCar(state,slot){return state?.cars?.find(c=>c.i===slot);}
-          function assertSlots(peers,capacity){const slots=peers.map(p=>p.assignedSlot());if(slots.length!==capacity||new Set(slots).size!==capacity||slots.some(s=>!Number.isInteger(s)||s<0||s>=capacity))throw Error('Non-bijective server slot mapping');}
-          module.exports={bindSlot,ownCar,assertSlots};
-          RC26BC_EOF
-          cat > rc26bc-results/verify-rc26-slot.cjs <<'RC26BC_EOF'
-          'use strict';const test=require('node:test'),a=require('node:assert/strict'),{bindSlot,ownCar,assertSlots}=require('./rc26-slot.cjs');
-          test('parallel joins may allocate slots in different creation order; identity follows server',()=>{const slots=[0,3,1,2].map(slot=>bindSlot({slot},4));const cars=[{i:2,x:20},{i:0,x:0},{i:3,x:30},{i:1,x:10}];assertSlots(slots.map(s=>({assignedSlot:()=>s})),4);a.deepEqual(slots.map(s=>ownCar({cars},s).x),[0,30,10,20]);});
-          test('missing, fractional, out-of-range and duplicate assignments fail',()=>{for(const slot of [undefined,null,-1,4,1.5,'1'])a.throws(()=>bindSlot({slot},4));a.throws(()=>assertSlots([0,0].map(s=>({assignedSlot:()=>s})),2));a.equal(ownCar({cars:[{i:0}]},1),undefined);});
-          RC26BC_EOF
-          cat > rc26bc-results/rc26bc-network.cjs <<'RC26BC_EOF'
+          // Independent, read-only monitor. Never restarts or deploys anything.
+          async function probe(origin,{timeout=5000,expectedDeployment}={}){const u=new URL(origin);if(u.origin!==origin||!(u.protocol==='https:'||u.protocol==='http:'&&['127.0.0.1','localhost'].includes(u.hostname)))throw Error('Provide exact HTTPS origin (HTTP only on localhost)');const results=await Promise.all(['/health','/cloud/health'].map(async path=>{const t=performance.now();try{const r=await fetch(origin+path,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(timeout),headers:{Accept:'application/json'}});const deployment=r.headers.get('x-ttr-deployment');if(!r.ok)throw Error('HTTP '+r.status);const body=await r.json();return {path,ok:body.ok===true&&(!expectedDeployment||deployment===expectedDeployment),status:r.status,deployment,ms:Math.round(performance.now()-t)};}catch(e){return {path,ok:false,error:e.name==='TimeoutError'?'timeout':String(e.message).slice(0,120),ms:Math.round(performance.now()-t)};}}));return {ok:results.every(x=>x.ok),checkedAt:new Date().toISOString(),results};}
+          module.exports={probe};if(require.main===module)probe(process.argv[2],{expectedDeployment:process.env.TTR_EXPECTED_DEPLOYMENT||undefined}).then(r=>{console.log(JSON.stringify(r));if(!r.ok)process.exitCode=1;}).catch(e=>{console.error(e.message);process.exitCode=1;});
+          RC27_EOF_1
+          cat > rc27-results/rc27-altare-readonly.cjs <<'RC27_EOF_2'
           'use strict';
-          // Lab only: actual TCP/WebSocket streams through a bounded, ordered byte relay.
-          // Loss is NOT injected: stallChance models retransmission-like blocking per TCP read.
-          const net=require('node:net'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-          const root=path.resolve(process.argv[2]||'.'),out=process.argv[3]||'rc26-report.json';
-          const race=fs.existsSync(path.join(root,'race/server.js'))?path.join(root,'race'):path.join(root,'server/race');
-          const site=path.join(root,'site/lab-r22d/js/21-online-netcode.js');
-          for(const [k,v] of Object.entries({TTR_LAB_PACED_LOOP:'0',TTR_LAB_ROOM_SLICE_MS:'3',TTR_LAB_SNAPSHOT_HZ:'20',TTR_LAB_SNAPSHOT_FAST:'1',TTR_MAX_ROOMS:'2',TTR_MAX_ACTIVE_RACES:'1',TTR_MAX_QUEUE:'8'}))process.env[k]=v;
-          const {createService}=require(path.join(race,'server.js')),B=require(path.join(race,'snapshot-binary.js')),W=require(path.join(race,'snapshot-wire.js'));
-          const context={window:{}};vm.runInNewContext(fs.readFileSync(site,'utf8'),context);const N=context.window.TTROnlineNet;
-          const altPath=process.env.RC26_CANDIDATE;if(!altPath)throw Error('RC26_CANDIDATE required');const alt={window:{}};vm.runInNewContext(fs.readFileSync(path.join(altPath,'site/lab-r22d/js/21-online-netcode.js'),'utf8'),alt);const C=alt.window.TTROnlineNet;
-          const pilot=require('./rc26-pilot.cjs')(require(path.join(root,'site/lab-r22d/js/01-core.js')));const K=require(path.join(root,'site/lab-r22d/js/01-core.js')),pts=Array.from({length:520},(_,i)=>K.trackPoint(i/520));
-          const {bindSlot,ownCar,assertSlots}=require('./rc26-slot.cjs');const full=process.env.RC26_RACE==='1';const safeSnapshot=(car,cars,ctl,track)=>{if(track!=='colazione-turbo'||!car||!ctl||car.d||car.db||car.rev||car.bev||car.de||car.bf||car.swet||car.jm||car.bo||car.sl||car.br||car.tf||car.bt||car.gc||car.gfl||car.os||car.j||car.cl||car.height>8||Math.hypot(car.hvx||0,car.hvy||0)>12||Math.abs(car.st||0)>.18||Math.abs(ctl.steer)>.18||ctl.brake||car.s<70||car.s>400||cars.some(o=>o.i!==car.i&&!o.d&&Math.hypot(o.x-car.x,o.y-car.y)<230))return false;const near=K.nearestTrackWindow(car,pts,car.p,.035),ahead=K.trackPoint(car.p+.015);return near.distance<K.LANE_HALF*.45&&Math.abs(K.angleDiff(Math.atan2(ahead.y-car.y,ahead.x-car.x),car.a))<.20&&Math.abs(K.angleDiff(K.tangent(car.p+.015),K.tangent(car.p)))<.24;};
-          const sleep=ms=>new Promise(r=>setTimeout(r,ms)),q=(a,p=.95)=>a.length?+a.slice().sort((x,y)=>x-y)[Math.ceil(a.length*p)-1].toFixed(2):null,max=a=>a.length?+Math.max(...a).toFixed(2):null;
-          const scenarios=[{name:'ottimo',rtt:20,jitter:2,stallChance:0,stallMs:0},{name:'buono',rtt:40,jitter:5,stallChance:0,stallMs:0},{name:'normale',rtt:60,jitter:10,stallChance:.005,stallMs:180},{name:'instabile',rtt:90,jitter:25,stallChance:.01,stallMs:300},{name:'critico',rtt:150,jitter:40,stallChance:.03,stallMs:450}];
-          function rng(seed){return()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
-          async function relay(port,s,seed){const sockets=new Set(),timers=new Set(),random=rng(seed),stats={stalls:0,bytes:0,maxQueue:0,overflow:0};let serial=0;
-           const server=net.createServer(client=>{const upstream=net.connect(port,'127.0.0.1');client.setNoDelay(true);upstream.setNoDelay(true);sockets.add(client);sockets.add(upstream);const clean=()=>{client.destroy();upstream.destroy();sockets.delete(client);sockets.delete(upstream);};client.on('error',clean);upstream.on('error',clean);client.on('close',clean);upstream.on('close',clean);
-            function lane(src,dst){let queue=[],pending=0,timer=null,lastDue=0;const rand=rng(seed+ ++serial*977);function pump(){if(timer||!queue.length||dst.destroyed)return;timer=setTimeout(()=>{timers.delete(timer);timer=null;if(dst.destroyed)return;const now=performance.now();while(queue.length&&queue[0].due<=now+1){const x=queue.shift();pending-=x.data.length;if(!dst.write(x.data)){dst.once('drain',pump);return;}}pump();},Math.max(1,queue[0].due-performance.now()));timers.add(timer);}
-             src.on('data',data=>{stats.bytes+=data.length;let delay=Math.max(0,s.rtt/2+(rand()*2-1)*s.jitter);if(rand()<s.stallChance){stats.stalls++;delay+=s.stallMs;}const due=Math.max(lastDue,performance.now()+delay);lastDue=due;pending+=data.length;stats.maxQueue=Math.max(stats.maxQueue,pending);if(pending>2*1024*1024){stats.overflow++;return clean();}queue.push({data,due});pump();});src.on('close',()=>{if(timer){clearTimeout(timer);timers.delete(timer);timer=null;}queue=[];});}
-           lane(client,upstream);lane(upstream,client);});await new Promise(r=>server.listen(0,'127.0.0.1',r));return {port:server.address().port,stats,close:async()=>{for(const t of timers)clearTimeout(t);for(const socket of sockets)socket.destroy();await new Promise(r=>server.close(r));}};}
-          async function run(s,count,track,seed){const svc=createService({allowNoOrigin:true}),peers=[];let proxy,measurement=false;const reports=[];try{await new Promise(r=>svc.server.listen(0,'127.0.0.1',r));proxy=await relay(svc.server.address().port,s,seed);
-           function peer(label){let slot=null;const ws=new WebSocket(`ws://127.0.0.1:${proxy.port}/ws-r16`);ws.binaryType='arraybuffer';const w=W.decoder(),messages=[],gaps=[],acks=[],pings=[],lag=[],pending=new Map(),pingAt=new Map(),t=N.timeline();const ct=C.timeline(),comparison={frames:0,eligibleFrames:0,baseline:{localHeld:0,remoteHeld:0,localSlow:0,remoteSlow:0,lag:[],lead:[]},candidate:{localHeld:0,remoteHeld:0,localSlow:0,remoteSlow:0,lag:[],lead:[]}};let latestState=null,ctl={steer:0,gas:true,brake:false},finished=null,oldGoal=null,newGoal=null,oldRemote=null,newRemote=null;
-          let errors=0,last=null,lastAck=-1,lastArrival=null,frames=0,local=0,remote=0,held=0,prevLocal=null,prevRemote=null,powerAck=0;const p={ws,assignedSlot:()=>slot,bind:joined=>{if(slot!==null)throw Error('Duplicate slot bind');slot=bindSlot(joined,count);},send:d=>ws.send(JSON.stringify({...d,ruleset:'R45-DRIVING-C6'})),wait:async(type,fn=()=>true)=>{const end=performance.now()+15000;while(performance.now()<end){const k=messages.findIndex(x=>x?.type===type&&fn(x));if(k>=0)return messages.splice(k,1)[0];await sleep(10);}throw Error('timeout '+type+' '+slot);},report:()=>({label,slot,snapshots:frames,decodeOrOrderErrors:errors,ackSamples:acks.length,ackP95Ms:q(acks),pingP95Ms:q(pings),gapP95Ms:q(gaps),gapMaxMs:max(gaps),remoteLagP95Ms:q(lag),heldFrames:held,localHeldFrames:t.localHeldFrames,powerAck,finalAck:lastAck,finish:finished,comparison:{frames:comparison.frames,eligibleFrames:comparison.eligibleFrames,...Object.fromEntries(['baseline','candidate'].map(k=>{const x=comparison[k];return [k,{localHeld:x.localHeld,remoteHeld:x.remoteHeld,localSlow:x.localSlow,remoteSlow:x.remoteSlow,lagP95:q(x.lag),leadP95:q(x.lead)}];}))}}),pending,pingAt,finished:()=>finished,control:(seq)=>{ctl=full?pilot(ownCar(latestState,slot),slot):{steer:Math.sin(seq*.15+slot)*.6,gas:seq%30<25,brake:seq%30>=25};return ctl;}};
-           ws.onmessage=e=>{try{let m=typeof e.data==='string'?JSON.parse(e.data):B.decode(e.data);if(!m){errors++;return;}if(m.type==='snapshot'||m.type==='snapshot_delta'){m=w.decode(m);if(!m){errors++;return;}const now=performance.now(),tick=m.state.tick;if(last!==null&&tick<=last){errors++;return;}last=tick;latestState=m.state;if(measurement){frames++;if(lastArrival!==null)gaps.push(now-lastArrival);lastArrival=now;N.observe(t,tick,now);C.observe(ct,tick,now);const ack=m.state.inputAcks[slot];if(ack<lastAck)errors++;if(pending.has(ack))acks.push(now-pending.get(ack));for(const seq of pending.keys())if(seq<=ack)pending.delete(seq);lastAck=ack;}if(!measurement||messages.length<2)messages.push(m);return;}if(m.type==='pong'&&pingAt.has(m.seq)){pings.push(performance.now()-pingAt.get(m.seq));pingAt.delete(m.seq);}if(m.type==='action_ack')powerAck++;if(m.type==='finish')finished=m.results;if(m.type==='error')errors++;if(messages.length<200)messages.push(m);}catch(e){errors++;}};
-           p.render=()=>{if(!measurement||t.lastTick===null)return;const now=performance.now(),latest=t.lastTick*1000/60;remote=N.playback(t,now,1/60);local=N.localPlayback(t,now,s.rtt,1/60);if(prevRemote!==null&&remote<prevRemote-1e-6||prevLocal!==null&&local<prevLocal-1e-6||remote>latest+100+1e-6||local>latest+100+1e-6)errors++;if(prevRemote!==null&&remote<=prevRemote+1e-6)held++;prevRemote=remote;prevLocal=local;lag.push(Math.max(0,now-t.offset-remote));const debt=latestState?.server?.debtMs??0,car=ownCar(latestState,slot),safe=safeSnapshot(car,latestState?.cars||[],ctl,track),cr=C.playback(ct,now,1/60),cl=C.localPlayback(ct,now,s.rtt,1/60,debt);const baseGoal=oldGoal==null?local:Math.max(oldGoal,Math.min(latest+(debt>250?75:100),N.localHorizon(oldGoal,local,latest,1/60)));const candGoal=newGoal==null?cl:Math.max(newGoal,C.adaptiveGoal(ct,now,s.rtt,debt,safe,newGoal,1/60,cl));
-           const collect=(m,goal,lastGoal,rem,lastRem,clock)=>{if(lastGoal!==null){if(goal-lastGoal<=1e-6)m.localHeld++;if(goal-lastGoal<8.333)m.localSlow++;}if(lastRem!==null){if(rem-lastRem<=1e-6)m.remoteHeld++;if(rem-lastRem<8.333)m.remoteSlow++;}m.lag.push(Math.max(0,now-clock.offset-rem));m.lead.push(Math.max(0,goal-latest));};
-           if(!Number.isFinite(candGoal)||candGoal>latest+150+1e-6||cr>latest+100+1e-6||newRemote!==null&&cr<newRemote-1e-6)errors++;
-           comparison.frames++;if(safe)comparison.eligibleFrames++;collect(comparison.baseline,baseGoal,oldGoal,remote,oldRemote,t);collect(comparison.candidate,candGoal,newGoal,cr,newRemote,ct);oldGoal=baseGoal;newGoal=candGoal;oldRemote=remote;newRemote=cr;};peers.push(p);return p;}
-           const host=peer(0);await host.wait('hello');host.send({type:'snapshot_mode',mode:'binary-v2'});host.send({type:'create',name:'Pilot0',car:0,capacity:count,track});const j=await host.wait('joined');host.bind(j);await Promise.all(Array.from({length:count-1},async(_,i)=>{const p=peer(i+1);await p.wait('hello');p.send({type:'snapshot_mode',mode:'binary-v2'});p.send({type:'join',name:'Pilot'+(i+1),car:0,code:j.code});p.bind(await p.wait('joined'));}));assertSlots(peers,count);for(const p of peers)p.send({type:'ready',ready:true});await host.wait('room_state',d=>d.members.length===count&&d.members.every(m=>m.ready));host.send({type:'start'});await Promise.all(peers.map(async p=>{await p.wait('start');p.send({type:'loaded',track});}));await host.wait('all_loaded');await Promise.all(peers.map(p=>p.wait('snapshot')));await sleep(3200);measurement=true;
-           let seq=0,renderTimer=setInterval(()=>peers.forEach(p=>p.render()),1000/60);try{const duration=Number(process.env.RC26_DURATION_MS||5000),begin=performance.now();while(performance.now()-begin<duration&&!(full&&peers.every(p=>p.finished()))){seq++;for(const [i,p] of peers.entries()){p.pending.set(seq,performance.now());p.send({type:'input',seq,...p.control(seq)});if(seq%10===1){p.pingAt.set(seq,performance.now());p.send({type:'ping',seq});}if(seq===15)p.send({type:'action',action:'item',id:1,expected:'turbo'});}await sleep(50);}await sleep(s.rtt+2*s.stallMs+500);}finally{clearInterval(renderTimer);}for(const p of peers)reports.push(p.report());const h=await(await fetch(`http://127.0.0.1:${svc.server.address().port}/health`)).json();const failures=[];for(const p of reports){if(p.decodeOrOrderErrors||p.snapshots<20||(!full&&p.finalAck!==seq)||!p.powerAck)failures.push(p);if(full&&(!Array.isArray(p.finish)||p.finish.length!==count||!p.finish.every(x=>x.done&&x.laps===3&&Number.isFinite(x.finishTime))))failures.push({slot:p.slot,error:'FULL RACE NOT COMPLETED BY EVERY DRIVER',finish:p.finish});}if(full&&reports.every(p=>Array.isArray(p.finish))&&new Set(reports.map(p=>JSON.stringify(p.finish))).size!==1)failures.push({error:'FINISH RESULTS DIFFER BETWEEN PEERS'});if(h.counters.engineErrors||(!full&&h.runningPlayers!==count)||proxy.stats.overflow||h.pacedLoop!==false||h.snapshotHz!==20||h.roomSliceMs!==3||!h.snapshotFast)failures.push({health:h});return {scenario:s.name,seed,track,count,inputsPerPeer:seq,relay:proxy.stats,peers:reports,server:{runningPlayers:h.runningPlayers,engineErrors:h.counters.engineErrors,overloads:h.counters.overloads,dispatchGapMaxMs:h.hostMetrics.snapshotDispatchGapMaxMs},pass:!failures.length,failures};
-           }finally{measurement=false;for(const p of peers)p.ws.close();if(proxy)await proxy.close();await svc.close();}}
-          (async()=>{const matrix=full?[{s:scenarios[1],n:2,track:'colazione-turbo'},{s:scenarios[2],n:4,track:'colazione-turbo'},{s:scenarios[3],n:8,track:'colazione-turbo'}].filter(m=>!process.env.RC26_COUNT||m.n===+process.env.RC26_COUNT):process.env.RC26_MATRIX==='full'?scenarios.flatMap((s,i)=>[2,4,8].map(n=>({s,n,track:['colazione-turbo','box-di-biliardo','desk-drift','bagno-sprint','market-rush'][i]}))):scenarios.map((s,i)=>({s,n:[2,4,8,8,8][i],track:['colazione-turbo','box-di-biliardo','desk-drift','bagno-sprint','market-rush'][i]}));const report={schema:1,transport:'ordered TCP byte relay; simulated retransmission-like stalls, not actual packet loss',scope:'paired presentation clocks on identical actual WebSocket snapshot arrivals; extra safety approximation excludes prop geometry; full mode requires real finish messages and 3 laps per driver; no browser rendering or actual client prediction',base:'RC25 / RC23 scheduler / RC24 telemetry',durationMs:Number(process.env.RC26_DURATION_MS||5000),results:[]};for(const [i,m] of matrix.entries()){try{const r=await run(m.s,m.n,m.track,26001+i);report.results.push(r);console.log(JSON.stringify({scenario:r.scenario,count:r.count,pass:r.pass,pingP95:max(r.peers.map(p=>p.pingP95Ms)),gapMax:max(r.peers.map(p=>p.gapMaxMs)),ackP95:max(r.peers.map(p=>p.ackP95Ms)),stalls:r.relay.stalls,finishRecipients:r.peers.filter(p=>Array.isArray(p.finish)).length,completed:r.peers[0]?.finish?.filter(c=>c.done&&c.laps===3&&Number.isFinite(c.finishTime)).length||0,comparison:r.peers.map(p=>p.comparison),failureCount:r.failures.length}));}catch(e){report.results.push({scenario:m.s.name,count:m.n,pass:false,error:String(e.stack)});console.error(e);}fs.writeFileSync(out,JSON.stringify(report,null,2));}if(report.results.some(r=>!r.pass))process.exitCode=1;})().catch(e=>{console.error(e);process.exitCode=1;});
-          RC26BC_EOF
-          cat > rc26bc-results/rc26-visual.cjs <<'RC26BC_EOF'
+          // Read-only management diagnostic using documented Altare API. No mutation methods.
+          const API='https://console.altare.gg/api';
+          async function inspect(token,app='tiny-track-rivals-online',request=fetch){if(typeof token!=='string'||!token.startsWith('alt_')||/\s/.test(token))throw Error('Missing or invalid ALTARE_READ_TOKEN');async function get(path){const r=await request(API+path,{method:'GET',headers:{Authorization:'Bearer '+token,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('Altare API '+r.status+' on '+(path==='/api-tokens/self'?'token verification':'app lookup'));return r.json();}const self=await get('/api-tokens/self');if(!self.team?.id||!Array.isArray(self.scopes)||!self.scopes.includes('servers:view'))throw Error('Token has no readable team or servers:view scope');const base='/tenants/'+encodeURIComponent(self.team.id)+'/servers',list=await get(base);if(!Array.isArray(list.items))throw Error('Unexpected app list format');const matches=list.items.filter(x=>x.name===app);if(matches.length!==1)return {ok:false,visible:matches.length,reason:'No unique matching app visible to this token; does not prove deletion'};const x=matches[0];if(typeof x.id!=='string'||!x.id)throw Error('App ID missing');const detail=await get(base+'/'+encodeURIComponent(x.id)+'/details');return {ok:true,visible:1,name:app,cpuPercent:x.cpuPercent,memoryMb:x.memoryMb,diskMb:x.diskMb,node:detail.node?.name??null,location:detail.location?.name??null,gitConfigured:!!detail.git};}
+          module.exports={inspect};if(require.main===module)inspect(process.env.ALTARE_READ_TOKEN).then(r=>{console.log(JSON.stringify(r));if(!r.ok)process.exitCode=1;}).catch(e=>{console.error(e.message);process.exitCode=1;});
+          RC27_EOF_2
+          cat > rc27-results/rc27-scheduled-backup.sh <<'RC27_EOF_3'
+          #!/usr/bin/env bash
+          # Linux job, to be configured manually AFTER verifying external storage and load.
+          set -euo pipefail
+          umask 077
+          : "${TTR_DATA_DIR:?Set source data directory}"
+          : "${TTR_BACKUP_DIR:?Set separate persistent backup destination}"
+          : "${TTR_BACKUP_KEY_HEX:?Load the key securely from the job environment}"
+          script_dir="$(cd -- "$(dirname -- "$0")" && pwd -P)"
+          [[ "$TTR_BACKUP_DIR" = /* && -d "$TTR_BACKUP_DIR" ]]
+          exec 9>"$TTR_BACKUP_DIR/.rc27-schedule.lock"
+          flock -n 9 || { echo 'RC27 backup job already running' >&2; exit 1; }
+          file="$TTR_BACKUP_DIR/ttr-db-$(date -u +%Y%m%dT%H%M%SZ).ttr27"
+          timeout 300 node "$script_dir/rc27-backup.cjs" backup "$TTR_DATA_DIR" "$file" --sqlite-only
+          timeout 300 node "$script_dir/rc27-backup.cjs" verify "$file"
+          # Do not delete earlier backups automatically until retention is approved.
+          RC27_EOF_3
+          cat > rc27-results/verify-rc27.cjs <<'RC27_EOF_4'
           'use strict';
-          const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),test=require('node:test'),a=require('node:assert/strict');const root=process.env.RC26_ROOT;if(!root)throw Error('RC26_ROOT required');const c={window:{}};vm.runInNewContext(fs.readFileSync(path.join(root,'site/lab-r22d/js/21-online-netcode.js'),'utf8'),c);const N=c.window.TTROnlineNet;
-          function car(x,y,height=0){return {length:42,width:22,profile:{mass:1},netState:{x,y,height},netRender:{x,y,a:0,height}};}
-          test('near collision correction bounded and authoritative coordinates unchanged',()=>{const x=car(0,0),y=car(10,0);const sx=JSON.stringify(x.netState),sy=JSON.stringify(y.netState);for(let i=0;i<120;i++){N.smoothVisualSeparation([x,y],1/60);a(Math.hypot(x.netRender.x,x.netRender.y)<=3.00001);a(Math.hypot(y.netRender.x-10,y.netRender.y)<=3.00001);}a.equal(JSON.stringify(x.netState),sx);a.equal(JSON.stringify(y.netState),sy);});
-          test('different heights, bridge transition and fall do not create false contact',()=>{const x=car(0,0),y=car(10,0,50);a.equal(N.visualContact(x,y,x.netRender,y.netRender),null);y.netState.height=y.netRender.height=0;y.netState.db=y.netRender.onBridge=true;a.equal(N.visualContact(x,y,x.netRender,y.netRender),null);y.netState.db=y.netRender.onBridge=false;y.netState.tf=y.netRender.tableFalling=true;a.equal(N.visualContact(x,y,x.netRender,y.netRender),null);});
-          test('distant authoritative cars do not produce client-only collision',()=>{const x=car(0,0),y=car(200,0);y.netRender.x=10;a.equal(N.visualContact(x,y,x.netRender,y.netRender),null);});
-          test('rebase preserves visual continuity at the same tick',()=>{const frame=(ms,x)=>({ms,x,y:0,a:0,s:200,vx:0,vy:0,visual:{}});const frames=[frame(0,0),frame(50,10)],sample=frame(100,14),target=90,old={x:2,y:0,a:0};const before=N.pose(frames,target),after=N.pose([...frames,sample],target),off=N.rebase(frames,sample,target,old);a(Math.abs(before.x+old.x-after.x-off.x)<1e-8);const mag=Math.hypot(off.x,off.y);for(let i=0;i<60;i++)N.decay(off,1/60);a(Math.hypot(off.x,off.y)<mag);});
-          test('special-state extrapolation <=35 ms, ordinary <=100 ms',()=>{const f={ms:0,x:0,y:0,a:0,s:200,vx:0,vy:0,visual:{}};a(Math.abs(N.pose([f],1000).x-20)<1e-6);a(Math.abs(N.pose([{...f,visual:{tableFalling:1}}],1000).x-7)<1e-6);});
-          test('local lead never exceeds 100 ms and congested server reduces it to 55 ms',()=>{a.equal(N.replayLead(60,2000,90,0,false),100);a.equal(N.replayLead(60,2000,90,300,false),55);});
-          RC26BC_EOF
-          cat > rc26bc-results/verify-rc26bc.cjs <<'RC26BC_EOF'
-          'use strict';const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),a=require('node:assert/strict'),test=require('node:test');const root=process.env.RC26_ROOT;if(!root)throw Error('RC26_ROOT required');const c={window:{}};vm.runInNewContext(fs.readFileSync(path.join(root,'site/lab-r22d/js/21-online-netcode.js'),'utf8'),c);const N=c.window.TTROnlineNet;
-          function stressed(){const t=N.timeline();N.observe(t,0,20);N.observe(t,3,70);N.observe(t,6,320);return t;}
-          test('safe ordinary cap finite and at most 150 ms',()=>{const t=stressed();a.equal(N.adaptiveCap(t,330,60,0,true),150);a.equal(N.adaptiveReplay(t,6,330,280,60,0,true,false),150);});
-          test('unsafe, nearby, stale, excessive RTT and debt use original cap',()=>{const t=stressed();for(const args of [[330,60,0,false],[330,60,90,true],[600,60,0,true],[330,150,0,true],[330,NaN,0,true]])a.equal(N.adaptiveCap(t,...args),100);a.equal(N.adaptiveReplay(t,6,330,280,60,0,true,true),100);a.equal(N.adaptiveReplay(t,6,330,280,60,300,true,false),55);});
-          test('extended goal bounded and safety transition does not advance past old cap',()=>{const t=stressed();let p=100;for(let i=0;i<30;i++){const q=N.adaptiveGoal(t,330,60,0,true,p,1/60,180);a(q>=p&&q<=250);p=q;}a(p>200);a(N.adaptiveGoal(t,330,60,0,false,p,1/60,180)<=200);});
-          test('remote timeline and pose never extrapolate past RC25 limits',()=>{const t=stressed();let prev=-Infinity;for(let i=0;i<120;i++){const p=N.playback(t,330+i*16.67,1/60);a(p>=prev&&p<=200);prev=p;}const f={ms:100,x:0,y:0,a:0,s:200,vx:0,vy:0,visual:{tableFalling:1}};a(Math.abs(N.pose([f],1000).x-7)<1e-6);});
-          test('reserve reacts to stall and releases in stable flow',()=>{const t=stressed(),peak=t.stallReserve;a(peak>100);N.observe(t,18,321);for(let i=1;i<=200;i++)N.observe(t,18+3*i,321+50*i);a(t.stallReserve<1);a(t.delay<=120);});
-          test('debt and invalid data do not extend prediction',()=>{const t=stressed();a.equal(N.adaptiveCap(t,330,60,Infinity,true),100);a(N.adaptiveGoal(t,330,60,300,true,170,1/60,180)<=175);});
-          RC26BC_EOF
-          cat > rc26bc-results/smoke-rc26bc.py <<'RC26BC_EOF'
-          """Load the actual embedded race client in Chromium. All external traffic blocked."""
-          from pathlib import Path
-          from urllib.parse import urlsplit,unquote
-          import mimetypes,os,sys
-          from playwright.sync_api import sync_playwright
-          base=Path(sys.argv[1]).resolve(); origin='http://127.0.0.1:8765'
-          with sync_playwright() as pw:
-              browser=pw.chromium.launch(**({'executable_path':os.environ['TTR_CHROMIUM']} if os.environ.get('TTR_CHROMIUM') else {}),headless=True,args=['--no-sandbox','--disable-dev-shm-usage','--autoplay-policy=no-user-gesture-required'])
-              ctx=browser.new_context(viewport={'width':926,'height':428},device_scale_factor=1,is_mobile=True,has_touch=True,service_workers='block')
-              def route(r):
-                  u=urlsplit(r.request.url)
-                  if not r.request.url.startswith(origin+'/'): return r.abort()
-                  p=(base/unquote(u.path).lstrip('/')).resolve()
-                  if p.is_dir(): p=p/'index.html'
-                  if not p.is_relative_to(base) or not p.is_file(): return r.fulfill(status=404,body='Not found')
-                  return r.fulfill(status=200,content_type=mimetypes.guess_type(p.name)[0] or 'application/octet-stream',path=p)
-              ctx.route('**/*',route);ctx.route_web_socket('**/*',lambda w:w.close(code=1000,reason='test'))
-              page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-              page.goto(origin+'/lab-r22d/?r44embed=1&v=r45rc26bc',wait_until='domcontentloaded',timeout=90000)
-              page.wait_for_function("window.TTROnlineNet && window.TTROnlineDebug && window.TTRCore",timeout=30000)
-              assert page.evaluate('''()=>{const N=TTROnlineNet,t=N.timeline();N.observe(t,0,20);N.playback(t,20,1/60);return typeof N.adaptiveGoal==='function' && typeof N.adaptiveReplay==='function' && t.lagSamples.length===1 && t.delayPeak===115 && Number.isFinite(t.maxPresentationLagMs) && N.followPlayback(0,200,300,1/60,false)>18 && N.followPlayback(0,200,300,1/60,true)<=18.000001}''')
-              assert not errors,errors
-              print('PASS: actual embedded race client boot, RC26BC presentation code and telemetry, no browser JS exception',flush=True)
-              browser.close()
-          RC26BC_EOF
-          cat > rc26bc-results/compare-rc26bc.py <<'RC26BC_EOF'
-          import json,sys,pathlib
-          root=pathlib.Path(sys.argv[1]); rows=[]
-          for filename in ('paired.json','full-races.json'):
-           p=root/filename
-           if not p.exists(): continue
-           doc=json.loads(p.read_text())
-           for r in doc['results']:
-            peers=r.get('peers',[])
-            if not peers: rows.append(dict(file=filename,scenario=r['scenario'],count=r['count'],passFunctional=False,error=r.get('error')));continue
-            entry=dict(file=filename,scenario=r['scenario'],count=r['count'],passFunctional=r['pass'],frames=sum(p['comparison']['frames'] for p in peers),eligible=sum(p['comparison']['eligibleFrames'] for p in peers),finishRecipients=sum(isinstance(p.get('finish'),list) for p in peers),completePeers=sum(c.get('done') is True and c.get('laps')==3 and isinstance(c.get('finishTime'),(float,int)) for c in (peers[0].get('finish') or [])))
-            for v in ('baseline','candidate'):
-             m=[p['comparison'][v] for p in peers]
-             entry[v]={k:sum(x[k] for x in m) for k in ('localHeld','remoteHeld','localSlow','remoteSlow')}
-             for k in ('lagP95','leadP95'): entry[v][k]=max((x[k] for x in m if x[k] is not None),default=None)
-            rows.append(entry)
-          # The thresholds are informational only, not a deployment approval. Slow-frame counts
-          # prevent a cosmetic improvement caused by playing substantially below real time.
-          full=[r for r in rows if r['file']=='full-races.json' and 'candidate' in r]
-          paired=[r for r in rows if r['file']=='paired.json' and 'candidate' in r]
-          critical=[r for r in full if r['scenario'] in ('normale','instabile')]
-          def aggregate(keys,field):return sum(r[field][keys] for r in critical)
-          bl=aggregate('localHeld','baseline');cl=aggregate('localHeld','candidate');br=aggregate('remoteHeld','baseline');cr=aggregate('remoteHeld','candidate')
-          checks=dict(all_functional_pass=len(rows)==18 and all(r['passFunctional'] for r in rows),full_race_completed=len(full)==3 and all(r['completePeers']==r['count'] and r['finishRecipients']==r['count'] and r['passFunctional'] for r in full),eligible_frames=sum(r['eligible'] for r in critical)>0,local_target=bl>0 and cl<=.5*bl,remote_target=br>0 and cr<=.6*br,slow_no_regression=bool(critical) and all(aggregate(k,'candidate')<=aggregate(k,'baseline') for k in ('localSlow','remoteSlow')),good_no_regression=bool(paired) and all(r['candidate'][k]<=r['baseline'][k]+2 for r in paired if r['scenario'] in ('ottimo','buono') for k in ('localHeld','remoteHeld','localSlow','remoteSlow')),lag_no_regression=bool(critical) and all(r['candidate']['lagP95'] is not None and r['baseline']['lagP95'] is not None and r['candidate']['lagP95']<=r['baseline']['lagP95']+15 for r in critical))
-          report=dict(scope='paired clock surrogate, not true client prediction, not approval for deployment',checks=checks,decision='REVIEW_ON_REAL_DEVICES' if all(checks.values()) else 'KEEP_RC25',rows=rows)
-          (root/'comparison-summary.json').write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
-          RC26BC_EOF
-          python3 rc26bc-results/patch-rc26bc.py candidate | tee rc26bc-results/patch.log
-          node --check candidate/site/lab-r22d/js/21-online-netcode.js
-          node --check candidate/site/lab-r22d/js/06-game-legacy.js
-          node --check rc26bc-results/rc26bc-network.cjs
-          sha256sum candidate/site/lab-r22d/js/21-online-netcode.js candidate/site/lab-r22d/js/06-game-legacy.js candidate/site/lab-r22d/index.html > rc26bc-results/candidate-sha256.txt
-          cp candidate/site/lab-r22d/js/21-online-netcode.js rc26bc-results/candidate-netcode.js
-          cp candidate/site/lab-r22d/js/06-game-legacy.js rc26bc-results/candidate-legacy.js
+          const test=require('node:test'),a=require('node:assert/strict'),fs=require('node:fs/promises'),p=require('node:path'),os=require('node:os');
+          const {DatabaseSync}=require('node:sqlite'),{randomBytes}=require('node:crypto'),{create,verify,restore}=require('./rc27-backup.cjs');
+          const k=randomBytes(32).toString('hex');process.env.TTR_BACKUP_KEY_HEX=k;
+          async function fixture(fn){const t=await fs.mkdtemp(p.join(os.tmpdir(),'rc27-tests-'));try{const src=p.join(t,'source'),dest=p.join(t,'safe');await fs.mkdir(src);await fs.mkdir(dest);const db=new DatabaseSync(p.join(src,'pilots.db'));db.exec("PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; CREATE TABLE pilots(id TEXT PRIMARY KEY,points INTEGER); CREATE TABLE rewards(pilot TEXT REFERENCES pilots(id),reward TEXT); INSERT INTO pilots VALUES('test',125); INSERT INTO rewards VALUES('test','gold');");try{await fn({t,src,dest,db,file:p.join(dest,'backup.ttr27')});}finally{try{db.close()}catch{}}}finally{await fs.rm(t,{recursive:true,force:true});}}
+          test('online SQLite snapshot includes committed WAL data, not uncommitted writes',async()=>fixture(async({src,file,db,t})=>{db.exec('PRAGMA wal_autocheckpoint=0; INSERT INTO pilots VALUES(\'wal\',99); BEGIN IMMEDIATE; INSERT INTO pilots VALUES(\'uncommitted\',1);');try{const r=await create(src,file,'sqlite-only');a.equal(r.files,1);a.equal((await verify(file)).integrity,'ok');const dest=p.join(t,'inspect');await restore(file,dest,{verify:true});const copy=new DatabaseSync(p.join(dest,'pilots.db'),{readOnly:true});try{a.equal(copy.prepare('SELECT points FROM pilots WHERE id=?').get('wal').points,99);a.equal(copy.prepare('SELECT * FROM pilots WHERE id=?').get('uncommitted'),undefined);}finally{copy.close();}await a.rejects(restore(file,p.join(t,'bad')),/not a full/);}finally{db.exec('ROLLBACK');}}));
+          test('offline archive restores DB, isolation marker and all outbox queues',async()=>fixture(async({src,file,db,t})=>{db.close();await fs.writeFile(p.join(src,'.rc25-test-only'),'RC25 SINGLE SLOT TEST ONLY\n');for(const n of ['outbox','outbox/career','outbox/moderation']){await fs.mkdir(p.join(src,n),{recursive:true});await fs.writeFile(p.join(src,n,'pending.json'),JSON.stringify({match:'test',n}));}const r=await create(src,file,'offline-full');a.equal(r.files,5);const dest=p.join(t,'restored');a.equal((await restore(file,dest)).integrity,'ok');a.equal(await fs.readFile(p.join(dest,'.rc25-test-only'),'utf8'),'RC25 SINGLE SLOT TEST ONLY\n');for(const n of ['outbox','outbox/career','outbox/moderation'])a.deepEqual(JSON.parse(await fs.readFile(p.join(dest,n,'pending.json'))),{match:'test',n});const copy=new DatabaseSync(p.join(dest,'pilots.db'));try{a.equal(copy.prepare('SELECT points FROM pilots').get().points,125);a.equal(copy.prepare('SELECT reward FROM rewards').get().reward,'gold');}finally{copy.close();}}));
+          test('tampered archive and wrong key rejected without destination creation',async()=>fixture(async({src,file,db,t})=>{db.close();await create(src,file,'offline-full');const bad=p.join(t,'tampered.ttr27'),raw=await fs.readFile(file);raw[35]^=1;await fs.writeFile(bad,raw);const dest=p.join(t,'restored');await a.rejects(restore(bad,dest));await a.rejects(fs.stat(dest),{code:'ENOENT'});process.env.TTR_BACKUP_KEY_HEX=randomBytes(32).toString('hex');try{await a.rejects(restore(file,dest));await a.rejects(fs.stat(dest),{code:'ENOENT'});}finally{process.env.TTR_BACKUP_KEY_HEX=k;}}));
+          test('never overwrite archive or existing data directory',async()=>fixture(async({src,file,db,t})=>{db.close();await create(src,file,'offline-full');const original=await fs.readFile(file);await a.rejects(create(src,file,'offline-full'),/refusing overwrite/);await a.rejects(restore(file,src),/refusing overwrite/);a.deepEqual(await fs.readFile(file),original);a.ok(await fs.stat(p.join(src,'pilots.db')));}));
+          test('reject symlinked outbox or database sidecar',async()=>fixture(async({src,file,db,t})=>{db.close();const outside=p.join(t,'elsewhere');await fs.mkdir(outside);await fs.symlink(outside,p.join(src,'outbox'));await a.rejects(create(src,file,'offline-full'),/not symlink/);await fs.unlink(p.join(src,'outbox'));await fs.rm(p.join(src,'pilots.db-wal'),{force:true});await fs.symlink(p.join(src,'pilots.db'),p.join(src,'pilots.db-wal'));await a.rejects(create(src,file,'offline-full'),/ordinary unlinked/);}));
+          test('reject unknown or partial outbox files instead of silently omitting',async()=>fixture(async({src,file,db})=>{db.close();await fs.mkdir(p.join(src,'outbox'));await fs.writeFile(p.join(src,'outbox','.pending.tmp'),'partial');await a.rejects(create(src,file,'offline-full'),/Unexpected outbox/);}));
+          test('foreign key corruption detected',async()=>fixture(async({src,file,db})=>{db.exec("PRAGMA foreign_keys=OFF; INSERT INTO rewards VALUES('absent','bad');");db.close();await a.rejects(create(src,file,'offline-full'),/foreign key check failed/);}));
+          test('refuse backup within source and invalid key',async()=>fixture(async({src,file,db})=>{db.close();await a.rejects(create(src,p.join(src,'unsafe.ttr27'),'offline-full'),/outside source/);delete process.env.TTR_BACKUP_KEY_HEX;try{await a.rejects(create(src,file,'offline-full'),/32 random bytes/);}finally{process.env.TTR_BACKUP_KEY_HEX=k;}}));
+          if(process.env.RC27_SERVER_ROOT)test('application progression module: account, session and profile survive full backup and restore',async()=>{const t=await fs.mkdtemp(p.join(os.tmpdir(),'rc27-real-schema-'));try{const src=p.join(t,'original');await fs.mkdir(src);const P=require(p.join(process.env.RC27_SERVER_ROOT,'cloud/server-foundation/progression.cjs'));let core=P.open(p.join(src,'pilots.db'));let registered,profile;try{registered=core.register('RC27 Test',{avatar:13});profile=core.get(registered.session);a.ok(profile.id);}finally{core.close();}await fs.mkdir(p.join(src,'outbox'));await fs.writeFile(p.join(src,'outbox','sample.json'),'{"match":"synthetic-only"}');const file=p.join(t,'encrypted.ttr27'),dest=p.join(t,'restored');await create(src,file,'offline-full');await restore(file,dest);core=P.open(p.join(dest,'pilots.db'));try{a.deepEqual(core.get(registered.session),profile);}finally{core.close();}}finally{await fs.rm(t,{recursive:true,force:true});}});
+          test('health monitor distinguishes race service from cloud and rejects redirects',async()=>{const {probe}=require('./rc27-health.cjs'),http=require('node:http');let cloud='ok';const s=http.createServer((req,res)=>{if(req.url==='/cloud/health'&&cloud==='redirect'){res.writeHead(302,{Location:'/health'});return res.end();}res.setHeader('content-type','application/json');res.setHeader('X-TTR-Deployment','test');res.end(JSON.stringify({ok:req.url==='/health'||cloud==='ok'}));});await new Promise(r=>s.listen(0,'127.0.0.1',r));try{const url='http://127.0.0.1:'+s.address().port;a.equal((await probe(url,{expectedDeployment:'test'})).ok,true);a.equal((await probe(url,{expectedDeployment:'wrong'})).ok,false);cloud='bad';const result=await probe(url);a.deepEqual(result.results.map(x=>x.ok),[true,false]);cloud='redirect';a.equal((await probe(url)).ok,false);}finally{await new Promise(r=>s.close(r));}});
+          test('Altare diagnostic uses only GET and excludes actor, token and SFTP information',async()=>{const {inspect}=require('./rc27-altare-readonly.cjs');const calls=[];const mock=async(url,o)=>{calls.push(url);a.equal(o.method,'GET');a.equal(o.redirect,'error');const json=url.endsWith('/self')?{team:{id:'team1'},scopes:['servers:view'],prefix:'private'}:url.endsWith('/details')?{node:{name:'ams'},location:{name:'Amsterdam'},sftp:{username:'private'},git:{secret:'private'}}:{items:[{id:'app1',name:'tiny-track-rivals-online',cpuPercent:125,memoryMb:4096,diskMb:15360,lastActivity:{actor:{email:'private'}}}]};return {ok:true,json:async()=>json};};const r=await inspect('alt_test','tiny-track-rivals-online',mock);a.equal(r.ok,true);a.equal(r.cpuPercent,125);a.equal(r.node,'ams');a.equal(calls.length,3);a.ok(!JSON.stringify(r).includes('private'));await a.rejects(inspect('',undefined,mock),/invalid/);const none=await inspect('alt_test','other',mock);a.equal(none.ok,false);});
+          RC27_EOF_4
+          cat > rc27-results/README-RC27.txt <<'RC27_EOF_5'
+          TINY TRACK RIVALS — RC27 SERVER PORTABILITY LAB (NON PUBBLICARE)
+          Base: RC25 SINGLE SLOT, commit b360b8955624d751ed650be07e2b1b1af6fa1fcf.
+          This package adds independent administration tools. It does not change or deploy
+          RC25, the game engine, its database schema, the client or the running Altare app.
+          RC26BC2 remains a diagnostic only; keep RC25 netcode.
+          
+          1. Validation (GitHub): replace only .github/workflows/r45-capacity-lab.yml with
+          r45-rc27-server-portability-lab.txt. Manual run on main. No ZIP upload, no new
+          branch, no deploy. Only synthetic accounts and a random test encryption key.
+          Artifact: r45-rc27-server-portability-NON-PUBBLICARE.
+          
+          2. Backup/restore CLI: Linux, Node 22.16.0 (node:sqlite online backup API).
+          Generate a 32-byte random key in a secure environment; store separately from
+          archive, never paste it into chat, repository, shell history, or public logs.
+          Inject TTR_BACKUP_KEY_HEX (64 hex digits) via protected environment.
+          Only after confirming actual data layout, persistent storage, free space,
+          source directory and credentials, use:
+            node rc27-backup.cjs backup /absolute/data /absolute/backup/file.ttr27 --sqlite-only
+            node rc27-backup.cjs verify /absolute/backup/file.ttr27
+          SQLite-only is a consistent committed snapshot, not a complete restore point.
+          No outbox or isolation marker is included. It cannot be restored using the
+          normal full-restore command. Schedule every 6 hours ONLY after load testing.
+          Linux wrapper rc27-scheduled-backup.sh uses flock, timeout and verifies the
+          archive. Set TTR_DATA_DIR, TTR_BACKUP_DIR, key. Storage destination must be a
+          real directory separate from source, ideally an independent encrypted/mounted
+          backup service; local backup alone is not protection against loss of hosting.
+          No automatic deletion; set retention/space limits before production scheduling.
+          
+          Full backup: first stop the app cleanly, verify all writers have exited,
+          then run the same backup command with --server-stopped instead. This flag is
+          an operator assertion, not an automatic detection or shutdown. Archive includes
+          pilots.db, recognized outbox JSON (including career/moderation), and test marker
+          if present. Unexpected files or symlinks are refused rather than silently lost.
+            node rc27-backup.cjs restore /absolute/backup/file.ttr27 /absolute/new-data --new-directory
+          The target must not exist. Test restored data with the matching software release
+          before switching application configuration. Never restore over the running DB.
+          Authenticated AES-256-GCM; integrity_check + foreign_key_check; per-file SHA256.
+          The current lab implementation is in-memory and limited to 128 MiB of payload;
+          large ghost databases need a streaming version before this limit is reached.
+          Use trusted local directory permissions; encryption key loss means archive loss.
+          Copy the verified encrypted archive to storage OUTSIDE Altare, keep a separate
+          secure key copy and verify again from that copy. No external storage is configured.
+          Never upload real DB/backup/key to public GitHub or the test workflow artifact.
+          
+          3. Altare: keep current app running while management unavailable. Contact official
+          support; no new account/app and no restart or delete. A previously authorized
+          team API token with servers:view may be used for read-only inspection:
+            node rc27-altare-readonly.cjs
+          Set ALTARE_READ_TOKEN securely first. No credential => no live test. Once access
+          returns, create a restricted read-only token, optionally a separately scoped
+          operator token later, with expiry and explicit deployment approval. Do not send
+          secrets in chat. API tool cannot bypass an Altare API outage. Its output omits
+          actor/email/SFTP and token values.
+          Official docs: https://docs.altare.gg/altare-api/tokens
+          https://docs.altare.gg/altare-api/apps
+          
+          4. Public health (no credentials):
+            node rc27-health.cjs https://tiny-track-rivals-online.go.altare.global
+          Separately checks /health and /cloud/health; optional TTR_EXPECTED_DEPLOYMENT.
+          One failing probe is not proof of global outage. A healthy response does not
+          certify the database contents or WebSocket race quality. Schedule externally
+          only after confirming access and quota; no monitoring has been enabled.
+          
+          5. Portability: on an alternative Linux host use the SAME pinned source, Node
+          22.16, npm ci, a separate writable persistent directory, and a trusted HTTPS
+          reverse proxy supporting WebSocket upgrade. First validate a fresh isolated
+          RC25 test database and new origin. RC25's explicit test restrictions remain in
+          place (old domain requires single-slot mode, separate test marker, backup
+          confirmation; no production data). Do NOT point RC25 at the old live database.
+          No Oracle instance, external storage or new account required for this lab.
+          For a real migration, identify the old release/DB format and validate a full
+          backup against the target release first. A production migration is not part of
+          this test. Rollback: preserve original deployment, environment configuration
+          and persistent data; validate restore before stopping old app; no destructive
+          change until explicit approval.
+          RC27_EOF_5
+          for f in rc27-results/*.cjs; do node --check "$f"; done
+          bash -n rc27-results/rc27-scheduled-backup.sh
           test -z "$(git -C rc25 status --porcelain)"
-      - name: Sicurezza predizione e regressioni collisioni
+      - name: Backup cifrato, ripristino, monitoraggio e schema RC25 reale
         shell: bash
         run: |
           set -euo pipefail
-          RC26_ROOT="$PWD/candidate" node --test rc26bc-results/verify-rc26bc.cjs rc26bc-results/rc26-visual.cjs rc26bc-results/verify-rc26-slot.cjs | tee rc26bc-results/unit.log
-      - name: Verifica avvio browser Chromium
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 -m venv "$RUNNER_TEMP/rc26bc-venv"
-          "$RUNNER_TEMP/rc26bc-venv/bin/python" -m pip install playwright==1.51.0 2>&1 | tee rc26bc-results/playwright-install.log
-          "$RUNNER_TEMP/rc26bc-venv/bin/python" -m playwright install --with-deps chromium 2>&1 | tee rc26bc-results/chromium-install.log
-          "$RUNNER_TEMP/rc26bc-venv/bin/python" rc26bc-results/smoke-rc26bc.py "$PWD/candidate/site" 2>&1 | tee rc26bc-results/browser.log
-      - name: Confronto affiancato 15 scenari su stream identico
-        if: ${{ !cancelled() }}
-        shell: bash
-        env:
-          RC26_MATRIX: full
-          RC26_DURATION_MS: '15000'
-        run: |
-          set -euo pipefail
-          RC26_CANDIDATE="$PWD/candidate" node rc26bc-results/rc26bc-network.cjs "$PWD/rc25" rc26bc-results/paired.json | tee rc26bc-results/paired.log
-      - name: Tre gare complete con 2 4 8 client WebSocket
-        if: ${{ !cancelled() }}
-        shell: bash
-        env:
-          RC26_RACE: '1'
-          RC26_DURATION_MS: '180000'
-        run: |
-          set -euo pipefail
-          RC26_CANDIDATE="$PWD/candidate" node rc26bc-results/rc26bc-network.cjs "$PWD/rc25" rc26bc-results/full-races.json | tee rc26bc-results/full-races.log
-      - name: Report obiettivi e decisione conservativa
-        if: always()
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 rc26bc-results/compare-rc26bc.py rc26bc-results | tee rc26bc-results/comparison.log
+          RC27_SERVER_ROOT="$PWD/rc25" node --test --test-concurrency=1 rc27-results/verify-rc27.cjs 2>&1 | tee rc27-results/tests.log
           test -z "$(git -C rc25 status --porcelain)"
+          sha256sum -c rc27-results/base-sha256.txt
       - name: Conserva diagnosi senza distribuzione
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: r45-rc26bc2-slot-fix-NON-PUBBLICARE
-          path: rc26bc-results/
+          name: r45-rc27-server-portability-NON-PUBBLICARE
+          path: rc27-results/
           if-no-files-found: warn
           retention-days: 14
