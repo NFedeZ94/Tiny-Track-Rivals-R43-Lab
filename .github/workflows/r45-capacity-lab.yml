@@ -1,4 +1,4 @@
-name: TTR R45 RC30 AUTHENTICATED CAPACITY - NON PUBBLICARE
+name: TTR R45 RC31 MULTIROOM ENDURANCE - NON PUBBLICARE
 on:
   workflow_dispatch:
 permissions:
@@ -6,12 +6,13 @@ permissions:
 jobs:
   capacity:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 150
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         cpu: ['1.25', '1.50']
-        rooms: [4, 6, 8, 10, 12]
+        rooms: [12]
     steps:
       - name: Checkout RC25 SINGLE SLOT immutabile
         uses: actions/checkout@v5
@@ -136,7 +137,7 @@ jobs:
           f.write_text(s)
           print('RC30: modified only disposable start.cjs admission limits; scheduler, physics, cloud and protocol unchanged')
           RC30_SRC_6
-          cat > rc30-results/rc30-capacity.cjs <<'RC30_SRC_7'
+          cat > rc30-results/rc31-endurance.cjs <<'RC31_SRC_RUN'
           'use strict';
           // Actual RC25 gateway, synthetic accounts, loopback only. No live credentials.
           const fs=require('node:fs/promises'),p=require('node:path'),os=require('node:os'),net=require('node:net'),a=require('node:assert/strict');
@@ -144,7 +145,8 @@ jobs:
           const root=p.resolve(process.argv[2]),out=p.resolve(process.argv[3]),short=process.env.RC30_SHORT==='1',cpu=process.env.RC30_CPU||'',rooms=Number(process.env.RC30_ROOMS||4),queueN=40,sleep=ms=>new Promise(r=>setTimeout(r,ms));
           if(cpu&&!['1.25','1.50'].includes(cpu)||![2,4,6,8,10,12].includes(rooms)||!short&&(!cpu||rooms===2))throw Error('invalid RC30 config');
           const B=require(p.join(root,'race/snapshot-binary.js')),W=require(p.join(root,'race/snapshot-wire.js')),pilot=require('./rc26-pilot.cjs')(require(p.join(root,'site/lab-r22d/js/01-core.js')));
-          const report={mode:short?'SMOKE':'CAPACITY',requestedCpu:cpu||null,requestedRooms:rooms,requestedRacers:rooms*8,requestedQueue:queueN,scope:'authenticated loopback clients; two sustained waves, not full races; seeded test accounts; one public room with native voting; other private rooms Colazione Turbo; no production',checks:[],rounds:[],samples:[],errors:[]};
+          const plan=require('./rc31-plan.cjs'); const waves=short?1:40;
+          const report={mode:short?'SMOKE':'ENDURANCE',requestedCpu:cpu||null,requestedRooms:rooms,requestedRacers:rooms*8,requestedQueue:queueN,scope:'RC31: same gateway process, repeated 45s full-load windows; native public voting, deterministic private track rotation; selected complete Colazione races; no production',targetMeasuredMs:short?6500:1800000,expectedWaves:waves,checks:[],rounds:[],samples:[],errors:[]};
           let tmp,data,base,port,child,docker,peers=[],key=randomBytes(32).toString('hex');
           const pass=s=>{report.checks.push(s);console.log('PASS',s);},q=xs=>xs.length?+xs.slice().sort((x,y)=>x-y)[Math.ceil(xs.length*.95)-1].toFixed(2):null;
           async function health(){const r=await fetch(base+'/health',{signal:AbortSignal.timeout(5000)});a.equal(r.status,200);return r.json();}
@@ -163,77 +165,88 @@ jobs:
           function snapshotMetrics(c){const span=c.lastAt-c.firstAt;return {slot:c.slot,room:c.code,arrivals:c.arrivals,tickHz:span>0?+((c.last-c.firstTick)*1000/span).toFixed(2):null,snapshotHz:span>0?+((c.arrivals-1)*1000/span).toFixed(2):null,gapP95Ms:q(c.gaps),gapMaxMs:c.gaps.length?+Math.max(...c.gaps).toFixed(2):null,pingP95Ms:q(c.pings),ackStart:c.ackStart,ack:c.ack,errors:c.errors.slice(),closed:c.closed};}
           function resetMeasure(c){Object.assign(c,{arrivals:0,gaps:[],pings:[],firstTick:null,firstAt:null,lastAt:null,previous:null,ackStart:c.ack});c.pingAt.clear();}
           async function waitHealth(predicate,ms,onSample){const until=performance.now()+ms;let h;do{h=await health();onSample?.(h);if(predicate(h))return h;await sleep(250);}while(performance.now()<until);return h;}
-          async function wave(accounts,number){const row={wave:number,pass:false,measured:false,admitted:false,cloudReads:0,cloudWrites:0,backup:null,clients:[],samples:[],reasons:[],queuePositions:[]};report.rounds.push(row);const active=accounts.slice(0,rooms*8),waiting=accounts.slice(rooms*8),groups=[];let ticker,err=null,cloudJob=null,bJob=null;const initial=await health();const watch=p=>p.catch(e=>{err??=e;});
+          async function wave(accounts,number){const row={wave:number,tracks:[],reconnected:false,queuePromoted:0,fullRace:null,containerMemory:[],pass:false,measured:false,admitted:false,cloudReads:0,cloudWrites:0,backup:null,clients:[],samples:[],reasons:[],queuePositions:[]};report.rounds.push(row);const active=accounts.slice(0,rooms*8),waiting=accounts.slice(rooms*8),groups=[];let ticker,err=null,cloudJob=null,bJob=null;const initial=await health();const watch=p=>p.catch(e=>{err??=e;});
            try{
            peers=accounts.map((_,i)=>peer(i));for(let i=0;i<peers.length;i+=16)await Promise.all(peers.slice(i,i+16).map(c=>c.connect()));
-           for(let r=0;r<rooms;r++){const group=peers.slice(r*8,r*8+8);groups.push(group);const h=group[0];await admission(h,active[r*8],r===0?'find_public':'create',{capacity:8,track:'colazione-turbo'});for(let i=1;i<8;i++){const c=group[i];await admission(c,active[r*8+i],r===0?'find_public':'join',r===0?{capacity:8}:{code:h.code});a.equal(c.code,h.code);}a.equal(new Set(group.map(c=>c.slot)).size,8);}
+           for(let r=0;r<rooms;r++){const group=peers.slice(r*8,r*8+8);groups.push(group);const h=group[0];await admission(h,active[r*8],r===0?'find_public':'create',{capacity:8,track:r===0?'colazione-turbo':plan.track(number,r)});for(let i=1;i<8;i++){const c=group[i];await admission(c,active[r*8+i],r===0?'find_public':'join',r===0?{capacity:8}:{code:h.code});a.equal(c.code,h.code);}a.equal(new Set(group.map(c=>c.slot)).size,8);}
            a.equal(new Set(groups.map(g=>g[0].code)).size,rooms);const publicCode=groups[0][0].code;
            for(let i=0;i<queueN;i++){const m=await admission(peers[rooms*8+i],waiting[i],'queue_public',{code:publicCode});row.queuePositions.push(m.position);a.equal(m.position,i+1);a.equal(m.code,publicCode);}
            const ready=await health();a.equal(ready.rooms,rooms);a.equal(ready.queued,queueN);a.equal(ready.connectedPeers,accounts.length);
            for(const c of groups[0])c.send({type:'ready',ready:true});const startAt=performance.now();
            const loading=groups.map(g=>Promise.all(g.map(async c=>{const s=await c.wait('start');c.track=s.track;c.send({type:'loaded',track:s.track});await c.wait('all_loaded');c.driving=true;})));for(const job of loading)job.catch(()=>{});
-           ticker=setInterval(()=>{try{for(const c of peers){if(c.errors.length)throw Error('peer '+c.label+': '+c.errors.join(';'));if(c.closed||c.ws.readyState!==WebSocket.OPEN)continue;if(c.slot!==null&&c.driving&&c.active&&!c.finish){const car=c.state?.cars?.find(x=>x.i===c.slot);const ctl=c.track==='colazione-turbo'?pilot(car,c.slot):{steer:Math.sin(c.seq/19+c.slot)*.55,gas:true,brake:c.seq%50>44};c.send({type:'input',seq:++c.seq,...ctl});}c.pseq=(c.pseq||0)+1;if(c.pseq%20===1){const seq=1000000+c.pseq;c.pingAt.set(seq,performance.now());c.send({type:'ping',seq});}}}catch(e){err??=e;}},50);
+           ticker=setInterval(()=>{try{for(const c of peers){if(c.errors.length)throw Error('peer '+c.label+': '+c.errors.join(';'));if(c.closed||c.reconnecting||c.ws.readyState!==WebSocket.OPEN)continue;if(c.slot!==null&&c.driving&&c.active&&!c.finish){const car=c.state?.cars?.find(x=>x.i===c.slot);const ctl=c.track==='colazione-turbo'?pilot(car,c.slot):{steer:Math.sin(c.seq/19+c.slot)*.55,gas:true,brake:c.seq%50>44};c.send({type:'input',seq:++c.seq,...ctl});}c.pseq=(c.pseq||0)+1;if(c.pseq%20===1){const seq=1000000+c.pseq;c.pingAt.set(seq,performance.now());c.send({type:'ping',seq});}}}catch(e){err??=e;}},50);
            await loading[0];row.publicTrack=groups[0][0].track;
            for(const g of groups.slice(1)){for(const c of g)c.send({type:'ready',ready:true});await g[0].wait('room_state',m=>m.members.length===8&&m.members.every(x=>x.ready));g[0].send({type:'start'});}
            const racers=peers.slice(0,rooms*8),queued=peers.slice(rooms*8);const gate=await waitHealth(h=>h.runningRooms===rooms&&h.runningPlayers===rooms*8&&h.queued===queueN&&h.connectedPeers===accounts.length,short?25000:60000,h=>{if(err)throw err;row.admissionLast={active:h.active,runningRooms:h.runningRooms,runningPlayers:h.runningPlayers,queued:h.queued,waitingStarts:h.waitingStarts,util:h.hostMetrics.eventLoopUtilization};});
            if(gate.runningRooms!==rooms||gate.runningPlayers!==rooms*8||gate.queued!==queueN||gate.connectedPeers!==accounts.length){row.reasons.push('admission gate did not reach requested simultaneous load');return row;}
-           await Promise.all(loading);row.admitted=true;row.admissionMs=Math.round(performance.now()-startAt);
-           for(const c of peers)resetMeasure(c);const began=performance.now(),duration=short?6500:45000;let nextSample=0,nextCloud=0,cursor=0;const written=new Set();
+           await Promise.all(loading);row.tracks=groups.map(g=>g[0].track);for(let r=1;r<rooms;r++)a.equal(row.tracks[r],plan.track(number,r));row.admitted=true;row.admissionMs=Math.round(performance.now()-startAt);
+           for(const c of peers)resetMeasure(c);const began=performance.now(),duration=short?6500:45000;let nextSample=0,nextCloud=0,nextMemory=0,cursor=0;const written=new Set();
            while(performance.now()-began<duration){if(err)throw err;const elapsed=performance.now()-began;
            if(elapsed>=nextSample){nextSample+=2000;const h=await health();row.samples.push({ms:Math.round(elapsed),active:h.active,runningRooms:h.runningRooms,runningPlayers:h.runningPlayers,queued:h.queued,connected:h.connectedPeers,counters:h.counters,metrics:h.hostMetrics});if(h.runningRooms!==rooms||h.runningPlayers!==rooms*8||h.queued!==queueN||h.connectedPeers!==accounts.length){row.reasons.push('simultaneous load dropped inside measurement');break;}}
+           if(cpu&&elapsed>=nextMemory){nextMemory+=15000;const mem=await exec('docker',['exec',docker,'cat','/sys/fs/cgroup/memory.current'],{timeout:5000});const bytes=Number(mem.stdout.trim());a.ok(Number.isSafeInteger(bytes)&&bytes>0);row.containerMemory.push({ms:Math.round(elapsed),bytes});}
            if(elapsed>=nextCloud&&!cloudJob){nextCloud+=1000;const batch=Array.from({length:Math.min(12,accounts.length)},()=>accounts[(cursor++)%accounts.length]);cloudJob=watch(Promise.all(batch.map(async x=>{const s=await post('sync/state',{},x.session);a.equal(s.profile.id,x.id);a.ok(s.career.revision>=1);row.cloudReads++;if(!written.has(x.id)){const w=await post('career/write',{revision:s.career.revision,data:career},x.session);a.equal(w.ok,true);written.add(x.id);row.cloudWrites++;}}))).finally(()=>{cloudJob=null;});}
            if(elapsed>2000&&!bJob)bJob=watch(backup('hot-wave-'+number,true).then(x=>{row.backup={verified:true,ms:x.ms};}));await sleep(50);}
            await Promise.all([cloudJob,bJob]);if(err)throw err;row.durationMs=Math.round(performance.now()-began);row.clients=racers.map(snapshotMetrics);row.queueClients=queued.map(c=>({pingP95Ms:q(c.pings),errors:c.errors.slice(),closed:c.closed}));row.measured=true;const end=await health();row.end={counters:end.counters,metrics:end.hostMetrics};
            if(row.durationMs<duration)row.reasons.push('short measurement');if(end.runningRooms!==rooms||end.runningPlayers!==rooms*8||end.queued!==queueN)row.reasons.push('load missing at end');if(end.counters.engineErrors!==initial.counters.engineErrors||end.counters.overloads!==initial.counters.overloads)row.reasons.push('engine errors or overloads');if(!row.backup?.verified)row.reasons.push('backup not verified');if(row.cloudReads<(short?12:accounts.length)||row.cloudWrites<(short?12:accounts.length))row.reasons.push('insufficient authenticated cloud workload');
            for(const c of row.clients)if(c.closed||c.errors.length||!(c.ack>c.ackStart)||!(c.tickHz>=58.5)||!(c.snapshotHz>=17.5)||!(c.pingP95Ms!==null&&c.pingP95Ms<=75)||!(c.gapP95Ms!==null&&c.gapP95Ms<=110))row.reasons.push(`client performance gate room=${c.room} slot=${c.slot}`);
-           if(row.queueClients.some(c=>c.closed||c.errors.length||c.pingP95Ms===null||c.pingP95Ms>75))row.reasons.push('queue peer health gate');row.pass=!row.reasons.length;return row;
+           if(row.queueClients.some(c=>c.closed||c.errors.length||c.pingP95Ms===null||c.pingP95Ms>75))row.reasons.push('queue peer health gate');// Extra lifecycle checks outside the strictly measured full-load window.
+           if(!row.reasons.length){
+             const g=groups[1],c=g[7],host=g[0];
+             if(short||plan.reconnectWave(number)){
+               a.equal(c.track,'colazione-turbo');a.equal(c.active,true);const t=performance.now(),slot=c.slot;
+               c.reconnecting=true;await c.disconnect();await host.wait('player_disconnected',m=>m.slot===slot);await sleep(400);await c.connect();c.send({type:'resume',code:c.code,token:c.token});const m=await c.wait('resumed');a.equal(m.slot,slot);a.equal(m.running,true);c.seq=Math.max(c.seq,m.lastSeq);c.reconnecting=false;row.reconnected=true;row.reconnectMs=Math.round(performance.now()-t);
+             }
+             if(!short&&plan.fullRaceWave(number)){
+               const deadline=performance.now()+240000;while(!g.every(x=>x.finish)&&performance.now()<deadline){if(err)throw err;await sleep(250);}
+               const results=host.finish||[];row.fullRace={track:host.track,completed:results.filter(x=>x.done&&x.laps===3&&Number.isFinite(x.finishTime)).length,concordant:g.every(x=>x.finish&&JSON.stringify(x.finish)===JSON.stringify(results))};
+               if(row.fullRace.completed!==8||!row.fullRace.concordant)row.reasons.push('selected complete race did not finish with 8 concordant results');
+             }
+             // Release the public room; the native queue must admit the first eight waiting clients.
+             clearInterval(ticker);for(const x of groups[0]){x.driving=false;x.send({type:'leave'});}
+             await Promise.all(groups[0].map(x=>x.wait('left')));const promoted=await Promise.all(queued.slice(0,8).map(x=>x.wait('joined')));
+             a.equal(new Set(promoted.map(x=>x.code)).size,1);a.equal(new Set(promoted.map(x=>x.slot)).size,8);
+             for(let j=0;j<8;j++){Object.assign(queued[j],{slot:promoted[j].slot,code:promoted[j].code});}
+             const handoff=await waitHealth(h=>h.queued===queueN-8,8000);a.equal(handoff.queued,queueN-8);row.queuePromoted=8;
+             const final=await health();if(final.counters.engineErrors!==initial.counters.engineErrors||final.counters.overloads!==initial.counters.overloads)row.reasons.push('lifecycle engine errors or overloads');
+           }
+           row.pass=!row.reasons.length;return row;
            }finally{clearInterval(ticker);await Promise.allSettled([cloudJob,bJob]);
-           for(const c of peers.slice(rooms*8))if(!c.closed&&c.ws?.readyState===WebSocket.OPEN)c.send({type:'cancel_queue'});
+           for(const c of peers.slice(rooms*8))if(!c.closed&&c.ws?.readyState===WebSocket.OPEN)c.send({type:'leave'});
            await waitHealth(h=>h.queued===0,8000).catch(()=>{});
            for(const c of peers.slice(0,rooms*8))if(!c.closed&&c.ws?.readyState===WebSocket.OPEN)c.send({type:'leave'});
            const empty=await waitHealth(h=>h.rooms===0&&h.active===0&&h.queued===0,15000).catch(()=>null);for(const c of peers)try{c.ws?.close();}catch{};const released=await waitHealth(h=>h.connectedPeers===0&&h.rooms===0&&h.queued===0,15000).catch(()=>null);row.cleanup=!!(empty&&empty.rooms===0&&empty.active===0&&empty.queued===0&&released&&released.connectedPeers===0&&released.rooms===0&&released.queued===0);if(!row.cleanup){row.pass=false;row.reasons.push('cleanup failed');}await fs.writeFile(out,JSON.stringify(report,null,2));}
           }
           async function main(){tmp=await fs.mkdtemp(p.join(os.tmpdir(),'ttr-rc30-'));data=p.join(tmp,'initial','ttr-rc25-test-data');port=await new Promise(r=>{const s=net.createServer();s.listen(0,'127.0.0.1',()=>{const n=s.address().port;s.close(()=>r(n));});});base='http://127.0.0.1:'+port;
            try{const accounts=await seed();report.actualCpuQuota=(await launch()).cpuQuota;pass('exact configured quota and gateway/cloud health');await post('profile',{},undefined,401);pass('anonymous account access denied');report.seededAccounts=accounts.length;
-           for(let i=1;i<=(short?1:2);i++){const r=await wave(accounts,i);console.log('WAVE',JSON.stringify({wave:i,pass:r.pass,admitted:r.admitted,measured:r.measured,cloudReads:r.cloudReads,cloudWrites:r.cloudWrites,reasons:r.reasons,cleanup:r.cleanup,publicTrack:r.publicTrack}));if(!r.cleanup)throw Error('wave cleanup failed');if(!r.admitted)break;}
-           report.executed=true;report.pass=report.rounds.length===(short?1:2)&&report.rounds.every(r=>r.pass);const h=await health();report.final={counters:h.counters,metrics:h.hostMetrics};
+           const began=performance.now();for(let i=1;i<=waves;i++){const r=await wave(accounts,i);console.log('WAVE',JSON.stringify({wave:i,pass:r.pass,admitted:r.admitted,measured:r.measured,cloudReads:r.cloudReads,cloudWrites:r.cloudWrites,reasons:r.reasons,cleanup:r.cleanup,publicTrack:r.publicTrack}));if(!r.cleanup)throw Error('wave cleanup failed');if(!r.pass)break;}
+           report.executed=true;report.elapsedMs=Math.round(performance.now()-began);report.measuredMs=report.rounds.filter(r=>r.pass).reduce((sum,r)=>sum+Math.min(r.durationMs,short?6500:45000),0);report.coveredTracks=[...new Set(report.rounds.flatMap(r=>r.tracks))];report.fullRaces=report.rounds.filter(r=>r.fullRace?.completed===8&&r.fullRace.concordant).length;report.queuePromoted=report.rounds.reduce((sum,r)=>sum+r.queuePromoted,0);report.reconnects=report.rounds.filter(r=>r.reconnected).length;report.pass=report.rounds.length===waves&&report.rounds.every(r=>r.pass)&&report.measuredMs>=report.targetMeasuredMs&&report.queuePromoted===waves*8&&report.reconnects===(short?1:8)&&(short||report.coveredTracks.length===12&&report.fullRaces===3);const h=await health();report.final={counters:h.counters,metrics:h.hostMetrics};
            }catch(e){report.errors.push(e.message);console.error('RC30 infrastructure/protocol error',e.message);process.exitCode=1;}finally{for(const c of peers)try{c.ws?.close();}catch{}try{await stop();}catch(e){report.errors.push(e.message);process.exitCode=1;}report.pass=report.pass===true&&!report.errors.length;await fs.writeFile(out,JSON.stringify(report,null,2)+'\n');if(tmp)await fs.rm(tmp,{recursive:true,force:true});}}
           main().catch(e=>{console.error(e.message);process.exitCode=1;});
-          RC30_SRC_7
-          cat > rc30-results/README-RC30.txt <<'RC30_SRC_8'
-          TINY TRACK RIVALS — RC30 AUTHENTICATED CAPACITY LAB (NON PUBBLICARE)
-          Base: b360b8955624d751ed650be07e2b1b1af6fa1fcf; RC25 scheduler, no adaptive netcode.
-          Replace ONLY .github/workflows/r45-capacity-lab.yml, commit main, manual run.
-          No ZIP upload. No production deployment, no branch creation, no Altare access.
-          Ten independent quota/room scenarios: 1.25 and 1.50 CPU, 4 GiB, 4/6/8/10/12 rooms.
-          Only disposable start.cjs modified: test-only room/active/queue caps. Exact loopback
-          origin and fresh test directory required. Docker host port loopback only.
-          RC27 tools in isolated copy; physics, protocol, scheduler, cloud rate limits unchanged.
-          Accounts seeded offline using the genuine progression core before start, to avoid
-          artificially bypassing or overloading registration rate limits. Actual tickets,
-          authenticated WebSockets, 20 input messages/s per active driver, 1 ping/s per peer.
-          40 genuine public queue positions per scenario; one room uses real public voting
-          (random circuit), remaining rooms private Colazione Turbo. No modification of vote.
-          Each successful admission is measured for 45 seconds, two waves with full cleanup
-          between. These are simultaneous sustained load windows, not complete races. RC29
-          covers full single-room races; multi-room full race endurance remains future work.
-          Cloud: 12 accounts/s batch target; one read+write per account, further reads;
-          ordinary career sync, not certified career. Hot encrypted backup in same CPU quota,
-          verification outside container as in RC29. No actual player database or secrets.
-          Measure actual active rooms, players and queue; if admission gate does not allow
-          requested load within 60 seconds, report it rather than override admission logic.
-          Thresholds per client: tick >=58.5 Hz, snapshot >=17.5 Hz, ping P95 <=75 ms,
-          snapshot gap P95 <=110 ms, ACK advances, no errors or disconnects; no new engine
-          errors/overloads; verified backup, cloud workload, clean release, queue health.
-          Two passing waves required per configuration; report measured capacity separately
-          from infrastructure/protocol errors. CPU hardware and public track differ between
-          jobs, so differences are not exact Altare performance or causal speedup estimates.
-          Final workflow gate requires both quota profiles to pass all requested levels;
-          red can mean a measured capacity limit, not a broken build. Always download report.
-          No production promotion. No claims about real-device rendering or WAN latency.
-          GitHub Actions quota consumption depends on account/repository; do not enable paid
-          runner or billing to run the lab. Standard hosted Ubuntu runner only.
-          RC30_SRC_8
+          RC31_SRC_RUN
+          cat > rc30-results/rc31-plan.cjs <<'RC31_SRC_PLAN'
+          'use strict';
+          const tracks=Object.freeze(['colazione-turbo','box-di-biliardo','desk-drift','bagno-sprint','garage-grid','giardino-mini-gp','market-rush','sofa-loop','playroom-panic','laundry-slide','terrazza-veloce','lab-finale']);
+          function track(w,r){if(!Number.isInteger(w)||w<1||w>40||!Number.isInteger(r)||r<1||r>11)throw Error('invalid private room/wave');return r===1?tracks[0]:tracks[1+((w-1+r-2)%11)];}
+          const reconnectWave=w=>w%5===1,fullRaceWave=w=>[1,20,40].includes(w);
+          module.exports={tracks,track,reconnectWave,fullRaceWave};
+          RC31_SRC_PLAN
+          cat > rc30-results/verify-rc31-plan.cjs <<'RC31_SRC_TEST'
+          'use strict';const test=require('node:test'),a=require('node:assert/strict'),P=require('./rc31-plan.cjs');
+          test('40 x 45 s equals 30 minutes at measured full load',()=>a.equal(40*45000,1800000));
+          test('all 12 tracks covered across rotation, no private duplicates',()=>{const found=new Set();for(let w=1;w<=40;w++){const x=Array.from({length:11},(_,i)=>P.track(w,i+1));a.equal(new Set(x).size,11);a.equal(x[0],P.tracks[0]);x.forEach(t=>found.add(t));}a.deepEqual([...found].sort(),[...P.tracks].sort());});
+          test('8 reconnect waves, 3 complete race waves',()=>{const w=Array.from({length:40},(_,i)=>i+1);a.equal(w.filter(P.reconnectWave).length,8);a.equal(w.filter(P.fullRaceWave).length,3);});
+          test('invalid room and wave rejected',()=>{for(const x of [[0,1],[41,1],[1,0],[1,12],[1.5,2]])a.throws(()=>P.track(...x));});
+          RC31_SRC_TEST
+          cat > rc30-results/README-RC31.txt <<'RC31_README'
+          RC31 MULTIROOM ENDURANCE - LAB ONLY / NON PUBBLICARE
+          Immutable RC25 SINGLE SLOT b360b8955624d751ed650be07e2b1b1af6fa1fcf; RC30 disposable staging limits, RC27 backup utilities, no deployment or secrets.
+          Two independent standard GitHub-hosted Ubuntu 24.04 jobs: 1.25 and 1.50 core (actual cgroup verified), 4 GiB container limit, 12 rooms x 8, 40 native queue peers. Each job first runs RC27 regression and 2-room actual preflight.
+          40 waves of 45 seconds measured simultaneous load = 1800 measured seconds per quota. Same server process and persistent synthetic accounts across waves. Room creation, extra lifecycle operations, and cleanup are outside those 30 measured minutes. Stop on first failed wave, retain partial evidence. Not an uninterrupted 30-minute full-load run.
+          One native public voting room per wave, 11 private rooms with deterministic rotation covering all 12 tracks; public vote/grid random, runners independent. Three selected Colazione Turbo races per quota must end with 8 valid concordant results. Other tracks are load-only; not all tracks completed.
+          Eight same-slot reconnections per quota during active races outside measured windows; eight automatic queue promotions per wave before cleanup. All 40 queue peers present throughout measured windows. Backup verified each wave; container memory samples and server metrics retained. No real players or Internet RTT. No live credentials or production writes.
+          Local verified: 4 planning tests; reconstructed source hashes match RC30; 2-room 6.5s smoke with 16 racing + 40 queue, 8 promoted, one reconnect, backup verified. Long test and Docker quota benchmark pending.
+          Use existing .github/workflows/r45-capacity-lab.yml; paste complete workflow, dispatch on main. No ZIP upload, no branch creation, no deploy. Only standard public repo GitHub runners; do not enable paid runners. Download r45-rc31-multiroom-endurance-NON-PUBBLICARE even on red.
+          RC31_README
           cp rc30-results/rc27-*.cjs rc30-results/rc27-*.sh "$RUNNER_TEMP/rc30-stage/ops/rc27/"
           python rc30-results/prepare-rc30.py "$RUNNER_TEMP/rc30-stage"
           python - <<'PYVERIFY'
@@ -252,7 +265,8 @@ jobs:
           PYVERIFY
           git -C rc25 diff --exit-code
           node --check "$RUNNER_TEMP/rc30-stage/start.cjs"
-          node --check rc30-results/rc30-capacity.cjs
+          node --check rc30-results/rc31-endurance.cjs
+          node --test rc30-results/verify-rc31-plan.cjs | tee rc30-results/rc31-plan-tests.log
           if node "$RUNNER_TEMP/rc30-stage/start.cjs" >rc30-results/unsafe-start.log 2>&1; then echo 'Unsafe start unexpectedly allowed'; exit 1; fi
           grep -q 'RC30 disposable loopback laboratory only' rc30-results/unsafe-start.log
       - name: Regressione RC27
@@ -260,7 +274,13 @@ jobs:
         run: |
           set -euo pipefail
           RC27_SERVER_ROOT="$RUNNER_TEMP/rc30-stage" node --test rc30-results/verify-rc27.cjs | tee rc30-results/rc27-tests.log
-      - name: Capacita autenticata e coda reale
+      - name: Preflight reale a due stanze, 40 in coda, riconnessione e promozione
+        shell: bash
+        run: |
+          set -euo pipefail
+          RC30_SHORT=1 RC30_ROOMS=2 node rc30-results/rc31-endurance.cjs "$RUNNER_TEMP/rc30-stage" "$PWD/rc30-results/preflight.json" | tee rc30-results/preflight.log
+          python -c 'import json; d=json.load(open("rc30-results/preflight.json")); assert d["pass"] and d["queuePromoted"]==8 and d["reconnects"]==1'
+      - name: Endurance 40 finestre a pieno carico
         shell: bash
         env:
           RC30_CPU: ${{ matrix.cpu }}
@@ -270,12 +290,12 @@ jobs:
           docker info --format '{{.CgroupVersion}}' | tee rc30-results/docker-cgroup.txt
           test "$(cat rc30-results/docker-cgroup.txt)" = 2
           docker pull node:22.16.0-bookworm-slim
-          node rc30-results/rc30-capacity.cjs "$RUNNER_TEMP/rc30-stage" "$PWD/rc30-results/capacity.json" | tee rc30-results/capacity.log
+          node rc30-results/rc31-endurance.cjs "$RUNNER_TEMP/rc30-stage" "$PWD/rc30-results/endurance.json" | tee rc30-results/endurance.log
       - name: Conserva diagnosi per quota e stanze
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: r45-rc30-cpu-${{ matrix.cpu }}-rooms-${{ matrix.rooms }}
+          name: r45-rc31-cpu-${{ matrix.cpu }}-rooms-${{ matrix.rooms }}
           path: rc30-results/
           if-no-files-found: warn
           retention-days: 7
@@ -288,7 +308,7 @@ jobs:
       - name: Scarica risultati
         uses: actions/download-artifact@v5
         with:
-          pattern: r45-rc30-cpu-*
+          pattern: r45-rc31-cpu-*
           path: rc30-report
       - name: Report consolidato e livelli misurati
         if: always()
@@ -300,30 +320,25 @@ jobs:
           import json
           root=Path('rc30-report'); rows=[]
           for cpu in ['1.25','1.50']:
-              for n in [4,6,8,10,12]:
-                  f=root/f'r45-rc30-cpu-{cpu}-rooms-{n}'/'capacity.json'
-                  if not f.exists(): rows.append({'cpu':cpu,'rooms':n,'status':'MISSING','pass':False});continue
-                  d=json.loads(f.read_text()); rs=d.get('rounds',[]); peers=[c for r in rs for c in r.get('clients',[])]
-                  def extreme(k,fn):
-                      v=[c[k] for c in peers if isinstance(c.get(k),(float,int))];return fn(v) if v else None
-                  ok=d.get('pass') is True and d.get('executed') is True and len(rs)==2 and all(r.get('pass') and r.get('admitted') and r.get('measured') and r.get('cleanup') for r in rs)
-                  status='PASS' if ok else 'ERROR' if d.get('errors') or not d.get('executed') else 'CAPACITY_LIMIT'
-                  rows.append({'cpu':cpu,'actualCpuQuota':d.get('actualCpuQuota'),'rooms':n,'racers':n*8,'queue':40,'total':n*8+40,'status':status,'pass':ok,'waves':len(rs),'minTickHz':extreme('tickHz',min),'minSnapshotHz':extreme('snapshotHz',min),'worstPingP95Ms':extreme('pingP95Ms',max),'worstGapP95Ms':extreme('gapP95Ms',max),'publicTracks':[r.get('publicTrack') for r in rs],'cloudReads':sum(r.get('cloudReads',0) for r in rs),'cloudWrites':sum(r.get('cloudWrites',0) for r in rs),'reasons':[r.get('reasons',[]) for r in rs],'errors':d.get('errors',[])})
-          limits={}
-          for cpu in ['1.25','1.50']:
-              passed=[r['rooms'] for r in rows if r['cpu']==cpu and r['pass']];contiguous=[]
-              for n in [4,6,8,10,12]:
-                  if n not in passed: break
-                  contiguous.append(n)
-              limits[cpu]={'highestPassedRooms':max(passed,default=None),'highestContiguousPassedRooms':max(contiguous,default=None)}
-          result={'scope':'synthetic authenticated capacity; two 45s windows; loopback; not complete races or Altare; no deployment','allScenariosPass':all(r['pass'] for r in rows),'infrastructureComplete':all(r['status'] in ['PASS','CAPACITY_LIMIT'] for r in rows),'limits':limits,'rows':rows}
-          (root/'capacity-summary.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2))
+              f=root/f'r45-rc31-cpu-{cpu}-rooms-12'/'endurance.json'
+              if not f.exists(): rows.append({'cpu':cpu,'status':'MISSING','pass':False});continue
+              d=json.loads(f.read_text()); rs=d.get('rounds',[]); peers=[c for r in rs for c in r.get('clients',[])]
+              def extreme(k,fn):
+                  v=[c[k] for c in peers if isinstance(c.get(k),(float,int))];return fn(v) if v else None
+              mem=[m['bytes'] for r in rs for m in r.get('containerMemory',[])]
+              rss=[s['metrics']['rssBytes'] for r in rs for s in r.get('samples',[]) if isinstance(s.get('metrics',{}).get('rssBytes'),(int,float))]
+              coverage=d.get('coveredTracks',[])
+              ok=d.get('pass') is True and d.get('executed') is True and len(rs)==40 and all(r.get('pass') and r.get('admitted') and r.get('measured') and r.get('cleanup') for r in rs) and d.get('measuredMs',0)>=1800000 and len(set(coverage))==12 and d.get('fullRaces')==3 and d.get('queuePromoted')==320 and d.get('reconnects')==8 and bool(mem) and max(mem)<4*1024**3
+              status='PASS' if ok else 'ERROR' if d.get('errors') or not d.get('executed') else 'ENDURANCE_LIMIT'
+              rows.append({'cpu':cpu,'actualCpuQuota':d.get('actualCpuQuota'),'rooms':12,'racers':96,'queue':40,'total':136,'status':status,'pass':ok,'waves':len(rs),'passedWaves':sum(r.get('pass') is True for r in rs),'measuredMs':d.get('measuredMs'),'elapsedMs':d.get('elapsedMs'),'coveredTracks':coverage,'fullRaces':d.get('fullRaces'),'queuePromoted':d.get('queuePromoted'),'reconnects':d.get('reconnects'),'minTickHz':extreme('tickHz',min),'minSnapshotHz':extreme('snapshotHz',min),'worstPingP95Ms':extreme('pingP95Ms',max),'worstGapP95Ms':extreme('gapP95Ms',max),'worstGapMaxMs':extreme('gapMaxMs',max),'memoryMaxMiB':round(max(mem)/1024**2,2) if mem else None,'memoryFirstWaveMaxMiB':round(max((m['bytes'] for m in rs[0].get('containerMemory',[])),default=0)/1024**2,2) if rs else None,'memoryLastWaveMaxMiB':round(max((m['bytes'] for m in rs[-1].get('containerMemory',[])),default=0)/1024**2,2) if rs else None,'rssMaxMiB':round(max(rss)/1024**2,2) if rss else None,'backupCount':sum(bool(r.get('backup',{}).get('verified')) for r in rs if r.get('backup')),'cloudReads':sum(r.get('cloudReads',0) for r in rs),'cloudWrites':sum(r.get('cloudWrites',0) for r in rs),'reasons':[r.get('reasons',[]) for r in rs if not r.get('pass')],'errors':d.get('errors',[])})
+          result={'scope':'synthetic authenticated multiroom endurance; 40 x 45 s measured full load per quota within one process, not 30 minutes uninterrupted; 3 selected complete races on Colazione Turbo; other tracks load only; native public voting not fixed; separate runners; loopback, not Altare; no deployment','allScenariosPass':all(r['pass'] for r in rows),'infrastructureComplete':all(r['status'] in ['PASS','ENDURANCE_LIMIT'] for r in rows),'rows':rows}
+          (root/'endurance-summary.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2))
           PYREPORT
       - name: Artifact unico per Federico
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: r45-rc30-authenticated-capacity-NON-PUBBLICARE
+          name: r45-rc31-multiroom-endurance-NON-PUBBLICARE
           path: rc30-report/
           if-no-files-found: error
           retention-days: 14
@@ -335,4 +350,4 @@ jobs:
         run: |
           set -euo pipefail
           test "$LAB_RESULT" = success
-          python -c 'import json; d=json.load(open("rc30-report/capacity-summary.json")); assert d["infrastructureComplete"], "infrastructure/protocol error"; assert d["allScenariosPass"], "one or more measured capacity limits; read artifact"'
+          python -c 'import json; d=json.load(open("rc30-report/endurance-summary.json")); assert d["infrastructureComplete"], "infrastructure/protocol error"; assert d["allScenariosPass"], "one or more endurance limits; read artifact"'
