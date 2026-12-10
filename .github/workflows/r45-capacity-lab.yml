@@ -1,4 +1,4 @@
-name: TTR R45 RC34 LATENCY DIAGNOSTICS - NON PUBBLICARE
+name: TTR R45 RC34 LATENCY DIAGNOSTICS FIX 2 - NON PUBBLICARE
 on:
   workflow_dispatch:
     inputs:
@@ -329,20 +329,26 @@ jobs:
         run: |
           set -euo pipefail
           node "$RUNNER_TEMP/rc34/scripts/verify-client.cjs" | tee "$RUNNER_TEMP/rc34/report/client-tests.log"
-      - name: Test regressione gateway
+      - name: Test regressione gateway RC25 con isolamento e persistenza
+        timeout-minutes: 3
         shell: bash
         run: |
           set -euo pipefail
           npm ci
-          npm test | tee "$RUNNER_TEMP/rc34/report/gateway-tests.log"
+          # npm test invoca il vecchio harness R44, incompatibile con RC25.
+          # Riutilizza la suite RC25 gia collaudata (4 test, inclusi i guardrail).
+          test "$(git hash-object verify-rc25-single-slot.cjs)" = 63c4cdcf8277494667c80e18a20780f405fab313
+          env -i PATH="$PATH" HOME="$HOME" RC25_SERVER_ROOT="$PWD" node --test --test-concurrency=1 verify-rc25-single-slot.cjs 2>&1 | tee "$RUNNER_TEMP/rc34/report/gateway-tests.log"
       - name: Installa browser di collaudo
         run: |
           python -m pip install playwright==1.57.0
           python -m playwright install --with-deps chromium
       - name: Test browser 60 secondi su gateway reale e database temporaneo
         timeout-minutes: 4
+        shell: bash
         run: |
-          python "$RUNNER_TEMP/rc34/scripts/verify.py" "$GITHUB_WORKSPACE" "$RUNNER_TEMP/rc34/report"
+          set -euo pipefail
+          python -u "$RUNNER_TEMP/rc34/scripts/verify.py" "$GITHUB_WORKSPACE" "$RUNNER_TEMP/rc34/report" 2>&1 | tee "$RUNNER_TEMP/rc34/report/browser.log"
       - name: Crea ramo isolato senza deploy
         if: ${{ success() && inputs.prepare_test_branch }}
         shell: bash
@@ -365,7 +371,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: r45-rc34-latency-diagnostics-NON-PUBBLICARE
+          name: r45-rc34-latency-diagnostics-fix2-NON-PUBBLICARE
           path: ${{ runner.temp }}/rc34/report/
           if-no-files-found: warn
           retention-days: 7
