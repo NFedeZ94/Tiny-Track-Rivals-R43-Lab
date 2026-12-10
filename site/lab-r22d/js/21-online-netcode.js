@@ -64,6 +64,8 @@ function rebase(frames,sample,target,oldCorrection,local=false){if(!frames.lengt
 function nearWeight(a,b){const d=Math.hypot(a.x-b.x,a.y-b.y);return clamp((210-d)/100,0,1);}
 function groundPair(a,b){return !(Number.isFinite(a.height)&&Number.isFinite(b.height)&&Math.abs(a.height-b.height)>15)&&!a.d&&!b.d&&!a.tf&&!b.tf&&!a.bt&&!b.bt&&!!a.db===!!b.db&&(!(a.j>0||b.j>0)||(a.db&&b.db));}
 function visualContact(a,b,pa,pb){
+ // Falling bodies must never push a grounded rival through render-only projection.
+ if(a.netState?.bf>0||b.netState?.bf>0||a.netState?.gfl||b.netState?.gfl||pa.bridgeFalling>0||pb.bridgeFalling>0||pa.gardenFallLatched||pb.gardenFallLatched)return null;
  if(!a.netState||!b.netState||!groundPair(a.netState,b.netState)||!groundPair({d:a.done,height:pa.height,j:pa.jump,db:pa.onBridge,tf:pa.tableFalling,bt:pa.boxTransit},{d:b.done,height:pb.height,j:pb.jump,db:pb.onBridge,tf:pb.tableFalling,bt:pb.boxTransit}))return null;
  const sa=a.netState,sb=b.netState;if(Math.hypot(sa.x-sb.x,sa.y-sb.y)>130)return null;
  const ca=Math.cos(pa.a),si=Math.sin(pa.a),cb=Math.cos(pb.a),sj=Math.sin(pb.a),dx=pb.x-pa.x,dy=pb.y-pa.y;
