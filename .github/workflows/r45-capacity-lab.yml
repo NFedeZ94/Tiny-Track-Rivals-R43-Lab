@@ -1,4 +1,4 @@
-name: TTR R45 RC34 LATENCY DIAGNOSTICS FIX 2 - NON PUBBLICARE
+name: TTR R45 RC34 LATENCY DIAGNOSTICS FIX 3 - NON PUBBLICARE
 on:
   workflow_dispatch:
     inputs:
@@ -13,8 +13,8 @@ jobs:
   diagnostics:
     permissions:
       contents: write
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
     steps:
       - name: Checkout base stabile UI private refinement
         uses: actions/checkout@v5
@@ -339,10 +339,20 @@ jobs:
           # Riutilizza la suite RC25 gia collaudata (4 test, inclusi i guardrail).
           test "$(git hash-object verify-rc25-single-slot.cjs)" = 63c4cdcf8277494667c80e18a20780f405fab313
           env -i PATH="$PATH" HOME="$HOME" RC25_SERVER_ROOT="$PWD" node --test --test-concurrency=1 verify-rc25-single-slot.cjs 2>&1 | tee "$RUNNER_TEMP/rc34/report/gateway-tests.log"
-      - name: Installa browser di collaudo
+      - name: Installa browser di collaudo (Ubuntu 24.04)
+        shell: bash
+        timeout-minutes: 5
         run: |
-          python -m pip install playwright==1.57.0
-          python -m playwright install --with-deps chromium
+          set -euo pipefail
+          {
+            cat /etc/os-release
+            python --version
+            . /etc/os-release
+            test "$ID" = ubuntu && test "$VERSION_ID" = 24.04 || { echo "Runner inatteso"; exit 1; }
+            python -m pip install playwright==1.57.0
+            python -m playwright install --with-deps chromium
+            python -m playwright --version
+          } 2>&1 | tee "$RUNNER_TEMP/rc34/report/browser-install.log"
       - name: Test browser 60 secondi su gateway reale e database temporaneo
         timeout-minutes: 4
         shell: bash
@@ -371,7 +381,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: r45-rc34-latency-diagnostics-fix2-NON-PUBBLICARE
+          name: r45-rc34-latency-diagnostics-fix3-NON-PUBBLICARE
           path: ${{ runner.temp }}/rc34/report/
           if-no-files-found: warn
           retention-days: 7
