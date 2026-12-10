@@ -1,34 +1,153 @@
-name: TTR R45 RC35 LOW LATENCY - NON PUBBLICARE
+name: TTR R45 RC36 SNAPSHOT AND VISUAL CONTACT - NON PUBBLICARE
 on:
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: rc35-low-latency
+  group: rc36-snapshot-contact
   cancel-in-progress: false
 jobs:
-  latency:
+  verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 14
+    timeout-minutes: 16
     steps:
       - name: Checkout RC34 immutabile
         uses: actions/checkout@v5
         with:
           ref: 9d2b082b4eee1f82a897368f6532ea1a96e83453
           persist-credentials: false
-      - name: Prepara confronto isolato, nessun deploy
+      - name: Prepara candidati separati (sola lettura)
         shell: bash
         run: |
           set -euo pipefail
-          lab="$RUNNER_TEMP/rc35"
+          lab="$RUNNER_TEMP/rc36"
           mkdir -p "$lab/scripts" "$lab/report" "$lab/candidate"
           test "$(git rev-parse HEAD)" = 9d2b082b4eee1f82a897368f6532ea1a96e83453
           test "$(git hash-object race/server.js)" = 4975e048086cecc04c1ac762172dc9c9cc0b882c
           test "$(git hash-object race/ws-lite.js)" = 11a44b74e33d1c9fe59fb73710667c18add6addb
+          test "$(git hash-object race/snapshot-binary.js)" = 91d9f896f2ae94e1f022e90214a776900bdf08e3
+          test "$(git hash-object race/snapshot-wire.js)" = 38e35be2f86cdfcc6a7daf9535129e7d8bbc0738
+          test "$(git hash-object race/engine.cjs)" = 5a4cd990dc0d158db30b479645076907787800d6
           test "$(git hash-object site/lab-r22d/js/21-online-netcode.js)" = aac50d3e803331b4e552a55081cfc3b7befc6116
           git rev-parse HEAD > "$lab/report/base-commit.txt"
           git status --porcelain > "$lab/report/git-status-before.txt"
-          base64 -d > "$lab/scripts/compare-network.cjs" <<'RC35_FILE_0'
+          base64 -d > "$lab/scripts/patch.py" <<'RC36_FILE_0'
+          aW1wb3J0IHBhdGhsaWIsc3lzCnA9cGF0aGxpYi5QYXRoKHN5cy5hcmd2WzFdKTtzPXAucmVhZF90ZXh0KCk7bW9kZT1zeXMuYXJn
+          dlsyXTtvdXQ9cGF0aGxpYi5QYXRoKHN5cy5hcmd2WzNdKTtvdXQucGFyZW50Lm1rZGlyKHBhcmVudHM9VHJ1ZSxleGlzdF9vaz1U
+          cnVlKQpkZWYgcmVwKGEsYik6CiBnbG9iYWwgcwogYXNzZXJ0IHMuY291bnQoYSk9PTEsKGEscy5jb3VudChhKSk7cz1zLnJlcGxh
+          Y2UoYSxiKQppZiBtb2RlIGluICgnZmxvYXQnLCdib3RoJyk6CiByZXAoJ2xldCBidWY9bmV3IFVpbnQ4QXJyYXkoNDA5Niksbj0w
+          OycsICdsZXQgYnVmPW5ldyBVaW50OEFycmF5KDQwOTYpLG49MCx2aWV3PW51bGw7JykKIHJlcCgnYi5zZXQoYnVmKTtidWY9Yjsn
+          LCAnYi5zZXQoYnVmKTtidWY9Yjt2aWV3PW51bGw7JykKIHJlcCgnY29uc3QgcT1NYXRoLnJvdW5kKHYqMTAwKSxyPU1hdGgucm91
+          bmQodioxMDAwMDApOycsJ2NvbnN0IHE9TWF0aC5yb3VuZCh2KjEwMCk7JykKIHJlcCgnaWYoTWF0aC5hYnMocik8MioqNTEmJnIv
+          MTAwMDAwPT09diknLCAnY29uc3Qgcj1NYXRoLnJvdW5kKHYqMTAwMDAwKTtpZihNYXRoLmFicyhyKTwyKio1MSYmci8xMDAwMDA9
+          PT12KScpCiByZXAoJ25ldyBEYXRhVmlldyhidWYuYnVmZmVyKS5zZXRGbG9hdDY0KG4sdix0cnVlKTsnLCcodmlld3x8KHZpZXc9
+          bmV3IERhdGFWaWV3KGJ1Zi5idWZmZXIpKSkuc2V0RmxvYXQ2NChuLHYsdHJ1ZSk7JykKaWYgbW9kZSBpbiAoJ21hc2snLCdib3Ro
+          Jyk6CiByZXAoJ2tub3duLnNvcnQoKGEsYik9PmEtYik7Zm9yKGNvbnN0IGkgb2Yga25vd24pdmFsKHZba2V5c1tpXV0sZCsxKTsn
+          LCdmb3IobGV0IGo9MDtqPGxlbjtqKyspe2xldCBiaXRzPW1hc2tbal07d2hpbGUoYml0cyl7Y29uc3QgYml0PTMxLU1hdGguY2x6
+          MzIoYml0cyYtYml0cyk7dmFsKHZba2V5c1soajw8MykrYml0XV0sZCsxKTtiaXRzJj1iaXRzLTE7fX0nKQpvdXQud3JpdGVfdGV4
+          dChzKQo=
+          RC36_FILE_0
+          base64 -d > "$lab/scripts/bench.cjs" <<'RC36_FILE_1'
+          J3VzZSBzdHJpY3QnOwpjb25zdCBmcz1yZXF1aXJlKCdub2RlOmZzJykscGF0aD1yZXF1aXJlKCdub2RlOnBhdGgnKSxhc3NlcnQ9
+          cmVxdWlyZSgnbm9kZTphc3NlcnQvc3RyaWN0Jyk7CmNvbnN0IHJvb3Q9cGF0aC5yZXNvbHZlKHByb2Nlc3MuYXJndlsyXSksZGly
+          PXBhdGguam9pbihyb290LCdyYWNlJyksb3V0PXByb2Nlc3MuYXJndlszXTsKY29uc3QgYmFzZT1yZXF1aXJlKHBhdGguam9pbihk
+          aXIsJ3NuYXBzaG90LWJpbmFyeS5qcycpKSxXPXJlcXVpcmUocGF0aC5qb2luKGRpciwnc25hcHNob3Qtd2lyZS5qcycpKSx7bWFr
+          ZUZhY3RvcnksVFJBQ0tTfT1yZXF1aXJlKHBhdGguam9pbihkaXIsJ2VuZ2luZS5janMnKSkse2NvbXBhY3RSYWNlRGlhZ25vc3Rp
+          Y3N9PXJlcXVpcmUocGF0aC5qb2luKGRpciwnc2VydmVyLmpzJykpOwpjb25zdCB2YXJpYW50cz17YmFzZWxpbmU6YmFzZX07Zm9y
+          KGNvbnN0IHYgb2YgWydmbG9hdCcsJ21hc2snLCdib3RoJ10pdmFyaWFudHNbdl09cmVxdWlyZSgnLi8nK3YrJy5janMnKTsKY29u
+          c3QgZmFjdG9yeT1tYWtlRmFjdG9yeSgpLGZyYW1lcz1bXSx0cmFja1N0YXRzPVtdO2xldCBzZWVkPTQ1MDQ7Y29uc3QgcmFuZD0o
+          KT0+KChzZWVkPU1hdGguaW11bChzZWVkLDE2NjQ1MjUpKzEwMTM5MDQyMjM+Pj4wKS80Mjk0OTY3Mjk2KTsKZm9yKGNvbnN0IHRy
+          YWNrIG9mIFRSQUNLUyl7Y29uc3Qgc2ltPWZhY3Rvcnkoe3RyYWNrLGNhcGFjaXR5OjgsbWVtYmVyczpBcnJheS5mcm9tKHtsZW5n
+          dGg6OH0sKF8sc2xvdCk9Pih7c2xvdCxjYXI6c2xvdH0pKX0pO3NpbS5sb2FkZWQoKTtsZXQgYmVmb3JlPW51bGwsZnVsbHM9MDtm
+          b3IobGV0IGk9MTtpPD0xODA7aSsrKXtmb3IobGV0IGo9MDtqPDg7aisrKXNpbS5pbnB1dChqLHtnYXM6dHJ1ZSxicmFrZTpyYW5k
+          KCk8LjA0LHN0ZWVyOk1hdGgucm91bmQoKHJhbmQoKSoyLTEpKjIpLzJ9KTtzaW0uc3RlcCgzKTtjb25zdCByYXc9c2ltLnNuYXBz
+          aG90U3RhdGU/c2ltLnNuYXBzaG90U3RhdGUoKTpzaW0uc3RhdGUoKTtjb25zdCBzdGF0ZT1KU09OLnBhcnNlKEpTT04uc3RyaW5n
+          aWZ5KGNvbXBhY3RSYWNlRGlhZ25vc3RpY3MocmF3LGkpLChrLHYpPT50eXBlb2Ygdj09PSdudW1iZXInJiZOdW1iZXIuaXNGaW5p
+          dGUodikmJiFOdW1iZXIuaXNJbnRlZ2VyKHYpJiZNYXRoLmFicyh2KTwxZTk/TWF0aC5yb3VuZCh2KjFlNSkvMWU1OnYpKTtjb25z
+          dCBmdWxsPXt0eXBlOidzbmFwc2hvdCcsc3RhdGV9LGRlbHRhPWklMjA9PT0xP251bGw6Vy5idWlsZChiZWZvcmUsc3RhdGUpLG9i
+          aj1kZWx0YXx8ZnVsbDtiZWZvcmU9c3RhdGU7aWYoIWRlbHRhKWZ1bGxzKys7ZnJhbWVzLnB1c2gob2JqKTt9dHJhY2tTdGF0cy5w
+          dXNoKHt0cmFjayxmcmFtZXM6MTgwLGZ1bGxzfSk7fQpjb25zdCBlZGdlPVt7dHlwZTonc25hcHNob3QnLHN0YXRlOnt0aWNrOjEs
+          Y2FyczpbXSxudW1iZXJzOlswLC0wLDMxLC0zMiwtMzMsMzIsNjMsNjQsNDA5NSw0MDk2LDgxOTEsODE5MiwtODE5MiwwLjAxLC0w
+          LjAxLDAuMTIzNDUsMC4xMjM0NTY3ODksTWF0aC5QSSxOdW1iZXIuTUlOX1ZBTFVFLE51bWJlci5NQVhfVkFMVUUsMioqNTEsLSgy
+          Kio1MSksMioqNTMtMV0sbG9uZzonw7zwn5qXJy5yZXBlYXQoMjUwMCksZGF0YTpBcnJheS5mcm9tKHtsZW5ndGg6MjAwMH0sKF8s
+          aSk9Pk1hdGguUEkraSl9fSx7dHlwZTonc25hcHNob3QnLHN0YXRlOnt0aWNrOjIsY2FyczpbT2JqZWN0LmZyb21FbnRyaWVzKCdp
+          IHggeSBhIHMgcCBsIGoganQgYm8gaXQgZCBmdCB0ZiB0cyB0Zmkgb3Mgb2Qgd3AgaHkgc3Qgc3Z4IHN2eSBzciBwZSBkYiBnYiBn
+          YyBnZiBnZmwgZ2ZoIGdnIGdzIGdzYiBnbWF0IGRlIGJ0IGJwIGJldiByZXYgaHZ4IGh2eSBzbCBqbSBleCBibSByYiBlYyBlYiB1
+          dCB1byB1YyBiZiBjbCBjdCBnYXMgYnIgbW9kZWwgZmxhZ3MgbGFwR2F0ZUJsb2NrZWQgcHJvZ3Jlc3Mgc2Ugc2Mgc2Ygb2ggbHQn
+          LnNwbGl0KCcgJykucmV2ZXJzZSgpLm1hcCgoayxpKT0+W2ssaSpNYXRoLlBJXSkpXX19XTsKbGV0IHBhcml0eT0wO2Zvcihjb25z
+          dCBmIG9mIFsuLi5mcmFtZXMsLi4uZWRnZV0pZm9yKGNvbnN0IHZlcnNpb24gb2YgWzEsMl0pe2NvbnN0IG9yaWdpbmFsPWJhc2Uu
+          ZW5jb2RlKGYsdmVyc2lvbik7Zm9yKGNvbnN0IFtuYW1lLEJdIG9mIE9iamVjdC5lbnRyaWVzKHZhcmlhbnRzKSl7Y29uc3QgZW5j
+          b2RlZD1CLmVuY29kZShmLHZlcnNpb24pO2Fzc2VydC5vayhCdWZmZXIuZnJvbShlbmNvZGVkKS5lcXVhbHMoQnVmZmVyLmZyb20o
+          b3JpZ2luYWwpKSxuYW1lKycgYnl0ZXMgbWlzbWF0Y2gnKTthc3NlcnQuZGVlcEVxdWFsKEIuZGVjb2RlKGVuY29kZWQpLGJhc2Uu
+          ZGVjb2RlKG9yaWdpbmFsKSxuYW1lKycgZGVjb2RlIG1pc21hdGNoJyk7aWYobmFtZSE9PSdiYXNlbGluZScpcGFyaXR5Kys7fX0K
+          Zm9yKGNvbnN0IEIgb2YgT2JqZWN0LnZhbHVlcyh2YXJpYW50cykpe2Zvcihjb25zdCBmIG9mIFt7dHlwZTonc25hcHNob3QnLHN0
+          YXRlOnt2Ok5hTn19LHt0eXBlOidzbmFwc2hvdCcsc3RhdGU6e3Y6SW5maW5pdHl9fSx7dHlwZTonc25hcHNob3QnLHN0YXRlOnt2
+          OnVuZGVmaW5lZH19LEpTT04ucGFyc2UoJ3sidHlwZSI6InNuYXBzaG90Iiwic3RhdGUiOnsiX19wcm90b19fIjoxfX0nKSx7dHlw
+          ZTonc25hcHNob3QnLHN0YXRlOnt2OidhJy5yZXBlYXQoMTMwMDAwKX19XSlhc3NlcnQudGhyb3dzKCgpPT5CLmVuY29kZShmLDIp
+          KTthc3NlcnQudGhyb3dzKCgpPT5CLmVuY29kZShmcmFtZXNbMF0sMykpO30KY29uc3Qgc2FtcGxlcz17fTtmb3IoY29uc3QgdiBv
+          ZiBPYmplY3Qua2V5cyh2YXJpYW50cykpc2FtcGxlc1t2XT17djE6W10sdjI6W119O2xldCBzaW5rPTA7ZnVuY3Rpb24gcnVuKHYs
+          dmVyc2lvbil7Y29uc3QgQj12YXJpYW50c1t2XSx0PXBlcmZvcm1hbmNlLm5vdygpLGNwdT1wcm9jZXNzLmNwdVVzYWdlKCk7bGV0
+          IGJ5dGVzPTA7Zm9yKGNvbnN0IGYgb2YgZnJhbWVzKWJ5dGVzKz1CLmVuY29kZShmLHZlcnNpb24pLmxlbmd0aDtzaW5rKz1ieXRl
+          cztjb25zdCB1PXByb2Nlc3MuY3B1VXNhZ2UoY3B1KTtyZXR1cm4ge3dhbGxNczpwZXJmb3JtYW5jZS5ub3coKS10LGNwdU1zOih1
+          LnVzZXIrdS5zeXN0ZW0pLzEwMDAsYnl0ZXN9O31mb3IoY29uc3QgdiBvZiBPYmplY3Qua2V5cyh2YXJpYW50cykpZm9yKGNvbnN0
+          IHZlciBvZiBbMSwyXSlydW4odix2ZXIpO2NvbnN0IG5hbWVzPU9iamVjdC5rZXlzKHZhcmlhbnRzKTtmb3IobGV0IHI9MDtyPDU7
+          cisrKXtmb3IoY29uc3QgdmVyIG9mIChyJTI/WzIsMV06WzEsMl0pKWZvcihsZXQgaz0wO2s8bmFtZXMubGVuZ3RoO2srKyl7Y29u
+          c3Qgdj1uYW1lc1soaytyKSVuYW1lcy5sZW5ndGhdO3NhbXBsZXNbdl1bJ3YnK3Zlcl0ucHVzaChydW4odix2ZXIpKTt9fQpjb25z
+          dCBtZWQ9YT0+YS5zbGljZSgpLnNvcnQoKGEsYik9PmEtYilbTWF0aC5mbG9vcihhLmxlbmd0aC8yKV07Y29uc3Qgc3VtbWFyeT1P
+          YmplY3QuZnJvbUVudHJpZXMobmFtZXMubWFwKHY9Plt2LE9iamVjdC5mcm9tRW50cmllcyhbMSwyXS5tYXAobj0+Wyd2JytuLHt3
+          YWxsTXM6bWVkKHNhbXBsZXNbdl1bJ3YnK25dLm1hcCh4PT54LndhbGxNcykpLGNwdU1zOm1lZChzYW1wbGVzW3ZdWyd2JytuXS5t
+          YXAoeD0+eC5jcHVNcykpfV0pKV0pKTtjb25zdCByZXBvcnQ9e3Njb3BlOidvZmZsaW5lIHJlYWwgZW5naW5lIGdlbmVyYXRlZCBm
+          cmFtZXM7IGVuY29kaW5nIG9ubHk7IG5vIG5ldHdvcmsgb3IgcmVuZGVyZXInLGZyYW1lczpmcmFtZXMubGVuZ3RoLGVkZ2VGaXh0
+          dXJlczplZGdlLmxlbmd0aCxieXRlUGFyaXR5Q2hlY2tzOnBhcml0eSx0cmFja1N0YXRzLG5vZGU6cHJvY2Vzcy52ZXJzaW9uLGNw
+          dVF1b3RhOmZzLnJlYWRGaWxlU3luYygnL3N5cy9mcy9jZ3JvdXAvY3B1Lm1heCcsJ3V0ZjgnKS50cmltKCksc2FtcGxlcyxzdW1t
+          YXJ5LHNpbmt9O2ZzLndyaXRlRmlsZVN5bmMob3V0LEpTT04uc3RyaW5naWZ5KHJlcG9ydCxudWxsLDIpKTtjb25zb2xlLmxvZyhK
+          U09OLnN0cmluZ2lmeSh7ZnJhbWVzOnJlcG9ydC5mcmFtZXMscGFyaXR5LHN1bW1hcnl9LG51bGwsMikpOwo=
+          RC36_FILE_1
+          base64 -d > "$lab/scripts/contact-patch.py" <<'RC36_FILE_2'
+          aW1wb3J0IHN5cyxwYXRobGliCnA9cGF0aGxpYi5QYXRoKHN5cy5hcmd2WzFdKTtzPXAucmVhZF90ZXh0KCk7b2xkPSdmdW5jdGlv
+          biB2aXN1YWxDb250YWN0KGEsYixwYSxwYil7XG4nO2Fzc2VydCBzLmNvdW50KG9sZCk9PTEKcz1zLnJlcGxhY2Uob2xkLG9sZCsn
+          IC8vIEZhbGxpbmcgYm9kaWVzIG11c3QgbmV2ZXIgcHVzaCBhIGdyb3VuZGVkIHJpdmFsIHRocm91Z2ggcmVuZGVyLW9ubHkgcHJv
+          amVjdGlvbi5cbiBpZihhLm5ldFN0YXRlPy5iZj4wfHxiLm5ldFN0YXRlPy5iZj4wfHxhLm5ldFN0YXRlPy5nZmx8fGIubmV0U3Rh
+          dGU/LmdmbHx8cGEuYnJpZGdlRmFsbGluZz4wfHxwYi5icmlkZ2VGYWxsaW5nPjB8fHBhLmdhcmRlbkZhbGxMYXRjaGVkfHxwYi5n
+          YXJkZW5GYWxsTGF0Y2hlZClyZXR1cm4gbnVsbDtcbicpCnBhdGhsaWIuUGF0aChzeXMuYXJndlsyXSkud3JpdGVfdGV4dChzKQo=
+          RC36_FILE_2
+          base64 -d > "$lab/scripts/contact-test.cjs" <<'RC36_FILE_3'
+          J3VzZSBzdHJpY3QnOwpjb25zdCBmcz1yZXF1aXJlKCdub2RlOmZzJyksdm09cmVxdWlyZSgnbm9kZTp2bScpLGFzc2VydD1yZXF1
+          aXJlKCdub2RlOmFzc2VydC9zdHJpY3QnKTsKZnVuY3Rpb24gbG9hZChwKXtjb25zdCBjdHg9e3dpbmRvdzp7fX07dm0ucnVuSW5O
+          ZXdDb250ZXh0KGZzLnJlYWRGaWxlU3luYyhwLCd1dGY4JyksY3R4KTtyZXR1cm4gY3R4LndpbmRvdy5UVFJPbmxpbmVOZXQ7fQpj
+          b25zdCBiYXNlPWxvYWQocHJvY2Vzcy5hcmd2WzJdKSxjYW5kaWRhdGU9bG9hZChwcm9jZXNzLmFyZ3ZbM10pOwpmdW5jdGlvbiBj
+          YXIoeCxleHRyYXM9e30scmVuZGVyPXt9KXtyZXR1cm4ge2xlbmd0aDo0MCx3aWR0aDoyMCxwcm9maWxlOnttYXNzOjF9LGRvbmU6
+          ZmFsc2UsbmV0U3RhdGU6e3gseTowLGE6MCxkYjpmYWxzZSxqOjAsLi4uZXh0cmFzfSxuZXRSZW5kZXI6e3gseTowLGE6MCxvbkJy
+          aWRnZTpmYWxzZSxqdW1wOjAsLi4ucmVuZGVyfX07fQpjb25zdCBmaXh0dXJlcz1be25hbWU6J2dyb3VuZCBvdmVybGFwJyxleHBl
+          Y3RlZDp0cnVlfSx7bmFtZTonc2VwYXJhdGVkJyx4OjYwLGV4cGVjdGVkOmZhbHNlfSx7bmFtZTonZGlmZmVyZW50IGRlY2snLGI6
+          e2RiOnRydWV9LHBiOntvbkJyaWRnZTp0cnVlfSxleHBlY3RlZDpmYWxzZX0se25hbWU6J3RhYmxlIGZhbGwnLGE6e3RmOjAuNH0s
+          cGE6e3RhYmxlRmFsbGluZzouNH0sZXhwZWN0ZWQ6ZmFsc2V9LHtuYW1lOidicmlkZ2UgZmFsbCBhdXRob3JpdGF0aXZlJyxhOnti
+          ZjowLjR9LGV4cGVjdGVkOmZhbHNlfSx7bmFtZTonYnJpZGdlIGZhbGwgcHJlc2VudGF0aW9uJyxwYTp7YnJpZGdlRmFsbGluZzou
+          NH0sZXhwZWN0ZWQ6ZmFsc2V9LHtuYW1lOidnYXJkZW4gZmFsbCBhdXRob3JpdGF0aXZlJyxhOntnZmw6dHJ1ZX0sZXhwZWN0ZWQ6
+          ZmFsc2V9LHtuYW1lOidnYXJkZW4gZmFsbCBwcmVzZW50YXRpb24nLHBhOntnYXJkZW5GYWxsTGF0Y2hlZDp0cnVlfSxleHBlY3Rl
+          ZDpmYWxzZX0se25hbWU6J2FpcmJvcm5lIG9uIGdyb3VuZCcsYTp7ajouM30scGE6e2p1bXA6LjN9LGV4cGVjdGVkOmZhbHNlfSx7
+          bmFtZTonYm94IHRyYW5zaXQnLGE6e2J0Oi4zfSxwYTp7Ym94VHJhbnNpdDouM30sZXhwZWN0ZWQ6ZmFsc2V9LHtuYW1lOidmaW5p
+          c2hlZCcsYTp7ZDp0cnVlfSxleHBlY3RlZDpmYWxzZX1dOwpjb25zdCByZXN1bHQ9W107Zm9yKGNvbnN0IGYgb2YgZml4dHVyZXMp
+          e2NvbnN0IHJvdz17bmFtZTpmLm5hbWUsZXhwZWN0ZWQ6Zi5leHBlY3RlZH07Zm9yKGNvbnN0IFt2LE5dIG9mIE9iamVjdC5lbnRy
+          aWVzKHtiYXNlbGluZTpiYXNlLGNhbmRpZGF0ZX0pKXtjb25zdCBhPWNhcigwLGYuYSxmLnBhKSxiPWNhcihmLng/PzI1LGYuYixm
+          LnBiKSxiZWZvcmU9SlNPTi5zdHJpbmdpZnkoW2EubmV0U3RhdGUsYi5uZXRTdGF0ZV0pO3Jvd1t2XT0hIU4udmlzdWFsQ29udGFj
+          dChhLGIsYS5uZXRSZW5kZXIsYi5uZXRSZW5kZXIpO2NvbnN0IG9sZD1iLm5ldFJlbmRlci54O2NvbnN0IHI9Ti5zbW9vdGhWaXN1
+          YWxTZXBhcmF0aW9uKFthLGJdLDEvNjApO2Fzc2VydC5lcXVhbChKU09OLnN0cmluZ2lmeShbYS5uZXRTdGF0ZSxiLm5ldFN0YXRl
+          XSksYmVmb3JlKTtyb3dbdisnTmVpZ2hib3JTaGlmdCddPSsoYi5uZXRSZW5kZXIueC1vbGQpLnRvRml4ZWQoNSk7cm93W3YrJ0Nv
+          bnRhY3RzJ109ci5jb3VudDthc3NlcnQub2soTWF0aC5hYnMoYi5uZXRSZW5kZXIueC1vbGQpPD0zKTtpZih2PT09J2NhbmRpZGF0
+          ZScpe2Fzc2VydC5lcXVhbChyb3dbdl0sZi5leHBlY3RlZCk7YXNzZXJ0LmVxdWFsKHIuY291bnQsZi5leHBlY3RlZD8xOjApO2lm
+          KCFmLmV4cGVjdGVkKWFzc2VydC5lcXVhbChyb3dbdisnTmVpZ2hib3JTaGlmdCddLDApO319cmVzdWx0LnB1c2gocm93KTt9Ci8v
+          IENoZWNrIGJvdW5kZWQgb2Zmc2V0cyB0aHJvdWdoIHJlcGVhdGVkIHVwZGF0ZXMgYW5kIHJlc2V0IGR1cmluZyBwcmVzZW50YXRp
+          b24gdG9wb2xvZ3kgY2hhbmdlcy4KZm9yKGNvbnN0IE4gb2YgW2Jhc2UsY2FuZGlkYXRlXSl7Y29uc3QgYT1jYXIoMCksYj1jYXIo
+          MjUpO2ZvcihsZXQgaT0wO2k8MTIwO2krKyl7Ti5zbW9vdGhWaXN1YWxTZXBhcmF0aW9uKFthLGJdLDEvNjApO2Fzc2VydC5vayhN
+          YXRoLmFicyhhLm5ldFJlbmRlci54KTw9MysxZS04KTthc3NlcnQub2soTWF0aC5hYnMoYi5uZXRSZW5kZXIueC0yNSk8PTMrMWUt
+          OCk7fWFzc2VydC5lcXVhbChhLm5ldFN0YXRlLngsMCk7YXNzZXJ0LmVxdWFsKGIubmV0U3RhdGUueCwyNSk7fQpmcy53cml0ZUZp
+          bGVTeW5jKHByb2Nlc3MuYXJndls0XSxKU09OLnN0cmluZ2lmeSh7c2NvcGU6J2RpcmVjdCBjYWxscyB0byBhY3R1YWwgY2xpZW50
+          IHZpc3VhbENvbnRhY3Qvc21vb3RoVmlzdWFsU2VwYXJhdGlvbiwgZmFicmljYXRlZCBwb3Nlcywgbm8gYnJvd3Nlci9waHlzaWNz
+          IHJhY2UnLGZpeHR1cmVzOnJlc3VsdH0sbnVsbCwyKSk7Y29uc29sZS5sb2coSlNPTi5zdHJpbmdpZnkocmVzdWx0LG51bGwsMikp
+          Owo=
+          RC36_FILE_3
+          base64 -d > "$lab/scripts/network.cjs" <<'RC36_FILE_4'
           J3VzZSBzdHJpY3QnOwovLyBMYWIgb25seTogYWN0dWFsIFRDUC9XZWJTb2NrZXQgc3RyZWFtcyB0aHJvdWdoIGEgYm91bmRlZCwg
           b3JkZXJlZCBieXRlIHJlbGF5LgovLyBMb3NzIGlzIE5PVCBpbmplY3RlZDogc3RhbGxDaGFuY2UgbW9kZWxzIHJldHJhbnNtaXNz
           aW9uLWxpa2UgYmxvY2tpbmcgcGVyIFRDUCByZWFkLgpjb25zdCBuZXQ9cmVxdWlyZSgnbm9kZTpuZXQnKSxmcz1yZXF1aXJlKCdu
@@ -151,33 +270,39 @@ jobs:
           bVNsaWNlTXMhPT0zfHwhaC5zbmFwc2hvdEZhc3QpZmFpbHVyZXMucHVzaCh7aGVhbHRoOmh9KTtyZXR1cm4ge3NjZW5hcmlvOnMu
           bmFtZSxzZWVkLHRyYWNrLGNvdW50LGlucHV0c1BlclBlZXI6c2VxLHJlbGF5OnByb3h5LnN0YXRzLHBlZXJzOnJlcG9ydHMsc2Vy
           dmVyOnttZWFzdXJlTXM6K21lYXN1cmVNcy50b0ZpeGVkKDIpLHRpY2tIejordGlja0h6LnRvRml4ZWQoMyksc25hcHNob3RIejor
-          c25hcHNob3RIei50b0ZpeGVkKDMpLGNvbWJpbmVkQ3B1TXNQZXJTZWM6K2NwdU1zUGVyU2VjLnRvRml4ZWQoMiksZGlzcGF0Y2hH
-          YXBPdmVyMTAwOmguaG9zdE1ldHJpY3Muc25hcHNob3REaXNwYXRjaEdhcHNPdmVyMTAwLG1pc3NlZERlYWRsaW5lczpoLmhvc3RN
-          ZXRyaWNzLnNuYXBzaG90TWlzc2VkRGVhZGxpbmVzLHJ1bm5pbmdQbGF5ZXJzOmgucnVubmluZ1BsYXllcnMsZW5naW5lRXJyb3Jz
-          OmguY291bnRlcnMuZW5naW5lRXJyb3JzLG92ZXJsb2FkczpoLmNvdW50ZXJzLm92ZXJsb2FkcyxkaXNwYXRjaEdhcE1heE1zOmgu
-          aG9zdE1ldHJpY3Muc25hcHNob3REaXNwYXRjaEdhcE1heE1zfSxwYXNzOiFmYWlsdXJlcy5sZW5ndGgsZmFpbHVyZXN9OwogfWZp
-          bmFsbHl7bWVhc3VyZW1lbnQ9ZmFsc2U7Zm9yKGNvbnN0IHAgb2YgcGVlcnMpcC53cy5jbG9zZSgpO2lmKHByb3h5KWF3YWl0IHBy
-          b3h5LmNsb3NlKCk7YXdhaXQgc3ZjLmNsb3NlKCk7fX0KKGFzeW5jKCk9Pntjb25zdCBtYXRyaXg9c2NlbmFyaW9zLm1hcChzPT4o
-          e3Msbjo4LHRyYWNrOnByb2Nlc3MuZW52LlJDMzVfVFJBQ0t8fCdjb2xhemlvbmUtdHVyYm8nfSkpO2NvbnN0IHJlcG9ydD17c2No
-          ZW1hOjEsdHJhbnNwb3J0OidvcmRlcmVkIFRDUCBieXRlIHJlbGF5OyBzaW11bGF0ZWQgcmV0cmFuc21pc3Npb24tbGlrZSBzdGFs
-          bHMsIG5vdCBhY3R1YWwgcGFja2V0IGxvc3MnLHNjb3BlOidSZWFsIFdlYlNvY2tldCBhbmQgZW5naW5lOyBzZXJ2ZXIgYW5kIHN5
-          bnRoZXRpYyBjbGllbnRzIHNoYXJlIENQVSBxdW90YTsgbm8gYXV0aGVudGljYXRpb24sIGJyb3dzZXIgcmVuZGVyaW5nLCBmdWxs
-          IGNsaWVudCBwcmVkaWN0aW9uIG9yIHB1YmxpYyBJbnRlcm5ldCcsYmFzZTonOWQyYjA4MmIgLyBSQzM0Jyx2YXJpYW50OnByb2Nl
-          c3MuZW52LlJDMzVfVkFSSUFOVHx8J3Vua25vd24nLHByb2ZpbGU6JzVHIGVtcGlyaWNhbCBtYXJnaW5hbCwgbm90IHJlYWwgbmV0
-          d29yayBwbGF5YmFjaycsbm9kZTpwcm9jZXNzLnZlcnNpb24sZHVyYXRpb25NczpOdW1iZXIocHJvY2Vzcy5lbnYuUkMyNl9EVVJB
-          VElPTl9NU3x8NTAwMCksY3B1UXVvdGE6ZnMuZXhpc3RzU3luYygnL3N5cy9mcy9jZ3JvdXAvY3B1Lm1heCcpP2ZzLnJlYWRGaWxl
-          U3luYygnL3N5cy9mcy9jZ3JvdXAvY3B1Lm1heCcsJ3V0ZjgnKS50cmltKCk6bnVsbCxyZXN1bHRzOltdfTtmb3IoY29uc3QgW2ks
-          bV0gb2YgbWF0cml4LmVudHJpZXMoKSl7dHJ5e2NvbnN0IHI9YXdhaXQgcnVuKG0ucyxtLm4sbS50cmFjaywoTnVtYmVyKHByb2Nl
-          c3MuZW52LlRUUl9MQUJfU0VFRCl8fDI2MDAxKStpKTtyZXBvcnQucmVzdWx0cy5wdXNoKHIpO2NvbnNvbGUubG9nKEpTT04uc3Ry
-          aW5naWZ5KHtzY2VuYXJpbzpyLnNjZW5hcmlvLGNvdW50OnIuY291bnQscGFzczpyLnBhc3MscGluZ1A5NTptYXgoci5wZWVycy5t
-          YXAocD0+cC5waW5nUDk1TXMpKSxnYXBNYXg6bWF4KHIucGVlcnMubWFwKHA9PnAuZ2FwTWF4TXMpKSxhY2tQOTU6bWF4KHIucGVl
-          cnMubWFwKHA9PnAuYWNrUDk1TXMpKSxzdGFsbHM6ci5yZWxheS5zdGFsbHMsZmFpbHVyZXM6ci5mYWlsdXJlc30pKTt9Y2F0Y2go
-          ZSl7cmVwb3J0LnJlc3VsdHMucHVzaCh7c2NlbmFyaW86bS5zLm5hbWUsY291bnQ6bS5uLHBhc3M6ZmFsc2UsZXJyb3I6U3RyaW5n
-          KGUuc3RhY2spfSk7Y29uc29sZS5lcnJvcihlKTt9ZnMud3JpdGVGaWxlU3luYyhvdXQsSlNPTi5zdHJpbmdpZnkocmVwb3J0LG51
-          bGwsMikpO31pZihyZXBvcnQucmVzdWx0cy5zb21lKHI9PiFyLnBhc3MpKXByb2Nlc3MuZXhpdENvZGU9MTt9KSgpLmNhdGNoKGU9
-          Pntjb25zb2xlLmVycm9yKGUpO3Byb2Nlc3MuZXhpdENvZGU9MTt9KTsK
-          RC35_FILE_0
-          base64 -d > "$lab/scripts/profile.json" <<'RC35_FILE_1'
+          c25hcHNob3RIei50b0ZpeGVkKDMpLGNvbWJpbmVkQ3B1TXNQZXJTZWM6K2NwdU1zUGVyU2VjLnRvRml4ZWQoMiksZW5jb2RlTXNQ
+          ZXJTbmFwc2hvdDooaDEuaG9zdE1ldHJpY3Muc25hcHNob3RFbmNvZGVNcy1oMC5ob3N0TWV0cmljcy5zbmFwc2hvdEVuY29kZU1z
+          KS9NYXRoLm1heCgxLGgxLmNvdW50ZXJzLnNuYXBzaG90cy1oMC5jb3VudGVycy5zbmFwc2hvdHMpLGNhbm9uaWNhbE1zUGVyU25h
+          cHNob3Q6KGgxLmhvc3RNZXRyaWNzLnNuYXBzaG90Q2Fub25pY2FsTXMtaDAuaG9zdE1ldHJpY3Muc25hcHNob3RDYW5vbmljYWxN
+          cykvTWF0aC5tYXgoMSxoMS5jb3VudGVycy5zbmFwc2hvdHMtaDAuY291bnRlcnMuc25hcHNob3RzKSxidWlsZE1zUGVyU25hcHNo
+          b3Q6KGgxLmhvc3RNZXRyaWNzLnNuYXBzaG90QnVpbGRNcy1oMC5ob3N0TWV0cmljcy5zbmFwc2hvdEJ1aWxkTXMpL01hdGgubWF4
+          KDEsaDEuY291bnRlcnMuc25hcHNob3RzLWgwLmNvdW50ZXJzLnNuYXBzaG90cyksZGlzcGF0Y2hHYXBPdmVyMTAwOmguaG9zdE1l
+          dHJpY3Muc25hcHNob3REaXNwYXRjaEdhcHNPdmVyMTAwLG1pc3NlZERlYWRsaW5lczpoLmhvc3RNZXRyaWNzLnNuYXBzaG90TWlz
+          c2VkRGVhZGxpbmVzLHJ1bm5pbmdQbGF5ZXJzOmgucnVubmluZ1BsYXllcnMsZW5naW5lRXJyb3JzOmguY291bnRlcnMuZW5naW5l
+          RXJyb3JzLG92ZXJsb2FkczpoLmNvdW50ZXJzLm92ZXJsb2FkcyxkaXNwYXRjaEdhcE1heE1zOmguaG9zdE1ldHJpY3Muc25hcHNo
+          b3REaXNwYXRjaEdhcE1heE1zfSxwYXNzOiFmYWlsdXJlcy5sZW5ndGgsZmFpbHVyZXN9OwogfWZpbmFsbHl7bWVhc3VyZW1lbnQ9
+          ZmFsc2U7Zm9yKGNvbnN0IHAgb2YgcGVlcnMpcC53cy5jbG9zZSgpO2lmKHByb3h5KWF3YWl0IHByb3h5LmNsb3NlKCk7YXdhaXQg
+          c3ZjLmNsb3NlKCk7fX0KKGFzeW5jKCk9Pntjb25zdCBtYXRyaXg9c2NlbmFyaW9zLm1hcChzPT4oe3Msbjo4LHRyYWNrOnByb2Nl
+          c3MuZW52LlJDMzVfVFJBQ0t8fCdjb2xhemlvbmUtdHVyYm8nfSkpO2NvbnN0IHJlcG9ydD17c2NoZW1hOjEsdHJhbnNwb3J0Oidv
+          cmRlcmVkIFRDUCBieXRlIHJlbGF5OyBzaW11bGF0ZWQgcmV0cmFuc21pc3Npb24tbGlrZSBzdGFsbHMsIG5vdCBhY3R1YWwgcGFj
+          a2V0IGxvc3MnLHNjb3BlOidSZWFsIFdlYlNvY2tldCBhbmQgZW5naW5lOyBzZXJ2ZXIgYW5kIHN5bnRoZXRpYyBjbGllbnRzIHNo
+          YXJlIENQVSBxdW90YTsgbm8gYXV0aGVudGljYXRpb24sIGJyb3dzZXIgcmVuZGVyaW5nLCBmdWxsIGNsaWVudCBwcmVkaWN0aW9u
+          IG9yIHB1YmxpYyBJbnRlcm5ldCcsYmFzZTonOWQyYjA4MmIgLyBSQzM0Jyx2YXJpYW50OnByb2Nlc3MuZW52LlJDMzVfVkFSSUFO
+          VHx8J3Vua25vd24nLHByb2ZpbGU6JzVHIGVtcGlyaWNhbCBtYXJnaW5hbCwgbm90IHJlYWwgbmV0d29yayBwbGF5YmFjaycsbm9k
+          ZTpwcm9jZXNzLnZlcnNpb24sZHVyYXRpb25NczpOdW1iZXIocHJvY2Vzcy5lbnYuUkMyNl9EVVJBVElPTl9NU3x8NTAwMCksY3B1
+          UXVvdGE6ZnMuZXhpc3RzU3luYygnL3N5cy9mcy9jZ3JvdXAvY3B1Lm1heCcpP2ZzLnJlYWRGaWxlU3luYygnL3N5cy9mcy9jZ3Jv
+          dXAvY3B1Lm1heCcsJ3V0ZjgnKS50cmltKCk6bnVsbCxyZXN1bHRzOltdfTtmb3IoY29uc3QgW2ksbV0gb2YgbWF0cml4LmVudHJp
+          ZXMoKSl7dHJ5e2NvbnN0IHI9YXdhaXQgcnVuKG0ucyxtLm4sbS50cmFjaywoTnVtYmVyKHByb2Nlc3MuZW52LlRUUl9MQUJfU0VF
+          RCl8fDI2MDAxKStpKTtyZXBvcnQucmVzdWx0cy5wdXNoKHIpO2NvbnNvbGUubG9nKEpTT04uc3RyaW5naWZ5KHtzY2VuYXJpbzpy
+          LnNjZW5hcmlvLGNvdW50OnIuY291bnQscGFzczpyLnBhc3MscGluZ1A5NTptYXgoci5wZWVycy5tYXAocD0+cC5waW5nUDk1TXMp
+          KSxnYXBNYXg6bWF4KHIucGVlcnMubWFwKHA9PnAuZ2FwTWF4TXMpKSxhY2tQOTU6bWF4KHIucGVlcnMubWFwKHA9PnAuYWNrUDk1
+          TXMpKSxzdGFsbHM6ci5yZWxheS5zdGFsbHMsZmFpbHVyZXM6ci5mYWlsdXJlc30pKTt9Y2F0Y2goZSl7cmVwb3J0LnJlc3VsdHMu
+          cHVzaCh7c2NlbmFyaW86bS5zLm5hbWUsY291bnQ6bS5uLHBhc3M6ZmFsc2UsZXJyb3I6U3RyaW5nKGUuc3RhY2spfSk7Y29uc29s
+          ZS5lcnJvcihlKTt9ZnMud3JpdGVGaWxlU3luYyhvdXQsSlNPTi5zdHJpbmdpZnkocmVwb3J0LG51bGwsMikpO31pZihyZXBvcnQu
+          cmVzdWx0cy5zb21lKHI9PiFyLnBhc3MpKXByb2Nlc3MuZXhpdENvZGU9MTt9KSgpLmNhdGNoKGU9Pntjb25zb2xlLmVycm9yKGUp
+          O3Byb2Nlc3MuZXhpdENvZGU9MTt9KTsK
+          RC36_FILE_4
+          base64 -d > "$lab/scripts/profile.json" <<'RC36_FILE_5'
           eyJydHRNcyI6IFs3MywgNzQsIDc1LCA3NiwgNzUsIDg1LCA3NywgODMsIDc1LCA4NCwgODIsIDc0LCA3NywgODQsIDgyLCA3NCwg
           NzUsIDc0LCA3OSwgOTMsIDg2LCA5NSwgODUsIDc2LCA3MywgODIsIDgzLCA4MSwgODAsIDc1LCA4MywgODQsIDg4LCA4NSwgNzks
           IDYzLCA2OCwgNzUsIDc4LCA3OCwgNjYsIDc3LCA3NSwgNzUsIDc5LCA4NSwgODQsIDc2LCA3NiwgNzcsIDc4LCA4NiwgNzYsIDYz
@@ -186,99 +311,92 @@ jobs:
           NzgsIDc0LCA3OCwgNzcsIDc4LCA3OSwgNzcsIDgxLCA4MiwgODIsIDU2LCA4OSwgNzMsIDg2LCA3OCwgNTcsIDUzLCA5MywgODQs
           IDgxLCA4NywgODQsIDExMCwgNjIsIDYxLCA4NSwgNzcsIDc4LCA3N10sICJub3RlIjogIkluZGVwZW5kZW50IGhhbGYgUlRUIGRy
           YXdzIGZyb20gdGhlIG1lYXN1cmVkIDVHIG1hcmdpbmFsIGRpc3RyaWJ1dGlvbjsgbm90IGEgdHJhY2UgcmVwbGF5LiJ9Cg==
-          RC35_FILE_1
-          base64 -d > "$lab/scripts/patch.py" <<'RC35_FILE_2'
-          aW1wb3J0IHN5cyxzdWJwcm9jZXNzLHBhdGhsaWIKcD1wYXRobGliLlBhdGgoc3lzLmFyZ3ZbMV0pLydyYWNlL3NlcnZlci5qcycK
-          ZGVmIGhhc2hfb2JqZWN0KHApOiByZXR1cm4gc3VicHJvY2Vzcy5jaGVja19vdXRwdXQoWydnaXQnLCdoYXNoLW9iamVjdCcsc3Ry
-          KHApXSx0ZXh0PVRydWUpLnN0cmlwKCkKYXNzZXJ0IGhhc2hfb2JqZWN0KHApPT0nNDk3NWUwNDgwODZjZWNjMDRjMWFjNzYyMTcy
-          ZGM5YzljYzBiODgyYycsJ3dyb25nIFJDMzQgYmFzZScKcz1wLnJlYWRfYnl0ZXMoKTthPWInY29uc3QgbG9vcD1QQUNFRD9udWxs
-          OnNldEludGVydmFsKHJvb21QdW1wLDEwKTsnO2I9Yidjb25zdCBsb29wPVBBQ0VEP251bGw6c2V0SW50ZXJ2YWwocm9vbVB1bXAs
-          NSk7Jzthc3NlcnQgcy5jb3VudChhKT09MQpwLndyaXRlX2J5dGVzKHMucmVwbGFjZShhLGIsMSkpO2Fzc2VydCBoYXNoX29iamVj
-          dChwKT09JzQ1MDI4OWNkNDc5ZmI2MGI1NGYyY2FmN2ZkZjk2ZTNjOGMyOWIyOTgnLCd3cm9uZyBjYW5kaWRhdGUgaGFzaCc7cHJp
-          bnQoJ1BBU1M6IG9ubHkgMTBtcyAtPiA1bXMgb24gdW5wYWNlZCByb29tIHB1bXAnKQo=
-          RC35_FILE_2
-          base64 -d > "$lab/scripts/assess.py" <<'RC35_FILE_3'
-          aW1wb3J0IGpzb24sc3lzLHN0YXRpc3RpY3MgYXMgc3QscGF0aGxpYgpyb290PXBhdGhsaWIuUGF0aChzeXMuYXJndlsxXSk7b3V0
-          PXJvb3QvJ2NvbXBhcmlzb24uanNvbic7cGFpcnM9W107aXNzdWVzPVtdCmZvciBzZWVkIGluICgyNjAwMSwzNjAwMSk6CiBmb3Ig
-          c2NlbmFyaW8gaW4gKCc1Zy1tYXJnaW5hbGUnLCc1Zy1zdHJlc3MnKToKICB0cnk6CiAgIHZhcmlhbnRzPVtdCiAgIGZvciB2YXJp
-          YW50IGluICgnYmFzZWxpbmUnLCdwdW1wNScpOgogICAgZGF0YT1qc29uLmxvYWRzKChyb290L2Yne3ZhcmlhbnR9LXtzZWVkfS5q
-          c29uJykucmVhZF90ZXh0KCkpO2Fzc2VydCBkYXRhWyd2YXJpYW50J109PXZhcmlhbnQgYW5kIGRhdGFbJ2NwdVF1b3RhJ109PScx
-          NTAwMDAgMTAwMDAwJyBhbmQgZGF0YVsnZHVyYXRpb25NcyddPT0yMDAwMAogICAgcmVzdWx0cz1beCBmb3IgeCBpbiBkYXRhWydy
-          ZXN1bHRzJ10gaWYgeFsnc2NlbmFyaW8nXT09c2NlbmFyaW9dO2Fzc2VydCBsZW4ocmVzdWx0cyk9PTE7cj1yZXN1bHRzWzBdO2Fz
-          c2VydCByWydzZWVkJ109PXNlZWQrKHNjZW5hcmlvPT0nNWctc3RyZXNzJykgYW5kIHJbJ3RyYWNrJ109PSgnY29sYXppb25lLXR1
-          cmJvJyBpZiBzZWVkPT0yNjAwMSBlbHNlICdtYXJrZXQtcnVzaCcpCiAgICBpZiBub3QgclsncGFzcyddOiB2YXJpYW50cy5hcHBl
-          bmQoeydwYXNzJzpGYWxzZSwnZGV0YWlscyc6ci5nZXQoJ2ZhaWx1cmVzJyxyLmdldCgnZXJyb3InKSl9KTtjb250aW51ZQogICAg
-          cGVlcnM9clsncGVlcnMnXTthc3NlcnQgbGVuKHBlZXJzKT09OCBhbmQgc29ydGVkKHBbJ3Nsb3QnXSBmb3IgcCBpbiBwZWVycyk9
-          PWxpc3QocmFuZ2UoOCkpO2g9clsnc2VydmVyJ107YXNzZXJ0IHJbJ2NvdW50J109PTgKICAgIHZhcmlhbnRzLmFwcGVuZCh7J3Bh
-          c3MnOlRydWUsJ2Fja1A5NSc6bWF4KHBbJ2Fja1A5NU1zJ10gZm9yIHAgaW4gcGVlcnMpLCdxdWV1ZVA5NSc6bWF4KHBbJ2lucHV0
-          UXVldWVXaW5kb3dQOTVNcyddIGZvciBwIGluIHBlZXJzKSwncXVldWVNYXhQOTUnOm1heChwWydpbnB1dFF1ZXVlV2luZG93TWF4
-          UDk1TXMnXSBmb3IgcCBpbiBwZWVycyksJ3BpbmdQOTUnOm1heChwWydwaW5nUDk1TXMnXSBmb3IgcCBpbiBwZWVycyksJ2dhcFA5
-          NSc6bWF4KHBbJ2dhcFA5NU1zJ10gZm9yIHAgaW4gcGVlcnMpLCdnYXBNYXgnOm1heChwWydnYXBNYXhNcyddIGZvciBwIGluIHBl
-          ZXJzKSwncmVtb3RlTGFnUDk1JzptYXgocFsncmVtb3RlTGFnUDk1TXMnXSBmb3IgcCBpbiBwZWVycyksJ2hlbGRGcmFtZXMnOm1h
-          eChwWydoZWxkRnJhbWVzJ10gZm9yIHAgaW4gcGVlcnMpLCdjcHVNc1BlclNlYyc6aFsnY29tYmluZWRDcHVNc1BlclNlYyddLCd0
-          aWNrSHonOmhbJ3RpY2tIeiddLCdzbmFwc2hvdEh6JzpoWydzbmFwc2hvdEh6J10sJ2Rpc3BhdGNoR2FwTWF4JzpoWydkaXNwYXRj
-          aEdhcE1heE1zJ10sJ2Rpc3BhdGNoR2FwT3ZlcjEwMCc6aFsnZGlzcGF0Y2hHYXBPdmVyMTAwJ10sJ21pc3NlZERlYWRsaW5lcyc6
-          aFsnbWlzc2VkRGVhZGxpbmVzJ10sJ2Fja0NvdmVyYWdlTWluJzptaW4ocFsnYWNrU2FtcGxlcyddL3JbJ2lucHV0c1BlclBlZXIn
-          XSBmb3IgcCBpbiBwZWVycyksJ2J5dGVzJzpyWydyZWxheSddWydieXRlcyddLCdzdGFsbHMnOnJbJ3JlbGF5J11bJ3N0YWxscydd
-          fSkKICAgYSxiPXZhcmlhbnRzO3BhaXI9eydzZWVkJzpzZWVkLCdzY2VuYXJpbyc6c2NlbmFyaW8sJ2Jhc2VsaW5lJzphLCdwdW1w
-          NSc6Yn07cGFpcnMuYXBwZW5kKHBhaXIpCiAgIGlmIGFbJ3Bhc3MnXSBhbmQgYlsncGFzcyddOgogICAgcGFpclsnZGVsdGEnXT17
-          J2Fja0dhaW5Ncyc6cm91bmQoYVsnYWNrUDk1J10tYlsnYWNrUDk1J10sMiksJ3F1ZXVlR2Fpbk1zJzpyb3VuZChhWydxdWV1ZVA5
-          NSddLWJbJ3F1ZXVlUDk1J10sMiksJ2NwdVJhdGlvJzpyb3VuZChiWydjcHVNc1BlclNlYyddL21heChhWydjcHVNc1BlclNlYydd
-          LC4wMDEpLDQpLCdnYXBJbmNyZWFzZU1zJzpyb3VuZChiWydnYXBQOTUnXS1hWydnYXBQOTUnXSwyKX0KICBleGNlcHQgRXhjZXB0
-          aW9uIGFzIGU6IGlzc3Vlcy5hcHBlbmQoZid7c2VlZH0ge3NjZW5hcmlvfToge3R5cGUoZSkuX19uYW1lX199OiB7ZX0nKQpyZWFz
-          b25zPVtdCmlmIGlzc3VlcyBvciBsZW4ocGFpcnMpIT00OiB2ZXJkaWN0PSdJTkNPTkNMVVNJVkUnCmVsaWYgYW55KG5vdCBwWydi
-          YXNlbGluZSddWydwYXNzJ10gZm9yIHAgaW4gcGFpcnMpOiB2ZXJkaWN0PSdJTkNPTkNMVVNJVkUnO3JlYXNvbnMuYXBwZW5kKCdC
-          YXNlbGluZSBmYWlsZWQgYSBzYWZldHkgY2hlY2s7IGNvbXBhcmlzb25zIGFyZSBub3QgdmFsaWQnKQplbGlmIGFueShub3QgcFsn
-          cHVtcDUnXVsncGFzcyddIGZvciBwIGluIHBhaXJzKTogdmVyZGljdD0nUkVKRUNUJztyZWFzb25zLmFwcGVuZCgnQ2FuZGlkYXRl
-          IGZhaWxlZCBhdCBsZWFzdCBvbmUgc2FmZXR5IGNoZWNrJykKZWxzZToKIGRzPVtwWydkZWx0YSddIGZvciBwIGluIHBhaXJzXQog
-          aWYgc3QubWVkaWFuKGRbJ2Fja0dhaW5NcyddIGZvciBkIGluIGRzKTw1OiByZWFzb25zLmFwcGVuZCgnTWVkaWFuIHBhaXJlZCB3
-          b3JzdC1wZWVyIEFDSyBQOTUgZ2FpbiBiZWxvdyA1IG1zJykKIGlmIGFueShkWydhY2tHYWluTXMnXTwtMyBmb3IgZCBpbiBkcyk6
-          IHJlYXNvbnMuYXBwZW5kKCdBQ0sgUDk1IHJlZ3Jlc3Npb24gYWJvdmUgMyBtcyBpbiBhIHBhaXInKQogaWYgc3QubWVkaWFuKGRb
-          J3F1ZXVlR2Fpbk1zJ10gZm9yIGQgaW4gZHMpPDI6IHJlYXNvbnMuYXBwZW5kKCdNZWRpYW4gcGFpcmVkIGludGVybmFsIHF1ZXVl
-          IFA5NSBnYWluIGJlbG93IDIgbXMnKQogaWYgc3QubWVkaWFuKGRbJ2NwdVJhdGlvJ10gZm9yIGQgaW4gZHMpPjEuMTAgb3IgYW55
-          KGRbJ2NwdVJhdGlvJ10+MS4xNSBmb3IgZCBpbiBkcyk6IHJlYXNvbnMuYXBwZW5kKCdDb21iaW5lZCBDUFUgY29zdCBleGNlZWRl
-          ZCBidWRnZXQnKQogaWYgYW55KGRbJ2dhcEluY3JlYXNlTXMnXT41IGZvciBkIGluIGRzKTogcmVhc29ucy5hcHBlbmQoJ1NuYXBz
-          aG90IGdhcCBQOTUgcmVncmVzc2lvbiBhYm92ZSA1IG1zJykKIGlmIGFueShwWydwdW1wNSddWydnYXBQOTUnXT43NSBmb3IgcCBp
-          biBwYWlycyBpZiBwWydzY2VuYXJpbyddPT0nNWctbWFyZ2luYWxlJyk6IHJlYXNvbnMuYXBwZW5kKCdTdGFibGUtcHJvZmlsZSBn
-          YXAgUDk1IGV4Y2VlZHMgNzUgbXMnKQogaWYgYW55KHBbJ3B1bXA1J11bJ3JlbW90ZUxhZ1A5NSddPnBbJ2Jhc2VsaW5lJ11bJ3Jl
-          bW90ZUxhZ1A5NSddKzUgZm9yIHAgaW4gcGFpcnMpOiByZWFzb25zLmFwcGVuZCgnUmVtb3RlIHBsYXliYWNrIGxhZyBQOTUgcmVn
-          cmVzc2lvbiBhYm92ZSA1IG1zJykKIGlmIGFueShwWydwdW1wNSddWydkaXNwYXRjaEdhcE92ZXIxMDAnXT5wWydiYXNlbGluZSdd
-          WydkaXNwYXRjaEdhcE92ZXIxMDAnXSBvciBwWydwdW1wNSddWydoZWxkRnJhbWVzJ10+cFsnYmFzZWxpbmUnXVsnaGVsZEZyYW1l
-          cyddKzMgZm9yIHAgaW4gcGFpcnMpOiByZWFzb25zLmFwcGVuZCgnTW9yZSBsb25nIHNlcnZlciBkaXNwYXRjaCBnYXBzIG9yIGhl
-          bGQgY2xpZW50IGZyYW1lcycpCiB2ZXJkaWN0PSdSRUpFQ1QnIGlmIHJlYXNvbnMgZWxzZSAnUFJPTUlTSU5HX0ZPUl9GVVJUSEVS
-          X1RFU1RTJwpyZXBvcnQ9eydzY2hlbWEnOidyYzM1LXBhaXJlZC1jb21wYXJpc29uLXYxJywndmVyZGljdCc6dmVyZGljdCwncmVh
-          c29ucyc6cmVhc29ucywnaXNzdWVzJzppc3N1ZXMsJ3BhaXJzJzpwYWlycywnc2NvcGUnOicyMC1zZWNvbmQgbWVhc3VyZWQgc2Vn
-          bWVudHMgd2l0aCA4IHN5bnRoZXRpYyBjbGllbnRzOyBzYW1lIDEuNS1jb3JlIGNvbnRhaW5lciBpbmNsdWRlcyByZWxheSBhbmQg
-          c2VydmVyOyBubyByZWFsIEludGVybmV0LCBhY2NvdW50cywgYnJvd3NlciBvciBmdWxsIHJhY2VzLiBObyBkZXBsb3ltZW50IGFw
-          cHJvdmFsLid9Cm91dC53cml0ZV90ZXh0KGpzb24uZHVtcHMocmVwb3J0LGluZGVudD0yKSsnXG4nKTtwcmludChqc29uLmR1bXBz
-          KHJlcG9ydCxpbmRlbnQ9MikpCmlmIHZlcmRpY3Q9PSdJTkNPTkNMVVNJVkUnOnN5cy5leGl0KDEpCg==
-          RC35_FILE_3
+          RC36_FILE_5
+          base64 -d > "$lab/scripts/assess.py" <<'RC36_FILE_6'
+          aW1wb3J0IGpzb24sc3lzLHN0YXRpc3RpY3MgYXMgc3QscGF0aGxpYgpyb290PXBhdGhsaWIuUGF0aChzeXMuYXJndlsxXSk7cGFp
+          cnM9W107aXNzdWVzPVtdO3JlYXNvbnM9W10KZm9yIHNlZWQgaW4gKDI2MDAxLDM2MDAxKToKIGZvciBzY2VuYXJpbyBpbiAoJzVn
+          LW1hcmdpbmFsZScsJzVnLXN0cmVzcycpOgogIHRyeToKICAgdmFyaWFudHM9e30KICAgZm9yIHZhcmlhbnQgaW4gKCdiYXNlbGlu
+          ZScsJ21hc2snKToKICAgIGRhdGE9anNvbi5sb2Fkcygocm9vdC9mJ3t2YXJpYW50fS17c2VlZH0uanNvbicpLnJlYWRfdGV4dCgp
+          KTthc3NlcnQgZGF0YVsndmFyaWFudCddPT12YXJpYW50IGFuZCBkYXRhWydjcHVRdW90YSddPT0nMTUwMDAwIDEwMDAwMCcgYW5k
+          IGRhdGFbJ2R1cmF0aW9uTXMnXT09MjAwMDAKICAgIHJlc3VsdHM9W3ggZm9yIHggaW4gZGF0YVsncmVzdWx0cyddIGlmIHhbJ3Nj
+          ZW5hcmlvJ109PXNjZW5hcmlvXTthc3NlcnQgbGVuKHJlc3VsdHMpPT0xO3I9cmVzdWx0c1swXTthc3NlcnQgclsnc2VlZCddPT1z
+          ZWVkKyhzY2VuYXJpbz09JzVnLXN0cmVzcycpIGFuZCByWyd0cmFjayddPT0oJ2NvbGF6aW9uZS10dXJibycgaWYgc2VlZD09MjYw
+          MDEgZWxzZSAnbWFya2V0LXJ1c2gnKQogICAgaWYgbm90IHJbJ3Bhc3MnXTogdmFyaWFudHNbdmFyaWFudF09eydwYXNzJzpGYWxz
+          ZSwnZGV0YWlscyc6ci5nZXQoJ2ZhaWx1cmVzJyxyLmdldCgnZXJyb3InKSl9O2NvbnRpbnVlCiAgICBwZWVycz1yWydwZWVycydd
+          O2Fzc2VydCBsZW4ocGVlcnMpPT04IGFuZCBzb3J0ZWQocFsnc2xvdCddIGZvciBwIGluIHBlZXJzKT09bGlzdChyYW5nZSg4KSk7
+          aD1yWydzZXJ2ZXInXTthc3NlcnQgclsnY291bnQnXT09OAogICAgdmFyaWFudHNbdmFyaWFudF09eydwYXNzJzpUcnVlLCdhY2tQ
+          OTUnOm1heChwWydhY2tQOTVNcyddIGZvciBwIGluIHBlZXJzKSwncGluZ1A5NSc6bWF4KHBbJ3BpbmdQOTVNcyddIGZvciBwIGlu
+          IHBlZXJzKSwnZ2FwUDk1JzptYXgocFsnZ2FwUDk1TXMnXSBmb3IgcCBpbiBwZWVycyksJ2dhcE1heCc6bWF4KHBbJ2dhcE1heE1z
+          J10gZm9yIHAgaW4gcGVlcnMpLCdjcHUnOmhbJ2NvbWJpbmVkQ3B1TXNQZXJTZWMnXSwnZW5jb2RlJzpoWydlbmNvZGVNc1BlclNu
+          YXBzaG90J10sJ2J1aWxkJzpoWydidWlsZE1zUGVyU25hcHNob3QnXSwndGlja0h6JzpoWyd0aWNrSHonXSwnc25hcHNob3RIeic6
+          aFsnc25hcHNob3RIeiddLCdkaXNwYXRjaEdhcE92ZXIxMDAnOmhbJ2Rpc3BhdGNoR2FwT3ZlcjEwMCddfQogICBhLGI9dmFyaWFu
+          dHNbJ2Jhc2VsaW5lJ10sdmFyaWFudHNbJ21hc2snXTtwYWlyPXsnc2VlZCc6c2VlZCwnc2NlbmFyaW8nOnNjZW5hcmlvLCoqdmFy
+          aWFudHN9O3BhaXJzLmFwcGVuZChwYWlyKQogICBpZiBhWydwYXNzJ10gYW5kIGJbJ3Bhc3MnXToKICAgIGFzc2VydCBhWydlbmNv
+          ZGUnXT4wIGFuZCBhWydjcHUnXT4wCiAgICBwYWlyWydkZWx0YSddPXsnZW5jb2RlUmF0aW8nOmJbJ2VuY29kZSddL2FbJ2VuY29k
+          ZSddLCdjcHVSYXRpbyc6YlsnY3B1J10vYVsnY3B1J10sJ2Fja0luY3JlYXNlJzpiWydhY2tQOTUnXS1hWydhY2tQOTUnXSwnZ2Fw
+          SW5jcmVhc2UnOmJbJ2dhcFA5NSddLWFbJ2dhcFA5NSddfQogIGV4Y2VwdCBFeGNlcHRpb24gYXMgZTppc3N1ZXMuYXBwZW5kKGYn
+          e3NlZWR9IHtzY2VuYXJpb306IHt0eXBlKGUpLl9fbmFtZV9ffToge2V9JykKaWYgaXNzdWVzIG9yIGxlbihwYWlycykhPTQgb3Ig
+          YW55KG5vdCBwWydiYXNlbGluZSddWydwYXNzJ10gZm9yIHAgaW4gcGFpcnMpOnZlcmRpY3Q9J0lOQ09OQ0xVU0lWRScKZWxpZiBh
+          bnkobm90IHBbJ21hc2snXVsncGFzcyddIGZvciBwIGluIHBhaXJzKTp2ZXJkaWN0PSdSRUpFQ1QnO3JlYXNvbnMuYXBwZW5kKCdD
+          YW5kaWRhdGUgc2FmZXR5IGZhaWx1cmUnKQplbHNlOgogZHM9W3BbJ2RlbHRhJ10gZm9yIHAgaW4gcGFpcnNdCiBpZiBzdC5tZWRp
+          YW4oZFsnZW5jb2RlUmF0aW8nXSBmb3IgZCBpbiBkcyk+Ljk1OnJlYXNvbnMuYXBwZW5kKCdNZWRpYW4gZW5jb2RlIGNvc3QgaW1w
+          cm92ZW1lbnQgYmVsb3cgNSUnKQogaWYgYW55KGRbJ2Fja0luY3JlYXNlJ10+NSBvciBkWydnYXBJbmNyZWFzZSddPjUgZm9yIGQg
+          aW4gZHMpOnJlYXNvbnMuYXBwZW5kKCdBQ0sgb3Igc25hcHNob3QgUDk1IHdvcnNlbmVkIGJ5IG1vcmUgdGhhbiA1IG1zIGluIGEg
+          cGFpcicpCiBpZiBzdC5tZWRpYW4oZFsnY3B1UmF0aW8nXSBmb3IgZCBpbiBkcyk+MS4wNSBvciBhbnkoZFsnY3B1UmF0aW8nXT4x
+          LjE1IGZvciBkIGluIGRzKTpyZWFzb25zLmFwcGVuZCgnQ29tYmluZWQgQ1BVIGNvc3QgZXhjZWVkZWQgYnVkZ2V0JykKIGlmIGFu
+          eShwWydtYXNrJ11bJ2Rpc3BhdGNoR2FwT3ZlcjEwMCddPnBbJ2Jhc2VsaW5lJ11bJ2Rpc3BhdGNoR2FwT3ZlcjEwMCddIGZvciBw
+          IGluIHBhaXJzKTpyZWFzb25zLmFwcGVuZCgnTW9yZSBzZXJ2ZXIgZGlzcGF0Y2ggZ2FwcyBvdmVyIDEwMG1zJykKIGlmIGFueShw
+          WydtYXNrJ11bJ2dhcFA5NSddPjc1IGZvciBwIGluIHBhaXJzIGlmIHBbJ3NjZW5hcmlvJ109PSc1Zy1tYXJnaW5hbGUnKTpyZWFz
+          b25zLmFwcGVuZCgnU3RhYmxlLXByb2ZpbGUgZ2FwIFA5NSBleGNlZWRzIDc1bXMnKQogdmVyZGljdD0nUkVKRUNUJyBpZiByZWFz
+          b25zIGVsc2UgJ1BST01JU0lOR19GT1JfRVhURU5ERURfVEVTVFMnCnJlcG9ydD17J3NjaGVtYSc6J3JjMzYtY29kZWMtY29tcGFy
+          aXNvbi12MScsJ3ZlcmRpY3QnOnZlcmRpY3QsJ3JlYXNvbnMnOnJlYXNvbnMsJ2lzc3Vlcyc6aXNzdWVzLCdwYWlycyc6cGFpcnMs
+          J3Njb3BlJzonMjAtc2Vjb25kIG1lYXN1cmVkIHNlZ21lbnRzIHdpdGggZWlnaHQgc3ludGhldGljIGNsaWVudHMuIEFsbCBwcm9j
+          ZXNzZXMgc2hhcmUgMS41LWNvcmUgRG9ja2VyIGNvbnRhaW5lcjsgbm8gcmVhbCBpbnRlcm5ldCwgYnJvd3NlciByZW5kZXJpbmcs
+          IGF1dGhlbnRpY2F0aW9uIG9yIGNvbXBsZXRlIHJhY2VzLiBDb250YWN0IGNhbmRpZGF0ZSB0ZXN0ZWQgc2VwYXJhdGVseTsgbm90
+          IGluY2x1ZGVkIGluIG5ldHdvcmsgdGVzdHMuIE5vIGRlcGxveW1lbnQgYXBwcm92YWwuJ307KHJvb3QvJ2NvbXBhcmlzb24uanNv
+          bicpLndyaXRlX3RleHQoanNvbi5kdW1wcyhyZXBvcnQsaW5kZW50PTIpKydcbicpO3ByaW50KGpzb24uZHVtcHMocmVwb3J0LGlu
+          ZGVudD0yKSk7c3lzLmV4aXQoMSBpZiB2ZXJkaWN0PT0nSU5DT05DTFVTSVZFJyBlbHNlIDApCg==
+          RC36_FILE_6
+          for variant in float mask both; do
+            python "$lab/scripts/patch.py" race/snapshot-binary.js "$variant" "$lab/scripts/$variant.cjs"
+          done
           git archive HEAD | tar -xf - -C "$lab/candidate"
-          python "$lab/scripts/patch.py" "$lab/candidate" | tee "$lab/report/patch.log"
-          diff -u race/server.js "$lab/candidate/race/server.js" > "$lab/report/candidate.diff" || test "$?" -eq 1
+          cp "$lab/scripts/mask.cjs" "$lab/candidate/race/snapshot-binary.js"
+          test "$(git hash-object "$lab/candidate/race/snapshot-binary.js")" = 1ce2f39041e4a640417607fd712f49e58efbaac8
+          python "$lab/scripts/contact-patch.py" site/lab-r22d/js/21-online-netcode.js "$lab/scripts/contact-candidate.js"
+          diff -u race/snapshot-binary.js "$lab/candidate/race/snapshot-binary.js" > "$lab/report/codec.diff" || test "$?" -eq 1
+          diff -u site/lab-r22d/js/21-online-netcode.js "$lab/scripts/contact-candidate.js" > "$lab/report/contact.diff" || test "$?" -eq 1
           cp "$lab/scripts/profile.json" "$lab/report/profile.json"
-      - name: Confronto A-B, 1.50 core e 4 GiB, due seed e due condizioni
+      - name: Parita binaria 12 circuiti e contatti visivi
         shell: bash
         run: |
           set -euo pipefail
-          lab="$RUNNER_TEMP/rc35"
+          lab="$RUNNER_TEMP/rc36"
           docker pull node:22-bookworm 2>&1 | tee "$lab/report/docker.log"
+          docker run --rm --network none --cpus=1.5 --memory=4g \
+            -v "$GITHUB_WORKSPACE:/repo:ro" -v "$lab/scripts:/lab:ro" -v "$lab/report:/report" \
+            node:22-bookworm sh -ec 'test "$(cat /sys/fs/cgroup/cpu.max)" = "150000 100000"; node --check /lab/bench.cjs; node --check /lab/contact-candidate.js; node /lab/bench.cjs /repo /report/codec-results.json; node /lab/contact-test.cjs /repo/site/lab-r22d/js/21-online-netcode.js /lab/contact-candidate.js /report/contact-results.json' \
+            2>&1 | tee "$lab/report/unit-tests.log"
+      - name: A-B solo codificatore (8 prove, 1.50 core)
+        shell: bash
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/rc36"
           for seed in 26001 36001; do
             if [[ "$seed" == 26001 ]]; then
-              variants=(baseline pump5)
+              variants=(baseline mask)
               track=colazione-turbo
             else
-              variants=(pump5 baseline)
+              variants=(mask baseline)
               track=market-rush
             fi
             for variant in "${variants[@]}"; do
               source="$GITHUB_WORKSPACE"
-              if [[ "$variant" == pump5 ]]; then source="$lab/candidate"; fi
-              echo "CASE $variant $seed $track"
+              if [[ "$variant" == mask ]]; then source="$lab/candidate"; fi
               if ! timeout --signal=TERM --kill-after=10s 130s docker run --rm --network none --cpus=1.5 --memory=4g \
                 -e RC26_DURATION_MS=20000 -e TTR_LAB_SEED="$seed" -e RC35_TRACK="$track" -e RC35_VARIANT="$variant" \
                 -v "$source:/repo:ro" -v "$lab/scripts:/lab:ro" -v "$lab/report:/report" \
-                node:22-bookworm sh -ec 'test "$(cat /sys/fs/cgroup/cpu.max)" = "150000 100000"; node -v; node --check /repo/race/server.js; node --check /lab/compare-network.cjs; node /lab/compare-network.cjs /repo /report/$RC35_VARIANT-$TTR_LAB_SEED.json' \
+                node:22-bookworm sh -ec 'test "$(cat /sys/fs/cgroup/cpu.max)" = "150000 100000"; node /lab/network.cjs /repo /report/$RC35_VARIANT-$TTR_LAB_SEED.json' \
                 2>&1 | tee "$lab/report/$variant-$seed.log"; then
                 echo 'Case returned nonzero; preserve report and finish matrix' | tee -a "$lab/report/$variant-$seed.log"
               fi
@@ -286,17 +404,17 @@ jobs:
           done
           git status --porcelain > "$lab/report/git-status-after.txt"
           cmp "$lab/report/git-status-before.txt" "$lab/report/git-status-after.txt"
-      - name: Valuta sicurezza e miglioramento, senza creare branch
+      - name: Valuta candidato, senza creare branch
         shell: bash
         run: |
           set -euo pipefail
-          lab="$RUNNER_TEMP/rc35"
+          lab="$RUNNER_TEMP/rc36"
           python "$lab/scripts/assess.py" "$lab/report" | tee "$lab/report/comparison.log"
       - name: Report completo anche in caso di errore
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: r45-rc35-low-latency-NON-PUBBLICARE
-          path: ${{ runner.temp }}/rc35/report/
+          name: r45-rc36-snapshot-contact-NON-PUBBLICARE
+          path: ${{ runner.temp }}/rc36/report/
           if-no-files-found: warn
           retention-days: 7
