@@ -1,5 +1,5 @@
 /* RC25 UI POLISH: final, menu-only cascade. No HUD, circuit art or vehicle shaders. */
-:root{--ttr-ui-screen:linear-gradient(145deg,#352261,#1c1635);--ttr-ui-surface:linear-gradient(155deg,#302659,#20182f);--ttr-ui-tile:linear-gradient(180deg,#49396e,#30264f);--ttr-ui-border:#a99ad9;--ttr-ui-frame:#ffe04c;--ttr-ui-text:#fff0b4;--ttr-ui-selected-text:#241d3d;--ttr-ui-radius:2px;--r44-dialog-tile:#352a60;--r44-dialog-border:#a99ad9;}
+:root{--ttr-ui-screen:linear-gradient(145deg,#352261,#1c1635);--ttr-ui-surface:linear-gradient(155deg,#302659,#20182f);--ttr-ui-tile:linear-gradient(180deg,#49396e,#30264f);--ttr-ui-border:#e4bc62;--ttr-ui-frame:#ffe04c;--ttr-ui-text:#fff0b4;--ttr-ui-selected-text:#241d3d;--ttr-ui-radius:2px;--r44-dialog-tile:#352a60;--r44-dialog-border:#e4bc62;}
 html body #languageScreen,html body #ttrRosterModal,html body #onlineModal{background:var(--ttr-ui-screen)!important;}
 html body #languageScreen .lang-panel{background:var(--ttr-ui-surface)!important;border:2px solid var(--ttr-ui-frame)!important;border-radius:2px!important;box-shadow:0 10px 24px #100b21b0!important;}
 html body #languageScreen .lang-panel .eyebrow{color:#d7c7f5!important;}
@@ -97,7 +97,7 @@ html body .ttr-trial-menu .trial-menu-panel .ttr-ghost-choices button:not([aria-
 html body #garageScreen .garage-header button:not([aria-pressed=true]),
 html body #careerScreen.c19 button.c19-track:not([aria-pressed=true]){
  background:linear-gradient(180deg,#49396e,#30264f)!important;
- border:2px solid #a99ad9!important;border-radius:2px!important;color:#fff0b4!important;
+ border:2px solid #e4bc62!important;border-radius:2px!important;color:#fff0b4!important;
 }
 html body #onlineModal #onlineChoiceLayer .ttr-online-choice-box button[aria-pressed=true]{background:#ffe7a4!important;border:2px solid #fffad5!important;border-radius:2px!important;color:#241d3d!important;}
 html body #careerScreen.c19 .c19-picker .rc25-car-thumb{display:block!important;visibility:visible!important;opacity:1!important;flex:0 0 auto!important;width:clamp(38px,8vw,82px)!important;height:clamp(28px,10vh,48px)!important;max-width:none!important;max-height:none!important;object-fit:contain!important;}
@@ -124,7 +124,7 @@ html body #careerScreen.c19 .c19-picker .rc25-car-thumb{display:block!important;
  html body #loadingTrack .circuit-map-label{font-size:clamp(15px,2.3vh,30px)!important;flex:none;}
  html body #loadingTrack .circuit-load-key{font-size:clamp(11px,1.7vh,23px)!important;flex:none;}
  html body #loadingTrack .ttr-loading-guide{display:grid!important;grid-template-rows:auto minmax(0,1fr);align-content:stretch;min-height:0;gap:clamp(8px,1.2vh,18px);overflow:hidden;}
- html body #loadingTrack .ttr-loading-guide section{background:linear-gradient(145deg,#49396e,#30264f)!important;border:2px solid #a99ad9!important;border-radius:2px!important;padding:clamp(8px,1.2vh,18px);min-height:0;overflow:auto;touch-action:pan-y;}
+ html body #loadingTrack .ttr-loading-guide section{background:linear-gradient(145deg,#49396e,#30264f)!important;border:2px solid #e4bc62!important;border-radius:2px!important;padding:clamp(8px,1.2vh,18px);min-height:0;overflow:auto;touch-action:pan-y;}
  html body #loadingTrack .ttr-loading-guide h3{font-size:clamp(15px,2.3vh,30px)!important;margin-bottom:clamp(5px,1vh,14px);}
  html body #loadingTrack .ttr-loading-tips{font-size:clamp(13px,1.9vh,26px)!important;gap:clamp(5px,1vh,14px);line-height:1.25;}
  html body #loadingTrack .power-chip strong{font-size:clamp(12px,1.8vh,23px)!important;}
@@ -151,16 +151,50 @@ html body #careerScreen.c19 .c19-picker .rc25-car-thumb{display:block!important;
 }
 /* The loading screen belongs to the same violet UI on desktop AND mobile. */
 html body #loadingTrack .circuit-load-head{background:transparent!important;}
-html body #loadingTrack .ttr-loading-guide section{background:linear-gradient(145deg,#49396e,#30264f)!important;border-color:#a99ad9!important;border-radius:2px!important;}
-html body #loadingTrack #ttrLoadingBack{background:linear-gradient(180deg,#49396e,#30264f)!important;border-color:#a99ad9!important;border-radius:2px!important;color:#fff0b4!important;}
-html body #loadingTrack .load-powerups .power-chip{background:#392e58!important;border-color:#a99ad9!important;border-radius:2px!important;}
+html body #loadingTrack .ttr-loading-guide section{background:linear-gradient(145deg,#49396e,#30264f)!important;border-color:#e4bc62!important;border-radius:2px!important;}
+html body #loadingTrack #ttrLoadingBack{background:linear-gradient(180deg,#49396e,#30264f)!important;border-color:#e4bc62!important;border-radius:2px!important;color:#fff0b4!important;}
+html body #loadingTrack .load-powerups .power-chip{background:#392e58!important;border-color:#e4bc62!important;border-radius:2px!important;}
 /* UI POLISH 7: explicit ID specificity beats older unified action and R44 garage rules. */
 html body #garageScreen .garage-header :is(#ttrRosterOpen,#r30Garage,#garageClose):not([aria-pressed=true]){
  background:linear-gradient(180deg,#49396e,#30264f)!important;
- border:2px solid #a99ad9!important;border-radius:2px!important;color:#fff0b4!important;
+ border:2px solid #e4bc62!important;border-radius:2px!important;color:#fff0b4!important;
 }
 /* Match the ID specificity of the legacy shared mode-control rules without changing CTA. */
 html body .ttr-trial-menu:not(#raceConfig):not(#onlineModal) .trial-menu-panel .menu-row button:not([data-start]):not([aria-pressed=true]){
  background:linear-gradient(180deg,#49396e,#30264f)!important;
- border:2px solid #a99ad9!important;border-radius:2px!important;color:#fff0b4!important;
+ border:2px solid #e4bc62!important;border-radius:2px!important;color:#fff0b4!important;
 }
+
+/* RC25 refinement: gold frames, semantic close vs back, mission pages. */
+html body :is(.r24-card,#retroSettings,#onlineChoiceLayer,#ttrRosterModal,.r45-board-card,.r45-rewards-card) .rc25-back-label.rc25-modal-x:not([data-rc25-nav-hidden]),html body .rc25-select-card .rc25-modal-x{width:clamp(28px,8vh,44px)!important;min-width:0!important;max-width:none!important;height:clamp(28px,8vh,44px)!important;min-height:0!important;padding:0!important;display:grid!important;place-items:center!important;font:900 clamp(16px,4vh,24px)/1 system-ui!important;border:2px solid #e4bc62!important;border-radius:2px!important;flex:none!important;}
+html body #onlineChoiceLayer .ttr-online-choice-box h3{padding-right:clamp(40px,10vh,56px)!important;}
+html body #screen.v11-screen :is(.retro-option:not(.selected),#settingsBtn){background:linear-gradient(180deg,#49396e,#30264f)!important;border:2px solid #e4bc62!important;color:#fff0b4!important;border-radius:2px!important;}
+html body #screen.v11-screen .retro-option.selected{border-color:#ffe04c!important;}
+html body #screen.v11-screen :is(.retro-option,#settingsBtn):is(:focus-visible,:active){border-color:#fffad5!important;}
+html body #screen.v11-screen :is(.v11-shell,.v11-showcase),html body #garageScreen .garage-header button{border-color:#ffe04c!important;}
+html body :is(#screen,#garageScreen,#careerScreen,#trackSelect,#raceConfig,#loadingTrack,#onlineModal,#ttrRosterModal,#retroSettings,#r24Panel,#r28Panel,#r29Panel,#r30Panel,#r31Panel,.r45-rewards-card,.r45-board-card,.ttr-trial-menu){--ttr-ui-border:#e4bc62;--r44-dialog-border:#e4bc62;}
+html body #trackSelect .ttr-track-card,html body #trackSelect .ttr-track-panel,html body #garageScreen .garage-panel,html body #raceConfig .ttr-mode-config-card{border-color:#ffe04c!important;}
+html body :is(#trackSelect,#raceConfig,#garageScreen,#retroSettings) button:not([aria-pressed=true]):not(.primary):not(#garageSelect):not([hidden]){border-color:#e4bc62!important;}
+html body #screen.v11-screen .v11-showcase{border-color:#ffe04c!important;}
+
+html body #ttrRosterModal .rc25-roster-locked img,html body #careerScreen.c19 .c19-collection button:disabled .rc25-car-thumb,html body #careerScreen.c19 .rc25-mission-reward.locked .rc25-car-thumb{filter:brightness(0) drop-shadow(0 0 .65px #88749d)!important;opacity:1!important;}
+html body #careerScreen.c19 .c19-picker{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;align-items:center!important;}
+html body #careerScreen.c19 .rc25-picker-center{display:flex;align-items:center;justify-content:center;gap:clamp(5px,1vw,12px);min-width:0;}
+html body #careerScreen.c19 .rc25-picker-center span{flex:0 1 auto!important;text-align:center;min-width:0;}
+html body #careerScreen.c19 .rc25-mission-pages{grid-template-rows:repeat(var(--mission-rows),minmax(0,1fr));overflow:hidden!important;gap:clamp(3px,.9vh,7px);}
+html body #careerScreen.c19 .rc25-mission-pages article{min-height:0;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(74px,24%);align-items:center;gap:clamp(3px,.8vw,9px);padding:clamp(3px,1vh,9px)!important;font-size:clamp(11px,3.3vh,21px)!important;line-height:1.16;}
+html body #careerScreen.c19 .c19-icon{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;flex:none;color:inherit;}
+html body #careerScreen.c19 .rc25-mission-type{color:#ffe7a4;font-weight:900;display:block;margin-bottom:3px;}
+html body #careerScreen.c19 .rc25-mission-pages article b{min-width:0;overflow-wrap:anywhere;}
+html body #careerScreen.c19 .rc25-mission-reward{display:flex;justify-content:flex-end;align-items:center;gap:4px;text-align:right;min-width:0;}
+html body #careerScreen.c19 .rc25-mission-reward .rc25-car-thumb{width:clamp(42px,9vw,100px);height:clamp(26px,11vh,68px);object-fit:contain;flex:none;}
+html body #careerScreen.c19 .rc25-mission-reward small{font-size:clamp(8px,2.4vh,15px);overflow-wrap:anywhere;}
+html body #careerScreen.c19 .rc25-mission-nav{display:grid!important;grid-template-columns:minmax(35px,14%) 1fr minmax(35px,14%);align-items:center;text-align:center;color:#fff0b4;}
+html body #careerScreen.c19 .rc25-mission-nav button{font-size:clamp(17px,5vh,30px)!important;line-height:1!important;}
+html body #onlineModal:not([data-r44-kind=private]) .rc25-private-mode{display:none!important;}
+html body #onlineModal[data-r44-kind=private] .online-fields .rc25-private-mode{display:flex!important;grid-column:auto!important;}
+html body #onlineModal[data-r44-kind=private] .online-config :is(input:not([type=hidden]),.ttr-online-choice-trigger,.rc25-select-trigger,.online-lobby-actions button){height:clamp(19px,5.6vh,32px)!important;}
+html body #onlineModal[data-r44-kind=private] .online-config .online-fields label{font-size:clamp(9px,2.5vh,14px)!important;gap:1px!important;}
+html body .rc25-chest-art{display:block;width:clamp(65px,12vw,150px);height:clamp(48px,16vh,100px);margin:0 auto;}
+html body .rc25-chest-art svg{width:100%;height:100%;display:block;}
+html body .r45-rewards-grid .rc25-shop-tile{align-content:stretch;grid-template-rows:auto auto auto 1fr auto;}

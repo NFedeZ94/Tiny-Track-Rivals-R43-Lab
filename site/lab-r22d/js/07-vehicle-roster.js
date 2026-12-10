@@ -60,26 +60,27 @@ function imageFor(id){
  const poster=assets[id+'_showroom']||assets[id];return poster?.src||'';
 }
 window.TTRVehicleThumbnail=imageFor;
-function status(v){if(v.status==='preview')return 'PROTOTIPO VISIVO · NON GIOCABILE';if(v.index<=4)return 'INIZIALE · GIOCABILE';const won=window.TTRCareer?.isUnlocked(v.id);return v.status==='playable'?(won?'SBLOCCATO · GIOCABILE':'SBLOCCABILE · DISPONIBILE IN PROVA'):(won?'MISSIONE COMPLETATA · MODELLO IN SVILUPPO':'SBLOCCABILE · MODELLO IN SVILUPPO');}
+const locked=v=>v.index>4&&!window.TTRCareer?.isUnlocked(v.id);
+function status(v){if(v.status==='preview')return 'PROTOTIPO VISIVO · NON GIOCABILE';if(v.index<=4)return 'INIZIALE · GIOCABILE';const won=window.TTRCareer?.isUnlocked(v.id);return v.status==='playable'?(won?'SBLOCCATO · GIOCABILE':'SBLOCCABILE · CARRIERA'):(won?'MISSIONE COMPLETATA · MODELLO IN SVILUPPO':'SBLOCCABILE · MODELLO IN SVILUPPO');}
 function filtered(){return vehicles.filter(v=>filter==='all'||(filter==='initial'&&v.availability==='initial')||(filter==='unlockable'&&v.availability==='unlockable')||(filter==='playable'&&v.status==='playable'));}
 function paint(){
  const listing=$('ttrRosterList');listing.replaceChildren();
  for(const v of filtered()){
-   const btn=document.createElement('button');btn.type='button';btn.className='ttr-roster-card'+(v.id===selected?' active':'');btn.dataset.vehicle=v.id;btn.setAttribute('aria-label',v.name+', '+status(v));
+   const btn=document.createElement('button');btn.type='button';btn.className='ttr-roster-card'+(v.id===selected?' active':'');btn.dataset.vehicle=v.id;btn.classList.toggle('rc25-roster-locked',locked(v));btn.setAttribute('aria-label',v.name+', '+status(v));
    const src=['playable','preview'].includes(v.status)?imageFor(v.id):'';
    if(src){const img=document.createElement('img');img.src=src;img.alt='';btn.appendChild(img);}else{const icon=document.createElement('span');icon.className='ttr-roster-placeholder';icon.classList.add('ttr-v69-upcoming');icon.setAttribute('aria-hidden','true');btn.appendChild(icon);}
    const label=document.createElement('span');label.className='nameblock';
    const nm=document.createElement('b');nm.textContent=String(v.index).padStart(2,'0')+' · '+v.name;
-   const sub=document.createElement('small');sub.textContent=v.index<=4?'GIOCABILE':v.status==='playable'?'IN PROVA':v.status==='preview'?'PROTOTIPO':'DA MODELLARE';
+   const sub=document.createElement('small');sub.textContent=v.status==='playable'?(locked(v)?'🔒 '+window.TTRI18N.ui('BLOCCATA'):window.TTRI18N.ui('GIOCABILE')):v.status==='preview'?'PROTOTIPO':'DA MODELLARE';
    label.appendChild(nm);label.appendChild(sub);btn.appendChild(label);
    btn.onclick=()=>{selected=v.id;paint();};listing.appendChild(btn);
  }
  const v=vehicles.find(x=>x.id===selected)||filtered()[0];if(!v)return;
- const det=$('ttrRosterDetail');det.replaceChildren();
+ const det=$('ttrRosterDetail');det.replaceChildren();det.classList.toggle('rc25-roster-locked',locked(v));
  const title=document.createElement('h3');title.textContent=v.name;det.appendChild(title);
  const st=document.createElement('div');st.className='ttr-roster-status';st.textContent=status(v);det.appendChild(st);
  const src=['playable','preview'].includes(v.status)?imageFor(v.id):'';
- if(src){const img=document.createElement('img');img.className='ttr-roster-img';img.src=src;img.alt='Modello 3D di '+v.name;if(v.id!=='neon')det.appendChild(img);if(v.id==='neon'){const c=document.createElement('canvas');c.width=480;c.height=260;c.setAttribute('aria-label','Rotazione Neon EV');c.style.cssText='width:100%;max-height:160px;object-fit:contain';det.appendChild(c);const start=performance.now();const tick=()=>{if(!c.isConnected||modal.hidden)return;window.TTRVehicleVisuals?.drawShowroom(c,0,'garage',(performance.now()-start)/1000,0,[{id:v.id}]);requestAnimationFrame(tick);};requestAnimationFrame(tick);}}
+ if(src){const img=document.createElement('img');img.className='ttr-roster-img';img.src=src;img.alt='Modello 3D di '+v.name;if(v.id!=='neon'||locked(v))det.appendChild(img);if(v.id==='neon'&&!locked(v)){const c=document.createElement('canvas');c.width=480;c.height=260;c.setAttribute('aria-label','Rotazione Neon EV');c.style.cssText='width:100%;max-height:160px;object-fit:contain';det.appendChild(c);const start=performance.now();const tick=()=>{if(!c.isConnected||modal.hidden)return;window.TTRVehicleVisuals?.drawShowroom(c,0,'garage',(performance.now()-start)/1000,0,[{id:v.id}]);requestAnimationFrame(tick);};requestAnimationFrame(tick);}}
  const desc=document.createElement('p');desc.textContent=v.identity;det.appendChild(desc);
  const engine=document.createElement('p');engine.className='ttr-roster-muted';engine.textContent='Motore: '+v.sound;det.appendChild(engine);
  const vals=window.TTRVehicleDesignStats?.[v.id];
@@ -95,7 +96,7 @@ function paint(){
   });det.appendChild(statBox);
  }
 
- const progress=document.createElement('p');progress.className='ttr-roster-plan';progress.textContent='Skin: base + 3 slot previsti · Missioni attive in Carriera';det.appendChild(progress);
+ const progress=document.createElement('p');progress.className='ttr-roster-plan';progress.textContent='Livree: Originale e Gold Champion · Missioni attive in Carriera';det.appendChild(progress);
  if(v.status!=='playable'){const warn=document.createElement('p');warn.className='ttr-roster-muted';warn.textContent='Il modello, le prestazioni e lo sblocco saranno verificati prima di rendere il veicolo giocabile.';det.appendChild(warn);}
 }
 function setCollectionVisible(visible){modal.hidden=!visible;document.body.classList.toggle('ttr-roster-open',visible);}

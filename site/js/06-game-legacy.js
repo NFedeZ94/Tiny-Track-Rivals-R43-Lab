@@ -168,7 +168,7 @@ function onlineOpenChoices(sel,trigger,title){
 }
 function onlineWireSelectors(){for(const [id,title] of [['onlineTrack','CIRCUITO'],['onlineCar','AUTO']]){const sel=$(id);if(!sel||$(id+'Arcade'))continue;const b=document.createElement('button');b.type='button';b.id=id+'Arcade';b.className='ttr-online-choice-trigger';b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-label',title);sel.after(b);sel.hidden=true;sel.tabIndex=-1;sel.setAttribute('aria-hidden','true');b.onclick=()=>onlineOpenChoices(sel,b,title);sel.addEventListener('change',onlineSyncSelectors);}onlineSyncSelectors();}
 function onlineRefreshRoom(){
- const r=onlineSession,body=$('onlineMembers');body.replaceChildren();const diff=$('r45CpuDifficulty');if(diff){diff.disabled=!!r&&(!r.organizer||r.public||r.started);if(r)diff.value=r.cpuDifficulty||'hard';}
+ const r=onlineSession,body=$('onlineMembers');body.replaceChildren();const diff=$('r45CpuDifficulty');if(diff){diff.disabled=!!r&&(!r.organizer||r.public||r.started);if(r)diff.value=r.cpuDifficulty||'hard';}const mode=$('rc25PrivateMode');if(mode){mode.disabled=!!r;if(r)mode.value=r.r40Elimination?'elimination':'race';mode.dispatchEvent(new Event('change',{bubbles:true}));}
  $('onlineRoomCode').textContent=r?.code?String(r.code):'';
  $('onlineCopy').hidden=!r?.code;
  const connected=onlineEnvironmentSupported&&!onlineResumeUntil&&onlineSocket?.readyState===WebSocket.OPEN;
@@ -225,7 +225,7 @@ function onlineConnect(kind){
  if(onlineSession){onlineStatus('Esci prima dalla sala corrente.');return;}
  if(onlineLobbyPending){onlineStatus('Accesso in corso…');return;}
  const name=$('onlineName').value.trim().slice(0,18)||'Pilota';
- const request={type:kind,name,track:$('onlineTrack').value,car:Number($('onlineCar').value),capacity:Number($('onlineCapacity').value),cpuDifficulty:$('r45CpuDifficulty')?.value||'hard'};
+ const request={type:kind,name,track:$('onlineTrack').value,car:Number($('onlineCar').value),capacity:Number($('onlineCapacity').value),cpuDifficulty:$('r45CpuDifficulty')?.value||'hard',...(kind==='create'?{mode:$('rc25PrivateMode')?.value||'race'}:{})};
  if(kind==='join')request.code=$('onlineCode').value.trim().toUpperCase();
  if(kind==='join'&&!/^[A-Z0-9]{6}$/.test(request.code)){onlineStatus('Inserisci il codice della sala (6 caratteri).');return;}
  try{localStorage.setItem('ttr_online_name',name);}catch(e){}
@@ -247,9 +247,9 @@ function onlineOnMessage(d){
   return;
  }
  if(d.type==='error'){if(onlineResumeUntil){onlineAbortResume(d.message||'Riconnessione rifiutata');return;}onlineClearAttempt();onlineLobbyPending=false;onlineJoinRequest=null;onlineStatus(d.message||'Errore di rete');return;}
- if(d.type==='joined'){onlineClearAttempt();onlineLobbyPending=false;onlineJoinRequest=null;onlineSession={slot:d.slot,code:d.code,resumeToken:d.resumeToken,host:false,organizer:!!d.host,public:false,capacity:4,members:[],started:false};onlineRefreshRoom();return;}
+ if(d.type==='joined'){onlineClearAttempt();onlineLobbyPending=false;onlineJoinRequest=null;onlineSession={slot:d.slot,code:d.code,resumeToken:d.resumeToken,host:false,organizer:!!d.host,public:false,capacity:4,members:[],started:false,r40Elimination:d.elimination===true};onlineRefreshRoom();return;}
  if(d.type==='room_state'&&onlineSession){
-  Object.assign(onlineSession,{code:d.code,public:d.public,capacity:d.capacity,started:d.started,cpuDifficulty:d.cpuDifficulty||'hard'});
+  Object.assign(onlineSession,{code:d.code,public:d.public,capacity:d.capacity,started:d.started,cpuDifficulty:d.cpuDifficulty||'hard',r40Elimination:d.elimination===true});
   const arr=Array(d.capacity).fill(null);
   for(const m of d.members)arr[m.slot]=m;
   onlineSession.members=arr;onlineSession.organizer=!!arr[onlineSession.slot]?.host;if(d.track&&ONLINE_TRACKS.includes(d.track))$('onlineTrack').value=d.track;
@@ -2002,7 +2002,7 @@ function wireMenu(){
    const qualityValue=document.createElement('span');qualityValue.className='ttr-quality-value';qualityButton.append(qualityValue);const fitQuality=()=>{const available=qualityButton.clientWidth-24;if(available>0)qualityValue.style.setProperty('--quality-fit',Math.min(1,available/Math.max(1,qualityValue.scrollWidth)));};const syncQuality=()=>{qualityValue.textContent=(labels()[opts.findIndex(o=>o.value===qualityMode)]||qualityMode).toLocaleUpperCase(I18N.getLang());fitQuality();};syncQuality();qualityButton.addEventListener('ttr:language',syncQuality);if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(fitQuality);observer.observe(qualityButton);}else window.addEventListener('resize',fitQuality);
    qualityButton.onclick=()=>ttrSettingsChoice(settingsGraphics[I18N.getLang()]||settingsGraphics.it,opts.map((o,i)=>({label:labels()[i].toLocaleUpperCase(I18N.getLang()),selected:o.value===qualityMode,run:()=>{qualityMode=o.value;try{localStorage.setItem('ttr_quality',qualityMode);}catch(_){}syncQuality();}})),qualityButton);
  }
- if(settingsDialog&&window.TTRR45Markers&&!$('ttrVehicleMarkers')){const M=window.TTRR45Markers,row=document.createElement('div'),b=document.createElement('button');row.className='r45-marker-setting';b.type='button';b.id='ttrVehicleMarkers';b.className='mini-btn';b.setAttribute('aria-haspopup','dialog');const sync=()=>{const l=M.labels(I18N.getLang());b.textContent=l[0]+' · '+l[M.MODES.indexOf(M.getMode())+1];};sync();b.onclick=()=>{const l=M.labels(I18N.getLang());ttrSettingsChoice(l[0],M.MODES.map((v,i)=>({label:l[i+1],selected:v===M.getMode(),run:()=>{M.setMode(v);sync();}})),b);};$('ttrQuality')?.addEventListener('ttr:language',sync);row.append(b);settingsDialog.querySelector('.v11-settings-card').append(row);}
+ // Vehicle marker preference retired; distinct vehicle colors remain unchanged.
  if(settingsDialog&&matchMedia('(any-pointer:fine)').matches&&!$('ttrKeyboardSettings')){const row=document.createElement('div');row.className='ttr-keyboard-footer';const b=document.createElement('button');b.id='ttrKeyboardSettings';b.type='button';b.className='ttr-settings-text-action';b.textContent='COMANDI TASTIERA';b.setAttribute('aria-haspopup','dialog');b.onclick=openKeyboardPanel;row.append(b);settingsDialog.querySelector('.v11-settings-card').append(row);}
  if($('closeSettings'))$('closeSettings').onclick=()=>{$('retroSettings').open=false;setting?.focus();SND.sfx('select');};
  // Vehicle selection is exclusively handled by garageSelect (no global car selector).

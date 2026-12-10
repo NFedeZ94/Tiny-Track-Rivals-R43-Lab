@@ -1,5 +1,5 @@
 /* Optional verified offline snapshot. Static resources only. */
-const BUILD='7e39bfc807dfa7ad7518',PREFIX='ttr-r33:'+self.registration.scope+':',CACHE=PREFIX+BUILD,BASE=new URL(self.registration.scope),MARK=new URL('r33-offline-ready',BASE).href,LIST=new URL('r33-offline-manifest.json',BASE).href;let busy=false;
+const BUILD='e2f858794bdffafebff6',PREFIX='ttr-r33:'+self.registration.scope+':',CACHE=PREFIX+BUILD,BASE=new URL(self.registration.scope),MARK=new URL('r33-offline-ready',BASE).href,LIST=new URL('r33-offline-manifest.json',BASE).href;let busy=false;
 const WARM=CACHE+':garage';let warmController=null,downloadController=null,warmBusy=false,manifestPending=null;
 const warmEligible=path=>/^assets\/(?:garage-r15k\/[a-z0-9]+\.webp|vehicles-r15\/[a-z0-9]+_preview\.png)$/.test(path);
 const garageEligible=path=>warmEligible(path)||/^assets\/images\/[a-z0-9]+_turntable(?:_compact)?\.webp$/.test(path);
