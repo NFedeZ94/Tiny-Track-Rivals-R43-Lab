@@ -1,4 +1,4 @@
-name: TTR R45 RC39 POLISH - CANDIDATO E HYBRID LAB
+name: TTR R45 RC39 POLISH FIX1 - CANDIDATO E HYBRID LAB
 on:
   workflow_dispatch:
     inputs:
@@ -1691,7 +1691,43 @@ jobs:
           git diff --binary > "$lab/report/rc39-polish.patch"
           git diff --stat > "$lab/report/changes.txt"
           node "$lab/flight-integrated.cjs" "$GITHUB_WORKSPACE" | tee "$lab/report/flight-integrated.log"
-          npm test | tee "$lab/report/gateway-tests.txt"
+          base64 -d > "$lab/adapt_gateway_test.py" <<'RC39_FIX1_GATEWAY'
+          ZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCmltcG9ydCBzeXMKcm9vdCA9IFBhdGgoc3lzLmFyZ3ZbMV0pCnNvdXJjZSA9IHJvb3QgLyAn
+          dmVyaWZ5LWdhdGV3YXkuY2pzJwpvdXQgPSBQYXRoKHN5cy5hcmd2WzJdKQpzID0gc291cmNlLnJlYWRfdGV4dCgpCmRlZiByZXBsYWNl
+          KG9sZCwgbmV3KToKICAgIGdsb2JhbCBzCiAgICBpZiBzLmNvdW50KG9sZCkgIT0gMToKICAgICAgICByYWlzZSBTeXN0ZW1FeGl0KGYn
+          VW5leHBlY3RlZCBsZWdhY3kgZ2F0ZXdheSBzb3VyY2U6IHtvbGQhcn0sIGNvdW50PXtzLmNvdW50KG9sZCl9JykKICAgIHMgPSBzLnJl
+          cGxhY2Uob2xkLCBuZXcpCnJlcGxhY2UoImNvbnN0IE9SSUdJTj0naHR0cHM6Ly9uZmVkZXo5NC5naXRodWIuaW8nIiwgImNvbnN0IE9S
+          SUdJTj0naHR0cDovLzEyNy4wLjAuMTo4NzY1JyIpCnJlcGxhY2UoIlRUUl9EQVRBX0RJUjp0bXAsVFRSX0FMTE9XRURfT1JJR0lOUzon
+          JyxOT0RFX0VOVjoncHJvZHVjdGlvbiciLCAiVFRSX0RBVEFfRElSOnRtcCxUVFJfUjQ1X0lTT0xBVEVEOicxJyxUVFJfUjQ1X1JFQUxf
+          UExBWTonMCcsVFRSX1JDMjVfU0lOR0xFX1NMT1Q6JzAnLFRUUl9SQzI1X09SSUdJTjonJyxUVFJfQUxMT1dFRF9PUklHSU5TOicnLE5P
+          REVfRU5WOidwcm9kdWN0aW9uJyIpCnJlcGxhY2UoImEuZXF1YWwoaGVhbHRoUmVzcG9uc2UuaGVhZGVycy5nZXQoJ3gtdHRyLWdhbWVw
+          bGF5JyksJ1I0NC1HQU1FUExBWS1VTklGSUNBVElPTicpOyIsICJhLmVxdWFsKGhlYWx0aFJlc3BvbnNlLmhlYWRlcnMuZ2V0KCd4LXR0
+          ci1nYW1lcGxheScpLCdSNDUtRFJJVklORy1DNicpO2EuZXF1YWwoaGVhbHRoUmVzcG9uc2UuaGVhZGVycy5nZXQoJ3gtdHRyLWNhbmRp
+          ZGF0ZScpLCdSQzM5LVBPTElTSC0xJyk7IikKcmVwbGFjZSgiYS5lcXVhbChoZWFsdGguZ2FtZXBsYXlTeW5jLCdSNDQtR0FNRVBMQVkt
+          VU5JRklDQVRJT04nKTsiLCAiYS5lcXVhbChoZWFsdGguZ2FtZXBsYXlTeW5jLCdSNDUtRFJJVklORy1DNicpOyIpCnJlcGxhY2UoImEu
+          ZXF1YWwoaGVhbHRoLnByb3RvY29sLCd0dHItcjE2YS0yJyk7IiwgImEuZXF1YWwoaGVhbHRoLnByb3RvY29sLCd0dHItcjQ1LTEnKTsi
+          KQpyZXBsYWNlKCJhLm5vdEVxdWFsKChhd2FpdCBoYW5kc2hha2UocCwnaHR0cHM6Ly9ldmlsLmV4YW1wbGUnKSkuc3RhdHVzLDEwMSk7
+          IiwgImEubm90RXF1YWwoKGF3YWl0IGhhbmRzaGFrZShwLCdodHRwczovL2V2aWwuZXhhbXBsZScpKS5zdGF0dXMsMTAxKTthLm5vdEVx
+          dWFsKChhd2FpdCBoYW5kc2hha2UocCwnaHR0cHM6Ly9uZmVkZXo5NC5naXRodWIuaW8nKSkuc3RhdHVzLDEwMSk7IikKcmVwbGFjZSgi
+          YS5lcXVhbCgoYXdhaXQgcG9zdCh1cmwsJ3JlZ2lzdGVyJyx7bmFtZTonTm90IGFsbG93ZWQnfSxudWxsLCdodHRwczovL2V2aWwuZXhh
+          bXBsZScpKS5zdGF0dXMsNDAzKTsiLCAiYS5lcXVhbCgoYXdhaXQgcG9zdCh1cmwsJ3JlZ2lzdGVyJyx7bmFtZTonTm90IGFsbG93ZWQn
+          fSxudWxsLCdodHRwczovL2V2aWwuZXhhbXBsZScpKS5zdGF0dXMsNDAzKTthLmVxdWFsKChhd2FpdCBwb3N0KHVybCwncmVnaXN0ZXIn
+          LHtuYW1lOidMZWdhY3kgZGVuaWVkJ30sbnVsbCwnaHR0cHM6Ly9uZmVkZXo5NC5naXRodWIuaW8nKSkuc3RhdHVzLDQwMyk7IikKIyBL
+          ZWVwIHRoZSBvcmlnaW5hbCBmaWxlIGFuZCBhbGwgb3JpZ2luYWwgYXNzZXJ0aW9ucyBhcGFydCBmcm9tIHRoZSBvYnNvbGV0ZSBjb25z
+          dGFudHMuCmFzc2VydCBvdXQucGFyZW50LnJlc29sdmUoKSA9PSByb290LnJlc29sdmUoKSwgJ1Rlc3QgbXVzdCByZXNvbHZlIHN0YXJ0
+          LmNqcyBpbiByZXBvc2l0b3J5IHJvb3QnCmFzc2VydCBub3Qgb3V0LmV4aXN0cygpLCAnUmVmdXNpbmcgdG8gb3ZlcndyaXRlIGFueSBz
+          b3VyY2UnCm91dC53cml0ZV90ZXh0KHMpCnByaW50KCdQQVNTOiBhZGFwdGVkIGxlZ2FjeSB0ZXN0IGZvciBpc29sYXRlZCBSNDUgbG9j
+          YWwgZ2F0ZXdheTsgcHJvZHVjdGlvbiBzb3VyY2UgdW50b3VjaGVkJykK
+          RC39_FIX1_GATEWAY
+          printf '%s  %s\n' '3d77be1230b1efc4e4468c3202a51af664291490055f8f262ada2c7738e6ff12' "$lab/adapt_gateway_test.py" | sha256sum -c -
+          testfile="$GITHUB_WORKSPACE/.rc39-gateway-isolated.test.cjs"
+          test ! -e "$testfile"
+          trap 'rm -f -- "$testfile"' EXIT
+          python "$lab/adapt_gateway_test.py" "$GITHUB_WORKSPACE" "$testfile" | tee "$lab/report/gateway-adapter.log"
+          node --check "$testfile"
+          node --test --test-concurrency=1 "$testfile" 2>&1 | tee "$lab/report/gateway-tests.txt"
+          rm -f -- "$testfile"
+          trap - EXIT
           RC25_SERVER_ROOT="$GITHUB_WORKSPACE" RC25_UI_ROOT="$GITHUB_WORKSPACE" node --test --test-concurrency=1 ./verify-rc25-single-slot.cjs "$lab/verify-ui.cjs" "$lab/verify-private.cjs" | tee "$lab/report/gateway-private-ui.txt"
       - name: PREPARE - benchmark motore candidato e livelli CPU
         if: ${{ inputs.operation == 'PREPARE' }}
