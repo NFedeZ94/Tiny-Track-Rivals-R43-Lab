@@ -5,8 +5,8 @@
     "25-r15m14-sizing.js": "45ad1c90cd3a6bf359197d1767b02a15a93157193da2ace7959a0bb1b1e19fdb",
     "07a-race-grid-logic.js": "11b72e59c6856403a6c97fe77d8c996e88591b966d1e95988c1b19693902b0fd",
     "07b-race-powerups-logic.js": "d12e43c76c40f37c8991ee4048152ba6f09f1aca5c2aa49e034ec176037608b4",
-    "07e-racing-intelligence.js": "c92cd685a722a208e252df7466322fdd01cbccee90a75abfd69fbd84c058e13d",
-    "07c-race-driver-logic.js": "867e1ddaf2bb224ee4fa66c8b0ec83110e2a2251b3c040adf6bba79eb3c1961a",
+    "07e-racing-intelligence.js": "e94f44100056250ec4a3417f7f003fc6962743299161f88cf7bada32f815f008",
+    "07c-race-driver-logic.js": "7579f667f3b61a288a047c2fa9866e9f61193aa12062c69a380d0a45c5fbdf94",
     "07d-race-safety-logic.js": "6d73636b9684b2f5620c9a51b7bbac579a2b72985cd22e7e9a904eceab8a89e5",
     "08a-race-progress-logic.js": "343681f00e5f0ef3b7ec392f5455ee257175c03efcfd4d0a2e46c5e3de7a5a15",
     "08b-race-timing-logic.js": "183e5467d9161bdfc57089aa4ff85c557e08a7a9b08ba75fed3cba31cfaaf254",
@@ -38,6 +38,6 @@
     "30b-season-rules.js": "d4d9f6b9311cf982ee8c7e6018ab99bb73597769091fc2abdfaf7381b2aeb234",
     "10c-mode-elimination.js": "b5fe796b4a2da381439184d48426b20025f856531f17e53602b7819f96d8ddb9",
     "10d-trial-session.js": "23342212d7e59b204f478b0ec71869d53e93d753b645c0494293687631044401",
-    "06-game-legacy.js": "fdab26d79162114f3122db6e79430d9b2491eb19cc6c06ca1ad8d940756e5427"
+    "06-game-legacy.js": "9da7dc08afc3a79e6ae576274acba3e411289f346fbf30f444ed81cbef9842fc"
   }
 }

@@ -24,10 +24,10 @@ function localPlayback(t,now,rtt,dt,debt=0){if(t.lastTick===null)return null;con
 // controls and timestamped outstanding inputs; the physics server is unchanged.
 // Same time reference across prediction and authoritative interpolation. A late
 // packet may require catching up, never revisiting an older rendered tick.
-function localHorizon(previous,target,latest,dt,special=false){
+function localHorizon(previous,target,latest,dt,special=false,maxExtra=100){
  if(!Number.isFinite(target))return previous??null;
  // One horizon for ordinary driving and supported decks. Never pause merely
- const limit=latest+100,desired=Math.min(target,limit-25);
+ const limit=latest+Math.max(100,Math.min(150,maxExtra)),desired=Math.min(target,limit-25);
  if(!Number.isFinite(previous))return desired;
  if(previous<latest-180)return Math.max(previous,desired);
  return Math.max(previous,Math.min(limit,previous+clamp(dt*1000,0,100)*Math.min(1+clamp((desired-previous)*.004,-.22,.12),clamp((limit-previous)/35,.30,1.12))));
@@ -41,8 +41,19 @@ function smoothAxis(p,a,b,q,ta,tb,tp,tq,u){const span=tb-ta,d=b-a;if(!Number.isF
  const tangent=(l,r)=>l*r>0?2*l*r/(l+r):0;let m0=Number.isFinite(p)&&ta>tp?tangent((a-p)/(ta-tp),v):v,m1=Number.isFinite(q)&&tq>tb?tangent(v,(q-b)/(tq-tb)):v;
  m0=clamp(m0/v,0,2)*d;m1=clamp(m1/v,0,2)*d;const u2=u*u,u3=u2*u;return clamp((2*u3-3*u2+1)*a+(u3-2*u2+u)*m0+(-2*u3+3*u2)*b+(u3-u2)*m1,Math.min(a,b),Math.max(a,b));}
 function continuousPair(a,b){if(!a||!b||b.ms<=a.ms||b.ms-a.ms>120)return false;const x=a.visual||{},y=b.visual||{};return ![x,y].some(v=>v.tableFalling||v.bridgeFalling||v.boxTransit||v.gardenFallLatched||v.oilSpin||v.jump>0)&&!!x.onBridge===!!y.onBridge&&x.gardenBranch===y.gardenBranch&&Math.hypot(a.vx||0,a.vy||0)<12&&Math.hypot(b.vx||0,b.vy||0)<12&&a.s*b.s>=0&&Math.hypot(b.x-a.x,b.y-a.y)<=Math.max(12,(Math.max(Math.abs(a.s),Math.abs(b.s))+40)*(b.ms-a.ms)/1000);}
+/* RC39: render-only bounded extra horizon. No authority, input or collisions changed. */
+function breakfastFlightLimit(frames){
+ const l=frames?.at(-1),p=frames?.at(-2),a=p?.visual,b=l?.visual;
+ if(!a||!b||!a.onBridge||!b.onBridge||!(a.jump>b.jump&&b.jump>.12)||!(l.ms>p.ms&&l.ms-p.ms<=75))return 100;
+ if([a,b].some(v=>v.bridgeFalling||v.tableFalling||v.boxTransit||v.oilSpin||v.gardenFallLatched||Math.abs(v.hitYaw||0)>.25))return 100;
+ if(Math.hypot(l.vx||0,l.vy||0)>12||Math.hypot(p.vx||0,p.vy||0)>12||Math.abs(angle(l.a,p.a))>.12||l.s<80||p.s<80)return 100;
+ const elapsed=(l.ms-p.ms)/1000,travel=Math.hypot(l.x-p.x,l.y-p.y);
+ if(travel<.55*l.s*elapsed||travel>1.45*l.s*elapsed+2||Math.abs(a.jump-b.jump-elapsed)>.04)return 100;
+ return Math.max(100,Math.min(150,b.jump*1000-20));
+}
+
 function pose(frames,target,maxExtra=100,local=false){if(!frames?.length||target===null)return null;let i=0;while(i<frames.length-2&&frames[i+1].ms<=target)i++;const a=frames[i],b=frames[i+1];if(!b||target<=a.ms){if(b||target<=a.ms)return a;}if(b&&target<=b.ms){const u=clamp((target-a.ms)/(b.ms-a.ms||1),0,1);const p=frames[i-1],q=frames[i+2],curved=continuousPair(a,b)&&continuousPair(p,a)&&continuousPair(b,q);const axis=k=>curved?smoothAxis(p[k],a[k],b[k],q[k],a.ms,b.ms,p.ms,q.ms,u):a[k]+(b[k]-a[k])*u;return {x:axis('x'),y:axis('y'),a:a.a+angle(b.a,a.a)*u,s:a.s+(b.s-a.s)*u,visual:blendVisual(a.visual,b.visual,u)};}
- const l=frames[frames.length-1],prev=frames[frames.length-2],special=l.visual&&(l.visual.onBridge||l.visual.jump>0||l.visual.boxTransit>0||l.visual.tableFalling>0||l.visual.bridgeFalling>0||l.visual.gardenFallLatched);const discontinuous=l.visual&&(l.visual.tableFalling>0||l.visual.bridgeFalling>0||l.visual.boxTransit>0||l.visual.gardenFallLatched);const dt=clamp((target-l.ms)/1000,0,Math.min(maxExtra,discontinuous||special&&!local?35:100)/1000);
+ const l=frames[frames.length-1],prev=frames[frames.length-2],special=l.visual&&(l.visual.onBridge||l.visual.jump>0||l.visual.boxTransit>0||l.visual.tableFalling>0||l.visual.bridgeFalling>0||l.visual.gardenFallLatched);const discontinuous=l.visual&&(l.visual.tableFalling>0||l.visual.bridgeFalling>0||l.visual.boxTransit>0||l.visual.gardenFallLatched);const dt=clamp((target-l.ms)/1000,0,Math.min(maxExtra,discontinuous||special&&!local?35:local&&maxExtra>100?breakfastFlightLimit(frames):100)/1000);
  let vx=Math.cos(l.a)*l.s+(l.vx||0),vy=Math.sin(l.a)*l.s+(l.vy||0);const span=prev?(l.ms-prev.ms)/1000:0;
  if(span>0&&span<=.15){vx=(l.x-prev.x)/span;vy=(l.y-prev.y)/span;const speed=Math.hypot(vx,vy),cap=Math.abs(l.s)+Math.hypot(l.vx||0,l.vy||0)+40;if(speed>cap&&speed>0){vx*=cap/speed;vy*=cap/speed;}}
  const yaw=span>0&&span<=.15?clamp(angle(l.a,prev.a)/span,-5,5):0;
@@ -50,14 +61,14 @@ function pose(frames,target,maxExtra=100,local=false){if(!frames?.length||target
  // the car is actually moving. Falls, collisions and blocked cars stay linear.
  const pp=frames[frames.length-3],before=pp&&prev?angle(prev.a,pp.a)/((prev.ms-pp.ms)/1000):0,move=Math.hypot(vx,vy);
  if(!special&&continuousPair(pp,prev)&&continuousPair(prev,l)&&Math.abs(yaw)>.08&&yaw*before>0&&Math.abs(yaw-before)<2&&move>20&&Math.hypot(l.vx||0,l.vy||0)<12){const theta=yaw*(span+dt)*.5,cs=Math.cos(theta),sn=Math.sin(theta),scale=Math.sin(yaw*dt/2)/(yaw*dt/2||1);const x=vx*cs-vy*sn,y=vx*sn+vy*cs;vx=x*scale;vy=y*scale;}
- return {x:l.x+vx*dt,y:l.y+vy*dt,a:l.a+yaw*dt,s:l.s,visual:l.visual};}
+ const visual=local&&maxExtra>100&&breakfastFlightLimit(frames)>100&&dt>0?{...l.visual,jump:Math.max(.001,l.visual.jump-dt)}:l.visual;return {x:l.x+vx*dt,y:l.y+vy*dt,a:l.a+yaw*dt,s:l.s,visual};}
 function blendVisual(a,b,u){if(!a||!b)return a||b;const out={...(u<1?a:b)};for(const k of ['jump','wheelPhase','bridgeExitVisual','tableFalling','boxTransit','oilSpin','boost','seasonRenderLift'])if(Number.isFinite(a[k])&&Number.isFinite(b[k])&&(k==='wheelPhase'||k==='seasonRenderLift'||!!a[k]===!!b[k]))out[k]=a[k]+(k==='wheelPhase'?angle(b[k],a[k]):b[k]-a[k])*u;return out;}
 function correction(visual,base){return {x:visual.x-base.x,y:visual.y-base.y,a:angle(visual.a,base.a)};}
 function limitOffset(c,max){const mag=Math.hypot(c.x,c.y);if(mag>max){c.x*=max/mag;c.y*=max/mag;}return c;}
 function decay(c,dt,maxSpeed=78){const elapsed=Math.min(.12,Math.max(0,dt)),alpha=1-Math.exp(-elapsed*5.5),mag=Math.hypot(c.x,c.y),move=Math.min(alpha*mag,(maxSpeed+clamp((mag-18)*3,0,320))*elapsed);if(mag>1e-7){const k=1-move/mag;c.x*=k;c.y*=k;}else{c.x=0;c.y=0;}c.a=angle(c.a,0);const yawRate=clamp(1.5+Math.abs(c.a)*3,1.5,4);c.a-=clamp(c.a*(1-Math.exp(-elapsed*9)),-yawRate*elapsed,yawRate*elapsed);return c;}
 // Rebase at the same playback time when a previously extrapolated pose changes.
 // Keep the visual position continuous, then dissipate the error on render frames.
-function rebase(frames,sample,target,oldCorrection,local=false){if(!frames.length||target===null)return null;const before=pose(frames.slice(),target,100,local),after=pose([...frames,sample],target,100,local);if(!before||!after)return null;const old=oldCorrection||{x:0,y:0,a:0};return correction({x:before.x+old.x,y:before.y+old.y,a:before.a+old.a},after);}
+function rebase(frames,sample,target,oldCorrection,local=false,flight=false){if(!frames.length||target===null)return null;const extra=flight&&local?150:100;const before=pose(frames.slice(),target,extra,local),after=pose([...frames,sample],target,extra,local);if(!before||!after)return null;const old=oldCorrection||{x:0,y:0,a:0};return correction({x:before.x+old.x,y:before.y+old.y,a:before.a+old.a},after);}
 
 // Near rivals share the local playback horizon. Project only presentation poses,
 // preserving server physics; the authoritative pair gates visual separation.
@@ -111,5 +122,5 @@ function environmentPose(frames,target){
 }
 function quantile(a,p){if(!a.length)return null;const b=a.slice().sort((x,y)=>x-y);return +b[Math.min(b.length-1,Math.max(0,Math.ceil(b.length*p)-1))].toFixed(2);}
 function append(a,v,limit=512){if(!Number.isFinite(v))return;a.push(v);if(a.length>limit)a.shift();}
-window.TTROnlineNet=Object.freeze({timeline,observe,playback,localPlayback,pose,correction,decay,limitOffset,rebase,replayLead,followPlayback,correctionLimit,localHorizon,nearWeight,groundPair,visualContact,separateVisual,smoothVisualSeparation,environmentPose,quantile,append});
+window.TTROnlineNet=Object.freeze({timeline,observe,playback,localPlayback,pose,correction,decay,limitOffset,rebase,replayLead,followPlayback,correctionLimit,localHorizon,breakfastFlightLimit,nearWeight,groundPair,visualContact,separateVisual,smoothVisualSeparation,environmentPose,quantile,append});
 })();

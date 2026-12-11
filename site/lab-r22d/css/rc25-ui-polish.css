@@ -198,3 +198,83 @@ html body #onlineModal[data-r44-kind=private] .online-config .online-fields labe
 html body .rc25-chest-art{display:block;width:clamp(65px,12vw,150px);height:clamp(48px,16vh,100px);margin:0 auto;}
 html body .rc25-chest-art svg{width:100%;height:100%;display:block;}
 html body .r45-rewards-grid .rc25-shop-tile{align-content:stretch;grid-template-rows:auto auto auto 1fr auto;}
+
+/* RC39 polish candidate: narrowly scoped UI; no driving physics or networking. */
+html body #controls #brake{position:relative;font-size:0!important;line-height:0!important;}
+html body #controls #brake::after{content:'';display:block;width:60%;height:68%;position:absolute;left:20%;top:16%;background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M38 5 45 4 46 14 38 19' fill='none' stroke='%23fff0b4' stroke-width='5' stroke-linecap='round'/%3E%3Crect x='14' y='16' width='36' height='43' rx='8' transform='rotate(12 32 37)' fill='%2332284e' stroke='%23fff0b4' stroke-width='4'/%3E%3Cpath d='m22 27 19 4m-21 6 19 4m-21 6 19 4' stroke='%23fff0b4' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");pointer-events:none;}
+html body .rc25-select-card h3,html body .rc25-select-options button,html body .r45-rewards-garage .r45-rewards-tile strong{text-transform:uppercase!important;}
+html body .rc25-select-options button[aria-pressed=true]{position:relative;padding-inline:1.9em!important;}
+html body .rc25-select-options button[aria-pressed=true]::after{content:'✓';position:absolute;right:.5em;top:50%;transform:translateY(-50%);font-weight:900;}
+html body #onlineModal .online-head{gap:clamp(4px,1vw,12px)!important;}
+html body #onlineModal .online-head .rc39-pilot-name{color:#fff0b4;max-width:23vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 clamp(10px,2.7vh,16px)/1.1 system-ui;}
+html body #onlineModal .online-member{display:grid!important;grid-template-columns:clamp(20px,7vh,38px) minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;align-items:center!important;gap:2px 5px!important;min-width:0!important;min-height:0!important;padding:3px!important;overflow:hidden!important;}
+html body #onlineModal .online-member > :is(img,.r29-lobby-avatar){grid-column:1;grid-row:1 / 3;max-width:100%!important;width:100%!important;height:auto!important;aspect-ratio:1;object-fit:contain;}
+html body #onlineModal .online-member > b{grid-column:2;grid-row:1;display:block!important;visibility:visible!important;opacity:1!important;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 clamp(10px,2.65vh,16px)/1.15 system-ui!important;color:#fff0b4!important;}
+html body #onlineModal .online-member > span[data-r44-peer]{grid-column:3;grid-row:1;}
+html body #onlineModal .online-member > span:not([data-r44-peer]):not(.r29-lobby-avatar){grid-column:2 / 4;grid-row:2;display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 clamp(8px,2.1vh,12px)/1.15 system-ui!important;}
+@media (orientation:landscape){
+ html body #onlineModal[data-r44-kind=private] .online-main{min-height:0!important;gap:4px!important;}
+ html body #onlineModal[data-r44-kind=private] .online-config{min-height:0!important;padding:4px!important;}
+ html body #onlineModal[data-r44-kind=private] .online-config h3{margin:0 0 2px!important;font-size:clamp(10px,2.8vh,16px)!important;}
+ html body #onlineModal[data-r44-kind=private] .online-config .online-fields{gap:2px 4px!important;}
+ html body #onlineModal[data-r44-kind=private] .online-config .online-fields label{font-size:clamp(9px,2.35vh,13px)!important;line-height:1.1!important;gap:1px!important;}
+ html body #onlineModal[data-r44-kind=private] .online-config :is(input:not([type=hidden]),.ttr-online-choice-trigger,.rc25-select-trigger,.online-lobby-actions button){height:clamp(20px,5.3vh,30px)!important;min-height:0!important;font-size:clamp(10px,2.5vh,16px)!important;padding:2px 5px!important;}
+ html body #onlineModal[data-r44-kind=private] #onlineMembers{min-height:0!important;gap:3px!important;}
+ html body .r45-rewards-panel .r45-rewards-card{max-height:calc(100dvh - max(5px,env(safe-area-inset-top)) - max(5px,env(safe-area-inset-bottom)) - 4px)!important;min-height:0!important;padding:clamp(4px,1.3vh,9px)!important;gap:3px!important;overflow:hidden!important;}
+ html body .r45-rewards-panel .r45-rewards-body{overflow:auto!important;min-height:0!important;overscroll-behavior:contain;}
+ html body .r45-rewards-panel .r45-rewards-grid{gap:4px!important;}
+ html body .r45-rewards-panel .r45-rewards-tile{min-height:0!important;align-content:start!important;padding:4px!important;gap:2px!important;}
+ html body .r45-rewards-panel .r45-rewards-tile strong{font-size:clamp(10px,3vh,17px)!important;line-height:1.1!important;}
+ html body .r45-rewards-panel :is(.r45-rewards-tile small,.r45-rewards-note){font-size:clamp(9px,2.3vh,13px)!important;line-height:1.15!important;}
+ html body .r45-rewards-panel .r45-rewards-tile button{min-height:0!important;font-size:clamp(9px,2.3vh,13px)!important;padding:2px 4px!important;}
+ html body .r45-rewards-panel .rc25-chest-art{height:clamp(30px,11vh,66px)!important;}
+}
+html body #careerScreen.c19 .c19-head{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto!important;align-items:center!important;gap:8px!important;}
+html body #careerScreen.c19 .c19-head > .c19-back{grid-column:3;grid-row:1;justify-self:end;}
+html body #careerScreen.c19 .c19-head > div:not(.c19-totals){grid-column:1;grid-row:1;min-width:0;}
+html body #careerScreen.c19 .c19-head > .c19-totals{grid-column:2;grid-row:1;}
+html body #careerScreen.c19 .c19-tier .c19-trophy{position:static!important;display:grid!important;place-items:center!important;align-self:center!important;justify-self:center!important;margin-inline:auto!important;inset:auto!important;transform:none!important;}
+html body #r29Panel .r24-card footer .r24-primary{background:var(--ttr-ui-tile)!important;border:2px solid var(--ttr-ui-border)!important;border-radius:2px!important;color:var(--ttr-ui-text)!important;text-shadow:none!important;font-weight:900!important;text-align:center!important;}
+html body #r29Panel .r24-card footer .r24-primary::before{content:'✓ ';}
+html body #screen .resultsPanel{background:var(--ttr-ui-surface)!important;border:2px solid var(--ttr-ui-frame)!important;border-radius:2px!important;color:var(--ttr-ui-text)!important;box-shadow:none!important;max-height:calc(100dvh - 12px)!important;box-sizing:border-box!important;overflow:auto!important;}
+html body #screen .resultsPanel :is(.resultCard,.result-car-td){background:#392e58!important;border-color:var(--ttr-ui-border)!important;border-radius:2px!important;color:var(--ttr-ui-text)!important;}
+html body #screen .resultsPanel :is(.eyebrow,.resultTitle,.resultCard b){color:var(--ttr-ui-text)!important;}
+html body #screen .resultsPanel .results tr{border-color:var(--ttr-ui-border)!important;}
+html body #screen .resultsPanel .menu-row .btn{background:var(--ttr-ui-tile)!important;border:2px solid var(--ttr-ui-border)!important;border-radius:2px!important;color:var(--ttr-ui-text)!important;}
+/* RC39 final: use the same selected-state visual convention as Garage. */
+html body .rc39-pedal-fallback{font-size:0!important;}
+html body #retroSettings .ttr-settings-choice-grid button[aria-pressed=true]{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:row!important;padding-inline:1.75em!important;}
+html body #retroSettings .ttr-settings-choice-grid .ttr-choice-selected{position:absolute!important;right:.45em!important;top:50%!important;transform:translateY(-50%)!important;font-size:1.05em!important;color:inherit!important;margin:0!important;}
+html body #retroSettings .ttr-settings-choice-grid .ttr-choice-label{text-align:center!important;}
+html body .r24-card>header,html body .r45-rewards-card>header,html body .r45-board-card>header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;}
+html body :is(.r24-card,.r45-rewards-card,.r45-board-card)>header :is(h2,h3){min-width:0!important;flex:1 1 auto!important;overflow-wrap:anywhere;}
+html body :is(.r24-card,.r45-rewards-card,.r45-board-card)>header button{flex:0 0 auto!important;}
+html body :is(.r24-card,.r45-rewards-card,.r45-board-card)>footer:not(:has(> :not([hidden]):not([data-rc25-nav-hidden]))){display:none!important;}
+html body .ttr-trial-menu .trial-menu-panel{position:relative!important;}
+html body .ttr-trial-menu .trial-menu-panel>h2{padding-right:clamp(78px,17vw,160px)!important;}
+html body .ttr-trial-menu .rc39-trial-back{position:absolute!important;top:clamp(4px,1.3vh,10px)!important;right:clamp(4px,1.3vh,10px)!important;width:auto!important;min-width:clamp(70px,12vw,110px)!important;}
+html body #careerScreen.c19 .c19-tier .c19-tier-lock{position:absolute!important;inset:auto!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;margin:0!important;}
+html body #careerScreen.c19 .c19-tier:disabled .c19-trophy{position:relative!important;}
+html body #onlineModal .online-head .rc39-header-pilot{display:flex!important;align-items:center!important;gap:5px!important;min-width:0!important;flex:0 1 32%!important;}
+html body #onlineModal .online-head .rc39-header-pilot .r29-lobby-avatar{flex:0 0 auto!important;}
+html body #onlineModal .online-head .rc39-pilot-name{min-width:0!important;max-width:100%!important;}
+html body #onlineModal .online-head #onlineClose{flex:0 0 auto!important;}
+html body #onlineModal .online-config :is(h3,label,.online-capacity-field>span){text-transform:uppercase!important;}
+html body #onlineModal #onlineMembers .online-member>span[data-r44-peer]{max-width:100%!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(7px,1.8vh,10px)!important;}
+html body #onlineModal #onlineMembers .online-member>span.r29-lobby-avatar{position:static!important;inset:auto!important;transform:none!important;max-height:100%!important;}
+@media (orientation:landscape) and (min-height:320px){
+ html body #onlineModal[data-r44-kind=private] .online-panel{height:100%!important;max-height:100%!important;display:grid!important;grid-template-rows:auto minmax(0,1fr) auto!important;gap:4px!important;overflow:hidden!important;padding:clamp(4px,1vh,8px)!important;box-sizing:border-box!important;}
+ html body #onlineModal[data-r44-kind=private] .online-main{display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)!important;min-height:0!important;align-items:stretch!important;}
+ html body #onlineModal[data-r44-kind=private] .online-config{display:flex!important;flex-direction:column!important;justify-content:space-between!important;overflow:auto!important;gap:2px!important;}
+ html body #onlineModal[data-r44-kind=private] .online-config .online-fields{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-content:start!important;}
+ html body #onlineModal[data-r44-kind=private] .online-config .online-fields :is(.online-capacity-field,.rc25-private-mode){grid-column:auto!important;}
+ html body #onlineModal[data-r44-kind=private] .online-config label:has(#onlineCode){grid-column:1/-1!important;}
+ html body #onlineModal[data-r44-kind=private] .online-room{min-height:0!important;overflow:auto!important;}
+ html body #onlineModal[data-r44-kind=private] .online-footer{min-height:0!important;gap:3px!important;}
+ html body #onlineModal[data-r44-kind=private] .online-footer .online-actions button{min-height:clamp(23px,6.2vh,33px)!important;padding:2px 4px!important;}
+ html body .r45-rewards-panel .rc39-rewards-home .r45-rewards-body{display:grid!important;grid-template-rows:minmax(0,1fr);}
+ html body .r45-rewards-panel .rc39-rewards-home .r45-rewards-grid{align-items:stretch!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:auto auto!important;}
+ html body .r45-rewards-panel .rc39-rewards-home .rc25-chest-art{height:clamp(24px,8vh,48px)!important;}
+ html body .r45-rewards-panel .rc39-rewards-home .r45-rewards-tile button{min-height:clamp(17px,4.4vh,24px)!important;line-height:1.1!important;}
+}
+html body #screen .resultsPanel #r24ReturnLobby{position:static!important;inset:auto!important;transform:none!important;min-width:0!important;width:auto!important;max-width:100%!important;min-height:0!important;flex:0 1 auto!important;margin:0!important;padding:clamp(4px,1.3vh,8px) clamp(6px,1.8vw,15px)!important;background:var(--ttr-ui-selected)!important;border:2px solid #fffad5!important;border-radius:2px!important;color:var(--ttr-ui-selected-text)!important;font:900 clamp(10px,2.7vh,16px)/1.1 system-ui!important;box-shadow:none!important;}

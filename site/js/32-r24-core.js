@@ -2,7 +2,7 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.TTRR24Core=api;})(typeof globalThis==='object'?globalThis:this,()=>{'use strict';
 const lessons=Object.freeze([
  ['steer','COMANDI','L’auto accelera da sola. Usa ◀ e ▶: prova entrambe le direzioni.'],
- ['reverse','FRENO / RETROMARCIA','Tieni premuto B/R per frenare. A velocità molto bassa o da fermo, continua a premere per arretrare. Rilascia per ripartire.'],
+ ['reverse','FRENO / RETROMARCIA','Tieni premuto il pedale del freno per frenare. A velocità molto bassa o da fermo, continua a premere per arretrare. Rilascia per ripartire.'],
  ['curve','TRAIETTORIA','Anticipa la curva, usa tocchi brevi e rimani tra i cordoli. Percorri un tratto di pista.'],
  ['surface','OSTACOLI','Il latte fa sbandare; la marmellata rallenta. Evita le scorze e gli ostacoli dinamici.'],
  ['turbo','TURBO','Raccogli una scatola: in questa prova contiene Turbo. Attivalo con il pulsante power-up, preferibilmente sul rettilineo.'],

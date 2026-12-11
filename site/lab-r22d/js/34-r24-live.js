@@ -21,7 +21,7 @@ function receive(d){if(!d||typeof d.type!=='string')return;
  if(d.type==='return_wait')queueMicrotask(()=>{$('onlineStatus').textContent=window.TTRI18N.ui("Attesa del rientro degli altri piloti…");});
  if(d.type==='round_reset'){room=null;ownVote=null;roundKey='';refresh();}
 }
-function result(){if($('r24ReturnLobby'))return;const screen=$('screen');if(!screen)return;const b=button(window.TTRI18N.ui("TORNA ALLA SALA"),()=>{b.disabled=true;api.returnLobby();});b.id='r24ReturnLobby';screen.append(b);}
+function result(){if($('r24ReturnLobby'))return;const screen=$('screen');if(!screen)return;const b=button(window.TTRI18N.ui("TORNA ALLA SALA"),()=>{b.disabled=true;api.returnLobby();});b.id='r24ReturnLobby';(screen.querySelector('.resultsPanel .menu-row')||screen).append(b);}
 function clear(){window.TTRR45Availability?.clearQueue();room=null;ownVote=null;roundKey='';queued=false;refresh();const b=$('r24CancelQueue');if(b)b.hidden=true;}
 function setup(){const modal=$('onlineModal');if(!modal||$('r24MainReturn'))return;const head=modal.querySelector('.online-head');if(head){if(window.TTRR29){const a=window.TTRR29.portrait();a.classList.add('r29-lobby-avatar');a.title=window.TTRI18N.ui("Il tuo avatar locale");head.prepend(a);}const back=button(window.TTRI18N.ui("MENU TTR"),()=>{api.quit();if(!window.TTRR44Embedded?.leave())location.assign('../');});back.id='r24MainReturn';head.append(back);}const footer=modal.querySelector('.online-race-actions');if(footer){const cancel=button(window.TTRI18N.ui("Annulla coda"),()=>api.send({type:'cancel_queue'}));cancel.id='r24CancelQueue';cancel.hidden=true;footer.append(cancel);}box();
  const original=$('onlineBtn');if(!original)return;

@@ -1279,7 +1279,7 @@ function inputFor(c){
  const cap=protectedPath?Infinity:K.r45CurveCap(trackPoint,tangent,c.routeStableP??c.p,Math.max(0,c.speed),c.profile,skill,TRACK_LENGTH,surface);
  const traffic=(!protectedPath&&['colazione-turbo','bagno-sprint','playroom-panic'].includes(race.trackId))?cpuTrafficPace(c,ctl,race.cars,o=>Base.contactHeight(o,collisionSurface(o))):ctl;
  // Respect circuit-specific limits as well as the curvature envelope, without turning a normal brake into reverse.
- const desired=Math.min(cap,traffic.targetSpeed??Infinity),pedal=!(c.jump>0)&&(traffic.brake===true||c.speed>desired+6);
+ const desired=Math.min(cap,traffic.targetSpeed??Infinity);const curveBrake=Number.isFinite(desired)&&c.speed>desired+(c.rc39CurveBrake?3:(factor>=1.1?16:factor>=.95?11:7));c.rc39CurveBrake=curveBrake;const pedal=!(c.jump>0)&&(traffic.brake===true||curveBrake);
  return {...traffic,brake:false,pedal,gas:!pedal&&!!traffic.gas,reverseActive:false,reverseDenied:false};
  }
 

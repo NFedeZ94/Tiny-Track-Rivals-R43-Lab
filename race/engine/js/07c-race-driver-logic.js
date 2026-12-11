@@ -154,14 +154,14 @@ if(race?.mode==='online'&&onlineSession?.host&&c.id!==0){const net=onlineHostInp
        const n=K.nearestTrackWindow(q,points,phase,.035);
        return n.distance<K.LANE_HALF-(c.width||36)*.5-12&&!props.some(o=>o.solid&&K.distance(q,o)<(o.r||25)+30)&&!race.cars.some(o=>o!==c&&!o.done&&!o.eliminated&&!o.onBridge&&!(o.jump>0)&&K.distance(q,o)<(c.width||36)*.5+(o.width||36)*.5+10);
      };
-     if((race.mode==='online'||!window.TTRRacingIntelligence)&&!cupZone&&front&&front.speed<c.speed-(hardLevel?5:10)&&s.pass>0&&!obstacle&&!(c.aiPassUntil>race.time)&&!(c.aiPassCooldown>race.time)){
+     if(!window.TTRRacingIntelligence&&!cupZone&&front&&front.speed<c.speed-(hardLevel?5:10)&&s.pass>0&&!obstacle&&!(c.aiPassUntil>race.time)&&!(c.aiPassCooldown>race.time)){
        const side=(front.x-target.x)*nx+(front.y-target.y)*ny>0?-1:1,chosen=passSafe(side)?side:passSafe(-side)?-side:0;
        if(chosen){c.aiPassSide=chosen;c.aiPassUntil=race.time+1.35;c.aiPassCooldown=race.time+3;c.aiPassAttempts=(c.aiPassAttempts||0)+1;}else c.aiPassCooldown=race.time+.7;
      }
      if(c.aiPassUntil>race.time&&!obstacle&&!cupZone&&passSafe(c.aiPassSide))offset=c.aiPassSide*s.pass;
      else {if(c.aiPassUntil>race.time)c.aiPassUntil=0;if(front&&frontGap<58)blocked=true;}
      target={x:target.x+nx*(cupZone?clamp(offset,-20,20):offset),y:target.y+ny*(cupZone?clamp(offset,-20,20):offset)};
-     if(!obstacle&&!cupZone&&race.mode!=='online'&&window.TTRRacingIntelligence){const T={point:trackPoint,tangent:K.tangent,length:K.TRACK_LENGTH,laneHalf:K.LANE_HALF};target=window.TTRRacingIntelligence.plan(c,race,s,T,c.p,phase,target,{obstacles:props,protected:c.p>.49&&c.p<.83,valid:q=>K.nearestTrackWindow(q,points,phase,.035).distance<K.LANE_HALF-(c.width||36)*.5-12&&!props.some(o=>o.solid&&K.distance(q,o)<o.r+25)});}
+     if(!obstacle&&!cupZone&&window.TTRRacingIntelligence){const T={point:trackPoint,tangent:K.tangent,length:K.TRACK_LENGTH,laneHalf:K.LANE_HALF};target=window.TTRRacingIntelligence.plan(c,race,s,T,c.p,phase,target,{obstacles:props,allowOnlineCpu:true,protected:c.p>.49&&c.p<.83,valid:q=>K.nearestTrackWindow(q,points,phase,.035).distance<K.LANE_HALF-(c.width||36)*.5-12&&!props.some(o=>o.solid&&K.distance(q,o)<o.r+25)});}
    }
    const near=nearestTrack(c,points);
    if(c.aiRecoveryUntil>race.time&&!c.onBridge){const q=trackPoint(near.p+.012);target={x:q.x,y:q.y};plannedBranch=false;}
@@ -190,7 +190,7 @@ if(race?.mode==='online'&&onlineSession?.host&&c.id!==0){const net=onlineHostInp
    const hard=s.curveSpeed>=.999;
    // Avoid needless throttle/coast oscillation at the vehicle speed limiter.
    // Only hard AI gets the tighter racing-line and throttle calibration.
-   const brake=c.speed>desired+(hard?16:12)&&c.speed>85;
+   const margin=hard?18:12;const braking=c.rc39LineBrake===true;const brake=c.speed>85&&c.speed>desired+(braking?4:margin);c.rc39LineBrake=brake;
    return {steer,gas:!brake&&(desired>=cap*.96||c.speed<desired+(hard?8:3)),brake};
  }
  function frontSpeedFallback(c,race){let speed=c.speed;for(const other of race.cars){if(other!==c&&!other.done&&!other.eliminated&&Math.hypot(other.x-c.x,other.y-c.y)<90)speed=Math.min(speed,other.speed);}return speed;}
