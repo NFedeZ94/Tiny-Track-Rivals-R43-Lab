@@ -1,7 +1,7 @@
 {
   "build": "R22C.1-engine-candidate",
   "modules": {
-    "01-core.js": "79d4748be6bc9dd3613bb2b8ee137f9a533288a2ff23771db222f0bbf440fb56",
+    "01-core.js": "2ec432c17599d42e8953982ba4b08df414a881e56020790f8d570134d7406b51",
     "25-r15m14-sizing.js": "45ad1c90cd3a6bf359197d1767b02a15a93157193da2ace7959a0bb1b1e19fdb",
     "07a-race-grid-logic.js": "11b72e59c6856403a6c97fe77d8c996e88591b966d1e95988c1b19693902b0fd",
     "07b-race-powerups-logic.js": "d12e43c76c40f37c8991ee4048152ba6f09f1aca5c2aa49e034ec176037608b4",
@@ -13,7 +13,7 @@
     "09a-race-cpu-logic.js": "dda9bb65307fe1da24c948bdc8f8464a0a91985a8f8ca7decd1d5d42c9ad6c05",
     "09b-race-oil-logic.js": "9a8bba78662f3b4d7e4b430e43b05f129113cf70557e75be7fa4ce38b432c532",
     "09c-race-pickup-logic.js": "7269f083a2ccdc87a45cc5ec50dd0b2ff924c9a9e9bf8313f66877d7acd8abbd",
-    "09d-race-collision-logic.js": "34cd11e8f3cc72c744c971fe93f07652ad29b37c4cfdb34cb3a8ae43c2532962",
+    "09d-race-collision-logic.js": "63396374d2988db048444c3aa929bc807d708ab7bb4867b5eb213969f47f91e1",
     "25b-race-classification.js": "f1da9fdd69bb3e80b2f6728993fded64e03bceca8ce4249d448cc8c7824902bc",
     "11b-race-flow.js": "0de70309ce76d7332ed8eaba500af74284d193c9603ef070c0983d56eb28ae26",
     "15-box-biliardo-track.js": "b86cd3ee334db83e17992e850c088c3f76e1ef9c28a1453db09c72f8802f202c",
@@ -26,7 +26,7 @@
     "18-diagnostics-history.js": "84e0766a68b50ae2df147e9aab393b066b5b6217efc6739fe859491f4239c0fd",
     "27-garden-track.js": "cbc6f8642e6ecce7f0efcd83f295830d0b0c73f6a8ece7f13f27e6a3096c1136",
     "27a-garden-paving.js": "7872d64360ac0a91b021d3e7f6894437436bad58b056ecfc74430c4f3283023c",
-    "27b-garden-rules.js": "1dfccf2de95876ffc875c7e1139f7fcf06990f2367ce6d5f53d592f7248e20ba",
+    "27b-garden-rules.js": "48454de89db90a06f9264a04f2a338ae1ffea55b62e2ee2a4f0f46728b09eec1",
     "27c-garden-engine-adapter.js": "6b3cd230021a3dd43d3a4b563b75bf3bcf9ea83bd446266620023bfc9fc744b4",
     "19-environment-events.js": "9b86df43346695f2c9e2dd4290bfe6e640d82c4d3a0737cf514a8d544daa39a3",
     "21-online-netcode.js": "88af8d52bf5af6a0b297cb034186da65886d00c94481012130f980fcb1986088",
@@ -35,9 +35,9 @@
     "29b-sofa-loop-rules.js": "3afa1423043111881b959263c760d9dcf333fff80a024de17b6e40a4e494c013",
     "29c-sofa-loop-visuals.js": "20b3ed5166b1bc2ea56f76cf4316dde5049e2681b415e506ae8fca144145689c",
     "30-season-tracks.js": "5af73d7c72e96ab2172466ed036d2350f9f66b99f1c3b12272a3c3446893521a",
-    "30b-season-rules.js": "d4d9f6b9311cf982ee8c7e6018ab99bb73597769091fc2abdfaf7381b2aeb234",
+    "30b-season-rules.js": "0613870421ed39803662d1eb294d64eebbd3afc57f045a18d9fcdab873f2c9bc",
     "10c-mode-elimination.js": "b5fe796b4a2da381439184d48426b20025f856531f17e53602b7819f96d8ddb9",
     "10d-trial-session.js": "23342212d7e59b204f478b0ec71869d53e93d753b645c0494293687631044401",
-    "06-game-legacy.js": "9da7dc08afc3a79e6ae576274acba3e411289f346fbf30f444ed81cbef9842fc"
+    "06-game-legacy.js": "a398bc3019aefdcc5abc2b742a9fed18cac1ec752f5b9080a537d51c0f09f735"
   }
 }

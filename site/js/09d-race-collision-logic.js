@@ -26,7 +26,7 @@ function handleObstacles(c,oldX,oldY,dt) {
    touchedObstacle=true;
    if(c===race.player&&c.jump<=0&&race.time-(c.lastPropHit||-10)>.35){c.lastPropHit=race.time;SND.sfx(cues[o.type]||'impact');}
  }}
- if(stuckRecoveryStep(c,dt,race.time,touchedObstacle))recoverCar(c,'stuck');
+ const labDeck=race.trackId==='lab-finale'&&c.seasonBranch?.s?.labDeck,bt=labDeck?c.seasonBranch.t:null,prev=c.rc39LabProgress; c.rc39LabProgress=labDeck?{s:c.seasonBranch.s,t:bt}:null;const moving=labDeck&&prev?.s===c.seasonBranch.s&&bt-prev.t>.00012&&Math.hypot(c.x-oldX,c.y-oldY)>.3&&c.speed>18;if(moving){c.stuckAnchor=null;c.obstacleStuckSeconds=0;}else if(stuckRecoveryStep(c,dt,race.time,touchedObstacle))recoverCar(c,'stuck');
 }
 function handleCars() {
  const race=getRace();

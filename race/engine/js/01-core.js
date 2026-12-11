@@ -332,7 +332,7 @@
   function breakfastFits(c,t=breakfastProjection(c).t){const B=breakfastBridge,q=breakfastProjection(c),a=angleDiff(c.a??B.angle,B.angle),half=(Math.abs(Math.cos(a))*(c.width||32)+Math.abs(Math.sin(a))*(c.length||45))*.42;return Math.abs(q.lateral)+half<=breakfastHalf(t)+3;}
   // FIX74: entry/launch use full footprint; after landing use the centre of support.
   // Body overhang alone is not a fall. The deck edge and actual gap still reject unsupported cars.
-  function breakfastSupported(c,t=breakfastProjection(c).t){const q=breakfastProjection(c),B=breakfastBridge;return t>=B.deckStart&&t<=1.035&&Math.abs(q.lateral)<=breakfastHalf(t)-2;}
+  function breakfastSupported(c,t=breakfastProjection(c).t){const q=breakfastProjection(c),B=breakfastBridge;const exitToe=c.breakfastRampStage==='deck'&&t>=.94&&c.speed>=0&&Math.abs(angleDiff(c.a,B.angle))<.45;return t>=B.deckStart&&t<=1.035&&Math.abs(q.lateral)<=breakfastHalf(t)+(exitToe?2:-2);}
   function breakfastEntry(c,previous){if(!previous||c.onBridge||c.jump>0||c.jumpCd>0||c.speed<45||Math.abs(angleDiff(c.a,branchAngle))>.95)return false;const a=breakfastProjection(previous),b=breakfastProjection(c);return a.t<=.025&&b.t>=0&&b.t<=.045&&b.t>a.t&&breakfastFits(c,b.t);}
   function breakfastBridgeEvent(c,previous){const B=breakfastBridge,q=breakfastProjection(c),old=breakfastProjection(previous||c),t=q.t;
     if(c.bridgeTakeoff){if(c.jump>0)return 'air';return t>=B.deckStart&&t<=B.deckEnd&&breakfastFits(c,t)?'land':'miss';}

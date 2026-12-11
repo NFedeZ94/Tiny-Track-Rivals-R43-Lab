@@ -19,11 +19,12 @@ function guard(q,anchor,dt,travel,state={}){
  const bridge=G.shortcuts[0],bridgePhase=diff(anchor,bridge.entry),waterStart=d>G.half+30&&G.inPond(q)&&bridgePhase>=-.006&&bridgePhase<=.036&&observed>0&&observed<=28;
  if(state.waterReturn||waterStart){
    const w=state.waterReturn||{anchor,elapsed:0,travel:0},elapsed=w.elapsed+dt,total=w.travel+moved,delta=diff(global.p,w.anchor),end=diff(global.p,bridge.entry);
+   const localReturn=localNearest(q,w.anchor,.055),localDelta=diff(localReturn.p,w.anchor),localEnd=diff(localReturn.p,bridge.entry);
    const continuous=observed<=28&&Math.abs(q.x)<=G.W&&Math.abs(q.y)<=G.H&&q.x>=0&&q.y>=0;
-   const valid=continuous&&elapsed<=3.8&&total<=320&&end>=-.009&&end<=.070&&delta>=-.017&&delta<=.055;
-   const returned=valid&&global.distance<=G.half&&Math.abs(delta)*G.main.length<=total*2.7+65;
-   const remain=valid&&!returned&&(G.inPond(q)||global.distance<=G.half+60);
-   if(returned||remain)return {near:returned?global:near,global,progress:returned?global.p:w.anchor,penalty:false,status:returned?'road':'water-return',elapsed:returned?0:elapsed,wrong:0,budget:0,mismatch:0,credit:0,sample:{x:q.x,y:q.y},waterReturn:returned?null:{anchor:w.anchor,elapsed,travel:total}};
+   const valid=continuous&&elapsed<=3.8&&total<=320&&localEnd>=-.009&&localEnd<=.070&&localDelta>=-.017&&localDelta<=.055;
+   const returned=valid&&localReturn.distance<=G.half&&Math.abs(localDelta)*G.main.length<=total*2.7+65&&Math.abs(diff(global.p,localReturn.p))<.018;
+   const remain=valid&&!returned&&(G.inPond(q)||localReturn.distance<=G.half+60);
+   if(returned||remain)return {near:returned?localReturn:near,global,progress:returned?localReturn.p:w.anchor,penalty:false,status:returned?'road':'water-return',elapsed:returned?0:elapsed,wrong:0,budget:0,mismatch:0,credit:0,sample:{x:q.x,y:q.y},waterReturn:returned?null:{anchor:w.anchor,elapsed,travel:total}};
    return {near,global,progress:w.anchor,penalty:true,status:'respawn',elapsed,wrong:0,budget:0,mismatch:0,credit:0,sample:{x:q.x,y:q.y}};
  }
  const other=Math.abs(diff(global.p,anchor))>.033&&global.distance<G.half&&d>G.half+38;
