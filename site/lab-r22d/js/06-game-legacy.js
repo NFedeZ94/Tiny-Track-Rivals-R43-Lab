@@ -2081,6 +2081,44 @@ function wireMenu(){
  }
  // Vehicle marker preference retired; distinct vehicle colors remain unchanged.
  if(settingsDialog&&matchMedia('(any-pointer:fine)').matches&&!$('ttrKeyboardSettings')){const row=document.createElement('div');row.className='ttr-keyboard-footer';const b=document.createElement('button');b.id='ttrKeyboardSettings';b.type='button';b.className='ttr-settings-text-action';b.textContent='COMANDI TASTIERA';b.setAttribute('aria-haspopup','dialog');b.onclick=openKeyboardPanel;row.append(b);settingsDialog.querySelector('.v11-settings-card').append(row);}
+/* RC39 FIX11: mount from original settings initialization; preserve original controls. */
+(()=>{'use strict';const d=document,$=id=>d.getElementById(id);
+const words={it:['IMPOSTAZIONI','LINGUA','GRAFICA','PREFERENZE','AUDIO','DIAGNOSTICA','ATTIVA','DISATTIVA','COMANDI TASTIERA','Chiudi'],en:['SETTINGS','LANGUAGE','GRAPHICS','PREFERENCES','AUDIO','DIAGNOSTICS','ON','OFF','KEYBOARD CONTROLS','Close'],es:['AJUSTES','IDIOMA','GRÁFICOS','PREFERENCIAS','AUDIO','DIAGNÓSTICO','ACTIVO','INACTIVO','CONTROLES DE TECLADO','Cerrar'],de:['EINSTELLUNGEN','SPRACHE','GRAFIK','OPTIONEN','AUDIO','DIAGNOSE','AKTIV','INAKTIV','TASTATURSTEUERUNG','Schließen'],fr:['PARAMÈTRES','LANGUE','GRAPHISMES','PRÉFÉRENCES','AUDIO','DIAGNOSTIC','ACTIF','INACTIF','COMMANDES CLAVIER','Fermer'],pt:['DEFINIÇÕES','IDIOMA','GRÁFICOS','PREFERÊNCIAS','ÁUDIO','DIAGNÓSTICO','ATIVO','INATIVO','CONTROLOS DO TECLADO','Fechar']};
+const actions={it:['COPIA REPORT','ESPORTA TUTTE LE GARE','COPIA SOLO ANOMALIE','CANCELLA STORICO'],en:['COPY REPORT','EXPORT ALL RACES','COPY ANOMALIES ONLY','CLEAR HISTORY'],es:['COPIAR INFORME','EXPORTAR TODAS LAS CARRERAS','COPIAR SOLO ANOMALÍAS','BORRAR HISTORIAL'],de:['BERICHT KOPIEREN','ALLE RENNEN EXPORTIEREN','NUR ANOMALIEN KOPIEREN','VERLAUF LÖSCHEN'],fr:['COPIER LE RAPPORT','EXPORTER TOUTES LES COURSES','COPIER LES ANOMALIES','EFFACER L’HISTORIQUE'],pt:['COPIAR RELATÓRIO','EXPORTAR TODAS AS CORRIDAS','COPIAR SÓ ANOMALIAS','LIMPAR HISTÓRICO']};
+const lang=()=>window.TTRI18N?.getLang?.()||'it',w=()=>words[lang()]||words.it;
+function el(tag,cls){const n=d.createElement(tag);n.className=cls;return n;}
+function mount(){const dialog=$('retroSettings'),card=dialog?.querySelector('.v11-settings-card'),langButton=$('ttrSettingsLanguageButton'),quality=$('ttrQuality'),mute=$('menuMute'),toggle=$('ttrPerfToggle');
+if(card?.dataset.rc39Settings8)return true;
+const required={card,langButton,quality,mute,toggle};const missing=Object.entries(required).filter(([,n])=>!n).map(([k])=>k);if(quality&&quality.tagName!=='BUTTON')missing.push('qualityButton');
+if(missing.length){window.TTRSettingsMount11={ok:false,missing};return false;}
+const head=card.querySelector('.v11-settings-head'),title=head?.querySelector('b'),cross=$('closeSettings'),common=card.querySelector('.ttr-v66-settings-common'),volumes=card.querySelector('.audio-settings'),row=card.querySelector('.ttr-quality-row'),prefs=$('rc39uiPreferences'),keyboard=$('ttrKeyboardSettings');
+const absent=Object.entries({head,title,cross,common,volumes,row}).filter(([,n])=>!n).map(([k])=>k);if(absent.length){window.TTRSettingsMount11={ok:false,missing:absent};return false;}
+// Do not depend on the exact tag or class of a wrapper created by another UI pass.
+const oldLanguage=langButton.closest('.ttr-v66-language'),oldGraphics=quality.closest('.ttr-quality-select');
+const language=oldLanguage||el('div','ttr-v66-language'),graphics=oldGraphics||el('div','ttr-quality-select');
+if(!oldLanguage)language.append(langButton);if(!oldGraphics)graphics.append(quality);
+const home=el('div','rc39s-home'),audio=el('section','rc39s-detail rc39s-audio'),diag=el('section','rc39s-detail rc39s-diagnostic');home.dataset.view='home';audio.dataset.view='audio';diag.dataset.view='diagnostic';
+let view='home',last=null,locale='';const sections={home,audio,diagnostic:diag};
+function choice(node,index){const box=el('div','rc39s-choice'),label=el('span','rc39s-label');label.dataset.word=index;box.append(label,node);return box;}
+function launcher(id,index){const b=el('button','rc39s-launch'),label=el('span','rc39s-label'),value=el('span','rc39s-value');b.type='button';b.id=id;label.dataset.word=index;b.append(label,value);b.setAttribute('aria-haspopup','dialog');return b;}
+const ab=launcher('rc39AudioSettings',4),db=launcher('rc39DiagnosticSettings',5);
+// Original language and graphics buttons keep their handlers and their focus-return targets.
+language.querySelector('span')?.remove();graphics.querySelector(':scope > span')?.remove();
+home.append(choice(language,1),choice(graphics,2),ab,db);if(prefs){prefs.classList.add('rc39s-pref');home.append(prefs);}if(keyboard){const old=keyboard.parentElement;keyboard.classList.add('rc39s-keyboard');head.insertBefore(keyboard,cross);if(old?.classList.contains('ttr-keyboard-footer'))old.remove();}
+// Five full-width rows in DOM order. The optional desktop keyboard command is a separate header shortcut.
+for(const box of home.querySelectorAll('.rc39s-choice')){const b=box.querySelector('button');box.addEventListener('click',e=>{if(!b||b.contains(e.target))return;e.preventDefault();b.click();});}
+audio.append(common,volumes);diag.append(row);card.append(home,audio,diag);card.dataset.rc39Settings8='1';
+function refresh(){const t=w();for(const n of home.querySelectorAll('[data-word]')){const v=t[+n.dataset.word];if(n.textContent!==v)n.textContent=v;}const a=ab.querySelector('.rc39s-value'),b=db.querySelector('.rc39s-value');const av=(window.TTRSound?.getSettings?.().muted??mute.getAttribute('aria-pressed')==='true')?'OFF':'ON',bv=toggle.checked?t[6]:t[7];if(a.textContent!==av)a.textContent=av;if(b.textContent!==bv)b.textContent=bv;if(prefs&&prefs.textContent!==t[3])prefs.textContent=t[3];if(keyboard&&keyboard.textContent!==t[8])keyboard.textContent=t[8];if(locale!==lang()){locale=lang();const label=toggle.closest('label')?.querySelector('span');if(label)label.textContent=t[5];['ttrPerfCopy','ttrPerfExport','ttrPerfAnomalies','ttrPerfHistoryClear'].forEach((id,i)=>{const n=$(id);if(n)n.textContent=(actions[locale]||actions.it)[i];});}const name=t[view==='audio'?4:view==='diagnostic'?5:0];if(title.textContent!==name)title.textContent=name;cross.setAttribute('aria-label',t[9]);}
+function show(v,focus=true){view=v;for(const [k,n] of Object.entries(sections))n.hidden=k!==v;card.dataset.settingsView=v;if(keyboard)keyboard.hidden=v!=='home';refresh();if(focus)(v==='home'?last||cross:cross).focus({preventScroll:true});}
+ab.onclick=()=>{last=ab;show('audio');};db.onclick=()=>{last=db;show('diagnostic');};
+// The existing X closes Settings from home; from a child it returns to home. Existing
+// language/graphics/clear-history choice dialogs keep their own Escape handling.
+dialog.addEventListener('click',e=>{if(view!=='home'&&e.target.closest?.('#closeSettings')){e.preventDefault();e.stopImmediatePropagation();show('home');}},true);
+dialog.addEventListener('keydown',e=>{if(e.key==='Escape'&&view!=='home'&&!dialog.querySelector('.ttr-settings-choice-layer')){e.preventDefault();e.stopImmediatePropagation();show('home');}},true);
+new MutationObserver(()=>{if(!dialog.open){last=null;show('home',false);}else refresh();}).observe(dialog,{attributes:true,attributeFilter:['open']});
+new MutationObserver(refresh).observe(langButton,{childList:true,subtree:true,characterData:true});new MutationObserver(refresh).observe(mute,{attributes:true,attributeFilter:['aria-pressed']});toggle.addEventListener('change',refresh);mute.addEventListener('click',()=>queueMicrotask(refresh));show('home',false);window.TTRSettingsMount11={ok:true,rows:home.children.length,preferences:!!prefs,source:'settings-init'};return true;}
+if(!mount())console.warn('TTR FIX11 settings mount',window.TTRSettingsMount11);
+})();
  if($('closeSettings'))$('closeSettings').onclick=()=>{$('retroSettings').open=false;setting?.focus();SND.sfx('select');};
  // Vehicle selection is exclusively handled by garageSelect (no global car selector).
  const nav=[...document.querySelectorAll('.retro-option')];nav.forEach((el,i)=>{
@@ -2630,5 +2668,3 @@ window.TTRDebug={
  const before=c.shortcutRespawns||0;update(1/60);return {before,after:c.shortcutRespawns||0,phase:c.p,expectedPhase:from};
 },getRouteAudit:()=>race?{anchor:race.player.auditP,travel:race.player.auditTravel,p:race.player.p,penalties:race.player.shortcutRespawns||0,pinch:race.player.routePinch,stable:race.player.routeStableP}:null,getOilSpin:()=>race?{left:race.player.oilSpin||0,heading:race.player.a,slip:race.player.slip}:null,getGrid:()=>race?.cars.map(c=>({x:c.x,y:c.y,p:c.p,id:c.id})),version:'0.13.6.162',getAudioStatus:()=>SND.status(),getCars:()=>race?.cars.map(c=>({id:c.id,x:c.x,y:c.y,speed:c.speed,slip:c.slip,claw:c.claw,p:c.p,stuckTime:c.stuckTime,hitVX:c.hitVX,hitVY:c.hitVY})),getState:()=>race?{mode:race.mode,oilCount:race.oils.length,playerSlip:race.player.slip,lap:race.player.lapsCompleted,position:race.player.p,x:race.player.x,y:race.player.y,angle:race.player.a,speed:race.player.speed,camX,camY,scale,jump:race.player.jump,car:race.player.profile.id,checkpoint:race.player.flags.slice(),pickupCount:race.pickups.length,pickupSegments:race.pickups.map(p=>p.segment),pickupTypes:race.cars.map(c=>c.item),loading:!$('loadingTrack').hidden,carCount:race.cars.length,offtrack:race.player.offtrack,offtrackSeconds:race.player.offtrackSeconds,spoonCd:race.player.spoonCd,shortcutRespawns:race.player.shortcutRespawns||0,claw:race.player.claw,clawTargetId:race.player.clawTarget?.id??null}:null,start:mode=>initRace(mode||'race')};
 })();
-
-
