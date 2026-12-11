@@ -44,7 +44,7 @@ function createCar(index,p,t=0,slot=index){const base=profiles[((p%profiles.leng
 function assignDuplicateAccents(){
  const race=getRace();if(!race?.cars)return;
  const cars=[...race.cars].sort((a,b)=>a.id-b.id);
- const keys=race.mode==='online'?duplicateArtPlan(cars.map(c=>c.profile.id)):cars.map(c=>c.profile.id);
+ const keys=(race.mode==='online'||race.careerV2?.forcedCar)?duplicateArtPlan(cars.map(c=>c.profile.id)):cars.map(c=>c.profile.id);
  for(let i=0;i<cars.length;i++){const c=cars[i],id=c.profile.id,requested=keys[i],key=/_color[4-7]$/.test(requested)&&!window.TTRArt70?.peek(requested)?requested.replace(/_color([4-7])$/,(_,n)=>Number(n)===4?'':'_color'+(Number(n)-4)):requested,match=key.match(/_color([1-7])$/);c.variantSprite=match?key:null;c.variantAccent=match?(window.TTRArt70?.paintColor(key)||duplicateColourSchemes[id]?.[Number(match[1])-1]||null):null;c.variantLabel='';}
 }
  return Object.freeze({createCar,assignDuplicateAccents});

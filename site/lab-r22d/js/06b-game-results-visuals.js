@@ -48,7 +48,7 @@ function ttrDrawResultThumbnail(canvas,car,TTRShowroomStarts){
  const w=canvas.width,h=canvas.height;
  ctx.clearRect(0,0,w,h);
  
- const id=car.profile.id,assets=window.TTRAssets?.images||{};
+ const id=car.profile.id,assets=window.TTRAssets?.images||{};const gold=window.TTRR37Livery?.raceImage(car);if(gold?.naturalWidth===1024&&gold.naturalHeight===512){const f=window.TTRArt70?.frame(id,-Math.PI/2)??0,z=Math.min(w/128,h/128),dw=128*z;ctx.drawImage(gold,(f%8)*128,Math.floor(f/8)*128,128,128,(w-dw)/2,(h-dw)/2,dw,dw);return;}
  const atlas=assets[id+'_turntable'];
  let source=null;
  const poster=assets[id+'_presentation'];

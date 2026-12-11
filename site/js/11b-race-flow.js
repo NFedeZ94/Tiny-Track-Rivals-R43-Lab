@@ -22,9 +22,13 @@
   c.careerLapTotals=now;rows.push(row);
  }
  function recordCareerResult(race,c,place,racerCount){
+ if(race.careerV2?.eventMode==='elimination'){
+ if(!race.finished||race.careerRecorded)return null;race.careerRecorded=true;const e=race.careerV2,rows=race.careerV2Rounds||[],totals={};for(const k of ['respawns','failed','shortcuts','boxPasses','pickups','ballHits','oilHits','coneHits','cableHits','environmentContacts'])totals[k]=rows.reduce((n,r)=>n+(r[k]||0),0);
+ return window.TTRCareer?.recordResult({mode:'career',finished:true,careerVersion:2,eventMode:'elimination',laps:0,place,racerCount,trackIndex:e.index,trackId:e.trackId,boss:e.boss,carId:c.profile.id,opponentId:race.cars.find(v=>v!==c)?.profile.id,playerId:c.id,scores:[...race.elim.points],roundRows:rows,...totals});
+ }
   if(race.mode!=='career'||!c.done||race.careerRecorded)return null;
   race.careerRecorded=true;
-  return window.TTRCareer?.recordResult({mode:'career',finished:true,laps:c.lapsCompleted,place,racerCount,
+  return window.TTRCareer?.recordResult({mode:'career',finished:true,...(race.careerV2?{careerVersion:2,eventMode:'race'}:{}),laps:c.lapsCompleted,place,racerCount,
    trackIndex:race.trackIndex,trackId:race.trackId,boss:race.careerBoss===true,opponentId:race.cars.find(v=>v!==c)?.profile.id,carId:c.profile.id,respawns:c.shortcutRespawns||0,pickups:race.careerStats?.pickups||0,shortcuts:c.shortcutCompleted||0,boxPasses:c.boxPasses||0,labRack:c.careerLabRack||0,labGlass:c.careerLabGlass||0,clipHits:c.deskClipHits||0,cableHits:c.sofaCableHits||0,coneHits:c.garageConeHits||0,
    lapRows:(c.careerLapRows||[]).map(r=>({...r})),failed:(c.shortcutFailed||0)+(c.careerBreakfastMisses||0),oilHits:c.oilHits||0,environmentContacts:c.environmentContacts||0,ballHits:c.environmentBallHits||0,turbos:race.careerStats?.turbos||0,oils:race.careerStats?.oils||0,claws:race.careerStats?.claws||0});
  }

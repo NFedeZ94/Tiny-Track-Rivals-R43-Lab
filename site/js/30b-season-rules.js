@@ -49,7 +49,7 @@ function make(d,index){
    const entryFit=fits(c,b,s,refined?22:12),entryGrace=refined&&candidate.t<.30&&b.t<.32&&n.distance<=w+14&&b.distance<=s.halfWidth+26&&continuous;
    if(!continuous||b.t>.76||(!entryFit&&!entryGrace)){c.seasonCandidate=null;candidate=null;}
    else{candidate.travel+=Math.min(m,45);candidate.t=b.t;
-    if(entryFit&&b.t>.13&&n.distance>w-14){active=c.seasonBranch=candidate;c.seasonCandidate=null;c.onBridge=!s.groundPass;c.shortcutEntered=(c.shortcutEntered||0)+1;if(!s.groundPass)SND?.sfx('ramp');}
+    if(entryFit&&b.t>.13&&n.distance>w-14&&(race.certifiedCareer||race.mode==='trial'||s.id!=='hidden-planter-alley'||(Math.cos(angle(c.a,b.a))>.65&&b.distance<=prev.distance+2&&fits(c,b,s,8)))){active=c.seasonBranch=candidate;c.seasonCandidate=null;c.onBridge=!s.groundPass;c.shortcutEntered=(c.shortcutEntered||0)+1;if(!s.groundPass)SND?.sfx('ramp');}
    }
   }
   if(active){s=active.s;b=s.near(c);

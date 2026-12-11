@@ -32,7 +32,7 @@ function localHorizon(previous,target,latest,dt,special=false,maxExtra=100){
  if(previous<latest-180)return Math.max(previous,desired);
  return Math.max(previous,Math.min(limit,previous+clamp(dt*1000,0,100)*Math.min(1+clamp((desired-previous)*.004,-.22,.12),clamp((limit-previous)/35,.30,1.12))));
 }
-function replayLead(tick,previousMs,rtt,debt,near){const latest=tick*1000/60,cap=debt>250?55:100;return clamp(Number.isFinite(previousMs)?previousMs-latest:clamp((rtt??90)/2,0,20),0,cap);}
+function replayLead(tick,previousMs,rtt,debt,near){const latest=tick*1000/60,cap=debt>250?55:near?70:100;return clamp(Number.isFinite(previousMs)?previousMs-latest:clamp((rtt??90)/2,0,20),0,cap);}
 function followPlayback(prev,target,limit,dt,near=false){const catchup=!near&&target-prev>80&&limit-100-prev>=90;const advance=clamp(dt*1000,0,100)*(1+clamp((target-prev)*.003,-.30,catchup?.18:.08));return Math.max(prev,Math.min(limit,prev+advance));}
 function correctionLimit(speed,near=false){return clamp(Math.abs(speed)*(near?.18:.26),18,near?48:78);}
 // Shape-preserving Hermite interpolation: tangents are derived from actual

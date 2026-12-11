@@ -474,3 +474,19 @@ html body #r28Panel .rc39-preferences-card .r28-setting>span{font-size:clamp(10p
 html body #r28Panel .rc39-preferences-card .rc25-select-trigger{font-size:clamp(10px,2.55vh,14px)!important;}
 html body #r28Panel .rc39-preferences-card .rc39-marker-controls button{font-size:clamp(9px,2.35vh,13px)!important;}
 html body .rc25-select-card>header h3{text-transform:uppercase!important;font-style:italic!important;}
+
+/* RC39 FIX15: online controls and results, scoped to their owners. */
+html body #r24Panel .r24-card>.r44-online-wait{position:static!important;inset:auto!important;transform:none!important;width:100%;max-width:100%;box-sizing:border-box;display:flex;justify-content:space-between;margin:0;padding:4px 8px;min-height:0;font:700 clamp(10px,2.6vh,15px)/1.2 system-ui;background:#30264f;border:1px solid #e4bc62;border-radius:2px!important;}
+html body #r24Panel .r24-card:has(>.r44-online-wait)>.r44-quality{display:none!important;}
+html body #controls #brake::before{content:none!important;display:none!important;background:none!important;}
+html body #controls #brake .rc39-pedal-fallback{display:none!important;}
+html body #hud #pauseBtn[aria-label="Esci dalla gara online"]{font-size:clamp(10px,2.8vh,16px)!important;line-height:1!important;letter-spacing:0!important;white-space:nowrap;box-sizing:border-box;padding:4px 8px!important;min-width:3.5em!important;width:auto!important;max-width:none!important;overflow:hidden;text-align:center;}
+html body #screen .resultsPanel .results :is(tr,td){border-color:var(--ttr-ui-border,#e4bc62)!important;}
+html body #screen .resultsPanel .results .result-car-thumb{background:#30264f!important;border:1px solid var(--ttr-ui-border,#e4bc62)!important;border-radius:2px!important;}
+html body #screen .resultsPanel .menu-row :is(#again,#toMenu,#r24ReturnLobby){background:var(--ttr-ui-tile,#392e58)!important;border:2px solid var(--ttr-ui-border,#e4bc62)!important;border-radius:2px!important;color:var(--ttr-ui-text,#ffe7a4)!important;box-shadow:none!important;font:900 clamp(10px,2.7vh,16px)/1.1 system-ui!important;text-transform:uppercase;min-height:clamp(28px,6.8vh,40px)!important;padding:4px 12px!important;}
+html body #screen .resultsPanel .menu-row #r24ReturnLobby,html body #screen .resultsPanel:not(:has(#r24ReturnLobby)) .menu-row #again{background:var(--ttr-ui-selected,linear-gradient(#fff0a0,#ff9716))!important;border-color:#fffad5!important;color:var(--ttr-ui-selected-text,#201831)!important;}
+html body #screen .resultsPanel h2 .rc39-result-avatar{display:inline-flex;align-items:center;vertical-align:middle;margin-right:.45em;}
+html body #screen .resultsPanel h2 .rc39-result-avatar .r29-portrait{width:clamp(30px,8vh,46px)!important;height:clamp(30px,8vh,46px)!important;border:2px solid #e4bc62!important;border-radius:2px!important;overflow:hidden;}
+html body #screen .resultsPanel h2 .rc39-result-avatar img{width:100%;height:100%;object-fit:contain;}
+html body #screen .resultsPanel h2 .rc39-result-medal{display:inline-flex;width:1.15em;height:1.35em;vertical-align:middle;margin-left:.35em;}
+html body #screen .resultsPanel h2 .rc39-result-medal svg{width:100%;height:100%;}

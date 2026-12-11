@@ -10,7 +10,12 @@ function recoverCar(c,reason='edge'){
 
  const anchor=c.routePinch?.phase??c.lastCheckpoint??c.lastP??0;
  let safe=c.routePinch?.safe||c.offtrackEntry||c.lastValidPosition||{...trackPoint(anchor),p:anchor,a:tangent(anchor),speed:42,laps:c.lapsCompleted,flags:c.flags.slice(),elimDistance:c.elimDistance};
- let p=mod(safe.p||0,1);if((reason==='cup-cut'||reason==='junction-cut'||reason==='route-cut')&&c.previousValidPosition&&c.previousValidPosition.laps===safe.laps&&mod(p-c.previousValidPosition.p,1)<.10){p=c.previousValidPosition.p;safe=c.previousValidPosition;}if(reason==='cup-cut'&&!safe.mugApexPassed&&p>.30&&p<.44)p=.21;const place=trackPoint(p);
+ let p=mod(safe.p||0,1);if((reason==='cup-cut'||reason==='junction-cut'||reason==='route-cut')&&c.previousValidPosition&&c.previousValidPosition.laps===safe.laps&&mod(p-c.previousValidPosition.p,1)<.10){p=c.previousValidPosition.p;safe=c.previousValidPosition;}if(reason==='cup-cut'&&!safe.mugApexPassed&&p>.30&&p<.44)p=.21;if(race&&!race.certifiedCareer&&race.mode!=='trial'&&['laundry-slide','giardino-mini-gp','garage-grid','colazione-turbo','terrazza-veloce'].includes(race.trackId)&&safe.laps===c.lapsCompleted){
+ const prev=c.fix16Recovery,repeat=prev&&prev.lap===safe.laps&&race.time>=prev.at&&race.time-prev.at<10&&Math.abs(p-prev.anchor)<.045;
+ const laundry=race.trackId==='laundry-slide'&&reason==='stuck'&&Math.abs(p-.341)<.035;
+ if((laundry||repeat)&&p>.025){const old=p;p=Math.max(.001,p-(repeat?.035:.024));let retreat=0,last=trackPoint(p);for(let i=1;i<=12;i++){const q=trackPoint(p+(old-p)*i/12);retreat+=Math.hypot(q.x-last.x,q.y-last.y);last=q;}safe={...safe,p,flags:(safe.flags||[]).map((v,i)=>v&&p>=[.25,.50,.75][i]),elimDistance:Number.isFinite(safe.elimDistance)?Math.max(0,safe.elimDistance-retreat):safe.elimDistance};c.fix16Recovery={at:race.time,lap:safe.laps,anchor:old};}
+ else c.fix16Recovery={at:race.time,lap:safe.laps,anchor:p};
+ }const place=trackPoint(p);
  c.x=place.x;c.y=place.y;c.a=tangent(p);c.p=p;c.lastP=p;
  c.lapsCompleted=safe.laps??c.lapsCompleted;c.flags=(safe.flags||c.flags).slice();
  c.lastValidPosition={x:c.x,y:c.y,p,a:c.a,laps:c.lapsCompleted,flags:c.flags.slice(),mugApexPassed:!!safe.mugApexPassed,elimDistance:safe.elimDistance};c.lastCheckpoint=p;c.previousValidPosition=null;

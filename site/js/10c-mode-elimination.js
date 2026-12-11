@@ -45,6 +45,7 @@ function awardEliminationPoint(winner){const race=getRace();const I18N=getI18N()
  e.restartPhase=Number.isFinite(near.p)?near.p:winner.p;
  e.restartWorld={x:winner.x,y:winner.y};
  e.state='celebration';e.winner=winner.id;e.points[winner.id]++;e.roundsCompleted++;
+ if(race.careerV2){const c=race.player;race.careerV2Rounds.push({winner:winner.id,order:[...e.lastRoundOrder],respawns:c.shortcutRespawns||0,failed:c.shortcutFailed||0,shortcuts:c.shortcutCompleted||0,boxPasses:c.boxPasses||0,pickups:c.pickupsCollected||0,ballHits:c.environmentBallHits||0,oilHits:c.oilHits||0,coneHits:c.garageConeHits||0,cableHits:c.sofaCableHits||0,environmentContacts:c.environmentContacts||0});}
  const final=e.points[winner.id]>=e.goal;e.celebrationDuration=final?3.4:2.2;e.timer=e.celebrationDuration;
  e.celebrationRendered=false;e.celebrationAudioRetry=false;e.celebrationAudioWinner=winner.id;e.celebrationJingle=final?'victoryJingle':'elimPoint';
  winner.elimCelebration=1.56;race.oils=[];SND.stopMusic();

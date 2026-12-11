@@ -86,7 +86,7 @@ if(race?.mode==='online'&&onlineSession?.host&&c.id!==0){const net=onlineHostInp
  ]);
  function skillFor(race){
    const f=race.aiFactor||1;
-   if(race.mode!=='career'&&!race.certifiedCareer)return skillProfiles[f<.95?0:f<1.1?1:2];
+   if(race.mode!=='career'&&!race.certifiedCareer){if((race.mode==='race'||race.mode==='elimination')&&!race.tutorial&&f>=.9&&f<.95){const a=skillProfiles[0],b=skillProfiles[1],u=2/3;if(race.aiSkillProfile?.factor===f)return race.aiSkillProfile.profile;const profile=Object.fromEntries(Object.keys(a).map(k=>[k,a[k]+(b[k]-a[k])*u]));race.aiSkillProfile={factor:f,profile};return profile;}return skillProfiles[f<.95?0:f<1.1?1:2];}
    if(race.aiSkillProfile?.factor===f)return race.aiSkillProfile.profile;
    const t=clamp((f-.8)/.33,0,1)*2,i=Math.min(1,Math.floor(t)),u=t-i;
    const a=skillProfiles[i],b=skillProfiles[i+1],profile=Object.fromEntries(Object.keys(a).map(k=>[k,a[k]+(b[k]-a[k])*u]));race.aiSkillProfile={factor:f,profile};return profile;

@@ -7,7 +7,7 @@
     "07b-race-powerups-logic.js": "d12e43c76c40f37c8991ee4048152ba6f09f1aca5c2aa49e034ec176037608b4",
     "07e-racing-intelligence.js": "e94f44100056250ec4a3417f7f003fc6962743299161f88cf7bada32f815f008",
     "07c-race-driver-logic.js": "7579f667f3b61a288a047c2fa9866e9f61193aa12062c69a380d0a45c5fbdf94",
-    "07d-race-safety-logic.js": "6d73636b9684b2f5620c9a51b7bbac579a2b72985cd22e7e9a904eceab8a89e5",
+    "07d-race-safety-logic.js": "1f245b8e1f1fef0597f0124cd9dfd7d66948713cd02a567c78790556cec11d7c",
     "08a-race-progress-logic.js": "343681f00e5f0ef3b7ec392f5455ee257175c03efcfd4d0a2e46c5e3de7a5a15",
     "08b-race-timing-logic.js": "183e5467d9161bdfc57089aa4ff85c557e08a7a9b08ba75fed3cba31cfaaf254",
     "09a-race-cpu-logic.js": "dda9bb65307fe1da24c948bdc8f8464a0a91985a8f8ca7decd1d5d42c9ad6c05",
@@ -20,7 +20,7 @@
     "15b-box-biliardo-rules.js": "0bb6fa6fc3b1e9e2d6c7a5dc330573094fa461478864b2343427160668388f1e",
     "16-desk-drift-track.js": "4842584368c590885d84fe215e2de3d3a2def54d2d0d7974ed15a9528e7e817d",
     "20-garage-grid.js": "fafe5f776e74f6e1d1a7983c87fca6803aa29d6abebbef133233be7b6b60a7b4",
-    "16b-desk-drift-rules.js": "5393ab45952215435ee514cadf90c5eabeafc61f04bcd967a70c6aa469ea7e8f",
+    "16b-desk-drift-rules.js": "708896d21280b8b9c951f93fe8b3a786a77ddcce4f88571ee280005fdf2349d0",
     "17-bagno-sprint-track.js": "b8f5c5c293c3ca26b074292dede5450de3766b5cafb5dbb04e1b9fe9965e2368",
     "17b-bagno-sprint-rules.js": "6b62ac41b3b326de4c67b1848165baeac6ca43ed0f8766a4cbfe2c55a3167a87",
     "18-diagnostics-history.js": "84e0766a68b50ae2df147e9aab393b066b5b6217efc6739fe859491f4239c0fd",
@@ -35,9 +35,9 @@
     "29b-sofa-loop-rules.js": "3afa1423043111881b959263c760d9dcf333fff80a024de17b6e40a4e494c013",
     "29c-sofa-loop-visuals.js": "20b3ed5166b1bc2ea56f76cf4316dde5049e2681b415e506ae8fca144145689c",
     "30-season-tracks.js": "5af73d7c72e96ab2172466ed036d2350f9f66b99f1c3b12272a3c3446893521a",
-    "30b-season-rules.js": "0613870421ed39803662d1eb294d64eebbd3afc57f045a18d9fcdab873f2c9bc",
+    "30b-season-rules.js": "d3717cfa39ee817005e72edde23f68243fc0372b424189f2082b82a4206285be",
     "10c-mode-elimination.js": "b5fe796b4a2da381439184d48426b20025f856531f17e53602b7819f96d8ddb9",
     "10d-trial-session.js": "23342212d7e59b204f478b0ec71869d53e93d753b645c0494293687631044401",
-    "06-game-legacy.js": "a398bc3019aefdcc5abc2b742a9fed18cac1ec752f5b9080a537d51c0f09f735"
+    "06-game-legacy.js": "c15da488e2e187b306bd298baca79c5acc1425d9e489c7081a63dc4cab4a3431"
   }
 }

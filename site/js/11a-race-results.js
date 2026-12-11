@@ -13,7 +13,7 @@
   }
 
 function ttrResultCarCell(car,isPlayer=false){
- const d=window.TTRR45Drivers?.identity(car,getRace(),getMembers?.()),accent=window.TTRR45Drivers?.color(car.id,isPlayer)||car.profile.color;
+ const d=window.TTRR45Drivers?.identity(car,getRace(),getMembers?.()),accent=window.TTRR37Livery?.raceImage(car)?'#d9a83b':(car.variantAccent||car.profile.color);
  const driver=d?`<span class="r45-result-driver"><img class="r45-driver-avatar" src="${window.TTRR29Core.avatarPath(d.avatar)}" alt=""><span class="r45-driver-name">${window.TTRR45Drivers.escape(d.name)}</span>${d.cpu?'<span class="r45-cpu-tag">CPU</span>':''}</span>`:'';
  return `<span class="result-car-identity"><canvas class="result-car-thumb" data-racer-id="${car.id}" width="192" height="108" aria-hidden="true"></canvas><span class="result-car-label"><span class="variantDot" style="background:${accent}" aria-hidden="true"></span><span class="result-car-name">${car.profile.name}</span>${driver}</span></span>`;
 }
@@ -29,9 +29,9 @@ function ttrRenderResultThumbnails(panel,completedRace){
 }
 function showEliminationResults(){
  const race=getRace();if(!race||race.mode!=='elimination')return;
- const e=race.elim;const sorted=race.cars.slice().sort((a,b)=>(e.points[b.id]-e.points[a.id])||(a.id-b.id));
+ const e=race.elim;const sorted=race.cars.slice().sort((a,b)=>(e.points[b.id]-e.points[a.id])||(race.careerV2?e.lastRoundOrder.indexOf(b.id)-e.lastRoundOrder.indexOf(a.id):a.id-b.id));
  const champion=sorted[0];const won=champion===race.player;
- const completedRace=race,place=sorted.indexOf(race.player)+1;resultMusic(race,won?'victoryJingle':place<=3?'podiumJingle':'defeatJingle','menuCalm');
+ const completedRace=race,place=sorted.indexOf(race.player)+1;const award=race.careerV2?flow.recordCareerResult(race,race.player,place,sorted.length):null;resultMusic(race,won?'victoryJingle':place<=3?'podiumJingle':'defeatJingle','menuCalm',award?.newUnlocks?.length?()=>window.TTRCareer?.showRewards():null);
  const panel=document.createElement('div');panel.className='panel resultsPanel compact elimResults';
  panel.innerHTML=`<div class="flag-tape"></div><p class="eyebrow">${window.TTRI18N.ui("ELIMINAZIONE")} · ${String(window.TTRTrackCatalog?.find(t=>t.id===race.trackId)?.name||'—').toUpperCase()}</p><h2>${won?window.TTRI18N.ui("VITTORIA!"):window.TTRI18N.ui("FINE SFIDA")}</h2><p class="sub">${champion.profile.name} · ${e.points[champion.id]} ${window.TTRI18N.ui("punti")} · ${e.roundsCompleted} ${window.TTRI18N.ui("manche")}</p>
  <table class="results compact"><tbody>${sorted.map((c,i)=>`<tr class="${c===race.player?'me':''}"><td>${i+1}°</td><td class="result-car-td">${ttrResultCarCell(c,c===race.player)}</td><td><b>${e.points[c.id]} / ${e.goal} pt.</b></td></tr>`).join('')}</tbody></table>
@@ -40,7 +40,7 @@ function showEliminationResults(){
  $('screen').innerHTML='';$('screen').appendChild(panel);$('screen').hidden=false;$('screen').style.display='flex';
  $('controls').style.display='none';$('hud').style.display='none';hideEliminationUI();
  ttrRenderResultThumbnails(panel,completedRace);
- const actions=flow.resultActions('elimination',navigation);$('again').onclick=actions.again;$('toMenu').onclick=actions.toMenu;
+ const actions=flow.resultActions(race.careerV2?'career':'elimination',navigation);$('again').onclick=actions.again;$('toMenu').onclick=actions.toMenu;
 }
 
 function showResults(){

@@ -18,7 +18,7 @@ function localPlayback(t,now,rtt,dt,debt=0){if(t.lastTick===null)return null;con
  if(t.localPlay===null)t.localPlay=Math.min(target,latest+65);else{const step=clamp(dt*1000,0,100),prev=t.localPlay,rate=1+clamp((target-prev)*.002,-.30,.08);t.localPlay=Math.max(prev,Math.min(limit,prev+step*rate));if(step>0&&t.localPlay<=prev+1e-6)t.localHeldFrames++;}return t.localPlay;}
 // Replay from the snapshot tick to the visual clock using server-acknowledged
 // controls and timestamped outstanding inputs; the physics server is unchanged.
-function replayLead(tick,previousMs,rtt,debt,near){const latest=tick*1000/60,cap=debt>250?55:near?85:130;return clamp(Math.max(clamp((rtt??90)/2,0,65),Number.isFinite(previousMs)?previousMs-latest:0),0,cap);}
+function replayLead(tick,previousMs,rtt,debt,near){const latest=tick*1000/60,cap=debt>250?55:near?70:115;return clamp(Math.max(clamp((rtt??90)/2,0,65),Number.isFinite(previousMs)?previousMs-latest:0),0,cap);}
 function followPlayback(prev,target,limit,dt){const advance=clamp(dt*1000,0,100)*(1+clamp((target-prev)*.003,-.30,.08));return Math.max(prev,Math.min(limit,prev+advance));}
 function correctionLimit(speed,near=false){return clamp(Math.abs(speed)*(near?.18:.26),18,near?48:78);}
 function pose(frames,target,maxExtra=100){if(!frames?.length||target===null)return null;let i=0;while(i<frames.length-2&&frames[i+1].ms<=target)i++;const a=frames[i],b=frames[i+1];if(!b||target<=a.ms){if(b||target<=a.ms)return a;}if(b&&target<=b.ms){const u=clamp((target-a.ms)/(b.ms-a.ms||1),0,1);return {x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,a:a.a+angle(b.a,a.a)*u,s:a.s+(b.s-a.s)*u,visual:blendVisual(a.visual,b.visual,u)};}
