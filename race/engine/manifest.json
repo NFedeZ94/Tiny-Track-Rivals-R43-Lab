@@ -1,7 +1,7 @@
 {
   "build": "R22C.1-engine-candidate",
   "modules": {
-    "01-core.js": "be56e535cc092db7230ee895e84e27d87f77f19c3012a2c3d60f5158034a9fbe",
+    "01-core.js": "79d4748be6bc9dd3613bb2b8ee137f9a533288a2ff23771db222f0bbf440fb56",
     "25-r15m14-sizing.js": "45ad1c90cd3a6bf359197d1767b02a15a93157193da2ace7959a0bb1b1e19fdb",
     "07a-race-grid-logic.js": "11b72e59c6856403a6c97fe77d8c996e88591b966d1e95988c1b19693902b0fd",
     "07b-race-powerups-logic.js": "d12e43c76c40f37c8991ee4048152ba6f09f1aca5c2aa49e034ec176037608b4",

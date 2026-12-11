@@ -150,9 +150,12 @@ function onlineCloseConnection(){
  if(sock){if(sock.readyState===WebSocket.OPEN)try{sock.send(JSON.stringify({type:'leave',ruleset:'R45-DRIVING-C6'}))}catch(e){};sock.onclose=null;sock.onmessage=null;sock.onerror=null;sock.onopen=null;sock.close();}
  $('onlineGameTag').style.display='none';$('onlineGameTag').classList.remove('reconnecting');
 }
+let rc39uiAudioPending=false,rc39uiAudioRequest=0;
+function rc39uiLobbyMusic(force=false){const modal=$('onlineModal');if(!modal||modal.hidden||rc39uiAudioPending&&!force||SND.getSettings().muted)return;const request=++rc39uiAudioRequest;rc39uiAudioPending=true;SND.unlock().then(ok=>{if(request!==rc39uiAudioRequest||!ok||modal.hidden||SND.getSettings().muted)return;try{if(window.TTRR44Embedded?.active())parent.TTRR44Audio?.pause();}catch(_){}SND.fadeMusic?.(1);SND.music('onlineLobby');}).catch(()=>{}).finally(()=>{if(request===rc39uiAudioRequest)rc39uiAudioPending=false;});}
+for(const type of ['pointerdown','touchend','click','keydown'])document.addEventListener(type,()=>{if(!$('onlineModal')?.hidden)rc39uiLobbyMusic(true);},true);
 function onlineOpenPanel(connect=true){
 
- $('onlineModal').hidden=false;SND.unlock().then(ok=>{if(ok&&!$('onlineModal').hidden)SND.music('onlineLobby');});
+ $('onlineModal').hidden=false;rc39uiLobbyMusic();
  // Retire obsolete manual server preferences; never use them for connection.
  try{localStorage.removeItem('ttr_online_beta_server');}catch(_){}
  $('onlineName').value=localStorage.getItem('ttr_online_name')||'';
@@ -165,8 +168,8 @@ function onlineChooseCapacity(n){if(![2,4,6,8].includes(n)||$('onlineCapacity').
 // FIX14: keep select values as protocol state, use game-owned option dialogs for touch and keyboard.
 function onlineSyncSelectors(){for(const id of ['onlineTrack','onlineCar']){const sel=$(id),btn=$(id+'Arcade');if(!sel||!btn)continue;btn.textContent=sel.selectedOptions[0]?.textContent||'—';btn.disabled=sel.disabled;}}
 function onlineCloseChoices(){const layer=$('onlineChoiceLayer');if(layer)layer.remove();}
-let r45Owned=new Set(['scatto','tuono','polvere','lampo']);
- function r45ApplyOwnership(ids){r45Owned=new Set(Array.isArray(ids)?ids:['scatto','tuono','polvere','lampo']);const sel=$('onlineCar');if(!sel)return;for(const opt of sel.options)opt.disabled=!r45Owned.has(profiles[Number(opt.value)]?.id);if(!onlineSession&&sel.selectedOptions[0]?.disabled){const first=[...sel.options].find(o=>!o.disabled);if(first)sel.value=first.value;}onlineSyncSelectors();}
+let r45Owned=new Set(['scatto','tuono','polvere','turbovan']);
+ function r45ApplyOwnership(ids){r45Owned=new Set(Array.isArray(ids)?ids:['scatto','tuono','polvere','turbovan']);const sel=$('onlineCar');if(!sel)return;for(const opt of sel.options)opt.disabled=!r45Owned.has(profiles[Number(opt.value)]?.id);if(!onlineSession&&sel.selectedOptions[0]?.disabled){const first=[...sel.options].find(o=>!o.disabled);if(first)sel.value=first.value;}onlineSyncSelectors();}
  function r45RefreshOwnership(){const cloud=window.TTRR31Cloud.create({url:window.TTR_R31_CONFIG?.url,store:localStorage});cloud.call('profile').then(p=>{if(!onlineSession)r45ApplyOwnership(p.unlockedCars);}).catch(()=>{if(!onlineSession)r45ApplyOwnership(null);});}
  function onlineOpenChoices(sel,trigger,title){
  if(sel.disabled)return;onlineCloseChoices();const layer=document.createElement('div');layer.id='onlineChoiceLayer';layer.className='ttr-online-choice-layer';layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-label',title);
@@ -330,7 +333,7 @@ function onlineOnMessage(d){if(['joined','resumed'].includes(d.type))r45ApplyOwn
   for(const m of d.members)onlineSession.members[m.slot]=m;
   onlineSession.capacity=d.capacity;onlineSession.grid=onlineSession.members.slice();onlineSession.gridSlots=d.gridSlots;
   onlineLatest=null;onlineLastReport=null;onlineLastSnapshot=0;onlineLastSend=0;onlineInputSeq=0;onlineResetSmooth();onlinePingPending=null;onlineRttMs=null;onlineNextPing=0;
-  $('onlineModal').hidden=true;
+  $('onlineModal').hidden=true;try{if(window.TTRR44Embedded?.active())parent.TTRR44Audio?.pause();}catch(_){}
   $('onlineGameLabel').textContent=onlineSession.career?.kind==='trial'?'PROVA A TEMPO':onlineSession.career?'CARRIERA':`ONLINE · ${onlineSession.code}`;
   $('onlineGameRole').textContent=onlineSocket?.localLicense?'LOCALE':'SERVER · P'+(onlineSession.slot+1);
   onlineRttDisplay();$('onlineGameTag').style.display='flex';
@@ -1244,8 +1247,8 @@ async function openCircuitLoading(mode){
  await paint();if(token!==loadingToken){stop();return;}
  const planned=window.TTRRaceFlow.modeSettings(mode,TTRModeConfigs[mode]||null,selectedCar,onlineSession,mode==='career'?TTRCareerDifficulty():1);
  const indices=mode==='online'?Array.from({length:planned.num},(_,i)=>onlineSession.r35Event?.forcedCar??(onlineSession.grid??onlineSession.members)[i]?.car??(onlineSession.career?window.TTRRaceGrid.offlineOpponentsForTrack(profiles,onlineSession.members[0].car,planned.num-1,0,'career',circuitId,onlineSession.career.boss)[i-1]:i%7)):[planned.pr,...window.TTRRaceGrid.offlineOpponentsForTrack(profiles,planned.pr,planned.num-1,mode==='trial'?0:offlineGridCursor,mode,circuitId,mode==='career'?window.TTRCareer?.getEvent()?.boss:undefined)];
- const artKeys=indices.map(i=>profiles[i].id);
- if(mode==='online'){const seen=new Map(),offset={scatto:0,tuono:1,polvere:1,lampo:2};for(let i=0;i<artKeys.length;i++){const id=artKeys[i],n=seen.get(id)||0;seen.set(id,n+1);if(n)artKeys[i]=id+'_color'+((n-1+(offset[id]||0))%3+1);}}
+ const models=indices.map(i=>profiles[i].id);
+ const artKeys=mode==='online'?window.TTRRaceGrid.duplicateArtPlan(models):models;
  const r37Load=window.TTRR37Livery.prepareRace(mode,indices,profiles,mode==='online'?(onlineSession.grid??onlineSession.members):null);
  const [vehiclesReady,deskReady,propsReady]=await Promise.all([window.TTRAssets.ensureRaceReady(artKeys,(done,total)=>{if(token===loadingToken)target=52+38*done/Math.max(1,total);}),isDesk()&&!isBath()?(isSeason()?window.TTRSeasonVisuals.ensureReady(circuitId):isSofa()?window.TTRSofaVisuals.ensureReady():isMarket()?window.TTRMarketVisuals.ready:isGarden()?window.TTRGardenVisuals.ready:isGarage()?window.TTRGarageVisuals.ready:window.TTRDeskVisuals.ready):isBath()?window.TTRBathVisuals.ready:true,Promise.all([window.TTRPropArt?.ready??true,isBreakfast()?window.TTRCircuitVisuals?.toastReady??true:true]).then(([props])=>props)]);
   await r37Load;

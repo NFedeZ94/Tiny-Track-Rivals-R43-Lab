@@ -1133,7 +1133,8 @@ async function openCircuitLoading(mode){
  await paint();if(token!==loadingToken){stop();return;}
  const planned=window.TTRRaceFlow.modeSettings(mode,r28Config(mode),selectedCar,onlineSession,mode==='career'?TTRCareerDifficulty():1);
  const indices=mode==='online'?Array.from({length:planned.num},(_,i)=>(onlineSession.grid??onlineSession.members)[i]?.car??i%7):[planned.pr,...r28Opponents(mode,planned.pr,planned.num)];
- const artKeys=indices.map(i=>profiles[i].id);
+ const models=indices.map(i=>profiles[i].id);
+ const artKeys=mode==='online'?window.TTRRaceGrid.duplicateArtPlan(models):models;
  const r37Load=window.TTRR37Livery.prepareRace(mode,indices,profiles,mode==='online'?(onlineSession.grid??onlineSession.members):null);
  const [vehiclesReady,deskReady,propsReady]=await Promise.all([window.TTRAssets.ensureRaceReady(artKeys,(done,total)=>{if(token===loadingToken)target=52+38*done/Math.max(1,total);}),isDesk()&&!isBath()?(isSeason()?window.TTRSeasonVisuals.ensureReady(circuitId):isSofa()?window.TTRSofaVisuals.ensureReady():isMarket()?window.TTRMarketVisuals.ready:isGarden()?window.TTRGardenVisuals.ready:isGarage()?window.TTRGarageVisuals.ready:window.TTRDeskVisuals.ready):isBath()?window.TTRBathVisuals.ready:true,Promise.all([window.TTRPropArt?.ready??true,isBreakfast()?window.TTRCircuitVisuals?.toastReady??true:true]).then(([props])=>props)]);
   await r37Load;
@@ -2003,6 +2004,7 @@ function wireMenu(){
    qualityButton.onclick=()=>ttrSettingsChoice(settingsGraphics[I18N.getLang()]||settingsGraphics.it,opts.map((o,i)=>({label:labels()[i].toLocaleUpperCase(I18N.getLang()),selected:o.value===qualityMode,run:()=>{qualityMode=o.value;try{localStorage.setItem('ttr_quality',qualityMode);}catch(_){}syncQuality();}})),qualityButton);
  }
  // Vehicle marker preference retired; distinct vehicle colors remain unchanged.
+ if(settingsDialog&&!$('rc39uiPreferences')){const b=document.createElement('button');b.type='button';b.id='rc39uiPreferences';b.className='rc39ui-preferences';b.dataset.r41='PREFERENZE';b.textContent=I18N.ui('PREFERENZE');b.onclick=()=>{settingsDialog.open=false;window.TTRR28UI.openPreferences(()=>{settingsDialog.open=true;b.focus();});};settingsDialog.querySelector('.v11-settings-card').append(b);}
  if(settingsDialog&&matchMedia('(any-pointer:fine)').matches&&!$('ttrKeyboardSettings')){const row=document.createElement('div');row.className='ttr-keyboard-footer';const b=document.createElement('button');b.id='ttrKeyboardSettings';b.type='button';b.className='ttr-settings-text-action';b.textContent='COMANDI TASTIERA';b.setAttribute('aria-haspopup','dialog');b.onclick=openKeyboardPanel;row.append(b);settingsDialog.querySelector('.v11-settings-card').append(row);}
  if($('closeSettings'))$('closeSettings').onclick=()=>{$('retroSettings').open=false;setting?.focus();SND.sfx('select');};
  // Vehicle selection is exclusively handled by garageSelect (no global car selector).

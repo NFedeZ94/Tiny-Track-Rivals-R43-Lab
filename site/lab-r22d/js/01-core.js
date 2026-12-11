@@ -233,7 +233,7 @@
      {id:'neon',name:'Neon EV',color:'#8736ce',accent:'#f64cdd',shape:'sport',max:277,acc:219,turn:2.335,mass:.87},
      {id:'roccia',name:'Roccia SUV',color:'#4d545f',accent:'#9aa4af',shape:'muscle',max:257,acc:187,turn:2.44,mass:1.26},
      {id:'martello',name:'Martello PX',color:'#c62024',accent:'#252b30',shape:'muscle',max:257,acc:195,turn:2.44,mass:1.325},
-     {id:'turbovan',name:'Turbo Van',color:'#e8b218',accent:'#20262c',shape:'muscle',max:257,acc:195,turn:2.545,mass:1.195},
+     {id:'turbovan',name:'Turbo Van',color:'#279b58',accent:'#20262c',shape:'muscle',max:257,acc:195,turn:2.545,mass:1.40},
      {id:'titan',name:'Titan 4X',color:'#526f30',accent:'#252b21',shape:'buggy',max:252,acc:187,turn:2.545,mass:1.26},
      {id:'hotflash',name:'Hot Flash',color:'#c61a1f',accent:'#ffbd20',shape:'muscle',max:257,acc:195,turn:2.65,mass:1},
      {id:'metrocab',name:'Metro Cab',color:'#e0d1a3',accent:'#23262a',shape:'hatch',max:257,acc:195,turn:2.65,mass:1},
@@ -249,7 +249,7 @@
    const TTR_DESIGN_STATS=Object.freeze({"scatto":[6,7,7,7,5,7],"tuono":[7,8,5,6,8,6],"polvere":[6,7,8,8,6,7],"lampo":[8,7,8,7,4,5],"aero":[9,8,7,8,4,5],"enduro":[8,7,9,9,3,6],"brezza":[7,8,10,8,2,5],"volt":[9,10,6,7,4,5],"roccia":[6,6,5,7,9,9],"martello":[6,7,5,6,10,7],"turbovan":[6,7,6,7,8,7],"titan":[5,6,6,9,9,8],"hotflash":[8,10,5,5,7,5],"metrocab":[6,7,7,7,6,7],"interceptor":[7,8,7,7,8,6],"retrosprint":[7,6,8,8,5,6],"apex":[10,9,10,9,2,3],"tempesta":[8,9,9,7,5,5],"neon":[10,10,4,5,3,3],"behemoth":[5,6,3,5,10,10],"integrale":[7,8,8,9,6,8],"minis":[6,8,10,9,3,7],"maggiolino":[6,6,6,7,7,8],"carrera":[8,7,8,9,5,6],"cinquino":[5,7,9,7,2,5],"rallyzero":[8,8,10,8,3,5],"chrono":[7,8,7,7,5,7],"trike":[6,8,10,5,1,3],"lemans":[9,8,7,9,5,7],"furia":[9,9,7,7,4,4]});
    // FIS01: explicit relative masses, independent of the six design stats.
    // Scatto GT = 1.0; initial arcade calibration, not measured real-world kg.
-   const VEHICLE_MASS=Object.freeze({"scatto":1,"tuono":1.25,"polvere":0.88,"lampo":0.94,"aero":1.05,"enduro":0.84,"brezza":0.8,"volt":1.18,"neon":1.12,"roccia":1.45,"martello":1.5,"turbovan":1.32,"titan":1.35,"hotflash":1.13,"metrocab":1.15,"interceptor":1.24,"retrosprint":0.91,"apex":0.72,"tempesta":1.02,"behemoth":1.65});
+   const VEHICLE_MASS=Object.freeze({"scatto":1,"tuono":1.25,"polvere":0.88,"lampo":0.94,"aero":1.05,"enduro":0.84,"brezza":0.8,"volt":1.18,"neon":1.12,"roccia":1.45,"martello":1.5,"turbovan":1.40,"titan":1.35,"hotflash":1.13,"metrocab":1.15,"interceptor":1.24,"retrosprint":0.91,"apex":0.72,"tempesta":1.02,"behemoth":1.65});
    const PHYSICS_REVISION='FIS05';
    function bodyMass(c){const m=c.profile?.mass;return Number.isFinite(m)&&m>0?m:1;}
    function bodyInertia(c){return bodyMass(c)*(c.length*c.length+c.width*c.width)/12;}
@@ -263,7 +263,7 @@
        acc:Math.round(bound(195+(acceleration-7)*8,175,219))*R45_ACCEL,
        turn:Math.round(bound(2.65+(steering-7)*.105,2.28,2.97)*1000)/1000,
        // Arcade physics: mass handles impulse transfer; impact handles momentum retention.
-       mass:modernMass&&VEHICLE_MASS[original.id]!==undefined?VEHICLE_MASS[original.id]:Math.round(bound(1+(impact-5)*.065,.78,1.35)*1000)/1000,
+       mass:original.id==='turbovan'?VEHICLE_MASS.turbovan:modernMass&&VEHICLE_MASS[original.id]!==undefined?VEHICLE_MASS[original.id]:Math.round(bound(1+(impact-5)*.065,.78,1.35)*1000)/1000,
        gripFactor:bound(1+(grip-7)*.035,.82,1.12),
        stabilityFactor:bound(1+(stability-7)*.065,.74,1.20),
        impactFactor:bound(1+(impact-5)*.055,.82,1.28),

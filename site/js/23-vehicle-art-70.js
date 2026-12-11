@@ -4,7 +4,37 @@ const valid=k=>Object.hasOwn(meta,k.replace(/_color[123]$/,''));const peek=k=>ca
 function load(k){if(!valid(k)||allowed&&!allowed.has(k))return Promise.resolve(false);if(cache.has(k))return Promise.resolve(true);if(pending.has(k))return pending.get(k);const generation=epoch;let job=new Promise(resolve=>{const img=new Image();let done=false;const finish=ok=>{if(done)return;done=true;clearTimeout(timer);img.onload=img.onerror=null;const accept=ok&&generation===epoch&&(!allowed||allowed.has(k));if(accept){cache.set(k,img);counters.loads++;if(!allowed)while(cache.size>8)cache.delete(cache.keys().next().value);}resolve(accept);};const timer=setTimeout(()=>finish(false),15000);img.onload=()=>{if(img.naturalWidth!==1024||img.naturalHeight!==512){finish(false);return;}if(img.decode)img.decode().then(()=>finish(true),()=>finish(false));else finish(true);};img.onerror=()=>finish(false);img.src=root+k+'_70.webp?v=r15f';});job=job.finally(()=>{if(pending.get(k)===job)pending.delete(k);});pending.set(k,job);return job;}
 function setScope(keys){epoch++;pending.clear();allowed=keys?new Set(keys):null;for(const k of cache.keys())if(!allowed||!allowed.has(k))cache.delete(k);}
 async function ensure(keys,onProgress){const unique=[...new Set(keys)];let ok=true,done=0;for(let i=0;i<unique.length;i+=4){const r=await Promise.all(unique.slice(i,i+4).map(async k=>{const success=await load(k);if(success)onProgress?.(++done,unique.length);return success;}));ok=ok&&r.every(Boolean);}return ok;}
-function prepareRace(keys,onProgress){setScope(keys);return ensure(keys,onProgress);}
+/* Extra paint: infer conservative mask from the four existing aligned atlases.
+   No image generation in render loop; preserve alpha, geometry and unmasked pixels. */
+const paintPalette=['#2263ed','#f44a30','#31c649','#f5eff0','#a930e5','#ff981f','#02c8d8','#dfbd21','#eb3d93','#414856','#87552b','#9ccd35'];
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function paintPixels(samples){
+ const base=samples[0],n=base.length,mask=new Uint8Array(n/4),sums=samples.map(()=>[0,0,0]);let count=0;
+ for(let i=0;i<n;i+=4){if(samples.some(s=>s[i+3]<240))continue;let delta=0;for(let j=1;j<samples.length;j++){let v=0;for(let k=0;k<3;k++)v+=Math.abs(samples[j][i+k]-base[i+k]);delta=Math.max(delta,v);}if(delta<52)continue;const w=Math.min(1,(delta-52)/65);mask[i/4]=Math.round(w*255);if(w>.65){count++;for(let j=0;j<samples.length;j++)for(let k=0;k<3;k++)sums[j][k]+=samples[j][i+k];}}
+ if(count<300||count>n/4*.35)return null;
+ const means=sums.map(s=>s.map(v=>v/count)),chosen=[];const dist=(a,b)=>a.reduce((s,v,i)=>s+(v-b[i])**2,0);
+ for(let i=0;i<4;i++){const available=paintPalette.filter(h=>!chosen.includes(h));available.sort((a,b)=>Math.min(...means.concat(chosen.map(rgb)).map(x=>dist(rgb(b),x)))-Math.min(...means.concat(chosen.map(rgb)).map(x=>dist(rgb(a),x))));chosen.push(available[0]);}
+ return {mask,chosen,count};
+}
+function recolorPixels(base,mask,hex){const out=new Uint8ClampedArray(base),c=rgb(hex),lum=(r,g,b)=>.2126*r+.7152*g+.0722*b,cl=x=>Math.max(0,Math.min(255,x));const targetL=lum(...c);for(let i=0;i<base.length;i+=4){const w=mask[i/4]/255;if(!w)continue;const y=lum(base[i],base[i+1],base[i+2]),shade=.35+.65*y/150;for(let k=0;k<3;k++){const v=cl(y+(c[k]-targetL)*shade);out[i+k]=base[i+k]*(1-w)+v*w;}}return out;}
+let paintInfo={generated:[],fallback:[],ms:0,colors:{}};
+async function prepareExtraPaint(keys,onProgress){
+ const extra=[...new Set(keys)].filter(k=>/_color[4-7]$/.test(k)),ordinary=[...new Set(keys.filter(k=>!/_color[4-7]$/.test(k)))];
+ const fallback=k=>k.replace(/_color([4-7])$/,(_,n)=>Number(n)===4?'':'_color'+(Number(n)-4));
+ for(const k of extra){const id=k.replace(/_color[4-7]$/,'');for(const v of [id,id+'_color1',id+'_color2',id+'_color3'])if(!ordinary.includes(v))ordinary.push(v);}
+ setScope([...ordinary,...extra]);for(const k of extra)cache.delete(k);const gen=epoch;paintInfo={generated:[],fallback:[],ms:0,colors:{}};const info=paintInfo;
+ if(!await ensure(ordinary,onProgress)||gen!==epoch)return false;
+ let low=false;try{low=localStorage.getItem('ttr_quality')==='low'||(navigator.deviceMemory>0&&navigator.deviceMemory<=2);}catch(_){}
+ const start=performance.now(),groups=new Map();
+ for(const k of extra){if(gen!==epoch)return false;if(low||performance.now()-start>1600){info.fallback.push(k);continue;}
+  const id=k.replace(/_color[4-7]$/,'');try{let group=groups.get(id);if(!group){const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const cx=cv.getContext('2d',{willReadFrequently:true});const samples=[id,id+'_color1',id+'_color2',id+'_color3'].map(v=>{cx.clearRect(0,0,1024,512);cx.drawImage(peek(v),0,0);return cx.getImageData(0,0,1024,512).data;});const data=paintPixels(samples);if(!data)throw Error('Insufficient reliable paint mask');group={base:samples[0],...data};groups.set(id,group);}
+   const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const cx=cv.getContext('2d');const hex=group.chosen[Number(k.slice(-1))-4];cx.putImageData(new ImageData(recolorPixels(group.base,group.mask,hex),1024,512),0,0);if(gen!==epoch)return false;cache.set(k,cv);info.generated.push(k);info.colors[k]=hex;
+  }catch(e){info.fallback.push(k);}await new Promise(r=>setTimeout(r,0));
+ }
+ info.ms=Math.round(performance.now()-start);return gen===epoch&&extra.every(k=>peek(k)||peek(fallback(k)));
+}
+
+function prepareRace(keys,onProgress){return prepareExtraPaint(keys,onProgress);}
 function leaveRace(){if(allowed)setScope(null);}
 function trim(ids){if(!allowed){const s=new Set(ids);for(const k of cache.keys())if(!s.has(k))cache.delete(k);}}
 function frame(id,a){return ((Math.round(-(a+Math.PI/2)*32/(2*Math.PI))+(meta[id]?.offset||0))%32+32)%32;}
@@ -13,4 +43,4 @@ function raceBody(ctx,car,a){const id=car.profile.id,k=car.variantSprite||id,img
 function previewScale(w,h){return Math.min(w*.88/110,h*.90/116);}
 function showroom(ctx,id,w,h,clock,origin,menu,drive,hop,drivePixels){const img=peek(id);if(!img){load(id);return false;}const i=((Math.floor(menu?0:-(clock-origin)*32/6)+(meta[id]?.offset||0)+28)%32+32)%32;const size=cell*previewScale(w,h);tile(ctx,img,i,w/2-size/2+(menu?drive*drivePixels:0),h/2-size/2-(menu?hop:0),size);return true;}
 function thumbnail(ctx,car,w,h){const id=car.profile.id,img=window.TTRR37Livery?.raceImage(car)||peek(car.variantSprite||id);if(!img)return false;const size=cell*previewScale(w,h);tile(ctx,img,((meta[id]?.offset||0)+28)%32,w/2-size/2,h/2-size/2,size);return true;}
-window.TTRArt70=Object.freeze({meta,peek,load,ensure,prepareRace,leaveRace,trim,frame,raceBody,showroom,thumbnail,preview:id=>root+id+'_preview.png',worldPerPixel,stats:()=>({loaded:[...cache.keys()],pending:[...pending.keys()],race:allowed?[...allowed]:null,decodedBytes:cache.size*1024*512*4,...counters})});})();
+window.TTRArt70=Object.freeze({meta,peek,load,ensure,prepareRace,leaveRace,trim,frame,raceBody,showroom,thumbnail,preview:id=>root+id+'_preview.png',worldPerPixel,paintColor:k=>paintInfo.colors[k]||null,paintStats:()=>({...paintInfo,generated:[...paintInfo.generated],fallback:[...paintInfo.fallback],colors:{...paintInfo.colors}}),stats:()=>({loaded:[...cache.keys()],pending:[...pending.keys()],race:allowed?[...allowed]:null,decodedBytes:cache.size*1024*512*4,...counters})});})();

@@ -278,3 +278,121 @@ html body #onlineModal #onlineMembers .online-member>span.r29-lobby-avatar{posit
  html body .r45-rewards-panel .rc39-rewards-home .r45-rewards-tile button{min-height:clamp(17px,4.4vh,24px)!important;line-height:1.1!important;}
 }
 html body #screen .resultsPanel #r24ReturnLobby{position:static!important;inset:auto!important;transform:none!important;min-width:0!important;width:auto!important;max-width:100%!important;min-height:0!important;flex:0 1 auto!important;margin:0!important;padding:clamp(4px,1.3vh,8px) clamp(6px,1.8vw,15px)!important;background:var(--ttr-ui-selected)!important;border:2px solid #fffad5!important;border-radius:2px!important;color:var(--ttr-ui-selected-text)!important;font:900 clamp(10px,2.7vh,16px)/1.1 system-ui!important;box-shadow:none!important;}
+
+/* RC39 UI polish 2. UI only: reuse the existing garage/menu design tokens. */
+html body #r29Panel .r24-card footer .r24-primary,
+html body .ttr-trial-menu .trial-menu-panel button[data-start],
+html body .ttr-trial-menu .ttr-ghost-choices button[aria-pressed=true],
+html body .r45-board .r45-board-tabs button[aria-pressed=true],
+html body #raceConfig .ttr-mode-fields button[aria-pressed=true],
+html body #raceConfig #raceConfigStart{background:var(--ttr-ui-selected)!important;border:2px solid #fffad5!important;border-radius:2px!important;color:var(--ttr-ui-selected-text)!important;text-shadow:none!important;-webkit-text-stroke:0!important;outline:none!important;box-shadow:none!important;}
+html body #r29Panel .r24-card footer .r24-primary:disabled{opacity:.55!important;}
+html body .rc25-select-options .rc39ui-title-lock{display:inline-block;width:1em;height:1em;vertical-align:-.12em;margin-inline:.25em;flex:none;}
+html body .rc25-select-options button:disabled{white-space:normal!important;overflow-wrap:anywhere;}
+html body #onlineModal .online-head{border-bottom-color:var(--ttr-ui-border)!important;}
+html body #onlineModal .online-footer{border-top-color:var(--ttr-ui-border)!important;}
+html body #r28Panel .rc39ui-extra-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+html body #retroSettings .rc39ui-preferences{width:100%;margin-top:4px;background:var(--ttr-ui-tile);color:var(--ttr-ui-text);border:2px solid var(--ttr-ui-border);border-radius:2px;min-height:clamp(25px,6.5vh,38px);font:800 clamp(11px,2.7vh,16px)/1.1 system-ui;}
+/* Notch-safe, including devices where env() is 0 in a normal Safari tab. */
+html body :is(.r45-board,.r45-rewards-panel,.ttr-trial-menu){box-sizing:border-box!important;padding: max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))!important;}
+@media (orientation:landscape){html body :is(.r45-board,.r45-rewards-panel,.ttr-trial-menu){padding-inline:max(4.5vw,env(safe-area-inset-left)) max(4.5vw,env(safe-area-inset-right))!important;}}
+html body .r45-board .r45-board-card{width:min(100%,1080px)!important;height:min(100%,620px)!important;min-width:0!important;min-height:0!important;max-height:100%!important;}
+html body .r45-board .r45-board-tabs button{border-radius:2px!important;border-width:2px!important;outline:none!important;min-height:clamp(23px,6vh,36px)!important;}
+html body .r45-board .r45-board-tabs button[aria-pressed=true],html body .ttr-trial-menu .ttr-ghost-choices button[aria-pressed=true],html body #raceConfig .ttr-mode-choice-group button[aria-pressed=true]{position:relative;padding-inline:1.35em!important;}
+html body .r45-board .r45-board-tabs button[aria-pressed=true]::after,html body .ttr-trial-menu .ttr-ghost-choices button[aria-pressed=true]::after,html body #raceConfig .ttr-mode-choice-group button[aria-pressed=true]::after{content:'✓';position:absolute;right:.3em;top:50%;transform:translateY(-50%);font:900 .9em/1 system-ui;}
+html body .ttr-trial-menu .trial-menu-panel{width:min(100%,1100px)!important;max-height:100%!important;overflow:auto!important;box-sizing:border-box!important;}
+html body .ttr-trial-menu .trial-menu-panel>h2{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:0!important;min-height:clamp(24px,7vh,38px);}
+html body .ttr-trial-menu .trial-menu-panel>h2 .rc39ui-trial-title{flex:1;min-width:0;overflow-wrap:anywhere;}
+html body .ttr-trial-menu .trial-menu-panel .rc39-trial-back,html body #raceConfig #raceConfigCancel{position:static!important;inset:auto!important;min-width:0!important;width:auto!important;max-width:none!important;min-height:0!important;height:clamp(24px,7vh,38px)!important;flex:0 0 auto!important;padding:3px 8px!important;background:var(--ttr-ui-tile)!important;border:2px solid var(--ttr-ui-border)!important;border-radius:2px!important;color:var(--ttr-ui-text)!important;font:900 clamp(10px,2.7vh,15px)/1.1 system-ui!important;text-shadow:none!important;box-shadow:none!important;}
+html body .ttr-trial-menu .trial-menu-panel :is(.trial-columns section,.ttr-ghost-field){background:#392e58!important;border-color:var(--ttr-ui-border)!important;border-radius:2px!important;}
+html body .ttr-trial-menu .trial-menu-panel button[data-start]{border-radius:2px!important;}
+html body #raceConfig .ttr-mode-config-head{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:8px!important;}
+html body #raceConfig .ttr-mode-config-head h2{flex:1;min-width:0;}
+html body #raceConfig .ttr-selected-track{background:#392e58!important;border:1px solid var(--ttr-ui-border)!important;border-radius:2px!important;color:var(--ttr-ui-text)!important;}
+html body #raceConfig .ttr-mode-fields label{border-color:var(--ttr-ui-border)!important;}
+html body #raceConfig .ttr-mode-choice-group button{border-radius:2px!important;box-shadow:none!important;}
+html body #raceConfig :is(#racers,#difficulty,#elimGoal)[hidden],html body #raceConfig :is(#racers,#difficulty,#elimGoal)+.rc25-select-trigger{display:none!important;}
+html body #raceConfig .ttr-mode-config-actions{justify-content:flex-end!important;}
+html body #careerScreen.c19 .rc25-mission-pages article{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:6px!important;padding:clamp(4px,1.3vh,9px)!important;}
+html body #careerScreen.c19 .rc25-mission-pages article>b{display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:clamp(5px,1vw,10px)!important;min-width:0!important;margin:0!important;font-size:clamp(10px,2.6vh,14px)!important;line-height:1.18!important;}
+html body #careerScreen.c19 .rc25-mission-pages .rc25-mission-type{display:inline-flex!important;align-items:center!important;gap:3px!important;flex:0 0 auto!important;margin:0!important;font-size:clamp(11px,3vh,17px)!important;white-space:nowrap;}
+html body #careerScreen.c19 .rc25-mission-pages .rc39ui-mission-copy{flex:1;min-width:0;white-space:normal;overflow-wrap:normal;}
+html body #careerScreen.c19 .rc25-mission-pages .rc25-mission-reward{min-width:0!important;max-width:24vw!important;}
+html body #careerScreen.c19 .rc25-mission-nav button{font-family:system-ui!important;font-style:normal!important;}
+/* All probabilities come from the server response; the trial tile is a link, not a new reward. */
+html body .r45-rewards-panel .rc39-rewards-home{width:min(100%,1050px)!important;height:auto!important;max-height:100%!important;padding:clamp(5px,1.6vh,10px)!important;}
+html body .r45-rewards-panel .rc39-rewards-home .r45-rewards-body{display:block!important;overflow:auto!important;}
+html body .r45-rewards-panel .rc39-rewards-home .rc39ui-reward-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto auto!important;align-content:start!important;gap:5px!important;}
+html body .r45-rewards-panel .rc39-rewards-home .rc39ui-chest{grid-column:1;grid-row:1/3;}
+html body .r45-rewards-panel .rc39-rewards-home .rc39ui-missions{grid-column:2;grid-row:1;}
+html body .r45-rewards-panel .rc39-rewards-home .rc39ui-race{grid-column:3;grid-row:1;}
+html body .r45-rewards-panel .rc39-rewards-home .rc39ui-elimination{grid-column:2;grid-row:2;}
+html body .r45-rewards-panel .rc39-rewards-home .rc39ui-trial{grid-column:3;grid-row:2;}
+html body .r45-rewards-panel .rc39-rewards-home .rc39ui-drop{border-top:1px solid var(--ttr-ui-border);padding-top:3px;display:grid;gap:2px;}
+html body .r45-rewards-panel .rc39-rewards-home .rc39ui-drop b{font-size:clamp(9px,2.35vh,13px);color:var(--ttr-ui-text);}
+html body .r45-rewards-panel .rc39-rewards-home .rc25-chest-art{height:clamp(28px,10vh,54px)!important;}
+html body .r45-rewards-panel .rc39-rewards-home .r45-rewards-tile{padding:clamp(3px,1vh,6px)!important;}
+@media (orientation:portrait){html body .r45-rewards-panel .rc39-rewards-home .rc39ui-reward-grid{grid-template-columns:1fr!important;grid-template-rows:auto!important;}html body .r45-rewards-panel .rc39-rewards-home .rc39ui-reward-grid>.r45-rewards-tile{grid-area:auto!important;}}
+@media (orientation:landscape){html body .r45-board{padding-inline:max(7vw,env(safe-area-inset-left)) max(7vw,env(safe-area-inset-right))!important;}}
+html body #careerScreen.c19 .rc25-mission-pages .rc39ui-mission-copy{font-size:clamp(9px,1.16vw,12px)!important;}
+html body #retroSettings .v11-settings-card{max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)))!important;overflow:auto!important;}
+@media (orientation:landscape){html body #r24Panel .rc39ui-online-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;}html body #r24Panel .rc39ui-online-grid .r24-mode{min-height:clamp(35px,10.5vh,65px)!important;}}
+/* One explicit CTA token and identical paint/border/ink for both actual buttons. */
+html body #garageScreen .garage-panel #garageSelect,html body #r29Panel .r24-card footer button.r24-primary{background:linear-gradient(180deg,#fff27a,#ffb820 53%,#f58a1d)!important;color:#241d3d!important;border:2px solid #fffad5!important;border-radius:2px!important;text-shadow:none!important;-webkit-text-stroke:0!important;box-shadow:none!important;}
+/* FIX3: one Preferences dialog; keep the settings launcher compact. */
+html body #r28Panel .r24-card.rc39-preferences-card{width:min(90vw,940px)!important;max-width:100%!important;max-height:calc(100dvh - max(10px,env(safe-area-inset-top)) - max(10px,env(safe-area-inset-bottom)))!important;gap:clamp(3px,1vh,6px)!important;padding:clamp(5px,1.5vh,10px)!important;overflow:auto!important;}
+html body #r28Panel .rc39-preference-columns{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(4px,1vw,8px);align-items:stretch;min-width:0;}
+html body #r28Panel .rc39-preference-general{display:grid;align-content:start;gap:4px;min-width:0;padding:5px;border:1px solid var(--ttr-ui-border);background:#392e58;}
+html body #r28Panel .rc39-preference-general .r28-settings{grid-template-columns:minmax(0,1fr)!important;gap:3px!important;}
+html body #r28Panel .rc39-preference-general .r28-setting{display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:4px!important;min-width:0;font:600 clamp(10px,2.7vh,13px)/1.12 system-ui!important;}
+html body #r28Panel .rc39-preference-general .r28-setting>span{min-width:0;overflow-wrap:normal;}
+html body #r28Panel .rc39-preference-general .rc25-select-trigger{width:100%!important;min-width:0!important;min-height:clamp(20px,5.8vh,29px)!important;height:auto!important;padding:3px 5px!important;font:800 clamp(10px,2.5vh,13px)/1.12 system-ui!important;}
+html body #r28Panel .rc39-preference-general>p{font-size:clamp(8px,2.1vh,11px)!important;line-height:1.15!important;}
+html body #r28Panel .rc39-preference-storage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px;min-width:0;}
+html body #r28Panel .rc39-preference-storage .r33-offline{display:flex;align-items:center;gap:3px;flex-wrap:wrap;min-width:0;}
+html body #r28Panel .rc39-preference-storage .r33-offline button{padding:3px 6px!important;min-height:clamp(20px,5.8vh,28px)!important;font-size:clamp(9px,2.3vh,12px)!important;}
+html body #r28Panel .rc39-preference-storage .r33-offline small{font-size:clamp(8px,2vh,10px)!important;overflow-wrap:anywhere;}
+html body #r28Panel .r24-card.rc39-preferences-card .rc39-marker-settings{display:grid;grid-template-columns:minmax(0,1fr) 92px;align-content:start;align-items:center;gap:4px;padding:5px;border:1px solid var(--ttr-ui-border);background:#392e58;color:var(--ttr-ui-text);min-width:0;font:700 clamp(10px,2.6vh,14px)/1.15 system-ui;}
+html body #r28Panel .rc39-preferences-card .rc39-marker-settings canvas{width:92px;height:46px;background:#20182f;border:1px solid var(--ttr-ui-border);}
+html body #r28Panel .rc39-preferences-card .rc39-marker-controls{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:'toggle reset' 'color color' 'size shape';gap:5px;align-items:start;min-width:0;}
+html body #r28Panel .rc39-marker-toggle{grid-area:toggle;}
+html body #r28Panel .rc39-marker-reset{grid-area:reset;}
+html body #r28Panel .rc39-marker-choices{display:grid;gap:3px;min-width:0;}
+html body #r28Panel .rc39-marker-choices[data-marker-field=color]{grid-area:color;grid-template-columns:repeat(8,minmax(0,1fr));}
+html body #r28Panel .rc39-marker-choices[data-marker-field=size]{grid-area:size;grid-template-columns:repeat(3,minmax(0,1fr));}
+html body #r28Panel .rc39-marker-choices[data-marker-field=shape]{grid-area:shape;grid-template-columns:repeat(2,minmax(0,1fr));}
+html body #r28Panel .rc39-marker-group-label{grid-column:1/-1;font:600 clamp(9px,2.35vh,12px)/1.12 system-ui;}
+html body #r28Panel .r24-card.rc39-preferences-card .rc39-marker-controls button{min-width:0;background:var(--ttr-ui-tile)!important;color:var(--ttr-ui-text)!important;border:1px solid var(--ttr-ui-border)!important;border-radius:2px!important;padding:3px 2px!important;font:800 clamp(9px,2.25vh,12px)/1.1 system-ui!important;min-height:clamp(22px,6vh,30px)!important;box-shadow:none!important;text-shadow:none!important;}
+html body #r28Panel .r24-card.rc39-preferences-card .rc39-marker-controls button[aria-pressed=true]{background:var(--ttr-ui-selected)!important;color:var(--ttr-ui-selected-text)!important;}
+html body #r28Panel .r24-card.rc39-preferences-card .rc39-marker-controls button.rc39-marker-swatch{background:var(--marker-swatch)!important;width:100%;}
+html body #r28Panel .r24-card.rc39-preferences-card .rc39-marker-controls button.rc39-marker-swatch[aria-pressed=true]{outline:2px solid #fffad5;outline-offset:-3px;}
+html body #r28Panel .r24-card.rc39-preferences-card footer button{min-height:clamp(23px,6.5vh,32px)!important;padding:3px 6px!important;}
+@media (orientation:portrait),(max-width:640px){html body #r28Panel .rc39-preference-columns,html body #r28Panel .rc39-preference-storage{grid-template-columns:minmax(0,1fr);}}
+/* DROP precedes the actions; the order is actual DOM/focus order, not CSS reordering. */
+html body .r45-rewards-panel .rc39-rewards-home .rc39ui-drop{border-bottom:1px solid var(--ttr-ui-border);padding-bottom:3px;}
+
+/* FIX1: legacy :is() selectors inherit ID specificity from other screens.
+   These unique trial IDs scope the shared CTA palette to real launch/active ghost. */
+html body #rc39TrialMenu #rc39TrialLaunch[data-start],
+html body #rc39TrialMenu #rc39GhostChoices button[aria-pressed=true]{
+ background:linear-gradient(180deg,#fff27a,#ffb820 53%,#f58a1d)!important;
+ color:#241d3d!important;border:2px solid #fffad5!important;border-radius:2px!important;
+ text-shadow:none!important;-webkit-text-stroke:0!important;box-shadow:none!important;outline:none!important;
+}
+html body #rc39TrialMenu #rc39TrialLaunch[data-start]:focus-visible,
+html body #rc39TrialMenu #rc39GhostChoices button:focus-visible{outline:2px solid #fff!important;outline-offset:2px!important;}
+
+/* FIX4 wide landscape, shared selected-state visual tokens, readable words. */
+@media (orientation:landscape) and (min-width:641px){
+html body #r28Panel .r24-card.rc39-preferences-card{width:min(96vw,1200px)!important;max-width:100%!important;}
+html body #r28Panel .rc39-preference-columns{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);}
+html body #r28Panel .rc39-preferences-card .rc39-marker-controls{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);grid-template-areas:'toggle reset' 'color color' 'size shape';gap:3px;}
+html body #r28Panel .rc39-preferences-card .rc39-marker-choices[data-marker-field=size] button{font:800 clamp(10px,2.4vh,14px)/1.12 system-ui!important;white-space:normal;overflow-wrap:normal;}
+html body #r28Panel .rc39-preferences-card .rc39-marker-settings canvas{width:102px;height:46px;}
+html body #r28Panel .r24-card.rc39-preferences-card .rc39-marker-settings{grid-template-columns:minmax(0,1fr) 102px;}
+}
+html body #r28Panel .r24-card.rc39-preferences-card .rc39-marker-controls button[aria-pressed=true]{background:linear-gradient(180deg,#fff27a,#ffb820 53%,#f58a1d)!important;color:#241d3d!important;border:2px solid #fffad5!important;border-radius:2px!important;text-shadow:none!important;}
+html body #r28Panel .r24-card.rc39-preferences-card .rc39-marker-controls button.rc39-marker-swatch{background:var(--ttr-ui-tile)!important;position:relative;display:grid;place-items:center;}
+html body #r28Panel .r24-card.rc39-preferences-card .rc39-marker-controls button.rc39-marker-swatch::before{content:'';display:block;width:75%;height:13px;border:1px solid #20182f;background:var(--marker-swatch);border-radius:1px;}
+html body #r28Panel .r24-card.rc39-preferences-card .rc39-marker-controls button.rc39-marker-swatch[aria-pressed=true]{background:linear-gradient(180deg,#fff27a,#ffb820 53%,#f58a1d)!important;outline:none!important;}
+html body .r45-rewards-card .rc25-chest-art svg{width:100%;height:100%;overflow:visible;}

@@ -60,7 +60,7 @@ function requestTurntable(id){if(!ensureTurntable(id)&&!pending.has(lowKey(id)))
 function releaseShowroom(){showroomEpoch++;lowEpoch++;lowWarm=null;trimGarageAtlases([]);for(const id of modelNames)if(getReady(lowKey(id)))drop(lowKey(id));}
 function showroomStats(){const keys=modelNames.flatMap(id=>[highKey(id),lowKey(id)]).filter(k=>getReady(k));return {keys,ready:modelNames.filter(id=>ensureTurntable(id)).length,total:modelNames.length,wanted:[...showroomWanted],decodedBytes:keys.reduce((n,k)=>n+images[k].naturalWidth*images[k].naturalHeight*4,0)};}
 async function ensureRaceReady(keys,onProgress){if(!keys)return ensureGroup(modelNames);releaseShowroom();
- const required=[...new Set([...keys,...keys.map(k=>k.replace(/_color[123]$/,'')),...names.filter(n=>!atlasNames.includes(n)&&!raceNames.includes(n)&&!n.endsWith('_showroom'))])];
+ const ordinary=keys.filter(k=>!/_color[4-7]$/.test(k));const required=[...new Set([...ordinary,...keys.map(k=>k.replace(/_color[1-7]$/,'')),...names.filter(n=>!atlasNames.includes(n)&&!raceNames.includes(n)&&!n.endsWith('_showroom'))])];
  // Legacy fallback sprites are still referenced by drawVehicle, and environmental art by the world renderer.
  const [art,legacy]=await Promise.all([window.TTRArt70.prepareRace(keys,onProgress),ensureGroup(required)]);
  if(!art||!legacy)return false;const decoded=await Promise.all(required.map(k=>{const im=images[k];return im?.decode?im.decode().then(()=>true,()=>false):Promise.resolve(!!im);}));return decoded.every(Boolean);

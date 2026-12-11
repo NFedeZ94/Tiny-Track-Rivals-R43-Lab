@@ -3,7 +3,7 @@
 const VERSION=3,STORAGE_KEY='ttr_career_medals_v2';
 const trackNames=['Colazione Turbo','Box di Biliardo','Desk Drift','Bagno Sprint','Garage Grid','Giardino Mini GP','Market Rush','Sofa Loop','Playroom Panic','Laundry Slide','Terrazza Veloce','Lab Finale'];
 const trackIds=['colazione-turbo','box-di-biliardo','desk-drift','bagno-sprint','garage-grid','giardino-mini-gp','market-rush','sofa-loop','playroom-panic','laundry-slide','terrazza-veloce','lab-finale'];
-const wins=['aero','enduro','brezza','volt','roccia','martello','turbovan','titan','hotflash','metrocab','interceptor','retrosprint'];
+const wins=['aero','enduro','brezza','volt','roccia','martello','lampo','titan','hotflash','metrocab','interceptor','retrosprint'];
 const thresholds=[{medals:9,car:'apex'},{medals:21,car:'tempesta'},{medals:30,car:'behemoth'}];
 const tiers=[{name:'Rookie',medals:0,racers:4,ai:.95},{name:'Pro',medals:9,racers:6,ai:1.04},{name:'Master',medals:21,racers:8,ai:1.13}];
 // Only validated finish-plane laps count; repeated traversals within one lap cannot farm medals.
