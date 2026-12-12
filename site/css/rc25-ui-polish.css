@@ -490,3 +490,23 @@ html body #screen .resultsPanel h2 .rc39-result-avatar .r29-portrait{width:clamp
 html body #screen .resultsPanel h2 .rc39-result-avatar img{width:100%;height:100%;object-fit:contain;}
 html body #screen .resultsPanel h2 .rc39-result-medal{display:inline-flex;width:1.15em;height:1.35em;vertical-align:middle;margin-left:.35em;}
 html body #screen .resultsPanel h2 .rc39-result-medal svg{width:100%;height:100%;}
+
+/* FIX19: one navigation-button standard, no changes to menu flow. */
+html body .ttr-trial-menu .trial-menu-panel h2 .rc39-trial-back,
+html body #raceConfig .ttr-mode-config-head #raceConfigCancel,
+html body #trackSelect .ttr-track-bottom #trackSelectBack {
+ background:linear-gradient(180deg,#49396e,#30264f)!important;
+ border:2px solid #e4bc62!important;
+ color:var(--ttr-ui-text,#ffe7a4)!important;
+ border-radius:2px!important;
+ box-shadow:none!important;text-shadow:none!important;
+ font:900 clamp(10px,2.7vh,15px)/1.1 system-ui,sans-serif!important;
+ letter-spacing:.025em!important;text-transform:uppercase!important;
+ height:clamp(24px,7vh,38px)!important;min-height:0!important;
+ width:auto!important;min-width:0!important;max-width:none!important;
+ padding:3px 8px!important;white-space:nowrap!important;
+ flex:0 0 auto!important;box-sizing:border-box!important;
+}
+html body #r24Panel .r24-card.r44-tutorial-welcome footer button {
+ font-style:normal!important;text-transform:uppercase!important;
+}
