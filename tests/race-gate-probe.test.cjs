@@ -1,0 +1,6 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const source=fs.readFileSync(__dirname+'/race-gate-probe.js','utf8');
+const state={raceMode:'online',connected:true,allLoaded:true,net:{snapshots:20,frameCount:10,lastAck:1,inputs:2},prediction:true,local:{x:1,y:2,a:3}};
+function run(s){const window={TTROnlineDebug:{state:()=>s}};const ctx=vm.createContext({window,performance:{now:()=>10}});const pass=vm.runInContext('('+source+')()',ctx);return {pass,trace:window.__rc39GateTrace};}
+test('all original race gate conditions remain mandatory',()=>{assert.equal(run(state).pass,true);for(const [key,change] of Object.entries({race:{raceMode:'race'},connected:{connected:false},loaded:{allLoaded:false},snapshots:{net:{...state.net,snapshots:19}},frames:{net:{...state.net,frameCount:9}},ack:{net:{...state.net,lastAck:0}},prediction:{prediction:false},finite:{local:{x:NaN,y:2,a:3}}})){const r=run({...state,...change});assert.equal(r.pass,false,key);assert.equal(r.trace[0].gates[key],false,key);assert.equal(Object.values(r.trace[0].gates).filter(v=>!v).length,1,key);}});
+test('null startup state is logged without exceptions',()=>{const r=run(null);assert.equal(r.pass,false);assert.equal(r.trace[0].snapshots,null);assert.equal(r.trace[0].gates.race,false);});

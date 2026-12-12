@@ -1,1 +1,13 @@
-{"name":"tiny-track-rivals-r44-online","version":"0.44.2","private":true,"engines":{"node":">=22.13 <23"},"scripts":{"start":"node start.cjs","test":"node --test --test-concurrency=1 verify-gateway.cjs"}}
+{
+  "name": "tiny-track-rivals-clean",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.13 <23"
+  },
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "test": "node --test tests/race-gate-probe.test.cjs",
+    "validate": "bash scripts/validate.sh"
+  }
+}

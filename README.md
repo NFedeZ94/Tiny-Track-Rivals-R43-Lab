@@ -1,16 +1,13 @@
-TINY TRACK RIVALS — R44 ONLINE RECONNECT (laboratorio, non produzione)
+# Tiny Track Rivals — clean development
 
-Base client: artefatto R43 16014018563, SHA256 c5fd8f26f261ad3f3ed2729d73eab7281521337919e3f6d1fc7912b03d9df85d.
-Base servizi: artefatto R43 host/cloud 16014212904, SHA256 29635429d8e299822a02fe2e66cfa6ecf0ef6526ff4e1017bdf832e5c0855b81.
-Patch cumulativa: R44 UI POLISH 2 (avatar definitivi, tutorial, menu, Carriera, Garage, Extra/Pilota, impostazioni).
-Nuova integrazione: gateway unico con WebSocket diretto del motore e HTTP profili in processo SQLite separato, origin guard, percorso interno non pubblico, outbox persistente, sessione cloud condivisa tra menu e lobby integrata (chiave distinta per percorso di laboratorio; non una separazione di sicurezza tra siti same-origin).
+Isolated development source tree, based on the verified FIX19 commit `0457f6859faee8706bb4eb9c43401ad42a24c90b`. Not a release or a production deployment. Node 22.16 and Python 3.12 for browser tests. No production data or secrets are needed.
 
-GitHub: caricare solo TTR-R44-ONLINE-RECONNECT.zip sul main del repo Tiny-Track-Rivals-R43-Lab. Sostituire il workflow .github/workflows/r43-lab.yml con r44-online-reconnect.yml. Avviare manualmente. Il workflow conserva i sorgenti del motore e verifica i pacchetti, crea deploy-r44-online in quello stesso repo, pubblica il laboratorio solo dopo il collaudo browser. TTR_ARTIFACT_TOKEN già esistente, se scaduto rigenerarlo con Actions read-only sul repo di origine. Non pubblicare credenziali.
+## Edit, build, test
 
-Altare: creare un'app GitHub dal repo Tiny-Track-Rivals-R43-Lab, ramo deploy-r44-online, root /, Node.js 22, install npm ci, start npm start, health /health. Non configurare un port hard-coded. Una sola app; non acquistare risorse. TTR_DATA_DIR deve puntare a una directory persistente scrivibile (default $HOME/.ttr-r44-data); verificare sul provider la persistenza dopo redeploy e usare backup/snapshot prima di affidargli dati importanti. Il segreto host/cloud viene creato per processo e non esposto. Una gara contemporanea iniziale, stanze e coda restano gestite dal motore esistente. Cloud rate limit condiviso per i client dietro il gateway: da misurare prima di un rilascio pubblico. Non dichiarare i titoli R44 come server-certified.
+- Edit canonical files in `src/` and `assets/`. Locate the original runtime path via `config/runtime-map.json` (target → source). A shared source is used by every mapped target: check the consumers before changing it.
+- `npm run build` recreates `build/runtime/` from the manifest. `node scripts/build.cjs --baseline` checks original content hashes; use only for the untouched initial baseline, not after deliberate edits.
+- `npm test` checks the multiplayer probe; `python -m pip install playwright==1.57.0`, `python -m playwright install chromium`, then `npm run validate` runs the full inherited browser and career tests with a temporary local gateway and fresh data.
+- The original runtime is in `build/runtime`, including its original startup and package files. Never edit generated output. No automatic deployment from this branch; Altare continues using its approved deployment branch.
+- Create a feature branch from `ttr-clean-development` and a pull request back to it. Do not merge before CI, review, and manual checks where required. `ci/clean-ci.yml` is the small CI template; install it under `.github/workflows/clean-ci.yml` if the bootstrap token cannot create workflow files.
 
-Dopo deploy Altare: verificare HTTPS /health (header X-TTR-Deployment: R44-ONLINE-RECONNECT), /cloud/health e WSS /ws-r16; impostare la variabile Actions TTR_R44_SERVER_ORIGIN nel repo laboratorio con l'origine HTTPS effettiva senza percorso; rieseguire lo stesso workflow. Il workflow verifica la salute del nuovo server prima di pubblicare il client configurato. Non cambiare produzione o il repo server precedente. Se l'origine è vuota il laboratorio rimane offline con endpoint non configurato.
-
-Limiti: ghost online certificati non attivi (richiedono Chromium e sito fidato sul server); cloud e ranked sono candidati di collaudo. Non tutte le correzioni fisiche del client offline R23-R43 sono automaticamente portate nel motore online R22E-E3: nessuna migrazione di fisica non verificata. Nessuna garanzia su latenza, risorse reali o persistenza Altare. I profili del vecchio server non sono recuperati da questo pacchetto. Il gioco principale e la precedente repository server restano intatti.
-
-Aggiornamento R44 GAMEPLAY UNIFICATION: seguire esclusivamente le fasi prepara_server e pubblica_client del nuovo workflow. Identificativo X-TTR-Gameplay e campo gameplaySync: R44-GAMEPLAY-UNIFICATION. Geometrie, regole ed eventi stagionali condivisi; stato dinamico stagionale autorevole sincronizzato. I vecchi riferimenti al pacchetto R44 Online Reconnect sopra sono storici. Restano distinti gli adattatori legacy e le modalità, e va confermato il comportamento su dispositivi reali.
+See `AGENTS.md`, `docs/ROADMAP.md`, and `docs/baseline-stats.json`.

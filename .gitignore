@@ -1,5 +1,9 @@
-node_modules/
-.ttr-data/
+/build/
+/node_modules/
+/test-results/
+/.env
+.env.*
 *.db
 *.db-wal
 *.db-shm
+__pycache__/

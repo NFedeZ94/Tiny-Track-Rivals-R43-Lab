@@ -1,0 +1,25 @@
+# Clean roadmap and status gates
+
+The bootstrap carries out structural consolidation, separates the validation scripts from the historical workflow, deduplicates same logical path + identical bytes + identical mode across clients, and groups source paths by function. All original runtime paths and bytes are reconstructed; divergent variants remain separate. Existing historical ZIPs on main and Git history are not rewritten or deleted. Actual source-size savings are recorded by the bootstrap. This does not claim smaller deployed payload or better FPS.
+
+| Phase | Scope | Gate |
+|---|---|---|
+| CLEAN01 | Canonical FIX19 sources on separate branch | Exact revision + byte parity |
+| CLEAN02 | Versioned test and build files, small CI | Full inherited browser gates |
+| CLEAN03 | Deduplicate exact same-path assets in source tree | Runtime byte parity; no asset edits |
+| CLEAN04 | Share exact same-path JS/CSS modules, keep distinct variants | Runtime byte parity; no gameplay edit |
+| CLEAN05 | Physically group modules; future split of large legacy files | Small semantic PRs, behavior comparison; not completed by relocation |
+| CLEAN06 | Developer instructions, source map, baseline report | Manual Safari/Android and deployment checks still required |
+
+## Pending work (not part of clean)
+- Manual FIX19 visual review and real-device races, including shortcuts and respawns; Terrazza time-trial recovery and certified records need careful versioning.
+- Career v2 online proof migration; verify account persistence and online behavior.
+- Select vehicle models from the two volumes and document actual approved dimensions; leave track props and existing cars unchanged until explicit selection.
+- Balance 20 vehicle profiles only after approval, keeping identical physics for CPU/player with the same car.
+- Measure actual downloaded bytes, cache and frame-time before optimizing image assets. Sprite stacking remains a separate experiment, not a migration prerequisite.
+
+## Refactoring order after bootstrap
+1. Extract pure functions from `06-game-legacy.js` using characterization tests; preserve script order, timing, global contracts and replay engines.
+2. Separate rewards/mission/shop UI and localization, with browser and multilingual tests.
+3. Split track definitions and normalize CSS incrementally. Never change layout or mechanics as an incidental cleanup.
+4. Only then consider eliminating historical runtime variants or changing the build outputs, after proving no consumers remain.
