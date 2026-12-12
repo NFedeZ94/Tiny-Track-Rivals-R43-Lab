@@ -1,0 +1,50 @@
+name: Test Ordinato
+on:
+  push:
+    branches: [Ordinato]
+    paths:
+      - '.github/workflows/test-ordinato.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Versione di Node
+        run: node --version
+      - name: Avvio del server e controllo /health
+        env:
+          TTR_R45_ISOLATED: '1'
+          PORT: '18123'
+          NODE_ENV: production
+        run: |
+          export TTR_DATA_DIR="$(mktemp -d)"
+          node start.cjs > start.log 2>&1 &
+          SERVER_PID=$!
+          for i in $(seq 1 30); do
+            if curl -fsS localhost:18123/health > health.json; then break; fi
+            sleep 1
+          done
+          cat health.json
+          curl -fsS localhost:18123/cloud/health
+          kill $SERVER_PID || true
+      - name: npm test (radice)
+        continue-on-error: true
+        env:
+          TTR_R45_ISOLATED: '1'
+        run: npm test
+      - name: Test del server di gara
+        continue-on-error: true
+        working-directory: race
+        env:
+          TTR_R45_ISOLATED: '1'
+        run: npm test
+      - name: Log di avvio
+        if: always()
+        run: cat start.log || true
