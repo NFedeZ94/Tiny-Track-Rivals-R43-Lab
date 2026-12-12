@@ -45,6 +45,11 @@ jobs:
         env:
           TTR_R45_ISOLATED: '1'
         run: npm test
+      - name: Test online R45 (nuovi)
+        working-directory: race
+        env:
+          TTR_R45_ISOLATED: '1'
+        run: node --test --test-force-exit verify-r45-online.cjs
       - name: Log di avvio
         if: always()
         run: cat start.log || true
