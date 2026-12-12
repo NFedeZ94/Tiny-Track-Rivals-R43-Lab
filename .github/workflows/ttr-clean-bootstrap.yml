@@ -1,0 +1,373 @@
+name: TTR CLEAN01-06 - bootstrap sorgenti (NON PUBBLICARE)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ttr-clean-bootstrap
+  cancel-in-progress: false
+jobs:
+  consolidate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout configurazione FIX19B da main
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: bootstrap-input
+          persist-credentials: false
+          sparse-checkout: .github/workflows/r45-rc39-ui-polish.yml
+          sparse-checkout-cone-mode: false
+      - name: Checkout FIX19 immutabile
+        uses: actions/checkout@v5
+        with:
+          ref: 0457f6859faee8706bb4eb9c43401ad42a24c90b
+          path: clean
+          persist-credentials: true
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Organizza i sorgenti senza alterare i byte del gioco
+        shell: bash
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/ttr-clean-tools"
+          mkdir -p "$lab" "$RUNNER_TEMP/ttr-clean-report"
+          cd "$GITHUB_WORKSPACE/clean"
+          if git ls-remote --exit-code --heads origin ttr-clean-development >/dev/null; then
+            echo 'Ramo ttr-clean-development gia esistente: nessuna sovrascrittura'; exit 1
+          else
+            code=$?; test "$code" -eq 2
+          fi
+          cat > "$lab/bootstrap.py" <<'TTR_CLEAN_FILE_0'
+          #!/usr/bin/env python3
+          """One-time structural migration. Never changes the source revision or game bytes."""
+          from pathlib import Path, PurePosixPath
+          from collections import defaultdict
+          import base64, hashlib, io, json, os, re, shutil, subprocess, sys, zipfile
+          BASE='0457f6859faee8706bb4eb9c43401ad42a24c90b'
+          WORKFLOW_SHA='ce6dc3b7b7c31b769c0694dec8d7aa9f349c0771da7e2bccef9ddc280083e0a8'
+          TEST_ZIP_SHA='4fb60423c483e7b808fc84106292e0785d091057b45ee1732e8a2926259456f5'
+          TOOLS=Path(__file__).resolve().parent
+
+          def git(root,*args): return subprocess.check_output(['git','-C',str(root),*args])
+          def sha(data): return hashlib.sha256(data).hexdigest()
+          def category(name):
+              n=name.lower()
+              if any(x in n for x in ('i18n','localization')): return 'localization'
+              if any(x in n for x in ('racing-intelligence','race-driver','cpu')): return 'ai'
+              if any(x in n for x in ('race-safety','physics','collision','race-grid','vehicle-physics')): return 'physics'
+              if any(x in n for x in ('vehicle','roster','showroom','sizing','livery')): return 'vehicles'
+              if any(x in n for x in ('season','garden','desk-drift','circuit','track','prop-art','obstacle')): return 'tracks'
+              if any(x in n for x in ('netcode','snapshot','online','r22-config','embedded','availability')): return 'online'
+              if any(x in n for x in ('career','trial','elimination','race-flow','mode-')): return 'modes'
+              if any(x in n for x in ('audio','sound')): return 'audio'
+              if any(x in n for x in ('draw','visual','canvas','marker','assets','intro')): return 'rendering'
+              if 'ui' in n or any(x in n for x in ('pilot','reward','ranking')): return 'ui'
+              return 'core'
+
+          def classify(p):
+              for prefix,role in [('site/lab-r22d/','r22d'),('site/lab-online/','legacy-online'),('site/','main')]:
+                  if p.startswith(prefix):
+                      rel=p[len(prefix):]; parts=rel.split('/',1)
+                      if len(parts)==2 and parts[0] in ('assets','js','css'): return parts[0],role,parts[1]
+                      return 'public',role,rel
+              if p.startswith('race/engine/js/'): return 'js','engine',p[len('race/engine/js/'):]
+              if p.startswith('race/'): return 'server','race',p[len('race/'):]
+              if p.startswith('cloud/'): return 'server','cloud',p[len('cloud/'):]
+              return 'root','runtime',p
+
+          def source_for(kind,roles,rel):
+              role=roles[0]; shared=len(roles)>1; group='+'.join(roles)
+              if kind=='assets': return f'assets/{"shared/"+group if shared else role}/{rel}'
+              if kind in ('js','css'):
+                  folder=category(rel) if kind=='js' else 'styles'
+                  if shared: return f'src/shared/{folder}/{group}/{rel}'
+                  if role=='engine': return f'src/server/race/engine/js/{folder}/{rel}'
+                  return f'src/client/{role}/{folder}/{rel}'
+              if kind=='public': return f'src/client/{role}/public/{rel}'
+              if kind=='server': return f'src/server/{role}/{rel}'
+              return f'src/runtime-root/{rel}'
+
+          def migrate(original,stage,base=BASE):
+              assert git(original,'rev-parse','HEAD').decode().strip()==base, 'Wrong base revision'
+              raw=git(original,'ls-tree','-r','-z',base)
+              groups=defaultdict(list); entries=[]
+              for record in raw.split(b'\0'):
+                  if not record: continue
+                  meta,name=record.split(b'\t',1);mode,typ,blob=meta.decode().split();p=name.decode()
+                  assert typ=='blob' and mode in ('100644','100755'), (p,mode)
+                  assert not p.startswith('/') and '\\' not in p and not any(s in ('','.','..') for s in p.split('/')),p
+                  f=original/p;data=f.read_bytes();assert not f.is_symlink() and f.is_file(),p
+                  assert hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest()==blob,p
+                  kind,role,rel=classify(p)
+                  # Only same logical path and identical content/mode are shared; no semantic merging.
+                  key=(kind,rel,blob,mode) if kind in ('assets','js','css') else (kind,role,rel,blob,mode)
+                  groups[key].append((p,role,mode,sha(data),len(data),kind,rel))
+              seen=set()
+              for members in groups.values():
+                  p,_,mode,digest,size,kind,rel=members[0];roles=sorted(m[1] for m in members)
+                  source=source_for(kind,roles,rel);assert source not in seen,source;seen.add(source)
+                  dest=stage/source;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(original/p,dest);dest.chmod(0o755 if mode=='100755' else 0o644)
+                  for target,_,md,h,s,_,_ in members:
+                      entries.append(dict(source=source,target=target,mode=md,sha256=h,bytes=s))
+              entries.sort(key=lambda e:e['target']); cfg=stage/'config';cfg.mkdir(exist_ok=True)
+              manifest={'schema':1,'baselineCommit':base,'files':entries}
+              (cfg/'runtime-map.json').write_text(json.dumps(manifest,indent=2,ensure_ascii=False)+'\n')
+              stats={'baseline':base,'runtimeFiles':len(entries),'sourceFiles':len(groups),'runtimeBytes':sum(e['bytes'] for e in entries),'sourceBytes':sum(m[0][4] for m in groups.values()),'sharedGroups':sum(len(m)>1 for m in groups.values())}
+              stats['savedSourceBytes']=stats['runtimeBytes']-stats['sourceBytes'];return manifest,stats
+
+          def extract_tests(workflow,stage):
+              raw=workflow.read_bytes();assert sha(raw)==WORKFLOW_SHA,'FIX19B workflow differs from verified copy; no extraction'
+              block=raw.decode().split('data=base64.b64decode(',1)[1].split('assert hashlib.sha256(data)',1)[0]
+              encoded=''.join(re.findall(r"'([A-Za-z0-9+/=]+)'",block));data=base64.b64decode(encoded,validate=True)
+              assert sha(data)==TEST_ZIP_SHA,'FIX19B test archive checksum mismatch'
+              expected={'apply-ui19.py','verify-browser19.py','verify-v2-browser.py','race-gate-probe.js','race-gate-probe.test.cjs'}
+              with zipfile.ZipFile(io.BytesIO(data)) as z:
+                  assert z.testzip() is None and set(z.namelist())==expected
+                  (stage/'tests').mkdir();
+                  for name in sorted(expected-{'apply-ui19.py'}): (stage/'tests'/name).write_bytes(z.read(name))
+
+          def write(stage,name,text):
+              p=stage/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text,encoding='utf-8')
+
+          def main():
+              original,stage,workflow=map(lambda p:Path(p).resolve(),sys.argv[1:4]);assert not stage.exists();stage.mkdir()
+              manifest,stats=migrate(original,stage)
+              extract_tests(workflow,stage)
+              for filename,target in [('build.cjs','scripts/build.cjs'),('validate.sh','scripts/validate.sh'),('clean-ci.yml','ci/clean-ci.yml'),('README.md','README.md'),('AGENTS.md','AGENTS.md'),('ROADMAP.md','docs/ROADMAP.md')]:
+                  write(stage,target,(TOOLS/filename).read_text())
+              write(stage,'CLAUDE.md','@AGENTS.md\n\nRead docs/ROADMAP.md and config/runtime-map.json before editing.\n')
+              write(stage,'.gitignore','/build/\n/node_modules/\n/test-results/\n/.env\n.env.*\n*.db\n*.db-wal\n*.db-shm\n__pycache__/\n')
+              write(stage,'package.json',json.dumps({'name':'tiny-track-rivals-clean','version':'0.1.0','private':True,'engines':{'node':'>=22.13 <23'},'scripts':{'build':'node scripts/build.cjs','test':'node --test tests/race-gate-probe.test.cjs','validate':'bash scripts/validate.sh'}},indent=2)+'\n')
+              write(stage,'docs/baseline-stats.json',json.dumps(stats,indent=2)+'\n')
+              # Compare against an independently enumerated, immutable Git tree after materialization.
+              subprocess.run(['node',str(stage/'scripts/build.cjs'),'--baseline'],check=True)
+              runtime=stage/'build/runtime';actual={p.relative_to(runtime).as_posix() for p in runtime.rglob('*') if p.is_file()};expected={e['target'] for e in manifest['files']};assert actual==expected
+              for e in manifest['files']:
+                  a=original/e['target'];b=runtime/e['target'];assert a.read_bytes()==b.read_bytes(),e['target'];assert bool(b.stat().st_mode&0o111)==(e['mode']=='100755'),e['target']
+              print(json.dumps({**stats,'byteParity':'PASS'},indent=2))
+          if __name__=='__main__':main()
+          TTR_CLEAN_FILE_0
+          cat > "$lab/build.cjs" <<'TTR_CLEAN_FILE_1'
+          'use strict';
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const crypto = require('node:crypto');
+          const root = path.resolve(__dirname, '..');
+          const manifest = JSON.parse(fs.readFileSync(path.join(root, 'config/runtime-map.json'), 'utf8'));
+          const baseline = process.argv.includes('--baseline');
+          const sha = p => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+          function relative(p) {
+            if (typeof p !== 'string' || p.includes('\\') || p.includes('\0') || path.posix.isAbsolute(p) || p.split('/').some(s => !s || s === '.' || s === '..')) throw Error('Invalid path: ' + p);
+            return p;
+          }
+          function inside(parent, p) {
+            const target = path.resolve(parent, relative(p));
+            if (!target.startsWith(parent + path.sep)) throw Error('Path escaped: ' + p);
+            return target;
+          }
+          if (manifest.schema !== 1 || !Array.isArray(manifest.files) || !manifest.files.length) throw Error('Invalid runtime map');
+          const build = path.join(root, 'build');
+          fs.mkdirSync(build, {recursive:true});
+          if (fs.realpathSync(build) !== build) throw Error('Build directory must not be a symlink');
+          const tmp = fs.mkdtempSync(path.join(build, 'runtime-stage-'));
+          const out = path.join(build, 'runtime');
+          const seen = new Set(), hashes = new Map();
+          let bytes = 0;
+          try {
+            for (const entry of manifest.files) {
+              if (!/^(src|assets)\//.test(entry.source) || !['100644','100755'].includes(entry.mode) || seen.has(entry.target)) throw Error('Invalid or duplicate mapping: ' + entry.target);
+              seen.add(entry.target);
+              const source = inside(root, entry.source), target = inside(tmp, entry.target);
+              if (!fs.lstatSync(source).isFile() || fs.realpathSync(source) !== source) throw Error('Not a regular source: ' + entry.source);
+              if (!hashes.has(source)) hashes.set(source, sha(source));
+              const hash = hashes.get(source);
+              if (baseline && hash !== entry.sha256) throw Error('Baseline mismatch: ' + entry.target);
+              fs.mkdirSync(path.dirname(target), {recursive:true});
+              fs.copyFileSync(source,target,fs.constants.COPYFILE_EXCL);
+              fs.chmodSync(target,entry.mode==='100755'?0o755:0o644);
+              if (sha(target)!==hash) throw Error('Copy mismatch: '+entry.target);
+              bytes+=fs.statSync(target).size;
+            }
+            if (fs.existsSync(out) && fs.lstatSync(out).isSymbolicLink()) throw Error('Runtime output is a symlink');
+            fs.rmSync(out,{recursive:true,force:true});
+            fs.renameSync(tmp,out);
+            console.log(JSON.stringify({status:'PASS',baseline,files:seen.size,uniqueSources:hashes.size,runtimeBytes:bytes,output:'build/runtime'}));
+          } finally {fs.rmSync(tmp,{recursive:true,force:true});}
+          TTR_CLEAN_FILE_1
+          cat > "$lab/validate.sh" <<'TTR_CLEAN_FILE_2'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          cd "$(dirname "$0")/.."
+          report="${1:-$PWD/test-results}"
+          mkdir -p "$report"
+          report="$(cd "$report" && pwd)"
+          node scripts/build.cjs | tee "$report/build.log"
+          node --test tests/race-gate-probe.test.cjs | tee "$report/race-gate.log"
+          python -u tests/verify-browser19.py "$PWD/build/runtime" "$report/browser" 2>&1 | tee "$report/browser.log"
+          python -u tests/verify-v2-browser.py "$PWD/build/runtime" "$report/browser-v2" 2>&1 | tee "$report/browser-v2.log"
+          python - "$report" <<'PY'
+          import json,sys
+          from pathlib import Path
+          p=Path(sys.argv[1]);b=json.loads((p/'browser/browser-report.json').read_text());v=json.loads((p/'browser-v2/browser-report.json').read_text())
+          assert len(b['checks'])>=188 and v['count']>=8, (len(b['checks']),v['count'])
+          assert len([k for k in b['checks'] if k.startswith('FIX19 ')])>=11
+          out={'status':'PASS_FOR_MANUAL_REVIEW','browserChecks':len(b['checks']),'careerChecks':v['count'],'deployment':'not authorized'}
+          (p/'verdict.json').write_text(json.dumps(out,indent=2)+'\n');print(out)
+          PY
+          TTR_CLEAN_FILE_2
+          cat > "$lab/clean-ci.yml" <<'TTR_CLEAN_FILE_3'
+          name: TTR Clean - validation only
+          on:
+            pull_request:
+              branches: [ttr-clean-development]
+            push:
+              branches: [ttr-clean-development]
+            workflow_dispatch:
+          permissions:
+            contents: read
+          jobs:
+            validate:
+              runs-on: ubuntu-24.04
+              timeout-minutes: 30
+              steps:
+                - uses: actions/checkout@v5
+                - uses: actions/setup-node@v5
+                  with:
+                    node-version: '22.16.0'
+                - uses: actions/setup-python@v5
+                  with:
+                    python-version: '3.12'
+                - run: python -m pip install playwright==1.57.0
+                - run: python -m playwright install --with-deps chromium
+                - run: bash scripts/validate.sh
+                - uses: actions/upload-artifact@v4
+                  if: always()
+                  with:
+                    name: clean-validation-report
+                    path: test-results/
+          TTR_CLEAN_FILE_3
+          cat > "$lab/README.md" <<'TTR_CLEAN_FILE_4'
+          # Tiny Track Rivals — clean development
+
+          Isolated development source tree, based on the verified FIX19 commit `0457f6859faee8706bb4eb9c43401ad42a24c90b`. Not a release or a production deployment. Node 22.16 and Python 3.12 for browser tests. No production data or secrets are needed.
+
+          ## Edit, build, test
+
+          - Edit canonical files in `src/` and `assets/`. Locate the original runtime path via `config/runtime-map.json` (target → source). A shared source is used by every mapped target: check the consumers before changing it.
+          - `npm run build` recreates `build/runtime/` from the manifest. `node scripts/build.cjs --baseline` checks original content hashes; use only for the untouched initial baseline, not after deliberate edits.
+          - `npm test` checks the multiplayer probe; `python -m pip install playwright==1.57.0`, `python -m playwright install chromium`, then `npm run validate` runs the full inherited browser and career tests with a temporary local gateway and fresh data.
+          - The original runtime is in `build/runtime`, including its original startup and package files. Never edit generated output. No automatic deployment from this branch; Altare continues using its approved deployment branch.
+          - Create a feature branch from `ttr-clean-development` and a pull request back to it. Do not merge before CI, review, and manual checks where required. `ci/clean-ci.yml` is the small CI template; install it under `.github/workflows/clean-ci.yml` if the bootstrap token cannot create workflow files.
+
+          See `AGENTS.md`, `docs/ROADMAP.md`, and `docs/baseline-stats.json`.
+          TTR_CLEAN_FILE_4
+          cat > "$lab/AGENTS.md" <<'TTR_CLEAN_FILE_5'
+          # Developer and AI instructions
+
+          - Preserve the approved game behavior and art. The initial clean baseline is FIX19; no new gameplay, model or balance changes are included. Keep 12 circuits, 20 cars, 60 Hz simulation and the existing network contract until a separately approved change.
+          - Locate the canonical source with `config/runtime-map.json`. `src/client/main` is the principal interface, `src/client/r22d` is the embedded online client, `src/client/legacy-online` is historical but preserved, `src/server` contains race and cloud code, and `src/shared` contains byte-identical same-path modules. Do not edit `build/runtime`.
+          - `assets/` keeps source art unchanged. Shared assets have multiple consumers. Do not rescale, recompress, or replace a car or track object without explicit approval.
+          - CPU difficulty changes driver decisions, not a given vehicle's physics. Keep gameplay, rendering and networking separable. Avoid simultaneous feature work and structural refactors.
+          - Freeze certified replay/worker artifacts, ruleset and server manifests unless there is an explicit versioned migration preserving pending proofs. Career v2 local certification remains incomplete. Never bypass integrity or anti-cheat checks.
+          - Changes to a shared module must be tested in every mapped consumer. A new file needs an explicit runtime-map entry. If intentionally diverging a previously shared file, split its source mapping in a reviewed PR. Do not replace divergent variants merely because their names match.
+          - Never access production user data, copy credentials, modify Altare or publish Pages from cleanup PRs. Use isolated temporary data, local tests and explicit approval for releases.
+          - Run build and inherited browser suite; do not lower test thresholds to obtain green CI. Report manual iPhone/Samsung and online limitations truthfully.
+          TTR_CLEAN_FILE_5
+          cat > "$lab/ROADMAP.md" <<'TTR_CLEAN_FILE_6'
+          # Clean roadmap and status gates
+
+          The bootstrap carries out structural consolidation, separates the validation scripts from the historical workflow, deduplicates same logical path + identical bytes + identical mode across clients, and groups source paths by function. All original runtime paths and bytes are reconstructed; divergent variants remain separate. Existing historical ZIPs on main and Git history are not rewritten or deleted. Actual source-size savings are recorded by the bootstrap. This does not claim smaller deployed payload or better FPS.
+
+          | Phase | Scope | Gate |
+          |---|---|---|
+          | CLEAN01 | Canonical FIX19 sources on separate branch | Exact revision + byte parity |
+          | CLEAN02 | Versioned test and build files, small CI | Full inherited browser gates |
+          | CLEAN03 | Deduplicate exact same-path assets in source tree | Runtime byte parity; no asset edits |
+          | CLEAN04 | Share exact same-path JS/CSS modules, keep distinct variants | Runtime byte parity; no gameplay edit |
+          | CLEAN05 | Physically group modules; future split of large legacy files | Small semantic PRs, behavior comparison; not completed by relocation |
+          | CLEAN06 | Developer instructions, source map, baseline report | Manual Safari/Android and deployment checks still required |
+
+          ## Pending work (not part of clean)
+          - Manual FIX19 visual review and real-device races, including shortcuts and respawns; Terrazza time-trial recovery and certified records need careful versioning.
+          - Career v2 online proof migration; verify account persistence and online behavior.
+          - Select vehicle models from the two volumes and document actual approved dimensions; leave track props and existing cars unchanged until explicit selection.
+          - Balance 20 vehicle profiles only after approval, keeping identical physics for CPU/player with the same car.
+          - Measure actual downloaded bytes, cache and frame-time before optimizing image assets. Sprite stacking remains a separate experiment, not a migration prerequisite.
+
+          ## Refactoring order after bootstrap
+          1. Extract pure functions from `06-game-legacy.js` using characterization tests; preserve script order, timing, global contracts and replay engines.
+          2. Separate rewards/mission/shop UI and localization, with browser and multilingual tests.
+          3. Split track definitions and normalize CSS incrementally. Never change layout or mechanics as an incidental cleanup.
+          4. Only then consider eliminating historical runtime variants or changing the build outputs, after proving no consumers remain.
+          TTR_CLEAN_FILE_6
+          python "$lab/bootstrap.py" "$GITHUB_WORKSPACE/clean" "$RUNNER_TEMP/ttr-clean-stage" "$GITHUB_WORKSPACE/bootstrap-input/.github/workflows/r45-rc39-ui-polish.yml" | tee "$RUNNER_TEMP/ttr-clean-report/migration.log"
+          cp "$RUNNER_TEMP/ttr-clean-stage/docs/baseline-stats.json" "$RUNNER_TEMP/ttr-clean-report/"
+      - name: Installa Chromium per il collaudo isolato
+        run: |
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+      - name: Collauda runtime ricostruito senza deploy
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash "$RUNNER_TEMP/ttr-clean-stage/scripts/validate.sh" "$RUNNER_TEMP/ttr-clean-report"
+      - name: Crea ramo sorgenti dopo PASS senza sovrascrivere altri rami
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE/clean"
+          stage="$RUNNER_TEMP/ttr-clean-stage"
+          report="$RUNNER_TEMP/ttr-clean-report"
+          test -s "$report/verdict.json"
+          test "$(git rev-parse HEAD)" = 0457f6859faee8706bb4eb9c43401ad42a24c90b
+          git switch -c ttr-clean-development
+          git rm -rf -- . >/dev/null
+          cp -a "$stage"/{src,assets,config,scripts,tests,docs,ci,README.md,AGENTS.md,CLAUDE.md,package.json,.gitignore} .
+          git add -A
+          python - <<'PYGATE'
+          import json,subprocess
+          from pathlib import Path
+          entries=json.loads(Path('config/runtime-map.json').read_text())['files']
+          tracked=set(subprocess.check_output(['git','ls-files','-z']).decode().split('\0'))
+          wanted={e['source'] for e in entries}
+          actual={x for x in tracked if x.startswith(('src/','assets/'))}
+          assert actual==wanted,(sorted(wanted-actual)[:10],sorted(actual-wanted)[:10])
+          assert not any(x.startswith('build/') for x in tracked)
+          PYGATE
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'CLEAN: canonical source tree and reproducible FIX19 runtime'
+          git push --force-with-lease=refs/heads/ttr-clean-development: origin HEAD:refs/heads/ttr-clean-development
+          printf '%s\n%s\n' ttr-clean-development "$(git rev-parse HEAD)" > "$report/branch.txt"
+          # Workflow permissions can differ from contents permissions. The sources are already safe.
+          mkdir -p .github/workflows
+          cp ci/clean-ci.yml .github/workflows/clean-ci.yml
+          git add .github/workflows/clean-ci.yml
+          git commit -m 'CI: validate clean pull requests without deployment'
+          if git push origin HEAD:refs/heads/ttr-clean-development; then
+            printf '%s\n' 'CI installed' > "$report/ci-install.txt"
+            printf '%s\n%s\n' ttr-clean-development "$(git rev-parse HEAD)" > "$report/branch.txt"
+          else
+            printf '%s\n' 'CI not installed: check push error; copy ci/clean-ci.yml manually into .github/workflows/clean-ci.yml on clean branch' > "$report/ci-install.txt"
+            git reset --hard HEAD~1
+          fi
+      - name: Report leggero e mappa della migrazione
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TTR-CLEAN-BOOTSTRAP-REPORT
+          path: |
+            ${{ runner.temp }}/ttr-clean-report/**/*.log
+            ${{ runner.temp }}/ttr-clean-report/**/*.json
+            ${{ runner.temp }}/ttr-clean-report/**/*.txt
+          if-no-files-found: warn
+          retention-days: 7
