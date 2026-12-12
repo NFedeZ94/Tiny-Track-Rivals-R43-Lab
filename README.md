@@ -1,16 +1,36 @@
-TINY TRACK RIVALS — R44 ONLINE RECONNECT (laboratorio, non produzione)
+# Tiny Track Rivals
 
-Base client: artefatto R43 16014018563, SHA256 c5fd8f26f261ad3f3ed2729d73eab7281521337919e3f6d1fc7912b03d9df85d.
-Base servizi: artefatto R43 host/cloud 16014212904, SHA256 29635429d8e299822a02fe2e66cfa6ecf0ef6526ff4e1017bdf832e5c0855b81.
-Patch cumulativa: R44 UI POLISH 2 (avatar definitivi, tutorial, menu, Carriera, Garage, Extra/Pilota, impostazioni).
-Nuova integrazione: gateway unico con WebSocket diretto del motore e HTTP profili in processo SQLite separato, origin guard, percorso interno non pubblico, outbox persistente, sessione cloud condivisa tra menu e lobby integrata (chiave distinta per percorso di laboratorio; non una separazione di sicurezza tra siti same-origin).
+Gioco di corse di automobili che gira nel browser, con modalità online multiplayer.
+Il client è in JavaScript. Il server è in Node.js, con WebSocket e database SQLite.
 
-GitHub: caricare solo TTR-R44-ONLINE-RECONNECT.zip sul main del repo Tiny-Track-Rivals-R43-Lab. Sostituire il workflow .github/workflows/r43-lab.yml con r44-online-reconnect.yml. Avviare manualmente. Il workflow conserva i sorgenti del motore e verifica i pacchetti, crea deploy-r44-online in quello stesso repo, pubblica il laboratorio solo dopo il collaudo browser. TTR_ARTIFACT_TOKEN già esistente, se scaduto rigenerarlo con Actions read-only sul repo di origine. Non pubblicare credenziali.
+> Questo è il ramo `Ordinato`, partito da `deploy-r45-rc39-ui-upgrade1-fix18`
+> (la linea più recente indicata dal proprietario). Nessun file di gioco è stato
+> modificato: finora sono stati aggiunti solo documenti.
 
-Altare: creare un'app GitHub dal repo Tiny-Track-Rivals-R43-Lab, ramo deploy-r44-online, root /, Node.js 22, install npm ci, start npm start, health /health. Non configurare un port hard-coded. Una sola app; non acquistare risorse. TTR_DATA_DIR deve puntare a una directory persistente scrivibile (default $HOME/.ttr-r44-data); verificare sul provider la persistenza dopo redeploy e usare backup/snapshot prima di affidargli dati importanti. Il segreto host/cloud viene creato per processo e non esposto. Una gara contemporanea iniziale, stanze e coda restano gestite dal motore esistente. Cloud rate limit condiviso per i client dietro il gateway: da misurare prima di un rilascio pubblico. Non dichiarare i titoli R44 come server-certified.
+## Come si avvia (laboratorio locale)
 
-Dopo deploy Altare: verificare HTTPS /health (header X-TTR-Deployment: R44-ONLINE-RECONNECT), /cloud/health e WSS /ws-r16; impostare la variabile Actions TTR_R44_SERVER_ORIGIN nel repo laboratorio con l'origine HTTPS effettiva senza percorso; rieseguire lo stesso workflow. Il workflow verifica la salute del nuovo server prima di pubblicare il client configurato. Non cambiare produzione o il repo server precedente. Se l'origine è vuota il laboratorio rimane offline con endpoint non configurato.
+Serve Node.js 22 (>=22.13 e <23).
 
-Limiti: ghost online certificati non attivi (richiedono Chromium e sito fidato sul server); cloud e ranked sono candidati di collaudo. Non tutte le correzioni fisiche del client offline R23-R43 sono automaticamente portate nel motore online R22E-E3: nessuna migrazione di fisica non verificata. Nessuna garanzia su latenza, risorse reali o persistenza Altare. I profili del vecchio server non sono recuperati da questo pacchetto. Il gioco principale e la precedente repository server restano intatti.
+    npm ci
+    npm start
 
-Aggiornamento R44 GAMEPLAY UNIFICATION: seguire esclusivamente le fasi prepara_server e pubblica_client del nuovo workflow. Identificativo X-TTR-Gameplay e campo gameplaySync: R44-GAMEPLAY-UNIFICATION. Geometrie, regole ed eventi stagionali condivisi; stato dinamico stagionale autorevole sincronizzato. I vecchi riferimenti al pacchetto R44 Online Reconnect sopra sono storici. Restano distinti gli adattatori legacy e le modalità, e va confermato il comportamento su dispositivi reali.
+Il test del gateway si lancia con `npm test`.
+Le variabili d'ambiente sono elencate in `docs/ARCHITECTURE.md`.
+
+## Struttura
+
+| Cartella | Contenuto |
+|---|---|
+| `site/` | Il gioco nel browser: pagine, JavaScript, CSS, immagini e audio |
+| `race/` | Motore di gara e server delle partite online |
+| `cloud/` | Account, profili e carriera certificata |
+| radice | Gateway che avvia tutto (`start.cjs`) e relativi test |
+
+Mappa dettagliata dei file: `docs/FILE_MAP.md`.
+Architettura, limiti e punti non verificati: `docs/ARCHITECTURE.md`.
+
+## Stato
+
+- Il codice di questo ramo è stato letto in parte; **il gioco e i test non sono stati eseguiti**.
+- Le etichette di versione sono miste (vedi `docs/ARCHITECTURE.md`, sezione "Versioni").
+- Non pubblicare su produzione senza un backup verificato del database.
