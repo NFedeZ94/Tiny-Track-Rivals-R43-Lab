@@ -1,0 +1,376 @@
+name: TTR CLEAN12 - consolidamento finale (NON PUBBLICARE)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ttr-clean12
+  cancel-in-progress: false
+jobs:
+  consolidate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: 9008eee462ec0628982259d7eaeb8d8b4835d038
+          fetch-depth: 8
+          persist-credentials: true
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Audit sorgenti e documentazione finale
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/clean12-report"
+          mkdir -p "$report"
+          test "$(git rev-parse HEAD)" = 9008eee462ec0628982259d7eaeb8d8b4835d038
+          test "$(git ls-remote --heads origin refs/heads/clean11-styles | cut -f1)" = 9008eee462ec0628982259d7eaeb8d8b4835d038
+          test "$(git ls-remote --heads origin refs/heads/ttr-clean-development | cut -f1)" = c9b03510bb9ae261597b473aa0a646574c100e60
+          test -z "$(git ls-remote --heads origin refs/heads/clean12-handoff)"
+          git merge-base --is-ancestor c9b03510bb9ae261597b473aa0a646574c100e60 HEAD
+          cat > scripts/source-map.cjs <<'CLEAN12_CONTENT_0'
+          'use strict';
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const root = path.resolve(__dirname, '..');
+          function relative(p) {
+            if (typeof p !== 'string' || !p || p.includes('\\') || p.includes('\0') || path.posix.isAbsolute(p) || p.split('/').some(s => !s || s === '.' || s === '..')) throw Error('Invalid path: ' + p);
+            return p;
+          }
+          function index(manifest) {
+            if (manifest.schema !== 1 || !Array.isArray(manifest.files) || !manifest.files.length) throw Error('Invalid manifest');
+            const targets = new Map(), consumers = new Map();
+            for (const e of manifest.files) {
+              const target = relative(e.target), logical = relative(e.source);
+              if (targets.has(target) || !/^(src|assets)\//.test(logical) || !['100644','100755'].includes(e.mode) || !/^[0-9a-f]{64}$/.test(e.sha256) || !Number.isSafeInteger(e.bytes) || e.bytes < 0) throw Error('Invalid mapping: ' + target);
+              const parts = e.parts === undefined ? [logical] : e.parts;
+              if (!Array.isArray(parts) || (e.parts !== undefined && parts.length < 2) || new Set(parts).size !== parts.length) throw Error('Invalid parts: ' + target);
+              for (const p of parts) {
+                relative(p);
+                if (!/^(src|assets)\//.test(p)) throw Error('Invalid source: ' + p);
+                if (!consumers.has(p)) consumers.set(p, []);
+                consumers.get(p).push(target);
+              }
+              targets.set(target, {target, logical, parts, mode:e.mode, baselineBytes:e.bytes, baselineSha256:e.sha256});
+            }
+            return {targets, consumers};
+          }
+          function inventory(base) {
+            const out = new Map();
+            function visit(rel) {
+              const full = path.join(base, rel), st = fs.lstatSync(full);
+              if (st.isSymbolicLink() || fs.realpathSync(full) !== full) throw Error('Symlink or noncanonical source: ' + rel);
+              if (st.isDirectory()) for (const name of fs.readdirSync(full).sort()) visit(rel + '/' + name);
+              else if (st.isFile()) out.set(rel, st.size);
+              else throw Error('Unsupported source: ' + rel);
+            }
+            for (const p of ['src','assets']) visit(p);
+            return out;
+          }
+          function summarize(idx, files) {
+            const missing = [...idx.consumers.keys()].filter(p => !files.has(p));
+            const unmapped = [...files.keys()].filter(p => !idx.consumers.has(p));
+            if (missing.length || unmapped.length) throw Error(JSON.stringify({missing,unmapped}));
+            const sizes = [...files.values()];
+            const sourceBytes = sizes.reduce((a,b)=>a+b,0);
+            const baselineRuntimeBytes = [...idx.targets.values()].reduce((a,e)=>a+e.baselineBytes,0);
+            const currentRuntimeBytes = [...idx.targets.values()].reduce((a,e)=>a+e.parts.reduce((n,p)=>n+files.get(p),0),0);
+            const groups = {};
+            for (const [p,n] of files) {const k=p.split('/')[0];groups[k]??={files:0,bytes:0};groups[k].files++;groups[k].bytes+=n;}
+            return {sourceFiles:files.size,sourceBytes,runtimeFiles:idx.targets.size,baselineRuntimeBytes,currentRuntimeBytes,fragmentedTargets:[...idx.targets.values()].filter(e=>e.parts.length>1).length,sharedSourceFiles:[...idx.consumers.values()].filter(v=>v.length>1).length,savedSourceBytes:currentRuntimeBytes-sourceBytes,sourceReductionPercent:currentRuntimeBytes?100*(1-sourceBytes/currentRuntimeBytes):0,groups};
+          }
+          function locate(idx, query) {
+            relative(query);
+            const target = idx.targets.get(query);
+            const source = idx.consumers.get(query);
+            const logical = [...idx.targets.values()].filter(e=>e.logical===query).map(e=>e.target);
+            if (!target && !source && !logical.length) throw Error('No mapping for: ' + query);
+            return {query,target:target??null,sourceConsumers:source??[],logicalConsumers:logical};
+          }
+          function main() {
+            const idx=index(JSON.parse(fs.readFileSync(path.join(root,'config/runtime-map.json'),'utf8')));
+            const [cmd,arg,...rest]=process.argv.slice(2);
+            if (rest.length || (cmd==='audit'&&arg!==undefined) || (cmd==='locate'&&!arg) || !['audit','locate'].includes(cmd)) throw Error('Usage: source-map.cjs audit | locate <exact runtime or source path>');
+            const result=cmd==='audit'?summarize(idx,inventory(root)):locate(idx,arg);
+            console.log(JSON.stringify(result,null,2));
+          }
+          module.exports={index,inventory,summarize,locate,relative};
+          if(require.main===module)main();
+          CLEAN12_CONTENT_0
+          cat > scripts/benchmark-clean.cjs <<'CLEAN12_CONTENT_1'
+          'use strict';
+          const fs=require('node:fs'),path=require('node:path');
+          const {spawnSync}=require('node:child_process');
+          const {performance}=require('node:perf_hooks');
+          const {index,inventory,summarize}=require('./source-map.cjs');
+          const root=path.resolve(__dirname,'..');
+          const [arg,...rest]=process.argv.slice(2);
+          const rounds=arg===undefined?3:Number(arg);
+          if(rest.length||!Number.isInteger(rounds)||rounds<1||rounds>10)throw Error('Use 1–10 build iterations');
+          const metrics=summarize(index(JSON.parse(fs.readFileSync(path.join(root,'config/runtime-map.json'),'utf8'))),inventory(root));
+          const samples=[];
+          for(let i=0;i<rounds;i++){
+            const start=performance.now();
+            const run=spawnSync(process.execPath,['scripts/build.cjs','--baseline'],{cwd:root,encoding:'utf8',timeout:120000});
+            if(run.status!==0)throw Error('Baseline build failed: '+(run.stderr||run.error||run.stdout));
+            const result=JSON.parse(run.stdout.trim());
+            if(result.status!=='PASS'||result.baseline!==true||result.files!==metrics.runtimeFiles||result.runtimeBytes!==metrics.baselineRuntimeBytes)throw Error('Unexpected build result');
+            samples.push(+(performance.now()-start).toFixed(2));
+          }
+          const sorted=[...samples].sort((a,b)=>a-b),mid=Math.floor(sorted.length/2);
+          console.log(JSON.stringify({scope:'Local build time only; OS cache uncontrolled; not FPS, network latency or player load',node:process.version,platform:process.platform,arch:process.arch,metrics,buildMs:samples,medianBuildMs:sorted.length%2?sorted[mid]:+(0.5*(sorted[mid-1]+sorted[mid])).toFixed(2)},null,2));
+          CLEAN12_CONTENT_1
+          cat > tests/source-map.test.cjs <<'CLEAN12_CONTENT_2'
+          'use strict';
+          const {test}=require('node:test');
+          const assert=require('node:assert/strict');
+          const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+          const {index,inventory,summarize,locate}=require('../scripts/source-map.cjs');
+          const entry=(target,source,bytes,parts)=>({target,source,bytes,mode:'100644',sha256:'a'.repeat(64),...(parts?{parts}:{})});
+          const example={schema:1,files:[entry('site/js/a.js','src/shared/a.js',5),entry('site/lab/js/a.js','src/shared/a.js',5),entry('site/js/b.js','src/client/b.js',7,['src/client/b/1.jsfrag','src/client/b/2.jsfrag'])]};
+          const files=new Map([['src/shared/a.js',5],['src/client/b/1.jsfrag',3],['src/client/b/2.jsfrag',4]]);
+          test('index preserves ordered fragments and reverse consumers',()=>{const x=index(example);assert.deepEqual(locate(x,'site/js/b.js').target.parts,['src/client/b/1.jsfrag','src/client/b/2.jsfrag']);assert.deepEqual(locate(x,'src/shared/a.js').sourceConsumers,['site/js/a.js','site/lab/js/a.js']);assert.deepEqual(locate(x,'src/client/b.js').logicalConsumers,['site/js/b.js']);});
+          test('metrics distinguish unique source bytes from reconstructed runtime',()=>{const s=summarize(index(example),files);assert.equal(s.sourceFiles,3);assert.equal(s.sourceBytes,12);assert.equal(s.currentRuntimeBytes,17);assert.equal(s.savedSourceBytes,5);assert.equal(s.fragmentedTargets,1);assert.equal(s.sharedSourceFiles,1);});
+          test('missing or orphaned physical sources fail the audit',()=>{const x=index(example);assert.throws(()=>summarize(x,new Map()),/missing/);assert.throws(()=>summarize(x,new Map([...files,['src/orphan.js',1]])),/orphan/);});
+          test('duplicate targets, malformed hashes, invalid paths and duplicate parts fail',()=>{assert.throws(()=>index({...example,files:[example.files[0],example.files[0]]}),/Invalid mapping/);assert.throws(()=>index({...example,files:[{...example.files[0],sha256:'abc'}]}),/Invalid mapping/);assert.throws(()=>index({...example,files:[entry('../x','src/a.js',1)]}),/Invalid path/);assert.throws(()=>index({...example,files:[entry('x','src/a.js',1,['src/a.js','src/a.js'])]}),/Invalid parts/);});
+          test('inventory rejects symbolic links and counts only physical sources',()=>{const p=fs.mkdtempSync(path.join(os.tmpdir(),'ttr-audit-'));try{const base=fs.realpathSync(p);fs.mkdirSync(path.join(base,'src'));fs.mkdirSync(path.join(base,'assets'));fs.writeFileSync(path.join(base,'src/a'),'abc');assert.deepEqual([...inventory(base)],[['src/a',3]]);fs.symlinkSync(path.join(base,'src/a'),path.join(base,'assets/link'));assert.throws(()=>inventory(base),/Symlink/);}finally{fs.rmSync(p,{recursive:true,force:true});}});
+          CLEAN12_CONTENT_2
+          cat > docs/ARCHITECTURE.md <<'CLEAN12_CONTENT_3'
+          # Tiny Track Rivals — architecture and handoff
+
+          The development tree reconstructs the FIX19 candidate at `0457f6859faee8706bb4eb9c43401ad42a24c90b`. This is a byte-preserving source reorganization, not a release or rewrite. Current scope: 12 circuits, 20 vehicles, 60 Hz simulation, existing network contract. The historical client is preserved.
+
+          ## Source layout and ownership
+
+          | Area | Canonical location / runtime target | Responsibility |
+          |---|---|---|
+          | Main client | `src/client/main/` → `site/` | Main menu, career, local races, preferences, browser UI |
+          | Embedded client | `src/client/r22d/` → `site/lab-r22d/` | Embedded online game, network rendering, distinct client state |
+          | Historical client | `src/client/legacy-online/` → `site/lab-online/` | Historical runtime; do not remove or assume equivalence |
+          | Shared logic | `src/shared/` | Explicitly mapped common core, tracks, UI, styles, localization, diagnostics and rewards |
+          | Race service | `src/server/race/` → `race/` | Authoritative simulation, rooms, network, ranked settlement and proof workers |
+          | Cloud service | `src/server/cloud/` → `cloud/` | Account, progression, rewards, social, proof handling and persistence |
+          | Gateway | `src/runtime-root/start.cjs` and `cloud-worker.cjs` | One public HTTP/WS port; isolates cloud work in a child process |
+          | Art | `assets/` | Exact shared or client-specific source art; no rescaling or recompression in cleanup |
+          | Build | `config/runtime-map.json`, `scripts/build.cjs` | Ordered source-to-runtime reconstruction; no automatic deployment |
+
+          ## Navigation
+
+          Use `npm run locate -- site/js/06-game-legacy.js` for the engine fragments. Resolve a physical source path with the same command for reverse consumers. `source` is a logical identifier when `parts` is present; only the ordered `parts` are physical files. Some JS fragments contain incomplete statements or strings; CSS fragments preserve the entire original cascade. Do not execute or reformat fragments independently, load them separately, or edit `build/runtime/`. The source map is a build-consumer index, not a complete static JS call graph.
+
+          - Engine: see `CLEAN07A.md` and `CLEAN07B.md`. The common physics core is `src/shared/core/engine+main+r22d/01-core.js`; the large private client closure remains, despite source partitioning. Driver difficulty changes decisions, not vehicle physics.
+          - Rewards: see `CLEAN08.md`. Canonical catalog `src/shared/rewards/r45-reward-catalog.js`; cloud rewards `src/server/cloud/server-foundation/r45-rewards.cjs` is authoritative. Client display never grants rewards.
+          - Localization: `CLEAN09.md`, `npm run audit:localization`. Shared dictionaries, client overrides and modern RC45 messages.
+          - Tracks: `CLEAN10.md`. Shared track data, shortcuts, rules and environment director; server and client consumers must remain consistent.
+          - UI: `CLEAN11.md`. Original HTML link order, CSS priority, safe-area rules, assets and layout retained.
+
+          ## Protected contracts
+
+          Do not change certified replay workers, engine manifest, offline manifest/cache hashes, rulesets or network protocol as incidental refactoring. Deliberate changes need explicit compatibility/versioning review, including existing pending proofs. Do not access production data or secrets. Keep local validation isolated. The current deployed Altare revision and Pages are separate from this development tree; no deployment or release approval follows from green cleanup CI.
+          CLEAN12_CONTENT_3
+          cat > docs/DEVELOPMENT.md <<'CLEAN12_CONTENT_4'
+          # Development workflow
+
+          1. Start from the consolidated `ttr-clean-development` branch (only after the CLEAN12 run has succeeded). Create one feature branch per task; use a pull request back to that base. Do not merge `main`, historical packages or deployment branches into the clean tree.
+          2. Read `AGENTS.md`, `ARCHITECTURE.md` and the relevant phase notes. Resolve affected runtime files with `npm run locate -- <exact-path>`. Check reverse consumers for shared sources and preserve the `parts` order. Do not change generated output.
+          3. Use Node 22.16.0 and Python 3.12. Install test browser dependencies: `python -m pip install playwright==1.57.0` and `python -m playwright install --with-deps chromium` on Linux CI (use `python -m playwright install chromium` on supported local systems).
+          4. Run `npm run audit:sources`, `npm run build`, `npm test` and `npm run validate`. The full suite uses temporary data, a local gateway and Chromium; no production data is needed. The existing `.github/workflows/clean-ci.yml` targets PRs and pushes to `ttr-clean-development` and runs the same validation script. Local `npm run benchmark:clean` is only for the unchanged FIX19 baseline; it measures three builds with uncontrolled filesystem cache, not FPS, load capacity or latency.
+          5. For cleanup-only PRs, run `node scripts/build.cjs --baseline` and require exact output hashes. For intentional runtime changes, do not overwrite FIX19 baseline hashes just to obtain a pass; document the changed outputs and compatibility impact, use normal build plus regression tests, and review offline/certification dependencies. Characterization tests that require original bytes must be revised only with explicit scoped approval and matching evidence.
+          6. Review diff, test artifacts, regressions and the manual matrix. Merge into development only after review. Deployment is a separate approved operation; never publish Pages or modify Altare from a cleanup or feature PR automatically.
+
+          ## Commands
+
+          | Command | Purpose |
+          |---|---|
+          | `npm run locate -- site/js/06-game-legacy.js` | Ordered source parts for a runtime path |
+          | `npm run locate -- src/shared/rewards/r45-reward-catalog.js` | Every mapped consumer of a source file |
+          | `npm run audit:sources` | Missing/unmapped source checks and storage statistics |
+          | `npm run audit:localization` | Effective dictionary coverage; not a full visual audit |
+          | `npm run build` | Reconstruct `build/runtime/` |
+          | `npm test` | Source unit tests |
+          | `npm run validate` | Audit, build, unit and full inherited browser/career tests |
+          | `node scripts/build.cjs --baseline` | Exact FIX19 byte hashes |
+          | `npm run benchmark:clean` | Baseline build timing only |
+
+          ## Handoff rules for a developer or AI
+
+          Use the canonical branch and exact current commit. Provide the task, acceptance criteria, affected areas and allowed changes. Report changed source paths and runtime consumers, tests executed, unresolved issues and any intentional behavior changes. Do not hand over private tokens, player data, `.env`, or production database copies. A clone of the clean branch is sufficient for source work; old cumulative ZIPs and workflows are not required. Do not assume unused legacy modules can be deleted without evidence. If access is read-only, supply a reviewable patch or a narrowly scoped workflow, not a claim that code was committed.
+          CLEAN12_CONTENT_4
+          cat > docs/MANUAL-TESTS.md <<'CLEAN12_CONTENT_5'
+          # Manual acceptance matrix — pending
+
+          Run against an explicitly authorized isolated candidate, not production. Record commit, device, OS/browser, viewport, network, quality, battery mode, timestamp and diagnostic reports. Automated Chromium tests do not establish actual Safari/Android performance, complete translations or release readiness.
+
+          | Area | Test | Evidence / expected result |
+          |---|---|---|
+          | iPhone 18 Pro Max / Samsung Android | Landscape, portrait transition, notch/safe area, ordinary and battery-saving mode | No cropped UI, accidental text selection or inaccessible controls; record FPS/frame times, do not assume 60 FPS in low-power mode |
+          | First run | Language selection, tutorial, skip, intro, audio | Buttons, transitions and visible cars; preferences persist |
+          | Menus / Garage | All 20 vehicles, rotation, pack selector, collection, profile, preferences, back/X | Correct art, labels, sizes and navigation; no model changes |
+          | Six languages | Italian, English, Spanish, German, French, Portuguese | Check labels and all screens for clipping, missing text or fallback |
+          | Local racing | Quick race, elimination, career, time trial, ghost | Starts, finishes, results, restart, pause, controls, turbo/oil/claw |
+          | All 12 circuits | Road boundaries, shortcuts, bridges, dynamic props, collision and respawn | Legal progress, no unexpected recoveries; capture reports for Breakfast, Desk, Billiards, Garden, Market and Terrazza |
+          | CPU | Easy/Medium/Hard, same vehicle | Same physical capabilities; different driving decisions; no repeated unnecessary braking |
+          | Online isolated test | Wi-Fi and 5G, private room, public lobby, eight cars, reconnect | Room code copy, nickname, colors, marker, advancing snapshots, input acknowledgments; measure RTT, FPS, frame time, recovery |
+          | Account and rewards | Profile, mission progress, chest status/open, duplicate points, retry shop purchase | Server-authoritative results, no duplicate charge or unauthorized rewards; use temporary users |
+          | Career / proof | Pending proof, sync, local progress, certified time trial | No data loss; certification migration and compatibility explicitly reviewed |
+          | Offline | Install, cache, airplane mode, reopen, sync on reconnection | Verify cache manifest and storage; avoid live database |
+          | Release | Compare approved candidate, backup, rollback plan, operational review | Separate explicit approval; no automatic deployment |
+
+          Keep actual observations and reproduction steps; do not mark a row PASS without evidence. Known open issues are listed in `CLEAN12.md`. Targets of 60 FPS and personal RTT near 30 ms are goals, not verified guarantees.
+          CLEAN12_CONTENT_5
+          cat > docs/CLEAN12.md <<'CLEAN12_CONTENT_6'
+          # CLEAN12 — final structural consolidation
+
+          The baseline is FIX19 `0457f6859faee8706bb4eb9c43401ad42a24c90b`; the measured source revision is CLEAN11 `9008eee462ec0628982259d7eaeb8d8b4835d038`. CLEAN12 adds documentation, a source-map audit and lookup, source-map tests and a baseline build benchmark; it makes no changes to `src/`, `assets/` or the runtime manifest. The workflow validates first, then atomically creates `clean12-handoff` and fast-forwards `ttr-clean-development` without force. The old development base must still be `c9b03510bb9ae261597b473aa0a646574c100e60` and the CLEAN11 branch must match the pinned commit. Any divergence or failure stops promotion. Main, deployment branches, Altare and Pages are untouched by consolidation.
+
+          ## Measured structural results
+
+          See `clean-final-stats.json` for reproducible metrics. Runtime remains 2,101 files and 317,695,199 bytes. Physical source/asset storage is 1,193 files and 131,715,305 bytes (185,979,894 fewer bytes, about 58.54%). CLEAN01–06 had 1,050 source files and 131,868,659 bytes; later partitions increase file count intentionally and eliminate another 153,354 bytes. These counts exclude docs, tests, Git history, compressed downloads and runtime build output. Benchmark reports measure three baseline builds on the same runner, not cold-cache load, game performance, or capacity. No FPS or RTT improvement follows from byte-identical runtime.
+
+          ## Status and open work
+
+          - Structural stages CLEAN01–12 conclude only after final audit, baseline byte and mode parity, all 47 unit tests, at least 188 browser checks, 8 career checks, and successful branch promotion. See workflow run logs for evidence.
+          - Independent semantic modules remain a future task: source fragments preserve original closure, order and data. Do not claim a fully modular runtime or remove the historical client yet.
+          - Known UI fallback odds differ from authoritative server odds (CLEAN08). Review and fix separately if approved; do not change probabilities silently.
+          - Localization audit is not visual translation certification; manual screen review is pending.
+          - Actual Safari and Android testing, device/network diagnostics, long-run multiplayer capacity and live performance are not established by this workflow. Use `MANUAL-TESTS.md`.
+          - Career v2 certification migration, replay/worker and offline cache compatibility, model selection/proportions, track props and four future special circuits remain separate tasks. Keep the approved behavior and art unchanged until explicitly authorized.
+          - No production release is authorized. Keep the existing deployment and data unchanged.
+          CLEAN12_CONTENT_6
+          cat > "$RUNNER_TEMP/clean12-migrate.py" <<'CLEAN12_CONTENT_7'
+          import json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1]).resolve(); report=Path(sys.argv[2]).resolve()
+          report.mkdir(parents=True,exist_ok=True)
+          metrics=json.loads((report/'source-map.json').read_text())
+          assert metrics['sourceFiles']==1193 and metrics['sourceBytes']==131715305,metrics
+          assert metrics['runtimeFiles']==2101 and metrics['baselineRuntimeBytes']==metrics['currentRuntimeBytes']==317695199,metrics
+          assert metrics['fragmentedTargets']==30,metrics
+          base=json.loads((root/'docs/baseline-stats.json').read_text())
+          assert base['baseline']=='0457f6859faee8706bb4eb9c43401ad42a24c90b'
+          summary={'baseline':base['baseline'],'measuredSourceRevision':'9008eee462ec0628982259d7eaeb8d8b4835d038','bootstrap':base,'clean12':metrics,'additionalSavedBytes':base['sourceBytes']-metrics['sourceBytes'],'scope':'Physical src/assets bytes only, not Git storage, transfer size, memory, or FPS. Runtime baseline must pass. Manual and deployment gates remain open.'}
+          (root/'docs/clean-final-stats.json').write_text(json.dumps(summary,indent=2)+'\n')
+          p=root/'package.json'; d=json.loads(p.read_text()); d['scripts']['test']+=' tests/source-map.test.cjs'; d['scripts'].update({'audit:sources':'node scripts/source-map.cjs audit','locate':'node scripts/source-map.cjs locate','audit:localization':'node scripts/audit-localization.cjs','benchmark:clean':'node scripts/benchmark-clean.cjs'}); p.write_text(json.dumps(d,indent=2)+'\n')
+          p=root/'scripts/validate.sh'; s=p.read_text(); old='node scripts/build.cjs | tee "$report/build.log"'; assert s.count(old)==1; s=s.replace(old,'node scripts/source-map.cjs audit | tee "$report/source-map.json"\n'+old); old='node --test tests/race-gate-probe.test.cjs tests/perf-metrics.test.cjs tests/reward-catalog.test.cjs tests/localization.test.cjs tests/track-structure.test.cjs tests/style-structure.test.cjs'; assert s.count(old)==1; s=s.replace(old,'npm test'); p.write_text(s)
+          p=root/'README.md'; s=p.read_text(); s=s.replace('`npm test` checks the multiplayer probe;','`npm test` runs the full source unit suite;'); s=s.replace('Use only for','Use only for'); s=s.replace('use only for the untouched initial baseline, not after deliberate edits.','use for byte-preserving cleanup, not after deliberate runtime edits.'); s=s.replace('Create a feature branch from `ttr-clean-development` and a pull request back to it.','Use `ttr-clean-development` as the development base after CLEAN12 promotion. Create a feature branch and a pull request back to it.'); s+='\n## CLEAN12 — development handoff\n\nRead [Architecture and handoff](docs/ARCHITECTURE.md), [Developer workflow](docs/DEVELOPMENT.md), [Manual test matrix](docs/MANUAL-TESTS.md), [CLEAN12 status](docs/CLEAN12.md) and [measured source metrics](docs/clean-final-stats.json). Use `npm run locate -- site/js/06-game-legacy.js` to identify ordered sources; `npm run audit:sources` to verify the source map; `npm run audit:localization` for translation coverage; `npm run benchmark:clean` to time three baseline builds. No deploy is implied by these commands.\n'; p.write_text(s)
+          p=root/'AGENTS.md'; s=p.read_text(); s+='\n## CLEAN12 handoff\n\nUse the canonical development branch `ttr-clean-development` after its verified fast-forward. Read `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT.md`, `docs/MANUAL-TESTS.md`, and `docs/CLEAN12.md` before feature work. Resolve runtime files using `npm run locate -- <exact-path>` and test all consumers. `npm run audit:sources` verifies mapping coverage; it is not a JS import/call graph. Use a single-purpose feature PR, no direct deploy or secrets, and record intentional runtime differences. The 42 inherited unit tests plus source-map tests and browser gates do not replace device testing or proof migration review.\n'; p.write_text(s)
+          (root/'CLAUDE.md').write_text('@AGENTS.md\n\nRead `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT.md`, `docs/MANUAL-TESTS.md`, `docs/CLEAN12.md` and `config/runtime-map.json` before editing. Start from the verified `ttr-clean-development` branch, resolve targets with `npm run locate`, and do not deploy. Preserve exact runtime bytes in cleanup-only PRs.\n')
+          p=root/'docs/ROADMAP.md'; s=p.read_text(); s+='\n## CLEAN12 — completion gate\n\nStructural cleanup CLEAN01–12 is ready for final automatic validation and fast-forward consolidation. See `docs/CLEAN12.md` for measured source savings, limits, and open work. Future changes require separate PRs from the consolidated `ttr-clean-development` branch. Real-device tests, certification, semantic refactoring, art selection, and release approval remain separate.\n'; p.write_text(s)
+          CLEAN12_CONTENT_7
+          node --check scripts/source-map.cjs
+          node --check scripts/benchmark-clean.cjs
+          node --test tests/source-map.test.cjs | tee "$report/source-map-tests.log"
+          node scripts/source-map.cjs audit > "$report/source-map.json"
+          python "$RUNNER_TEMP/clean12-migrate.py" "$GITHUB_WORKSPACE" "$report"
+          node scripts/source-map.cjs locate site/js/06-game-legacy.js > "$report/engine-source-map.json"
+          node scripts/source-map.cjs locate src/shared/rewards/r45-reward-catalog.js > "$report/reward-consumers.json"
+          node scripts/audit-localization.cjs > "$report/localization-audit.json"
+          node scripts/benchmark-clean.cjs 3 | tee "$report/benchmark.json"
+          node scripts/build.cjs --baseline | tee "$report/byte-parity.log"
+          python - <<'PY_GATE'
+          import json,hashlib,subprocess
+          from pathlib import Path
+          old=json.loads(subprocess.check_output(['git','show','HEAD:config/runtime-map.json']))
+          assert Path('config/runtime-map.json').read_bytes()==subprocess.check_output(['git','show','HEAD:config/runtime-map.json'])
+          assert not subprocess.check_output(['git','status','--porcelain','--','src','assets','config'])
+          root=Path('build/runtime')
+          assert len(old['files'])==2101
+          assert {p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()}=={e['target'] for e in old['files']}
+          for e in old['files']:
+              p=root/e['target']; assert hashlib.sha256(p.read_bytes()).hexdigest()==e['sha256'],e['target']
+              assert p.stat().st_size==e['bytes'],e['target']
+              assert bool(p.stat().st_mode&0o111)==(e['mode']=='100755'),e['target']
+          print('PASS: 2101 original paths, hashes, sizes and executable modes; src/assets/config unchanged')
+          PY_GATE
+      - name: Installa browser di test
+        run: |
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+      - name: Collaudo integrale
+        run: bash scripts/validate.sh "$RUNNER_TEMP/clean12-report"
+      - name: Verifica finale e promozione esclusivamente sviluppo
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/clean12-report"
+          python - "$report" <<'PY_FINAL'
+          import json,sys,re
+          from pathlib import Path
+          p=Path(sys.argv[1]); v=json.loads((p/'verdict.json').read_text()); b=json.loads((p/'byte-parity.log').read_text()); m=json.loads((p/'benchmark.json').read_text()); a=json.loads((p/'source-map.json').read_text()); log=(p/'race-gate.log').read_text()
+          assert v['status']=='PASS_FOR_MANUAL_REVIEW' and v['browserChecks']>=188 and v['careerChecks']>=8 and v['deployment']=='not authorized'
+          assert b['status']=='PASS' and b['baseline'] is True and b['files']==2101 and b['runtimeBytes']==317695199
+          assert a['sourceFiles']==1193 and a['sourceBytes']==131715305 and len(m['buildMs'])==3
+          assert re.search(r'^# pass 47\s*$',log,re.M) and re.search(r'^# fail 0\s*$',log,re.M), 'Expected all 47 tests'
+          (p/'final-verdict.json').write_text(json.dumps({'status':'PASS_FOR_MANUAL_REVIEW','unitTests':47,'browserChecks':v['browserChecks'],'careerChecks':v['careerChecks'],'runtimeFiles':2101,'runtimeChanges':0,'manualDeviceTests':'pending','deployment':'not authorized','promotion':'pending git push'},indent=2)+'\n')
+          PY_FINAL
+          test "$(git rev-parse HEAD)" = 9008eee462ec0628982259d7eaeb8d8b4835d038
+          test "$(git ls-remote --heads origin refs/heads/clean11-styles | cut -f1)" = 9008eee462ec0628982259d7eaeb8d8b4835d038
+          test "$(git ls-remote --heads origin refs/heads/ttr-clean-development | cut -f1)" = c9b03510bb9ae261597b473aa0a646574c100e60
+          test -z "$(git ls-remote --heads origin refs/heads/clean12-handoff)"
+          git merge-base --is-ancestor c9b03510bb9ae261597b473aa0a646574c100e60 HEAD
+          git switch -c clean12-handoff
+          git add -- README.md AGENTS.md CLAUDE.md docs/ROADMAP.md docs/ARCHITECTURE.md docs/DEVELOPMENT.md docs/MANUAL-TESTS.md docs/CLEAN12.md docs/clean-final-stats.json scripts/source-map.cjs scripts/benchmark-clean.cjs scripts/validate.sh tests/source-map.test.cjs package.json
+          git diff --cached --check
+          git diff --cached --stat
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'CLEAN12: consolidate development handoff and source audit'
+          git merge-base --is-ancestor c9b03510bb9ae261597b473aa0a646574c100e60 HEAD
+          git push --atomic origin HEAD:refs/heads/clean12-handoff HEAD:refs/heads/ttr-clean-development
+          sha="$(git rev-parse HEAD)"
+          test "$(git ls-remote --heads origin refs/heads/clean12-handoff | cut -f1)" = "$sha"
+          test "$(git ls-remote --heads origin refs/heads/ttr-clean-development | cut -f1)" = "$sha"
+          printf '%s\n%s\n%s\n' clean12-handoff ttr-clean-development "$sha" > "$report/branch.txt"
+          python - "$report/final-verdict.json" <<'PY_PROMOTED'
+          import json,sys
+          from pathlib import Path
+          p=Path(sys.argv[1]); v=json.loads(p.read_text()); v['promotion']='PASS: development only'; p.write_text(json.dumps(v,indent=2)+'\n')
+          PY_PROMOTED
+      - name: Riepilogo
+        if: always()
+        shell: bash
+        run: |
+          report="$RUNNER_TEMP/clean12-report"
+          {
+            echo '## CLEAN12 - consolidamento, nessun deploy'
+            for f in source-map.json benchmark.json byte-parity.log final-verdict.json branch.txt; do
+              if [ -f "$report/$f" ]; then
+                echo "### $f"
+                echo '```text'
+                cat "$report/$f"
+                echo '```'
+              fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: REPORT-LEGGERO
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CLEAN12-REPORT-LEGGERO
+          path: |
+            ${{ runner.temp }}/clean12-report/source-map.json
+            ${{ runner.temp }}/clean12-report/benchmark.json
+            ${{ runner.temp }}/clean12-report/byte-parity.log
+            ${{ runner.temp }}/clean12-report/source-map-tests.log
+            ${{ runner.temp }}/clean12-report/race-gate.log
+            ${{ runner.temp }}/clean12-report/verdict.json
+            ${{ runner.temp }}/clean12-report/final-verdict.json
+            ${{ runner.temp }}/clean12-report/branch.txt
+            ${{ runner.temp }}/clean12-report/browser/browser-report.json
+            ${{ runner.temp }}/clean12-report/browser-v2/browser-report.json
+          if-no-files-found: warn
+      - name: REPORT-COMPLETO
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CLEAN12-REPORT-COMPLETO
+          path: ${{ runner.temp }}/clean12-report/
+          if-no-files-found: warn
