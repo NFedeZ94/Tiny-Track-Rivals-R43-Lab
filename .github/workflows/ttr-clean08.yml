@@ -1,0 +1,190 @@
+name: TTR CLEAN08 - ricompense e negozio (NON PUBBLICARE)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ttr-clean08
+  cancel-in-progress: false
+jobs:
+  refactor:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: 0bd95f5ae1f24f94d0c500799c99442307ab6023
+          persist-credentials: true
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Organizza ricompense e catalogo senza modifiche runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/clean08-report"
+          mkdir -p "$report"
+          test "$(git rev-parse HEAD)" = 0bd95f5ae1f24f94d0c500799c99442307ab6023
+          test "$(git ls-remote --heads origin refs/heads/clean07b-shared-diagnostics | cut -f1)" = "$(git rev-parse HEAD)"
+          test -z "$(git ls-remote --heads origin refs/heads/clean08-rewards)"
+          cat > "$RUNNER_TEMP/clean08-migrate.py" <<'PY_MIGRATE'
+          import hashlib,json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1]).resolve(); report=Path(sys.argv[2]).resolve()
+          report.mkdir(parents=True,exist_ok=True)
+          manifest=root/'config/runtime-map.json'; old=json.loads(manifest.read_text()); m=json.loads(manifest.read_text())
+          assert m['schema']==1 and len(m['files'])==2101
+          ui='src/shared/ui/main+r22d/r45-rewards-ui.js'
+          canonical='src/shared/rewards/r45-reward-catalog.js'
+          catalogs={'src/server/cloud/server-foundation/r45-reward-catalog.js','src/server/race/r45-reward-catalog.js','src/shared/ui/main+r22d/r45-reward-catalog.js'}
+          ui_targets={'site/js/r45-rewards-ui.js','site/lab-r22d/js/r45-rewards-ui.js'}
+          cat_targets={'cloud/server-foundation/r45-reward-catalog.js','race/r45-reward-catalog.js','site/js/r45-reward-catalog.js','site/lab-r22d/js/r45-reward-catalog.js'}
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          raw=(root/ui).read_bytes(); assert sha(raw)=='ac38564705c1a2656ef3193247b9c0626fbf08a73d848470e60bc57bf1c47d5a'
+          cat=(root/sorted(catalogs)[0]).read_bytes(); assert sha(cat)=='af2ef8b5b2c0a8c67c9565baefa0485fa7857c573f05722c53fb07d9ac282118'
+          assert all((root/p).read_bytes()==cat for p in catalogs)
+          assert {e['target'] for e in m['files'] if e['source']==ui}==ui_targets
+          assert {e['target'] for e in m['files'] if e['source'] in catalogs}==cat_targets
+          assert {e['source'] for e in m['files'] if e['target'] in cat_targets}==catalogs
+          # Split only at observed, unique byte markers; no source formatting or re-encoding.
+          sections=[('01-panel-and-api',None),('02-chest-art-standard',b'let chestArtSerial='),('03-chest-art-rare',b'"rare":"<svg'),('04-chest-art-elite',b'"elite":"<svg'),('05-effect-preview-and-reveal',b'const chestName='),('06-collection',b'async function collection('),('07-rewards-and-opening',b'const modeName='),('08-daily-weekly-missions',b'const mission=tile('),('09-mode-missions',b"for(const m of ['race','elimination'])"),('10-drop-display-and-trial',b'const odds=d.odds'),('11-exchange-shop',b'async function shop('),('12-weekly-ranking',b'async function board('),('13-garage-liveries',b'function garage('),('14-public-api',b'window.TTRR45Rewards=')]
+          starts=[0]
+          for _,marker in sections[1:]:
+              assert raw.count(marker)==1,marker
+              starts.append(raw.index(marker))
+          assert starts==sorted(set(starts))
+          parts=[]; stats=[]
+          for (name,_),start,end in zip(sections,starts,starts[1:]+[len(raw)]):
+              rel=ui[:-3]+'/'+name+'.jsfrag'; p=root/rel; p.parent.mkdir(parents=True,exist_ok=True); assert not p.exists()
+              data=raw[start:end]; assert data; p.write_bytes(data); parts.append(rel); stats.append({'name':name,'bytes':len(data)})
+          assert b''.join((root/p).read_bytes() for p in parts)==raw
+          p=root/canonical; assert not p.exists(); p.parent.mkdir(parents=True,exist_ok=True); p.write_bytes(cat)
+          for e in m['files']:
+              if e['target'] in ui_targets:
+                  assert e['source']==ui and 'parts' not in e and e['sha256']==sha(raw); e['parts']=parts
+              elif e['target'] in cat_targets:
+                  assert e['source'] in catalogs and 'parts' not in e and e['sha256']==sha(cat); e['source']=canonical
+          for a,b in zip(old['files'],m['files']):
+              if a['target'] in ui_targets: assert {k:v for k,v in b.items() if k!='parts'}==a
+              elif a['target'] in cat_targets: assert {**a,'source':canonical}==b
+              else: assert a==b
+          for rel in [ui,*catalogs]: (root/rel).unlink()
+          manifest.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
+          for rel in ['scripts/validate.sh','package.json']:
+              p=root/rel; s=p.read_text(); marker='node --test tests/race-gate-probe.test.cjs tests/perf-metrics.test.cjs'; assert s.count(marker)==1; p.write_text(s.replace(marker,marker+' tests/reward-catalog.test.cjs'))
+          summary='''\n## CLEAN08 — rewards source organization\n\nThe rewards UI is reconstructed from 14 ordered byte fragments, including separate chest artwork, mission views, exchange shop and weekly ranking. The catalogue has one canonical source at `src/shared/rewards/r45-reward-catalog.js` for four runtime targets (main, R22D, cloud and race). The authoritative server rewards implementation remains untouched. Fragments are not browser modules: some boundaries are inside statements or strings; preserve the `parts` order, do not format individually. Runtime output and all FIX19 hashes remain identical. See `docs/CLEAN08.md`.\n'''
+          for rel in ['README.md','AGENTS.md','docs/ROADMAP.md']:
+              p=root/rel; p.write_text(p.read_text()+summary)
+          (root/'docs/CLEAN08.md').write_text('# CLEAN08 — rewards\n'+summary+'''\nUse `npm test` for catalogue quotas, legacy normalization, draw boundaries, point prices, UTC week rotation and chest art rendering. The source server implementation is tested in an isolated VM with the canonical catalogue injected; production data and authentication are never contacted. Runtime relative imports are unchanged.\n\nKnown existing discrepancy: UI fallback odds (standard 50/30/15/5, rare 80/15/5) differ from server odds (standard 55/30/12/3, rare 85/12/3). Server odds from `rewards/status` take precedence. No probability or gameplay changes in CLEAN08. Review separately if authorized.\n\nRemaining: semantic extraction of UI functions and state from the legacy closure; no claim of independent browser modules.\n''')
+          (report/'clean08-metrics.json').write_text(json.dumps({'status':'PREPARED','uiBytes':len(raw),'fragments':stats,'catalogueBytes':len(cat),'catalogueSourcesBefore':3,'catalogueSourcesAfter':1,'catalogueRuntimeTargets':4,'duplicateSourceBytesRemoved':2*len(cat),'runtimeChanges':0},indent=2)+'\n')
+          print('PASS: exact UI reconstruction, catalogue deduplication, unchanged runtime metadata')
+          PY_MIGRATE
+          cat > tests/reward-catalog.test.cjs <<'JS_TEST'
+          'use strict';
+          const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+          const root=path.resolve(__dirname,'..');
+          const C=require(path.join(root,'src/shared/rewards/r45-reward-catalog.js'));
+          const plain=x=>JSON.parse(JSON.stringify(x));
+          const server={exports:{}};
+          vm.runInNewContext(fs.readFileSync(path.join(root,'src/server/cloud/server-foundation/r45-rewards.cjs'),'utf8'),{module:server,require:n=>{if(n==='./r45-reward-catalog.js')return C;if(n==='node:crypto')return require(n);throw Error('Unexpected dependency '+n);}});
+          const R=server.exports;
+          const manifest=JSON.parse(fs.readFileSync(path.join(root,'config/runtime-map.json'),'utf8'));
+          const entry=manifest.files.find(e=>e.target==='site/js/r45-rewards-ui.js');
+          const ui=entry.parts.map(p=>fs.readFileSync(path.join(root,p),'utf8')).join('');
+          test('20 gold rewards, unique IDs and five seasons with approved quotas',()=>{assert.equal(C.cars.length,20);assert.equal(C.skins.filter(x=>x.tier==='gold').length,20);assert.equal(C.skins.filter(x=>x.legacy).length,4);assert.equal(C.maxSeason,5);assert.equal(C.effects.length,130);assert.equal(new Set(C.items.map(x=>x.id)).size,C.items.length);for(let n=1;n<=5;n++){const e=C.effects.filter(x=>x.season===n);assert.equal(e.length,26);for(const [kind,count] of Object.entries({trail:10,drift:4,banner:4,frame:4,emblem:4}))assert.equal(e.filter(x=>x.kind===kind).length,count);for(const [tier,count] of Object.entries({common:4,rare:3,epic:2,legendary:1}))assert.equal(e.filter(x=>x.kind==='trail'&&x.tier===tier).length,count);}for(const car of C.cars){const id=C.gold(car);assert.equal(C.byId(id).tier,'gold');assert.equal(C.byId(id).weight,0);assert.equal(C.valid(car,id),true);}});
+          test('season visibility, progress and owned legacy normalization',()=>{assert.equal(C.availableEffects(1).length,26);assert.equal(C.availableEffects(5).length,130);assert.equal(C.seasonNumber(0),1);assert.equal(C.seasonNumber(6),1);const future=C.effects.find(x=>x.season===5&&x.kind==='trail');assert.equal(C.visibleEffects(1,[]).some(x=>x.id===future.id),false);assert.equal(C.visibleEffects(1,[future.id]).some(x=>x.id===future.id),true);const legacy=C.legacy.find(x=>x.kind==='title');assert.equal(C.availableEffects(5).some(x=>x.id===legacy.id),false);assert.deepEqual(C.normalizeEffects({title:legacy.id,trail:future.id},[legacy.id]),{title:legacy.id});const first=C.effects.find(x=>x.season===1&&x.kind==='trail');assert.deepEqual(C.progress(1,[first.id]).trail,{owned:1,total:10});});
+          test('all 300 server draw rolls preserve existing probability tables',()=>{const expected={standard:{common:55,rare:30,epic:12,legendary:3},rare:{rare:85,epic:12,legendary:3},elite:{epic:95,legendary:5}};assert.deepEqual(plain(R.KINDS),expected);for(const [kind,odds] of Object.entries(expected)){const counts={};for(let roll=0;roll<100;roll++){const tier=R.pickTier(kind,[],roll);counts[tier]=(counts[tier]||0)+1;}assert.deepEqual(counts,odds);assert.throws(()=>R.pickTier(kind,[],-1));assert.throws(()=>R.pickTier(kind,[],100));assert.throws(()=>R.pickTier(kind,[],1.5));}assert.throws(()=>R.pickTier('invalid',[],0));});
+          test('exchange prices and duplicate points stay unchanged',()=>{assert.deepEqual(plain(R.POINTS),{common:25,rare:40,epic:80,legendary:150});assert.deepEqual(plain(R.PRICES),{standard:100,rare:250,elite:500});});
+          test('UTC weekly boundary and 20-car featured rotation',()=>{assert.equal(R.weekStart(Date.parse('2026-12-13T23:59:59Z')),'2026-12-07');assert.equal(R.weekStart(Date.parse('2026-12-14T00:00:00Z')),'2026-12-14');for(const mode of ['race','elimination']){const cars=Array.from({length:20},(_,i)=>R.featured(new Date(Date.UTC(2026,0,5+i*7)).toISOString().slice(0,10),mode));assert.equal(new Set(cars).size,20);assert.ok(cars.every(c=>C.cars.includes(c)));}});
+          test('public rewards API and three chest artworks with unique instance IDs',()=>{const window={TTRR45RewardCatalog:C,TTRR37Livery:{}};const document={createElement:()=>({setAttribute(k,v){this[k]=v;}})};const marker='window.TTRR45Rewards=';assert.equal(ui.split(marker).length,2);vm.runInNewContext(ui.replace(marker,'window.__testChestArt=chestArt;'+marker),{window,document});assert.deepEqual(Object.keys(window.TTRR45Rewards).sort(),['board','collection','garage','open','shop']);const seen=new Set();for(const tier of ['standard','rare','elite','standard']){const el=window.__testChestArt(tier);assert.equal(el['aria-hidden'],'true');assert.ok(el.innerHTML.startsWith('<svg'));const ids=[...el.innerHTML.matchAll(/\bid="(pc-[^"]+)"/g)].map(m=>m[1]);assert.ok(ids.length>0,tier);for(const id of ids){assert.ok(!seen.has(id),id);seen.add(id);}for(const match of el.innerHTML.matchAll(/url\(#(pc-[^)]+)\)/g))assert.ok(ids.includes(match[1]),match[1]);}});
+          JS_TEST
+          python "$RUNNER_TEMP/clean08-migrate.py" "$GITHUB_WORKSPACE" "$report" | tee "$report/migration.log"
+          node --test tests/reward-catalog.test.cjs | tee "$report/reward-catalog.log"
+          node scripts/build.cjs --baseline | tee "$report/byte-parity.log"
+          node --check build/runtime/site/js/r45-rewards-ui.js
+          node --check build/runtime/site/lab-r22d/js/r45-rewards-ui.js
+          python - <<'PY_GATE'
+          import hashlib,json,subprocess
+          from pathlib import Path
+          old=json.loads(subprocess.check_output(['git','show','HEAD:config/runtime-map.json']))
+          root=Path('build/runtime')
+          assert len(old['files'])==2101
+          assert {p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()}=={e['target'] for e in old['files']}
+          for e in old['files']:
+              p=root/e['target']; assert hashlib.sha256(p.read_bytes()).hexdigest()==e['sha256'],e['target']
+              assert bool(p.stat().st_mode&0o111)==(e['mode']=='100755'),e['target']
+          print('PASS: 2101 original paths, hashes and executable modes')
+          PY_GATE
+      - name: Installa browser di test
+        run: |
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+      - name: Collaudo integrale
+        run: bash scripts/validate.sh "$RUNNER_TEMP/clean08-report"
+      - name: Crea ramo candidato solo dopo PASS
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/clean08-report"
+          python - "$report/verdict.json" <<'PY_VERDICT'
+          import sys,json
+          v=json.load(open(sys.argv[1])); assert v['status']=='PASS_FOR_MANUAL_REVIEW' and v['browserChecks']>=188 and v['careerChecks']>=8
+          PY_VERDICT
+          test "$(git ls-remote --heads origin refs/heads/clean07b-shared-diagnostics | cut -f1)" = "$(git rev-parse HEAD)"
+          test -z "$(git ls-remote --heads origin refs/heads/clean08-rewards)"
+          git switch -c clean08-rewards
+          git add -A -- config/runtime-map.json scripts/validate.sh package.json README.md AGENTS.md docs/ROADMAP.md docs/CLEAN08.md src/shared/ui/main+r22d/r45-rewards-ui.js src/shared/ui/main+r22d/r45-rewards-ui/ src/shared/ui/main+r22d/r45-reward-catalog.js src/shared/rewards/r45-reward-catalog.js src/server/cloud/server-foundation/r45-reward-catalog.js src/server/race/r45-reward-catalog.js tests/reward-catalog.test.cjs
+          # Exact byte fragments may end in inherited blank lines; check other files normally.
+          git diff --cached --check -- . ':(exclude)src/shared/ui/main+r22d/r45-rewards-ui/*.jsfrag'
+          git -c core.whitespace=-blank-at-eof diff --cached --check -- 'src/shared/ui/main+r22d/r45-rewards-ui/*.jsfrag'
+          git diff --cached --stat
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'CLEAN08: organize reward UI and share canonical catalogue'
+          git push origin HEAD:refs/heads/clean08-rewards
+          printf '%s\n%s\n' clean08-rewards "$(git rev-parse HEAD)" > "$report/branch.txt"
+      - name: Riepilogo
+        if: always()
+        shell: bash
+        run: |
+          report="$RUNNER_TEMP/clean08-report"
+          {
+            echo '## CLEAN08 - validazione, nessun deploy'
+            for f in byte-parity.log reward-catalog.log verdict.json branch.txt; do
+              if [ -f "$report/$f" ]; then
+                echo "### $f"
+                echo '```text'
+                cat "$report/$f"
+                echo '```'
+              fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: REPORT-LEGGERO
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CLEAN08-REPORT-LEGGERO
+          path: |
+            ${{ runner.temp }}/clean08-report/clean08-metrics.json
+            ${{ runner.temp }}/clean08-report/migration.log
+            ${{ runner.temp }}/clean08-report/byte-parity.log
+            ${{ runner.temp }}/clean08-report/reward-catalog.log
+            ${{ runner.temp }}/clean08-report/race-gate.log
+            ${{ runner.temp }}/clean08-report/verdict.json
+            ${{ runner.temp }}/clean08-report/branch.txt
+            ${{ runner.temp }}/clean08-report/browser/browser-report.json
+            ${{ runner.temp }}/clean08-report/browser-v2/browser-report.json
+          if-no-files-found: warn
+      - name: REPORT-COMPLETO
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CLEAN08-REPORT-COMPLETO
+          path: ${{ runner.temp }}/clean08-report/
+          if-no-files-found: warn
