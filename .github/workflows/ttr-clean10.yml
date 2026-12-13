@@ -1,0 +1,209 @@
+name: TTR CLEAN10 - circuiti (NON PUBBLICARE)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ttr-clean10
+  cancel-in-progress: false
+jobs:
+  refactor:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: 95cc96c9ef4b7162b8245e04df97181f8f154a48
+          persist-credentials: true
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Organizza circuiti e regole condivise
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/clean10-report"
+          mkdir -p "$report"
+          test "$(git rev-parse HEAD)" = 95cc96c9ef4b7162b8245e04df97181f8f154a48
+          test "$(git ls-remote --heads origin refs/heads/clean09-localization | cut -f1)" = "$(git rev-parse HEAD)"
+          test -z "$(git ls-remote --heads origin refs/heads/clean10-tracks)"
+          cat > "$RUNNER_TEMP/clean10-migrate.py" <<'PY_MIGRATE'
+          import hashlib,json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1]).resolve(); report=Path(sys.argv[2]).resolve(); report.mkdir(parents=True,exist_ok=True)
+          manifest=root/'config/runtime-map.json'; m=json.loads(manifest.read_text()); assert m['schema']==1 and len(m['files'])==2101
+          prefix='src/shared/tracks/engine+main+r22d/'
+          season=prefix+'30-season-tracks.js'; rules=prefix+'30b-season-rules.js'; sofa=prefix+'29-sofa-loop-track.js'
+          garden='src/shared/tracks/engine+legacy-online+main+r22d/27a-garden-paving.js'
+          events='src/shared/core/engine+main+r22d/19-environment-events.js'
+          stats=[]
+          def sha(b): return hashlib.sha256(b).hexdigest()
+          def read(rel): return (root/rel).read_bytes().decode('utf-8')
+          def split(rel,s,bounds):
+              p=root/rel; original=p.read_bytes(); assert s.encode()==original
+              assert bounds[0][0]==0 and all(a[0]<b[0] for a,b in zip(bounds,bounds[1:])) and bounds[-1][0]<len(s),rel
+              folder=p.with_suffix(''); folder.mkdir(exist_ok=False)
+              parts=[]; chunks=[]
+              for i,(start,name) in enumerate(bounds):
+                  end=bounds[i+1][0] if i+1<len(bounds) else len(s)
+                  q=folder/f'{i+1:02d}-{name}.jsfrag'; data=s[start:end].encode(); assert data
+                  q.write_bytes(data); parts.append(q.relative_to(root).as_posix()); chunks.append(data)
+              assert b''.join(chunks)==original
+              entries=[e for e in m['files'] if e['source']==rel]; assert entries and all('parts' not in e and e['sha256']==sha(original) for e in entries),rel
+              for e in entries:e['parts']=parts
+              p.unlink(); stats.append({'source':rel,'bytes':len(original),'parts':len(parts),'largestPartBytes':max(map(len,chunks)),'targets':[e['target'] for e in entries],'sha256':sha(original)})
+          def marker(s,key):
+              assert s.count(key)==1,(key,s.count(key)); return s.index(key)
+          def named(rel,marks):
+              s=read(rel); split(rel,s,[(0,marks[0][1])]+[(marker(s,k),n) for k,n in marks[1:]])
+          dec=json.JSONDecoder()
+          def ws(s,i):
+              while i<len(s) and s[i].isspace():i+=1
+              return i
+          def object_fields(s,i):
+              assert s[i]=='{'; j=ws(s,i+1); fields={}
+              while s[j]!='}':
+                  start=j; k,j=dec.raw_decode(s,j); assert isinstance(k,str) and k not in fields
+                  j=ws(s,j); assert s[j]==':'; j=ws(s,j+1); _,j=dec.raw_decode(s,j); fields[k]=start
+                  j=ws(s,j)
+                  if s[j]=='}':break
+                  assert s[j]==','; j=ws(s,j+1)
+              return fields,j+1
+          s=read(season); start=marker(s,'const data=')+len('const data='); data,end=dec.raw_decode(s,start)
+          ids=['playroom-panic','laundry-slide','terrazza-veloce','lab-finale']; assert [d['id'] for d in data]==ids
+          assert s[start]=='['; pos=ws(s,start+1); bounds=[(0,'preamble')]
+          for d in data:
+              fields,stop=object_fields(s,pos); name=d['id']; bounds.append((pos,name+'-metadata'))
+              for k,n in [('points','geometry'),('shortcuts','shortcuts'),('props','props'),('eventPhases','events-and-settings')]:bounds.append((fields[k],name+'-'+n))
+              pos=ws(s,stop)
+              if name!=ids[-1]:assert s[pos]==','; pos=ws(s,pos+1)
+          assert s[pos]==']' and pos+1==end; bounds.append((pos,'public-api')); split(season,s,bounds)
+          s=read(sofa); pos=marker(s,'const data=')+len('const data='); obj,end=dec.raw_decode(s,pos); assert obj['id']=='sofa-loop'
+          fields,stop=object_fields(s,pos); assert stop==end
+          split(sofa,s,[(0,'metadata'),(fields['points'],'geometry'),(fields['sections'],'sections-and-pickups'),(fields['surfaces'],'surfaces-and-shortcut'),(fields['props'],'props'),(fields['eventPhases'],'events-and-layout'),(marker(s,'const freeze='),'public-api')])
+          named(garden,[(None,'curbs'),('window.GardenPaving=','paving')])
+          named(rules,[(None,'geometry-and-shortcut-registry'),('\n function environment(','route-verification'),('\n function surface(','surfaces-and-ramp-pose'),('\n function createRaceProps(','props-and-collisions'),('\n function playroomBallMotion(','playroom-events'),('\n function stepLaundry(','laundry-events'),('\n function stepTerrace(','terrace-events'),('\n function stepChem(','chemical-events'),('\n function drive(','cpu-driving'),('\n // R44 UNIFY:','network-snapshots'),('\nconst registry=','public-api')])
+          named(events,[(None,'environment-configuration'),('\n function definitions(','event-definitions'),('\n function trafficSchedule(','traffic-scheduling'),('\n function create(','initialization'),('\n function gardenSchedule(','garden-scheduling'),('\n function step(','fixed-step'),('\n function impact(','impact-and-capture'),('\n function zone(','zones-and-effects'),('\n function planInk(','ai-rendering-and-network'),('\n window.TTREnvironmentEvents=','public-api')])
+          manifest.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
+          for rel in ['scripts/validate.sh','package.json']:
+              p=root/rel; text=p.read_text(); old='tests/localization.test.cjs'; assert text.count(old)==1; p.write_text(text.replace(old,old+' tests/track-structure.test.cjs'))
+          doc='''\n## CLEAN10 — circuit source organization\n\nThe four season track definitions are separated by track and by metadata, geometry, shortcuts, props and events/settings. Sofa Loop and garden paving are split into ordered data fragments; the seasonal rules and environment director are split by responsibility. Existing individual track modules remain unchanged. `config/runtime-map.json` is authoritative. Fragments are not independent browser modules or standalone JSON; preserve exact order and bytes. Generated runtime paths, hashes, executable modes, offline manifests, replay workers, server engine manifest and online protocol remain identical. No new tracks, art, gameplay, balancing or deployment. `npm test` includes characterization tests for geometry, registry, props, events and public APIs. See `docs/CLEAN10.md`.\n'''
+          for rel in ['README.md','AGENTS.md','docs/ROADMAP.md']:
+              p=root/rel;p.write_text(p.read_text()+doc)
+          (root/'docs/CLEAN10.md').write_text('# CLEAN10 — circuits\n'+doc+'\nRemaining work: independent runtime modules and physics changes require separate reviewed changes and gameplay tests. The automatic checks do not replace manual driving on real devices.\n')
+          (report/'clean10-metrics.json').write_text(json.dumps({'status':'PREPARED','sources':stats,'parts':sum(s['parts'] for s in stats),'runtimeChanges':0,'seasonTracks':[{k:d[k] for k in ['id','direction','availability']}|{'points':len(d['points']),'props':len(d['props']),'shortcuts':len(d['shortcuts'])} for d in data]},indent=2)+'\n')
+          print('PASS: exact source reconstruction for',len(stats),'logical files and',sum(s['parts'] for s in stats),'fragments')
+          PY_MIGRATE
+          cat > tests/track-structure.test.cjs <<'JS_TEST'
+          'use strict';
+          const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const vm=require('node:vm');const crypto=require('node:crypto');
+          const root=path.resolve(__dirname,'..');const manifest=JSON.parse(fs.readFileSync(path.join(root,'config/runtime-map.json'),'utf8'));
+          function source(target){const e=manifest.files.find(x=>x.target===target);assert.ok(e,target);return Buffer.concat((e.parts||[e.source]).map(p=>fs.readFileSync(path.join(root,p))));}
+          function load(target,requireFn){const module={exports:{}};vm.runInNewContext(source(target).toString('utf8'),{module,require:requireFn||(()=>{throw Error('Unexpected dependency');})},{filename:target});return module.exports;}
+          const plain=x=>JSON.parse(JSON.stringify(x));const data=load('site/js/30-season-tracks.js');const ids=['playroom-panic','laundry-slide','terrazza-veloce','lab-finale'];const counts=[[713,45,1],[893,27,1],[816,52,1],[1131,95,2]];
+          const season=load('site/js/30b-season-rules.js',p=>{if(p==='./30-season-tracks.js')return data;if(p==='./01-core.js')return {};throw Error(p);});
+          function finitePoint(p){return ['x','y','z'].every(k=>Number.isFinite(p[k]));}
+          for(const [i,id] of ids.entries())test(id+' geometry, props, shortcuts and event configuration',()=>{const d=data[i];assert.equal(d.id,id);assert.deepEqual([d.points.length,d.props.length,d.shortcuts.length],counts[i]);assert.ok(d.world.w>0&&d.world.h>0&&d.length>0&&d.laneHalf>0);assert.ok(d.points.every(p=>p.length===4&&p.every(Number.isFinite)&&p[3]>0));assert.equal(new Set(d.props.map(p=>p.id)).size,d.props.length);assert.ok(d.props.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)));assert.ok(d.shortcuts.every(s=>s.entry>=0&&s.entry<s.exit&&s.exit<=1&&s.halfWidth>0&&s.points.length>1&&s.points.every(p=>p.length>=3&&p.every(Number.isFinite))));assert.ok(d.eventPhases.every(p=>p>=0&&p<1));assert.ok(d.pickupPhases.every(p=>p>=0&&p<1));assert.ok(d.dynamic.length>0);assert.deepEqual(plain(d.availability),{offline:true,online:false});});
+          test('season registry, periodic centreline, finite shortcuts',()=>{assert.deepEqual(plain(season.ids),ids);for(const id of ids){assert.ok(season.has(id));const {track}=season.get(id);for(const p of [0,.1,.25,.5,.75,.99]){assert.ok(finitePoint(track.point(p)));assert.ok(Number.isFinite(track.tangent(p)));const a=track.point(p),b=track.point(p+1);assert.ok(Math.hypot(a.x-b.x,a.y-b.y)<1e-6);}for(const s of track.shortcuts)for(const t of [0,.25,.5,.75,1])assert.ok(finitePoint(s.at(t)),s.id);}});
+          test('race props recreated independently of prior race state',()=>{for(const id of ids){const {rules}=season.get(id),a=rules.createRaceProps(),b=rules.createRaceProps();assert.equal(a.length,b.length);assert.notEqual(a,b);assert.notEqual(a[0],b[0]);const x=b[0].x;a[0].x+=100;assert.equal(b[0].x,x);}});
+          test('Sofa Loop retains geometry, object IDs and periodic interpolation',()=>{const d=load('site/js/29-sofa-loop-track.js');assert.equal(d.id,'sofa-loop');assert.equal(d.points.length,720);assert.equal(d.props.length,13);assert.equal(new Set(d.props.map(p=>p.id)).size,13);assert.ok(d.points.every(finitePoint));assert.ok(Object.isFrozen(d));for(const p of [0,.2,.4,.6,.8]){const a=d.point(p),b=d.point(p+1);assert.ok(finitePoint(a));assert.ok(Math.hypot(a.x-b.x,a.y-b.y)<1e-6);assert.ok(Number.isFinite(d.tangent(p)));}});
+          test('Garden paving and curbs load with original tile count',()=>{const window={};vm.runInNewContext(source('site/js/27a-garden-paving.js').toString('utf8'),{window});assert.ok(Array.isArray(window.GardenCurbs)&&window.GardenCurbs.length>0);assert.equal(window.GardenPaving.stats.tileCount,239);assert.ok(window.GardenPaving.outline.length>0);});
+          test('environment director exports established functions',()=>{const window={};vm.runInNewContext(source('site/js/19-environment-events.js').toString('utf8'),{window});const e=window.TTREnvironmentEvents;assert.ok(e);assert.equal(e.TRACKS.length,7);for(const k of ['create','step','draw','effect','zone','planSurface','impact','capture','snapshot','net','applyNet','plan'])assert.equal(typeof e[k],'function',k);});
+          test('all touched track targets reconstruct original bytes',()=>{const names=['30-season-tracks.js','30b-season-rules.js','29-sofa-loop-track.js','27a-garden-paving.js','19-environment-events.js'];const rows=manifest.files.filter(e=>names.some(n=>e.target.endsWith('/'+n))&&e.parts);assert.ok(rows.length>=15);for(const e of rows){const b=source(e.target);assert.equal(b.length,e.bytes,e.target);assert.equal(crypto.createHash('sha256').update(b).digest('hex'),e.sha256,e.target);}});
+          JS_TEST
+          python "$RUNNER_TEMP/clean10-migrate.py" "$GITHUB_WORKSPACE" "$report" | tee "$report/migration.log"
+          node --test tests/track-structure.test.cjs | tee "$report/track-structure.log"
+          node scripts/build.cjs --baseline | tee "$report/byte-parity.log"
+          python - <<'PY_GATE'
+          import hashlib,json,subprocess
+          from pathlib import Path
+          old=json.loads(subprocess.check_output(['git','show','HEAD:config/runtime-map.json']))
+          new=json.loads(Path('config/runtime-map.json').read_text())
+          root=Path('build/runtime')
+          assert len(old['files'])==len(new['files'])==2101
+          assert {p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()}=={e['target'] for e in old['files']}
+          for a,b in zip(old['files'],new['files']):
+              assert {k:v for k,v in a.items() if k!='parts'}=={k:v for k,v in b.items() if k!='parts'}
+              p=root/a['target']; assert hashlib.sha256(p.read_bytes()).hexdigest()==a['sha256'],a['target']
+              assert bool(p.stat().st_mode&0o111)==(a['mode']=='100755'),a['target']
+              if a!=b: subprocess.run(['node','--check',str(p)],check=True)
+          print('PASS: 2101 original paths, hashes and executable modes')
+          PY_GATE
+      - name: Installa browser di test
+        run: |
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+      - name: Collaudo integrale
+        run: bash scripts/validate.sh "$RUNNER_TEMP/clean10-report"
+      - name: Crea ramo candidato solo dopo PASS
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/clean10-report"
+          python - "$report/verdict.json" <<'PY_VERDICT'
+          import sys,json
+          v=json.load(open(sys.argv[1])); assert v['status']=='PASS_FOR_MANUAL_REVIEW' and v['browserChecks']>=188 and v['careerChecks']>=8
+          PY_VERDICT
+          test "$(git ls-remote --heads origin refs/heads/clean09-localization | cut -f1)" = "$(git rev-parse HEAD)"
+          test -z "$(git ls-remote --heads origin refs/heads/clean10-tracks)"
+          git switch -c clean10-tracks
+          git add -A -- config/runtime-map.json scripts/validate.sh package.json README.md AGENTS.md docs/ROADMAP.md docs/CLEAN10.md tests/track-structure.test.cjs \
+            'src/shared/tracks/engine+main+r22d/30-season-tracks.js' 'src/shared/tracks/engine+main+r22d/30-season-tracks/' \
+            'src/shared/tracks/engine+main+r22d/30b-season-rules.js' 'src/shared/tracks/engine+main+r22d/30b-season-rules/' \
+            'src/shared/tracks/engine+main+r22d/29-sofa-loop-track.js' 'src/shared/tracks/engine+main+r22d/29-sofa-loop-track/' \
+            'src/shared/tracks/engine+legacy-online+main+r22d/27a-garden-paving.js' 'src/shared/tracks/engine+legacy-online+main+r22d/27a-garden-paving/' \
+            'src/shared/core/engine+main+r22d/19-environment-events.js' 'src/shared/core/engine+main+r22d/19-environment-events/'
+          # Original whitespace in the byte fragments is deliberately retained; parity gate checked every byte.
+          git diff --cached --check -- . ':(exclude,glob)**/*.jsfrag'
+          git -c core.whitespace=-blank-at-eof,-blank-at-eol diff --cached --check -- ':(glob)**/*.jsfrag'
+          git diff --cached --stat
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'CLEAN10: organize track data and shared race rules without runtime changes'
+          git push origin HEAD:refs/heads/clean10-tracks
+          printf '%s\n%s\n' clean10-tracks "$(git rev-parse HEAD)" > "$report/branch.txt"
+      - name: Riepilogo
+        if: always()
+        shell: bash
+        run: |
+          report="$RUNNER_TEMP/clean10-report"
+          {
+            echo '## CLEAN10 - validazione, nessun deploy'
+            for f in clean10-metrics.json byte-parity.log track-structure.log verdict.json branch.txt; do
+              if [ -f "$report/$f" ]; then
+                echo "### $f"
+                echo '```text'
+                cat "$report/$f"
+                echo '```'
+              fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: REPORT-LEGGERO
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CLEAN10-REPORT-LEGGERO
+          path: |
+            ${{ runner.temp }}/clean10-report/clean10-metrics.json
+            ${{ runner.temp }}/clean10-report/migration.log
+            ${{ runner.temp }}/clean10-report/byte-parity.log
+            ${{ runner.temp }}/clean10-report/track-structure.log
+            ${{ runner.temp }}/clean10-report/race-gate.log
+            ${{ runner.temp }}/clean10-report/verdict.json
+            ${{ runner.temp }}/clean10-report/branch.txt
+            ${{ runner.temp }}/clean10-report/browser/browser-report.json
+            ${{ runner.temp }}/clean10-report/browser-v2/browser-report.json
+          if-no-files-found: warn
+      - name: REPORT-COMPLETO
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CLEAN10-REPORT-COMPLETO
+          path: ${{ runner.temp }}/clean10-report/
+          if-no-files-found: warn
