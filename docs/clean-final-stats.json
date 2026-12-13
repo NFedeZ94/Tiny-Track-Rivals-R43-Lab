@@ -1,0 +1,36 @@
+{
+  "baseline": "0457f6859faee8706bb4eb9c43401ad42a24c90b",
+  "measuredSourceRevision": "9008eee462ec0628982259d7eaeb8d8b4835d038",
+  "bootstrap": {
+    "baseline": "0457f6859faee8706bb4eb9c43401ad42a24c90b",
+    "runtimeFiles": 2101,
+    "sourceFiles": 1050,
+    "runtimeBytes": 317695199,
+    "sourceBytes": 131868659,
+    "sharedGroups": 667,
+    "savedSourceBytes": 185826540
+  },
+  "clean12": {
+    "sourceFiles": 1193,
+    "sourceBytes": 131715305,
+    "runtimeFiles": 2101,
+    "baselineRuntimeBytes": 317695199,
+    "currentRuntimeBytes": 317695199,
+    "fragmentedTargets": 30,
+    "sharedSourceFiles": 780,
+    "savedSourceBytes": 185979894,
+    "sourceReductionPercent": 58.540353957316185,
+    "groups": {
+      "src": {
+        "files": 615,
+        "bytes": 12732667
+      },
+      "assets": {
+        "files": 578,
+        "bytes": 118982638
+      }
+    }
+  },
+  "additionalSavedBytes": 153354,
+  "scope": "Physical src/assets bytes only, not Git storage, transfer size, memory, or FPS. Runtime baseline must pass. Manual and deployment gates remain open."
+}

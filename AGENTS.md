@@ -32,3 +32,7 @@ The four season track definitions are separated by track and by metadata, geomet
 ## CLEAN11 — ordered CSS sources
 
 The active clients share ordered core and RC25 style fragments and an identical R44 suffix; client-specific R44 prefixes remain separate. The build concatenates original bytes into the original CSS paths. CSS cascade, specificity, media queries, relative asset URLs, selector order, HTML links, offline manifests and the historical online client are unchanged. Fragments are not separate browser stylesheets. Never load them directly or sort rules by subject. Some sections contain historical overrides; do not remove them without visual regression testing. See `docs/CLEAN11.md`.
+
+## CLEAN12 handoff
+
+Use the canonical development branch `ttr-clean-development` after its verified fast-forward. Read `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT.md`, `docs/MANUAL-TESTS.md`, and `docs/CLEAN12.md` before feature work. Resolve runtime files using `npm run locate -- <exact-path>` and test all consumers. `npm run audit:sources` verifies mapping coverage; it is not a JS import/call graph. Use a single-purpose feature PR, no direct deploy or secrets, and record intentional runtime differences. The 42 inherited unit tests plus source-map tests and browser gates do not replace device testing or proof migration review.

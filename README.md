@@ -5,10 +5,10 @@ Isolated development source tree, based on the verified FIX19 commit `0457f6859f
 ## Edit, build, test
 
 - Edit canonical files in `src/` and `assets/`. Locate the original runtime path via `config/runtime-map.json` (target → source). A shared source is used by every mapped target: check the consumers before changing it.
-- `npm run build` recreates `build/runtime/` from the manifest. `node scripts/build.cjs --baseline` checks original content hashes; use only for the untouched initial baseline, not after deliberate edits.
-- `npm test` checks the multiplayer probe; `python -m pip install playwright==1.57.0`, `python -m playwright install chromium`, then `npm run validate` runs the full inherited browser and career tests with a temporary local gateway and fresh data.
+- `npm run build` recreates `build/runtime/` from the manifest. `node scripts/build.cjs --baseline` checks original content hashes; use for byte-preserving cleanup, not after deliberate runtime edits.
+- `npm test` runs the full source unit suite; `python -m pip install playwright==1.57.0`, `python -m playwright install chromium`, then `npm run validate` runs the full inherited browser and career tests with a temporary local gateway and fresh data.
 - The original runtime is in `build/runtime`, including its original startup and package files. Never edit generated output. No automatic deployment from this branch; Altare continues using its approved deployment branch.
-- Create a feature branch from `ttr-clean-development` and a pull request back to it. Do not merge before CI, review, and manual checks where required. `ci/clean-ci.yml` is the small CI template; install it under `.github/workflows/clean-ci.yml` if the bootstrap token cannot create workflow files.
+- Use `ttr-clean-development` as the development base after CLEAN12 promotion. Create a feature branch and a pull request back to it. Do not merge before CI, review, and manual checks where required. `ci/clean-ci.yml` is the small CI template; install it under `.github/workflows/clean-ci.yml` if the bootstrap token cannot create workflow files.
 
 See `AGENTS.md`, `docs/ROADMAP.md`, and `docs/baseline-stats.json`.
 
@@ -35,3 +35,7 @@ The four season track definitions are separated by track and by metadata, geomet
 ## CLEAN11 — ordered CSS sources
 
 The active clients share ordered core and RC25 style fragments and an identical R44 suffix; client-specific R44 prefixes remain separate. The build concatenates original bytes into the original CSS paths. CSS cascade, specificity, media queries, relative asset URLs, selector order, HTML links, offline manifests and the historical online client are unchanged. Fragments are not separate browser stylesheets. Never load them directly or sort rules by subject. Some sections contain historical overrides; do not remove them without visual regression testing. See `docs/CLEAN11.md`.
+
+## CLEAN12 — development handoff
+
+Read [Architecture and handoff](docs/ARCHITECTURE.md), [Developer workflow](docs/DEVELOPMENT.md), [Manual test matrix](docs/MANUAL-TESTS.md), [CLEAN12 status](docs/CLEAN12.md) and [measured source metrics](docs/clean-final-stats.json). Use `npm run locate -- site/js/06-game-legacy.js` to identify ordered sources; `npm run audit:sources` to verify the source map; `npm run audit:localization` for translation coverage; `npm run benchmark:clean` to time three baseline builds. No deploy is implied by these commands.

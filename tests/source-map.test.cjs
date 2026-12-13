@@ -1,0 +1,13 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {index,inventory,summarize,locate}=require('../scripts/source-map.cjs');
+const entry=(target,source,bytes,parts)=>({target,source,bytes,mode:'100644',sha256:'a'.repeat(64),...(parts?{parts}:{})});
+const example={schema:1,files:[entry('site/js/a.js','src/shared/a.js',5),entry('site/lab/js/a.js','src/shared/a.js',5),entry('site/js/b.js','src/client/b.js',7,['src/client/b/1.jsfrag','src/client/b/2.jsfrag'])]};
+const files=new Map([['src/shared/a.js',5],['src/client/b/1.jsfrag',3],['src/client/b/2.jsfrag',4]]);
+test('index preserves ordered fragments and reverse consumers',()=>{const x=index(example);assert.deepEqual(locate(x,'site/js/b.js').target.parts,['src/client/b/1.jsfrag','src/client/b/2.jsfrag']);assert.deepEqual(locate(x,'src/shared/a.js').sourceConsumers,['site/js/a.js','site/lab/js/a.js']);assert.deepEqual(locate(x,'src/client/b.js').logicalConsumers,['site/js/b.js']);});
+test('metrics distinguish unique source bytes from reconstructed runtime',()=>{const s=summarize(index(example),files);assert.equal(s.sourceFiles,3);assert.equal(s.sourceBytes,12);assert.equal(s.currentRuntimeBytes,17);assert.equal(s.savedSourceBytes,5);assert.equal(s.fragmentedTargets,1);assert.equal(s.sharedSourceFiles,1);});
+test('missing or orphaned physical sources fail the audit',()=>{const x=index(example);assert.throws(()=>summarize(x,new Map()),/missing/);assert.throws(()=>summarize(x,new Map([...files,['src/orphan.js',1]])),/orphan/);});
+test('duplicate targets, malformed hashes, invalid paths and duplicate parts fail',()=>{assert.throws(()=>index({...example,files:[example.files[0],example.files[0]]}),/Invalid mapping/);assert.throws(()=>index({...example,files:[{...example.files[0],sha256:'abc'}]}),/Invalid mapping/);assert.throws(()=>index({...example,files:[entry('../x','src/a.js',1)]}),/Invalid path/);assert.throws(()=>index({...example,files:[entry('x','src/a.js',1,['src/a.js','src/a.js'])]}),/Invalid parts/);});
+test('inventory rejects symbolic links and counts only physical sources',()=>{const p=fs.mkdtempSync(path.join(os.tmpdir(),'ttr-audit-'));try{const base=fs.realpathSync(p);fs.mkdirSync(path.join(base,'src'));fs.mkdirSync(path.join(base,'assets'));fs.writeFileSync(path.join(base,'src/a'),'abc');assert.deepEqual([...inventory(base)],[['src/a',3]]);fs.symlinkSync(path.join(base,'src/a'),path.join(base,'assets/link'));assert.throws(()=>inventory(base),/Symlink/);}finally{fs.rmSync(p,{recursive:true,force:true});}});

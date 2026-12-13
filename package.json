@@ -7,7 +7,11 @@
   },
   "scripts": {
     "build": "node scripts/build.cjs",
-    "test": "node --test tests/race-gate-probe.test.cjs tests/perf-metrics.test.cjs tests/reward-catalog.test.cjs tests/localization.test.cjs tests/track-structure.test.cjs tests/style-structure.test.cjs",
-    "validate": "bash scripts/validate.sh"
+    "test": "node --test tests/race-gate-probe.test.cjs tests/perf-metrics.test.cjs tests/reward-catalog.test.cjs tests/localization.test.cjs tests/track-structure.test.cjs tests/style-structure.test.cjs tests/source-map.test.cjs",
+    "validate": "bash scripts/validate.sh",
+    "audit:sources": "node scripts/source-map.cjs audit",
+    "locate": "node scripts/source-map.cjs locate",
+    "audit:localization": "node scripts/audit-localization.cjs",
+    "benchmark:clean": "node scripts/benchmark-clean.cjs"
   }
 }
