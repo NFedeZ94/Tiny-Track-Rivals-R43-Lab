@@ -1,0 +1,327 @@
+name: TTR FASE 0 - rete di sicurezza (NON PUBBLICARE)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ttr-clean-fase0
+  cancel-in-progress: false
+jobs:
+  safety:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: 7438428bfd721f6758fb4eb54a3f3cad65df1c15
+          persist-credentials: true
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Golden sul codice intatto - STOP se diverso
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/fase0-report"
+          mkdir -p "$report"
+          printf 'GOLDEN_PENDING\n' > "$report/status.txt"
+          test "$(node -v)" = v22.16.0
+          test "$(git rev-parse HEAD)" = 7438428bfd721f6758fb4eb54a3f3cad65df1c15
+          test "$(git ls-remote --heads origin refs/heads/ttr-clean-development | cut -f1)" = "$(git rev-parse HEAD)"
+          test -z "$(git ls-remote --heads origin refs/heads/ttr-clean-fase0)"
+          git fetch --no-tags --depth=1 origin refs/heads/Ordinato
+          test "$(git rev-parse FETCH_HEAD)" = bae9856ac4844fda36a87b2b0330d0f53ef7e994
+          git show FETCH_HEAD:race/verify-r45-online.cjs > "$report/verify-r45-online.cjs"
+          node --check "$report/verify-r45-online.cjs"
+          node scripts/build.cjs --baseline | tee "$report/baseline-build.log"
+          git diff --exit-code -- src assets config
+          cat > "$RUNNER_TEMP/fase0-report/verify-snapshot-golden.cjs" <<'GOLDEN_JS'
+          'use strict';
+          const {test}=require('node:test'),assert=require('node:assert/strict');
+          const crypto=require('node:crypto'),fs=require('node:fs'),path=require('node:path');
+          const {makeFactory}=require('./engine.cjs');
+          const Binary=require('./snapshot-binary-fast.cjs');
+          const GOLDEN=path.join(__dirname,'snapshot-golden.json');
+
+          function buildStates(){
+            const sim=makeFactory()({track:'colazione-turbo',capacity:8,
+              members:[0,1,2,3,4,5,6,7].map(i=>({slot:i,car:i*2,name:'P'+i}))});
+            sim.loaded();
+            const out=[];
+            for(let i=0;i<60;i++){
+              for(let s=0;s<8;s++)sim.input(s,{seq:i+1,steer:Math.sin((i+s)/9),gas:true,brake:false});
+              sim.step(3);
+              if(i%6===5)out.push(JSON.parse(JSON.stringify(sim.state())));
+            }
+            return out;
+          }
+          const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+          function digest(states){
+            const r={};
+            for(const v of [1,2]){
+              const h=crypto.createHash('sha256');let bytes=0;
+              for(const s of states){const b=Buffer.from(Binary.encode({type:'snapshot',state:s},v));h.update(b);bytes+=b.length;}
+              r['formato'+v]={snapshots:states.length,bytes,sha256:h.digest('hex')};
+            }
+            r.stati=sha(Buffer.from(JSON.stringify(states)));
+            return r;
+          }
+          test('golden: la simulazione di prova è deterministica',()=>{
+            assert.equal(digest(buildStates()).stati,digest(buildStates()).stati);
+          });
+          test('golden: i byte degli snapshot non sono cambiati',()=>{
+            const now=digest(buildStates());
+            if(process.env.TTR_GOLDEN_UPDATE==='1'){fs.writeFileSync(GOLDEN,JSON.stringify(now,null,2)+'\n');return;}
+            assert(fs.existsSync(GOLDEN),'manca snapshot-golden.json');
+            assert.deepEqual(now,JSON.parse(fs.readFileSync(GOLDEN,'utf8')));
+          });
+          GOLDEN_JS
+          cp "$report/verify-snapshot-golden.cjs" build/runtime/race/verify-snapshot-golden.cjs
+          # Generate on the unchanged reconstructed runtime, never use supplied hashes as generated data.
+          set +e
+          TTR_GOLDEN_UPDATE=1 node --test build/runtime/race/verify-snapshot-golden.cjs 2>&1 | tee "$report/golden-generation.tap"
+          golden_rc=${PIPESTATUS[0]}
+          set -e
+          if [ -f build/runtime/race/snapshot-golden.json ]; then cp build/runtime/race/snapshot-golden.json "$report/snapshot-golden.json"; fi
+          python - "$report" "$golden_rc" <<'PY_GATE'
+          import sys,json
+          from pathlib import Path
+          p=Path(sys.argv[1]); rc=int(sys.argv[2]); expected={'formato1':'70f768a2e6de89790b8c7e77942c356ce0cfc3819e06f12e62dc928f70e9ae08','formato2':'8699da6d66a386cf4d9b5f20151ce31ea8e9cdc33bb31f27fa6340755b3c1a69','stati':'e2f5bb822d8e997ef1facd1cfb27a198ae1f3fcfa9cff163b948fb57b8839849'}
+          actual={}; error=None
+          try:
+           d=json.loads((p/'snapshot-golden.json').read_text()); actual={'formato1':d['formato1']['sha256'],'formato2':d['formato2']['sha256'],'stati':d['stati']}
+          except Exception as e: error=str(e)
+          ok=rc==0 and actual==expected and error is None
+          out={'status':'GOLDEN_PASS' if ok else 'GOLDEN_STOP','expected':expected,'actual':actual,'nodeTestExit':rc,'error':error}
+          (p/'golden-check.json').write_text(json.dumps(out,indent=2)+'\n');(p/'status.txt').write_text(out['status']+'\n');print(json.dumps(out,indent=2))
+          if not ok: raise SystemExit('STOP: golden mismatch or generation failure. No source changes and no branch.')
+          PY_GATE
+          # Recheck in read-only mode, using the genuinely generated snapshot.
+          env -u TTR_GOLDEN_UPDATE node --test build/runtime/race/verify-snapshot-golden.cjs | tee "$report/golden-verify.tap"
+      - name: Misura suite prima degli adattamenti
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/fase0-report"
+          test "$(cat "$report/status.txt")" = GOLDEN_PASS
+          mkdir -p tests/server/race "$report/before" "$report/after"
+          cp "$report/verify-r45-online.cjs" "$report/verify-snapshot-golden.cjs" "$report/snapshot-golden.json" tests/server/race/
+          cmp tests/server/race/verify-r45-online.cjs "$report/verify-r45-online.cjs"
+          cat > "scripts/test-server.cjs" <<'SERVER_JS'
+          'use strict';
+          // Execute test-only overlays in an isolated copy of the reconstructed runtime.
+          const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+          const {spawnSync}=require('node:child_process');
+          const root=path.resolve(__dirname,'..');
+          const baseline=process.argv.includes('--before');
+          const report=path.resolve(process.env.TTR_TEST_REPORT_DIR||path.join(root,'test-results','server'));
+          fs.mkdirSync(report,{recursive:true});
+          const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.startsWith('TTR_')&&!['NODE_OPTIONS','PORT','SERVER_PORT'].includes(k)));
+          const build=spawnSync(process.execPath,[path.join(root,'scripts/build.cjs'),...(baseline?['--baseline']:[])],{cwd:root,env,stdio:'inherit'});
+          if(build.status!==0)throw Error('Build failed: '+(build.error||build.status));
+          const stage=fs.mkdtempSync(path.join(os.tmpdir(),'ttr-phase0-'));
+          const work=path.join(stage,'runtime');
+          const raceNames=['verify.test.cjs','verify-host.cjs','verify-public.cjs','verify-garden.cjs','verify-fix22.cjs','verify-binary.cjs','verify-balance.cjs','verify-circuits.cjs','verify-r22c.cjs','verify-r22c1.cjs'];
+          const originalDefault=new Set(raceNames.slice(0,6));
+          const specs=[...raceNames.map(name=>({name:'race/'+name,group:originalDefault.has(name)?'race-default':'race-extra'})),{name:'verify-gateway.cjs',group:'gateway'},{name:'race/verify-r45-online.cjs',group:'online-r45'},{name:'race/verify-snapshot-golden.cjs',group:'golden'}];
+          const overlay=path.join(root,'tests/server');
+          function copy(name){fs.copyFileSync(path.join(overlay,name),path.join(work,name));}
+          function count(tap,key){const m=tap.match(new RegExp('^# '+key+' (\\d+)\\s*$','m'));return m?Number(m[1]):null;}
+          try{
+           fs.cpSync(path.join(root,'build/runtime'),work,{recursive:true});
+           const actual=fs.readdirSync(path.join(work,'race')).filter(n=>/^verify(?:[.-]).*\.cjs$/.test(n)).sort();
+           if(JSON.stringify(actual)!==JSON.stringify([...raceNames].sort()))throw Error('Unexpected historical race inventory: '+actual.join(','));
+           for(const name of ['race/verify-r45-online.cjs','race/verify-snapshot-golden.cjs','race/snapshot-golden.json'])copy(name);
+           if(!baseline)for(const name of [...raceNames.map(n=>'race/'+n),'verify-gateway.cjs'])if(fs.existsSync(path.join(overlay,name)))copy(name);
+           const results=[];
+           for(const spec of specs){
+             const file=path.join(work,spec.name),race=spec.name.startsWith('race/');
+             const args=['--test','--test-concurrency=1',...(race?['--test-force-exit']:[]),'--test-reporter=tap',path.basename(file)];
+             const run=spawnSync(process.execPath,args,{cwd:path.dirname(file),env,encoding:'utf8',timeout:240000,maxBuffer:32*1024*1024});
+             const log=(run.stdout||'')+'\n'+(run.stderr||'')+(run.error?'\nRUNNER ERROR: '+run.error.message:'');
+             const logFile=spec.name.replaceAll('/','__')+'.tap';fs.writeFileSync(path.join(report,logFile),log);
+             const failureNames=[...log.matchAll(/^not ok \d+ - (.+)$/gm)].map(x=>x[1]);
+             const row={...spec,exitCode:run.status,signal:run.signal,error:run.error?.message||null,total:count(log,'tests'),passed:count(log,'pass'),failed:count(log,'fail'),skipped:count(log,'skipped'),todo:count(log,'todo'),cancelled:count(log,'cancelled'),failureNames,log:logFile};
+             row.ok=run.status===0&&row.total!==null&&row.total===row.passed&&row.failed===0&&row.skipped===0&&row.todo===0&&row.cancelled===0;
+             results.push(row);console.log(JSON.stringify(row));
+           }
+           const totals={};for(const group of ['race-default','race-extra','race-all','gateway','online-r45','golden']){const rows=results.filter(r=>group==='race-all'?r.group.startsWith('race-'):r.group===group);totals[group]={total:rows.every(r=>r.total!==null)?rows.reduce((n,r)=>n+r.total,0):null,passed:rows.every(r=>r.passed!==null)?rows.reduce((n,r)=>n+r.passed,0):null,failed:rows.every(r=>r.failed!==null)?rows.reduce((n,r)=>n+r.failed,0):null,ok:rows.every(r=>r.ok)};}
+           fs.writeFileSync(path.join(report,'server-results.json'),JSON.stringify({baseline,results,totals},null,2)+'\n');
+           console.log(JSON.stringify(totals,null,2));if(results.some(r=>!r.ok))process.exitCode=1;
+          }finally{fs.rmSync(stage,{recursive:true,force:true});}
+          SERVER_JS
+          set +e
+          npm test 2>&1 | tee "$report/before/unit.tap"
+          unit_rc=${PIPESTATUS[0]}
+          TTR_TEST_REPORT_DIR="$report/before" node scripts/test-server.cjs --before 2>&1 | tee "$report/before-server.log"
+          server_rc=${PIPESTATUS[0]}
+          set -e
+          printf '%s %s\n' "$unit_rc" "$server_rc" > "$report/before-exit.txt"
+          test -s "$report/before/server-results.json"
+      - name: Adatta soltanto i test autorizzati e misura dopo
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/fase0-report"
+          test "$(cat "$report/status.txt")" = GOLDEN_PASS
+          cat > "$RUNNER_TEMP/fase0-adapt.py" <<'ADAPT_PY'
+          import json,sys,hashlib
+          from pathlib import Path
+          root=Path.cwd(); runtime=root/'build/runtime'; overlay=root/'tests/server'; report=Path(sys.argv[1])
+          # Test-only copies. The original source map, all mapped files and FIX19 hashes remain unchanged.
+          changes=[]
+          def edit(name, operations):
+              src=runtime/name; original=src.read_bytes(); s=original.decode('utf-8'); out=s
+              for old,new,reason in operations:
+                  count=out.count(old)
+                  if count!=1: raise RuntimeError(f'{name}: expected one occurrence of {old!r}, found {count}')
+                  out=out.replace(old,new,1); changes.append({'file':'tests/server/'+name,'original':'build/runtime/'+name,'old':old,'new':new,'reason':reason})
+              dest=overlay/name; dest.parent.mkdir(parents=True,exist_ok=True); dest.write_bytes(out.encode('utf-8'))
+              assert src.read_bytes()==original
+          edit('race/verify.test.cjs', [('send:d=>ws.send(JSON.stringify(d))','send:d=>ws.send(JSON.stringify({ruleset:"R45-DRIVING-C6",...d}))','R45 requires ruleset on every ordinary WebSocket send.')])
+          edit('race/verify-host.cjs', [("assert.equal(h.protocol,'ttr-r16a-2')","assert.equal(h.protocol,'ttr-r45-1')",'Current protocol explicitly authorized.')])
+          edit('race/verify-public.cjs', [('send(d){ws.send(JSON.stringify(d));}','send(d){ws.send(JSON.stringify({ruleset:"R45-DRIVING-C6",...d}));}','R45 requires ruleset on every ordinary WebSocket send.')])
+          edit('race/verify-balance.cjs', [
+           ('assert.equal(neon.max,267)','assert.equal(neon.max,336)','Neon: 280 × 1.20 under current R45 calibration.'),
+           ('assert.equal(scatto.max,257)','assert.equal(scatto.max,308.4)','Scatto: 257 × 1.20.'),
+           ('assert.equal(neon.acc,219)','assert.equal(neon.acc,219*1.08)','Current acceleration multiplier ×1.08.'),
+           ('assert.equal(scatto.acc,195)','assert.equal(scatto.acc,195*1.08)','Current acceleration multiplier ×1.08.'),
+           ('assert.equal(Math.min(...p.map(x=>x.max)),255)','assert.equal(Math.min(...p.map(x=>x.max)),253*1.20)','Minimum current calibrated base speed 253 (design speed 5) ×1.20; retain range assertion.')])
+          edit('race/verify-fix22.cjs', [('sandbox=vm.createContext({race:r,onlineSession:null,K,DR:D,','sandbox=vm.createContext({race:r,get circuitId(){return r.trackId;},onlineSession:null,K,DR:D,','Mirror current circuitId in sandbox, including existing track changes. No other sandbox stubs added.')])
+          edit('verify-gateway.cjs', [
+           ("a.equal(healthResponse.headers.get('x-ttr-gameplay'),'R44-GAMEPLAY-UNIFICATION')","a.equal(healthResponse.headers.get('x-ttr-gameplay'),'R45-DRIVING-C6')",'Current gameplay identifier explicitly authorized.'),
+           ("a.equal(health.gameplaySync,'R44-GAMEPLAY-UNIFICATION')","a.equal(health.gameplaySync,'R45-DRIVING-C6')",'Current gameplaySync explicitly authorized.'),
+           ("a.equal(health.protocol,'ttr-r16a-2')","a.equal(health.protocol,'ttr-r45-1')",'Current protocol explicitly authorized.')])
+          # No changes to verify-binary: it already includes ruleset. All other tests remain unchanged.
+          p=root/'package.json'; data=json.loads(p.read_text()); old=data['scripts']['test']; assert old.startswith('node --test ') and len(old.split('.test.cjs'))==8
+          assert 'test:unit' not in data['scripts'] and 'test:server' not in data['scripts']
+          data['scripts']['test:unit']=old; data['scripts']['test:server']='node scripts/test-server.cjs';data['scripts']['test']='node scripts/test-all.cjs';p.write_text(json.dumps(data,indent=2)+'\n')
+          (report/'changes.json').write_text(json.dumps(changes,indent=2,ensure_ascii=False)+'\n')
+          print(json.dumps(changes,indent=2,ensure_ascii=False))
+          ADAPT_PY
+          cat > "scripts/test-all.cjs" <<'ALL_JS'
+          'use strict';
+          const {spawnSync}=require('node:child_process');
+          const path=require('node:path'),fs=require('node:fs');
+          const root=path.resolve(__dirname,'..');
+          const report=path.resolve(process.env.TTR_TEST_REPORT_DIR||path.join(root,'test-results','server'));
+          fs.mkdirSync(report,{recursive:true});
+          const env={...process.env};delete env.TTR_GOLDEN_UPDATE;
+          // Always run both suites, even when one fails. Preserve nonzero final exit.
+          const unit=spawnSync('npm',['run','test:unit'],{cwd:root,env,encoding:'utf8',timeout:240000,maxBuffer:32*1024*1024});
+          const log=(unit.stdout||'')+'\n'+(unit.stderr||'')+(unit.error?'\nRUNNER ERROR: '+unit.error.message:'');fs.writeFileSync(path.join(report,'unit.tap'),log);console.log(log);
+          const server=spawnSync(process.execPath,[path.join(root,'scripts/test-server.cjs')],{cwd:root,env,stdio:'inherit'});
+          if(unit.status!==0||server.status!==0)process.exitCode=1;
+          ALL_JS
+          python "$RUNNER_TEMP/fase0-adapt.py" "$report" | tee "$report/adapt.log"
+          node --check scripts/test-all.cjs
+          node --check scripts/test-server.cjs
+          while IFS= read -r -d '' f; do node --check "$f"; done < <(find tests/server -name '*.cjs' -print0)
+          # Run every test; a failure is reported, not suppressed or patched further.
+          set +e
+          TTR_TEST_REPORT_DIR="$report/after" npm test 2>&1 | tee "$report/after-npm-test.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          printf '%s\n' "$rc" > "$report/after-exit.txt"
+          test -s "$report/after/server-results.json"
+          cat > "$RUNNER_TEMP/fase0-summary.py" <<'SUMMARY_PY'
+          import json,re,sys
+          from pathlib import Path
+          r=Path(sys.argv[1]); root=Path.cwd()
+          def load(p): return json.loads(p.read_text())
+          def tap(p):
+              s=p.read_text(); get=lambda k: int(m.group(1)) if (m:=re.search(r'^# '+k+r' (\d+)\s*$',s,re.M)) else None
+              a={k:get(k) for k in ['tests','pass','fail','skipped','todo','cancelled']}; a['failureNames']=re.findall(r'^not ok \d+ - (.+)$',s,re.M); return a
+          b=load(r/'before/server-results.json'); a=load(r/'after/server-results.json'); ub=tap(r/'before/unit.tap'); ua=tap(r/'after/unit.tap')
+          assert [x['name'] for x in b['results']]==[x['name'] for x in a['results']], 'Test inventory changed'
+          assert a['totals']['golden']=={'total':2,'passed':2,'failed':0,'ok':True}, 'GOLDEN mismatch after adaptations: do not create branch'
+          changes=load(r/'changes.json'); unknown=[]
+          for before,after in zip(b['results'],a['results']):
+              if not after['ok']:
+                  unknown.append({'file':after['name'],'failures':after['failureNames'],'runnerError':after['error'],'exitCode':after['exitCode'],'before':{'total':before['total'],'passed':before['passed']},'after':{'total':after['total'],'passed':after['passed']},'evidence':'after/'+after['log']})
+              if before['total']!=after['total']:
+                  unknown.append({'file':after['name'],'note':'TAP test count differs; investigate execution/loader, not an authorized deletion','before':before['total'],'after':after['total']})
+          if ua['tests']!=47 or ua['pass']!=47 or any(ua[k]!=0 for k in ['fail','skipped','todo','cancelled']): unknown.append({'file':'unit suite','result':ua,'evidence':'after/unit.tap'})
+          if ub['tests']!=ua['tests']: unknown.append({'file':'unit suite','note':'Before/after test count differs','before':ub['tests'],'after':ua['tests']})
+          status='DA_DECIDERE' if unknown else 'PASS'
+          # Do not hide subprocess failures that do not appear in TAP summaries.
+          exit_after=int((r/'after-exit.txt').read_text().strip())
+          if exit_after and not unknown: unknown.append({'file':'npm test','note':'Nonzero exit despite apparent TAP success','exitCode':exit_after}); status='DA_DECIDERE'
+          result={'status':status,'base':'7438428bfd721f6758fb4eb54a3f3cad65df1c15','ordinato':'bae9856ac4844fda36a87b2b0330d0f53ef7e994','providedReference':{'historicalRace':{'passed':61,'total':74},'gateway':{'passed':0,'total':1},'onlineR45':{'passed':3,'total':3}},'scopeNote':'All ten historical race files are included; the original six-file npm race suite is also reported separately. The supplied 74-test denominator may have a different scope. Compare measured before/after on identical file inventory.','golden':load(r/'snapshot-golden.json'),'unitBefore':ub,'unitAfter':ua,'before':b,'after':a,'da_decidere':unknown,'deployment':'not authorized'}
+          (root/'docs').mkdir(exist_ok=True)
+          for p in [r/'results.json',root/'docs/FASE0-results.json']: p.write_text(json.dumps(result,indent=2,ensure_ascii=False)+'\n')
+          (root/'docs/FASE0-changes.json').write_text(json.dumps(changes,indent=2,ensure_ascii=False)+'\n')
+          rows=['# FASE 0 — rete di sicurezza','',f'Stato: **{status}**. Nessun deploy, merge o modifica Altare.','', 'Base CLEAN12: `7438428bfd721f6758fb4eb54a3f3cad65df1c15`. Test R45 copiato senza modifiche da `Ordinato` (`bae9856ac4844fda36a87b2b0330d0f53ef7e994`). Golden generato con Node 22.16.0 sul runtime FIX19 intatto, verificato con i tre hash forniti.','', 'Gli originali mappati in `src/`, `assets/` e `config/runtime-map.json` restano intatti. Le copie di test adattate in `tests/server/` sono sovrapposte esclusivamente a una copia temporanea del runtime, mantenendo i percorsi relativi originali. `npm test` esegue sempre sia i test unitari CLEAN sia tutta la suite server. I test originali non adattati sono eseguiti senza copie aggiuntive. Il golden non viene mai aggiornato da `npm test`.','', '## Risultati misurati','','| Suite | Prima | Dopo |','|---|---:|---:|']
+          fmt=lambda p,t: f'{p}/{t}' if p is not None and t is not None else 'incompleto'
+          rows.append(f"| CLEAN unitari | {fmt(ub['pass'],ub['tests'])} | {fmt(ua['pass'],ua['tests'])} |")
+          for k in b['totals']:
+              x,y=b['totals'][k],a['totals'][k];rows.append(f"| {k} | {fmt(x['passed'],x['total'])} | {fmt(y['passed'],y['total'])} |")
+          rows+=['','Riferimento comunicato: race 61/74, gateway 0/1, online R45 3/3. Il perimetro misurato comprende tutti i dieci file storici; non si assume che coincida con i 74 test comunicati. I risultati per file e per la vecchia suite predefinita sono riportati nel JSON.','','## Adattamenti autorizzati (uno per uno)','']
+          for c in changes: rows += [f"- `{c['file']}`: `{c['old']}` → `{c['new']}`. {c['reason']}"]
+          rows+=['','## Da decidere','']
+          if not unknown: rows.append('Nessuna anomalia residua rilevata nei test eseguiti.')
+          for x in unknown: rows.append('- '+json.dumps(x,ensure_ascii=False))
+          rows+=['','I dettagli TAP completi sono negli artifact del workflow. Nessuna correzione automatica al di fuori delle categorie autorizzate. Nessun test rimosso, saltato o marcato TODO per ottenere una spunta verde. Un risultato DA_DECIDERE mantiene il workflow non verde, pur salvando il ramo candidato se il golden è valido.','']
+          (root/'docs/FASE0.md').write_text('\n'.join(rows))
+          (r/'status.txt').write_text(status+'\n');print(json.dumps(result,indent=2,ensure_ascii=False))
+          SUMMARY_PY
+          python "$RUNNER_TEMP/fase0-summary.py" "$report" | tee "$report/summary.log"
+      - name: Salva esclusivamente il ramo FASE0 dopo golden e integrita
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/fase0-report"
+          case "$(cat "$report/status.txt")" in PASS|DA_DECIDERE) ;; *) exit 1 ;; esac
+          # Prove runtime and all original source/asset/manifest bytes unchanged.
+          test -z "$(git status --porcelain -- src assets config)"
+          git diff --exit-code -- src assets config
+          cmp tests/server/race/snapshot-golden.json "$report/snapshot-golden.json"
+          node scripts/build.cjs --baseline | tee "$report/final-byte-parity.log"
+          python - <<'PY_PARITY'
+          import json,hashlib
+          from pathlib import Path
+          m=json.loads(Path('config/runtime-map.json').read_text()); r=Path('build/runtime'); assert len(m['files'])==2101
+          assert {p.relative_to(r).as_posix() for p in r.rglob('*') if p.is_file()}=={e['target'] for e in m['files']}
+          for e in m['files']:
+           p=r/e['target']; assert hashlib.sha256(p.read_bytes()).hexdigest()==e['sha256'],e['target']; assert p.stat().st_size==e['bytes'],e['target']; assert bool(p.stat().st_mode&0o111)==(e['mode']=='100755'),e['target']
+          print('PASS: all 2101 original runtime files, hashes, sizes and executable modes unchanged')
+          PY_PARITY
+          test "$(git ls-remote --heads origin refs/heads/ttr-clean-development | cut -f1)" = "$(git rev-parse HEAD)"
+          test -z "$(git ls-remote --heads origin refs/heads/ttr-clean-fase0)"
+          git switch -c ttr-clean-fase0
+          git add -- package.json scripts/test-all.cjs scripts/test-server.cjs tests/server docs/FASE0.md docs/FASE0-changes.json docs/FASE0-results.json
+          git diff --cached --check -- package.json scripts/test-all.cjs scripts/test-server.cjs docs/FASE0.md docs/FASE0-changes.json docs/FASE0-results.json
+          git diff --cached --name-status | tee "$report/files-touched.txt"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'FASE 0: add golden and restore complete server safety suite'
+          git push origin HEAD:refs/heads/ttr-clean-fase0
+          printf '%s\n%s\n' ttr-clean-fase0 "$(git rev-parse HEAD)" > "$report/branch.txt"
+          test "$(git ls-remote --heads origin refs/heads/ttr-clean-development | cut -f1)" = 7438428bfd721f6758fb4eb54a3f3cad65df1c15
+          # Deliberately keep the workflow red if unresolved tests remain; the candidate is saved for review.
+          if [ "$(cat "$report/status.txt")" != PASS ]; then echo 'DA DECIDERE: see reports. No merge or deploy.'; exit 1; fi
+      - name: Riepilogo
+        if: always()
+        shell: bash
+        run: |
+          report="$RUNNER_TEMP/fase0-report"
+          {
+           echo '## FASE 0 - rete di sicurezza, nessun deploy'
+           for f in status.txt golden-check.json branch.txt files-touched.txt final-byte-parity.log; do
+             if [ -f "$report/$f" ]; then echo "### $f"; echo '```text'; cat "$report/$f"; echo '```'; fi
+           done
+           if [ -f docs/FASE0.md ]; then cat docs/FASE0.md; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: REPORT-FASE0
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TTR-FASE0-REPORT
+          path: ${{ runner.temp }}/fase0-report/
+          if-no-files-found: warn
