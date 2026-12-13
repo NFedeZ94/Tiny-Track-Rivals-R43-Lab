@@ -1,0 +1,1 @@
+function emptyPerf(){return {frames:0,elapsed:0,physics:0,render:0,steps:0,slow:0,maxFrameMs:0,slowFrames:[],slowFramesDropped:0,bins:[0,0,0,0,0,0]};}

@@ -29,7 +29,9 @@ try {
     seen.add(entry.target);
     const target = inside(tmp, entry.target);
     const fragments = entry.parts;
-    if (fragments !== undefined && (!Array.isArray(fragments) || fragments.length < 2 || new Set(fragments).size !== fragments.length || !entry.source.endsWith('.js') || fragments.some(p => typeof p !== 'string' || !p.startsWith(entry.source.slice(0,-3)+'/') || !p.endsWith('.jsfrag')))) throw Error('Invalid fragment mapping: ' + entry.target);
+    const sharedPerfParts = new Set(['empty-perf','record-and-summarize','public-car'].map(n=>'src/shared/diagnostics/perf-metrics/'+n+'.jsfrag'));
+    const canSharePerf = ['site/js/06-game-legacy.js','site/lab-r22d/js/06-game-legacy.js'].includes(entry.target);
+    if (fragments !== undefined && (!Array.isArray(fragments) || fragments.length < 2 || new Set(fragments).size !== fragments.length || !entry.source.endsWith('.js') || fragments.some(p => typeof p !== 'string' || !(p.startsWith(entry.source.slice(0,-3)+'/') || (canSharePerf && sharedPerfParts.has(p))) || !p.endsWith('.jsfrag')))) throw Error('Invalid fragment mapping: ' + entry.target);
     const paths = fragments === undefined ? [entry.source] : fragments;
     const sources = paths.map(p => {
       if (!/^(src|assets)\//.test(p)) throw Error('Invalid source path: '+p);

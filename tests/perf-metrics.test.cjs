@@ -1,0 +1,17 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const base=path.join(__dirname,'../src/shared/diagnostics/perf-metrics');
+const files=['empty-perf','record-and-summarize','public-car'];
+const src=files.map(n=>fs.readFileSync(path.join(base,n+'.jsfrag'),'utf8')).join('');
+const {emptyPerf,recordPerf,summarizePerf,perfPublicCar}=vm.runInNewContext(src+'\n({emptyPerf,recordPerf,summarizePerf,perfPublicCar})',{});
+const plain=x=>JSON.parse(JSON.stringify(x));
+test('new buckets independent; empty summary null',()=>{const a=emptyPerf(),b=emptyPerf();assert.equal(summarizePerf(a),null);a.bins[0]++;a.slowFrames.push(1);assert.deepEqual(plain(b.bins),[0,0,0,0,0,0]);assert.equal(b.slowFrames.length,0);});
+test('FPS and simulation counters',()=>{const a=emptyPerf();for(let i=0;i<60;i++)recordPerf(a,1/60,2,3,1);const s=summarizePerf(a);assert.equal(s.frames,60);assert.equal(s.seconds,1);assert.equal(s.fps,60);assert.equal(s.simMs,2);assert.equal(s.renderJsMs,3);assert.equal(s.simulationSteps,60);assert.equal(s.framesOver40ms,0);});
+test('frame bins and strict slow thresholds',()=>{const a=emptyPerf();for(const ms of [18,25,35,40,45,60,61])recordPerf(a,ms/1000,1,1,1,{mode:'race'});assert.deepEqual(plain(a.bins),[1,1,1,2,1,1]);assert.equal(a.slow,3);assert.equal(a.slowFrames.length,4);assert.equal(a.maxFrameMs,61);assert.equal(a.slowFrames[0].mode,'race');});
+test('slow-frame report capped at 160',()=>{const a=emptyPerf();for(let i=0;i<170;i++)recordPerf(a,.05,1,2,2,{lap:1});assert.equal(a.slowFrames.length,160);assert.equal(a.slowFramesDropped,10);assert.equal(a.slow,170);assert.equal(a.steps,340);});
+test('no details means no slow-frame records',()=>{const a=emptyPerf();recordPerf(a,.05,1,2,3);assert.equal(a.slow,1);assert.equal(a.slowFrames.length,0);assert.equal(a.slowFramesDropped,0);});
+test('public vehicle report strips private fields, computes means, retains input',()=>{const input={id:'scatto',sum:45,seconds:2,_private:12,shortcutSpeed:{ramp:{entry:{samples:2,sum:51,min:24,max:27,slowSamples:1}}},gardenSurfaces:{wet:{seconds:2,sum:30,min:10,max:20}}};const before=JSON.stringify(input);const p=perfPublicCar(input);assert.equal(p._private,undefined);assert.equal(p.id,'scatto');assert.equal(p.average,22.5);assert.deepEqual(plain(p.shortcutSpeed.ramp.entry),{samples:2,mean:25.5,min:24,max:27,slowSamples:1});assert.deepEqual(plain(p.gardenSurfaces.wet),{seconds:2,average:15,min:10,max:20});assert.equal(JSON.stringify(input),before);});

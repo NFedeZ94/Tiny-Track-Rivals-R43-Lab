@@ -5,7 +5,7 @@ report="${1:-$PWD/test-results}"
 mkdir -p "$report"
 report="$(cd "$report" && pwd)"
 node scripts/build.cjs | tee "$report/build.log"
-node --test tests/race-gate-probe.test.cjs | tee "$report/race-gate.log"
+node --test tests/race-gate-probe.test.cjs tests/perf-metrics.test.cjs | tee "$report/race-gate.log"
 python -u tests/verify-browser19.py "$PWD/build/runtime" "$report/browser" 2>&1 | tee "$report/browser.log"
 python -u tests/verify-v2-browser.py "$PWD/build/runtime" "$report/browser-v2" 2>&1 | tee "$report/browser-v2.log"
 python - "$report" <<'PY'

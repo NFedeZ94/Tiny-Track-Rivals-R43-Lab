@@ -1,0 +1,29 @@
+function markPerfInput(){if(perfEnabled&&race&&!race.paused&&!race.finished&&race.countdown<=0&&!document.hidden&&innerWidth>=innerHeight&&!perfTouchAt)perfTouchAt=performance.now();}
+function measurePerfInput(){if(!perfTouchAt)return;const delta=performance.now()-perfTouchAt;perfTouchAt=0;if(delta>=0&&delta<500){perfInputDelay=delta;if(perfInputSamples.length<4096)perfInputSamples.push(delta);}else perfInputDelay=null;}
+function resetPerf(){perfCars={};perfStats=emptyPerf();perfTotal=emptyPerf();perfReport='';perfTouchAt=0;perfInputDelay=null;perfInputSamples=[];perfRecoveries=[];perfRecoveryDropped=0;}
+
+// FIX8: diagnostics are collected silently; no in-race overlay.
+// Diagnostics only: elimination resets the car state between rounds, not the report.
+function perfSyncCounters(c,m,session=race){
+ const round=session?.mode==='elimination'?session.elim.round:0;
+ if(m._round!==round){if(m._round!==undefined)for(const k of Object.keys(m))if(k.startsWith('_last_'))m[k]=0;m._round=round;m._baseRespawns=m.respawns||0;m._basePasses=m.passAttempts||0;m._crossAt=null;m._crossRamp=m.ramps||0;m._crossRecovery=m.respawns||0;}
+ m.respawns=(m._baseRespawns||0)+(c.shortcutRespawns||0);
+ m.passAttempts=(m._basePasses||0)+(c.aiPassAttempts||0);
+ if(c.lastPenaltyReason){m.lastPenalty=c.lastPenaltyReason;m.reason=c.lastPenaltyReason;}
+ for(const k of ['aiOilEncounters','aiOilDetours','aiOilCautions','oilHits','pickupsCollected','items_turbo','items_oil','items_claw','rampBoosts','cupApexVisits','cupGraceFrames','environmentBallHits','environmentContacts','environmentShortcutAvoids','aiReverseStarts','aiReverseSuccess','aiReverseFailures','aiReverseAborted','deskClipHits','garageConeHits','gardenPebbleHits','gardenPotHits','gardenRockHits','gardenShardHits','sofaCableHits','sofaCrumbHits','sofaColaHits','sofaControllerHits','boxEntryRejected','aiPassSuccess','aiLinePlans','aiLineOffsetSum','aiLineLeftPlans','aiLineRightPlans','aiLineCenterPlans']){const v=c[k]||0,prev=m['_last_'+k]||0;m[k]=(m[k]||0)+(v>=prev?v-prev:v);m['_last_'+k]=v;}
+ m.personality=c.aiPersonality||null;m.decisions=c.shortcutDecisionCount||0;m.attempts=c.shortcutAttemptCount||0;
+ if(c.bathRibHits)m.bathRibHits=c.bathRibHits;
+ if(c.bathGateStats)m.bathGate={...c.bathGateStats};
+ if(c.bathBrushApproachStats){const a=c.bathBrushApproachStats;m.bathBrushApproach={samples:a.samples,minSpeed:+a.minSpeed.toFixed(1),meanSpeed:+(a.sumSpeed/a.samples).toFixed(1),meanTargetSpeed:+(a.sumDesired/a.samples).toFixed(1),slowSamples:a.slowSamples,oilSamples:a.oilSamples,trafficSamples:a.trafficSamples};}
+ if(['desk-drift','bagno-sprint','garage-grid','giardino-mini-gp','market-rush','sofa-loop',...(Season?.ids||[])].includes(session?.trackId)){const names=['shortcutEntered','shortcutCompleted','shortcutFailed','towelJumps','marketCartJumps'];for(const k of names){const v=c[k]||0,prev=m['_last_'+k]||0;m[k]=(m[k]||0)+(v>=prev?v-prev:v);m['_last_'+k]=v;}}
+}
+function perfRecordLap(m){
+ if(race.mode==='elimination'){
+  const round=race.elim.round,now=race.time;
+  (m.lineCrossings??=[]).push({round,time:+now.toFixed(3),roundTime:+race.elim.roundTime.toFixed(3),fullLap:m._crossAt!=null});
+  if(m._crossAt!=null){const time=+(now-m._crossAt).toFixed(3);m.lapTimes.push(time);(m.lapDetails??=[]).push({round,time,ramps:m.ramps-m._crossRamp,respawns:m.respawns-m._crossRecovery});}
+  m._crossAt=now;m._crossRamp=m.ramps;m._crossRecovery=m.respawns;return;
+ }
+ const lapTime=+(race.time-m.lapStart).toFixed(3);m.lapTimes.push(lapTime);const detail={time:lapTime,ramps:m.ramps-(m.lapRampStart||0),respawns:m.respawns-(m.lapRecoveryStart||0)};for(const k of ['shortcutEntered','shortcutCompleted','shortcutFailed','towelJumps'])if(k in m){detail[k]=m[k]-(m['_lap_'+k]||0);m['_lap_'+k]=m[k];}(m.lapDetails??=[]).push(detail);m.lapRampStart=m.ramps;m.lapRecoveryStart=m.respawns;m.lapStart=race.time;
+}
+function perfShortcutSpeed(c,m,dt){if(!isDesk()||!D)return;const branches=isGarden()||isSeason()?D.shortcuts:[{id:race.trackId,entry:D.entry,exit:D.exit}];const p=c.routeStableP??c.p;const delta=(a,b)=>((a-b+1.5)%1)-.5;for(const b of branches){if(!Number.isFinite(b.entry)||!Number.isFinite(b.exit))continue;const before=delta(p,b.entry),after=delta(p,b.exit),active=isSeason()?c.seasonBranch?.s.id===b.id:isGarden()?c.gardenBranch===b.id:!!(c.onBridge||c.deskBridge);const aiming=isSeason()?c.seasonAim===b.id:isGarden()?c.gardenAim===b.id:!!(c.deskTry||c.tryShortcut);const zone=active?'deck':before>=-.025&&before<0?(aiming?'approachChosen':'approachMain'):after>=0&&after<.015?'exitZone':null;if(!zone)continue;const z=((m.shortcutSpeed??={})[b.id]??={})[zone]??={samples:0,sum:0,min:Infinity,max:0,slowSamples:0};const v=Math.abs(c.speed);z.samples++;z.sum+=v;z.min=Math.min(z.min,v);z.max=Math.max(z.max,v);if(v<c.profile.max*.8)z.slowSamples++;}}

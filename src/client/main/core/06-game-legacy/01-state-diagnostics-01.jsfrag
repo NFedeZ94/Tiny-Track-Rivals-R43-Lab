@@ -1,0 +1,28 @@
+
+
+/* Tiny Track Rivals — indipendent playable 2.5D HTML Canvas vertical slice. MIT-like original project code. */
+(()=>{'use strict';
+const Base=window.TTRCore,B=window.TTRBoxTrack,BR=window.TTRBoxRules,Desk=window.TTRDeskTrack,Bath=window.TTRBathTrack,Garage=window.TTRGarageTrack,GardenTrack=window.TTRGardenTrack,Market=window.TTRMarketTrack,Sofa=window.TTRSofaTrack,Season=window.TTRSeason;
+let D=Desk,DR=window.TTRDeskRules;
+let circuitId='colazione-turbo';const isBox=()=>circuitId==='box-di-biliardo',isBath=()=>circuitId==='bagno-sprint',isGarage=()=>circuitId==='garage-grid',isGarden=()=>circuitId==='giardino-mini-gp',isMarket=()=>circuitId==='market-rush',isSofa=()=>circuitId==='sofa-loop',isSeason=()=>!!Season?.has(circuitId),isDesk=()=>isSeason()||isSofa()||circuitId==='desk-drift'||isBath()||isGarage()||isGarden()||isMarket(),isBreakfast=()=>!isBox()&&!isDesk();
+let WORLD_W=Base.WORLD_W,WORLD_H=Base.WORLD_H,TRACK_LENGTH=Base.TRACK_LENGTH,LANE_HALF=Base.LANE_HALF,shortcutFrom=Base.shortcutFrom,shortcutTo=Base.shortcutTo,pickupSegments=Base.pickupSegments,shortcutSamples=Base.shortcutSamples,sectionNames=Base.sectionNames,sectionRanges=Base.sectionRanges;
+const breakfastPoints=Array.from({length:520},(_,i)=>Base.trackPoint(i/520));
+const trackPoint=p=>isDesk()?D.point(p):isBox()?B.point(p):Base.trackPoint(p),tangent=p=>isDesk()?D.tangent(p):isBox()?B.tangent(p):Base.tangent(p);
+const nearestTrack=(p,unused)=>Base.nearestTrack(p,isDesk()?D.points:isBox()?B.points:breakfastPoints),nearestTrackWindow=(p,unused,a,w)=>Base.nearestTrackWindow(p,isDesk()?D.points:isBox()?B.points:breakfastPoints,a,w);
+const nearestCourse=(p,unused)=>!isBreakfast()?{...nearestTrack(p),shortcut:false}:Base.nearestCourse(p,breakfastPoints);
+const shortcutPoint=t=>isDesk()?D.shortcutPoint(t):isBox()?B.point(B.entry+(B.exit-B.entry)*t):Base.shortcutPoint(t),shortcutNearest=p=>isDesk()?D.shortcutNearest(p):isBox()?{...nearestTrack(p),distance:Infinity,t:0}:Base.shortcutNearest(p);
+const edgeOfTable=c=>Base.edgeOfTable(c,WORLD_W,WORLD_H)||(circuitId==='desk-drift'&&!c.onBridge&&!(c.jump>0)&&!window.TTRR45Desk.fits(c)),bridgeLaneViolation=(...a)=>isBreakfast()&&Base.bridgeLaneViolation(...a);
+const K={...Base,trackPoint,tangent,nearestTrack,nearestTrackWindow,nearestCourse,shortcutPoint,shortcutNearest,edgeOfTable,bridgeLaneViolation};
+for(const k of ['WORLD_W','WORLD_H','TRACK_LENGTH','LANE_HALF','shortcutFrom','shortcutTo'])Object.defineProperty(K,k,{get:()=>({WORLD_W,WORLD_H,TRACK_LENGTH,LANE_HALF,shortcutFrom,shortcutTo})[k]});
+const {clamp,mod,angleDiff,distance,junctionPhaseHop,phaseGap,circleRotatedRect,clawTarget,jamHit,profiles,pickupCount,rampEntryVisual,rampLaunch,resolveCarContacts,resolveCarObstacle,resolveBorderContact,stepDriveSpeed,pickupType,offTrackDynamics,wideCornerRecovery,spoonContactZone,insideTrackLoop,shortcutViolation,illegalRouteGain,mugBendGate,finishGateCrossing,finishLinePlane,stuckRecoveryStep,oilHit,clawPullStep,ttrCalibratedProfile}=K;
+const {drawKnife,drawRamp}=window.TTRGameParts;
+const {drawClawCable,renderOil,renderEffect}=window.TTRGameEffectsVisuals;
+const $=id=>document.getElementById(id);
+const canvas=$('game'),g=canvas.getContext('2d',{alpha:false}),mini=$('mini'),mg=mini.getContext('2d');
+let sw=0,sh=0,dpr=0,scale=1,camX=WORLD_W/2,camY=WORLD_H/2,world=null;
+let elimCameraId=null,elimCameraProgress=0,elimFocusWeight=0,elimCandidateId=null,elimCandidateSince=0,renderDelta=1/60;
+let elimGridCamera={x:WORLD_W/2,y:WORLD_H/2};
+let r24Training=null,r24Saved=null;
+let race=null,lastRaceSettings=null,frameTime=performance.now(),clock=0,lastHint=0,hint='';
+const SND=window.TTRSound;
+let qualityMode='auto',perfEnabled=true;try{const q=localStorage.getItem('ttr_quality');if(['auto','high','balanced','low'].includes(q))qualityMode=q;perfEnabled=localStorage.getItem('ttr_perf')!=='0';}catch(_){}

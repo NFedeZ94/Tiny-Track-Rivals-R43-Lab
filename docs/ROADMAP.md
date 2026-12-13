@@ -27,3 +27,7 @@ The bootstrap carries out structural consolidation, separates the validation scr
 ## CLEAN07A candidate
 
 Active client legacy engines are partitioned into ordered, byte-identical source sections. Semantic extraction, CLEAN08–12, and manual device testing remain pending. See `docs/CLEAN07A.md`.
+
+## CLEAN07B — shared diagnostics
+
+The active clients now share four diagnostic functions stored in `src/shared/diagnostics/perf-metrics/`. They are independent of game state, DOM, network and assets; `recordPerf` mutates only the explicitly supplied bucket. Build inserts their original declarations at their original locations, so all emitted runtime bytes, offline hashes, replay workers and server contracts remain unchanged. These are independently testable source functions, not new browser modules. The remaining legacy closure is unchanged. See `docs/CLEAN07B.md`.
