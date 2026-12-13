@@ -1,0 +1,1 @@
+const mission=tile('MISSIONI · UTC',`Oggi ${Math.min(d.missions.daily,3)}/3 · Standard`);mission.append(E('small',`Settimana ${Math.min(d.missions.weekly,6)}/6 · Standard`),E('small',`${Math.min(d.missions.weekly,12)}/12 · Rara`),E('small',`${Math.min(d.missions.weekly,18)}/18 · Elite`));mission.classList.add('rc39ui-missions');row.append(mission);

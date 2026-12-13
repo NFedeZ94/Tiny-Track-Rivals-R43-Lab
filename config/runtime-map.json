@@ -773,7 +773,7 @@
       "bytes": 2869
     },
     {
-      "source": "src/server/cloud/server-foundation/r45-reward-catalog.js",
+      "source": "src/shared/rewards/r45-reward-catalog.js",
       "target": "cloud/server-foundation/r45-reward-catalog.js",
       "mode": "100644",
       "sha256": "af2ef8b5b2c0a8c67c9565baefa0485fa7857c573f05722c53fb07d9ac282118",
@@ -1277,7 +1277,7 @@
       "bytes": 4565
     },
     {
-      "source": "src/server/race/r45-reward-catalog.js",
+      "source": "src/shared/rewards/r45-reward-catalog.js",
       "target": "race/r45-reward-catalog.js",
       "mode": "100644",
       "sha256": "af2ef8b5b2c0a8c67c9565baefa0485fa7857c573f05722c53fb07d9ac282118",
@@ -6500,7 +6500,7 @@
       "bytes": 8659
     },
     {
-      "source": "src/shared/ui/main+r22d/r45-reward-catalog.js",
+      "source": "src/shared/rewards/r45-reward-catalog.js",
       "target": "site/js/r45-reward-catalog.js",
       "mode": "100644",
       "sha256": "af2ef8b5b2c0a8c67c9565baefa0485fa7857c573f05722c53fb07d9ac282118",
@@ -6511,7 +6511,23 @@
       "target": "site/js/r45-rewards-ui.js",
       "mode": "100644",
       "sha256": "ac38564705c1a2656ef3193247b9c0626fbf08a73d848470e60bc57bf1c47d5a",
-      "bytes": 214078
+      "bytes": 214078,
+      "parts": [
+        "src/shared/ui/main+r22d/r45-rewards-ui/01-panel-and-api.jsfrag",
+        "src/shared/ui/main+r22d/r45-rewards-ui/02-chest-art-standard.jsfrag",
+        "src/shared/ui/main+r22d/r45-rewards-ui/03-chest-art-rare.jsfrag",
+        "src/shared/ui/main+r22d/r45-rewards-ui/04-chest-art-elite.jsfrag",
+        "src/shared/ui/main+r22d/r45-rewards-ui/05-effect-preview-and-reveal.jsfrag",
+        "src/shared/ui/main+r22d/r45-rewards-ui/06-collection.jsfrag",
+        "src/shared/ui/main+r22d/r45-rewards-ui/07-rewards-and-opening.jsfrag",
+        "src/shared/ui/main+r22d/r45-rewards-ui/08-daily-weekly-missions.jsfrag",
+        "src/shared/ui/main+r22d/r45-rewards-ui/09-mode-missions.jsfrag",
+        "src/shared/ui/main+r22d/r45-rewards-ui/10-drop-display-and-trial.jsfrag",
+        "src/shared/ui/main+r22d/r45-rewards-ui/11-exchange-shop.jsfrag",
+        "src/shared/ui/main+r22d/r45-rewards-ui/12-weekly-ranking.jsfrag",
+        "src/shared/ui/main+r22d/r45-rewards-ui/13-garage-liveries.jsfrag",
+        "src/shared/ui/main+r22d/r45-rewards-ui/14-public-api.jsfrag"
+      ]
     },
     {
       "source": "src/client/main/modes/r45-trial-archive-ui.js",
@@ -14467,7 +14483,7 @@
       "bytes": 6303
     },
     {
-      "source": "src/shared/ui/main+r22d/r45-reward-catalog.js",
+      "source": "src/shared/rewards/r45-reward-catalog.js",
       "target": "site/lab-r22d/js/r45-reward-catalog.js",
       "mode": "100644",
       "sha256": "af2ef8b5b2c0a8c67c9565baefa0485fa7857c573f05722c53fb07d9ac282118",
@@ -14478,7 +14494,23 @@
       "target": "site/lab-r22d/js/r45-rewards-ui.js",
       "mode": "100644",
       "sha256": "ac38564705c1a2656ef3193247b9c0626fbf08a73d848470e60bc57bf1c47d5a",
-      "bytes": 214078
+      "bytes": 214078,
+      "parts": [
+        "src/shared/ui/main+r22d/r45-rewards-ui/01-panel-and-api.jsfrag",
+        "src/shared/ui/main+r22d/r45-rewards-ui/02-chest-art-standard.jsfrag",
+        "src/shared/ui/main+r22d/r45-rewards-ui/03-chest-art-rare.jsfrag",
+        "src/shared/ui/main+r22d/r45-rewards-ui/04-chest-art-elite.jsfrag",
+        "src/shared/ui/main+r22d/r45-rewards-ui/05-effect-preview-and-reveal.jsfrag",
+        "src/shared/ui/main+r22d/r45-rewards-ui/06-collection.jsfrag",
+        "src/shared/ui/main+r22d/r45-rewards-ui/07-rewards-and-opening.jsfrag",
+        "src/shared/ui/main+r22d/r45-rewards-ui/08-daily-weekly-missions.jsfrag",
+        "src/shared/ui/main+r22d/r45-rewards-ui/09-mode-missions.jsfrag",
+        "src/shared/ui/main+r22d/r45-rewards-ui/10-drop-display-and-trial.jsfrag",
+        "src/shared/ui/main+r22d/r45-rewards-ui/11-exchange-shop.jsfrag",
+        "src/shared/ui/main+r22d/r45-rewards-ui/12-weekly-ranking.jsfrag",
+        "src/shared/ui/main+r22d/r45-rewards-ui/13-garage-liveries.jsfrag",
+        "src/shared/ui/main+r22d/r45-rewards-ui/14-public-api.jsfrag"
+      ]
     },
     {
       "source": "src/shared/ui/main+r22d/rc25-ui-polish.js",
