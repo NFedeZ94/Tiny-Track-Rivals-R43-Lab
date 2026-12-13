@@ -1,0 +1,6 @@
+Object.assign(dict.it,{"loadingTip": "STERZA E USA I POWER-UP!", "brake": "FRENO / RETROMARCIA"});
+Object.assign(dict.en,{"loadingTip": "STEER AND USE POWER-UPS!", "brake": "BRAKE / REVERSE"});
+Object.assign(dict.es,{"loadingTip": "¡GIRA Y USA LOS POTENCIADORES!", "brake": "FRENO / MARCHA ATRÁS"});
+Object.assign(dict.fr,{"loadingTip": "BRAQUEZ ET UTILISEZ LES BONUS !", "brake": "FREIN / MARCHE ARRIÈRE"});
+Object.assign(dict.de,{"loadingTip": "LENKE UND NUTZE POWER-UPS!", "brake": "BREMSE / RÜCKWÄRTS"});
+Object.assign(dict.pt,{"loadingTip": "VIRE E USE OS POWER-UPS!", "brake": "TRAVÃO / MARCHA-ATRÁS"});

@@ -23,3 +23,7 @@ The active clients now share four diagnostic functions stored in `src/shared/dia
 ## CLEAN08 — rewards source organization
 
 The rewards UI is reconstructed from 14 ordered byte fragments, including separate chest artwork, mission views, exchange shop and weekly ranking. The catalogue has one canonical source at `src/shared/rewards/r45-reward-catalog.js` for four runtime targets (main, R22D, cloud and race). The authoritative server rewards implementation remains untouched. Fragments are not browser modules: some boundaries are inside statements or strings; preserve the `parts` order, do not format individually. Runtime output and all FIX19 hashes remain identical. See `docs/CLEAN08.md`.
+
+## CLEAN09 — localization
+
+See `docs/CLEAN09.md` for the shared dictionaries, client overrides, ordered fragments and localization audit. Preserve runtime bytes and review translation changes separately.

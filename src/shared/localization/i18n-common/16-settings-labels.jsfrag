@@ -1,0 +1,8 @@
+/* RC39 FIX14: muted status and semantic picker labels. */
+dict["it"].audioDisabled="AUDIO DISATTIVATO";
+dict["en"].audioDisabled="SOUND OFF";
+dict["es"].audioDisabled="SONIDO DESACTIVADO";
+dict["de"].audioDisabled="TON AUS";
+dict["fr"].audioDisabled="SON DÉSACTIVÉ";
+dict["pt"].audioDisabled="ÁUDIO DESATIVADO";
+Object.assign(r41Text,{"SELEZIONA OPZIONE":{"it":"SELEZIONA OPZIONE","en":"SELECT OPTION","es":"ELIGE UNA OPCIÓN","de":"OPTION WÄHLEN","fr":"CHOISIR UNE OPTION","pt":"SELECIONAR OPÇÃO"},"Classico":{"it":"Classico","en":"Classic","es":"Clásico","de":"Klassisch","fr":"Classique","pt":"Clássico"},"Oro":{"it":"Oro","en":"Gold","es":"Oro","de":"Gold","fr":"Or","pt":"Ouro"},"Neon":{"it":"Neon","en":"Neon","es":"Neón","de":"Neon","fr":"Néon","pt":"Néon"},"Ghiaccio":{"it":"Ghiaccio","en":"Ice","es":"Hielo","de":"Eis","fr":"Glace","pt":"Gelo"},"CIRCUITO":{"it":"CIRCUITO","en":"TRACK","es":"CIRCUITO","de":"STRECKE","fr":"CIRCUIT","pt":"CIRCUITO"}});

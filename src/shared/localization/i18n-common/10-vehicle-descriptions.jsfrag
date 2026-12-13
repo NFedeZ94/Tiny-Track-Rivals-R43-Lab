@@ -1,0 +1,27 @@
+Object.assign(dict.it,{brezzaDesc:'Roadster leggera e agile, sterzo preciso e risposta pronta.'});
+Object.assign(dict.en,{brezzaDesc:'Light, agile roadster with precise steering and quick response.'});
+Object.assign(dict.es,{brezzaDesc:'Roadster ligero y ágil, con dirección precisa.'});
+Object.assign(dict.de,{brezzaDesc:'Leichter, agiler Roadster mit präziser Lenkung.'});
+Object.assign(dict.fr,{brezzaDesc:'Roadster léger et agile, à la direction précise.'});
+Object.assign(dict.pt,{brezzaDesc:'Roadster leve e ágil, com direção precisa.'});
+Object.assign(dict.it,{enduroDesc:'Prototipo endurance leggero, rapido nei cambi di direzione, con un carattere racing.'});
+Object.assign(dict.en,{enduroDesc:'Light endurance prototype with fast direction changes and a true racing character.'});
+Object.assign(dict.es,{enduroDesc:'Prototipo de resistencia ligero, ágil y de carácter de competición.'});
+Object.assign(dict.de,{enduroDesc:'Leichter Langstrecken-Prototyp mit schnellen Richtungswechseln und Renncharakter.'});
+Object.assign(dict.fr,{enduroDesc:'Prototype d’endurance léger, agile, au caractère véritablement sportif.'});
+Object.assign(dict.pt,{enduroDesc:'Protótipo de endurance leve, ágil e com verdadeiro espírito de corrida.'});
+Object.assign(dict.it,{voltDesc:'Hypercar elettrica: accelerazione immediata e velocità elevata.'});
+Object.assign(dict.en,{voltDesc:'Electric hypercar with instant acceleration and high speed.'});
+Object.assign(dict.es,{voltDesc:'Hiperdeportivo eléctrico de aceleración inmediata.'});
+Object.assign(dict.de,{voltDesc:'Elektrischer Supersportwagen mit sofortiger Beschleunigung.'});
+Object.assign(dict.fr,{voltDesc:'Hypercar électrique à accélération immédiate.'});
+Object.assign(dict.pt,{voltDesc:'Hipercarro elétrico de aceleração imediata.'});
+Object.assign(dict.it, {neonDesc:"Hypercar elettrica estrema: accelerazione esplosiva, guida impegnativa."});
+Object.assign(dict.en, {neonDesc:"Extreme electric hypercar: explosive acceleration, demanding handling."});
+Object.assign(dict.es, {neonDesc:"Hiperdeportivo eléctrico extremo: aceleración explosiva, conducción exigente."});
+Object.assign(dict.de, {neonDesc:"Extremer Elektro-Supersportwagen: explosive Beschleunigung, anspruchsvolle Lenkung."});
+Object.assign(dict.fr, {neonDesc:"Hypercar électrique extrême : accélération explosive, conduite exigeante."});
+Object.assign(dict.pt, {neonDesc:"Hipercarro elétrico extremo: aceleração explosiva e condução exigente."});
+Object.assign(dict.it,{"rocciaDesc": "SUV robusto, resistente agli urti.", "martelloDesc": "Pickup muscoloso, forte nelle collisioni.", "turbovanDesc": "Furgone sportivo, stabile e sorprendente.", "titanDesc": "Fuoristrada compatto, efficace sulle superfici difficili.", "hotflashDesc": "Hot rod compatta, accelerazione esplosiva.", "metrocabDesc": "Taxi rétro, equilibrato e facile da guidare.", "interceptorDesc": "Berlina da inseguimento, robusta e diretta.", "retrosprintDesc": "Coupé classica, agile e fluida in curva.", "apexDesc": "Monoposto da competizione, precisa e veloce.", "tempestaDesc": "Hatchback da rally estrema, esplosiva e nervosa.", "behemothDesc": "Monster truck, grande stabilità e impatto."});
+Object.assign(dict.en,{"rocciaDesc": "Rugged SUV, strong in collisions.", "martelloDesc": "Muscular pickup, strong in contact.", "turbovanDesc": "Sport van, stable and surprising.", "titanDesc": "Compact off-roader, capable on rough surfaces.", "hotflashDesc": "Compact hot rod with explosive acceleration.", "metrocabDesc": "Retro taxi, balanced and easy to drive.", "interceptorDesc": "Pursuit sedan, robust and direct.", "retrosprintDesc": "Classic coupe, nimble in corners.", "apexDesc": "Single-seater, precise and fast.", "tempestaDesc": "Extreme rally hatchback, explosive and lively.", "behemothDesc": "Monster truck, high stability and impact."});
+

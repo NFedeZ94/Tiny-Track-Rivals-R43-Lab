@@ -5705,7 +5705,27 @@
       "target": "site/js/02-i18n.js",
       "mode": "100644",
       "sha256": "e6f256bf9842641be3f50b7d0b3b5fb7e41d6e24c88d3563c80c7c5fce7e6ae1",
-      "bytes": 94508
+      "bytes": 94508,
+      "parts": [
+        "src/shared/localization/i18n-common/01-preamble.jsfrag",
+        "src/shared/localization/i18n-common/02-italian.jsfrag",
+        "src/shared/localization/i18n-common/03-english.jsfrag",
+        "src/shared/localization/i18n-common/04-spanish.jsfrag",
+        "src/shared/localization/i18n-common/05-common-extensions.jsfrag",
+        "src/shared/localization/i18n-common/06-german.jsfrag",
+        "src/shared/localization/i18n-common/07-french.jsfrag",
+        "src/shared/localization/i18n-common/08-portuguese.jsfrag",
+        "src/shared/localization/i18n-common/09-language-storage.jsfrag",
+        "src/shared/localization/i18n-common/10-vehicle-descriptions.jsfrag",
+        "src/shared/localization/i18n-common/11-controls.jsfrag",
+        "src/shared/localization/i18n-common/12-r41-ui.jsfrag",
+        "src/shared/localization/i18n-common/13-tutorial-lessons.jsfrag",
+        "src/shared/localization/i18n-common/14-sync-ui.jsfrag",
+        "src/client/main/localization/02-i18n/01-client-overrides.jsfrag",
+        "src/shared/localization/i18n-common/15-translation-adapters.jsfrag",
+        "src/shared/localization/i18n-common/16-settings-labels.jsfrag",
+        "src/shared/localization/i18n-common/17-public-api.jsfrag"
+      ]
     },
     {
       "source": "src/shared/vehicles/legacy-online+main+r22d/03-vehicle-art.js",
@@ -6483,7 +6503,13 @@
       "target": "site/js/r45-localization.js",
       "mode": "100644",
       "sha256": "b90fbda0b6e6971503b03a65ea9aa72bb9b2c555566da489725437287310f12c",
-      "bytes": 16591
+      "bytes": 16591,
+      "parts": [
+        "src/shared/localization/main+r22d/r45-localization/01-rewards-and-rankings.jsfrag",
+        "src/shared/localization/main+r22d/r45-localization/02-time-trial-and-events.jsfrag",
+        "src/shared/localization/main+r22d/r45-localization/03-career-sync.jsfrag",
+        "src/shared/localization/main+r22d/r45-localization/04-public-api.jsfrag"
+      ]
     },
     {
       "source": "src/shared/rendering/main+r22d/r45-race-markers.js",
@@ -13842,7 +13868,27 @@
       "target": "site/lab-r22d/js/02-i18n.js",
       "mode": "100644",
       "sha256": "1628db1fe1c5d6bc721c71174abba1efd68a24bb4490ecd4afb180c27274c467",
-      "bytes": 91727
+      "bytes": 91727,
+      "parts": [
+        "src/shared/localization/i18n-common/01-preamble.jsfrag",
+        "src/shared/localization/i18n-common/02-italian.jsfrag",
+        "src/shared/localization/i18n-common/03-english.jsfrag",
+        "src/shared/localization/i18n-common/04-spanish.jsfrag",
+        "src/shared/localization/i18n-common/05-common-extensions.jsfrag",
+        "src/shared/localization/i18n-common/06-german.jsfrag",
+        "src/shared/localization/i18n-common/07-french.jsfrag",
+        "src/shared/localization/i18n-common/08-portuguese.jsfrag",
+        "src/shared/localization/i18n-common/09-language-storage.jsfrag",
+        "src/shared/localization/i18n-common/10-vehicle-descriptions.jsfrag",
+        "src/shared/localization/i18n-common/11-controls.jsfrag",
+        "src/shared/localization/i18n-common/12-r41-ui.jsfrag",
+        "src/shared/localization/i18n-common/13-tutorial-lessons.jsfrag",
+        "src/shared/localization/i18n-common/14-sync-ui.jsfrag",
+        "src/client/r22d/localization/02-i18n/01-client-overrides.jsfrag",
+        "src/shared/localization/i18n-common/15-translation-adapters.jsfrag",
+        "src/shared/localization/i18n-common/16-settings-labels.jsfrag",
+        "src/shared/localization/i18n-common/17-public-api.jsfrag"
+      ]
     },
     {
       "source": "src/shared/vehicles/legacy-online+main+r22d/03-vehicle-art.js",
@@ -14473,7 +14519,13 @@
       "target": "site/lab-r22d/js/r45-localization.js",
       "mode": "100644",
       "sha256": "b90fbda0b6e6971503b03a65ea9aa72bb9b2c555566da489725437287310f12c",
-      "bytes": 16591
+      "bytes": 16591,
+      "parts": [
+        "src/shared/localization/main+r22d/r45-localization/01-rewards-and-rankings.jsfrag",
+        "src/shared/localization/main+r22d/r45-localization/02-time-trial-and-events.jsfrag",
+        "src/shared/localization/main+r22d/r45-localization/03-career-sync.jsfrag",
+        "src/shared/localization/main+r22d/r45-localization/04-public-api.jsfrag"
+      ]
     },
     {
       "source": "src/shared/rendering/main+r22d/r45-race-markers.js",

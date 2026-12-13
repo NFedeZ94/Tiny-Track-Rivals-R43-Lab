@@ -1,0 +1,5 @@
+# CLEAN09 — localization source organization
+
+The main and R22D clients now use 17 common source fragments and one client-specific override fragment each. The shared RC45 localization is split into four ordered fragments. These are byte fragments, not standalone scripts; concatenate through `scripts/build.cjs` and preserve order and original encoding. The legacy-online client is untouched. No translations, language fallback, persistence keys, placeholders, UI or runtime paths are changed. All 2101 FIX19 runtime hashes must remain identical.
+
+`npm test` includes six-language localization characterization tests. `node scripts/audit-localization.cjs` prints a JSON audit of effective dictionary coverage, missing explicit translations, identical wording, placeholder mismatches and main/R22D differences. Identical wording and fallback entries are review candidates, not automatically errors. This audit covers the three organized translation sources, not every literal or screen in the game. Existing translation discrepancies must be reviewed separately rather than silently corrected. No new language or deployment is authorized.

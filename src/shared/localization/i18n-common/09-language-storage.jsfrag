@@ -1,0 +1,1 @@
+let lang='it';try{const saved=localStorage.getItem('ttr_lang');if(dict[saved])lang=saved;}catch(e){};

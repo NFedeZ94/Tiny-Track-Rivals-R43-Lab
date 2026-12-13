@@ -1,0 +1,4 @@
+// v0.13.6.68 — complete common UI dictionaries for six languages.
+dict.it=Object.assign(dict.it,{"raceSettingsIntro":"Regola la gara e poi vai in pista. L’auto si sceglie nel Garage.","startConfiguredRace":"▶ INIZIA GARA"});
+dict.en=Object.assign(dict.en,{"raceSettingsIntro":"Configure your race, then hit the track. Choose your car in the Garage.","startConfiguredRace":"▶ START RACE"});
+dict.es=Object.assign(dict.es,{"raceSettingsIntro":"Configura la carrera y sal a la pista. Elige el coche en el Garaje.","startConfiguredRace":"▶ EMPEZAR CARRERA"});

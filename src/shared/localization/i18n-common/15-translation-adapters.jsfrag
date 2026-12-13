@@ -1,0 +1,2 @@
+function ui(s){return Object.hasOwn(r41Text,s)?r41Text[s][lang]||s:s;}
+function lesson(l){const v=r41Lessons[l.id]?.[lang];return v?{...l,title:v[0],copy:v[1]}:l;}
