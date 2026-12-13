@@ -1,0 +1,237 @@
+name: TTR CLEAN09 - traduzioni (NON PUBBLICARE)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ttr-clean09
+  cancel-in-progress: false
+jobs:
+  refactor:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: 35ac75975833bb57339c7b2ff11f431b24f2d12c
+          persist-credentials: true
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Organizza dizionari e controlla traduzioni
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/clean09-report"
+          mkdir -p "$report"
+          test "$(git rev-parse HEAD)" = 35ac75975833bb57339c7b2ff11f431b24f2d12c
+          test "$(git ls-remote --heads origin refs/heads/clean08-rewards | cut -f1)" = "$(git rev-parse HEAD)"
+          test -z "$(git ls-remote --heads origin refs/heads/clean09-localization)"
+          cat > "$RUNNER_TEMP/clean09-migrate.py" <<'PY_MIGRATE'
+          import hashlib,json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1]).resolve(); report=Path(sys.argv[2]).resolve()
+          report.mkdir(parents=True,exist_ok=True)
+          manifest=root/'config/runtime-map.json'; old=json.loads(manifest.read_text()); m=json.loads(manifest.read_text())
+          assert m['schema']==1 and len(m['files'])==2101
+          main='src/client/main/localization/02-i18n.js'; online='src/client/r22d/localization/02-i18n.js'
+          modern='src/shared/localization/main+r22d/r45-localization.js'; common='src/shared/localization/i18n-common/'
+          def pos(data,marker):
+              marker=marker.encode('utf-8'); assert data.count(marker)==1, marker
+              return data.index(marker)
+          def split(data,first,anchors,folder):
+              cuts=[0]+[pos(data,k) for k,n in anchors]+[len(data)]
+              assert all(a<b for a,b in zip(cuts,cuts[1:])), cuts
+              names=[first]+[n for k,n in anchors]; out=[]
+              for name,a,b in zip(names,cuts,cuts[1:]):
+                  rel=folder+name+'.jsfrag'; p=root/rel; p.parent.mkdir(parents=True,exist_ok=True)
+                  assert not p.exists(),rel
+                  p.write_bytes(data[a:b]); out.append(rel)
+              assert b''.join((root/p).read_bytes() for p in out)==data
+              return out
+          originals={p:(root/p).read_bytes() for p in [main,online,modern]}
+          start='Object.assign(r41Text,{"CIRCUITO ESTRATTO"'; end='function ui(s)'
+          segments={p:(d[:pos(d,start)],d[pos(d,start):pos(d,end)],d[pos(d,end):]) for p,d in originals.items() if p!=modern}
+          a,b=segments[main],segments[online]; assert a[0]==b[0] and a[2]==b[2] and a[1]!=b[1]
+          prefix=split(a[0],'01-preamble',[
+              ('it:{elimination:','02-italian'),('en:{elimination:','03-english'),('es:{elimination:','04-spanish'),
+              ('// v0.13.6.68','05-common-extensions'),('dict.de=Object.assign','06-german'),('dict.fr=Object.assign','07-french'),('dict.pt=Object.assign','08-portuguese'),
+              ("let lang='it'",'09-language-storage'),('Object.assign(dict.it,{brezzaDesc','10-vehicle-descriptions'),
+              ('Object.assign(dict.it,{"loadingTip"','11-controls'),('const r41Text=','12-r41-ui'),('const r41Lessons=','13-tutorial-lessons'),
+              ('Object.assign(r41Text,{"ATTIVA SINCRONIZZAZIONE"','14-sync-ui')],common)
+          suffix=split(a[2],'15-translation-adapters',[('/* RC39 FIX14:','16-settings-labels'),('function t(k)','17-public-api')],common)
+          parts={}
+          for p in (main,online):
+              variant=split(segments[p][1],'01-client-overrides',[],p[:-3]+'/')
+              parts[p]=prefix+variant+suffix
+          parts[modern]=split(originals[modern],'01-rewards-and-rankings',[
+              (',"PROVA A TEMPO":','02-time-trial-and-events'),(',"Profilo non disponibile: gara locale non certificabile.":','03-career-sync'),(';const lang=','04-public-api')],modern[:-3]+'/')
+          expected={main:{'site/js/02-i18n.js'},online:{'site/lab-r22d/js/02-i18n.js'},modern:{'site/js/r45-localization.js','site/lab-r22d/js/r45-localization.js'}}
+          for p,frags in parts.items():
+              entries=[e for e in m['files'] if e['source']==p]
+              assert {e['target'] for e in entries}==expected[p],p
+              assert b''.join((root/x).read_bytes() for x in frags)==originals[p]
+              for e in entries:
+                  assert 'parts' not in e and hashlib.sha256(originals[p]).hexdigest()==e['sha256']
+                  e['parts']=frags
+              (root/p).unlink()
+          manifest.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
+          # Strict allowlist; do not broaden permissions for other runtime targets.
+          build=root/'scripts/build.cjs'; s=build.read_text()
+          anchor="    const canSharePerf = ['site/js/06-game-legacy.js','site/lab-r22d/js/06-game-legacy.js'].includes(entry.target);"
+          assert s.count(anchor)==1
+          extra="\n    const sharedI18nParts = new Set("+json.dumps(prefix+suffix)+");\n    const canShareI18n = ['site/js/02-i18n.js','site/lab-r22d/js/02-i18n.js'].includes(entry.target);"
+          s=s.replace(anchor,anchor+extra)
+          needle='(canSharePerf && sharedPerfParts.has(p))'; assert s.count(needle)==1
+          s=s.replace(needle,needle+' || (canShareI18n && sharedI18nParts.has(p))'); build.write_text(s)
+          for rel in ['scripts/validate.sh','package.json']:
+              p=root/rel; s=p.read_text(); needle='tests/reward-catalog.test.cjs'; assert s.count(needle)==1
+              p.write_text(s.replace(needle,needle+' tests/localization.test.cjs'))
+          doc='''# CLEAN09 — localization source organization
+
+          The main and R22D clients now use 17 common source fragments and one client-specific override fragment each. The shared RC45 localization is split into four ordered fragments. These are byte fragments, not standalone scripts; concatenate through `scripts/build.cjs` and preserve order and original encoding. The legacy-online client is untouched. No translations, language fallback, persistence keys, placeholders, UI or runtime paths are changed. All 2101 FIX19 runtime hashes must remain identical.
+
+          `npm test` includes six-language localization characterization tests. `node scripts/audit-localization.cjs` prints a JSON audit of effective dictionary coverage, missing explicit translations, identical wording, placeholder mismatches and main/R22D differences. Identical wording and fallback entries are review candidates, not automatically errors. This audit covers the three organized translation sources, not every literal or screen in the game. Existing translation discrepancies must be reviewed separately rather than silently corrected. No new language or deployment is authorized.
+          '''
+          (root/'docs/CLEAN09.md').write_text(doc)
+          for rel in ['README.md','AGENTS.md','docs/ROADMAP.md']:
+              p=root/rel; p.write_text(p.read_text()+'\n## CLEAN09 — localization\n\nSee `docs/CLEAN09.md` for the shared dictionaries, client overrides, ordered fragments and localization audit. Preserve runtime bytes and review translation changes separately.\n')
+          (report/'clean09-metrics.json').write_text(json.dumps({'status':'PREPARED','sharedFragments':len(prefix)+len(suffix),'sharedBytesSaved':len(a[0])+len(a[2]),'clientOverrideFragments':2,'modernFragments':len(parts[modern]),'runtimeChanges':0},indent=2)+'\n')
+          print('PASS: three source files reconstructed exactly; common dictionaries shared')
+          PY_MIGRATE
+          cat > scripts/audit-localization.cjs <<'JS_AUDIT'
+          'use strict';
+          const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+          const root=path.resolve(__dirname,'..');
+          const manifest=JSON.parse(fs.readFileSync(path.join(root,'config/runtime-map.json'),'utf8'));
+          const langs=['it','en','es','de','fr','pt'];
+          function source(target){const e=manifest.files.find(x=>x.target===target);if(!e)throw Error('Missing target '+target);return (e.parts||[e.source]).map(p=>fs.readFileSync(path.join(root,p),'utf8')).join('');}
+          function inspect(client='main',initial=null,storageFails=false){
+           const map=new Map(initial===null?[]:[['ttr_lang',initial]]), nodes=[{dataset:{i18n:'audioDisabled'}},{dataset:{r41:'SELEZIONA OPZIONE'}}];
+           const localStorage={getItem:k=>{if(storageFails)throw Error('storage');return map.get(k)??null;},setItem:(k,v)=>{if(storageFails)throw Error('storage');map.set(k,v);}};
+           const document={documentElement:{},querySelectorAll:s=>s==='[data-i18n]'?[nodes[0]]:s==='[data-r41]'?[nodes[1]]:[]};
+           const ctx=vm.createContext({localStorage,document});
+           const base=source(client==='main'?'site/js/02-i18n.js':'site/lab-r22d/js/02-i18n.js');
+           const modern=source(client==='main'?'site/js/r45-localization.js':'site/lab-r22d/js/r45-localization.js');
+           const inject=(s,code)=>{const end='})(globalThis);';if(s.split(end).length!==2)throw Error('Unexpected closure');return s.replace(end,code+end);};
+           vm.runInContext(inject(base,'root.__legacy={dict,r41Text,r41Lessons};'),ctx,{timeout:3000});
+           vm.runInContext(inject(modern,'root.__modern=words;'),ctx,{timeout:3000});
+           return {api:ctx.TTRI18N,modern:ctx.TTRR45Text,data:ctx.__legacy,words:ctx.__modern,map,document,nodes};
+          }
+          const own=(o,k)=>Object.hasOwn(o,k);
+          const tokens=s=>[...String(s).matchAll(/\{(\w+)\}/g)].map(x=>x[1]).sort().join(',');
+          function coverage(rows,baseLanguage){const keys=Object.keys(rows),out={};for(const l of langs){const missing=[],same=[],placeholders=[];for(const k of keys){const row=rows[k],base=baseLanguage(row,k);if(!own(row,l)||row[l]==null||row[l]===''){missing.push(k);continue;}if(l!=='it'&&JSON.stringify(row[l])===JSON.stringify(base))same.push(k);if(typeof row[l]==='string'&&typeof base==='string'&&tokens(row[l])!==tokens(base))placeholders.push(k);}out[l]={total:keys.length,missingCount:missing.length,missing,identicalToReferenceCount:same.length,identicalToReference:same,placeholderMismatches:placeholders};}return out;}
+          function audit(){const result={scope:'Effective dictionaries in active main and R22D clients; not a full UI literal audit',clients:{}};const all={};for(const client of ['main','r22d']){const x=inspect(client),{dict,r41Text,r41Lessons}=x.data;const keys=[...new Set(langs.flatMap(l=>Object.keys(dict[l])))];const rows=Object.fromEntries(keys.map(k=>[k,Object.fromEntries(langs.filter(l=>own(dict[l],k)).map(l=>[l,dict[l][k]]))]));result.clients[client]={dictionary:coverage(rows,(row,k)=>row.it??row.en??k),r41UI:coverage(r41Text,(row,k)=>row.it??k),lessons:coverage(r41Lessons,(row,k)=>row.it??k),rc45:coverage(x.words,(row,k)=>row.it??row.en??k)};all[client]={rows,r41Text,r41Lessons,words:x.words};}result.clientDifferences={};for(const section of Object.keys(all.main)){const a=all.main[section],b=all.r22d[section],keys=[...new Set([...Object.keys(a),...Object.keys(b)])];result.clientDifferences[section]=keys.filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k]));}return result;}
+          module.exports={inspect,audit,langs};if(require.main===module)console.log(JSON.stringify(audit(),null,2));
+          JS_AUDIT
+          cat > tests/localization.test.cjs <<'JS_TEST'
+          'use strict';
+          const {test}=require('node:test'),assert=require('node:assert/strict');
+          const {inspect,audit,langs}=require('../scripts/audit-localization.cjs');
+          for(const client of ['main','r22d']){
+           test(client+' — six languages, saved preference, DOM and storage',()=>{const x=inspect(client,'fr');assert.deepEqual(Array.from(x.api.languages),langs);assert.equal(x.api.getLang(),'fr');assert.equal(x.api.hasSaved(),true);for(const l of langs){x.api.setLang(l);assert.equal(x.api.getLang(),l);assert.equal(x.map.get('ttr_lang'),l);assert.equal(x.document.documentElement.lang,l);assert.equal(x.nodes[0].textContent,x.api.t('audioDisabled'));assert.equal(x.nodes[1].textContent,x.api.ui('SELEZIONA OPZIONE'));}x.api.setLang('invalid-lang');assert.equal(x.api.getLang(),'pt');});
+           test(client+' — fallback and every registered legacy key',()=>{const x=inspect(client);assert.equal(x.api.getLang(),'it');assert.equal(x.api.hasSaved(),false);for(const l of langs){x.api.setLang(l);for(const k of new Set(langs.flatMap(a=>Object.keys(x.data.dict[a]))))assert.equal(x.api.t(k),x.data.dict[l][k]||x.data.dict.it[k]||k);for(const [k,v] of Object.entries(x.data.r41Text))assert.equal(x.api.ui(k),v[l]||k);assert.equal(x.api.t('__unknown__'),'__unknown__');assert.equal(x.api.ui('__unknown__'),'__unknown__');}const y=inspect(client,null,true);y.api.setLang('de');assert.equal(y.api.getLang(),'de');assert.equal(y.api.hasSaved(),false);});
+           test(client+' — tutorial lesson mapping and unchanged fallback',()=>{const x=inspect(client);for(const l of langs){x.api.setLang(l);for(const [id,row] of Object.entries(x.data.r41Lessons)){const v={id,title:'base title',copy:'base copy',extra:42},out=x.api.lesson(v);assert.equal(out.title,row[l]?.[0]??v.title);assert.equal(out.copy,row[l]?.[1]??v.copy);assert.equal(out.extra,42);}const missing={id:'__unknown__'};assert.equal(x.api.lesson(missing),missing);}});
+           test(client+' — 70 RC45 keys, six languages, interpolation and fallback',()=>{const x=inspect(client);assert.equal(x.modern.keys.length,70);for(const l of langs){x.api.setLang(l);for(const [k,row] of Object.entries(x.words)){assert.equal(typeof row[l],'string');assert.ok(row[l].length);const vars={n:17,p:23,car:'Scatto',time:'01:23',name:'Elite',skin:'Gold'};const want=row[l].replace(/\{(\w+)\}/g,(m,k)=>Object.hasOwn(vars,k)?String(vars[k]):m);assert.equal(x.modern.t(k,vars),want);}assert.equal(x.modern.t('__unknown__ {n}',{n:2}),'__unknown__ 2');assert.equal(x.modern.t('__unknown__ {n}'),'__unknown__ {n}');}});
+          }
+          test('audit reports both clients and all language coverage',()=>{const a=audit();for(const c of ['main','r22d'])for(const l of langs){assert.equal(a.clients[c].rc45[l].total,70);assert.equal(a.clients[c].rc45[l].missingCount,0);}assert.deepEqual(a.clientDifferences.words,[]);});
+          JS_TEST
+          python "$RUNNER_TEMP/clean09-migrate.py" "$GITHUB_WORKSPACE" "$report" | tee "$report/migration.log"
+          node --check scripts/build.cjs
+          node --test tests/localization.test.cjs | tee "$report/localization-tests.log"
+          node scripts/audit-localization.cjs > "$report/localization-audit.json"
+          node scripts/build.cjs --baseline | tee "$report/byte-parity.log"
+          for f in site/js/02-i18n.js site/lab-r22d/js/02-i18n.js site/js/r45-localization.js site/lab-r22d/js/r45-localization.js; do
+            node --check "build/runtime/$f"
+          done
+          python - <<'PY_GATE'
+          import hashlib,json,subprocess
+          from pathlib import Path
+          old=json.loads(subprocess.check_output(['git','show','HEAD:config/runtime-map.json']))
+          new=json.loads(Path('config/runtime-map.json').read_text())
+          targets={'site/js/02-i18n.js','site/lab-r22d/js/02-i18n.js','site/js/r45-localization.js','site/lab-r22d/js/r45-localization.js'}
+          assert len(old['files'])==len(new['files'])==2101
+          for a,b in zip(old['files'],new['files']):
+              if a['target'] in targets:
+                  assert a=={k:v for k,v in b.items() if k!='parts'} and len(b['parts'])>=2
+              else: assert a==b
+          root=Path('build/runtime')
+          assert {p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()}=={e['target'] for e in old['files']}
+          for e in old['files']:
+              p=root/e['target']; assert hashlib.sha256(p.read_bytes()).hexdigest()==e['sha256'],e['target']
+              assert bool(p.stat().st_mode&0o111)==(e['mode']=='100755'),e['target']
+          print('PASS: 2101 original paths, hashes and executable modes')
+          PY_GATE
+      - name: Installa browser di test
+        run: |
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+      - name: Collaudo integrale
+        run: bash scripts/validate.sh "$RUNNER_TEMP/clean09-report"
+      - name: Crea ramo candidato solo dopo PASS
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/clean09-report"
+          python - "$report/verdict.json" <<'PY_VERDICT'
+          import sys,json
+          v=json.load(open(sys.argv[1])); assert v['status']=='PASS_FOR_MANUAL_REVIEW' and v['browserChecks']>=188 and v['careerChecks']>=8
+          PY_VERDICT
+          test "$(git ls-remote --heads origin refs/heads/clean08-rewards | cut -f1)" = "$(git rev-parse HEAD)"
+          test -z "$(git ls-remote --heads origin refs/heads/clean09-localization)"
+          git switch -c clean09-localization
+          git add -A -- config/runtime-map.json scripts/build.cjs scripts/validate.sh scripts/audit-localization.cjs package.json README.md AGENTS.md docs/ROADMAP.md docs/CLEAN09.md src/client/main/localization/02-i18n.js src/client/main/localization/02-i18n/ src/client/r22d/localization/02-i18n.js src/client/r22d/localization/02-i18n/ src/shared/localization/i18n-common/ src/shared/localization/main+r22d/r45-localization.js src/shared/localization/main+r22d/r45-localization/ tests/localization.test.cjs
+          # Exact inherited fragments must not be reformatted; their hashes have been checked above.
+          git diff --cached --check -- . ':(exclude,glob)**/*.jsfrag'
+          git diff --cached --stat
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'CLEAN09: share translation dictionaries and add localization audit'
+          git push origin HEAD:refs/heads/clean09-localization
+          printf '%s\n%s\n' clean09-localization "$(git rev-parse HEAD)" > "$report/branch.txt"
+      - name: Riepilogo
+        if: always()
+        shell: bash
+        run: |
+          report="$RUNNER_TEMP/clean09-report"
+          {
+            echo '## CLEAN09 - validazione, nessun deploy'
+            for f in clean09-metrics.json byte-parity.log localization-tests.log verdict.json branch.txt; do
+              if [ -f "$report/$f" ]; then
+                echo "### $f"
+                echo '```text'
+                cat "$report/$f"
+                echo '```'
+              fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: REPORT-LEGGERO
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CLEAN09-REPORT-LEGGERO
+          path: |
+            ${{ runner.temp }}/clean09-report/clean09-metrics.json
+            ${{ runner.temp }}/clean09-report/migration.log
+            ${{ runner.temp }}/clean09-report/byte-parity.log
+            ${{ runner.temp }}/clean09-report/localization-tests.log
+            ${{ runner.temp }}/clean09-report/localization-audit.json
+            ${{ runner.temp }}/clean09-report/race-gate.log
+            ${{ runner.temp }}/clean09-report/verdict.json
+            ${{ runner.temp }}/clean09-report/branch.txt
+            ${{ runner.temp }}/clean09-report/browser/browser-report.json
+            ${{ runner.temp }}/clean09-report/browser-v2/browser-report.json
+          if-no-files-found: warn
+      - name: REPORT-COMPLETO
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CLEAN09-REPORT-COMPLETO
+          path: ${{ runner.temp }}/clean09-report/
+          if-no-files-found: warn
