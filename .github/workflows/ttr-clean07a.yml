@@ -1,0 +1,217 @@
+name: TTR CLEAN07A - sezioni motore (NON PUBBLICARE)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ttr-clean07a
+  cancel-in-progress: false
+jobs:
+  refactor:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: c9b03510bb9ae261597b473aa0a646574c100e60
+          persist-credentials: true
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Separa i sorgenti senza alterare il runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/clean07-report"
+          mkdir -p "$report"
+          test "$(git rev-parse HEAD)" = c9b03510bb9ae261597b473aa0a646574c100e60
+          test "$(git ls-remote --heads origin refs/heads/ttr-clean-development | cut -f1)" = "$(git rev-parse HEAD)"
+          test -z "$(git ls-remote --heads origin refs/heads/clean07-engine-sections)"
+          cat > "$RUNNER_TEMP/clean07-migrate.py" <<'PY_MIGRATE'
+          #!/usr/bin/env python3
+          """CLEAN07A: split active client engine source into ordered, byte-exact fragments."""
+          import hashlib, json, os, re, subprocess, sys
+          from pathlib import Path
+
+          BASE='c9b03510bb9ae261597b473aa0a646574c100e60'
+          BOUNDARIES=[
+           ('01-state-diagnostics',None),
+           ('02-online-network',b'// TTR Online Beta:'),
+           ('03-keyboard-controls',b'function openKeyboardPanel('),
+           ('04-track-rendering-props',b'const trackCtx='),
+           ('05-prop-collisions-powerups',b'function contactWithProp('),
+           ('06-elimination',b'// ELIMINAZIONE PROTOTIPO'),
+           ('07-results-loading',b'// Fase 11a:'),
+           ('08-race-initialization-recovery-ai',b'function initRace('),
+           ('09-driver-input-and-race-adapters',b'function inputFor('),
+           ('10-simulation-and-track-catalog',b'function update(dt,'),
+           ('11-track-selection-and-race-configuration',b'function TTRTrackAvailable('),
+           ('12-showroom-ui-and-camera',b'// Fase 6f:'),
+           ('13-race-rendering',b'function drawStartingLights('),
+           ('14-frame-loop-and-bootstrap',b'function frame(t)'),
+          ]
+          SOURCES=[f'src/client/{client}/core/06-game-legacy.js' for client in ('main','r22d')]
+          def digest(b): return hashlib.sha256(b).hexdigest()
+          def unique_replace(s,old,new):
+              if s.count(old)!=1: raise RuntimeError(f'Expected exactly one build marker: {old[:90]}')
+              return s.replace(old,new,1)
+          def split_bytes(data):
+              offsets=[0]
+              for name, marker in BOUNDARIES[1:]:
+                  matches=list(re.finditer(rb'^'+re.escape(marker),data,re.M))
+                  if len(matches)!=1: raise RuntimeError(f'{name}: expected one marker, found {len(matches)}')
+                  offsets.append(matches[0].start())
+              if offsets!=sorted(set(offsets)) or offsets[-1]>=len(data): raise RuntimeError('Invalid marker order')
+              parts=[data[a:b] for a,b in zip(offsets,offsets[1:]+[len(data)])]
+              if b''.join(parts)!=data: raise RuntimeError('Non-identical source reconstruction')
+              return parts
+
+          def migrate(root,report):
+              root=Path(root); report=Path(report); report.mkdir(parents=True,exist_ok=True)
+              mp=root/'config/runtime-map.json'; manifest=json.loads(mp.read_text()); entries=manifest['files']; stats=[]
+              for rel in SOURCES:
+                  src=root/rel; original=src.read_bytes(); matches=[e for e in entries if e['source']==rel]
+                  if len(matches)!=1 or matches[0]['sha256']!=digest(original): raise RuntimeError(f'Unexpected source or hash: {rel}')
+                  entry=matches[0]; chunks=split_bytes(original); folder=src.with_suffix(''); folder.mkdir(exist_ok=False)
+                  parts=[]; detail=[]
+                  for (name,_),chunk in zip(BOUNDARIES,chunks):
+                      target=folder/(name+'.jsfrag'); target.write_bytes(chunk); parts.append(target.relative_to(root).as_posix());detail.append({'file':parts[-1],'bytes':len(chunk),'lines':len(chunk.splitlines())})
+                  entry['parts']=parts; src.unlink(); stats.append({'runtime':entry['target'],'bytes':len(original),'sha256':digest(original),'sections':detail})
+              mp.write_text(json.dumps(manifest,indent=2,ensure_ascii=False)+'\n')
+              b=root/'scripts/build.cjs'; s=b.read_text()
+              s=unique_replace(s, "const seen = new Set(), hashes = new Map();", "const seen = new Set(), hashes = new Map(), sourcePaths = new Set();")
+              start="""    const source = inside(root, entry.source), target = inside(tmp, entry.target);
+              if (!fs.lstatSync(source).isFile() || fs.realpathSync(source) !== source) throw Error('Not a regular source: ' + entry.source);
+              if (!hashes.has(source)) hashes.set(source, sha(source));
+              const hash = hashes.get(source);
+              if (baseline && hash !== entry.sha256) throw Error('Baseline mismatch: ' + entry.target);
+              fs.mkdirSync(path.dirname(target), {recursive:true});
+              fs.copyFileSync(source,target,fs.constants.COPYFILE_EXCL);"""
+              end="""    const target = inside(tmp, entry.target);
+              const fragments = entry.parts;
+              if (fragments !== undefined && (!Array.isArray(fragments) || fragments.length < 2 || new Set(fragments).size !== fragments.length || !entry.source.endsWith('.js') || fragments.some(p => typeof p !== 'string' || !p.startsWith(entry.source.slice(0,-3)+'/') || !p.endsWith('.jsfrag')))) throw Error('Invalid fragment mapping: ' + entry.target);
+              const paths = fragments === undefined ? [entry.source] : fragments;
+              const sources = paths.map(p => {
+                if (!/^(src|assets)\\//.test(p)) throw Error('Invalid source path: '+p);
+                const source = inside(root,p);
+                if (!fs.lstatSync(source).isFile() || fs.realpathSync(source) !== source) throw Error('Not a regular source: '+p);
+                sourcePaths.add(source); return source;
+              });
+              const key = JSON.stringify(sources);
+              const data = fragments === undefined ? null : Buffer.concat(sources.map(p=>fs.readFileSync(p)));
+              if (!hashes.has(key)) hashes.set(key, data===null ? sha(sources[0]) : crypto.createHash('sha256').update(data).digest('hex'));
+              const hash = hashes.get(key);
+              if (baseline && hash !== entry.sha256) throw Error('Baseline mismatch: ' + entry.target);
+              fs.mkdirSync(path.dirname(target), {recursive:true});
+              if (data===null) fs.copyFileSync(sources[0],target,fs.constants.COPYFILE_EXCL);
+              else fs.writeFileSync(target,data,{flag:'wx'});"""
+              s=unique_replace(s,start,end); s=unique_replace(s,'uniqueSources:hashes.size','uniqueSources:sourcePaths.size'); b.write_text(s)
+              docs=root/'docs/CLEAN07A.md'; docs.write_text('''# CLEAN07A — engine source sections
+
+          The active main and embedded R22D engines are stored in 14 ordered source fragments each. These are **not independent JavaScript modules**: they share the original IIFE and must be concatenated with no separator by `scripts/build.cjs`. Do not load the fragments directly in a browser. The generated `06-game-legacy.js` retains the exact original bytes, order, scope and line numbering. The `parts` array in `config/runtime-map.json` is authoritative; `source` remains the logical pre-split path. Edit the listed fragment, not the generated runtime. Keep UTF-8 bytes and line endings; never run a formatter across fragments independently. `npm run build` accepts intentional edits; `node scripts/build.cjs --baseline` enforces exact FIX19 bytes and is expected to fail after intentional runtime changes.
+
+          The authoritative race engine and historical online client were deliberately left untouched. Certification workers, assets, runtime paths, gameplay and protocol are unchanged. This is a preparatory source split, not a dependency/closure refactor or a performance improvement. The next semantic PR should extract one pure function with explicit inputs and outputs, characterization tests, and an explicit certification/versioning review if necessary.
+
+          ## Navigation by responsibility
+
+          | Fragment | Main responsibility |
+          |---|---|
+          '''+''.join(f'| `{name}.jsfrag` | {name[3:].replace("-"," ")} |\n' for name,_ in BOUNDARIES))
+              for name in ('README.md','AGENTS.md'):
+                  p=root/name; p.write_text(p.read_text()+ '\n## CLEAN07A source fragments\n\nFor split runtime files, edit the ordered `parts` listed in `config/runtime-map.json`; the `source` field is a logical identifier, not a physical file in these entries. See `docs/CLEAN07A.md`. Do not format or execute fragments individually.\n')
+              p=root/'docs/ROADMAP.md';p.write_text(p.read_text()+'\n## CLEAN07A candidate\n\nActive client legacy engines are partitioned into ordered, byte-identical source sections. Semantic extraction, CLEAN08–12, and manual device testing remain pending. See `docs/CLEAN07A.md`.\n')
+              (report/'clean07-sections.json').write_text(json.dumps({'status':'PREPARED','base':BASE,'engines':stats},indent=2)+'\n')
+              print(f'CLEAN07A: {len(stats)} engines, {sum(len(s["sections"]) for s in stats)} sections')
+          if __name__=='__main__':
+              migrate(Path(sys.argv[1]),Path(sys.argv[2]))
+          PY_MIGRATE
+          python "$RUNNER_TEMP/clean07-migrate.py" "$GITHUB_WORKSPACE" "$report" | tee "$report/migration.log"
+          node --check scripts/build.cjs
+          node scripts/build.cjs --baseline | tee "$report/byte-parity.log"
+          node --check build/runtime/site/js/06-game-legacy.js
+          node --check build/runtime/site/lab-r22d/js/06-game-legacy.js
+          python - <<'PY_GATE'
+          import json,subprocess,hashlib
+          from pathlib import Path
+          old=json.loads(subprocess.check_output(['git','show','HEAD:config/runtime-map.json']))
+          new=json.loads(Path('config/runtime-map.json').read_text())
+          parts=[e for e in new['files'] if 'parts' in e]
+          assert len(parts)==2 and all(len(e['parts'])==14 for e in parts)
+          for e in new['files']: e.pop('parts',None)
+          assert old==new, 'Unexpected runtime-map changes'
+          root=Path('build/runtime')
+          assert {p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()}=={e['target'] for e in old['files']}
+          for e in old['files']:
+              p=root/e['target']; assert hashlib.sha256(p.read_bytes()).hexdigest()==e['sha256'],e['target']
+              assert bool(p.stat().st_mode&0o111)==(e['mode']=='100755'),e['target']
+          print('PASS: all original runtime paths, hashes and executable modes')
+          PY_GATE
+      - name: Installa browser di test
+        run: |
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+      - name: Collaudo integrale gia validato
+        run: bash scripts/validate.sh "$RUNNER_TEMP/clean07-report"
+      - name: Crea solo il ramo candidato dopo PASS
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/clean07-report"
+          python - "$report/verdict.json" <<'PY_VERDICT'
+          import sys,json
+          v=json.load(open(sys.argv[1])); assert v['status']=='PASS_FOR_MANUAL_REVIEW' and v['browserChecks']>=188 and v['careerChecks']>=8
+          PY_VERDICT
+          test "$(git ls-remote --heads origin refs/heads/ttr-clean-development | cut -f1)" = "$(git rev-parse HEAD)"
+          test -z "$(git ls-remote --heads origin refs/heads/clean07-engine-sections)"
+          git switch -c clean07-engine-sections
+          git add -- config/runtime-map.json scripts/build.cjs README.md AGENTS.md docs/ROADMAP.md docs/CLEAN07A.md src/client/main/core/06-game-legacy.js src/client/main/core/06-game-legacy/ src/client/r22d/core/06-game-legacy.js src/client/r22d/core/06-game-legacy/
+          git diff --cached --stat
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'CLEAN07A: partition active engines without runtime changes'
+          git push --force-with-lease=refs/heads/clean07-engine-sections: origin HEAD:refs/heads/clean07-engine-sections
+          printf '%s\n%s\n' clean07-engine-sections "$(git rev-parse HEAD)" > "$report/branch.txt"
+      - name: Riepilogo leggibile senza ZIP
+        if: always()
+        shell: bash
+        run: |
+          report="$RUNNER_TEMP/clean07-report"
+          {
+            echo '## CLEAN07A - validazione, nessun deploy'
+            for f in byte-parity.log verdict.json branch.txt; do
+              if [ -f "$report/$f" ]; then
+                echo "### $f"
+                echo '```text'
+                cat "$report/$f"
+                echo '```'
+              fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: REPORT-LEGGERO
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CLEAN07A-REPORT-LEGGERO
+          path: |
+            ${{ runner.temp }}/clean07-report/clean07-sections.json
+            ${{ runner.temp }}/clean07-report/migration.log
+            ${{ runner.temp }}/clean07-report/byte-parity.log
+            ${{ runner.temp }}/clean07-report/race-gate.log
+            ${{ runner.temp }}/clean07-report/verdict.json
+            ${{ runner.temp }}/clean07-report/branch.txt
+            ${{ runner.temp }}/clean07-report/browser/browser-report.json
+            ${{ runner.temp }}/clean07-report/browser-v2/browser-report.json
+          if-no-files-found: warn
+      - name: REPORT-COMPLETO
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CLEAN07A-REPORT-COMPLETO
+          path: ${{ runner.temp }}/clean07-report/
+          if-no-files-found: warn
