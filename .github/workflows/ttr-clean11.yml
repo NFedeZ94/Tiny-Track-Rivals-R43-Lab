@@ -1,0 +1,257 @@
+name: TTR CLEAN11 - CSS (NON PUBBLICARE)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ttr-clean11
+  cancel-in-progress: false
+jobs:
+  refactor:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: 9fa2a8898a9f4dd1f18ab785c22b811ae021281c
+          persist-credentials: true
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Organizza fogli di stile e verifica cascata
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/clean11-report"
+          mkdir -p "$report"
+          test "$(git rev-parse HEAD)" = 9fa2a8898a9f4dd1f18ab785c22b811ae021281c
+          test "$(git ls-remote --heads origin refs/heads/clean10-tracks | cut -f1)" = "$(git rev-parse HEAD)"
+          test -z "$(git ls-remote --heads origin refs/heads/clean11-styles)"
+          cat > "$RUNNER_TEMP/clean11-migrate.py" <<'PY_MIGRATE'
+          import hashlib,json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1]).resolve(); report=Path(sys.argv[2]).resolve(); report.mkdir(parents=True,exist_ok=True)
+          manifest=root/'config/runtime-map.json'; old=json.loads(manifest.read_text()); m=json.loads(manifest.read_text())
+          assert m['schema']==1 and len(m['files'])==2101
+          CORE='src/shared/styles/main+r22d/00-core.css'
+          POLISH='src/shared/styles/main+r22d/rc25-ui-polish.css'
+          R44=[f'src/client/{c}/styles/62-r44.css' for c in ('main','r22d')]
+          COMMON='src/shared/styles/r44-common'
+          core=[('01-base',''),('02-arcade-ui','/* ==== RETRO ARCADE UI'),('03-retro-selection','/* v0.7: authentic'),('04-garage-and-menu','/* v0.9 vehicle browser'),('05-violet-showroom','/* 0.11.2 retro-toon'),('06-compact-options-and-splash','/* v0.11.4 — compact'),('07-items-and-orientation','/* v0.13: item icon'),('08-loading-and-results','/* Loading adds'),('09-hud-and-pause','/* v0.13.6.15: minimal'),('10-garage-stats-and-results','/* v0.13.6.50: fixed-label'),('11-touch-and-hud','/* Fase 14.3C —'),('12-safe-area-and-final-hud','/* 14.10 —')]
+          polish=[('01-palette-and-actions',''),('02-dialogs-and-navigation','/* Other application dialogs'),('03-pickers-and-orientation','/* Custom game-owned dropdown'),('04-online-dialogs','/* UI POLISH 3:'),('05-responsive-and-loading','/* RC25 UI POLISH 6'),('06-missions-and-navigation','/* RC25 refinement:'),('07-rc39-menu-polish','/* RC39 polish candidate:'),('08-preferences-and-rewards','/* RC39 UI polish 2.'),('09-preferences-and-drop','/* FIX3: one Preferences'),('10-landscape-and-modal-grid','/* FIX4 wide landscape'),('11-typography','/* RC39 FIX9 —'),('12-settings-picker','/* RC39 FIX14:'),('13-online-and-results','/* RC39 FIX15:'),('14-fix19-navigation','/* FIX19:')]
+          r44=[('01-unification','/* R44 UI UNIFICATION 1'),('02-surroundings','/* Top-level surroundings:'),('03-option-vocabulary','/* Same option vocabulary'),('04-actions-and-dialogs','/* Standard actions and popup geometry'),('05-car-picker','/* R44 car set picker:'),('06-final-palette','/* R44 Final Polish')]
+
+          def sha(b): return hashlib.sha256(b).hexdigest()
+          def boundaries(data):
+              # CSS lexical boundaries, skipping comments, strings and escapes.
+              s=data.decode('utf-8'); i=0; d=p=b=0; q=None; result=set()
+              while i<len(s):
+                  c=s[i]
+                  if c=='\\': i+=2; continue
+                  if q:
+                      if c==q:q=None
+                      i+=1; continue
+                  if c in ('\"',"'"):q=c; i+=1; continue
+                  if s.startswith('/*',i):
+                      if d==p==b==0: result.add(len(s[:i].encode('utf-8')))
+                      end=s.find('*/',i+2); assert end>=0; i=end+2;continue
+                  if c=='(':p+=1
+                  elif c==')':p-=1
+                  elif c=='[':b+=1
+                  elif c==']':b-=1
+                  elif not p and not b and c=='{':d+=1
+                  elif not p and not b and c=='}':d-=1
+                  assert min(d,p,b)>=0, (i,d,p,b)
+                  i+=1
+              assert (d,p,b,q)==(0,0,0,None)
+              return result
+
+          def partition(data,spec):
+              legal=boundaries(data); offsets=[]
+              for name,marker in spec:
+                  k=marker.encode('utf-8')
+                  if k:
+                      assert data.count(k)==1,(name,marker)
+                      pos=data.index(k); assert pos in legal,(name,'not top level')
+                  else: pos=0
+                  offsets.append(pos)
+              assert offsets[0]==0 and offsets==sorted(set(offsets))
+              chunks=[data[a:b] for a,b in zip(offsets,offsets[1:]+[len(data)])]
+              assert all(chunks) and b''.join(chunks)==data
+              for part in chunks: boundaries(part)
+              return chunks
+
+          def writeparts(directory,spec,chunks):
+              paths=[]
+              for (name,_),chunk in zip(spec,chunks):
+                  path=directory+'/'+name+'.cssfrag'; p=root/path
+                  p.parent.mkdir(parents=True,exist_ok=True); assert not p.exists(),path
+                  p.write_bytes(chunk); paths.append(path)
+              return paths
+
+          def source(rel):
+              data=(root/rel).read_bytes(); entries=[e for e in old['files'] if e['source']==rel]
+              assert entries and all('parts' not in e and e['sha256']==sha(data) and e['bytes']==len(data) for e in entries),rel
+              return data
+
+          mapped={}; originals={}
+          for rel,spec in [(CORE,core),(POLISH,polish)]:
+              data=source(rel); originals[rel]=data
+              mapped[rel]=writeparts(rel[:-4],spec,partition(data,spec))
+          common=None; common_paths=None
+          for rel in R44:
+              data=source(rel); originals[rel]=data; marker=r44[0][1].encode('utf-8')
+              assert data.count(marker)==1; cut=data.index(marker); assert cut in boundaries(data)
+              prefix,suffix=data[:cut],data[cut:]; assert prefix and suffix
+              boundaries(prefix)
+              if common is None:
+                  common=suffix; common_paths=writeparts(COMMON,r44,partition(suffix,r44))
+              else: assert suffix==common,'R44 variants no longer identical'
+              mapped[rel]=writeparts(rel[:-4],[('00-client-specific','')],[prefix])+common_paths
+          assert len(common)==13321
+          changed=[]
+          for e in m['files']:
+              if e['source'] in mapped:
+                  e['parts']=mapped[e['source']]; changed.append(e['target'])
+                  assert b''.join((root/p).read_bytes() for p in e['parts'])==originals[e['source']]
+          assert set(changed)=={'site/css/00-core.css','site/lab-r22d/css/00-core.css','site/css/rc25-ui-polish.css','site/lab-r22d/css/rc25-ui-polish.css','site/css/62-r44.css','site/lab-r22d/css/62-r44.css'}
+          assert sum(len(x) for x in mapped.values())==40
+          assert len({p for paths in mapped.values() for p in paths})==34
+          for rel in mapped:(root/rel).unlink()
+          manifest.write_text(json.dumps(m,indent=2,ensure_ascii=False)+'\n')
+          # Preserve JS allowlist exactly; add a separate CSS fragment validation gate.
+          build=root/'scripts/build.cjs'; s=build.read_text(); start='    if (fragments !== undefined && (!Array.isArray(fragments)'; rows=[l for l in s.splitlines() if l.startswith(start)]; assert len(rows)==1
+          line=rows[0]; assert "!entry.source.endsWith('.js')" in line and "!p.endsWith('.jsfrag')" in line
+          s=s.replace(line,line.replace('fragments !== undefined &&','fragments !== undefined && !entry.source.endsWith(\'.css\') &&',1))
+          css_gate="""    const sharedR44Parts = new Set(%s);
+              const canShareR44 = ['site/css/62-r44.css','site/lab-r22d/css/62-r44.css'].includes(entry.target);
+              if (fragments !== undefined && entry.source.endsWith('.css') && (!Array.isArray(fragments) || fragments.length < 2 || new Set(fragments).size !== fragments.length || fragments.some(p => typeof p !== 'string' || !(p.startsWith(entry.source.slice(0,-4)+'/') || (canShareR44 && sharedR44Parts.has(p))) || !p.endsWith('.cssfrag')))) throw Error('Invalid CSS fragment mapping: ' + entry.target);""" % json.dumps(common_paths)
+          modified=line.replace('fragments !== undefined &&','fragments !== undefined && !entry.source.endsWith(\'.css\') &&',1)
+          assert s.count(modified)==1; s=s.replace(modified,modified+'\n'+css_gate); build.write_text(s)
+          for rel in ['scripts/validate.sh','package.json']:
+              p=root/rel;s=p.read_text();needle='tests/track-structure.test.cjs';assert s.count(needle)==1;p.write_text(s.replace(needle,needle+' tests/style-structure.test.cjs'))
+          notes='''\n## CLEAN11 — ordered CSS sources\n\nThe active clients share ordered core and RC25 style fragments and an identical R44 suffix; client-specific R44 prefixes remain separate. The build concatenates original bytes into the original CSS paths. CSS cascade, specificity, media queries, relative asset URLs, selector order, HTML links, offline manifests and the historical online client are unchanged. Fragments are not separate browser stylesheets. Never load them directly or sort rules by subject. Some sections contain historical overrides; do not remove them without visual regression testing. See `docs/CLEAN11.md`.\n'''
+          for rel in ['README.md','AGENTS.md','docs/ROADMAP.md']:
+              p=root/rel;p.write_text(p.read_text().rstrip()+'\n'+notes)
+          (root/'docs/CLEAN11.md').write_text('# CLEAN11 — ordered CSS sources\n'+notes+'\nFour original sources become 34 canonical fragments, preserving six runtime targets. The R44 shared suffix saves 13,321 source bytes. `npm test` checks reconstruction, cascade order and fragment structure; the validation workflow still enforces the full FIX19 baseline. No runtime asset or performance reduction is claimed. Manual iPhone/Samsung visual review remains required.\n')
+          (report/'clean11-metrics.json').write_text(json.dumps({'status':'PREPARED','sources':4,'canonicalFragments':34,'runtimeTargets':sorted(changed),'sharedBytesSaved':len(common),'originalSourceBytes':sum(map(len,originals.values())),'newSourceBytes':sum(map(len,originals.values()))-len(common),'runtimeChanges':0},indent=2)+'\n')
+          print('PASS: 34 CSS fragments, 6 runtime targets, 13321 duplicated bytes removed')
+          PY_MIGRATE
+          cat > tests/style-structure.test.cjs <<'JS_TEST'
+          'use strict';
+          const {test}=require('node:test');
+          const assert=require('node:assert/strict');
+          const fs=require('node:fs');
+          const path=require('node:path');
+          const crypto=require('node:crypto');
+          const root=path.join(__dirname,'..');
+          const manifest=JSON.parse(fs.readFileSync(path.join(root,'config/runtime-map.json'),'utf8'));
+          const targets=['site/css/00-core.css','site/lab-r22d/css/00-core.css','site/css/rc25-ui-polish.css','site/lab-r22d/css/rc25-ui-polish.css','site/css/62-r44.css','site/lab-r22d/css/62-r44.css'];
+          const entries=targets.map(t=>{const e=manifest.files.find(x=>x.target===t);assert.ok(e,t);return e;});
+          const content=p=>fs.readFileSync(path.join(root,p));
+          const join=e=>Buffer.concat(e.parts.map(content));
+          const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+          function balanced(s){let d=0,p=0,b=0,q='';for(let i=0;i<s.length;i++){const c=s[i];if(c==='\\'){i++;continue;}if(q){if(c===q)q='';continue;}if(c==='"'||c==="'"){q=c;continue;}if(s.slice(i,i+2)==='/*'){const j=s.indexOf('*/',i+2);assert.ok(j>=0,'unclosed CSS comment');i=j+1;continue;}if(c==='(')p++;else if(c===')')p--;else if(c==='[')b++;else if(c===']')b--;else if(!p&&!b&&c==='{')d++;else if(!p&&!b&&c==='}')d--;assert.ok(Math.min(d,p,b)>=0,'unexpected closing delimiter');}assert.deepEqual([d,p,b,q],[0,0,0,'']);}
+          for(const e of entries)test(`${e.target} reconstructs the original stylesheet`,()=>{const out=join(e);assert.equal(out.length,e.bytes);assert.equal(sha(out),e.sha256);});
+          test('canonical fragment count and independently balanced CSS boundaries',()=>{const names=new Set(entries.flatMap(e=>e.parts));assert.equal(names.size,34);for(const p of names){assert.ok(p.endsWith('.cssfrag'));const s=content(p).toString('utf8');assert.ok(s.length,p);balanced(s);}});
+          test('R44 shared suffix, independent client prefixes and original cascade order',()=>{const [main,online]=entries.slice(-2);assert.notEqual(main.parts[0],online.parts[0]);assert.deepEqual(main.parts.slice(1),online.parts.slice(1));assert.equal(main.parts.length,7);assert.equal(Buffer.concat(main.parts.slice(1).map(content)).length,13321);assert.ok(main.parts.slice(1).every(p=>p.startsWith('src/shared/styles/r44-common/')));for(const e of entries){assert.equal(new Set(e.parts).size,e.parts.length);assert.deepEqual(e.parts.map(p=>path.basename(p)),e.parts.map(p=>path.basename(p)).sort());}});
+          test('shared core and polish, historical client untouched',()=>{assert.deepEqual(entries[0].parts,entries[1].parts);assert.deepEqual(entries[2].parts,entries[3].parts);const old=manifest.files.find(e=>e.target==='site/lab-online/css/00-core.css');assert.ok(old&&!old.parts);assert.equal(sha(content(old.source)),old.sha256);});
+          JS_TEST
+          python "$RUNNER_TEMP/clean11-migrate.py" "$GITHUB_WORKSPACE" "$report" | tee "$report/migration.log"
+          node --check scripts/build.cjs
+          node --test tests/style-structure.test.cjs | tee "$report/style-structure.log"
+          node scripts/build.cjs --baseline | tee "$report/byte-parity.log"
+          python - <<'PY_GATE'
+          import hashlib,json,subprocess
+          from pathlib import Path
+          old=json.loads(subprocess.check_output(['git','show','HEAD:config/runtime-map.json']))
+          new=json.loads(Path('config/runtime-map.json').read_text())
+          root=Path('build/runtime')
+          assert len(old['files'])==len(new['files'])==2101
+          assert {p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()}=={e['target'] for e in old['files']}
+          changed=[]
+          for a,b in zip(old['files'],new['files']):
+              assert {k:v for k,v in a.items() if k!='parts'}=={k:v for k,v in b.items() if k!='parts'}
+              p=root/a['target']; assert hashlib.sha256(p.read_bytes()).hexdigest()==a['sha256'],a['target']
+              assert bool(p.stat().st_mode&0o111)==(a['mode']=='100755'),a['target']
+              if a!=b: changed.append(a['target']);assert 'parts' not in a and a['target'].endswith('.css')
+          assert set(changed)=={'site/css/00-core.css','site/lab-r22d/css/00-core.css','site/css/rc25-ui-polish.css','site/lab-r22d/css/rc25-ui-polish.css','site/css/62-r44.css','site/lab-r22d/css/62-r44.css'}
+          print('PASS: 2101 original paths, hashes and executable modes; CSS and HTML bytes unchanged')
+          PY_GATE
+      - name: Installa browser di test
+        run: |
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+      - name: Collaudo integrale
+        run: bash scripts/validate.sh "$RUNNER_TEMP/clean11-report"
+      - name: Crea ramo candidato solo dopo PASS
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/clean11-report"
+          python - "$report/verdict.json" <<'PY_VERDICT'
+          import sys,json
+          v=json.load(open(sys.argv[1])); assert v['status']=='PASS_FOR_MANUAL_REVIEW' and v['browserChecks']>=188 and v['careerChecks']>=8
+          PY_VERDICT
+          test "$(git ls-remote --heads origin refs/heads/clean10-tracks | cut -f1)" = "$(git rev-parse HEAD)"
+          test -z "$(git ls-remote --heads origin refs/heads/clean11-styles)"
+          git switch -c clean11-styles
+          git add -A -- config/runtime-map.json scripts/build.cjs scripts/validate.sh package.json README.md AGENTS.md docs/ROADMAP.md docs/CLEAN11.md tests/style-structure.test.cjs \
+            'src/shared/styles/main+r22d/00-core.css' 'src/shared/styles/main+r22d/00-core/' \
+            'src/shared/styles/main+r22d/rc25-ui-polish.css' 'src/shared/styles/main+r22d/rc25-ui-polish/' \
+            'src/client/main/styles/62-r44.css' 'src/client/main/styles/62-r44/' \
+            'src/client/r22d/styles/62-r44.css' 'src/client/r22d/styles/62-r44/' 'src/shared/styles/r44-common/'
+          # Original whitespace is retained; only the new CSS fragments get this exception.
+          git diff --cached --check -- . ':(exclude,glob)**/*.cssfrag'
+          git -c core.whitespace=-blank-at-eof,-blank-at-eol diff --cached --check -- ':(glob)**/*.cssfrag'
+          git diff --cached --stat
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'CLEAN11: organize ordered CSS sources without runtime changes'
+          git push origin HEAD:refs/heads/clean11-styles
+          printf '%s\n%s\n' clean11-styles "$(git rev-parse HEAD)" > "$report/branch.txt"
+      - name: Riepilogo
+        if: always()
+        shell: bash
+        run: |
+          report="$RUNNER_TEMP/clean11-report"
+          {
+            echo '## CLEAN11 - validazione, nessun deploy'
+            for f in clean11-metrics.json byte-parity.log style-structure.log verdict.json branch.txt; do
+              if [ -f "$report/$f" ]; then
+                echo "### $f"
+                echo '```text'
+                cat "$report/$f"
+                echo '```'
+              fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: REPORT-LEGGERO
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CLEAN11-REPORT-LEGGERO
+          path: |
+            ${{ runner.temp }}/clean11-report/clean11-metrics.json
+            ${{ runner.temp }}/clean11-report/migration.log
+            ${{ runner.temp }}/clean11-report/byte-parity.log
+            ${{ runner.temp }}/clean11-report/style-structure.log
+            ${{ runner.temp }}/clean11-report/race-gate.log
+            ${{ runner.temp }}/clean11-report/verdict.json
+            ${{ runner.temp }}/clean11-report/branch.txt
+            ${{ runner.temp }}/clean11-report/browser/browser-report.json
+            ${{ runner.temp }}/clean11-report/browser-v2/browser-report.json
+          if-no-files-found: warn
+      - name: REPORT-COMPLETO
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CLEAN11-REPORT-COMPLETO
+          path: ${{ runner.temp }}/clean11-report/
+          if-no-files-found: warn
