@@ -5431,7 +5431,21 @@
       "target": "site/css/00-core.css",
       "mode": "100644",
       "sha256": "a79b5f6ec1a7b12dc5de918e0eb42b57927cca2efff048b71587d1452653dac3",
-      "bytes": 93533
+      "bytes": 93533,
+      "parts": [
+        "src/shared/styles/main+r22d/00-core/01-base.cssfrag",
+        "src/shared/styles/main+r22d/00-core/02-arcade-ui.cssfrag",
+        "src/shared/styles/main+r22d/00-core/03-retro-selection.cssfrag",
+        "src/shared/styles/main+r22d/00-core/04-garage-and-menu.cssfrag",
+        "src/shared/styles/main+r22d/00-core/05-violet-showroom.cssfrag",
+        "src/shared/styles/main+r22d/00-core/06-compact-options-and-splash.cssfrag",
+        "src/shared/styles/main+r22d/00-core/07-items-and-orientation.cssfrag",
+        "src/shared/styles/main+r22d/00-core/08-loading-and-results.cssfrag",
+        "src/shared/styles/main+r22d/00-core/09-hud-and-pause.cssfrag",
+        "src/shared/styles/main+r22d/00-core/10-garage-stats-and-results.cssfrag",
+        "src/shared/styles/main+r22d/00-core/11-touch-and-hud.cssfrag",
+        "src/shared/styles/main+r22d/00-core/12-safe-area-and-final-hud.cssfrag"
+      ]
     },
     {
       "source": "src/shared/styles/legacy-online+main+r22d/01-elimination.css",
@@ -5697,7 +5711,16 @@
       "target": "site/css/62-r44.css",
       "mode": "100644",
       "sha256": "0b2e92303ab22143d9356f800ada08b34fefc5a9ccae074db4eca1a280c8d685",
-      "bytes": 26533
+      "bytes": 26533,
+      "parts": [
+        "src/client/main/styles/62-r44/00-client-specific.cssfrag",
+        "src/shared/styles/r44-common/01-unification.cssfrag",
+        "src/shared/styles/r44-common/02-surroundings.cssfrag",
+        "src/shared/styles/r44-common/03-option-vocabulary.cssfrag",
+        "src/shared/styles/r44-common/04-actions-and-dialogs.cssfrag",
+        "src/shared/styles/r44-common/05-car-picker.cssfrag",
+        "src/shared/styles/r44-common/06-final-palette.cssfrag"
+      ]
     },
     {
       "source": "src/client/main/styles/r45-license.css",
@@ -5725,7 +5748,23 @@
       "target": "site/css/rc25-ui-polish.css",
       "mode": "100644",
       "sha256": "1c420caf0011909e9c55636530985fb646ddbc376a3778bcd4312f15b8c86188",
-      "bytes": 75690
+      "bytes": 75690,
+      "parts": [
+        "src/shared/styles/main+r22d/rc25-ui-polish/01-palette-and-actions.cssfrag",
+        "src/shared/styles/main+r22d/rc25-ui-polish/02-dialogs-and-navigation.cssfrag",
+        "src/shared/styles/main+r22d/rc25-ui-polish/03-pickers-and-orientation.cssfrag",
+        "src/shared/styles/main+r22d/rc25-ui-polish/04-online-dialogs.cssfrag",
+        "src/shared/styles/main+r22d/rc25-ui-polish/05-responsive-and-loading.cssfrag",
+        "src/shared/styles/main+r22d/rc25-ui-polish/06-missions-and-navigation.cssfrag",
+        "src/shared/styles/main+r22d/rc25-ui-polish/07-rc39-menu-polish.cssfrag",
+        "src/shared/styles/main+r22d/rc25-ui-polish/08-preferences-and-rewards.cssfrag",
+        "src/shared/styles/main+r22d/rc25-ui-polish/09-preferences-and-drop.cssfrag",
+        "src/shared/styles/main+r22d/rc25-ui-polish/10-landscape-and-modal-grid.cssfrag",
+        "src/shared/styles/main+r22d/rc25-ui-polish/11-typography.cssfrag",
+        "src/shared/styles/main+r22d/rc25-ui-polish/12-settings-picker.cssfrag",
+        "src/shared/styles/main+r22d/rc25-ui-polish/13-online-and-results.cssfrag",
+        "src/shared/styles/main+r22d/rc25-ui-polish/14-fix19-navigation.cssfrag"
+      ]
     },
     {
       "source": "src/client/main/public/favicon-64.png",
@@ -13702,7 +13741,21 @@
       "target": "site/lab-r22d/css/00-core.css",
       "mode": "100644",
       "sha256": "a79b5f6ec1a7b12dc5de918e0eb42b57927cca2efff048b71587d1452653dac3",
-      "bytes": 93533
+      "bytes": 93533,
+      "parts": [
+        "src/shared/styles/main+r22d/00-core/01-base.cssfrag",
+        "src/shared/styles/main+r22d/00-core/02-arcade-ui.cssfrag",
+        "src/shared/styles/main+r22d/00-core/03-retro-selection.cssfrag",
+        "src/shared/styles/main+r22d/00-core/04-garage-and-menu.cssfrag",
+        "src/shared/styles/main+r22d/00-core/05-violet-showroom.cssfrag",
+        "src/shared/styles/main+r22d/00-core/06-compact-options-and-splash.cssfrag",
+        "src/shared/styles/main+r22d/00-core/07-items-and-orientation.cssfrag",
+        "src/shared/styles/main+r22d/00-core/08-loading-and-results.cssfrag",
+        "src/shared/styles/main+r22d/00-core/09-hud-and-pause.cssfrag",
+        "src/shared/styles/main+r22d/00-core/10-garage-stats-and-results.cssfrag",
+        "src/shared/styles/main+r22d/00-core/11-touch-and-hud.cssfrag",
+        "src/shared/styles/main+r22d/00-core/12-safe-area-and-final-hud.cssfrag"
+      ]
     },
     {
       "source": "src/shared/styles/legacy-online+main+r22d/01-elimination.css",
@@ -13940,7 +13993,16 @@
       "target": "site/lab-r22d/css/62-r44.css",
       "mode": "100644",
       "sha256": "6c18e15223f66c0f658bb527c01f04058360fde9205fc680d99b7a5abf400fcc",
-      "bytes": 13711
+      "bytes": 13711,
+      "parts": [
+        "src/client/r22d/styles/62-r44/00-client-specific.cssfrag",
+        "src/shared/styles/r44-common/01-unification.cssfrag",
+        "src/shared/styles/r44-common/02-surroundings.cssfrag",
+        "src/shared/styles/r44-common/03-option-vocabulary.cssfrag",
+        "src/shared/styles/r44-common/04-actions-and-dialogs.cssfrag",
+        "src/shared/styles/r44-common/05-car-picker.cssfrag",
+        "src/shared/styles/r44-common/06-final-palette.cssfrag"
+      ]
     },
     {
       "source": "src/shared/styles/main+r22d/r45-rewards.css",
@@ -13954,7 +14016,23 @@
       "target": "site/lab-r22d/css/rc25-ui-polish.css",
       "mode": "100644",
       "sha256": "1c420caf0011909e9c55636530985fb646ddbc376a3778bcd4312f15b8c86188",
-      "bytes": 75690
+      "bytes": 75690,
+      "parts": [
+        "src/shared/styles/main+r22d/rc25-ui-polish/01-palette-and-actions.cssfrag",
+        "src/shared/styles/main+r22d/rc25-ui-polish/02-dialogs-and-navigation.cssfrag",
+        "src/shared/styles/main+r22d/rc25-ui-polish/03-pickers-and-orientation.cssfrag",
+        "src/shared/styles/main+r22d/rc25-ui-polish/04-online-dialogs.cssfrag",
+        "src/shared/styles/main+r22d/rc25-ui-polish/05-responsive-and-loading.cssfrag",
+        "src/shared/styles/main+r22d/rc25-ui-polish/06-missions-and-navigation.cssfrag",
+        "src/shared/styles/main+r22d/rc25-ui-polish/07-rc39-menu-polish.cssfrag",
+        "src/shared/styles/main+r22d/rc25-ui-polish/08-preferences-and-rewards.cssfrag",
+        "src/shared/styles/main+r22d/rc25-ui-polish/09-preferences-and-drop.cssfrag",
+        "src/shared/styles/main+r22d/rc25-ui-polish/10-landscape-and-modal-grid.cssfrag",
+        "src/shared/styles/main+r22d/rc25-ui-polish/11-typography.cssfrag",
+        "src/shared/styles/main+r22d/rc25-ui-polish/12-settings-picker.cssfrag",
+        "src/shared/styles/main+r22d/rc25-ui-polish/13-online-and-results.cssfrag",
+        "src/shared/styles/main+r22d/rc25-ui-polish/14-fix19-navigation.cssfrag"
+      ]
     },
     {
       "source": "src/client/r22d/public/favicon-64.png",

@@ -1,0 +1,5 @@
+/* Embedded live engine shares the outer shell but not its race state. */
+.r29-portrait img{image-rendering:pixelated;}.r29-portrait{border-radius:8%;}html.r44-embedded #splash{display:none!important;}html.r44-embedded:has(#onlineModal:not([hidden])) #screen{visibility:hidden;}
+
+.r29-portrait img{image-rendering:pixelated}.r44-local-title{color:#ffdc42;font-size:clamp(10px,2.5vh,13px)}
+

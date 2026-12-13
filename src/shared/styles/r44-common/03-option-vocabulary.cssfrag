@@ -1,0 +1,20 @@
+/* Same option vocabulary in the main menu, circuit picker, garage and pack tabs.
+   Layout, font sizes, labels, thumbnails, disabled/locked logic remain owned by existing UI. */
+html body #screen.v11-screen .v11-options .retro-option,
+html body #trackSelect .ttr-track-grid .ttr-track-card,
+html body #garageScreen #garageChoices .car-choice,
+html body #garageScreen #ttrGaragePacks .ttr-pack-button{
+ background:var(--ttr-ui-tile)!important;border:2px solid var(--ttr-ui-border)!important;
+ border-radius:var(--ttr-ui-radius)!important;color:var(--ttr-ui-text)!important;
+ box-shadow:var(--ttr-ui-shadow)!important;box-sizing:border-box;
+}
+html body #screen.v11-screen .v11-options .retro-option.selected,
+html body #trackSelect .ttr-track-grid .ttr-track-card.is-selected,
+html body #garageScreen #garageChoices .car-choice.active,
+html body #garageScreen #ttrGaragePacks .ttr-pack-button.active{
+ background:var(--ttr-ui-selected)!important;border-color:#fffad5!important;color:var(--ttr-ui-selected-text)!important;text-shadow:none!important;-webkit-text-stroke:0!important;
+}
+html body #garageScreen #garageChoices .car-choice :is(b,small),html body #trackSelect .ttr-track-card .ttr-track-info :is(b,small),html body #garageScreen #ttrGaragePacks .ttr-pack-button :is(b,span,small){color:inherit!important;}
+html body #garageScreen #garageChoices .car-choice.active :is(b,small),html body #trackSelect .ttr-track-card.is-selected .ttr-track-info :is(b,small),html body #garageScreen #ttrGaragePacks .ttr-pack-button.active :is(b,span,small){color:var(--ttr-ui-selected-text)!important;text-shadow:none!important;-webkit-text-stroke:0!important;}
+html body #trackSelect .ttr-track-card:disabled,html body #garageScreen #garageChoices .car-choice:disabled{opacity:.55!important;}
+html body #trackSelect .ttr-track-card canvas{border-radius:1px!important;}

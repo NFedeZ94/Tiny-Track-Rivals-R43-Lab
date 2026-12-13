@@ -1,0 +1,40 @@
+/* v0.13: item icon lives on the use button, not as an intrusive screen banner. */
+#use{padding:2px;border-color:#ffd995;border-radius:21px;box-shadow:inset 0 1px 9px #fff4,0 4px #0e133b}
+.power-token{width:43px;height:43px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:3px solid #ffedbb;color:#f9faff;font-size:24px;font-style:normal;background:linear-gradient(140deg,#506d9b,#16274c);text-shadow:1px 2px #1b2643}
+.power-token.turbo{background:linear-gradient(150deg,#ffd55b,#e37918);color:#222841}
+.power-token.oil{background:linear-gradient(150deg,#525d71,#1c283c);color:#d3eef5}
+.power-token.claw{background:linear-gradient(150deg,#e04961,#631f42);color:#fff7ec}
+.power-token.empty{opacity:.6}
+@media(max-height:430px){.power-token{width:37px;height:37px;font-size:22px;border-width:2px}}
+
+
+/* v0.13.4 — remove display pedestals completely; natural flat garage floor. */
+.v11-car-stage::before,.garage-stage::before{display:none!important}
+.v11-car-stage,.garage-stage{background:radial-gradient(ellipse at 50% 45%,#5b517f,#202753 73%,#121d3c)!important}
+/* v0.13.4 — full-bleed official splash art, never crop the official icon in the launcher. */
+.splash-overlay{background:#101b32!important;overflow:hidden}
+.splash-overlay::before,.splash-overlay::after{display:none!important}
+.splash-wallpaper{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:0;pointer-events:none}
+.splash-inner{position:relative!important;z-index:1;width:100%!important;max-width:none!important;height:100%!important;display:flex!important;flex-direction:column!important;justify-content:flex-end!important;align-items:center!important;padding:0 12px max(15px,env(safe-area-inset-bottom))!important;gap:5px!important;background:linear-gradient(transparent 58%,#061129ba 100%)}
+.splash-emblem{display:none!important}
+.splash-inner .loader-rail{width:min(390px,76vw);height:7px!important;margin:0 auto!important}
+.splash-inner .loading-copy{font-size:clamp(10px,2.2vh,15px)!important;text-shadow:1px 2px #071329}
+.splash-inner .enter-game{margin:4px auto!important;position:relative!important;z-index:2;width:min(390px,86vw)!important;max-width:390px!important}
+.splash-inner .flag-stripe{display:none!important}
+@media(max-height:380px){.splash-inner{padding-bottom:8px!important;gap:2px!important}.splash-inner .enter-game{padding:6px 18px!important;min-height:30px!important}}
+
+
+.splash-wallpaper{object-fit:cover!important;object-position:center top!important} #splash{background:#101b32!important}
+/* v0.13.6.11 — accessible portrait instruction: clear illustrated smartphone. */
+.orientation-overlay{gap:10px;justify-content:center;padding:clamp(18px,5vh,34px) 20px!important}
+.orientation-overlay h2{position:relative;z-index:2;font-size:clamp(22px,7vw,36px);line-height:1.15;margin:2px 0!important;max-width:95vw}
+.orientation-overlay p{position:relative;z-index:2;line-height:1.45;margin:0;max-width:290px;font-size:clamp(12px,3.5vw,16px)}
+.rotate-phone{height:132px;width:162px;display:flex;justify-content:center;align-items:center;position:relative;animation:none!important;transform:none!important;flex-shrink:0;overflow:visible;margin-bottom:4px}
+.phone-shell{position:relative;width:74px;height:124px;background:linear-gradient(145deg,#162d42,#040e1f);border:6px solid #b2e9fa;border-radius:19px;box-shadow:0 9px 18px #02091ab5,inset 0 0 0 2px #536a84;animation:ttrPhoneTurn 2.8s ease-in-out infinite;transform-origin:center center}
+.phone-speaker{position:absolute;top:5px;left:27px;width:16px;height:3px;border-radius:3px;background:#b2d6e7}
+.phone-display{position:absolute;inset:13px 5px 11px;border-radius:8px;background:radial-gradient(circle at 60% 40%,#3ec1df,#124d84 74%,#112143);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.phone-wheel{font-size:36px;color:#ffe07b;z-index:1;transform:rotate(-20deg);text-shadow:1px 2px #12223d}
+.phone-track{position:absolute;bottom:2px;left:4px;font-size:42px;color:#f6f2df77}
+.phone-homebar{position:absolute;bottom:5px;left:28px;width:15px;height:3px;border-radius:2px;background:#a6d4e8}
+@keyframes ttrPhoneTurn{0%,17%,100%{transform:rotate(-17deg)}48%,68%{transform:rotate(72deg)}}
+@media(prefers-reduced-motion:reduce){.phone-shell{animation:none}}

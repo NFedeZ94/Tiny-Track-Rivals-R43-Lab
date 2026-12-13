@@ -1,0 +1,43 @@
+/* FIX3: one Preferences dialog; keep the settings launcher compact. */
+html body #r28Panel .r24-card.rc39-preferences-card{width:min(90vw,940px)!important;max-width:100%!important;max-height:calc(100dvh - max(10px,env(safe-area-inset-top)) - max(10px,env(safe-area-inset-bottom)))!important;gap:clamp(3px,1vh,6px)!important;padding:clamp(5px,1.5vh,10px)!important;overflow:auto!important;}
+html body #r28Panel .rc39-preference-columns{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(4px,1vw,8px);align-items:stretch;min-width:0;}
+html body #r28Panel .rc39-preference-general{display:grid;align-content:start;gap:4px;min-width:0;padding:5px;border:1px solid var(--ttr-ui-border);background:#392e58;}
+html body #r28Panel .rc39-preference-general .r28-settings{grid-template-columns:minmax(0,1fr)!important;gap:3px!important;}
+html body #r28Panel .rc39-preference-general .r28-setting{display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:4px!important;min-width:0;font:600 clamp(10px,2.7vh,13px)/1.12 system-ui!important;}
+html body #r28Panel .rc39-preference-general .r28-setting>span{min-width:0;overflow-wrap:normal;}
+html body #r28Panel .rc39-preference-general .rc25-select-trigger{width:100%!important;min-width:0!important;min-height:clamp(20px,5.8vh,29px)!important;height:auto!important;padding:3px 5px!important;font:800 clamp(10px,2.5vh,13px)/1.12 system-ui!important;}
+html body #r28Panel .rc39-preference-general>p{font-size:clamp(8px,2.1vh,11px)!important;line-height:1.15!important;}
+html body #r28Panel .rc39-preference-storage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px;min-width:0;}
+html body #r28Panel .rc39-preference-storage .r33-offline{display:flex;align-items:center;gap:3px;flex-wrap:wrap;min-width:0;}
+html body #r28Panel .rc39-preference-storage .r33-offline button{padding:3px 6px!important;min-height:clamp(20px,5.8vh,28px)!important;font-size:clamp(9px,2.3vh,12px)!important;}
+html body #r28Panel .rc39-preference-storage .r33-offline small{font-size:clamp(8px,2vh,10px)!important;overflow-wrap:anywhere;}
+html body #r28Panel .r24-card.rc39-preferences-card .rc39-marker-settings{display:grid;grid-template-columns:minmax(0,1fr) 92px;align-content:start;align-items:center;gap:4px;padding:5px;border:1px solid var(--ttr-ui-border);background:#392e58;color:var(--ttr-ui-text);min-width:0;font:700 clamp(10px,2.6vh,14px)/1.15 system-ui;}
+html body #r28Panel .rc39-preferences-card .rc39-marker-settings canvas{width:92px;height:46px;background:#20182f;border:1px solid var(--ttr-ui-border);}
+html body #r28Panel .rc39-preferences-card .rc39-marker-controls{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:'toggle reset' 'color color' 'size shape';gap:5px;align-items:start;min-width:0;}
+html body #r28Panel .rc39-marker-toggle{grid-area:toggle;}
+html body #r28Panel .rc39-marker-reset{grid-area:reset;}
+html body #r28Panel .rc39-marker-choices{display:grid;gap:3px;min-width:0;}
+html body #r28Panel .rc39-marker-choices[data-marker-field=color]{grid-area:color;grid-template-columns:repeat(8,minmax(0,1fr));}
+html body #r28Panel .rc39-marker-choices[data-marker-field=size]{grid-area:size;grid-template-columns:repeat(3,minmax(0,1fr));}
+html body #r28Panel .rc39-marker-choices[data-marker-field=shape]{grid-area:shape;grid-template-columns:repeat(2,minmax(0,1fr));}
+html body #r28Panel .rc39-marker-group-label{grid-column:1/-1;font:600 clamp(9px,2.35vh,12px)/1.12 system-ui;}
+html body #r28Panel .r24-card.rc39-preferences-card .rc39-marker-controls button{min-width:0;background:var(--ttr-ui-tile)!important;color:var(--ttr-ui-text)!important;border:1px solid var(--ttr-ui-border)!important;border-radius:2px!important;padding:3px 2px!important;font:800 clamp(9px,2.25vh,12px)/1.1 system-ui!important;min-height:clamp(22px,6vh,30px)!important;box-shadow:none!important;text-shadow:none!important;}
+html body #r28Panel .r24-card.rc39-preferences-card .rc39-marker-controls button[aria-pressed=true]{background:var(--ttr-ui-selected)!important;color:var(--ttr-ui-selected-text)!important;}
+html body #r28Panel .r24-card.rc39-preferences-card .rc39-marker-controls button.rc39-marker-swatch{background:var(--marker-swatch)!important;width:100%;}
+html body #r28Panel .r24-card.rc39-preferences-card .rc39-marker-controls button.rc39-marker-swatch[aria-pressed=true]{outline:2px solid #fffad5;outline-offset:-3px;}
+html body #r28Panel .r24-card.rc39-preferences-card footer button{min-height:clamp(23px,6.5vh,32px)!important;padding:3px 6px!important;}
+@media (orientation:portrait),(max-width:640px){html body #r28Panel .rc39-preference-columns,html body #r28Panel .rc39-preference-storage{grid-template-columns:minmax(0,1fr);}}
+/* DROP precedes the actions; the order is actual DOM/focus order, not CSS reordering. */
+html body .r45-rewards-panel .rc39-rewards-home .rc39ui-drop{border-bottom:1px solid var(--ttr-ui-border);padding-bottom:3px;}
+
+/* FIX1: legacy :is() selectors inherit ID specificity from other screens.
+   These unique trial IDs scope the shared CTA palette to real launch/active ghost. */
+html body #rc39TrialMenu #rc39TrialLaunch[data-start],
+html body #rc39TrialMenu #rc39GhostChoices button[aria-pressed=true]{
+ background:linear-gradient(180deg,#fff27a,#ffb820 53%,#f58a1d)!important;
+ color:#241d3d!important;border:2px solid #fffad5!important;border-radius:2px!important;
+ text-shadow:none!important;-webkit-text-stroke:0!important;box-shadow:none!important;outline:none!important;
+}
+html body #rc39TrialMenu #rc39TrialLaunch[data-start]:focus-visible,
+html body #rc39TrialMenu #rc39GhostChoices button:focus-visible{outline:2px solid #fff!important;outline-offset:2px!important;}
+

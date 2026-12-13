@@ -1,0 +1,57 @@
+/* 0.11.2 retro-toon: clean violet/blue console palette; grounded 2D sprite. */
+#screen.v11-screen{background:radial-gradient(ellipse at 60% 20%,#5f459b 0%,#33236e 48%,#15103d 100%)}
+.v11-shell{background:repeating-conic-gradient(#6543a3 0 25%,#3c2a87 0 50%) 0 0 / 42px 42px;
+ border-color:#e0b7f2;box-shadow:inset 0 0 0 3px #24205f,0 5px 0 #080721}
+.v11-shell:before{background:#2e185ca9}
+.v11-head{border-bottom-color:#ceabea9e}
+.v11-car-stage{background:radial-gradient(ellipse at 45% 30%,#5c6ea6,#33265f 69%,#1e173e)}
+.v11-car-stage:before,.garage-stage:before{content:"";position:absolute;z-index:0;left:19%;width:62%;height:13%;bottom:7%;border-radius:50%;background:#0d0c2e99;box-shadow:0 2px 0 2px #b4a7df65,inset 0 3px 7px #0009;pointer-events:none}
+#menuCar,#garageCanvas{position:relative;z-index:1;animation:ttrParkHop 7.8s ease-in-out infinite;will-change:transform;transform-origin:50% 79%;}
+@keyframes ttrParkHop{
+  0%,34%,49%,61%,100%{transform:translate3d(0,0,0) scale(1)}
+  35%,39%{transform:translate3d(1px,0,0) scale(1.005,.996)}
+  40%{transform:translate3d(-2px,0,0) scale(1.013,.992)}
+  42%{transform:translate3d(0,-12px,0) scale(1.015,1.015)}
+  44%{transform:translate3d(0,-17px,0) scale(1.012,1.016)}
+  48%{transform:translate3d(0,0,0) scale(1.02,.986)}
+}
+.v11-turn-label{background:#301a5dba;border:1px solid #d9b8ff;border-radius:7px;padding:3px 5px}
+.v11-foot{border-top-color:#d1abf6}
+.v11-options .retro-option{border-radius:6px;border-color:#c9b7ff;background:linear-gradient(#554093,#2b2265);box-shadow:2px 2px 0 #140e35}
+.v11-options .retro-option.selected{background:linear-gradient(#fff09c,#efc34e);border-color:#fff2b6}
+@media(prefers-reduced-motion:reduce){#menuCar,#garageCanvas{animation:none}}
+
+/* Ground the showroom vehicle on its fixed platform; garage stats occupy lower half. */
+.garage-stage:before{top:42%;bottom:auto;height:10%;left:24%;width:55%;}
+#menuCar,#garageCanvas{filter:drop-shadow(1px 1px 0 #18143980) drop-shadow(-1px -1px 0 #ffe3b530);}
+
+/* v0.11.3: actual user-supplied concept artwork is the primary garage vehicle. */
+#menuCar{animation:ttrGarageDrive 4.2s cubic-bezier(.44,0,.35,1) infinite!important;transform-origin:50% 83%!important;will-change:transform}
+#garageCanvas{animation:none!important;filter:none!important;transform:none!important}
+@keyframes ttrGarageDrive{
+  0%,100%{transform:translate3d(-9px,0,0) scale(1)}
+  25%{transform:translate3d(0px,0,0) scale(1.015)}
+  55%{transform:translate3d(11px,0,0) scale(1.022)}
+  75%{transform:translate3d(4px,0,0) scale(1.012)}
+}
+.v11-concept{width:clamp(100px,20vw,148px);height:clamp(65px,21vh,98px);object-fit:cover;border-radius:4px;box-shadow:0 0 0 2px #1d1746,0 5px 10px #0008}
+.garage-stage{position:relative;background:linear-gradient(#3a2c68,#161c3b)}
+#garageCanvas{object-fit:cover!important;max-height:none;filter:saturate(1.06)}
+.car-choice-preview{object-fit:contain!important;image-rendering:auto}
+@media(prefers-reduced-motion:reduce){#menuCar{animation:none!important}}
+
+/* v0.11.3 showroom fit correction: car stays fully within hero pane. */
+#garageCanvas{display:block;width:100%;object-fit:contain!important;max-height:none!important;}
+@media(max-height:470px) and (orientation:landscape){
+ .garage-panel #garageCanvas{height:170px!important;}
+ .garage-panel .garage-specs .garage-stats{margin:0!important;font-size:9px}
+ .garage-panel .garage-specs h3{margin:2px 0;font-size:15px}
+ .garage-panel{padding:8px!important;max-height:96dvh!important;overflow-y:auto!important}
+ .garage-panel .garage-header{height:31px!important}
+ .garage-panel .garage-layout{margin-top:3px}
+ .garage-panel .garage-stage{min-height:0}
+}
+
+/* Final polish: no clipped legacy eyebrow under the decorative tape on phones. */
+@media(max-height:470px) and (orientation:landscape){.garage-header .eyebrow{display:none!important}}
+

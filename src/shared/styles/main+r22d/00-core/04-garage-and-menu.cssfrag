@@ -1,0 +1,72 @@
+/* v0.9 vehicle browser: thumbnail is the *actual* loaded showroom art, not a placeholder. */
+.car-choice{display:flex!important;gap:7px!important;align-items:center!important;text-align:left!important;padding:3px!important;overflow:hidden}
+.car-choice-preview{width:clamp(43px,6vw,66px);height:clamp(40px,8vh,66px);flex:0 0 auto;object-fit:contain;filter:drop-shadow(0 2px 4px #0007)}
+.car-choice-info{min-width:0;display:flex;flex-direction:column;gap:3px}
+.car-choice-info b{font:900 clamp(10px,1.3vw,15px)/1 Impact,'Arial Black',system-ui,sans-serif;white-space:nowrap}
+.car-choice-info small{font-size:clamp(8px,1vw,11px)}
+@media(max-height:470px) and (orientation:landscape){.garage-panel{overflow-y:auto!important}.garage-panel .upcoming-preview{display:none}.garage-panel .garage-header{height:30px}.garage-panel .garage-header h2{font-size:20px}.garage-panel .garage-layout{gap:8px;margin-top:4px}.garage-stage{padding:4px}#garageCanvas{height:min(40dvh,175px)}.garage-list{gap:5px}.car-choice{min-height:40px;padding:1px!important}.garage-lock{font-size:9px;padding:3px}.garage-specs h3{margin:0;font-size:16px}.garage-specs p{display:none}.garage-specs .garage-stats{margin:1px 0;gap:3px}.garage-list>.btn{min-height:30px;padding:3px;font-size:11px}}
+/* Explicitly reserve the ticker grid row; older mobile rules hid it and shifted every menu item one row up. */
+#screen .retro-topline{display:flex!important;width:100%!important;height:100%!important;}
+/* Final menu art direction: high-contrast cobalt checkerboard + speed streaks. */
+#screen.retro-screen .retro-shell{background:
+ radial-gradient(ellipse at 70% 28%,#8b50b655,transparent 50%),
+ linear-gradient(126deg,#11185eda,#4b2479d5 62%,#161752d8),
+ conic-gradient(#5966c9 25%,#1e2774 0 50%,#5966c9 0 75%,#1e2774 0) 0 0/62px 62px!important;}
+#screen .retro-shell:before{opacity:.11;background:repeating-linear-gradient(120deg,transparent 0 35px,#fff 37px,transparent 40px)}
+#screen .retro-topline{visibility:hidden!important}
+#screen .retro-flag{display:none!important}
+#screen .retro-head-tag{font-size:clamp(9px,1.4vw,13px);text-align:right;letter-spacing:.12em;margin-right:4%;max-width:50%;}
+#screen .retro-logo-main{-webkit-text-stroke:1px #bd2c1b;text-shadow:2px 3px 0 #ec6c23,4px 5px #070e4b;}
+
+/* v0.11 — fresh layout: title and mode prompt occupy SEPARATE grid rows.
+   Not transformed or absolutely positioned: cannot overlap on iOS safe-area layouts. */
+#screen.v11-screen{padding:max(6px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));overflow:hidden;touch-action:none;background:linear-gradient(140deg,#101d56,#202578 58%,#101839)}
+.v11-shell{width:min(960px,100%);height:100%;max-height:490px;min-height:0;display:grid;grid-template-rows:minmax(67px,22%) minmax(0,1fr) 31px;overflow:hidden;border:3px solid #9ab4ff;box-shadow:inset 0 0 0 3px #111a48,0 6px 0 #060929;background:repeating-conic-gradient(#4a45a1 0% 25%,#31357f 0% 50%) 0 0/44px 44px;position:relative}
+.v11-shell:before{content:'';position:absolute;inset:0;background:#192454ad;pointer-events:none;z-index:0}
+.v11-shell>*{position:relative;z-index:1;min-height:0}
+.v11-head{display:flex;align-items:center;justify-content:space-between;padding:4px 14px 3px;border-bottom:2px solid #b8a0ff8c;gap:12px}
+.v11-brand{line-height:.9;font-family:Impact,'Arial Black',sans-serif;font-style:italic;transform:skewX(-7deg);text-shadow:3px 4px #0d164a,-1px -1px #141547;white-space:nowrap}
+.v11-brand span{display:block;font-size:clamp(18px,4.6vh,31px);color:#fbfaff;letter-spacing:.05em;-webkit-text-stroke:.8px #17366e}
+.v11-brand strong{display:block;font-size:clamp(31px,8vh,56px);color:#ffde38;letter-spacing:-.035em;-webkit-text-stroke:1px #ac2928}
+.v11-topright{text-align:right;letter-spacing:.15em;font-size:clamp(10px,2.5vh,16px);font-weight:1000;color:#fef5b8;font-family:Impact,'Arial Black',sans-serif;white-space:nowrap}
+.v11-topright small{display:block;color:#c7e5ff;font-size:clamp(7px,1.8vh,11px)}
+.v11-star{color:#fa832e}
+.v11-main{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1fr);min-height:0;gap:10px;padding:4px 12px 2px}
+.v11-menu-left{display:flex;flex-direction:column;min-height:0;gap:3px}
+.v11-prompt{height:clamp(18px,5vh,28px);line-height:1;flex-shrink:0;display:flex;align-items:center;margin:0;color:#ffdf7b;font:bold clamp(13px,3.8vh,21px) Impact,'Arial Black',sans-serif;text-shadow:2px 2px #131844;letter-spacing:.08em}
+.v11-options{min-height:0;flex:1;display:flex;flex-direction:column;gap:4px;justify-content:stretch}
+.v11-options .retro-option{min-height:0;flex:1;display:flex;align-items:center;padding:2px 10px 2px 27px;max-width:100%;margin:0;background:linear-gradient(#233b8f,#0f2457);border:2px solid #b0d9ff;border-radius:2px;box-shadow:2px 2px 0 #070c36;color:#fff2a7;text-align:left;font:italic 1000 clamp(15px,4.4vh,27px) Impact,'Arial Black',sans-serif;letter-spacing:.045em;white-space:nowrap;line-height:1;transform:none!important;text-shadow:2px 2px #11143f;-webkit-text-stroke:0;overflow:hidden}
+.v11-options .retro-option:before{left:3px;font-size:clamp(12px,4vh,23px)}
+.v11-options .retro-option.selected{background:linear-gradient(#ffe878,#e89f20);color:#111e52;border-color:#fff1a2;text-shadow:none}
+.v11-showcase{display:flex;flex-direction:column;min-width:0;min-height:0;align-items:stretch;gap:3px}
+.v11-car-stage{min-height:0;flex:1;position:relative;border:3px solid #fff1ab;background:radial-gradient(ellipse at center 40%,#325e9f,#15234f 68%,#0a1531);box-shadow:0 0 0 2px #17204f;overflow:hidden}
+#menuCar{display:block;width:100%;height:100%;object-fit:contain}
+.v11-turn-label{position:absolute;right:5px;top:5px;font-size:clamp(8px,1.7vh,11px);font-weight:900;letter-spacing:.12em;color:#fff8b5;pointer-events:none}
+.v11-car-name{height:clamp(16px,3.3vh,22px);font:900 clamp(11px,3.1vh,18px) Impact,'Arial Black',sans-serif;letter-spacing:.12em;text-align:center;color:#fff1aa;text-shadow:2px 2px #07143a;white-space:nowrap}
+.v11-car-meta{height:clamp(13px,2.6vh,20px);display:flex;justify-content:space-between;font-size:clamp(8px,1.8vh,11px);font-weight:900;color:#dae8fc}
+.v11-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:1px 12px;border-top:2px solid #a6a6e8}
+.v11-footer-btns{display:flex;gap:4px;min-width:0}
+.v11-foot .mini-btn{font:900 clamp(8px,2vh,12px) Impact,'Arial Black',sans-serif;border-radius:2px;border:2px solid #a0c8ec;background:#172967;color:#fff6bd;padding:2px 7px;white-space:nowrap}
+.v11-foot #audioStatus{color:#def3e4;font-size:clamp(7px,1.6vh,10px);white-space:nowrap}
+.v11-version{font:bold 9px monospace;color:#c4ceee}
+.v11-settings:not([open]){display:none!important}
+.v11-settings[open]{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#02081de5;padding:12px;overflow:auto;touch-action:pan-y}
+.v11-settings>summary{display:none}
+.v11-settings-card{width:min(680px,96vw);max-height:calc(100dvh - 25px);overflow:auto;background:linear-gradient(#263b7c,#0b1e46);border:3px solid #ffdf77;padding:12px;box-shadow:0 8px 28px #000c}
+.v11-settings-head{display:flex;align-items:center;justify-content:space-between;color:#ffe286;font:900 22px Impact,sans-serif;letter-spacing:.1em}
+.v11-settings-head button{background:#e6b541;color:#111c46;border:2px solid #fff2bf;font:900 20px system-ui;padding:0 12px;cursor:pointer}
+.v11-settings .settings{margin:7px 0 10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.v11-settings .settings label{font-size:11px}
+.v11-settings .audio-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.v11-settings .audio-settings label{min-width:0}
+.v11-concept{position:absolute;bottom:4px;right:8px;width:95px;height:70px;object-fit:cover;border:2px solid #ffe8a0;box-shadow:1px 2px #0a1830}
+@media (max-height:365px) and (orientation:landscape){
+.v11-shell{grid-template-rows:60px minmax(0,1fr) 28px}.v11-head{padding:2px 12px}.v11-brand span{font-size:19px}.v11-brand strong{font-size:31px}.v11-main{padding:2px 9px}.v11-prompt{height:18px;font-size:13px}.v11-options .retro-option{font-size:14px;letter-spacing:0}.v11-footer-btns .mini-btn{padding:1px 5px}
+}
+@media(max-width:620px) and (orientation:landscape){.v11-topright small{display:none}.v11-main{gap:5px;padding:2px 8px}.v11-options .retro-option{padding-left:23px;font-size:14px}.v11-head{padding:2px 9px}}
+/* Important: neutralize legacy max-height:112px applied to #menuCar on mobile. */
+#screen.v11-screen #menuCar{max-height:none!important;width:100%!important;height:100%!important;object-fit:fill!important;background:transparent!important;border:0!important;border-radius:0!important}
+/* Canonical Scatto concept stays INSIDE its own garage stage, never over buttons. */
+.garage-stage{position:relative}
+.garage-stage .v11-concept{top:8px;right:9px;bottom:auto;width:90px;height:64px;z-index:3}
+

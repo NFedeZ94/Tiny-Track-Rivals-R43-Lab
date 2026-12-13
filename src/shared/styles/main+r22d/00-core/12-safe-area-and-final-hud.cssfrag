@@ -1,0 +1,53 @@
+/* 14.10 — safe-area HUD, neutral power-up button and -5% touch sizing */
+#hud .hudTop{left:max(16px,calc(env(safe-area-inset-left) + 10px))!important}
+#hud.hud-elimination .hudTop .statBlock{flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:2px;padding:2px 10px!important}
+#controls .power-token{background:none!important;border:0!important;box-shadow:none!important;text-shadow:none!important;width:80%;height:80%;border-radius:0;opacity:1}
+#controls .power-token svg{width:85%;height:85%}
+@media (orientation:landscape) and (pointer:coarse){
+ #controls #left,#controls #right{width:clamp(67.925px,15.675vw,99.275px);height:clamp(73.15px,18.2875vw,105.80625px);font-size:36.575px}
+ #controls #brake,#controls #use{width:clamp(73.15px,15.675vw,94.05px);height:clamp(73.15px,18.2875vw,105.80625px);font-size:18.2875px}
+}
+@media (orientation:landscape) and (pointer:coarse) and (max-height:500px){#controls #left,#controls #right,#controls #brake,#controls #use{height:75.7625px}}
+.ttr-key-panel{position:fixed;inset:0;z-index:90;background:#08132bf5;display:flex;align-items:center;justify-content:center;padding:10px;touch-action:manipulation}
+.ttr-key-panel .panel{max-height:95dvh;overflow:auto;max-width:550px;padding:15px}.ttr-key-row{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:5px;margin:4px 0}.ttr-key-row button{min-height:30px;padding:3px 8px}.ttr-key-panel .menu-row{margin-top:8px}.ttr-key-panel p{margin:5px 0}
+
+/* 14.11 — borderless arcade controls; hit targets larger than artwork. */
+#controls .control,#controls .control.active{background:none!important;border:0!important;box-shadow:none!important;transform:none!important;touch-action:none;transition:none!important;position:relative;}
+#controls #left,#controls #right,#controls #brake,#controls #gas{font-size:0!important;color:transparent!important;text-shadow:none!important;}
+#controls #left::before,#controls #right::before,#controls #brake::before,#controls #gas::before{content:"";display:block;width:72%;height:76%;background-size:contain;background-position:center;background-repeat:no-repeat;pointer-events:none;}
+#controls #left::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpath%20d%3D%22M44%209%2013%2032l31%2023V9Z%22%20fill%3D%22%23fff%22%20stroke%3D%22%2314283c%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+#controls #right::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpath%20d%3D%22M20%209%2051%2032%2020%2055V9Z%22%20fill%3D%22%23fff%22%20stroke%3D%22%2314283c%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+#controls #brake::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2084%2064%22%3E%3Ctext%20x%3D%2242%22%20y%3D%2242%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22900%22%20stroke%3D%22%2314283c%22%20stroke-width%3D%224%22%20paint-order%3D%22stroke%22%20fill%3D%22%23fff%22%3EB%2FR%3C%2Ftext%3E%3C%2Fsvg%3E")} 
+#controls #gas::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cg%20transform%3D%22rotate%2813%2032%2032%29%22%3E%3Crect%20x%3D%2222%22%20y%3D%225%22%20width%3D%2220%22%20height%3D%2254%22%20rx%3D%225%22%20fill%3D%22%23e1f1df%22%20stroke%3D%22%2314283c%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M32%2014v36%22%20stroke%3D%22%2350775a%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
+#controls .control.active::before,#controls #use.active .power-token{filter:brightness(1.4);}
+#controls #use .power-token.empty{border:2px solid #fff!important;border-radius:50%;width:56%;height:auto;aspect-ratio:1;display:flex;align-items:center;justify-content:center;color:#fff;font-size:clamp(24px,6vh,38px);text-shadow:0 1px 3px #14283c!important;outline:2px solid #14283c;}
+#controls #use .power-token:not(.empty){width:72%;height:76%;}
+@media (orientation:landscape) and (pointer:coarse){
+#controls .ctrlGroup{gap:4px;}
+#controls #left,#controls #right{width:clamp(76px,17.8vw,115px);height:clamp(81px,20vw,122px);}
+#controls #brake,#controls #gas,#controls #use{width:clamp(79px,17vw,109px);height:clamp(81px,20vw,122px);}
+}
+@media (orientation:landscape) and (pointer:coarse) and (max-height:500px){#controls #left,#controls #right,#controls #brake,#controls #gas,#controls #use{height:87px;}}
+.ttr-trial-menu select{background:#102943;color:#fff;border:1px solid #497ca2;border-radius:6px;padding:6px;max-width:100%;font-size:14px;touch-action:manipulation;}
+.ttr-ghost-status{display:block;margin-top:3px;color:#dce9ff;}
+
+/* 14.12: subtle touch boundaries; no blur or heavy effects. */
+#controls .control{background:rgba(15,32,49,.10)!important;border:1px solid rgba(255,255,255,.27)!important;border-radius:16px!important;box-shadow:none!important}
+#controls .control.active{background:rgba(235,245,255,.23)!important;border:1px solid rgba(255,255,255,.72)!important;filter:none!important}
+#controls .control.active::before,#controls #use.active .power-token{filter:none!important}
+.ttr-quality-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;margin:5px 0;color:#fff}.ttr-quality-row select{color:#fff;background:#172e49;border:1px solid #8296b2;border-radius:4px;padding:4px}.ttr-perf{position:fixed;top:max(42px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:21;pointer-events:none;background:#102038d9;color:#fff;padding:4px 8px;border-radius:5px;font:11px monospace;white-space:pre;max-width:92vw;text-align:center}.ttr-perf[hidden]{display:none!important}
+
+/* 14.13 — high contrast race HUD; no extra panels or menu changes. */
+#hud .hudTop .statBlock{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+#hud .hudTop .statBlock small{font-weight:950!important;font-size:clamp(9px,2.35vh,13px)!important;letter-spacing:.04em;-webkit-text-stroke:1.7px #090c12;paint-order:stroke fill;text-shadow:0 1px 2px #000,0 2px 3px #000;line-height:1.2}
+#hud .hudTop .statBlock strong{font-weight:1000!important;font-size:clamp(15px,4.3vh,24px)!important;-webkit-text-stroke:2.8px #090c12;paint-order:stroke fill;text-shadow:0 1px 2px #000,0 2px 3px #000;line-height:1.18;font-variant-numeric:tabular-nums}
+#hud .trial-notice{font-weight:950!important;-webkit-text-stroke:1.8px #090c12;paint-order:stroke fill;text-shadow:0 2px 3px #000}
+@media(max-width:700px){#hud.hud-trial .hudTop .statBlock strong{font-size:clamp(12px,2.32vw,17px)!important;-webkit-text-stroke:2px #090c12}#hud.hud-trial .hudTop .statBlock small{font-size:clamp(8px,1.55vw,11px)!important;-webkit-text-stroke:1.4px #090c12;letter-spacing:0}}
+#hud #pauseBtn{background:rgba(15,32,49,.13)!important;border:1px solid rgba(255,255,255,.35)!important;box-shadow:none!important;text-shadow:0 1px 2px #000,1px 0 #14283c,-1px 0 #14283c;touch-action:manipulation}
+#hud #pauseBtn:active{background:rgba(235,245,255,.23)!important;border-color:rgba(255,255,255,.72)!important}
+
+/* 14.14 — true outline for yellow race labels; reuse the main-menu trophy asset. */
+#hud .hudTop .statBlock small{font-weight:950!important;-webkit-text-stroke:2.5px #07090d!important;paint-order:stroke fill;text-shadow:-1px 0 #07090d,1px 0 #07090d,0 -1px #07090d,0 1px #07090d!important}
+#hud .hudTop .statBlock .trial-notice:not(.trial-fast):not(.trial-slow){-webkit-text-stroke:2.5px #07090d!important;paint-order:stroke fill}
+#elimBanner strong{-webkit-text-stroke:3px #07090d;paint-order:stroke fill}
+#careerScreen .career-header h2 .career-title-icon{display:inline-block;width:.93em;height:.93em;vertical-align:-.06em;background:currentColor;-webkit-mask:url('../assets/images/ui/career.svg') center/contain no-repeat;mask:url('../assets/images/ui/career.svg') center/contain no-repeat}

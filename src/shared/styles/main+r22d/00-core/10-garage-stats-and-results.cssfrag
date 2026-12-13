@@ -1,0 +1,42 @@
+/* v0.13.6.50: fixed-label, fixed-width ten-segment stat scale. */
+#garageBars{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:12px!important;row-gap:5px!important;min-width:0!important;}
+#garageBars .garage-stats{display:grid!important;grid-template-columns:minmax(82px,96px) minmax(0,1fr) 37px!important;align-items:center!important;gap:5px!important;min-width:0!important;width:100%!important;margin:0!important;font-size:10px!important;}
+#garageBars .garage-stat-label{white-space:nowrap!important;overflow:visible!important;font-size:10px!important;}
+#garageBars .rail{display:grid!important;grid-template-columns:repeat(10,minmax(0,1fr))!important;gap:1px!important;width:100%!important;height:11px!important;padding:1px!important;box-sizing:border-box!important;overflow:hidden!important;background:#071525!important;border:1px solid #5a7893!important;border-radius:2px!important;}
+#garageBars .rail i{display:block!important;min-width:0!important;background:#243b51!important;border-radius:1px!important;}
+#garageBars .rail i.filled{background:linear-gradient(#ffe68a,#e9a641)!important;}
+#garageBars .garage-stat-value{text-align:right!important;white-space:nowrap!important;font-size:9px!important;}
+@media(max-height:470px) and (orientation:landscape){#garageBars{column-gap:9px!important;row-gap:3px!important;}#garageBars .garage-stats{grid-template-columns: minmax(76px,88px) minmax(0,1fr) 34px!important;gap:4px!important;}#garageBars .garage-stat-label{font-size:9px!important;}#garageBars .rail{height:10px!important;}}
+@media(max-width:680px){#garageBars{grid-template-columns:minmax(0,1fr)!important;}#garageBars .garage-stats{grid-template-columns: minmax(85px,100px) minmax(0,1fr) 37px!important;}}
+
+/* v75 · Tuono V8: correct GARAGE LIST ICON only. Main-menu animation and turntable untouched. */
+#garageScreen .car-choice-preview[data-image="tuono"]{transform:scaleX(-1);transform-origin:50% 50%;}
+
+/* === TTR hotfix results: matching garage car portraits and original race palettes === */
+.results .result-car-td{min-width:0;text-align:left}
+.result-car-identity{display:flex;align-items:center;gap:8px;width:100%;min-width:0;height:100%}
+.result-car-thumb{display:block;flex:0 0 auto;width:92px;height:51px;object-fit:contain;border:1px solid #5b80a6;border-radius:6px;background:linear-gradient(140deg,#383773,#1a2550 65%,#121c34);box-sizing:border-box}
+.result-car-label{display:flex;align-items:center;min-width:0;overflow:hidden;white-space:nowrap;gap:1px}
+.result-car-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.result-car-label .variantDot{margin-right:6px;flex:0 0 11px}
+.resultsPanel.compact .result-car-identity{gap:5px}
+.resultsPanel.compact .result-car-thumb{width:clamp(36px,12vh,62px);height:clamp(19px,5.5vh,29px);border-radius:4px}
+.resultsPanel.compact .result-car-label .variantDot{width:9px;height:9px;flex-basis:9px;margin-right:4px}
+.resultsPanel.compact .results td:last-child{width:23%;text-align:right;padding-right:9px!important}
+.resultsPanel.compact .results td:first-child{width:39px}
+.resultsPanel.elimResults h2{flex:none;font-size:clamp(16px,4.2vh,24px);line-height:1.05;margin:1px 0}
+.resultsPanel.elimResults .sub{flex:none;font-size:clamp(10px,2.45vh,13px);line-height:1.1;margin:1px 0 4px}
+.resultsPanel.elimResults .note{flex:none;font-size:clamp(8px,1.9vh,10px);line-height:1.05;margin:0;text-align:center}
+@media(max-height:410px){.resultsPanel.compact .result-car-identity{gap:4px}.resultsPanel.compact .result-car-thumb{width:39px;height:20px}.resultsPanel.compact .results td:first-child{width:33px}.resultsPanel.compact .results td:last-child{width:24%}}
+
+/* Fase 14.2: risultati a quattro vetture, senza scroll in landscape. */
+@media (orientation:landscape){
+ #screen:has(.resultsPanel.compact){padding:max(4px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))!important;}
+ #screen .panel.resultsPanel.compact{height:100%!important;max-height:100%!important;padding:6px 12px!important;gap:3px!important;}
+ .resultsPanel.compact .career-result{flex:none;margin:0!important;padding:3px 8px!important;font-size:clamp(10px,2.6vh,13px);line-height:1.15;}
+ .resultsPanel.compact:not(.elimResults) .results{height:0;flex:1 1 0!important;}
+ .resultsPanel.compact:not(.elimResults) .results tr{height:auto!important;}
+ .resultsPanel.compact .menu-row .btn{min-height:34px!important;padding:4px 12px!important;}
+ .resultsPanel.compact .result-car-thumb{width:clamp(38px,14vh,68px);height:clamp(20px,7vh,35px);}
+}
+

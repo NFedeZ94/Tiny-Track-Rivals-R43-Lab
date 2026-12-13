@@ -1,0 +1,7 @@
+/* RC39 FIX14: consistent preference controls, readable shared picker titles. */
+html body #r28Panel .rc39-preferences-card :is(.r28-setting>span,.rc25-select-trigger,.rc39-marker-group-label,.rc39-marker-controls button,.rc39-marker-settings>strong,.rc39-preference-storage button,footer button){text-transform:uppercase!important;font-style:normal!important;}
+html body #r28Panel .rc39-preferences-card .r28-setting>span{font-size:clamp(10px,2.55vh,14px)!important;line-height:1.15!important;min-width:0;overflow-wrap:normal;}
+html body #r28Panel .rc39-preferences-card .rc25-select-trigger{font-size:clamp(10px,2.55vh,14px)!important;}
+html body #r28Panel .rc39-preferences-card .rc39-marker-controls button{font-size:clamp(9px,2.35vh,13px)!important;}
+html body .rc25-select-card>header h3{text-transform:uppercase!important;font-style:italic!important;}
+

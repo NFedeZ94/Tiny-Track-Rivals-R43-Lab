@@ -1,0 +1,27 @@
+/* Standard actions and popup geometry; preserve the existing distinct danger/primary states. */
+html body #trackSelect :is(#trackSelectBack,#trackSelectClose),html body #raceConfig #raceConfigCancel,
+html body #loadingTrack #ttrLoadingBack,html body #ttrGarageLoading :is(#ttrGarageCancel,#ttrGarageRetry){
+ background:var(--ttr-ui-tile)!important;border:2px solid var(--ttr-ui-border)!important;color:var(--ttr-ui-text)!important;
+ border-radius:var(--ttr-ui-radius)!important;box-shadow:var(--ttr-ui-shadow)!important;
+}
+html body #trackSelect #trackSelectNext,html body #raceConfig #raceConfigStart,html body #loadingTrack #ttrLaunchRace,html body #garageScreen #garageSelect{
+ background:var(--ttr-ui-selected)!important;border:2px solid #fffad5!important;color:var(--ttr-ui-selected-text)!important;
+ border-radius:var(--ttr-ui-radius)!important;text-shadow:none!important;-webkit-text-stroke:0!important;
+}
+html body :is(#r24Panel,#r28Panel,#r29Panel,#r30Panel,#r31Panel) .r24-card :is(button,input:not([type=range]),select),
+html body #retroSettings .v11-settings-card :is(button,select,.ttr-quality-select,.ttr-diagnostic-toggle),
+html body #retroSettings .ttr-settings-choice-grid button,html body #raceConfig .ttr-mode-fields :is(label,select),
+html body #pauseOverlay :is(.pause-choice,.pause-audio,.pause-preview),html body #garageScreen :is(#r30Garage,#garageClose,#ttrRosterOpen){border-radius:var(--ttr-ui-radius)!important;}
+/* Also cover the dynamically injected collection dialog without changing its car art/locks. */
+html body :is(#ttrRosterPanel,#ttrRosterOverlay,#ttrRosterModal,#ttrCollection,#ttrCollectionScreen) :is(.panel,.ttr-roster-panel,.ttr-roster-card,.ttr-collection-panel){background:var(--ttr-ui-surface)!important;border-color:var(--ttr-ui-frame)!important;border-radius:var(--ttr-ui-radius)!important;}
+html body :is(#ttrRosterPanel,#ttrRosterOverlay,#ttrRosterModal,#ttrCollection,#ttrCollectionScreen) :is(button,article){border-radius:var(--ttr-ui-radius)!important;}
+html body #ttrGarageLoading .ttr-garage-load-bar,html body #loadingTrack .circuit-load-bar{
+ background:#17172c!important;border:1px solid var(--r44-dialog-border)!important;border-radius:var(--ttr-ui-radius)!important;overflow:hidden;
+}
+html body #ttrGarageLoading .ttr-garage-load-bar>i,html body #loadingTrack #loadingRaceFill{background:var(--ttr-ui-selected)!important;border-radius:0!important;}
+html body :is(#trackSelect,#garageScreen,#loadingTrack,#ttrGarageLoading,#raceConfig) :is(h2,h3){color:#ffe7a4!important;}
+/* Focus stays visible without substituting selection for keyboard focus. */
+html body :is(#trackSelect,#garageScreen,#raceConfig,#loadingTrack,#ttrGarageLoading) button:focus-visible{outline:2px solid #fffad5;outline-offset:1px;}
+
+html body #r24Panel .r44-tutorial-welcome footer button{border-radius:var(--ttr-ui-radius)!important;}
+

@@ -7,7 +7,7 @@
   },
   "scripts": {
     "build": "node scripts/build.cjs",
-    "test": "node --test tests/race-gate-probe.test.cjs tests/perf-metrics.test.cjs tests/reward-catalog.test.cjs tests/localization.test.cjs tests/track-structure.test.cjs",
+    "test": "node --test tests/race-gate-probe.test.cjs tests/perf-metrics.test.cjs tests/reward-catalog.test.cjs tests/localization.test.cjs tests/track-structure.test.cjs tests/style-structure.test.cjs",
     "validate": "bash scripts/validate.sh"
   }
 }

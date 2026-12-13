@@ -1,0 +1,26 @@
+/* R44 Final Polish — canonical violet surfaces, no gameplay changes. */
+:root{--ttr-ui-tile:linear-gradient(180deg,#49396e,#30264f);--ttr-ui-border:#a99ad9;--ttr-ui-selected-text:#241d3d;}
+html body .r44-online-wait,html body .r44-online-wait button,html body #retroSettings .v11-settings-card button#menuMute.mini-btn{border-radius:var(--ttr-ui-radius)!important;}
+html body #onlineChoiceLayer .r44-car-picker :is(.cars button,.r44-car-page-nav button,.ttr-online-choice-close){border-radius:2px!important;}
+html body #onlineChoiceLayer .r44-car-picker .r44-online-car-thumb{width:clamp(48px,17vh,84px)!important;height:clamp(38px,14vh,68px)!important;}
+html body #onlineModal .online-panel{box-sizing:border-box!important;display:grid!important;grid-template-rows:auto minmax(0,1fr) auto!important;max-height:calc(100dvh - 12px)!important;height:calc(100dvh - 12px)!important;overflow:hidden!important;background:var(--ttr-ui-surface)!important;border-color:var(--ttr-ui-frame)!important;border-radius:2px!important;padding:clamp(4px,1.3vh,9px)!important;}
+html body #onlineModal .online-main{min-height:0!important;overflow:hidden!important;display:grid!important;grid-template-columns:1.04fr 1fr!important;gap:6px!important;}
+html body #onlineModal .online-main>:is(.online-config,.online-room){min-height:0!important;overflow:auto!important;padding:5px!important;background:#24203e!important;border-color:#a99ad9!important;border-radius:2px!important;}
+html body #onlineModal :is(button,input,select,.online-member,.online-actions,.r29-lobby-avatar){border-radius:2px!important;}
+html body #onlineModal button:not([aria-pressed=true]):not(:disabled){background:var(--ttr-ui-tile)!important;border-color:var(--ttr-ui-border)!important;color:var(--ttr-ui-text)!important;}
+html body #onlineModal :is(input,select){background:#39305d!important;border-color:#a99ad9!important;}
+html body #onlineModal .online-head{gap:5px!important;padding:0 0 4px!important;min-height:0!important;}
+html body #onlineModal .online-head h2{font-size:clamp(13px,4vh,24px)!important;}
+html body #onlineModal .online-head button{min-height:24px!important;padding:3px 8px!important;}
+html body #onlineModal .online-fields{gap:4px!important;}
+html body #onlineModal .online-fields :is(input,button,select),html body #onlineModal .online-actions button{min-height:clamp(22px,7vh,38px)!important;font-size:clamp(10px,2.7vh,15px)!important;padding:3px 5px!important;}
+html body #onlineModal .online-footer{min-height:0!important;padding:3px 0 0!important;}
+html body #onlineModal #onlineStatus{font-size:clamp(9px,2.5vh,13px)!important;margin:0 0 3px!important;}
+html body #onlineModal .online-lobby-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important;}
+html body #onlineModal[data-r44-kind=private] :is(#onlinePublic,#r34RankedFind,#r35EventFind,#r38EventFind,#r40EliminationFind,#r40RankEliminationFind),html body #onlineModal[data-r44-kind=race] :is(#onlineCreate,#onlineJoin,#r40EliminationFind,#r40RankEliminationFind),html body #onlineModal[data-r44-kind=elimination] :is(#onlineCreate,#onlineJoin,#onlinePublic,#r34RankedFind,#r35EventFind,#r38EventFind){display:none!important;}
+html body #onlineModal[data-r44-kind=race] #onlineCode,html body #onlineModal[data-r44-kind=elimination] #onlineCode{display:none!important;}
+html body #onlineModal[data-r44-kind=race] label:has(>#onlineCode),html body #onlineModal[data-r44-kind=elimination] label:has(>#onlineCode){display:none!important;}
+.r44-quality{display:inline-flex;align-items:center;gap:4px;color:#c5bbd9;font:700 clamp(9px,2.5vh,13px)/1.1 system-ui;white-space:nowrap;}.r44-quality[data-quality=good]{color:#71df9b}.r44-quality[data-quality=medium]{color:#ffcb62}.r44-quality[data-quality=poor]{color:#ff8181}.r44-bars{display:inline-flex;gap:2px;align-items:flex-end;height:14px;}.r44-bars i{display:block;width:4px;background:currentColor;opacity:.22;}.r44-bars i.on{opacity:1}.r44-bars i:nth-child(1){height:5px}.r44-bars i:nth-child(2){height:9px}.r44-bars i:nth-child(3){height:14px}
+html body #onlineModal button#onlineStart:not(:disabled){background:var(--ttr-ui-selected)!important;border-color:#fffad5!important;color:var(--ttr-ui-selected-text)!important;}
+
+html body #retroSettings .v11-settings-card button#menuMute.mini-btn{border-radius:var(--ttr-ui-radius)!important;}

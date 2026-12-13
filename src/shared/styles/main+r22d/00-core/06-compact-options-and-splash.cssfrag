@@ -1,0 +1,61 @@
+/* v0.11.4 — compact, clipped-free phone options and coherent toy showroom */
+.v11-settings[open]{inset:0;padding:clamp(4px,1vh,10px);overflow:hidden;align-items:center;justify-content:center}
+.v11-settings-card{box-sizing:border-box;width:min(760px,98vw);max-height:96dvh;max-width:98vw;min-width:0;overflow-x:hidden;overflow-y:auto;padding:clamp(5px,1.8vh,12px);border-radius:9px}
+.v11-settings-card *, .v11-settings-card *::before{box-sizing:border-box;min-width:0;max-width:100%}
+.v11-settings-head{font-size:clamp(15px,3.5vh,23px);line-height:1.1;gap:10px}
+.v11-settings-head button{font-size:clamp(16px,4vh,24px);line-height:1;padding:2px 10px}
+.v11-settings label,.v11-settings span{overflow-wrap:anywhere;white-space:normal}
+.v11-settings .settings{gap:clamp(3px,1vh,8px);margin:5px 0 7px}
+.v11-settings .settings label{display:flex;flex-direction:column;gap:2px;font-size:clamp(9px,2.3vh,12px)}
+.v11-settings .settings select{display:block;max-width:100%;width:100%;min-width:0;min-height:26px;font-size:clamp(11px,2.9vh,14px);padding:3px 5px}
+.v11-settings .audio-settings{gap:clamp(3px,1vh,7px)}
+.v11-settings .audio-settings label{display:flex;flex-direction:column;min-width:0;font-size:clamp(9px,2.2vh,12px);gap:2px}
+.v11-settings input[type=range]{width:100%;max-width:100%;margin:0;accent-color:#ffd364}
+#garageCanon{display:none!important}
+.garage-stage{background:radial-gradient(ellipse at 50% 38%,#615398,#182955 72%,#111c3c)}
+#garageCanvas{object-fit:contain!important;image-rendering:auto;max-width:100%}
+@media(max-height:450px) and (orientation:landscape){
+ .v11-settings-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 clamp(6px,2vw,16px);align-content:start;overflow-y:auto;max-height:97dvh}
+ .v11-settings-head{grid-column:1/-1;margin:0 0 4px}
+ .v11-settings .settings{display:grid;grid-column:1;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;margin:0;gap:5px}
+ .v11-settings .audio-settings{display:grid;grid-column:2;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;margin:0;gap:6px}
+ .v11-settings .settings label,.v11-settings .audio-settings label{font-size:clamp(9px,2.6vh,11px)}
+ .v11-settings select{font-size:12px}
+}
+@media(max-width:640px) and (orientation:landscape){
+ .v11-settings-card{gap:3px 7px;padding:5px}
+ .v11-settings .settings,.v11-settings .audio-settings{gap:3px}
+ .v11-settings-head{font-size:15px}
+ .v11-settings .settings label{font-size:9px}
+}
+
+/* v0.11.4: animate only the car inside Canvas (pedestal never floats). */
+#menuCar,#garageCanvas{animation:none!important;transform:none!important;will-change:auto!important}
+
+/* v0.11.5 original four-car splash; portrait keeps the brand and a readable start button. */
+.splash-emblem{width:clamp(105px,18vh,180px);height:clamp(105px,18vh,180px);margin:6px auto 8px;filter:drop-shadow(0 5px 12px #000a);animation:emblembounce 3.8s ease-in-out infinite}
+.splash-emblem img{width:100%;height:100%;display:block;object-fit:contain;border-radius:18%;}
+.splash-inner{max-width:92vw}
+.splash-inner .logo-tiny{font-size:clamp(17px,5.8vh,40px)}
+.splash-inner .logo-rivals{font-size:clamp(30px,9.6vh,70px)}
+.splash-inner .loader-rail{height:11px}
+.splash-inner .loading-copy{font-size:clamp(9px,2.2vh,12px);margin:4px auto}
+.splash-inner .enter-game{min-height:32px;padding:6px 12px;font-size:clamp(11px,2.8vh,15px)}
+@media(max-height:370px) and (orientation:landscape){
+ .splash-emblem{width:98px;height:98px;margin:2px auto 3px}
+ .splash-inner .logo-tiny{font-size:17px}
+ .splash-inner .logo-rivals{font-size:30px}
+ .splash-inner .flag-stripe{margin-top:5px;height:5px}
+}
+/* Soft, warm 16-bit palette and anti-aliased illustration rather than harsh pixel polygons. */
+.v11-car-stage canvas,.garage-stage canvas{image-rendering:auto}
+.garage-stage{background:radial-gradient(ellipse at 50% 36%,#6964a4,#2b285e 73%,#131c40)}
+
+/* v0.12 — official user-provided icon, fitted without duplicated branding. */
+.splash-inner{width:min(430px,90vw);display:flex;flex-direction:column;align-items:center;gap:3px}
+.splash-emblem{width:min(218px,38vh);height:min(218px,38vh);min-width:115px;min-height:115px;margin:2px auto 4px;animation:none}
+.splash-emblem img{width:100%;height:100%;object-fit:cover;border-radius:21%;box-shadow:0 8px 24px #070524ad}
+.splash-inner .loader-rail{width:85%}
+.splash-inner .enter-game{margin:2px auto 1px}
+@media(max-height:370px) and (orientation:landscape){.splash-emblem{width:128px;height:128px;min-width:0;min-height:0}}
+

@@ -1,0 +1,18 @@
+/* R44 UI UNIFICATION 1 — visual layer only; no global button/canvas rules. */
+:root {
+ --ttr-ui-surface:linear-gradient(155deg,#302659,#15172c);
+ --ttr-ui-screen:linear-gradient(145deg,#352261,#171943);
+ --ttr-ui-tile:linear-gradient(180deg,#233b8f,#0f2457);
+ --ttr-ui-selected:linear-gradient(180deg,#fff27a,#ffb820 53%,#f58a1d);
+ --ttr-ui-frame:#ffe04c;
+ --ttr-ui-border:#b0d9ff;
+ --ttr-ui-text:#fff0b4;
+ --ttr-ui-selected-text:#152451;
+ --ttr-ui-radius:2px;
+ --ttr-ui-shadow:2px 2px 0 #140e35;
+ --r44-dialog-bg:var(--ttr-ui-surface);
+ --r44-dialog-frame:var(--ttr-ui-frame);
+ --r44-dialog-border:#a99ad9;
+ --r44-dialog-tile:#352a60;
+ --r44-dialog-ink:#ffe7a4;
+}

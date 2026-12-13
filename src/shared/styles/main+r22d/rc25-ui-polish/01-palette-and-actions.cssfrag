@@ -1,0 +1,24 @@
+/* RC25 UI POLISH: final, menu-only cascade. No HUD, circuit art or vehicle shaders. */
+:root{--ttr-ui-screen:linear-gradient(145deg,#352261,#1c1635);--ttr-ui-surface:linear-gradient(155deg,#302659,#20182f);--ttr-ui-tile:linear-gradient(180deg,#49396e,#30264f);--ttr-ui-border:#e4bc62;--ttr-ui-frame:#ffe04c;--ttr-ui-text:#fff0b4;--ttr-ui-selected-text:#241d3d;--ttr-ui-radius:2px;--r44-dialog-tile:#352a60;--r44-dialog-border:#e4bc62;}
+html body #languageScreen,html body #ttrRosterModal,html body #onlineModal{background:var(--ttr-ui-screen)!important;}
+html body #languageScreen .lang-panel{background:var(--ttr-ui-surface)!important;border:2px solid var(--ttr-ui-frame)!important;border-radius:2px!important;box-shadow:0 10px 24px #100b21b0!important;}
+html body #languageScreen .lang-panel .eyebrow{color:#d7c7f5!important;}
+html body #languageScreen .language-btn{display:flex!important;align-items:center;justify-content:center;gap:6px;border-radius:2px!important;border:2px solid var(--ttr-ui-border)!important;background:var(--ttr-ui-tile)!important;color:var(--ttr-ui-text)!important;box-shadow:var(--ttr-ui-shadow)!important;font-weight:900;}
+html body #languageScreen .language-btn:is(:focus-visible,:active){background:var(--ttr-ui-selected)!important;border-color:#fffad5!important;color:var(--ttr-ui-selected-text)!important;text-shadow:none!important;}
+html body #languageScreen .language-btn .ttr-lang-flag{width:clamp(23px,6vh,36px);height:auto;flex:none;}
+/* Career, collection, garage and online: neutral/secondary controls all share the approved tile. */
+html body #careerScreen.c19 button:not(.primary),html body #garageScreen .garage-header button,html body #ttrRosterModal .ttr-roster-tab,html body #ttrRosterModal .ttr-roster-card,html body #ttrRosterModal #ttrRosterClose,html body #onlineModal .online-panel button:not(#onlineStart),html body #onlineChoiceLayer .ttr-online-choice-box button,html body #onlineChoiceLayer .r44-car-picker button{
+ background:var(--ttr-ui-tile)!important;border:2px solid var(--ttr-ui-border)!important;border-radius:2px!important;color:var(--ttr-ui-text)!important;box-shadow:var(--ttr-ui-shadow)!important;}
+html body #careerScreen.c19 button.primary,html body #careerScreen.c19 button:not(:disabled):active,html body #careerScreen.c19 button:focus-visible,html body #ttrRosterModal :is(.ttr-roster-tab[aria-pressed=true],.ttr-roster-card.active),html body #onlineModal .online-panel button[aria-pressed=true],html body #onlineChoiceLayer .ttr-online-choice-box button[aria-pressed=true],html body #onlineChoiceLayer .r44-car-picker button[aria-pressed=true],html body #onlineModal #onlineStart:not(:disabled){background:var(--ttr-ui-selected)!important;border-color:#fffad5!important;color:var(--ttr-ui-selected-text)!important;text-shadow:none!important;-webkit-text-stroke:0!important;}
+html body #ttrRosterModal .ttr-roster-card.active :is(strong,b,span,small){color:inherit!important;}
+html body #careerScreen.c19 :is(.c19-objective,.c19-stats div,.c19-mission-list article,.c19-event-map,.c19-preview),html body #ttrRosterModal .ttr-roster-detail,html body #garageScreen #garageCanvas{background:linear-gradient(145deg,#3b305c,#221a38)!important;border-color:var(--ttr-ui-border)!important;border-radius:2px!important;}
+html body #careerScreen.c19 .c19-objective.done,html body #careerScreen.c19 .c19-mission-list article.done{border-color:#65d2a3!important;}
+html body #careerScreen.c19 .c19-panel{border-color:var(--ttr-ui-frame)!important;}
+html body #c19Reward .c19-reward-card{background:var(--ttr-ui-surface)!important;border-radius:2px!important;}
+html body #ttrRosterModal .ttr-roster-detail .ttr-roster-img{background:#211832!important;border-radius:2px!important;}
+html body #onlineModal .online-panel,html body #onlineChoiceLayer .ttr-online-choice-box,html body #onlineChoiceLayer .r44-car-picker{background:var(--ttr-ui-surface)!important;border:2px solid var(--ttr-ui-frame)!important;border-radius:2px!important;}
+html body #onlineChoiceLayer{background:#17132bd9!important;}
+html body #onlineModal .online-main>:is(.online-config,.online-room),html body #onlineModal .online-panel :is(input,select,.online-member){background:#32284e!important;border-color:var(--ttr-ui-border)!important;border-radius:2px!important;color:var(--ttr-ui-text)!important;}
+html body #onlineModal .online-panel :is(button,input,select):disabled{opacity:.55!important;}
+html body #onlineModal .online-panel #onlineStart:disabled{background:var(--ttr-ui-tile)!important;color:var(--ttr-ui-text)!important;border:2px solid var(--ttr-ui-border)!important;}
+html body #onlineModal .online-panel .r44-quality[data-quality=good]{color:#71df9b!important;}html body #onlineModal .online-panel .r44-quality[data-quality=medium]{color:#ffcb62!important;}html body #onlineModal .online-panel .r44-quality[data-quality=poor]{color:#ff8181!important;}

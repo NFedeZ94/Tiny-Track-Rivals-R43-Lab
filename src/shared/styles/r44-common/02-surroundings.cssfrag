@@ -1,0 +1,17 @@
+/* Top-level surroundings: never recolor the actual track maps or vehicle canvases. */
+html body #trackSelect,html body #garageScreen{background:var(--ttr-ui-screen)!important;}
+html body #trackSelect .ttr-track-panel,html body #garageScreen .garage-panel,
+html body #raceConfig .ttr-mode-config-card,html body #loadingTrack .circuit-load-card,
+html body #ttrGarageLoading .ttr-garage-load-card,html body #retroSettings .v11-settings-card,
+html body #retroSettings .ttr-settings-choice-box,html body :is(#r24Panel,#r28Panel,#r29Panel,#r30Panel,#r31Panel) .r24-card,
+html body #r24Panel .r24-card.r44-tutorial-welcome,html body #pauseOverlay .pause-card{
+ background:var(--ttr-ui-surface)!important;border:2px solid var(--ttr-ui-frame)!important;
+ border-radius:var(--ttr-ui-radius)!important;box-shadow:0 12px 40px #0009!important;
+}
+html body :is(#raceConfig,#ttrGarageLoading,#r24Panel,#r28Panel,#r29Panel,#r30Panel,#r31Panel){background:#17132bd9!important;}
+html body #loadingTrack{background:var(--ttr-ui-screen)!important;}
+html body #trackSelect .ttr-track-preview,html body #garageScreen :is(.garage-stage,.garage-list),
+html body #loadingTrack :is(.circuit-load-side,.ttr-loading-guide),html body #r29Panel .r29-preview,
+html body #r28Panel .r24-card :is(.r28-tile,.r28-list-row),html body #r24Panel .r24-welcome{
+ background:var(--r44-dialog-tile)!important;border-color:var(--r44-dialog-border)!important;border-radius:var(--ttr-ui-radius)!important;
+}

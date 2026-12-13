@@ -1,0 +1,26 @@
+/* Custom game-owned dropdown. Native selects remain hidden as the sole state source. */
+html body select[data-rc25-select]{display:none!important;}
+html body .rc25-select-trigger{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;width:100%!important;min-width:0!important;min-height:clamp(24px,7vh,38px)!important;padding:3px 7px!important;background:var(--ttr-ui-tile)!important;color:var(--ttr-ui-text)!important;border:1px solid var(--ttr-ui-border)!important;border-radius:2px!important;font:700 clamp(10px,2.7vh,14px)/1.2 system-ui!important;text-align:left!important;}
+html body .rc25-select-trigger .rc25-select-value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+html body .rc25-select-trigger:disabled{opacity:.5!important;}
+html body .rc25-select-layer{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;box-sizing:border-box;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:#130e24de;}
+html body .rc25-select-card{box-sizing:border-box;display:flex;flex-direction:column;gap:6px;width:min(92%,660px);max-height:100%;padding:8px;background:var(--ttr-ui-surface);border:2px solid var(--ttr-ui-frame);border-radius:2px;min-height:0;color:var(--ttr-ui-text);}
+html body .rc25-select-card header{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+html body .rc25-select-card h3{margin:0;color:var(--ttr-ui-text);font:900 clamp(13px,3.8vh,20px)/1.2 system-ui;}
+html body .rc25-select-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;overflow:auto;min-height:0;overscroll-behavior:contain;touch-action:pan-y;}
+html body .rc25-select-card[data-long=true] .rc25-select-options{grid-template-columns:minmax(0,1fr);}
+html body .rc25-select-card button{min-height:clamp(29px,9vh,44px);padding:5px 8px;background:var(--ttr-ui-tile);color:var(--ttr-ui-text);border:1px solid var(--ttr-ui-border);border-radius:2px;font:700 clamp(10px,3vh,16px)/1.22 system-ui;white-space:normal;text-align:center;}
+html body .rc25-select-card button[aria-pressed=true]{background:var(--ttr-ui-selected);color:var(--ttr-ui-selected-text);border-color:#fffad5;}
+html body .rc25-select-card button:disabled{color:#c3b6d6;opacity:.65;}
+html body .rc25-select-card button:focus-visible{outline:2px solid #fffad5;outline-offset:1px;}
+html body .r45-board-filters .rc25-select-trigger{flex:1 1 0;}
+/* Explicitly scoped, avoid all gameplay controls. */
+html body #careerScreen.c19 .rc25-stat-icon{font-size:clamp(15px,4.5vh,24px);color:#cab5eb;line-height:1;}
+/* Orientation, time trial and preparation dialogs use the same menu palette. */
+html body #orientationLock{background:var(--ttr-ui-screen)!important;}
+html body .ttr-trial-menu{background:#17132be8!important;}
+html body .ttr-trial-menu .trial-menu-panel,html body #raceConfig .ttr-mode-config-card{background:var(--ttr-ui-surface)!important;border:2px solid var(--ttr-ui-frame)!important;border-radius:2px!important;}
+html body .ttr-trial-menu :is(.trial-columns section,.trial-record,.ttr-ghost-field){background:#392e58!important;border-color:var(--ttr-ui-border)!important;border-radius:2px!important;}
+html body .ttr-trial-menu :is(.menu-row button:not(.primary),.ttr-ghost-choices button:not([aria-pressed=true])),html body #raceConfig .ttr-mode-fields button:not([aria-pressed=true]):not(.primary){background:var(--ttr-ui-tile)!important;border-color:var(--ttr-ui-border)!important;border-radius:2px!important;color:var(--ttr-ui-text)!important;}
+html body .ttr-trial-menu .ttr-ghost-choices button[aria-pressed=true],html body #raceConfig .ttr-mode-fields button[aria-pressed=true]{background:var(--ttr-ui-selected)!important;border-color:#fffad5!important;color:var(--ttr-ui-selected-text)!important;}
+

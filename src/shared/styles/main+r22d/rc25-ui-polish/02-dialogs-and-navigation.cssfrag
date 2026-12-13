@@ -1,0 +1,25 @@
+/* Other application dialogs; keep art, rarity swatches, warning and confirmation states. */
+html body :is(#r24Panel,#r28Panel,#r29Panel,#r30Panel,#r31Panel) .r24-card,html body #retroSettings .v11-settings-card,html body .r45-rewards-panel .r45-rewards-card,html body .r45-board .r45-board-card,html body #retroSettings .ttr-settings-choice-box{background:var(--ttr-ui-surface)!important;border:2px solid var(--ttr-ui-frame)!important;border-radius:2px!important;box-sizing:border-box!important;}
+html body .r45-rewards-panel .r45-rewards-card{width:min(94%,900px)!important;max-width:100%!important;min-width:0!important;max-height:100%!important;}
+html body .r45-rewards-panel .r45-rewards-body{overflow:auto!important;}
+html body .r45-rewards-panel .r45-rewards-garage{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+html body :is(.r45-rewards-card,.r45-board-card,.r24-card) :is(.r45-rewards-tile,.r45-rewards-rank,.r28-tile,.r28-list-row,.r30-event,.r31-note,.r45-board-row,.r45-archive-row){background:#392e58!important;border-color:var(--ttr-ui-border)!important;border-radius:2px!important;}
+html body :is(.r45-rewards-card,.r45-board-card,.r24-card) button:not(.r24-primary):not([aria-pressed=true]):not(.r29-avatar-grid button):not(.ttr-choice-danger){background:var(--ttr-ui-tile)!important;border-color:var(--ttr-ui-border)!important;border-radius:2px!important;color:var(--ttr-ui-text)!important;}
+html body :is(.r45-rewards-card,.r45-board-card,.r24-card) button[aria-pressed=true]:not(.r29-avatar-grid button),html body .r24-card .r24-primary{background:var(--ttr-ui-selected)!important;color:var(--ttr-ui-selected-text)!important;border-color:#fffad5!important;text-shadow:none!important;}
+/* One navigation action; keep the original handlers and meaning. */
+html body [data-rc25-nav-hidden],html body #trackSelect #trackSelectClose,html.r44-embedded body #onlineModal #r24MainReturn{display:none!important;}
+html body :is(.r24-card,#retroSettings,#onlineChoiceLayer,#ttrRosterModal,.r45-board-card,.r45-rewards-card) .rc25-back-label{width:auto!important;min-width:clamp(70px,13vw,118px)!important;max-width:none!important;height:auto!important;min-height:clamp(24px,7vh,38px)!important;padding:4px 8px!important;white-space:nowrap!important;font:900 clamp(10px,2.7vh,15px)/1.15 system-ui!important;}
+html body #onlineChoiceLayer .ttr-online-choice-box{position:relative!important;box-sizing:border-box!important;max-width:94vw!important;max-height:94dvh!important;overflow:auto!important;}
+html body #onlineChoiceLayer .ttr-online-choice-box h3{padding-right:clamp(92px,17vw,144px)!important;}
+html body #careerScreen.c19 .c19-foot:empty{display:none!important;}
+html body #careerScreen.c19 .c19-collection{grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-template-rows:repeat(4,minmax(0,1fr))!important;gap:clamp(3px,.7vw,7px)!important;}
+html body #careerScreen.c19 .c19-collection button{min-height:0!important;display:flex!important;justify-content:flex-start!important;align-items:center!important;padding:3px!important;gap:3px!important;font-size:clamp(8px,2.5vh,14px)!important;overflow:hidden!important;}
+html body #careerScreen.c19 .c19-collection button .rc25-car-name{flex:1;min-width:0;white-space:normal;overflow-wrap:normal;color:inherit!important;}
+html body #careerScreen.c19 .c19-collection button .rc25-car-thumb{width:clamp(24px,5.9vw,66px);height:clamp(20px,11vh,48px);object-fit:contain;flex:0 0 auto;}
+html body #careerScreen.c19 .c19-collection button:disabled{opacity:1!important;color:#c4b8db!important;}
+html body #careerScreen.c19 .c19-collection button:disabled .rc25-car-thumb{filter:grayscale(.45) brightness(.68);}
+html body #careerScreen.c19 .c19-collection button .rc25-car-state{flex:none;color:#ffe7a4!important;}
+html body #careerScreen.c19 .c19-picker{gap:4px!important;min-width:0;}
+html body #careerScreen.c19 .c19-picker .rc25-car-thumb{width:clamp(38px,9vw,100px);height:clamp(28px,11vh,55px);object-fit:contain;flex:none;}
+html body #careerScreen.c19 .c19-picker span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;}
+html body #careerScreen.c19 .c19-picker button{font-family:system-ui!important;font-size:clamp(15px,4.6vh,26px)!important;line-height:1!important;flex:none;}

@@ -1,0 +1,10 @@
+/* R44 car set picker: same arcade surfaces; only the four displayed thumbnails load. */
+html body #onlineChoiceLayer .r44-car-picker{box-sizing:border-box;width:min(92vw,640px)!important;max-height:90vh!important;overflow:auto;background:var(--ttr-ui-surface)!important;border:2px solid var(--ttr-ui-frame)!important;border-radius:var(--ttr-ui-radius)!important;padding:clamp(8px,2vh,14px)!important;}
+html body #onlineChoiceLayer .r44-car-page-nav{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:8px;margin:6px 0;color:#ffe7a4;text-align:center;font-weight:800;font-size:clamp(11px,3vh,17px);}
+html body #onlineChoiceLayer .r44-car-picker .cars{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;touch-action:pan-y;max-height:none!important;overflow:visible!important;}
+html body #onlineChoiceLayer .r44-car-picker :is(.cars button,.r44-car-page-nav button,.ttr-online-choice-close){background:var(--ttr-ui-tile)!important;border:2px solid var(--ttr-ui-border)!important;border-radius:var(--ttr-ui-radius)!important;color:var(--ttr-ui-text)!important;box-shadow:var(--ttr-ui-shadow)!important;}
+html body #onlineChoiceLayer .r44-car-picker .cars button{display:flex!important;align-items:center;justify-content:flex-start;gap:8px;min-width:0;min-height:clamp(42px,16vh,72px);padding:4px 8px;text-align:left;font-size:clamp(11px,3.2vh,17px);}
+html body #onlineChoiceLayer .r44-car-picker .cars button[aria-pressed=true]{background:var(--ttr-ui-selected)!important;border-color:#fffad5!important;color:var(--ttr-ui-selected-text)!important;text-shadow:none!important;-webkit-text-stroke:0!important;}
+html body #onlineChoiceLayer .r44-car-picker button:disabled{opacity:.5!important;}html body #onlineChoiceLayer .r44-car-picker button:focus-visible{outline:2px solid #fffad5;outline-offset:1px;}
+.r44-online-car-thumb{width:clamp(36px,12vh,60px);height:clamp(28px,10vh,48px);object-fit:contain;flex:none;pointer-events:none;}.r44-car-picker .cars button span{min-width:0;overflow-wrap:anywhere;}
+
