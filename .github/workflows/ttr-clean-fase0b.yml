@@ -1,0 +1,165 @@
+name: TTR FASE 0B - completamento rete di sicurezza (NON PUBBLICARE)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ttr-clean-fase0b
+  cancel-in-progress: false
+jobs:
+  safety:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: 26e95a5c390f2ff27549d25d895a291e51fcb5d5
+          persist-credentials: true
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verifica baseline e golden senza aggiornamenti
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/fase0b-report"
+          mkdir -p "$report"
+          test "$(git rev-parse HEAD)" = 26e95a5c390f2ff27549d25d895a291e51fcb5d5
+          test "$(git ls-remote --heads origin refs/heads/ttr-clean-fase0 | cut -f1)" = 26e95a5c390f2ff27549d25d895a291e51fcb5d5
+          test "$(git ls-remote --heads origin refs/heads/ttr-clean-development | cut -f1)" = 7438428bfd721f6758fb4eb54a3f3cad65df1c15
+          test -z "$(git ls-remote --heads origin refs/heads/ttr-clean-fase0b)"
+          node scripts/build.cjs --baseline | tee "$report/baseline.log"
+          python - <<'PARITY_PY'
+          import json,hashlib,subprocess
+          from pathlib import Path
+          m=json.loads(Path('config/runtime-map.json').read_text());r=Path('build/runtime');assert len(m['files'])==2101
+          assert {p.relative_to(r).as_posix() for p in r.rglob('*') if p.is_file()}=={e['target'] for e in m['files']}
+          for e in m['files']:
+           p=r/e['target'];assert hashlib.sha256(p.read_bytes()).hexdigest()==e['sha256'],e['target'];assert p.stat().st_size==e['bytes'],e['target'];assert bool(p.stat().st_mode&0o111)==(e['mode']=='100755'),e['target']
+          g=Path('tests/server/race/snapshot-golden.json');assert g.read_bytes()==subprocess.check_output(['git','show','HEAD:'+str(g)])
+          d=json.loads(g.read_text());assert d=={'formato1':{'snapshots':10,'bytes':22217,'sha256':'70f768a2e6de89790b8c7e77942c356ce0cfc3819e06f12e62dc928f70e9ae08'},'formato2':{'snapshots':10,'bytes':13709,'sha256':'8699da6d66a386cf4d9b5f20151ce31ea8e9cdc33bb31f27fa6340755b3c1a69'},'stati':'e2f5bb822d8e997ef1facd1cfb27a198ae1f3fcfa9cff163b948fb57b8839849'}
+          print('PASS: 2101 original paths, hashes, sizes and executable modes; golden reference unchanged')
+          PARITY_PY
+          cp tests/server/race/snapshot-golden.json "$report/snapshot-golden.json"
+          # Check the actual golden without regenerating the reference before touching tests.
+          stage=$(mktemp -d)
+          trap 'rm -rf "$stage"' EXIT
+          cp -a build/runtime/. "$stage/"
+          cp tests/server/race/verify-snapshot-golden.cjs tests/server/race/snapshot-golden.json "$stage/race/"
+          (cd "$stage/race"; env -u TTR_GOLDEN_UPDATE node --test verify-snapshot-golden.cjs) | tee "$report/golden-before.tap"
+
+      - name: Completa soltanto i due ambienti di test e misura npm test
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/fase0b-report"
+          python - "$report" <<'ADAPT_PY'
+          import json,sys
+          from pathlib import Path
+          report=Path(sys.argv[1]); changes=[]
+          p=Path('tests/server/race/verify-fix22.cjs'); s=p.read_text(); marker="test('R21A wrapper reale:"
+          assert s.count(marker)==1 and s.rstrip().endswith('});')
+          start=s.index(marker); old=s[start:]; new="test('R21A wrapper reale: retromarcia solo a bassa velocità, umani e CPU, offline e online',()=>{\n const src=fs.readFileSync(dir+'06-game-legacy.js','utf8');\n const extract=(start,end)=>{const a=src.indexOf(start),b=src.indexOf(end,a+start.length);assert(a>=0&&b>a,`Missing real function: ${start}`);return src.slice(a,b);};\n const code=[extract('function inputFor(c){','function inputForBase(c){'),extract('function cpuTrafficPace(c,ctl,cars,layerOf){','\\nfunction '),extract('function collisionSurface(c){','const ttrRaceCollisions=')].join('\\n');\n const car={id:1,speed:250,profile:{max:255}},r={mode:'race',player:{id:0},trackId:'giardino-mini-gp',cars:[car]};\n const garden=ctx.TTRGardenTrack;assert(garden&&Number.isFinite(garden.length));\n const trackPoint=p=>r.trackId==='giardino-mini-gp'?garden.point(p):K.trackPoint(p);\n const tangent=p=>r.trackId==='giardino-mini-gp'?garden.tangent(p):K.tangent(p);\n const selectTrack=id=>{r.trackId=id;const p=.15;Object.assign(car,trackPoint(p),{p,routeStableP:p,a:tangent(p)});};\n selectTrack('giardino-mini-gp');\n const sandbox=vm.createContext({race:r,get circuitId(){return r.trackId;},onlineSession:null,K,Base:K,DR:D,trackPoint,tangent,get TRACK_LENGTH(){return r.trackId==='giardino-mini-gp'?garden.length:K.TRACK_LENGTH;},isGarden:()=>r.trackId==='giardino-mini-gp',isSofa:()=>r.trackId==='sofa-loop',isSeason:()=>false,isBath:()=>r.trackId==='bagno-sprint',isMarket:()=>r.trackId==='market-rush',isBreakfast:()=>r.trackId==='colazione-turbo',shortcutNearest:K.shortcutNearest,clamp:K.clamp,inputForBase:()=>({gardenSpeedControl:true,gas:false,brake:true,steer:.2})});\n vm.runInContext(code,sandbox);\n assert(!sandbox.inputFor(car).brake);assert(!sandbox.inputFor(car).gas);\n r.player=car;assert(!sandbox.inputFor(car).brake);assert.equal(sandbox.inputFor(car).pedal,true);\n car.speed=0;assert(sandbox.inputFor(car).brake);\n car.speed=250;r.player={id:0};selectTrack('colazione-turbo');assert(!sandbox.inputFor(car).brake);\n selectTrack('giardino-mini-gp');r.mode='online';sandbox.onlineSession={members:{1:{}}};assert(!sandbox.inputFor(car).brake);assert.equal(sandbox.inputFor(car).pedal,true);\n car.speed=0;assert(sandbox.inputFor(car).brake);sandbox.onlineSession.members={};assert(!sandbox.inputFor(car).brake);car.reverseRecovery=1;assert(sandbox.inputFor(car).brake);\n});\n"
+          p.write_text(s[:start]+new)
+          changes.append({'file':str(p),'old':old,'new':new,'reason':'Complete the real inputFor fixture: actual track points, tangent, length, garden surface, traffic function, collision surface; single-car scenario, retain every previous assertion and add human service-brake checks.'})
+          p=Path('tests/server/verify-gateway.cjs'); s=p.read_text()
+          for old,new,reason in [
+           ("const ORIGIN='https://nfedez94.github.io'","const ORIGIN='http://127.0.0.1:8765'",'Current isolated gateway permits local origins only; keep allowed and rejected origin tests.'),
+           ("TTR_DATA_DIR:tmp,TTR_ALLOWED_ORIGINS:'',NODE_ENV:'production'","TTR_DATA_DIR:tmp,TTR_R45_ISOLATED:'1',TTR_ALLOWED_ORIGINS:ORIGIN,NODE_ENV:'production'",'Explicit isolated temporary database and local allowed origin, with unchanged deployment mode and assertions.')]:
+           assert s.count(old)==1,old
+           s=s.replace(old,new,1);changes.append({'file':str(p),'old':old,'new':new,'reason':reason})
+          p.write_text(s)
+          (report/'changes.json').write_text(json.dumps(changes,indent=2,ensure_ascii=False)+'\n')
+          ADAPT_PY
+          node --check tests/server/race/verify-fix22.cjs
+          node --check tests/server/verify-gateway.cjs
+          git diff --check -- tests/server/race/verify-fix22.cjs tests/server/verify-gateway.cjs
+          git diff -- tests/server/race/verify-fix22.cjs tests/server/verify-gateway.cjs > "$report/changes.diff"
+          set +e
+          TTR_TEST_REPORT_DIR="$report/after" npm test 2>&1 | tee "$report/npm-test.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          printf '%s\n' "$rc" > "$report/npm-exit.txt"
+          python - "$report" <<'SUMMARY_PY'
+          import json,re,sys
+          from pathlib import Path
+          r=Path(sys.argv[1]); prev=json.loads(Path('docs/FASE0-results.json').read_text()); after=json.loads((r/'after/server-results.json').read_text());before=prev['after'];u=(r/'after/unit.tap').read_text()
+          unit={k:int(m.group(1)) if (m:=re.search(r'^# '+k+r' (\d+)\s*$',u,re.M)) else None for k in ['tests','pass','fail','skipped','todo','cancelled']}
+          unknown=[]
+          if [x['name'] for x in before['results']]!=[x['name'] for x in after['results']]:unknown.append({'error':'Test inventory changed'})
+          for b,a in zip(before['results'],after['results']):
+           if b['total']!=a['total'] or not a['ok']:unknown.append({'file':a['name'],'before':b['total'],'after':a,'evidence':'after/'+a['log']})
+          if unit!={'tests':47,'pass':47,'fail':0,'skipped':0,'todo':0,'cancelled':0}:unknown.append({'unit':unit})
+          if int((r/'npm-exit.txt').read_text())!=0:unknown.append({'error':'npm test nonzero'})
+          for k,n in [('race-default',74),('race-extra',31),('race-all',105),('gateway',1),('online-r45',3),('golden',2)]:
+           if after['totals'][k]!={'total':n,'passed':n,'failed':0,'ok':True}:unknown.append({'group':k,'result':after['totals'][k]})
+          status='PASS' if not unknown else 'DA_DECIDERE'
+          result={'status':status,'base':'26e95a5c390f2ff27549d25d895a291e51fcb5d5','before':before,'after':after,'unitBefore':prev['unitAfter'],'unitAfter':unit,'golden':prev['golden'],'da_decidere':unknown,'deployment':'not authorized'}
+          (r/'results.json').write_text(json.dumps(result,indent=2,ensure_ascii=False)+'\n');(r/'status.txt').write_text(status+'\n');print(json.dumps(result,indent=2,ensure_ascii=False))
+          if unknown:sys.exit(1)
+          Path('docs/FASE0B-results.json').write_text((r/'results.json').read_text());Path('docs/FASE0B-changes.json').write_text((r/'changes.json').read_text());Path('docs/FASE0B.md').write_text('# FASE 0B — rete di sicurezza\n\nPASS: 158/158; no skips, TODO or cancellations.\n\nOnly the R21A sandbox and isolated gateway fixture changed. All old assertions retained; two additional service-brake assertions in the existing R21A test. Golden unchanged. See FASE0B-changes.json and FASE0B-results.json for exact before/after, full inventory and evidence. No deploy, merge or Altare.\n')
+          SUMMARY_PY
+
+      - name: Salva ramo separato soltanto dopo 158 su 158
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/fase0b-report"
+          test "$(cat "$report/status.txt")" = PASS
+          node scripts/build.cjs --baseline | tee "$report/final-byte-parity.log"
+          python - <<'PARITY_PY'
+          import json,hashlib,subprocess
+          from pathlib import Path
+          m=json.loads(Path('config/runtime-map.json').read_text());r=Path('build/runtime');assert len(m['files'])==2101
+          assert {p.relative_to(r).as_posix() for p in r.rglob('*') if p.is_file()}=={e['target'] for e in m['files']}
+          for e in m['files']:
+           p=r/e['target'];assert hashlib.sha256(p.read_bytes()).hexdigest()==e['sha256'],e['target'];assert p.stat().st_size==e['bytes'],e['target'];assert bool(p.stat().st_mode&0o111)==(e['mode']=='100755'),e['target']
+          g=Path('tests/server/race/snapshot-golden.json');assert g.read_bytes()==subprocess.check_output(['git','show','HEAD:'+str(g)])
+          d=json.loads(g.read_text());assert d=={'formato1':{'snapshots':10,'bytes':22217,'sha256':'70f768a2e6de89790b8c7e77942c356ce0cfc3819e06f12e62dc928f70e9ae08'},'formato2':{'snapshots':10,'bytes':13709,'sha256':'8699da6d66a386cf4d9b5f20151ce31ea8e9cdc33bb31f27fa6340755b3c1a69'},'stati':'e2f5bb822d8e997ef1facd1cfb27a198ae1f3fcfa9cff163b948fb57b8839849'}
+          print('PASS: 2101 original paths, hashes, sizes and executable modes; golden reference unchanged')
+          PARITY_PY
+          cmp tests/server/race/snapshot-golden.json "$report/snapshot-golden.json"
+          git diff --exit-code -- src assets config package.json scripts tests/server/race/snapshot-golden.json tests/server/race/verify-snapshot-golden.cjs tests/server/race/verify-r45-online.cjs
+          python - <<'FILES_PY'
+          import subprocess
+          expected={'tests/server/race/verify-fix22.cjs','tests/server/verify-gateway.cjs','docs/FASE0B.md','docs/FASE0B-changes.json','docs/FASE0B-results.json'}
+          actual=set(subprocess.check_output(['git','diff','--name-only'],text=True).splitlines())|set(subprocess.check_output(['git','ls-files','--others','--exclude-standard'],text=True).splitlines())
+          assert actual==expected,(actual,expected)
+          FILES_PY
+          test "$(git ls-remote --heads origin refs/heads/ttr-clean-fase0 | cut -f1)" = 26e95a5c390f2ff27549d25d895a291e51fcb5d5
+          test "$(git ls-remote --heads origin refs/heads/ttr-clean-development | cut -f1)" = 7438428bfd721f6758fb4eb54a3f3cad65df1c15
+          test -z "$(git ls-remote --heads origin refs/heads/ttr-clean-fase0b)"
+          git switch -c ttr-clean-fase0b
+          git add -- tests/server/race/verify-fix22.cjs tests/server/verify-gateway.cjs docs/FASE0B.md docs/FASE0B-changes.json docs/FASE0B-results.json
+          git diff --cached --check
+          git diff --cached --name-status | tee "$report/files-touched.txt"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'FASE 0B: complete isolated safety test fixtures'
+          git push origin HEAD:refs/heads/ttr-clean-fase0b
+          printf '%s\n%s\n' ttr-clean-fase0b "$(git rev-parse HEAD)" > "$report/branch.txt"
+
+      - name: Riepilogo
+        if: always()
+        shell: bash
+        run: |
+          report="$RUNNER_TEMP/fase0b-report"
+          {
+            echo '## FASE 0B - no deploy'
+            for f in status.txt branch.txt files-touched.txt final-byte-parity.log; do
+              if [ -f "$report/$f" ]; then echo "### $f"; echo '```text'; cat "$report/$f"; echo '```'; fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: REPORT-FASE0B
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TTR-FASE0B-REPORT
+          path: ${{ runner.temp }}/fase0b-report/
+          if-no-files-found: warn
