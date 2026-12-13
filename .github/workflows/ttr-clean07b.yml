@@ -1,0 +1,207 @@
+name: TTR CLEAN07B - diagnostica condivisa (NON PUBBLICARE)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ttr-clean07b
+  cancel-in-progress: false
+jobs:
+  refactor:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: c478af74c0695f095c830410f4dfbf75a0d65bbd
+          persist-credentials: true
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Estrai diagnostica e verifica parita
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/clean07b-report"
+          mkdir -p "$report"
+          test "$(git rev-parse HEAD)" = c478af74c0695f095c830410f4dfbf75a0d65bbd
+          test "$(git ls-remote --heads origin refs/heads/clean07-engine-sections | cut -f1)" = "$(git rev-parse HEAD)"
+          test -z "$(git ls-remote --heads origin refs/heads/clean07b-shared-diagnostics)"
+          cat > "$RUNNER_TEMP/clean07b-migrate.py" <<'PY_MIGRATE'
+          #!/usr/bin/env python3
+          import hashlib, json, re, sys
+          from pathlib import Path
+          BASE='c478af74c0695f095c830410f4dfbf75a0d65bbd'
+          SHARED='src/shared/diagnostics/perf-metrics'
+          GROUPS=[('empty-perf',['emptyPerf']),('record-and-summarize',['recordPerf','summarizePerf']),('public-car',['perfPublicCar'])]
+          CLIENTS=['main','r22d']
+          def digest(data): return hashlib.sha256(data).hexdigest()
+          def replace_once(s,old,new):
+              if s.count(old)!=1: raise RuntimeError('Expected exactly one marker: '+old[:100])
+              return s.replace(old,new,1)
+          def partition(data):
+              cursor=0; result=[]
+              for name, funcs in GROUPS:
+                  pattern=b''.join(rb'^function '+f.encode()+rb'\([^\r\n]*\r?\n' for f in funcs)
+                  hits=list(re.finditer(pattern,data,re.M))
+                  if len(hits)!=1: raise RuntimeError(f'{name}: expected one complete function group, got {len(hits)}')
+                  hit=hits[0]
+                  if hit.start()<=cursor: raise RuntimeError('Invalid extraction order')
+                  result.extend([(None,data[cursor:hit.start()]),(name,hit.group())]); cursor=hit.end()
+              result.append((None,data[cursor:])); assert all(x[1] for x in result)
+              assert b''.join(x[1] for x in result)==data
+              return result
+
+          def migrate(root,report):
+              root=Path(root); report=Path(report); report.mkdir(parents=True,exist_ok=True)
+              p=root/'config/runtime-map.json'; manifest=json.loads(p.read_text()); entries=manifest['files']; original=json.loads(p.read_text()); shared={}; stats=[]
+              for client in CLIENTS:
+                  logical=f'src/client/{client}/core/06-game-legacy.js'; matches=[e for e in entries if e['source']==logical]
+                  if len(matches)!=1: raise RuntimeError(logical)
+                  e=matches[0]; old_parts=e['parts']; assert len(old_parts)==14
+                  old_bytes=b''.join((root/x).read_bytes() for x in old_parts); assert digest(old_bytes)==e['sha256']
+                  first=old_parts[0]; assert first.endswith('/01-state-diagnostics.jsfrag'); first_path=root/first
+                  parts=partition(first_path.read_bytes()); new=[]; local_number=0
+                  for name,content in parts:
+                      if name is None:
+                          local_number+=1; rel=first[:-len('.jsfrag')]+f'-{local_number:02}.jsfrag'
+                          dst=root/rel; assert not dst.exists(); dst.write_bytes(content)
+                      else:
+                          rel=f'{SHARED}/{name}.jsfrag'; dst=root/rel
+                          if name in shared:
+                              assert shared[name]==content and dst.read_bytes()==content, f'Divergent function: {name}'
+                          else:
+                              assert not dst.exists(); dst.parent.mkdir(parents=True,exist_ok=True); dst.write_bytes(content); shared[name]=content
+                      new.append(rel)
+                  e['parts']=new+old_parts[1:]; assert b''.join((root/x).read_bytes() for x in e['parts'])==old_bytes
+                  first_path.unlink(); stats.append({'client':client,'target':e['target'],'beforeParts':14,'afterParts':len(e['parts']),'sha256':e['sha256']})
+              assert set(shared)=={g[0] for g in GROUPS}
+              for old,new in zip(original['files'],entries):
+                  assert {k:v for k,v in old.items() if k!='parts'}=={k:v for k,v in new.items() if k!='parts'}
+                  if old['source'] not in [f'src/client/{c}/core/06-game-legacy.js' for c in CLIENTS]: assert old==new
+              p.write_text(json.dumps(manifest,indent=2,ensure_ascii=False)+'\n')
+              b=root/'scripts/build.cjs'; s=b.read_text(); s=replace_once(s,"    const fragments = entry.parts;", "    const fragments = entry.parts;\n    const sharedPerfParts = new Set(['empty-perf','record-and-summarize','public-car'].map(n=>'src/shared/diagnostics/perf-metrics/'+n+'.jsfrag'));\n    const canSharePerf = ['site/js/06-game-legacy.js','site/lab-r22d/js/06-game-legacy.js'].includes(entry.target);")
+              s=replace_once(s,"!p.startsWith(entry.source.slice(0,-3)+'/')", "!(p.startsWith(entry.source.slice(0,-3)+'/') || (canSharePerf && sharedPerfParts.has(p)))"); b.write_text(s)
+              for rel in ['scripts/validate.sh','package.json']:
+                  p=root/rel; s=p.read_text(); s=replace_once(s,'node --test tests/race-gate-probe.test.cjs','node --test tests/race-gate-probe.test.cjs tests/perf-metrics.test.cjs'); p.write_text(s)
+              docs='''\n## CLEAN07B — shared diagnostics\n\nThe active clients now share four diagnostic functions stored in `src/shared/diagnostics/perf-metrics/`. They are independent of game state, DOM, network and assets; `recordPerf` mutates only the explicitly supplied bucket. Build inserts their original declarations at their original locations, so all emitted runtime bytes, offline hashes, replay workers and server contracts remain unchanged. These are independently testable source functions, not new browser modules. The remaining legacy closure is unchanged. See `docs/CLEAN07B.md`.\n'''
+              for rel in ['README.md','AGENTS.md','docs/ROADMAP.md']:
+                  p=root/rel; p.write_text(p.read_text()+docs)
+              (root/'docs/CLEAN07B.md').write_text('# CLEAN07B — shared diagnostics\n'+docs+'\nRun `npm test` for both the race-gate probe and diagnostic characterization tests. Do not edit generated runtime. A deliberate future runtime change requires review of offline manifest, cache and certification compatibility.\n')
+              (report/'clean07b-metrics.json').write_text(json.dumps({'status':'PREPARED','base':BASE,'functions':sum((x[1] for x in GROUPS),[]),'engines':stats,'sharedBytes':sum(map(len,shared.values())),'runtimeChanges':0},indent=2)+'\n')
+              print('PASS: shared diagnostic functions; exact engine byte reconstruction')
+          if __name__=='__main__': migrate(sys.argv[1],sys.argv[2])
+          PY_MIGRATE
+          cat > tests/perf-metrics.test.cjs <<'JS_TEST'
+          'use strict';
+          const {test}=require('node:test');
+          const assert=require('node:assert/strict');
+          const fs=require('node:fs');
+          const path=require('node:path');
+          const vm=require('node:vm');
+          const base=path.join(__dirname,'../src/shared/diagnostics/perf-metrics');
+          const files=['empty-perf','record-and-summarize','public-car'];
+          const src=files.map(n=>fs.readFileSync(path.join(base,n+'.jsfrag'),'utf8')).join('');
+          const {emptyPerf,recordPerf,summarizePerf,perfPublicCar}=vm.runInNewContext(src+'\n({emptyPerf,recordPerf,summarizePerf,perfPublicCar})',{});
+          const plain=x=>JSON.parse(JSON.stringify(x));
+          test('new buckets independent; empty summary null',()=>{const a=emptyPerf(),b=emptyPerf();assert.equal(summarizePerf(a),null);a.bins[0]++;a.slowFrames.push(1);assert.deepEqual(plain(b.bins),[0,0,0,0,0,0]);assert.equal(b.slowFrames.length,0);});
+          test('FPS and simulation counters',()=>{const a=emptyPerf();for(let i=0;i<60;i++)recordPerf(a,1/60,2,3,1);const s=summarizePerf(a);assert.equal(s.frames,60);assert.equal(s.seconds,1);assert.equal(s.fps,60);assert.equal(s.simMs,2);assert.equal(s.renderJsMs,3);assert.equal(s.simulationSteps,60);assert.equal(s.framesOver40ms,0);});
+          test('frame bins and strict slow thresholds',()=>{const a=emptyPerf();for(const ms of [18,25,35,40,45,60,61])recordPerf(a,ms/1000,1,1,1,{mode:'race'});assert.deepEqual(plain(a.bins),[1,1,1,2,1,1]);assert.equal(a.slow,3);assert.equal(a.slowFrames.length,4);assert.equal(a.maxFrameMs,61);assert.equal(a.slowFrames[0].mode,'race');});
+          test('slow-frame report capped at 160',()=>{const a=emptyPerf();for(let i=0;i<170;i++)recordPerf(a,.05,1,2,2,{lap:1});assert.equal(a.slowFrames.length,160);assert.equal(a.slowFramesDropped,10);assert.equal(a.slow,170);assert.equal(a.steps,340);});
+          test('no details means no slow-frame records',()=>{const a=emptyPerf();recordPerf(a,.05,1,2,3);assert.equal(a.slow,1);assert.equal(a.slowFrames.length,0);assert.equal(a.slowFramesDropped,0);});
+          test('public vehicle report strips private fields, computes means, retains input',()=>{const input={id:'scatto',sum:45,seconds:2,_private:12,shortcutSpeed:{ramp:{entry:{samples:2,sum:51,min:24,max:27,slowSamples:1}}},gardenSurfaces:{wet:{seconds:2,sum:30,min:10,max:20}}};const before=JSON.stringify(input);const p=perfPublicCar(input);assert.equal(p._private,undefined);assert.equal(p.id,'scatto');assert.equal(p.average,22.5);assert.deepEqual(plain(p.shortcutSpeed.ramp.entry),{samples:2,mean:25.5,min:24,max:27,slowSamples:1});assert.deepEqual(plain(p.gardenSurfaces.wet),{seconds:2,average:15,min:10,max:20});assert.equal(JSON.stringify(input),before);});
+          JS_TEST
+          python "$RUNNER_TEMP/clean07b-migrate.py" "$GITHUB_WORKSPACE" "$report" | tee "$report/migration.log"
+          node --check scripts/build.cjs
+          node --test tests/perf-metrics.test.cjs | tee "$report/perf-metrics.log"
+          node scripts/build.cjs --baseline | tee "$report/byte-parity.log"
+          node --check build/runtime/site/js/06-game-legacy.js
+          node --check build/runtime/site/lab-r22d/js/06-game-legacy.js
+          python - <<'PY_GATE'
+          import json,subprocess,hashlib
+          from pathlib import Path
+          old=json.loads(subprocess.check_output(['git','show','HEAD:config/runtime-map.json']))
+          new=json.loads(Path('config/runtime-map.json').read_text())
+          assert len(old['files'])==len(new['files'])==2101
+          for a,b in zip(old['files'],new['files']):
+              assert {k:v for k,v in a.items() if k!='parts'}=={k:v for k,v in b.items() if k!='parts'}
+              if a['target'] not in ['site/js/06-game-legacy.js','site/lab-r22d/js/06-game-legacy.js']: assert a==b
+              else: assert len(a['parts'])==14 and len(b['parts'])==20
+          root=Path('build/runtime')
+          assert {p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()}=={e['target'] for e in old['files']}
+          for e in old['files']:
+              p=root/e['target']; assert hashlib.sha256(p.read_bytes()).hexdigest()==e['sha256'],e['target']
+              assert bool(p.stat().st_mode&0o111)==(e['mode']=='100755'),e['target']
+          print('PASS: 2101 original paths, hashes and executable modes')
+          PY_GATE
+      - name: Installa browser di test
+        run: |
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+      - name: Collaudo integrale
+        run: bash scripts/validate.sh "$RUNNER_TEMP/clean07b-report"
+      - name: Crea ramo candidato solo dopo PASS
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/clean07b-report"
+          python - "$report/verdict.json" <<'PY_VERDICT'
+          import sys,json
+          v=json.load(open(sys.argv[1])); assert v['status']=='PASS_FOR_MANUAL_REVIEW' and v['browserChecks']>=188 and v['careerChecks']>=8
+          PY_VERDICT
+          test "$(git ls-remote --heads origin refs/heads/clean07-engine-sections | cut -f1)" = "$(git rev-parse HEAD)"
+          test -z "$(git ls-remote --heads origin refs/heads/clean07b-shared-diagnostics)"
+          git switch -c clean07b-shared-diagnostics
+          git add -A -- config/runtime-map.json scripts/build.cjs scripts/validate.sh package.json README.md AGENTS.md docs/ROADMAP.md docs/CLEAN07B.md src/client/main/core/06-game-legacy/ src/client/r22d/core/06-game-legacy/ src/shared/diagnostics/perf-metrics/ tests/perf-metrics.test.cjs
+          git diff --cached --check
+          git diff --cached --stat
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'CLEAN07B: share diagnostic functions with characterization tests'
+          git push origin HEAD:refs/heads/clean07b-shared-diagnostics
+          printf '%s\n%s\n' clean07b-shared-diagnostics "$(git rev-parse HEAD)" > "$report/branch.txt"
+      - name: Riepilogo
+        if: always()
+        shell: bash
+        run: |
+          report="$RUNNER_TEMP/clean07b-report"
+          {
+            echo '## CLEAN07B - validazione, nessun deploy'
+            for f in byte-parity.log perf-metrics.log verdict.json branch.txt; do
+              if [ -f "$report/$f" ]; then
+                echo "### $f"
+                echo '```text'
+                cat "$report/$f"
+                echo '```'
+              fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: REPORT-LEGGERO
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CLEAN07B-REPORT-LEGGERO
+          path: |
+            ${{ runner.temp }}/clean07b-report/clean07b-metrics.json
+            ${{ runner.temp }}/clean07b-report/migration.log
+            ${{ runner.temp }}/clean07b-report/byte-parity.log
+            ${{ runner.temp }}/clean07b-report/perf-metrics.log
+            ${{ runner.temp }}/clean07b-report/race-gate.log
+            ${{ runner.temp }}/clean07b-report/verdict.json
+            ${{ runner.temp }}/clean07b-report/branch.txt
+            ${{ runner.temp }}/clean07b-report/browser/browser-report.json
+            ${{ runner.temp }}/clean07b-report/browser-v2/browser-report.json
+          if-no-files-found: warn
+      - name: REPORT-COMPLETO
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CLEAN07B-REPORT-COMPLETO
+          path: ${{ runner.temp }}/clean07b-report/
+          if-no-files-found: warn
