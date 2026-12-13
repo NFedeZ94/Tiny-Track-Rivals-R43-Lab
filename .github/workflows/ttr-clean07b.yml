@@ -1,4 +1,4 @@
-name: TTR CLEAN07B - diagnostica condivisa (NON PUBBLICARE)
+name: TTR CLEAN07B - diagnostica condivisa FIX (NON PUBBLICARE)
 on:
   workflow_dispatch:
 permissions:
@@ -159,7 +159,12 @@ jobs:
           test -z "$(git ls-remote --heads origin refs/heads/clean07b-shared-diagnostics)"
           git switch -c clean07b-shared-diagnostics
           git add -A -- config/runtime-map.json scripts/build.cjs scripts/validate.sh package.json README.md AGENTS.md docs/ROADMAP.md docs/CLEAN07B.md src/client/main/core/06-game-legacy/ src/client/r22d/core/06-game-legacy/ src/shared/diagnostics/perf-metrics/ tests/perf-metrics.test.cjs
-          git diff --cached --check
+          # These two fragments end at an intentional split boundary, not a JS EOF.
+          # Keep the original blank lines: the runtime SHA-256 parity gate is mandatory.
+          frag_main=src/client/main/core/06-game-legacy/01-state-diagnostics-04.jsfrag
+          frag_r22d=src/client/r22d/core/06-game-legacy/01-state-diagnostics-04.jsfrag
+          git diff --cached --check -- . ":(exclude)$frag_main" ":(exclude)$frag_r22d"
+          git -c core.whitespace=blank-at-eol,space-before-tab,-blank-at-eof diff --cached --check -- "$frag_main" "$frag_r22d"
           git diff --cached --stat
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
