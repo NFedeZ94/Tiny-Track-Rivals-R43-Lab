@@ -1,0 +1,20 @@
+
+ function create(r,props,random=Math.random){for(let i=props.length-1;i>=0;i--)if(props[i].eventBall)props.splice(i,1);
+   if(!r||!TRACKS.includes(r.trackId)||!MODES.includes(r.mode)||r.trackId==='sofa-loop'&&['online','trial'].includes(r.mode))return null;
+   const fixed=r.mode==='trial',box=r.trackId==='box-di-biliardo',enhanced=!fixed&&(r.mode!=='online'||window.TTRR22Config?.environmentV2===true)&&['colazione-turbo','desk-drift','garage-grid'].includes(r.trackId),defs=enhanced?enhancedDefs(r.trackId,definitions(r.trackId,fixed)):definitions(r.trackId,fixed);
+   if(r.trackId==='bagno-sprint'&&!fixed){const T=trackFor(r.trackId);for(const [p,side] of [[.20,-42],[.55,42],[.82,-42]]){const q=offset(T,p,side);if(T.shortcutNearest&&T.shortcutNearest(q).distance<170)continue;const brush=T.brushContact(q);if(brush.u>-.20&&brush.u<1.20&&Math.abs(brush.side)<220)continue;if(T.pool&&dist(T.pool,q)<230)continue;defs.push({kind:'soap',p,...q,warning:1.6,duration:7.5,rx:62,ry:34});}}
+   if(fixed&&r.trackId==='colazione-turbo')for(const d of defs){d.duration=15;d.rx=86;d.ry=46;}
+   const balls=box?stations.map(q=>({...q,type:'box-ball',r:40,solid:true,movable:true,eventBall:true,homeX:q.x,homeY:q.y,vx:0,vy:0})):[];
+   props.push(...balls);
+   const order=box?(fixed||random()<.5?[0,1,0,1,0,1]:[1,0,1,0,1,0]):defs.map((_,i)=>i);
+   return {track:r.trackId,fixed,enhanced,random,elapsed:0,sugarNext:3+random()*2,sugar:null,sugarDecisions:{avoid:0,slow:0,accept:0},contactsByKind:{},contactSeconds:{},next:fixed?8:r.trackId==='colazione-turbo'?4+random()*2:r.trackId==='bagno-sprint'?2.5+random():r.trackId==='giardino-mini-gp'?2.5+random():r.trackId==='garage-grid'&&enhanced?2.5+random():8+random()*5,index:0,order,defs,balls,lastDeskDef:-1,lastHazardByKind:{},inkDecisions:{avoid:0,slow:0,accept:0},milkDecisions:{avoid:0,slow:0,accept:0},allBalls:props.filter(o=>o.movable&&o.type==='box-ball'),active:null,shots:0,skipped:0,impacts:0,pocketed:0,activations:0,contacts:0,soundAt:-10,log:[],serial:0,lastRemoteSerial:-1};
+ }
+ function log(s,kind,b){if(s.log.length<128)s.log.push({seq:s.serial+1,kind,t:+s.elapsed.toFixed(3),subject:b?.n??b?.kind??null,...(Number.isFinite(b?.p)?{phase:b.p,x:+b.x.toFixed(1),y:+b.y.toFixed(1)}:{}),...(b?.eventBall&&Number.isFinite(s.active?.angle)?{angle:+s.active.angle.toFixed(3)}:{})});s.serial++;}
+ function audible(r,b){return r.player&&!r.player.boxTransit&&dist(r.player,b)<950;}
+ function sound(s,r,b,SND,kind){if(s.elapsed-s.soundAt<.12||!audible(r,b))return;s.soundAt=s.elapsed;SND?.sfx(kind);}
+ function clearShot(b,r,props,a){if(b.pocketed||Math.hypot(b.vx,b.vy)>3||b.x<240||b.x>2360||b.y<205||b.y>1395)return false;
+   const cueDistance=q=>{const dx=q.x-b.x,dy=q.y-b.y,fx=Math.cos(a),fy=Math.sin(a),t=clamp(dx*fx+dy*fy,-215,-b.r);return Math.hypot(dx-fx*t,dy-fy*t);};
+   return !r.cars.some(c=>!c.done&&!c.eliminated&&!c.boxTransit&&(dist(c,b)<100||cueDistance(c)<65))&&!props.some(o=>o!==b&&o.solid&&!o.pocketed&&(dist(o,b)<b.r+(o.r||0)+5||cueDistance(o)<(o.r||0)+12));
+ }
+ // FIX18: schedule shared environmental hazards ahead of the race leader, not the human.
+ // First lap: second sprinkler only. Later laps: two distinct sprinklers, with room for acorns.

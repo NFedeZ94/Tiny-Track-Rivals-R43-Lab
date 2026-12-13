@@ -1,0 +1,7 @@
+const freeze=o=>{if(o&&typeof o==='object'&&!Object.isFrozen(o)){Object.values(o).forEach(freeze);Object.freeze(o);}return o;};
+const wrap=p=>((p%1)+1)%1;
+function point(p){const f=wrap(p)*data.points.length,i=Math.floor(f),t=f-i,a=data.points[i],b=data.points[(i+1)%data.points.length];return {x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,z:a[2]+(b[2]-a[2])*t,halfWidth:a[3]+(b[3]-a[3])*t};}
+function tangent(p){const a=point(p-.0005),b=point(p+.0005);return Math.atan2(b.y-a.y,b.x-a.x);}
+const api=freeze({...data,points:data.points.map(([x,y,z,halfWidth])=>({x,y,z,halfWidth})),point,tangent});
+if(typeof module==='object'&&module.exports)module.exports=api;else root.TTRSofaTrack=api;
+})(typeof globalThis!=='undefined'?globalThis:this);

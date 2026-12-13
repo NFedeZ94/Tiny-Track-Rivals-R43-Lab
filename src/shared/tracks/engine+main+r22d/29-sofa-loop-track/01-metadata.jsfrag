@@ -1,0 +1,4 @@
+/* TTR Sofa Loop R1B - immutable track data, preview only. */
+(function(root){
+'use strict';
+const data={"schemaVersion":1,"id":"sofa-loop","contentRevision":"fix38-sofa-cable-bottle-pillow","name":"Sofa Loop","tier":"pro","catalogOrder":8,"availability":{"offline":true,"online":false},"world":{"w":3960,"h":2100},"length":9622.2367,"laneHalf":96,

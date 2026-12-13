@@ -1,0 +1,15 @@
+
+ function definitions(id,fixed=false){const T=trackFor(id);if(!T)return [];
+   if(id==='colazione-turbo')return [[.036,-57],[.050,-54],[.065,-50]].map(([p,side])=>({kind:'milk',duration:6,warning:2,p,...offset(T,p,side),rx:98.9,ry:52.9,sourceX:625,sourceY:960}));
+   if(id==='bagno-sprint')return [{kind:'water',duration:8,warning:2.2,x:1840,y:1260,rx:88,ry:182,a:0,sourceX:1840,sourceY:801.5}];
+   if(id==='desk-drift'){const defs=[];for(const p of [.12,.67,.82])defs.push({kind:'paper',duration:6,warning:2,p,...offset(T,p,0),travel:155,len:0,r:28});for(const [p,side] of [[.16,-57],[.21,57],[.46,-57],[.585,57],[.685,-57],[.785,57],[.885,57]])defs.push({kind:'ink',duration:fixed?17:20,warning:2,p,...offset(T,p,side),rx:90,ry:49});return defs;}
+   if(id==='giardino-mini-gp')return window.Garden.events.map(e=>e.kind==='sprinkler'?{kind:e.kind,duration:5,warning:2,p:e.p,...offset(T,e.p,e.side*46),rx:72,ry:45,...Object.fromEntries(Object.entries(offset(T,e.p,e.side*(T.laneHalf+34))).filter(([k])=>k!=='a').map(([k,v])=>['source'+k.toUpperCase(),v]))}:{kind:e.kind,duration:6.5,warning:2,p:e.p,...offset(T,e.p,0),travel:112,len:0,r:31,side:e.side});
+   if(id==='garage-grid')return (fixed?[.875]:[.875,.155,.48]).map(p=>({kind:'tyre',duration:fixed?4.5:5.5,warning:2,p,...offset(T,p,0),travel:170,len:0,r:36}));
+   if(id==='sofa-loop'&&!fixed)return (T.eventPhases?.battery||[.085,.79,.89]).map((p,i)=>({kind:'battery',p,...offset(T,p,0),warning:1.5,duration:4.2,travel:150,r:17,len:52,side:i%2?1:-1})).concat([{kind:'popcorn-shower',p:T.eventPhases?.popcorn??.14,...offset(T,T.eventPhases?.popcorn??.14,0),warning:1.4,duration:2.5,rx:38,ry:27}]);
+   return [];
+ }
+ const rollingKinds=new Set(['pencil','tyre','acorn','battery','fountain-pen','paper','spring']);
+ function enhancedDefs(id,defs){const T=trackFor(id);const roll=(kind,p,r,len=0)=>({kind,p,...offset(T,p,0),warning:2,duration:5.8,travel:(T.laneHalf??T.LANE_HALF)+r+10,r,len});
+ if(id==='colazione-turbo')return [...defs,...[.22,.39,.91].flatMap(p=>[-1,1].map(side=>{const h=T.laneHalf??T.LANE_HALF??100;return {kind:'sugar',p,...offset(T,p,side*h*.60),warning:1.2,duration:3.8,rx:72,ry:h*.40,side};}))];
+ if(id==='desk-drift')return [...defs.filter(d=>d.kind!=='paper'),...[.12,.27,.39,.55,.67,.82,.91].map(p=>roll('paper',p,28))];
+ if(id==='garage-grid'){const sites=[.07,.155,.235,.32,.40,.48,.56,.63,.79,.875,.94].filter(p=>{const q=point(T,p);return T.shortcutNearest(q).distance>T.bridgeHalf+120&&Math.min(p,1-p)>.055;});return sites.flatMap((p,i)=>[{...roll('tyre',p,36),side:i%2?1:-1,duration:7.8,warning:1.55},{...roll('spring',p,21,25),side:i%2?-1:1,warning:1.55,duration:6.5},{kind:'grease-spill',p,...offset(T,p,(i%2?1:-1)*54),duration:8,warning:1.65,rx:86,ry:45}]);}return defs;}

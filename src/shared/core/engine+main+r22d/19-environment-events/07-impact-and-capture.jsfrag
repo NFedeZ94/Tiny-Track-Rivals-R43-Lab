@@ -1,0 +1,6 @@
+
+ function impact(s,r,o,SND){if(!s||!o.eventBall||o.pocketed)return;s.impacts++;sound(s,r,o,SND,'boxBall');}
+ function capture(s,r,o,p,SND){if(!s||!o.movable||o.pocketed||p.role!=='hazard')return false;
+   const dx=p.x-o.x,dy=p.y-o.y,d=Math.hypot(dx,dy);if(d>(p.rimR||p.r)+o.r+1||o.vx*dx+o.vy*dy<=0||Math.hypot(o.vx,o.vy)<12)return false;
+   o.pocketed=true;o.fallFromX=o.x;o.fallFromY=o.y;o.fallAt=s.elapsed;o.fallX=p.x;o.fallY=p.y;o.vx=o.vy=0;o.solid=false;s.pocketed++;log(s,'pocket',o);sound(s,r,p,SND,'boxPocket');return true;
+ }

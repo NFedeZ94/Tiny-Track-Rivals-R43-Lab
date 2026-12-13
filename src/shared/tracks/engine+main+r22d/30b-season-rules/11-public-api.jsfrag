@@ -1,0 +1,5 @@
+
+const registry=Object.freeze(Object.fromEntries(data.map((d,i)=>[d.id,make(d,i)])));
+const api=Object.freeze({registry,has:id=>Object.hasOwn(registry,id),get:id=>registry[id],ids:Object.freeze(Object.keys(registry))});
+if(typeof module==='object'&&module.exports)module.exports=api;else root.TTRSeason=api;
+})(globalThis);

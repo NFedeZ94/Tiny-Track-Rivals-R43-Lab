@@ -1,0 +1,28 @@
+
+ function playroomBallMotion(o,state,race,list,dt){
+    const g=440;o.vz-=g*dt;o.z+=o.vz*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;
+    if(o.z<=o.r){o.z=o.r;if(o.vz<-28&&o.bounces<4){o.vz=-o.vz*.65;o.vx*=.79;o.vy*=.79;o.bounces++;state.log.push({kind:'bounce',subject:o.kind,t:race.time,x:o.x,y:o.y,bounce:o.bounces});}else{o.vz=0;o.vx*=Math.exp(-dt*2.7);o.vy*=Math.exp(-dt*2.7);}}
+    o.x=clamp(o.x,o.r,d.world.w-o.r);o.y=clamp(o.y,o.r,d.world.h-o.r);o.spin=(o.spin||0)+dt*Math.hypot(o.vx,o.vy)/o.r;
+    for(const k of list){if(k===o||!k.solid||k.colliderOnly)continue;const dx=o.x-k.x,dy=o.y-k.y,dis=Math.hypot(dx,dy);if(dis<o.r+k.r&&dis>0&&o.z-o.r<k.r*.75){const nx=dx/dis,ny=dy/dis,vel=o.vx*nx+o.vy*ny;o.x=k.x+nx*(o.r+k.r+1);o.y=k.y+ny*(o.r+k.r+1);if(vel<0){o.vx-=1.65*vel*nx;o.vy-=1.65*vel*ny;}}}
+ }
+ function startPlayroomBall(o,state,race,SND){o.warning=false;state.activations++;state.log.push({kind:'active',subject:o.kind,t:race.time,phase:o.phase,id:o.id});if(dist(o,race.player||o)<800)SND?.sfx('rolling');const a=tangent(o.phase),normal={x:-Math.sin(a),y:Math.cos(a)},long=(hash(index,state.serial,o.companion?97:41)-.5)*155;o.z=o.r+85;o.vz=-35;o.vx=-normal.x*o.side*155+Math.cos(a)*long;o.vy=-normal.y*o.side*155+Math.sin(a)*long;o.bounces=0;}
+ function stepRace(race,list,dt,SND){
+  if(race.mode==='trial'||(race.mode==='online'&&!race.seasonAuthoritative))return;if(d.id==='laundry-slide'){stepLaundry(race,list,dt,SND);return;}if(d.id==='terrazza-veloce'){stepTerrace(race,list,dt,SND);return;}if(d.variant==='chemical-r1'){stepChem(race,list,dt,SND);return;}if(d.id==='lab-finale'){stepLab(race,list,dt,SND);return;}let state=race.seasonEvents;
+  if(!state||state.round!==(race.elim?.round||0)){state=race.seasonEvents={round:race.elim?.round||0,next:race.time+4,serial:0,active:null,log:[],activations:0,contacts:0};}
+  if(playroom&&state.companion){const o=state.companion,age=race.time-o.started;if(age>=1.3){if(o.warning)startPlayroomBall(o,state,race,SND);playroomBallMotion(o,state,race,list,dt);if(age>6.1){state.contacts+=o.contacts||0;state.log.push({kind:'ended',subject:o.kind,t:race.time,phase:o.phase,bounces:o.bounces,id:o.id});const i=list.indexOf(o);if(i>=0)list.splice(i,1);state.companion=null;}}}
+  if(state.active){const o=state.active,age=race.time-o.started;if(age<1.3){o.warning=true;return;}if(o.warning){o.warning=false;state.activations++;state.log.push({kind:'active',subject:o.kind,t:race.time,phase:o.phase});if(dist(o,race.player||o)<800)SND?.sfx('rolling');
+   if(o.bounceBody){const a=tangent(o.phase),normal={x:-Math.sin(a),y:Math.cos(a)},long=(hash(index,state.serial,41)-.5)*155;o.z=o.r+85;o.vz=-35;o.vx=-normal.x*o.side*155+Math.cos(a)*long;o.vy=-normal.y*o.side*155+Math.sin(a)*long;o.bounces=0;}}
+   if(o.bounceBody){
+    playroomBallMotion(o,state,race,list,dt);
+    if(age>6.1){state.contacts+=o.contacts||0;state.log.push({kind:'ended',subject:o.kind,t:race.time,phase:o.phase,bounces:o.bounces});const i=list.indexOf(o);if(i>=0)list.splice(i,1);state.active=null;state.next=race.time+2.7+hash(index,state.serial,state.round)*2.2;}return;
+   }
+   const f=smooth((age-1.3)/3.2);const q=offset(o.phase,o.side*(w+o.r+18-(w*(playroom?1.55:1.14))*f));o.x=q.x+(o.pushX||0);o.y=q.y+(o.pushY||0);o.pushX=(o.pushX||0)+(o.vx||0)*dt;o.pushY=(o.pushY||0)+(o.vy||0)*dt;o.spin=(o.spin||0)+dt*(playroom?10:4);
+   if(age>5.3){state.contacts+=o.contacts||0;state.log.push({kind:'ended',subject:o.kind,t:race.time,phase:o.phase});if(state.log.length>120)state.log.splice(0,2);const i=list.indexOf(o);if(i>=0)list.splice(i,1);state.active=null;state.next=race.time+2.7+hash(index,state.serial,state.round)*2.2;}return;}
+  if(race.time<state.next)return;const cars=race.cars.filter(c=>!c.done&&!c.eliminated&&!c.onBridge);const choices=[];
+  for(const p of d.eventPhases){if(p===state.lastPhase)continue;let side=hash(index,state.serial,Math.round(p*1000))<.5?-1:1;const kind=d.dynamic[state.serial%d.dynamic.length],r=kind==='bounce-ball'?34:kind==='ball'||kind==='dryer-ball'?26:kind==='pinecone'?23:kind==='toy-top'?29:19;let q=offset(p,side*(w+r+18));if(list.some(o=>o.solid&&dist(o,q)<o.r+r+12)){if(d.id!=='playroom-panic')continue;side=-side;q=offset(p,side*(w+r+18));if(list.some(o=>o.solid&&dist(o,q)<o.r+r+12))continue;}
+   const nearby=cars.filter(c=>{const eta=wrap(p-(c.routeStableP??c.p))*L/clamp(Math.abs(c.speed)||180,110,320);return eta>1.6&&eta<4.4;}).length;if(nearby)choices.push({p,side,kind,r,q,nearby});}
+  choices.sort((a,b)=>b.nearby-a.nearby||hash(index,state.serial,Math.round(a.p*1000))-hash(index,state.serial,Math.round(b.p*1000)));const v=choices[0];if(!v){state.next=race.time+.18;return;}
+  const o={id:'season-event-'+state.serial++,type:'season-'+v.kind,kind:v.kind,phase:v.p,side:v.side,x:v.q.x,y:v.q.y,a:v.q.a,r:v.r,movable:true,solid:false,seasonEvent:true,warning:true,started:race.time,vx:0,vy:0,bounceBody:v.kind==='bounce-ball',z:v.kind==='bounce-ball'?v.r+85:0,vz:0};state.lastPhase=v.p;state.active=o;list.push(o);state.log.push({kind:'warning',subject:o.kind,t:race.time,phase:o.phase});if(dist(o,race.player||o)<800)SND?.sfx('environmentWarning');
+  if(playroom&&o.bounceBody){state.ballWave=(state.ballWave||0)+1;if(state.ballWave%2===0&&!state.companion){for(const dp of [.018,-.018,.027]){const phase=wrap(o.phase+dp),side=o.side,q=offset(phase,side*(w+30+18));if(list.some(k=>k.solid&&dist(k,q)<k.r+42))continue;const second={...o,id:o.id+'-companion',phase,side,x:q.x,y:q.y,a:q.a,r:30,z:115,started:race.time+.65,companion:true};state.companion=second;list.push(second);state.log.push({kind:'warning',subject:second.kind,t:race.time,phase,id:second.id});break;}}}
+
+ }

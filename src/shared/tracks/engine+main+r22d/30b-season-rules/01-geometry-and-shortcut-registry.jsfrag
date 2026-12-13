@@ -1,0 +1,36 @@
+/* TTR season one, track-local geometry, events and racing intelligence.
+ * Shared physics: every driver uses the native core steering, brake and collision solver.
+ * The route verifier never moves a car except by the normal recovery callback. */
+(function(root){'use strict';
+const Physics=typeof module==='object'&&module.exports?require('./01-core.js'):root.TTRCore;
+const data=typeof module==='object'&&module.exports?require('./30-season-tracks.js'):root.TTRSeasonData;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),wrap=p=>((p%1)+1)%1,delta=(a,b)=>wrap(b-a+.5)-.5;
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),angle=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
+const smooth=u=>{u=clamp(u,0,1);return u*u*(3-2*u);};
+const hash=(a,b,c)=>{let x=(Math.imul(a+1,73856093)^Math.imul(b+1,19349663)^Math.imul(c+1,83492791))>>>0;x=Math.imul(x^(x>>>16),0x45d9f3b)>>>0;x=Math.imul(x^(x>>>16),0x45d9f3b)>>>0;return ((x^(x>>>16))>>>0)/4294967296;};
+function project(q,a,b){const dx=b.x-a.x,dy=b.y-a.y,u=clamp(((q.x-a.x)*dx+(q.y-a.y)*dy)/(dx*dx+dy*dy||1),0,1),x=a.x+dx*u,y=a.y+dy*u;return {x,y,u,distance:Math.hypot(q.x-x,q.y-y),a:Math.atan2(dy,dx)};}
+function make(d,index){
+ const playroom=d.id==='playroom-panic', refined=true;
+ const P=d.points.map(([x,y,z,halfWidth])=>({x,y,z,halfWidth})),N=P.length,L=d.length,w=d.laneHalf;
+ const point=p=>{const f=wrap(p)*N,i=Math.floor(f),u=f-i,a=P[i],b=P[(i+1)%N];return {x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,z:0,halfWidth:w};};
+ const tangent=p=>{const a=point(p-.0005),b=point(p+.0005);return Math.atan2(b.y-a.y,b.x-a.x);};
+ const offset=(p,x)=>{const a=tangent(p),q=point(p);return {x:q.x-Math.sin(a)*x,y:q.y+Math.cos(a)*x,a};};
+ function roadNear(q,p,window=.021){let best={distance:Infinity};const i0=Math.floor(wrap(p)*N),span=Math.ceil(window*N);for(let j=i0-span;j<=i0+span;j++){const i=(j%N+N)%N,n=project(q,P[i],P[(i+1)%N]);if(n.distance<best.distance)best={...n,p:wrap((i+n.u)/N),halfWidth:w,z:0};}return best;}
+ const shortcuts=d.shortcuts.map((s,k)=>{const samples=s.points.map(([x,y,z])=>({x,y,z})),cum=[0];for(let i=1;i<samples.length;i++)cum.push(cum.at(-1)+dist(samples[i-1],samples[i]));const length=cum.at(-1);
+  function near(q){let best={distance:Infinity};for(let i=0;i<samples.length-1;i++){const n=project(q,samples[i],samples[i+1]);if(n.distance<best.distance)best={...n,t:(cum[i]+n.u*(cum[i+1]-cum[i]))/length};}return best;}
+  function at(t){const x=clamp(t,0,1)*length;let i=0;while(i<samples.length-2&&cum[i+1]<x)i++;const a=samples[i],b=samples[i+1],f=(x-cum[i])/(cum[i+1]-cum[i]);return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,z:a.z+(b.z-a.z)*f};}
+  return Object.freeze({...s,k,samples,s:samples,near,at,length});});
+ const closestBranch=q=>shortcuts.reduce((best,s)=>{const n=s.near(q);return n.distance<best.distance?{...n,branch:s}:best;},{distance:Infinity});
+ const textureZone=playroom?{from:.20,to:.225,kind:'rails'}:d.theme==='terrace'?{from:.30,to:.325,kind:'hose'}:null;
+ const track=Object.freeze({...d,points:P,point,tangent,offset,textureZone,shortcuts,entry:shortcuts[0].entry,exit:shortcuts[0].exit,shortcutSamples:shortcuts[0].samples,shortcutNearest:closestBranch,shortcutPoint:shortcuts[0].at,bridgeHalf:shortcuts[0].halfWidth,props:d.props,movable:[],clipBump:c=>c.seasonBump>0?Math.sin(Math.PI*clamp(c.seasonBump/.18,0,1))*4:0});
+ const snapshot=(c,p,centre=false)=>{const q=centre?point(p):c;return {x:q.x,y:q.y,a:centre?tangent(p):c.a,p:wrap(p),laps:c.lapsCompleted||0,flags:(c.flags||[false,false,false]).slice(),elimDistance:c.elimDistance};};
+ function fits(c,b,s,margin=0){const e=angle(c.a,b.a),size=Math.abs(Math.sin(e))*(c.length||58)/2+Math.abs(Math.cos(e))*(c.width||40)/2;return b.distance+size<=s.halfWidth+margin;}
+ function clear(c){c.seasonBranch=null;c.seasonCandidate=null;c.seasonOffSafe=null;c.seasonAim=null;c.seasonPlan=null;c.onBridge=false;}
+ function restoreBefore(c){const safe=c.seasonBranch?.safe||c.seasonCandidate?.safe||c.seasonOffSafe;if(safe){c.routePinch={phase:safe.p,safe};c.offtrackEntry=null;}clear(c);}
+ // Recovery stays before the verified entry, never grants a checkpoint and never rewinds across the finish.
+ function upstream(c,safe,p,meters){const lap=c.lapsCompleted||0;const back=Math.max(.001,p-meters/L);const flags=(safe?.flags||c.flags||[false,false,false]).map((v,i)=>!!v&&back>=[.25,.50,.75][i]);const q=point(back);return {...q,p:back,a:tangent(back),laps:lap,flags,elimDistance:Number.isFinite(safe?.elimDistance)?Math.max(0,safe.elimDistance-Math.max(0,delta(back,safe.p))*L):c.elimDistance};}
+ function fail(c,recover,reason,shortcut=false){if(shortcut)c.shortcutFailed=(c.shortcutFailed||0)+1;
+  if(refined){const safe=c.seasonBranch?.safe||c.seasonCandidate?.safe||c.seasonOffSafe||c.lastValidPosition;const p=wrap(c.routeStableP??c.p??0),near=closestBranch(c);const entry=c.seasonBranch?.s||c.seasonCandidate?.s||(near.distance<near.branch.halfWidth+90&&near.t<.55&&Math.abs(delta(near.branch.entry,p))<.055?near.branch:null);
+   if(safe&&safe.laps===(c.lapsCompleted||0)){const target=entry?Math.max(.001,Math.min(safe.p,entry.entry-400/L)):Math.max(.001,safe.p-150/L);const earlier=upstream(c,safe,target,0);c.seasonBranch=null;c.seasonCandidate=null;c.seasonOffSafe=earlier;}}
+  restoreBefore(c);recover(c,reason);return false;}
+ function trace(c,race,n,branch=null){if(!Number.isFinite(race.time)||race.time-(c.routeTraceAt??-Infinity)<.099)return;c.routeTraceAt=race.time;const log=c.routeTrace??=[];log.push({t:+race.time.toFixed(3),x:+c.x.toFixed(2),y:+c.y.toFixed(2),p:c.p,stable:c.routeStableP,near:n.p??null,d:+n.distance.toFixed(1),branch:branch?.s?.id??null,branchT:branch?+n.t.toFixed(4):null,decision:c.routeDecision??null});if(log.length>40)log.shift();}

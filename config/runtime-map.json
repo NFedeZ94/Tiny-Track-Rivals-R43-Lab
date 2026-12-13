@@ -1036,7 +1036,19 @@
       "target": "race/engine/js/19-environment-events.js",
       "mode": "100644",
       "sha256": "9b86df43346695f2c9e2dd4290bfe6e640d82c4d3a0737cf514a8d544daa39a3",
-      "bytes": 39531
+      "bytes": 39531,
+      "parts": [
+        "src/shared/core/engine+main+r22d/19-environment-events/01-environment-configuration.jsfrag",
+        "src/shared/core/engine+main+r22d/19-environment-events/02-event-definitions.jsfrag",
+        "src/shared/core/engine+main+r22d/19-environment-events/03-traffic-scheduling.jsfrag",
+        "src/shared/core/engine+main+r22d/19-environment-events/04-initialization.jsfrag",
+        "src/shared/core/engine+main+r22d/19-environment-events/05-garden-scheduling.jsfrag",
+        "src/shared/core/engine+main+r22d/19-environment-events/06-fixed-step.jsfrag",
+        "src/shared/core/engine+main+r22d/19-environment-events/07-impact-and-capture.jsfrag",
+        "src/shared/core/engine+main+r22d/19-environment-events/08-zones-and-effects.jsfrag",
+        "src/shared/core/engine+main+r22d/19-environment-events/09-ai-rendering-and-network.jsfrag",
+        "src/shared/core/engine+main+r22d/19-environment-events/10-public-api.jsfrag"
+      ]
     },
     {
       "source": "src/shared/core/engine+main+r22d/20-garage-grid.js",
@@ -1078,7 +1090,11 @@
       "target": "race/engine/js/27a-garden-paving.js",
       "mode": "100644",
       "sha256": "7872d64360ac0a91b021d3e7f6894437436bad58b056ecfc74430c4f3283023c",
-      "bytes": 128163
+      "bytes": 128163,
+      "parts": [
+        "src/shared/tracks/engine+legacy-online+main+r22d/27a-garden-paving/01-curbs.jsfrag",
+        "src/shared/tracks/engine+legacy-online+main+r22d/27a-garden-paving/02-paving.jsfrag"
+      ]
     },
     {
       "source": "src/shared/tracks/engine+main+r22d/27b-garden-rules.js",
@@ -1106,7 +1122,16 @@
       "target": "race/engine/js/29-sofa-loop-track.js",
       "mode": "100644",
       "sha256": "f3dd317bc6d349e3a9dd632229d58309028a25c9eb56f2b7eb356465b543c6e0",
-      "bytes": 37550
+      "bytes": 37550,
+      "parts": [
+        "src/shared/tracks/engine+main+r22d/29-sofa-loop-track/01-metadata.jsfrag",
+        "src/shared/tracks/engine+main+r22d/29-sofa-loop-track/02-geometry.jsfrag",
+        "src/shared/tracks/engine+main+r22d/29-sofa-loop-track/03-sections-and-pickups.jsfrag",
+        "src/shared/tracks/engine+main+r22d/29-sofa-loop-track/04-surfaces-and-shortcut.jsfrag",
+        "src/shared/tracks/engine+main+r22d/29-sofa-loop-track/05-props.jsfrag",
+        "src/shared/tracks/engine+main+r22d/29-sofa-loop-track/06-events-and-layout.jsfrag",
+        "src/shared/tracks/engine+main+r22d/29-sofa-loop-track/07-public-api.jsfrag"
+      ]
     },
     {
       "source": "src/shared/core/engine+main+r22d/29b-sofa-loop-rules.js",
@@ -1127,14 +1152,51 @@
       "target": "race/engine/js/30-season-tracks.js",
       "mode": "100644",
       "sha256": "5af73d7c72e96ab2172466ed036d2350f9f66b99f1c3b12272a3c3446893521a",
-      "bytes": 133602
+      "bytes": 133602,
+      "parts": [
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/01-preamble.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/02-playroom-panic-metadata.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/03-playroom-panic-geometry.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/04-playroom-panic-shortcuts.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/05-playroom-panic-props.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/06-playroom-panic-events-and-settings.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/07-laundry-slide-metadata.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/08-laundry-slide-geometry.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/09-laundry-slide-shortcuts.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/10-laundry-slide-props.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/11-laundry-slide-events-and-settings.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/12-terrazza-veloce-metadata.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/13-terrazza-veloce-geometry.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/14-terrazza-veloce-shortcuts.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/15-terrazza-veloce-props.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/16-terrazza-veloce-events-and-settings.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/17-lab-finale-metadata.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/18-lab-finale-geometry.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/19-lab-finale-shortcuts.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/20-lab-finale-props.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/21-lab-finale-events-and-settings.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/22-public-api.jsfrag"
+      ]
     },
     {
       "source": "src/shared/tracks/engine+main+r22d/30b-season-rules.js",
       "target": "race/engine/js/30b-season-rules.js",
       "mode": "100644",
       "sha256": "d3717cfa39ee817005e72edde23f68243fc0372b424189f2082b82a4206285be",
-      "bytes": 49436
+      "bytes": 49436,
+      "parts": [
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/01-geometry-and-shortcut-registry.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/02-route-verification.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/03-surfaces-and-ramp-pose.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/04-props-and-collisions.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/05-playroom-events.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/06-laundry-events.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/07-terrace-events.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/08-chemical-events.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/09-cpu-driving.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/10-network-snapshots.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/11-public-api.jsfrag"
+      ]
     },
     {
       "source": "src/server/race/engine/manifest.json",
@@ -6097,7 +6159,19 @@
       "target": "site/js/19-environment-events.js",
       "mode": "100644",
       "sha256": "9b86df43346695f2c9e2dd4290bfe6e640d82c4d3a0737cf514a8d544daa39a3",
-      "bytes": 39531
+      "bytes": 39531,
+      "parts": [
+        "src/shared/core/engine+main+r22d/19-environment-events/01-environment-configuration.jsfrag",
+        "src/shared/core/engine+main+r22d/19-environment-events/02-event-definitions.jsfrag",
+        "src/shared/core/engine+main+r22d/19-environment-events/03-traffic-scheduling.jsfrag",
+        "src/shared/core/engine+main+r22d/19-environment-events/04-initialization.jsfrag",
+        "src/shared/core/engine+main+r22d/19-environment-events/05-garden-scheduling.jsfrag",
+        "src/shared/core/engine+main+r22d/19-environment-events/06-fixed-step.jsfrag",
+        "src/shared/core/engine+main+r22d/19-environment-events/07-impact-and-capture.jsfrag",
+        "src/shared/core/engine+main+r22d/19-environment-events/08-zones-and-effects.jsfrag",
+        "src/shared/core/engine+main+r22d/19-environment-events/09-ai-rendering-and-network.jsfrag",
+        "src/shared/core/engine+main+r22d/19-environment-events/10-public-api.jsfrag"
+      ]
     },
     {
       "source": "src/shared/core/engine+main+r22d/20-garage-grid.js",
@@ -6167,7 +6241,11 @@
       "target": "site/js/27a-garden-paving.js",
       "mode": "100644",
       "sha256": "7872d64360ac0a91b021d3e7f6894437436bad58b056ecfc74430c4f3283023c",
-      "bytes": 128163
+      "bytes": 128163,
+      "parts": [
+        "src/shared/tracks/engine+legacy-online+main+r22d/27a-garden-paving/01-curbs.jsfrag",
+        "src/shared/tracks/engine+legacy-online+main+r22d/27a-garden-paving/02-paving.jsfrag"
+      ]
     },
     {
       "source": "src/shared/tracks/engine+main+r22d/27b-garden-rules.js",
@@ -6209,7 +6287,16 @@
       "target": "site/js/29-sofa-loop-track.js",
       "mode": "100644",
       "sha256": "f3dd317bc6d349e3a9dd632229d58309028a25c9eb56f2b7eb356465b543c6e0",
-      "bytes": 37550
+      "bytes": 37550,
+      "parts": [
+        "src/shared/tracks/engine+main+r22d/29-sofa-loop-track/01-metadata.jsfrag",
+        "src/shared/tracks/engine+main+r22d/29-sofa-loop-track/02-geometry.jsfrag",
+        "src/shared/tracks/engine+main+r22d/29-sofa-loop-track/03-sections-and-pickups.jsfrag",
+        "src/shared/tracks/engine+main+r22d/29-sofa-loop-track/04-surfaces-and-shortcut.jsfrag",
+        "src/shared/tracks/engine+main+r22d/29-sofa-loop-track/05-props.jsfrag",
+        "src/shared/tracks/engine+main+r22d/29-sofa-loop-track/06-events-and-layout.jsfrag",
+        "src/shared/tracks/engine+main+r22d/29-sofa-loop-track/07-public-api.jsfrag"
+      ]
     },
     {
       "source": "src/shared/core/engine+main+r22d/29b-sofa-loop-rules.js",
@@ -6230,14 +6317,51 @@
       "target": "site/js/30-season-tracks.js",
       "mode": "100644",
       "sha256": "5af73d7c72e96ab2172466ed036d2350f9f66b99f1c3b12272a3c3446893521a",
-      "bytes": 133602
+      "bytes": 133602,
+      "parts": [
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/01-preamble.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/02-playroom-panic-metadata.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/03-playroom-panic-geometry.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/04-playroom-panic-shortcuts.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/05-playroom-panic-props.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/06-playroom-panic-events-and-settings.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/07-laundry-slide-metadata.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/08-laundry-slide-geometry.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/09-laundry-slide-shortcuts.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/10-laundry-slide-props.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/11-laundry-slide-events-and-settings.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/12-terrazza-veloce-metadata.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/13-terrazza-veloce-geometry.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/14-terrazza-veloce-shortcuts.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/15-terrazza-veloce-props.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/16-terrazza-veloce-events-and-settings.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/17-lab-finale-metadata.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/18-lab-finale-geometry.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/19-lab-finale-shortcuts.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/20-lab-finale-props.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/21-lab-finale-events-and-settings.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/22-public-api.jsfrag"
+      ]
     },
     {
       "source": "src/shared/tracks/engine+main+r22d/30b-season-rules.js",
       "target": "site/js/30b-season-rules.js",
       "mode": "100644",
       "sha256": "d3717cfa39ee817005e72edde23f68243fc0372b424189f2082b82a4206285be",
-      "bytes": 49436
+      "bytes": 49436,
+      "parts": [
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/01-geometry-and-shortcut-registry.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/02-route-verification.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/03-surfaces-and-ramp-pose.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/04-props-and-collisions.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/05-playroom-events.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/06-laundry-events.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/07-terrace-events.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/08-chemical-events.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/09-cpu-driving.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/10-network-snapshots.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/11-public-api.jsfrag"
+      ]
     },
     {
       "source": "src/client/main/tracks/30c-season-visuals.js",
@@ -9479,7 +9603,11 @@
       "target": "site/lab-online/js/27a-garden-paving.js",
       "mode": "100644",
       "sha256": "7872d64360ac0a91b021d3e7f6894437436bad58b056ecfc74430c4f3283023c",
-      "bytes": 128163
+      "bytes": 128163,
+      "parts": [
+        "src/shared/tracks/engine+legacy-online+main+r22d/27a-garden-paving/01-curbs.jsfrag",
+        "src/shared/tracks/engine+legacy-online+main+r22d/27a-garden-paving/02-paving.jsfrag"
+      ]
     },
     {
       "source": "src/client/legacy-online/tracks/27b-garden-rules.js",
@@ -14260,7 +14388,19 @@
       "target": "site/lab-r22d/js/19-environment-events.js",
       "mode": "100644",
       "sha256": "9b86df43346695f2c9e2dd4290bfe6e640d82c4d3a0737cf514a8d544daa39a3",
-      "bytes": 39531
+      "bytes": 39531,
+      "parts": [
+        "src/shared/core/engine+main+r22d/19-environment-events/01-environment-configuration.jsfrag",
+        "src/shared/core/engine+main+r22d/19-environment-events/02-event-definitions.jsfrag",
+        "src/shared/core/engine+main+r22d/19-environment-events/03-traffic-scheduling.jsfrag",
+        "src/shared/core/engine+main+r22d/19-environment-events/04-initialization.jsfrag",
+        "src/shared/core/engine+main+r22d/19-environment-events/05-garden-scheduling.jsfrag",
+        "src/shared/core/engine+main+r22d/19-environment-events/06-fixed-step.jsfrag",
+        "src/shared/core/engine+main+r22d/19-environment-events/07-impact-and-capture.jsfrag",
+        "src/shared/core/engine+main+r22d/19-environment-events/08-zones-and-effects.jsfrag",
+        "src/shared/core/engine+main+r22d/19-environment-events/09-ai-rendering-and-network.jsfrag",
+        "src/shared/core/engine+main+r22d/19-environment-events/10-public-api.jsfrag"
+      ]
     },
     {
       "source": "src/shared/core/engine+main+r22d/20-garage-grid.js",
@@ -14330,7 +14470,11 @@
       "target": "site/lab-r22d/js/27a-garden-paving.js",
       "mode": "100644",
       "sha256": "7872d64360ac0a91b021d3e7f6894437436bad58b056ecfc74430c4f3283023c",
-      "bytes": 128163
+      "bytes": 128163,
+      "parts": [
+        "src/shared/tracks/engine+legacy-online+main+r22d/27a-garden-paving/01-curbs.jsfrag",
+        "src/shared/tracks/engine+legacy-online+main+r22d/27a-garden-paving/02-paving.jsfrag"
+      ]
     },
     {
       "source": "src/shared/tracks/engine+main+r22d/27b-garden-rules.js",
@@ -14372,7 +14516,16 @@
       "target": "site/lab-r22d/js/29-sofa-loop-track.js",
       "mode": "100644",
       "sha256": "f3dd317bc6d349e3a9dd632229d58309028a25c9eb56f2b7eb356465b543c6e0",
-      "bytes": 37550
+      "bytes": 37550,
+      "parts": [
+        "src/shared/tracks/engine+main+r22d/29-sofa-loop-track/01-metadata.jsfrag",
+        "src/shared/tracks/engine+main+r22d/29-sofa-loop-track/02-geometry.jsfrag",
+        "src/shared/tracks/engine+main+r22d/29-sofa-loop-track/03-sections-and-pickups.jsfrag",
+        "src/shared/tracks/engine+main+r22d/29-sofa-loop-track/04-surfaces-and-shortcut.jsfrag",
+        "src/shared/tracks/engine+main+r22d/29-sofa-loop-track/05-props.jsfrag",
+        "src/shared/tracks/engine+main+r22d/29-sofa-loop-track/06-events-and-layout.jsfrag",
+        "src/shared/tracks/engine+main+r22d/29-sofa-loop-track/07-public-api.jsfrag"
+      ]
     },
     {
       "source": "src/shared/core/engine+main+r22d/29b-sofa-loop-rules.js",
@@ -14393,14 +14546,51 @@
       "target": "site/lab-r22d/js/30-season-tracks.js",
       "mode": "100644",
       "sha256": "5af73d7c72e96ab2172466ed036d2350f9f66b99f1c3b12272a3c3446893521a",
-      "bytes": 133602
+      "bytes": 133602,
+      "parts": [
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/01-preamble.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/02-playroom-panic-metadata.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/03-playroom-panic-geometry.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/04-playroom-panic-shortcuts.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/05-playroom-panic-props.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/06-playroom-panic-events-and-settings.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/07-laundry-slide-metadata.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/08-laundry-slide-geometry.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/09-laundry-slide-shortcuts.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/10-laundry-slide-props.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/11-laundry-slide-events-and-settings.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/12-terrazza-veloce-metadata.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/13-terrazza-veloce-geometry.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/14-terrazza-veloce-shortcuts.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/15-terrazza-veloce-props.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/16-terrazza-veloce-events-and-settings.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/17-lab-finale-metadata.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/18-lab-finale-geometry.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/19-lab-finale-shortcuts.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/20-lab-finale-props.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/21-lab-finale-events-and-settings.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30-season-tracks/22-public-api.jsfrag"
+      ]
     },
     {
       "source": "src/shared/tracks/engine+main+r22d/30b-season-rules.js",
       "target": "site/lab-r22d/js/30b-season-rules.js",
       "mode": "100644",
       "sha256": "d3717cfa39ee817005e72edde23f68243fc0372b424189f2082b82a4206285be",
-      "bytes": 49436
+      "bytes": 49436,
+      "parts": [
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/01-geometry-and-shortcut-registry.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/02-route-verification.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/03-surfaces-and-ramp-pose.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/04-props-and-collisions.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/05-playroom-events.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/06-laundry-events.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/07-terrace-events.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/08-chemical-events.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/09-cpu-driving.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/10-network-snapshots.jsfrag",
+        "src/shared/tracks/engine+main+r22d/30b-season-rules/11-public-api.jsfrag"
+      ]
     },
     {
       "source": "src/client/r22d/tracks/30c-season-visuals.js",

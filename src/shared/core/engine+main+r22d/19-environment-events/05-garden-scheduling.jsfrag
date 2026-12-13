@@ -1,0 +1,19 @@
+
+ function gardenSchedule(s,r){
+   const cars=(r.cars||[]).filter(c=>!c.done&&!c.eliminated&&Number.isFinite(c.p));
+   const lead=cars.reduce((a,c)=>!a||((c.lapsCompleted||0)+c.p)>((a.lapsCompleted||0)+a.p)?c:a,null);
+   if(!lead)return null;
+   const p=((lead.routeStableP??lead.p)%1+1)%1,T=trackFor(s.track),speed=clamp(Math.abs(lead.speed)||200,150,290);
+   let lap=lead.lapsCompleted;
+   if(!Number.isFinite(lap)){if(s.gardenLastP>.85&&p<.15)s.gardenLap=(s.gardenLap||0)+1;lap=s.gardenLap||0;}
+   s.gardenLastP=p;
+   const pattern=lap===0?[.46,.92]:lap%2?[.098,.35,.646]:[.098,.46,.61,.92];
+   const done=(s.gardenScheduled??={}),key=q=>`${r.elim?.round??0}:${lap}:${q.p}`;
+   const choices=s.defs.filter(q=>pattern.includes(q.p)&&!done[key(q)]).map(q=>({q,eta:(q.p-p)*T.length/speed})).filter(x=>x.eta>=2.7&&x.eta<=5.2).sort((a,b)=>a.eta-b.eta);
+   for(const {q,eta} of choices){
+     // Do not start a rolling obstacle that would hide the next required sprinkler.
+     if(q.kind==='acorn'&&s.defs.some(d=>d.kind==='sprinkler'&&pattern.includes(d.p)&&!done[key(d)]&&d.p>q.p&&(d.p-q.p)*T.length/speed<q.duration+q.warning-.7))continue;
+     done[key(q)]=true;return q;
+   }
+   return null;
+ }

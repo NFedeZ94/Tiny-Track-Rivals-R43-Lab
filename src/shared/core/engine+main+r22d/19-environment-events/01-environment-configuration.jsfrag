@@ -1,0 +1,13 @@
+/* TTR 14.24 — Fixed-step environment director. Host authoritative online;
+   deterministic schedule in time trial; effects shared by humans and AI. */
+(()=>{'use strict';
+ const TRACKS=['colazione-turbo','box-di-biliardo','desk-drift','bagno-sprint','garage-grid','giardino-mini-gp','sofa-loop'];
+ const MODES=['race','career','elimination','trial','online'];
+ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),smooth=u=>{u=clamp(u,0,1);return u*u*(3-2*u);};
+ const DRAG=1.15,SHOT=340,WARNING=1.8;
+ const stations=[{x:1350,y:1100,n:12,color:'#a74ebc'},{x:1700,y:1120,n:13,color:'#df8351'}];
+ const shotAngles=[Math.PI/2,Math.PI/2-.48,Math.PI/2+.52,Math.PI/2-.75,Math.PI/2+.75,Math.PI/2];
+ const trackFor=id=>id==='sofa-loop'?window.TTRSofaTrack:id==='giardino-mini-gp'?window.TTRGardenTrack:id==='desk-drift'?window.TTRDeskTrack:id==='bagno-sprint'?window.TTRBathTrack:id==='garage-grid'?window.TTRGarageTrack:window.TTRCore;
+ const point=(T,p)=>T.point?T.point(p):T.trackPoint(p);
+ const angle=(T,p)=>T.tangent(p);
+ function offset(T,p,d){const q=point(T,p),a=angle(T,p);return{x:q.x-Math.sin(a)*d,y:q.y+Math.cos(a)*d,a};}

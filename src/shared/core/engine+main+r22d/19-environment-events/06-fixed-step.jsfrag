@@ -1,0 +1,36 @@
+
+ function step(s,r,props,dt,SND){if(!s||r.paused||r.finished||r.countdown>0)return;
+   s.elapsed+=dt;
+   if(s.enhanced&&s.track==='colazione-turbo'){
+     if(s.sugar){const a=s.sugar,age=s.elapsed-a.at,d=a.def;if(!a.started&&age>=d.warning){a.started=true;s.activations++;log(s,'active',d);sound(s,r,d,SND,'rolling');}if(age>=d.warning+d.duration){log(s,'ended',d);s.sugar=null;}}
+     if(!s.sugar&&s.elapsed>=s.sugarNext){const choices=s.defs.filter(d=>d.kind==='sugar'&&d.p!==s.lastSugarPhase),cars=(r.cars||[]).filter(c=>!c.done&&!c.eliminated&&Number.isFinite(c.p));const T=trackFor(s.track),length=T.length??T.TRACK_LENGTH;
+       const near=choices.filter(d=>cars.some(c=>{const eta=((d.p-(c.routeStableP??c.p)+1)%1)*length/clamp(Math.abs(c.speed)||200,80,330);return eta>=d.warning&&eta<d.warning+d.duration;}));const pool=near.length?near:choices,d=pool[Math.floor(s.random()*pool.length)];if(d){s.sugar={def:d,at:s.elapsed,started:false};s.lastSugarPhase=d.p;s.sugarNext=s.elapsed+7+s.random()*5;log(s,'warning',d);sound(s,r,d,SND,'environmentWarning');}}
+   }
+   if(s.track==='box-di-biliardo'){
+     if(s.active){const a=s.active,b=a.ball;if(!clearShot(b,r,props,a.angle)){s.skipped++;log(s,'cancelled',b);s.active=null;s.index++;s.next=s.elapsed+(s.fixed?3:1.8);return;}
+       if(s.elapsed-a.at>=WARNING){s.cueAfter={at:s.elapsed,x:b.x-Math.cos(a.angle)*2*b.r,y:b.y-Math.sin(a.angle)*2*b.r,r:b.r,angle:a.angle};b.vx=Math.cos(a.angle)*SHOT;b.vy=Math.sin(a.angle)*SHOT;s.shots++;s.activations++;log(s,'shot',b);sound(s,r,b,SND,'boxBall');s.active=null;s.index++;s.next=s.elapsed+(s.fixed?9:4.5+s.random()*2);}return;}
+     if(s.elapsed<s.next||s.shots>=(s.fixed?6:9))return;const preferred=s.balls[s.order[s.index%s.order.length]],angle=shotAngles[s.index%shotAngles.length];const b=[preferred,...s.balls.filter(o=>o!==preferred)].find(o=>clearShot(o,r,props,angle));
+     if(!b){s.skipped++;log(s,'skipped',preferred);s.index++;s.next=s.elapsed+(s.fixed?3:1.8);return;}
+     s.active={ball:b,at:s.elapsed,angle};log(s,'warning',b);return;
+   }
+   if(s.active){const a=s.active,d=a.def,age=s.elapsed-a.at;if(!a.started&&age>=d.warning){a.started=true;s.activations++;log(s,'active',d);sound(s,r,d,SND,({milk:'milkFlow',water:'waterFlow',ink:'inkFlow',pencil:'rolling',tyre:'rolling',acorn:'rolling',sprinkler:'waterFlow',sugar:'rolling',battery:'rolling','popcorn-shower':'rolling',soap:'waterFlow','fountain-pen':'rolling',paper:'rolling',spring:'rolling','grease-spill':'greaseSurface'})[d.kind]);}
+     if((s.track==='giardino-mini-gp'||s.enhanced)&&a.started&&!a.nearPlayer&&r.player){const z=zone(s);if(z&&dist(r.player,z)<420){a.nearPlayer=true;log(s,'near-player',d);}}
+     if(a.started&&d.kind==='popcorn-shower'&&!a.spawned){a.spawned=true;window.TTRSofaRules?.scatterPopcorn(props,r,d);}
+     if(a.started&&d.kind==='water'&&s.elapsed-(a.lastFlowSound??a.at)>1.2){a.lastFlowSound=s.elapsed;sound(s,r,d,SND,'waterFlow');}
+     if(age>=d.warning+d.duration){log(s,'ended',d);s.active=null;s.index++;s.next=s.elapsed+(s.enhanced?(s.track==='colazione-turbo'?5+s.random()*3:.65):s.track==='colazione-turbo'?(s.fixed?8:6+s.random()*2):s.fixed?8:s.track==='bagno-sprint'?2.5+s.random()*1.5:s.track==='garage-grid'?4:s.track==='giardino-mini-gp'?(!s.fixed&&r.cars?.some(c=>!c.done&&!c.eliminated&&Number.isFinite(c.p)) ? .25 :1+s.random()*.7):2+s.random()*2);}
+     return;
+   }
+   if(!s.defs.length||s.elapsed<s.next)return;let d=s.defs[s.order[s.index%s.order.length]];
+   if(s.track==='giardino-mini-gp'&&!s.fixed&&r.cars?.some(c=>!c.done&&!c.eliminated&&Number.isFinite(c.p))){d=gardenSchedule(s,r);if(!d){s.next=s.elapsed+.12;return;}}
+   else if(s.track==='giardino-mini-gp'){const kind=s.index%2?'sprinkler':'acorn',choices=s.defs.filter(q=>q.kind===kind);if(s.fixed)d=choices[Math.floor(s.index/2)%choices.length];else{const used=(s.usedHazardByKind??={})[kind]??=[];let pool=choices.filter(q=>!used.includes(q)&&s.defs.indexOf(q)!==s.lastHazardByKind[kind]);if(!pool.length){used.length=0;pool=choices.filter(q=>s.defs.indexOf(q)!==s.lastHazardByKind[kind]);}
+ const player=r.player&&!r.player.done&&!r.player.eliminated?r.player:r.cars?.find(c=>!c.done&&!c.eliminated);if(player&&Number.isFinite(player.p)){const T=trackFor(s.track),speed=clamp(Math.abs(player.speed)||200,150,290),p=player.routeStableP??player.p;const candidates=pool.map(q=>({q,eta:((q.p-p+1)%1)*T.length/speed})).filter(x=>x.eta>=2.7&&x.eta<=5.2).sort((a,b)=>Math.abs(a.eta-4)-Math.abs(b.eta-4));if(!candidates.length){s.next=s.elapsed+.25;return;}d=candidates[0].q;}else d=pool[Math.min(pool.length-1,Math.floor(s.random()*pool.length))];used.push(d);s.lastHazardByKind[kind]=s.defs.indexOf(d);}}
+   if(s.enhanced&&r.cars?.some(c=>!c.done&&!c.eliminated&&Number.isFinite(c.p))){d=trafficSchedule(s,r);if(!d){s.next=s.elapsed+.12;return;}s.lastTrafficPhase=d.p;}
+   else if(s.track==='desk-drift'||s.track==='colazione-turbo'||s.track==='garage-grid'){
+     const kind=s.track==='desk-drift'?(s.fixed?(s.index%2?'ink':'paper'):(s.index%3===2?('paper'):'ink')):s.track==='garage-grid'?'tyre':'milk',choices=s.defs.filter(q=>q.kind===kind);
+     if(s.fixed)d=choices[Math.floor(s.index/(s.track==='desk-drift'?2:1))%choices.length];
+     else if(kind==='milk'){const available=choices.filter(q=>s.defs.indexOf(q)!==s.lastHazardByKind[kind]);const pool=available.length?available:choices;d=pool[Math.min(pool.length-1,Math.floor(s.random()*pool.length))];}else{const used=(s.usedHazardByKind??={})[kind]??=[];let pool=choices.filter(q=>!used.includes(q)&&s.defs.indexOf(q)!==s.lastHazardByKind[kind]);if(!pool.length){used.length=0;pool=choices.filter(q=>s.defs.indexOf(q)!==s.lastHazardByKind[kind]);}if(!pool.length)pool=choices;d=pool[Math.min(pool.length-1,Math.floor(s.random()*pool.length))];used.push(d);}
+     s.lastHazardByKind[kind]=s.defs.indexOf(d);
+   }
+   if(s.track==='bagno-sprint'&&s.defs.some(q=>q.kind==='soap')){const soaps=s.defs.filter(q=>q.kind==='soap');d=s.index%2?soaps[Math.floor(s.index/2)%soaps.length]:s.defs[0];}
+   s.active={def:d,at:s.elapsed,started:false};log(s,'warning',d);sound(s,r,d,SND,'environmentWarning');
+ }

@@ -1,0 +1,3 @@
+
+ window.TTREnvironmentEvents=Object.freeze({bridgeWaterLevel,branchHazard,TRACKS,create,step,draw,effect,zone,sugarZone:s=>s?.sugar?zone({...s,active:s.sugar}):null,planSurface,impact,capture,snapshot,net,applyNet,plan,DRAG});
+})();

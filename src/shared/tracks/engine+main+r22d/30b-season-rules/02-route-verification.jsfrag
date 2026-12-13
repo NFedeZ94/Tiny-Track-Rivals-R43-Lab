@@ -1,0 +1,40 @@
+
+ function environment(c,old,dt,race,recover,SND){
+  c.seasonMud=Math.max(0,(c.seasonMud||0)-dt);if(d.id==='laundry-slide')c.laundryWet=Math.max(0,(c.laundryWet||0)-dt);if(d.id==='terrazza-veloce'||d.variant==='chemical-r1')c.terraceWet=Math.max(0,(c.terraceWet||0)-dt);const p=wrap(c.routeStableP??c.p??0),m=dist(c,old),n=roadNear(c,p),roadOK=n.distance<=w+14;
+  c.seasonTextureHop=0;if(d.id==='laundry-slide'&&!c.onBridge&&!c.jump&&!c.jumpCd&&c.speed>75){const roller=d.props.find(o=>o.roller);if(roller){const dx=c.x-roller.x,dy=c.y-roller.y,oldX=old.x-roller.x,lat=dy; if(oldX*dx<=0&&Math.abs(dx-oldX)<45&&lat<-(12+(c.width||36)*.5)&&lat>-(88-(c.width||36)*.35)){c.jump=.38;c.jumpTotal=.38;c.jumpCd=.65;c.rollerJumps=(c.rollerJumps||0)+1;if(c===race.player)SND?.sfx('ramp');}}}if(textureZone&&roadOK&&!c.seasonBranch&&!c.seasonCandidate&&n.p>=textureZone.from&&n.p<=textureZone.to&&n.distance<w&&Math.abs(c.speed)>12){const f=(n.p-textureZone.from)/(textureZone.to-textureZone.from),waves=textureZone.kind==='rails'?7:4;c.seasonTextureHop=7*Math.abs(Math.sin(Math.PI*waves*f));c.speed*=Math.exp(-dt*.12);const k=Math.floor(f*waves);if(c.seasonTextureIndex!==k){c.seasonTextureIndex=k;if(c===race.player)SND?.sfx('impact');}}else c.seasonTextureIndex=-1;
+  let candidate=c.seasonCandidate,active=c.seasonBranch,s=active?.s||candidate?.s||shortcuts.find(s=>Math.abs(delta(s.entry,p))<.035);
+  let b=s?.near(c),prev=s?.near(old);
+  if(!active&&!candidate&&s&&prev.t<(refined?.21:.15)&&b.t<(refined?.24:.19)&&fits(c,b,s,refined?22:12)&&m<45&&c.speed>0&&b.t>=prev.t-.006&&Math.cos(angle(c.a,b.a))>(refined?.30:.45)&&!(c.respawnGrace>0)&&(!refined||roadNear(old,p,.028).distance<=w+14)){
+    const pre=wrap(s.entry-(refined?400:150)/L),safe=refined?upstream(c,snapshot(c,p),s.entry,400):snapshot(c,pre,true);if(!refined&&Number.isFinite(safe.elimDistance))safe.elimDistance=Math.max(0,safe.elimDistance-Math.max(0,delta(pre,p))*L);
+    candidate=c.seasonCandidate={s,safe,t:prev.t,travel:0,gate:false,bad:0};
+  }
+  if(candidate&&!active){
+   const continuous=Math.abs(b.t-candidate.t)*s.length<=Math.max(14,Math.min(m,45)*2.5+5)&&b.t>=candidate.t-.024;
+   // Preserve a genuinely acquired approach briefly while still on the entry road.
+   const entryFit=fits(c,b,s,refined?22:12),entryGrace=refined&&candidate.t<.30&&b.t<.32&&n.distance<=w+14&&b.distance<=s.halfWidth+26&&continuous;
+   if(!continuous||b.t>.76||(!entryFit&&!entryGrace)){c.seasonCandidate=null;candidate=null;}
+   else{candidate.travel+=Math.min(m,45);candidate.t=b.t;
+    if(entryFit&&b.t>.13&&n.distance>w-14&&(race.certifiedCareer||race.mode==='trial'||s.id!=='hidden-planter-alley'||(Math.cos(angle(c.a,b.a))>.65&&b.distance<=prev.distance+2&&fits(c,b,s,8)))){active=c.seasonBranch=candidate;c.seasonCandidate=null;c.onBridge=!s.groundPass;c.shortcutEntered=(c.shortcutEntered||0)+1;if(!s.groundPass)SND?.sfx('ramp');}
+   }
+  }
+  if(active){s=active.s;b=s.near(c);
+   // A tunnel exit may fan onto the main road after the physical gate has been passed.
+   if((playroom&&s.tunnel||refined)&&active.gate&&active.t>=.76&&b.t>=.76&&active.travel>s.length*.68&&m<45&&Math.abs(b.t-active.t)*s.length<=Math.max(14,m*2.5+5)&&c.speed>0){const out=roadNear(c,s.exit,.021);if(out.distance<w+4&&Math.abs(delta(s.exit,out.p))<.019&&Math.cos(angle(c.a,tangent(out.p)))>.20){const gates=[.25,.50,.75];for(let i=0;i<3;i++)if(s.entry<=gates[i]&&out.p>=gates[i]&&(!i||c.flags[i-1]))c.flags[i]=true;c.routeStableP=out.p;c.routeResolvedNear={...out,shortcut:false};c.offtrack=false;c.offtrackSeconds=0;c.routePinch=null;c.lastValidPosition=snapshot(c,out.p);c.lastCheckpoint=out.p;clear(c);c.shortcutCompleted=(c.shortcutCompleted||0)+1;if((race.mode==='career'||race.certifiedCareer)&&d.id==='lab-finale'){const key=s.wetGlass?'careerLabGlass':'careerLabRack';c[key]=(c[key]||0)+1;}if(refined&&!s.groundPass)SND?.sfx('rampDown');return true;}}
+   const continuous=Math.abs(b.t-active.t)*s.length<=Math.max(14,Math.min(m,45)*2.5+5),forward=b.t>=active.t-.024;
+   const support=(playroom||d.id==='laundry-slide')?b.distance<=s.halfWidth+(s.tunnel?4:0):fits(c,b,s,refined?14:9);
+   c.routeDecision=!continuous?'season-branch-discontinuity':!forward?'season-branch-reverse':!support?'season-branch-edge':'season-shortcut';trace(c,race,b,active);
+   if(!support||!continuous||!forward){active.bad+=dt;if(!continuous||active.bad>(refined?.32:.24))return fail(c,recover,'season-shortcut-failed',true);}
+   else{active.bad=0;active.travel+=Math.min(m,45);if(active.t<.5&&b.t>=.5&&c.speed>0&&Math.cos(angle(c.a,b.a))>.35)active.gate=true;active.t=b.t;}
+   if(active.t>.94&&active.gate&&active.travel>s.length*.74&&c.speed>0){const out=roadNear(c,s.exit,.021);if(out.distance<w-9&&Math.abs(delta(s.exit,out.p))<.019&&Math.cos(angle(c.a,tangent(out.p)))>.20){
+    // Credit checkpoints only AFTER ordered traversal; never by teleporting into the middle of a deck.
+    const gates=[.25,.50,.75];for(let i=0;i<3;i++)if(s.entry<=gates[i]&&out.p>=gates[i]&&(!i||c.flags[i-1]))c.flags[i]=true;
+    c.routeStableP=out.p;c.routeResolvedNear={...out,shortcut:false};c.offtrack=false;c.offtrackSeconds=0;c.routePinch=null;c.lastValidPosition=snapshot(c,out.p);c.lastCheckpoint=out.p;clear(c);c.shortcutCompleted=(c.shortcutCompleted||0)+1;if((race.mode==='career'||race.certifiedCareer)&&d.id==='lab-finale'){const key=s.wetGlass?'careerLabGlass':'careerLabRack';c[key]=(c[key]||0)+1;}if(!s.groundPass)SND?.sfx('rampDown');return true;
+   }}
+   const phase=s.entry+(s.exit-s.entry)*clamp(active.t,0,.98);c.routeStableP=phase;c.routeResolvedNear={...b,p:phase,shortcut:true};c.offtrack=false;c.offtrackSeconds=0;c.routePinch=null;c.routeDecision='season-shortcut';return true;
+  }
+  const advance=delta(p,n.p)*L,allowed=Math.max(.2,Math.min(m,45)*2.5+.6),phase=roadOK?wrap(p+clamp(advance,-allowed,allowed)/L):p;
+  c.routeStableP=phase;c.routeResolvedNear={...n,p:phase,shortcut:false};c.routeDecision=roadOK?'season-road':'season-outside';trace(c,race,n);c.offtrack=!roadOK;c.offtrackSeconds=roadOK?0:(c.offtrackSeconds||0)+dt;
+  if(!roadOK){if(!c.seasonOffSafe)c.seasonOffSafe=c.lastValidPosition||snapshot(c,p,true);c.routePinch={phase:c.seasonOffSafe.p,safe:c.seasonOffSafe};const returning=n.distance<roadNear(old,p).distance&&Math.abs(delta(p,n.p))<.012;if(!(c.respawnGrace>0)&&((n.distance>w+60&&c.offtrackSeconds>(returning?.55:.32))||c.offtrackSeconds>(returning?1.6:1.25)))return fail(c,recover,'season-route-cut');}
+  else{c.seasonOffSafe=null;c.routePinch=null;if(n.distance<w-23&&Math.abs(delta(phase,n.p))*L<28&&c.speed>=0&&Math.cos(angle(c.a,tangent(n.p)))>.35&&!(c.respawnGrace>0)){c.lastValidPosition=snapshot(c,phase);c.lastCheckpoint=phase;}}
+  c.routeDecision=roadOK?'season-road':'season-outside';return true;
+ }

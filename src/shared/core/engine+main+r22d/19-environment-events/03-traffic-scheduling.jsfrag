@@ -1,0 +1,10 @@
+
+ function trafficSchedule(s,r){const T=trackFor(s.track),length=T.length??T.TRACK_LENGTH;const cars=(r.cars||[]).filter(c=>!c.done&&!c.eliminated&&Number.isFinite(c.p));if(!cars.length)return null;
+ if(s.track==='colazione-turbo'){const pool=s.defs.filter(d=>d.kind==='milk');return pool.filter(d=>d.p!==s.lastTrafficPhase)[Math.floor(s.random()*Math.max(1,pool.length-1))]||pool[0];}
+ if(s.track==='garage-grid'){const player=cars.includes(r.player)?r.player:cars[0],phase=c=>c.routeStableP??c.p,eta=(d,c)=>((d.p-phase(c)+1)%1)*length/clamp(Math.abs(c.speed)||200,100,330),pattern=['tyre','spring','tyre','grease-spill'],kind=pattern[s.index%pattern.length];const candidates=s.defs.filter(d=>d.p!==s.lastTrafficPhase).map(d=>({d,t:eta(d,player),traffic:cars.filter(c=>{const t=eta(d,c);return t>d.warning+1.4&&t<d.warning+d.duration-.6}).length})).filter(x=>x.t>=x.d.warning+1.6&&x.t<=x.d.warning+x.d.duration-.65);const pool=candidates.filter(x=>x.d.kind===kind);const choices=pool.length?pool:candidates.filter(x=>x.d.kind==='tyre'||x.d.kind==='spring');return choices.sort((a,b)=>Math.abs(a.t-4.9)-Math.abs(b.t-4.9)||b.traffic-a.traffic)[0]?.d||null;}
+ const pattern=s.track==='garage-grid'?['tyre','spring','tyre','grease-spill']:s.track==='desk-drift'?['ink','paper','paper','ink']:['milk','sugar'];
+ const progress=c=>(c.lapsCompleted||0)+(c.routeStableP??c.p),lead=(s.track==='garage-grid'&&cars.includes(r.player)?r.player:cars.reduce((a,b)=>progress(a)>progress(b)?a:b));const eta=(d,c)=>((d.p-(c.routeStableP??c.p)+1)%1)*length/clamp(Math.abs(c.speed)||200,140,300);
+ const dWarning=d=>d.warning+.4;
+ const pool=s.defs.filter(d=>d.kind===pattern[s.index%pattern.length]&&d.p!==s.lastTrafficPhase).map(d=>({d,eta:eta(d,lead),near:cars.filter(c=>{const t=eta(d,c);return t>=d.warning+.4&&t<=d.warning+d.duration-.4}).length})).filter(x=>x.near>=1&&x.eta>=dWarning(x.d)-.65&&x.eta<=x.d.warning+x.d.duration+.6);
+ return pool.sort((a,b)=>b.near-a.near||Math.abs(a.eta-4)-Math.abs(b.eta-4))[0]?.d||null;
+ }

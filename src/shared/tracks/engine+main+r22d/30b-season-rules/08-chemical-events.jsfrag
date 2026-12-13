@@ -1,0 +1,38 @@
+
+ function stepChem(race,list,dt,SND){
+  const now=race.time,round=race.elim?.round||0;let state=race.seasonEvents;
+  if(!state||state.round!==round){state=race.seasonEvents={round,next:now+.8,serial:0,active:null,log:[],activations:0,contacts:0,counts:{}};}
+  const log=(kind,o,extra={})=>{state.log.push({kind,subject:o.kind,t:+now.toFixed(3),phase:o.phase,...extra});if(state.log.length>180)state.log.shift();};
+  if(state.active){const o=state.active,age=now-o.started;if(age<1.0)return;
+   if(o.warning){o.warning=false;state.activations++;state.counts[o.kind]=(state.counts[o.kind]||0)+1;log('active',o);if(dist(o,race.player||o)<800)SND?.sfx(o.labRolling?'rolling':'waterFlow');if(o.labRolling){const a=tangent(o.phase),long=(hash(index,state.serial,41)-.5)*75;o.vx=Math.sin(a)*o.side*185+Math.cos(a)*long;o.vy=-Math.cos(a)*o.side*185+Math.sin(a)*long;}}
+   const t=age-1;
+   if(o.labRolling){o.x+=o.vx*dt;o.y+=o.vy*dt;const damp=Math.exp(-dt*.47);o.vx*=damp;o.vy*=damp;o.spin=(o.spin||0)+dt*Math.hypot(o.vx,o.vy)/o.r;
+    for(const k of list){if(k===o||!k.solid||k.colliderOnly)continue;const dx=o.x-k.x,dy=o.y-k.y,dis=Math.hypot(dx,dy);if(dis<o.r+k.r&&dis>.01){const nx=dx/dis,ny=dy/dis,vel=o.vx*nx+o.vy*ny;o.x=k.x+nx*(o.r+k.r+1);o.y=k.y+ny*(o.r+k.r+1);if(vel<0){o.vx-=1.55*vel*nx;o.vy-=1.55*vel*ny;log('deflected',o);}}}
+    for(const axis of ['x','y']){const max=axis==='x'?d.world.w:d.world.h,key=axis==='x'?'vx':'vy';if(o[axis]<o.r||o[axis]>max-o.r){o[axis]=clamp(o[axis],o.r,max-o.r);o[key]*=-.55;}}
+   }else{o.level=Math.min(smooth(t/1.05),smooth((6-t)/1.2));}
+   if(t>(o.labRolling?4.5:6)){log('ended',o,{contacts:o.contacts||0});state.contacts+=o.contacts||0;const i=list.indexOf(o);if(i>=0)list.splice(i,1);state.active=null;state.next=now+.45+hash(index,state.serial,round)*.7;}return;
+  }
+  if(now<state.next)return;const cars=(race.cars||[]).filter(c=>!c.done&&!c.eliminated&&!c.onBridge);
+  const candidates=d.chemStations.map(s=>({...s,near:cars.filter(c=>{const eta=wrap(s.phase-(c.routeStableP??c.p))*L/clamp(Math.abs(c.speed)||180,110,320);return eta>1.3&&eta<4.8;}).length})).filter(s=>s.near>0).sort((a,b)=>(state.counts[a.kind]||0)-(state.counts[b.kind]||0)||b.near-a.near||hash(index,state.serial,Math.round(a.phase*1000))-hash(index,state.serial,Math.round(b.phase*1000)));
+  const v=candidates[0];if(!v){state.next=now+.2;return;}const rolling=v.kind==='chem-stopper-roll',r=rolling?22:84,q=offset(v.phase,v.side*(rolling?w+22:w-56)),a=q.a;
+  const o={id:'lab-event-'+round+'-'+state.serial++,type:'season-'+v.kind,kind:v.kind,phase:v.phase,side:v.side,a,x:q.x,y:q.y,sourceX:v.sourceX,sourceY:v.sourceY,r,movable:rolling,solid:false,seasonEvent:true,labRolling:rolling,terraceWater:!rolling,rx:88,ry:45,level:0,warning:true,started:now,spin:0,vx:0,vy:0};state.active=o;list.push(o);log('warning',o);if(dist(o,race.player||o)<800)SND?.sfx('environmentWarning');
+ }
+ function stepLab(race,list,dt,SND){
+  const now=race.time,round=race.elim?.round||0;let state=race.seasonEvents;
+  if(!state||state.round!==round){state=race.seasonEvents={round,next:now+.8,serial:0,active:null,log:[],activations:0,contacts:0,counts:{}};}
+  const log=(kind,o,extra={})=>{state.log.push({kind,subject:o.kind,t:+now.toFixed(3),phase:o.phase,...extra});if(state.log.length>180)state.log.shift();};
+  if(state.active){const o=state.active,age=now-o.started;if(age<1.0)return;
+   if(o.warning){o.warning=false;state.activations++;state.counts[o.kind]=(state.counts[o.kind]||0)+1;log('active',o);if(dist(o,race.player||o)<800)SND?.sfx('rolling');if(o.labRolling){const a=tangent(o.phase),long=(hash(index,state.serial,41)-.5)*75;o.vx=Math.sin(a)*o.side*185+Math.cos(a)*long;o.vy=-Math.cos(a)*o.side*185+Math.sin(a)*long;}}
+   const t=age-1;
+   if(o.labRolling){o.x+=o.vx*dt;o.y+=o.vy*dt;const damp=Math.exp(-dt*.47);o.vx*=damp;o.vy*=damp;o.spin=(o.spin||0)+dt*Math.hypot(o.vx,o.vy)/o.r;
+    for(const k of list){if(k===o||!k.solid||k.colliderOnly)continue;const dx=o.x-k.x,dy=o.y-k.y,dis=Math.hypot(dx,dy);if(dis<o.r+k.r&&dis>.01){const nx=dx/dis,ny=dy/dis,vel=o.vx*nx+o.vy*ny;o.x=k.x+nx*(o.r+k.r+1);o.y=k.y+ny*(o.r+k.r+1);if(vel<0){o.vx-=1.55*vel*nx;o.vy-=1.55*vel*ny;log('deflected',o);}}}
+    for(const axis of ['x','y']){const max=axis==='x'?d.world.w:d.world.h,key=axis==='x'?'vx':'vy';if(o[axis]<o.r||o[axis]>max-o.r){o[axis]=clamp(o[axis],o.r,max-o.r);o[key]*=-.55;}}
+   }else{const u=smooth(t/1.05)*smooth((4.5-t)/.8),q=offset(o.phase,o.side*(w+27-(w*.80+27)*u)),a=q.a,swing=Math.sin(t*3.1)*34*u;const x=q.x+Math.cos(a)*swing+(o.pushX||0),y=q.y+Math.sin(a)*swing+(o.pushY||0);o.windVX=(x-o.x)/dt;o.windVY=(y-o.y)/dt;o.x=x;o.y=y;o.a=Math.atan2(y-o.sourceY,x-o.sourceX);o.pushX=clamp((o.pushX||0)+(o.vx||0)*dt,-26,26);o.pushY=clamp((o.pushY||0)+(o.vy||0)*dt,-26,26);o.vx=(o.vx||0)*Math.exp(-dt*5);o.vy=(o.vy||0)*Math.exp(-dt*5);o.pushX*=Math.exp(-dt*1.6);o.pushY*=Math.exp(-dt*1.6);}
+   if(t>4.5){log('ended',o,{contacts:o.contacts||0});state.contacts+=o.contacts||0;const i=list.indexOf(o);if(i>=0)list.splice(i,1);state.active=null;state.next=now+1.6+hash(index,state.serial,round)*1.5;}return;
+  }
+  if(now<state.next)return;const cars=(race.cars||[]).filter(c=>!c.done&&!c.eliminated&&!c.onBridge);
+  const candidates=d.labStations.map(s=>({...s,near:cars.filter(c=>{const eta=wrap(s.phase-(c.routeStableP??c.p))*L/clamp(Math.abs(c.speed)||180,110,320);return eta>1.3&&eta<4.8;}).length})).filter(s=>s.near>0).sort((a,b)=>(state.counts[a.kind]||0)-(state.counts[b.kind]||0)||b.near-a.near||hash(index,state.serial,Math.round(a.phase*1000))-hash(index,state.serial,Math.round(b.phase*1000)));
+  const v=candidates[0];if(!v){state.next=now+.2;return;}const rolling=v.kind==='lab-bearing',r=rolling?22:24,q=offset(v.phase,v.side*(w+22)),a=q.a;
+  const o={id:'lab-event-'+round+'-'+state.serial++,type:'season-'+v.kind,kind:v.kind,phase:v.phase,side:v.side,a,x:q.x,y:q.y,sourceX:v.sourceX,sourceY:v.sourceY,r,movable:true,solid:false,seasonEvent:true,labRolling:rolling,labCable:!rolling,warning:true,started:now,spin:0,vx:0,vy:0};state.active=o;list.push(o);log('warning',o);if(dist(o,race.player||o)<800)SND?.sfx('environmentWarning');
+ }
+ // Tactical lane planning. Persistent preference + commitment; no random per-frame steering.
