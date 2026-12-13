@@ -1,0 +1,615 @@
+{
+  "status": "DA_DECIDERE",
+  "base": "7438428bfd721f6758fb4eb54a3f3cad65df1c15",
+  "ordinato": "bae9856ac4844fda36a87b2b0330d0f53ef7e994",
+  "providedReference": {
+    "historicalRace": {
+      "passed": 61,
+      "total": 74
+    },
+    "gateway": {
+      "passed": 0,
+      "total": 1
+    },
+    "onlineR45": {
+      "passed": 3,
+      "total": 3
+    }
+  },
+  "scopeNote": "All ten historical race files are included; the original six-file npm race suite is also reported separately. The supplied 74-test denominator may have a different scope. Compare measured before/after on identical file inventory.",
+  "golden": {
+    "formato1": {
+      "snapshots": 10,
+      "bytes": 22217,
+      "sha256": "70f768a2e6de89790b8c7e77942c356ce0cfc3819e06f12e62dc928f70e9ae08"
+    },
+    "formato2": {
+      "snapshots": 10,
+      "bytes": 13709,
+      "sha256": "8699da6d66a386cf4d9b5f20151ce31ea8e9cdc33bb31f27fa6340755b3c1a69"
+    },
+    "stati": "e2f5bb822d8e997ef1facd1cfb27a198ae1f3fcfa9cff163b948fb57b8839849"
+  },
+  "unitBefore": {
+    "tests": 47,
+    "pass": 47,
+    "fail": 0,
+    "skipped": 0,
+    "todo": 0,
+    "cancelled": 0,
+    "failureNames": []
+  },
+  "unitAfter": {
+    "tests": 47,
+    "pass": 47,
+    "fail": 0,
+    "skipped": 0,
+    "todo": 0,
+    "cancelled": 0,
+    "failureNames": []
+  },
+  "before": {
+    "baseline": true,
+    "results": [
+      {
+        "name": "race/verify.test.cjs",
+        "group": "race-default",
+        "exitCode": 1,
+        "signal": null,
+        "error": null,
+        "total": 33,
+        "passed": 26,
+        "failed": 7,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "failureNames": [
+          "WebSocket two peers: join, permissions, barrier, input, snapshots, disconnect",
+          "Reconnect: reserved slot, private token, sequence, replacement, expiry",
+          "Public matchmaking and lobby changes",
+          "Host capacity changes: permissions, slot protection, ready reset and final grid",
+          "Transient 1.6s scheduling stall recovers; severe stall closes with final telemetry",
+          "Four live peers: action ACK, idempotent replay, invalid requests and authoritative laps",
+          "20 profiles: Neon is uniquely fastest; compressed range; Scatto unchanged"
+        ],
+        "log": "race__verify.test.cjs.tap",
+        "ok": false
+      },
+      {
+        "name": "race/verify-host.cjs",
+        "group": "race-default",
+        "exitCode": 1,
+        "signal": null,
+        "error": null,
+        "total": 4,
+        "passed": 3,
+        "failed": 1,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "failureNames": [
+          "safe default and invalid race limits"
+        ],
+        "log": "race__verify-host.cjs.tap",
+        "ok": false
+      },
+      {
+        "name": "race/verify-public.cjs",
+        "group": "race-default",
+        "exitCode": 1,
+        "signal": null,
+        "error": null,
+        "total": 5,
+        "passed": 1,
+        "failed": 4,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "failureNames": [
+          "10 public rooms, 80 actual WebSockets, 81st automatically queued; FIFO admission; cancel",
+          "queued during running race: no midrace join, results return preserves room, queue fills next race and last track excluded",
+          "admission queue respects active race limit and automatically starts next room",
+          "newcomer can join during vote if seats remain; countdown restarts when ready; disconnected waiter removed"
+        ],
+        "log": "race__verify-public.cjs.tap",
+        "ok": false
+      },
+      {
+        "name": "race/verify-garden.cjs",
+        "group": "race-default",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "total": 9,
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "failureNames": [],
+        "log": "race__verify-garden.cjs.tap",
+        "ok": true
+      },
+      {
+        "name": "race/verify-fix22.cjs",
+        "group": "race-default",
+        "exitCode": 1,
+        "signal": null,
+        "error": null,
+        "total": 9,
+        "passed": 8,
+        "failed": 1,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "failureNames": [
+          "R21A wrapper reale: retromarcia solo a bassa velocità, umani e CPU, offline e online"
+        ],
+        "log": "race__verify-fix22.cjs.tap",
+        "ok": false
+      },
+      {
+        "name": "race/verify-binary.cjs",
+        "group": "race-default",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "total": 14,
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "failureNames": [],
+        "log": "race__verify-binary.cjs.tap",
+        "ok": true
+      },
+      {
+        "name": "race/verify-balance.cjs",
+        "group": "race-extra",
+        "exitCode": 1,
+        "signal": null,
+        "error": null,
+        "total": 3,
+        "passed": 2,
+        "failed": 1,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "failureNames": [
+          "20 profiles: Neon is uniquely fastest; compressed range; Scatto unchanged"
+        ],
+        "log": "race__verify-balance.cjs.tap",
+        "ok": false
+      },
+      {
+        "name": "race/verify-circuits.cjs",
+        "group": "race-extra",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "total": 10,
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "failureNames": [],
+        "log": "race__verify-circuits.cjs.tap",
+        "ok": true
+      },
+      {
+        "name": "race/verify-r22c.cjs",
+        "group": "race-extra",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "total": 15,
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "failureNames": [],
+        "log": "race__verify-r22c.cjs.tap",
+        "ok": true
+      },
+      {
+        "name": "race/verify-r22c1.cjs",
+        "group": "race-extra",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "failureNames": [],
+        "log": "race__verify-r22c1.cjs.tap",
+        "ok": true
+      },
+      {
+        "name": "verify-gateway.cjs",
+        "group": "gateway",
+        "exitCode": 1,
+        "signal": null,
+        "error": null,
+        "total": 1,
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "failureNames": [
+          "single-port runtime: race health, isolated cloud, real WebSocket handshake, CORS, private internal routes, persistent profile"
+        ],
+        "log": "verify-gateway.cjs.tap",
+        "ok": false
+      },
+      {
+        "name": "race/verify-r45-online.cjs",
+        "group": "online-r45",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "failureNames": [],
+        "log": "race__verify-r45-online.cjs.tap",
+        "ok": true
+      },
+      {
+        "name": "race/verify-snapshot-golden.cjs",
+        "group": "golden",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "failureNames": [],
+        "log": "race__verify-snapshot-golden.cjs.tap",
+        "ok": true
+      }
+    ],
+    "totals": {
+      "race-default": {
+        "total": 74,
+        "passed": 61,
+        "failed": 13,
+        "ok": false
+      },
+      "race-extra": {
+        "total": 31,
+        "passed": 30,
+        "failed": 1,
+        "ok": false
+      },
+      "race-all": {
+        "total": 105,
+        "passed": 91,
+        "failed": 14,
+        "ok": false
+      },
+      "gateway": {
+        "total": 1,
+        "passed": 0,
+        "failed": 1,
+        "ok": false
+      },
+      "online-r45": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "ok": true
+      },
+      "golden": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "ok": true
+      }
+    }
+  },
+  "after": {
+    "baseline": false,
+    "results": [
+      {
+        "name": "race/verify.test.cjs",
+        "group": "race-default",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "total": 33,
+        "passed": 33,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "failureNames": [],
+        "log": "race__verify.test.cjs.tap",
+        "ok": true
+      },
+      {
+        "name": "race/verify-host.cjs",
+        "group": "race-default",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "failureNames": [],
+        "log": "race__verify-host.cjs.tap",
+        "ok": true
+      },
+      {
+        "name": "race/verify-public.cjs",
+        "group": "race-default",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "failureNames": [],
+        "log": "race__verify-public.cjs.tap",
+        "ok": true
+      },
+      {
+        "name": "race/verify-garden.cjs",
+        "group": "race-default",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "total": 9,
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "failureNames": [],
+        "log": "race__verify-garden.cjs.tap",
+        "ok": true
+      },
+      {
+        "name": "race/verify-fix22.cjs",
+        "group": "race-default",
+        "exitCode": 1,
+        "signal": null,
+        "error": null,
+        "total": 9,
+        "passed": 8,
+        "failed": 1,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "failureNames": [
+          "R21A wrapper reale: retromarcia solo a bassa velocità, umani e CPU, offline e online"
+        ],
+        "log": "race__verify-fix22.cjs.tap",
+        "ok": false
+      },
+      {
+        "name": "race/verify-binary.cjs",
+        "group": "race-default",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "total": 14,
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "failureNames": [],
+        "log": "race__verify-binary.cjs.tap",
+        "ok": true
+      },
+      {
+        "name": "race/verify-balance.cjs",
+        "group": "race-extra",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "failureNames": [],
+        "log": "race__verify-balance.cjs.tap",
+        "ok": true
+      },
+      {
+        "name": "race/verify-circuits.cjs",
+        "group": "race-extra",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "total": 10,
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "failureNames": [],
+        "log": "race__verify-circuits.cjs.tap",
+        "ok": true
+      },
+      {
+        "name": "race/verify-r22c.cjs",
+        "group": "race-extra",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "total": 15,
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "failureNames": [],
+        "log": "race__verify-r22c.cjs.tap",
+        "ok": true
+      },
+      {
+        "name": "race/verify-r22c1.cjs",
+        "group": "race-extra",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "failureNames": [],
+        "log": "race__verify-r22c1.cjs.tap",
+        "ok": true
+      },
+      {
+        "name": "verify-gateway.cjs",
+        "group": "gateway",
+        "exitCode": 1,
+        "signal": null,
+        "error": null,
+        "total": 1,
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "failureNames": [
+          "single-port runtime: race health, isolated cloud, real WebSocket handshake, CORS, private internal routes, persistent profile"
+        ],
+        "log": "verify-gateway.cjs.tap",
+        "ok": false
+      },
+      {
+        "name": "race/verify-r45-online.cjs",
+        "group": "online-r45",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "failureNames": [],
+        "log": "race__verify-r45-online.cjs.tap",
+        "ok": true
+      },
+      {
+        "name": "race/verify-snapshot-golden.cjs",
+        "group": "golden",
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0,
+        "failureNames": [],
+        "log": "race__verify-snapshot-golden.cjs.tap",
+        "ok": true
+      }
+    ],
+    "totals": {
+      "race-default": {
+        "total": 74,
+        "passed": 73,
+        "failed": 1,
+        "ok": false
+      },
+      "race-extra": {
+        "total": 31,
+        "passed": 31,
+        "failed": 0,
+        "ok": true
+      },
+      "race-all": {
+        "total": 105,
+        "passed": 104,
+        "failed": 1,
+        "ok": false
+      },
+      "gateway": {
+        "total": 1,
+        "passed": 0,
+        "failed": 1,
+        "ok": false
+      },
+      "online-r45": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "ok": true
+      },
+      "golden": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "ok": true
+      }
+    }
+  },
+  "da_decidere": [
+    {
+      "file": "race/verify-fix22.cjs",
+      "failures": [
+        "R21A wrapper reale: retromarcia solo a bassa velocità, umani e CPU, offline e online"
+      ],
+      "runnerError": null,
+      "exitCode": 1,
+      "before": {
+        "total": 9,
+        "passed": 8
+      },
+      "after": {
+        "total": 9,
+        "passed": 8
+      },
+      "evidence": "after/race__verify-fix22.cjs.tap"
+    },
+    {
+      "file": "verify-gateway.cjs",
+      "failures": [
+        "single-port runtime: race health, isolated cloud, real WebSocket handshake, CORS, private internal routes, persistent profile"
+      ],
+      "runnerError": null,
+      "exitCode": 1,
+      "before": {
+        "total": 1,
+        "passed": 0
+      },
+      "after": {
+        "total": 1,
+        "passed": 0
+      },
+      "evidence": "after/verify-gateway.cjs.tap"
+    }
+  ],
+  "deployment": "not authorized"
+}

@@ -1,0 +1,13 @@
+{
+  "formato1": {
+    "snapshots": 10,
+    "bytes": 22217,
+    "sha256": "70f768a2e6de89790b8c7e77942c356ce0cfc3819e06f12e62dc928f70e9ae08"
+  },
+  "formato2": {
+    "snapshots": 10,
+    "bytes": 13709,
+    "sha256": "8699da6d66a386cf4d9b5f20151ce31ea8e9cdc33bb31f27fa6340755b3c1a69"
+  },
+  "stati": "e2f5bb822d8e997ef1facd1cfb27a198ae1f3fcfa9cff163b948fb57b8839849"
+}

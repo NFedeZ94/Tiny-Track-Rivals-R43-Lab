@@ -1,0 +1,86 @@
+[
+  {
+    "file": "tests/server/race/verify.test.cjs",
+    "original": "build/runtime/race/verify.test.cjs",
+    "old": "send:d=>ws.send(JSON.stringify(d))",
+    "new": "send:d=>ws.send(JSON.stringify({ruleset:\"R45-DRIVING-C6\",...d}))",
+    "reason": "R45 requires ruleset on every ordinary WebSocket send."
+  },
+  {
+    "file": "tests/server/race/verify-host.cjs",
+    "original": "build/runtime/race/verify-host.cjs",
+    "old": "assert.equal(h.protocol,'ttr-r16a-2')",
+    "new": "assert.equal(h.protocol,'ttr-r45-1')",
+    "reason": "Current protocol explicitly authorized."
+  },
+  {
+    "file": "tests/server/race/verify-public.cjs",
+    "original": "build/runtime/race/verify-public.cjs",
+    "old": "send(d){ws.send(JSON.stringify(d));}",
+    "new": "send(d){ws.send(JSON.stringify({ruleset:\"R45-DRIVING-C6\",...d}));}",
+    "reason": "R45 requires ruleset on every ordinary WebSocket send."
+  },
+  {
+    "file": "tests/server/race/verify-balance.cjs",
+    "original": "build/runtime/race/verify-balance.cjs",
+    "old": "assert.equal(neon.max,267)",
+    "new": "assert.equal(neon.max,336)",
+    "reason": "Neon: 280 × 1.20 under current R45 calibration."
+  },
+  {
+    "file": "tests/server/race/verify-balance.cjs",
+    "original": "build/runtime/race/verify-balance.cjs",
+    "old": "assert.equal(scatto.max,257)",
+    "new": "assert.equal(scatto.max,308.4)",
+    "reason": "Scatto: 257 × 1.20."
+  },
+  {
+    "file": "tests/server/race/verify-balance.cjs",
+    "original": "build/runtime/race/verify-balance.cjs",
+    "old": "assert.equal(neon.acc,219)",
+    "new": "assert.equal(neon.acc,219*1.08)",
+    "reason": "Current acceleration multiplier ×1.08."
+  },
+  {
+    "file": "tests/server/race/verify-balance.cjs",
+    "original": "build/runtime/race/verify-balance.cjs",
+    "old": "assert.equal(scatto.acc,195)",
+    "new": "assert.equal(scatto.acc,195*1.08)",
+    "reason": "Current acceleration multiplier ×1.08."
+  },
+  {
+    "file": "tests/server/race/verify-balance.cjs",
+    "original": "build/runtime/race/verify-balance.cjs",
+    "old": "assert.equal(Math.min(...p.map(x=>x.max)),255)",
+    "new": "assert.equal(Math.min(...p.map(x=>x.max)),253*1.20)",
+    "reason": "Minimum current calibrated base speed 253 (design speed 5) ×1.20; retain range assertion."
+  },
+  {
+    "file": "tests/server/race/verify-fix22.cjs",
+    "original": "build/runtime/race/verify-fix22.cjs",
+    "old": "sandbox=vm.createContext({race:r,onlineSession:null,K,DR:D,",
+    "new": "sandbox=vm.createContext({race:r,get circuitId(){return r.trackId;},onlineSession:null,K,DR:D,",
+    "reason": "Mirror current circuitId in sandbox, including existing track changes. No other sandbox stubs added."
+  },
+  {
+    "file": "tests/server/verify-gateway.cjs",
+    "original": "build/runtime/verify-gateway.cjs",
+    "old": "a.equal(healthResponse.headers.get('x-ttr-gameplay'),'R44-GAMEPLAY-UNIFICATION')",
+    "new": "a.equal(healthResponse.headers.get('x-ttr-gameplay'),'R45-DRIVING-C6')",
+    "reason": "Current gameplay identifier explicitly authorized."
+  },
+  {
+    "file": "tests/server/verify-gateway.cjs",
+    "original": "build/runtime/verify-gateway.cjs",
+    "old": "a.equal(health.gameplaySync,'R44-GAMEPLAY-UNIFICATION')",
+    "new": "a.equal(health.gameplaySync,'R45-DRIVING-C6')",
+    "reason": "Current gameplaySync explicitly authorized."
+  },
+  {
+    "file": "tests/server/verify-gateway.cjs",
+    "original": "build/runtime/verify-gateway.cjs",
+    "old": "a.equal(health.protocol,'ttr-r16a-2')",
+    "new": "a.equal(health.protocol,'ttr-r45-1')",
+    "reason": "Current protocol explicitly authorized."
+  }
+]
