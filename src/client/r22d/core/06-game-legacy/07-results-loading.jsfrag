@@ -1,0 +1,83 @@
+// Fase 11a: i risultati sono ora renderizzati nel modulo dedicato.
+function showEliminationResults(){return ttrRaceResults.showEliminationResults();}
+
+function createCar(index,p,t=0,slot=index){return ttrRaceGrid.createCar(index,p,t,slot);}
+
+
+function assignDuplicateAccents(){return ttrRaceGrid.assignDuplicateAccents();}
+const TTRLoadingCopy={"it":["CIRCUITO","MAPPA DEL CIRCUITO","PARTENZA","SCORCIATOIA","SCORCIATOIE E OSTACOLI","CIRCUITO PRONTO","AVVIA GARA","TURBO","Aumenta la velocità","OLIO","Fa sbandare chi segue","PINZA","Ti avvicina a chi precede","Non disponibile in Prova a tempo","Rampa sul toast","Allinea la vettura per sfruttare il salto.","Latte e marmellata","Controlla la traiettoria sulle superfici scivolose o appiccicose.","Buca A → C","Entra nel verso corretto; evita le altre buche.","Stecche e biglie","La punta della stecca permette un saltello; evita gli ostacoli.","Record personale"],"en":["TRACK","TRACK MAP","START","SHORTCUT","SHORTCUTS & OBSTACLES","TRACK READY","START RACE","TURBO","Boost your speed","OIL","Makes following cars skid","CLAW","Pulls you toward the car ahead","Unavailable in Time Trial","Toast ramp","Line up the car for the jump.","Milk and jam","Control your line on slippery or sticky surfaces.","Pocket A → C","Enter in the correct direction; avoid other pockets.","Cues and balls","Jump over the cue tip; avoid obstacles.","Personal best"],"es":["CIRCUITO","MAPA DEL CIRCUITO","SALIDA","ATAJO","ATAJOS Y OBSTÁCULOS","CIRCUITO LISTO","INICIAR CARRERA","TURBO","Aumenta la velocidad","ACEITE","Hace derrapar a quien sigue","PINZA","Te acerca al coche de delante","No disponible en contrarreloj","Rampa de tostada","Alinea el coche para saltar.","Leche y mermelada","Controla la trayectoria en superficies resbaladizas o pegajosas.","Tronera A → C","Entra en el sentido correcto; evita las demás.","Tacos y bolas","Salta por la punta del taco; evita obstáculos.","Récord personal"],"de":["STRECKE","STRECKENKARTE","START","ABKÜRZUNG","ABKÜRZUNGEN & HINDERNISSE","STRECKE BEREIT","RENNEN STARTEN","TURBO","Erhöht das Tempo","ÖL","Lässt Verfolger rutschen","GREIFER","Zieht dich zum Vordermann","Im Zeitfahren nicht verfügbar","Toastrampe","Richte das Auto für den Sprung aus.","Milch und Marmelade","Vorsicht auf rutschigen und klebrigen Flächen.","Tasche A → C","Fahre richtig hinein; meide die anderen Taschen.","Queues und Kugeln","Springe über die Queue-Spitze; meide Hindernisse.","Persönliche Bestzeit"],"fr":["CIRCUIT","CARTE DU CIRCUIT","DÉPART","RACCOURCI","RACCOURCIS ET OBSTACLES","CIRCUIT PRÊT","LANCER LA COURSE","TURBO","Augmente la vitesse","HUILE","Fait déraper les poursuivants","PINCE","Te rapproche de la voiture devant","Indisponible en contre-la-montre","Rampe de pain grillé","Aligne la voiture pour sauter.","Lait et confiture","Contrôle la trajectoire sur les surfaces glissantes ou collantes.","Poche A → C","Entre dans le bon sens ; évite les autres poches.","Queues et billes","Saute sur la pointe de la queue ; évite les obstacles.","Record personnel"],"pt":["PISTA","MAPA DA PISTA","PARTIDA","ATALHO","ATALHOS E OBSTÁCULOS","PISTA PRONTA","INICIAR CORRIDA","TURBO","Aumenta a velocidade","ÓLEO","Faz os seguidores derraparem","GARRA","Aproxima-te do carro à frente","Indisponível no contrarrelógio","Rampa de torrada","Alinha o carro para saltar.","Leite e geleia","Controla a trajetória em superfícies escorregadias ou pegajosas.","Caçapa A → C","Entra no sentido correto; evita as outras.","Tacos e bolas","Salta sobre a ponta do taco; evita os obstáculos.","Recorde pessoal"]};
+const TTRLoadText=()=>TTRLoadingCopy[I18N.getLang()]||TTRLoadingCopy.it;
+let loadingToken=0;
+function loadingAssetFailure(mode,token,button){if(token!==loadingToken)return;$('loadingStateLabel').textContent=assetCopy()[1];button.hidden=false;button.disabled=false;button.textContent=assetCopy()[2];button.onclick=()=>openCircuitLoading(mode);}
+
+async function openCircuitLoading(mode){
+ if(mode==='career'){const e=window.TTRCareer?.getEvent();if(!e||!window.TTRCareerCore.event(window.TTRCareer.getState(),e.index,e.boss))return;selectedTrackId=e.trackId;}
+ if(mode==='online'&&(!onlineSession?.started||!ONLINE_TRACKS.includes(onlineSession.trackId)))return;
+ if(mode==='online')selectedTrackId=onlineSession?.trackId||'colazione-turbo';
+ ttrRaceResults.cancelMusicTimer();
+ cancelGarageLoad();window.TTRAssets.releaseShowroom();
+ const token=++loadingToken,wrap=$('loadingTrack');
+ if(!wrap){initRace(mode);return;}
+ const startButton=$('ttrLaunchRace'),copy=TTRLoadText(),chosen=TTRCircuitCatalog.find(c=>c.id===selectedTrackId);
+ startButton.hidden=false;startButton.disabled=true;
+ $('loadingStateLabel').textContent=t('loading');
+ startButton.textContent=copy[6];const back=$('ttrLoadingBack');if(back){back.textContent=assetCopy()[3];back.onclick=()=>{if(mode==='online')onlineQuit();mainMenu();};}
+ startButton.onclick=()=>{if(token!==loadingToken||startButton.disabled)return;startButton.disabled=true;try{initRace(mode);}catch(err){console.error('Race start failed',selectedTrackId,mode,err);race=null;preparedCircuitId=null;wrap.hidden=false;$('hud').style.display='none';$('controls').style.display='none';loadingAssetFailure(mode,token,startButton);}};
+ race=null;syncAudio();wrap.hidden=false;$('screen').hidden=true;$('screen').style.display='none';$('garageScreen').hidden=true;if($('careerScreen'))$('careerScreen').hidden=true;if($('careerMissionsScreen'))$('careerMissionsScreen').hidden=true;
+ const bar=$('loadingRaceFill'),paint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ // The presentation has a minimum visible duration, but resource work starts immediately.
+ bar.classList.remove('ttr-loading-pending');bar.style.transition='none';bar.style.width='0%';
+ let progress=0,target=16,frame=0,last=performance.now(),resolveFinished;
+ const finished=new Promise(resolve=>{resolveFinished=resolve;});
+ const stop=()=>{cancelAnimationFrame(frame);resolveFinished(false);};
+ const animate=now=>{
+  if(token!==loadingToken||wrap.hidden){resolveFinished(false);return;}
+  const dt=Math.max(0,Math.min(50,now-last));last=now;
+  progress=Math.min(target,progress+dt*100/1600);
+  bar.style.width=progress.toFixed(2)+'%';
+  if(progress>=100){resolveFinished(true);return;}
+  frame=requestAnimationFrame(animate);
+ };
+ frame=requestAnimationFrame(animate);
+ try{
+ await paint();if(token!==loadingToken){stop();return;}
+ selectCircuit(selectedTrackId);target=52;
+ $('loadingMode').textContent=mode==='online'?'ONLINE · R22C.1-candidate':t(mode==='career'?'career':mode==='trial'?'timeTrial':mode==='elimination'?'elimination':'quickRace');
+ $('loadingTrackIndex').textContent='· '+copy[0]+' '+String(chosen?.index||1).padStart(2,'0')+' / '+TTRCircuitCatalog.length;
+ $('loadingTrackName').textContent=chosen?.name.toUpperCase()||t('trackName');
+ $('loadingMapLabel').textContent=copy[1];
+ const key=$('loadingMapKey'),colors=window.TTRMinimapVisuals.COLORS;key.replaceChildren();
+ const addKey=(symbol,label,color)=>{const item=document.createElement('span'),icon=document.createElement('b');item.className='ttr-map-key-item';icon.textContent=symbol;icon.style.color=color;item.append(icon,document.createTextNode(' '+label));key.append(item);};
+ addKey('▦',copy[2],'#fff');addKey('◆','POWER-UP',colors.pickup);
+ if(isBox()){addKey('●','A',colors.entry);addKey('●','C',colors.exit);}else if(!isSofa()&&!isSeason())addKey('━',copy[3],colors.shortcut);
+ $('loadingTipsTitle').textContent=copy[4];
+ const guide=$('loadingTips');guide.replaceChildren();
+ if(isDesk()&&!isSofa()&&!isSeason()){const row=document.createElement('div'),title=document.createElement('b');title.textContent=isSofa()?'TELECOMANDO · SCORCIATOIA':isMarket()?'NASTRO CASSA · SCORCIATOIA':isGarden()?'PONTE E SOTTOVASO · SCORCIATOIE':isBath()?'LAVABO · SCORCIATOIA':isGarage()?'PONTE OFFICINA · SCORCIATOIA':'RIGHELLO · SCORCIATOIA';const detail=document.createElement('span');detail.textContent=isSofa()?'Attraversa il bracciolo e il ponte sul percorso normale. Il vassoio taglia il tornante: guida manualmente fino all’uscita.':isBath()?'Lo spazzolino fa parte del percorso normale. Dopo la discesa scegli la curva dello scarico o il taglio interno umido. Guida manuale: cadere in acqua provoca respawn.':'Imbocca la rampa e guida sulla scorciatoia rialzata: mantieni la traiettoria fino alla rampa di uscita. Nessun automatismo.';row.append(title,detail);guide.append(row);}
+ for(const n of (isDesk()?[]:isBox()?[18,20]:[14,16])){const row=document.createElement('div'),title=document.createElement('b'),detail=document.createElement('span');title.textContent=copy[n];detail.textContent=copy[n+1];row.append(title,detail);guide.append(row);}
+ const hintIndex=['sofa-loop','playroom-panic','laundry-slide','terrazza-veloce','lab-finale'].indexOf(circuitId);
+ if(hintIndex>=0){const hints={"it":["Il telecomando nasconde più dei suoi pulsanti.","Alcune costruzioni sono fatte per passarci sotto.","Un asciugamano può accorciare la strada.","Cerca un varco tra le piante.","Non tutta la vetreria è un ostacolo."],"en":["The remote hides more than its buttons.","Some toy buildings are made to drive under.","A towel may shorten the route.","Look for a gap between the plants.","Not all glassware is an obstacle."],"es":["El mando esconde algo más que sus botones.","Algunas construcciones permiten pasar por debajo.","Una toalla puede acortar el camino.","Busca un hueco entre las plantas.","No todo el material de vidrio es un obstáculo."],"de":["Die Fernbedienung verbirgt mehr als ihre Tasten.","Unter manchen Spielzeugbauten kann man hindurchfahren.","Ein Handtuch kann den Weg verkürzen.","Suche eine Lücke zwischen den Pflanzen.","Nicht jedes Glasgefäß ist ein Hindernis."],"fr":["La télécommande cache plus que ses boutons.","Certaines constructions permettent de passer dessous.","Une serviette peut raccourcir le trajet.","Cherche un passage entre les plantes.","Toute la verrerie ne constitue pas un obstacle."],"pt":["O comando esconde mais do que os seus botões.","Algumas construções permitem passar por baixo.","Uma toalha pode encurtar o caminho.","Procura uma passagem entre as plantas.","Nem todo o material de vidro é um obstáculo."]};const row=document.createElement('div'),title=document.createElement('b'),detail=document.createElement('span');title.textContent=copy[3];detail.textContent=(hints[I18N.getLang()]||hints.it)[hintIndex];row.append(title,detail);guide.append(row);}
+ const power=$('loadingPowerups');power.replaceChildren();
+ for(const [i,k] of ['turbo','oil','claw'].entries()){
+  const off=mode==='trial'&&i>0,chip=document.createElement('div');chip.className='power-chip'+(off?' unavailable':'');
+  const ico=document.createElement('span');ico.className='up-icon';ico.innerHTML=window.TTRHudVisuals.icon(k);
+  const label=document.createElement('span'),name=document.createElement('strong'),detail=document.createElement('small');name.textContent=copy[7+i*2];detail.textContent=off?copy[13]:copy[8+i*2];label.append(name,detail);chip.append(ico,label);power.append(chip);
+ }
+ TTRDrawSelectedTrack($('loadingCircuitMap'),chosen,true);
+ target=52;SND.music(mode==='career'&&window.TTRCareer?.getEvent()?.boss?'careerBossPrep':SND.modeTheme(mode));
+ SND.preloadRace?.(circuitId,mode==='career'&&window.TTRCareer?.getEvent()?.boss?'careerBoss':mode);
+ await paint();if(token!==loadingToken){stop();return;}
+ const planned=window.TTRRaceFlow.modeSettings(mode,TTRModeConfigs[mode]||null,selectedCar,onlineSession,mode==='career'?TTRCareerDifficulty():1);
+ const indices=mode==='online'?Array.from({length:planned.num},(_,i)=>onlineSession.r35Event?.forcedCar??(onlineSession.grid??onlineSession.members)[i]?.car??(onlineSession.career?window.TTRRaceGrid.offlineOpponentsForTrack(profiles,onlineSession.members[0].car,planned.num-1,0,'career',circuitId,onlineSession.career.boss)[i-1]:i%7)):[planned.pr,...window.TTRRaceGrid.offlineOpponentsForTrack(profiles,planned.pr,planned.num-1,mode==='trial'?0:offlineGridCursor,mode,circuitId,mode==='career'?window.TTRCareer?.getEvent()?.boss:undefined)];
+ const models=indices.map(i=>profiles[i].id);
+ const artKeys=mode==='online'?window.TTRRaceGrid.duplicateArtPlan(models):models;
+ const r37Load=window.TTRR37Livery.prepareRace(mode,indices,profiles,mode==='online'?(onlineSession.grid??onlineSession.members):null);
+ const [vehiclesReady,deskReady,propsReady]=await Promise.all([window.TTRAssets.ensureRaceReady(artKeys,(done,total)=>{if(token===loadingToken)target=52+38*done/Math.max(1,total);}),isDesk()&&!isBath()?(isSeason()?window.TTRSeasonVisuals.ensureReady(circuitId):isSofa()?window.TTRSofaVisuals.ensureReady():isMarket()?window.TTRMarketVisuals.ready:isGarden()?window.TTRGardenVisuals.ready:isGarage()?window.TTRGarageVisuals.ready:window.TTRDeskVisuals.ready):isBath()?window.TTRBathVisuals.ready:true,Promise.all([window.TTRPropArt?.ready??true,isBreakfast()?window.TTRCircuitVisuals?.toastReady??true:true]).then(([props])=>props)]);
+  await r37Load;
+  if(!race&&token===loadingToken)worldInit();
+  if(token!==loadingToken){stop();return;}
+  if(!vehiclesReady||!deskReady||!propsReady){stop();loadingAssetFailure(mode,token,startButton);return;}
+  target=100;if(!await finished||token!==loadingToken)return;
+  $('loadingStateLabel').textContent=copy[5];startButton.hidden=false;startButton.disabled=false;if(mode==='online'){if(onlineSession?.started&&token===loadingToken){startButton.disabled=true;wrap.hidden=true;initRace(mode);}}
+ }catch(err){stop();if(token===loadingToken){console.warn('Track loading failed',selectedTrackId,mode,err);preparedCircuitId=null;loadingAssetFailure(mode,token,startButton);}}
+}
+let offlineGridCursor=0;

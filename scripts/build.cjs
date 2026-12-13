@@ -21,19 +21,30 @@ fs.mkdirSync(build, {recursive:true});
 if (fs.realpathSync(build) !== build) throw Error('Build directory must not be a symlink');
 const tmp = fs.mkdtempSync(path.join(build, 'runtime-stage-'));
 const out = path.join(build, 'runtime');
-const seen = new Set(), hashes = new Map();
+const seen = new Set(), hashes = new Map(), sourcePaths = new Set();
 let bytes = 0;
 try {
   for (const entry of manifest.files) {
     if (!/^(src|assets)\//.test(entry.source) || !['100644','100755'].includes(entry.mode) || seen.has(entry.target)) throw Error('Invalid or duplicate mapping: ' + entry.target);
     seen.add(entry.target);
-    const source = inside(root, entry.source), target = inside(tmp, entry.target);
-    if (!fs.lstatSync(source).isFile() || fs.realpathSync(source) !== source) throw Error('Not a regular source: ' + entry.source);
-    if (!hashes.has(source)) hashes.set(source, sha(source));
-    const hash = hashes.get(source);
+    const target = inside(tmp, entry.target);
+    const fragments = entry.parts;
+    if (fragments !== undefined && (!Array.isArray(fragments) || fragments.length < 2 || new Set(fragments).size !== fragments.length || !entry.source.endsWith('.js') || fragments.some(p => typeof p !== 'string' || !p.startsWith(entry.source.slice(0,-3)+'/') || !p.endsWith('.jsfrag')))) throw Error('Invalid fragment mapping: ' + entry.target);
+    const paths = fragments === undefined ? [entry.source] : fragments;
+    const sources = paths.map(p => {
+      if (!/^(src|assets)\//.test(p)) throw Error('Invalid source path: '+p);
+      const source = inside(root,p);
+      if (!fs.lstatSync(source).isFile() || fs.realpathSync(source) !== source) throw Error('Not a regular source: '+p);
+      sourcePaths.add(source); return source;
+    });
+    const key = JSON.stringify(sources);
+    const data = fragments === undefined ? null : Buffer.concat(sources.map(p=>fs.readFileSync(p)));
+    if (!hashes.has(key)) hashes.set(key, data===null ? sha(sources[0]) : crypto.createHash('sha256').update(data).digest('hex'));
+    const hash = hashes.get(key);
     if (baseline && hash !== entry.sha256) throw Error('Baseline mismatch: ' + entry.target);
     fs.mkdirSync(path.dirname(target), {recursive:true});
-    fs.copyFileSync(source,target,fs.constants.COPYFILE_EXCL);
+    if (data===null) fs.copyFileSync(sources[0],target,fs.constants.COPYFILE_EXCL);
+    else fs.writeFileSync(target,data,{flag:'wx'});
     fs.chmodSync(target,entry.mode==='100755'?0o755:0o644);
     if (sha(target)!==hash) throw Error('Copy mismatch: '+entry.target);
     bytes+=fs.statSync(target).size;
@@ -41,5 +52,5 @@ try {
   if (fs.existsSync(out) && fs.lstatSync(out).isSymbolicLink()) throw Error('Runtime output is a symlink');
   fs.rmSync(out,{recursive:true,force:true});
   fs.renameSync(tmp,out);
-  console.log(JSON.stringify({status:'PASS',baseline,files:seen.size,uniqueSources:hashes.size,runtimeBytes:bytes,output:'build/runtime'}));
+  console.log(JSON.stringify({status:'PASS',baseline,files:seen.size,uniqueSources:sourcePaths.size,runtimeBytes:bytes,output:'build/runtime'}));
 } finally {fs.rmSync(tmp,{recursive:true,force:true});}

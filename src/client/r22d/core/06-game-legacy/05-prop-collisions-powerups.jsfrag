@@ -1,0 +1,115 @@
+function contactWithProp(c,o,previous=null){
+ if(isSeason())return DR.contact(c,o,resolveCarObstacle);
+ if(isSofa())return o.type==='sofa-visual'?false:DR.contact(c,o,resolveCarObstacle);
+ if(isBox()&&o.type==='box-proxy')return false;
+  // Both the high bowl and the tipped glass jar must be solid, even to a jumping car.
+  if(o.tall&&o.solid&&c.jump>0){
+    if(K.segmentCircle(previous||c,c,o,(o.r||70)+(c.width||36)*.42)){
+      c.jump=0;c.jumpTotal=0;c.jumpCd=Math.max(c.jumpCd,.4);
+    }else return false;
+  }
+ // Both rinds are floor obstacles, not solid walls.
+ if(o.type==='orange_bump'||o.type==='orange'){if(c.jump<=0&&K.segmentCircle(previous||c,c,o,(o.r||29)+(c.width||36)*.30)){c.speed*=.982;if(c===race?.player&&race.time-(c.lastRindSound??-10)>.7){c.lastRindSound=race.time;SND.sfx('rindSurface');}}return false;}
+ if(isGarden()&&o.gardenObject){const hit=DR.hitObject(c,o,resolveCarObstacle);if(hit&&o.gardenObject!=='leaf'&&c===race?.player&&race.time-(c.lastGardenObjectCue??-10)>.22){c.lastGardenObjectCue=race.time;SND.sfx(o.gardenObject==='shard'?'gardenTerracotta':'impact');}return o.gardenObject==='rock'&&hit;}
+ if(!o.solid||c.jump>0||(!isBath()&&isDesk()&&c.onBridge))return false;
+ if(isBox()&&o.movable){const hit=BR.hitBall(c,o,previous);if(hit&&o.eventBall&&race?.environmentEvents&&race.time-(c.lastEnvironmentHit??-10)>.4){c.lastEnvironmentHit=race.time;c.environmentBallHits=(c.environmentBallHits||0)+1;window.TTREnvironmentEvents.impact(race.environmentEvents,race,o,SND);}return hit;}
+ if(isGarage()&&(o.type==='garage-hardware'||o.type==='garage-cone')){if(DR.hitObject(c,o,resolveCarObstacle)){if(c===race?.player&&race.time-(c.lastHardwareCue??-10)>.25){c.lastHardwareCue=race.time;SND.sfx('spoon');}const k=o.type==='garage-cone'?'garageConeHits':'garageHardwareHits';c[k]=(c[k]||0)+1;}return false;}
+ if(isDesk()&&!isBath()&&o.movable)return DR.hitObject(c,o,resolveCarObstacle);
+ if(o.type!=='knife')return resolveCarObstacle(c,o.collisionR?{...o,r:o.collisionR}:o);
+ if(o.interactive!==true)return false;
+ const ca=Math.cos(o.angle),sa=Math.sin(o.angle),dx=c.x-o.x,dy=c.y-o.y;
+ const along=dx*ca+dy*sa,across=-dx*sa+dy*ca;
+ const oldX=previous?.x??c.x, oldY=previous?.y??c.y;
+ const odx=oldX-o.x,ody=oldY-o.y;
+ const beforeAlong=odx*ca+ody*sa,beforeAcross=-odx*sa+ody*ca;
+ const halfWidth=(c.width||36)*.50,halfLength=(c.length||61)*.5;
+ const handleStart=-66,handleEnd=0,bladeEnd=o.bladeInLane??102.4,triggerHalf=o.jumpTriggerHalfAcross??18,jumpBladeStart=o.jumpBladeStart??0,jumpBladeEnd=o.jumpBladeEnd??bladeEnd;
+ // Steel handle is a *solid low obstacle*, never transparent or a jump trigger.
+ // One physical handle collider centred on the visible 66px grip.
+ const handle={x:o.x-ca*33,y:o.y-sa*33,r:18,solid:true};
+ const inHandle=along>=handleStart-halfWidth&&along<=handleEnd+halfWidth&&Math.abs(across)<13+halfLength;
+ const sweptHandle=K.segmentPointDistance(oldX,oldY,c.x,c.y,handle.x,handle.y)<handle.r+halfWidth;
+ if(inHandle||sweptHandle){
+   // A solid bar, not a cosmetic circle: stop at the front surface of the steel grip.
+   const fx=-sa,fy=ca,travelDir=Math.cos(c.a)*fx+Math.sin(c.a)*fy;
+   const contactMargin=13+halfLength+2;
+   if(travelDir>.3&&beforeAcross<0&&across>-contactMargin){
+     const correction=-contactMargin-across;
+     c.x+=fx*correction;c.y+=fy*correction;
+     c.speed=Math.min(c.speed,35);c.hitVX*=.18;c.hitVY*=.18;
+     return true;
+   }
+   if(travelDir<-.3&&beforeAcross>0&&across<contactMargin){
+     const correction=contactMargin-across;
+     c.x+=fx*correction;c.y+=fy*correction;
+     c.speed=Math.max(c.speed,-35);c.hitVX*=.18;c.hitVY*=.18;
+     return true;
+   }
+   return resolveCarObstacle(c,handle);
+ }
+ // Match the visible blade: use the actual front bumper crossing, not a wide circular trigger.
+ const knifeForward={x:-sa,y:ca};
+ const heading=Math.cos(c.a)*knifeForward.x+Math.sin(c.a)*knifeForward.y;
+ const impactLine=-(halfLength+triggerHalf),deltaAcross=across-beforeAcross;
+ const crossed=deltaAcross>0&&beforeAcross<=impactLine&&across>=impactLine;
+ const alpha=crossed?(impactLine-beforeAcross)/deltaAcross:0;
+ const hitAlong=beforeAlong+(along-beforeAlong)*alpha;
+ const bladeRange=hitAlong>=jumpBladeStart&&hitAlong<=jumpBladeEnd;
+ const bladeTouched=along>=jumpBladeStart-halfWidth&&along<=jumpBladeEnd+halfWidth&&Math.abs(across)<=triggerHalf+halfLength;
+ if(c.speed>72&&heading>.24&&crossed&&bladeRange&&c.jumpCd<=0&&(c.knifeCd||0)<=0){
+   c.jump=1.13;c.jumpTotal=1.13;c.jumpCd=1.54;c.knifeCd=1.2;if(isBreakfast())knifeRouteBegin(c);
+   c.speed=Math.max(c.speed,113);
+   if(race&&c===race.player)SND.sfx('spoon');
+   return true;
+ }
+ if(!bladeTouched&&!(crossed&&bladeRange))return false;
+ // Non-qualifying contacts slow/deflect rather than awarding a free jump.
+ const bladeCollider={x:o.x+ca*Math.max(8,Math.min(bladeEnd-8,along)),y:o.y+sa*Math.max(8,Math.min(bladeEnd-8,along)),r:13,solid:true};
+ return resolveCarObstacle(c,bladeCollider);
+}
+
+function gameObstacles(ctx){
+ if(isBox()){props.filter(o=>o.movable).forEach(o=>BR.drawBall(ctx,o));return;}
+ if(isDesk()){ctx.drawImage(bridgeLayer,0,0,WORLD_W,WORLD_H);return;}
+ if(!isBreakfast())return;
+ props.filter(o=>o.type==='milk_cereal_cup').forEach(o=>drawMilkOverflow(ctx,o));
+  props.filter(o=>o.type==='milk_cereal_spill').forEach(o=>drawObstacle(ctx,o));
+  drawJamPour(ctx);
+  ctx.drawImage(bridgeLayer,0,0);
+ props.filter(o=>o.type!=='milk_cereal_spill').forEach(o=>drawObstacle(ctx,o));
+}
+function drawBox(ctx,p){if(p.cool>0)return;
+ const assets=window.TTRAssets;
+ const phase=clock*2.5+p.phase;
+ const hover=11+Math.sin(clock*3.3+p.phase)*2.5;
+ ctx.save();ctx.translate(p.x,p.y);
+ // Separate grounded shadow: the pickup is visibly in the air, not glued to the tablecloth.
+ ctx.fillStyle='rgba(41,32,37,.38)';ctx.beginPath();ctx.ellipse(0,9,12,5,0,0,Math.PI*2);ctx.fill();
+ if(assets?.has('pickup_sheet')){
+   const tile=160, exact=(((phase%(Math.PI*2)+Math.PI*2)%(Math.PI*2))/(Math.PI*2)*16),frame=Math.floor(exact)%16,next=(frame+1)%16,blend=exact-frame;
+   // Smooth interpolation between adjacent cube views: no more hard 16-frame jumps.
+   ctx.globalAlpha=1-blend;ctx.drawImage(assets.images.pickup_sheet,(frame%4)*tile,Math.floor(frame/4)*tile,tile,tile,-20,-hover-20,40,40);
+   ctx.globalAlpha=blend;ctx.drawImage(assets.images.pickup_sheet,(next%4)*tile,Math.floor(next/4)*tile,tile,tile,-20,-hover-20,40,40);ctx.globalAlpha=1;
+ }else{ctx.fillStyle='#29b4d4';ctx.fillRect(-10,-hover-10,20,20);}
+ ctx.restore();
+}
+// Four genuinely independent silhouettes; Canvas 2D paints light and side depth consistently.
+function glass(ctx,shape){drawPoly(ctx,shape,'#15314a','#a1d6e055',1);}
+function carSprite(ctx,car){
+ if(car?.id===race?.player?.id&&window.TTRR29?.trailId()&&car.boost>0)car={...car,r29Trail:window.TTRR29.trailId()};
+ if(race?.mode==='online'&&(r34Ranked?.ranked()||r35Event?.rewarded)&&car?.boost>0){const c=onlineSession?.members?.[car.id]?.cosmetic;if(c&&Number.isInteger(c.trail)&&c.trail>=0&&c.trail<6)car={...car,r29Trail:c.trail};}
+ if(!window.TTRAssets?.has(car.profile.id))return;
+ const breakfastOffline=isBreakfast()&&race?.mode!=='online',arc=breakfastOffline?(car.breakfastAirLift??Base.breakfastVisualArc(car)):null;
+ const pose=arc!==null?{...car,breakfastAirLift:arc}:isMarket()&&car.marketEggBump>0?{...car,a:car.a+Math.sin(car.marketEggBump*75)*.035}:isBreakfast()&&!breakfastOffline&&car.bridgeFalling>0?{...car,gardenDeckLift:Base.breakfastBridge.height*(window.TTRCameraLab?.heightFactor??.342)/(window.TTRCameraLab?.factor||1)*Math.min(1,car.bridgeFalling/.48)}:car;
+ if(isGarden()){const factor=window.TTRCameraLab?.factor||1,q=DR.renderRampPose(car),w=window.GardenRules.wobble(car.gardenSurface==='hose'?'ground':car.gardenSurface,car.speed,clock),bump=DR.floorPose(car,props);return window.TTRVehicleVisuals.carSprite(ctx,{...car,a:car.a+w.angle,gardenDeckLift:q.hop/factor,gardenFloorLift:w.lift+bump},clock);}
+
+ if(isBath()){const q=Bath.brushPose(car);if(q.above){const factor=window.TTRCameraLab?.factor||1,vertical=window.TTRCameraLab?.heightFactor??.342;const lift=(q.height+q.bump)*vertical/factor;ctx.save();ctx.translate(car.x,car.y-lift);const squish=1+q.bump*.002;ctx.scale(squish,squish);ctx.translate(-car.x,-car.y);window.TTRVehicleVisuals.carSprite(ctx,pose,clock);ctx.restore();return;}}
+ if(isBox()&&car.boxTransit>0){const scale=BR.visualScale(car);if(scale<=0)return;ctx.save();ctx.translate(car.x,car.y);ctx.scale(scale,scale);ctx.translate(-car.x,-car.y);ctx.globalAlpha*=Math.min(1,scale*1.4);window.TTRVehicleVisuals.carSprite(ctx,pose,clock);ctx.restore();return;}
+ if(isSofa()){const q=DR.renderRampPose(car),lift=q.hop+D.clipBump(car);ctx.save();ctx.translate(car.x,car.y-lift/(window.TTRCameraLab?.factor||1));ctx.rotate(car.a);ctx.scale(1-Math.abs(q.pitch)*.23,1+Math.abs(q.pitch)*.07);ctx.transform(1,q.pitch*.20,0,1,0,0);ctx.rotate(-car.a);ctx.translate(-car.x,-car.y);window.TTRVehicleVisuals.carSprite(ctx,pose,clock);ctx.restore();return;}
+ if(isSeason()){const target=car.seasonRenderLift??DR.renderRampPose(car).hop;return window.TTRVehicleVisuals.carSprite(ctx,{...pose,gardenDeckLift:target/(window.TTRCameraLab?.factor||1)},clock);}
+ if((circuitId==='desk-drift'||isGarage())&&window.TTRCircuitVisuals?.bridgeVisualActive(D)){const q=DR.renderRampPose(car),floor=!isGarage()?D.clipBump(car)/(window.TTRCameraLab?.factor||1):0;const lift=q.above?window.TTRCircuitVisuals.bridgeVisualLift(D,car):0;return window.TTRVehicleVisuals.carSprite(ctx,{...pose,gardenDeckLift:lift+floor},clock);}
+ if(isDesk()&&!isBath()){const lift=DR.renderRampPose(car).hop+(!isGarage()?D.clipBump(car):0);if(lift>0){ctx.save();ctx.translate(car.x,car.y-lift/(window.TTRCameraLab?.factor||1));ctx.scale(1+lift*.003,1+lift*.003);ctx.translate(-car.x,-car.y);window.TTRVehicleVisuals.carSprite(ctx,pose,clock);ctx.restore();return;}}
+ if(isBreakfast()){const vertical=(window.TTRCameraLab?.tilted?(window.TTRCameraLab.heightFactor??.342)/(window.TTRCameraLab?.factor||1):.18);return window.TTRVehicleVisuals.carSprite(ctx,{...pose,gardenDeckLift:(car.breakfastRenderElevation??Base.breakfastRenderHeight(car))*vertical},clock);}
+ return window.TTRVehicleVisuals.carSprite(ctx,pose,clock);
+}
+

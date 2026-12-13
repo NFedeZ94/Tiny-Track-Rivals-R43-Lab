@@ -1,0 +1,317 @@
+function update(dt,refreshHud=true){clock+=dt;if(!race)return;if(race.mode==='online')return;if(race.paused||race.finished||innerHeight>innerWidth){syncAudio();return;}
+ if(race.mode==='elimination'&&eliminationEndPoint(dt)){syncAudio();return;}
+ if(race.mode==='online'&&onlineSession?.host&&!onlineSession.allLoaded){syncAudio();return;}
+ if(race.countdown>0){ttrRaceTiming.advanceCountdown(dt);syncAudio();return;}
+ ttrRaceTiming.advanceLiveFrame(dt);
+ const events=window.TTREnvironmentEvents;events.step(race.environmentEvents,race,props,dt,SND);if(isSeason())DR.stepRace(race,props,dt,SND);if(isMarket())window.TTRMarketEvents.step(race,dt);if(isBox())BR.stepBalls(props,dt,o=>events.impact(race.environmentEvents,race,o,SND),(o,p)=>events.capture(race.environmentEvents,race,o,p,SND));
+ if(isDesk()&&!isBath())DR.stepObjects(props,dt);
+ for(const c of race.cars){if(c.done)continue;
+  if(isDesk()&&c.deskBridge){const old={x:c.x,y:c.y};DR.transit(c,dt,race,SND,c===race.player&&inputFor(c).brake);updateCommittedProgress(c,dt,old.x,old.y);if(!c.deskBridge){c.lastCheckpoint=c.p;c.lastValidPosition={x:c.x,y:c.y,p:c.p,a:c.a,laps:c.lapsCompleted,flags:c.flags.slice(),elimDistance:c.elimDistance};if(perfEnabled&&perfCars[c.id])perfCars[c.id].ramps++;}continue;}
+  if(isBox()&&BR.transit(c,dt,race,SND)){if(perfEnabled&&perfCars[c.id]){const m=perfCars[c.id];if(!c.boxTransit&&Number.isFinite(c.boxEntryTime)){m.ramps++;(m.boxTunnelTimes??=[]).push(+(race.time-c.boxEntryTime).toFixed(3));if(m.boxTunnelTimes.length>30)m.boxTunnelTimes.shift();}}continue;}
+  if((c.tableFalling||0)>0){
+    c.tableFalling=Math.max(0,c.tableFalling-dt);
+    if(c.tableFalling>.56){c.a+=(c.tableSpin||8.2)*dt;c.speed=Math.max(0,c.speed*(1-dt*2.2));}
+    // Impact happens after a visible fall, followed by a pronounced smoke cloud.
+    if(!c.tableFallImpact&&c.tableFalling<=.63){
+      c.tableFallImpact=true;c.speed=0;
+      race.effects.push({kind:'fallCloud',x:c.x,y:c.y,t:1.05,ttl:1.05});
+      if(c===race.player)SND.sfx('fallImpact');
+    }
+    if(c.tableFalling<=0){recoverCar(c,'table-fall');}
+    continue;
+  }const ctl=inputFor(c),mul=1;let vmax=c.profile.max*mul,accelerate=c.profile.acc*mul;if(perfEnabled){const m=perfCars[c.id]??=( {id:c.id,model:c.profile.name,seconds:0,sum:0,max:0,gas:0,brake:0,mul,cap:vmax,acc:accelerate,ramps:0} );m.lapTimes??=[];m.lapStart??=0;perfSyncCounters(c,m);m.personality=c.aiPersonality??null;m.lastPenalty??='';m.reason??='';m.seconds+=dt;m.sum+=Math.abs(c.speed)*dt;m.max=Math.max(m.max,Math.abs(c.speed));m.gas+=ctl.gas?dt:0;m.brake+=((ctl.pedal||ctl.brake&&c.speed>0)&&!ctl.reverseActive?dt:0);m.pedalSeconds=(m.pedalSeconds||0)+(ctl.pedal?dt:0);m.legacyBrakeSeconds=(m.legacyBrakeSeconds||0)+(ctl.brake?dt:0);m.reverseSeconds=(m.reverseSeconds||0)+(ctl.reverseActive?dt:0);m.reverseTravelSeconds=(m.reverseTravelSeconds||0)+(ctl.reverseActive&&c.speed<0?dt:0);m.reverseDeniedSeconds=(m.reverseDeniedSeconds||0)+(ctl.reverseDenied?dt:0);m.coastSeconds=(m.coastSeconds||0)+(!ctl.gas&&!ctl.brake&&!ctl.pedal?dt:0);}
+ // Sticky jam has a lasting, measurable slowdown and reduced acceleration.
+ // It is not another oil patch: grip remains predictable, speed is limited.
+ const inJam=isBreakfast()&&c.jump<=0&&jamHit(c,jamPatch);
+ if(inJam&&!c.wasInJam&&c===race.player)SND.sfx('jamSurface');c.wasInJam=inJam;
+ c.jamTimer=inJam?.85:Math.max(0,(c.jamTimer||0)-dt);
+ if(c.jamTimer>0){accelerate*=.40;}
+ const boost=c.boost>0;c.reverseRecovery=Math.max(0,c.reverseRecovery-dt);c.boost=Math.max(0,c.boost-dt);c.slip=Math.max(0,c.slip-dt);const wasAirborne=c.jump>0;c.jump=Math.max(0,c.jump-dt);c.jumpCd=Math.max(0,c.jumpCd-dt);if(wasAirborne&&c.jump===0&&c===race.player&&!c.bridgeTakeoff)SND.sfx('landing');
+ // Brake takes absolute priority over automatic throttle, including after impacts.
+ if(isGarden()){c.gardenShardBump=Math.max(0,(c.gardenShardBump||0)-dt);if(c.gardenShardContact&&distance(c,c.gardenShardContact)>(c.length||41)+c.gardenShardContact.r)c.gardenShardContact=null;}
+ if(isMarket()){vmax*=DR.beltPush(c);c.marketEggBump=Math.max(0,(c.marketEggBump||0)-dt);}
+ if(isSeason()){vmax*=DR.surface(c).speed;c.seasonBump=Math.max(0,(c.seasonBump||0)-dt);const target=DR.renderRampPose(c).hop;c.seasonRenderLift=(c.seasonRenderLift??target)+(target-(c.seasonRenderLift??target))*Math.min(1,dt*18);}
+ if(isSofa()){vmax*=DR.surface(c).speed;c.sofaBump=Math.max(0,(c.sofaBump||0)-dt);c.sofaCableBump=Math.max(0,(c.sofaCableBump||0)-dt);}
+ if(isBreakfast()){c.sugarSlow=Math.max(0,(c.sugarSlow||0)-dt);if(c.sugarSlow>0){vmax*=.83;accelerate*=.85;}}
+ const gardenProfile=isGarden()?DR.surface(c):null;
+ if(gardenProfile){c.gardenGrip=(c.gardenGrip??1)+(gardenProfile.grip-(c.gardenGrip??1))*Math.min(1,dt*14);c.gardenSpeed=(c.gardenSpeed??1)+(gardenProfile.speed-(c.gardenSpeed??1))*Math.min(1,dt*6);c.gardenSurface=gardenProfile.name;vmax*=c.gardenSpeed;
+ if(c===race.player&&Math.abs(c.speed)>70&&race.time-(c.gardenCueAt??-10)>(gardenProfile.name==='patio'?.22:.30)){const cue={patio:'gardenTile',dirt:'gardenDirt',pebbles:'gardenPebble',hose:'bathBrushRib',wood:'boxWood'}[gardenProfile.name];if(cue){SND.sfx(cue);c.gardenCueAt=race.time;}}}
+ if(perfEnabled&&perfCars[c.id])perfShortcutSpeed(c,perfCars[c.id],dt);
+ c.greaseGripTime=Math.max(0,(c.greaseGripTime||0)-dt);
+ c.dynamicSlowTime=Math.max(0,(c.dynamicSlowTime||0)-dt);if(c.dynamicSlowTime>0)vmax*=c.dynamicSlowFactor??1;
+ c.speed=stepDriveSpeed(c.speed,ctl,dt,{max:vmax,acc:accelerate,gripFactor:c.profile.gripFactor,brakeFactor:c.profile.brakeFactor},boost&&c.jamTimer<=0);
+ if(gardenProfile&&perfEnabled&&perfCars[c.id]){const m=perfCars[c.id];m.gardenSurfaces??={};const mat=m.gardenSurfaces[gardenProfile.name]??={seconds:0,sum:0,min:Infinity,max:0};const v=Math.abs(c.speed);mat.seconds+=dt;mat.sum+=v*dt;mat.min=Math.min(mat.min,v);mat.max=Math.max(mat.max,v);}
+ if(c.jamTimer>0){const target=Math.max(54,vmax*.46);
+   c.speed=Math.sign(c.speed)*Math.min(Math.abs(c.speed),Math.max(target,Math.abs(c.speed)-385*dt));
+ }
+ // FIX73: the same small longitudinal grade force for every vehicle, on the two rusks only.
+ if(isBreakfast()&&c.onBridge&&c.jump<=0&&c.speed>0){const grade=Base.breakfastRenderPitch(c);if(grade)c.speed=clamp(c.speed-30*grade*dt,0,Math.max(c.speed,vmax*(boost?1.42:1)));}
+ // A fall from the toast bridge costs time; it is neither a free shortcut nor a respawn.
+ if(c.bridgeMissActive){const cap=c.bridgeFalling>0?32:100;c.speed=Math.sign(c.speed)*Math.min(Math.abs(c.speed),cap);}
+ // The pocket exit is a short, controllable merge, not a launch.
+ const boxExitAssist=isBox()?Math.max(0,c.boxExitAssist||0):isDesk()?Math.max(0,c.deskExitAssist||0):0;
+ const exitAssistDuration=isDesk()?DR.exitAssistDuration:BR.exitAssistDuration;
+ if(boxExitAssist>0&&c.speed>0){
+   const u=clamp(1-boxExitAssist/exitAssistDuration,0,1);
+   const cap=vmax*(.40+.60*u*u*(3-2*u));
+   c.speed=Math.min(c.speed,cap);
+ }
+ c.steer=ctl.steer;
+ c.knifeCd=Math.max(0,(c.knifeCd||0)-dt);
+ c.bridgeMissGrace=Math.max(0,(c.bridgeMissGrace||0)-dt);
+ c.bridgeMissPenalty=Math.max(0,(c.bridgeMissPenalty||0)-dt);
+ if(c.bridgeMissActive&&c.bridgeMissPenalty<=0)c.bridgeMissActive=false;
+ c.bridgeFalling=Math.max(0,(c.bridgeFalling||0)-dt);
+  c.bridgeExitVisual=Math.max(0,(c.bridgeExitVisual||0)-dt);c.bridgeContactGrace=Math.max(0,(c.bridgeContactGrace||0)-dt);
+ c.oilCooldown=Math.max(0,(c.oilCooldown||0)-dt);
+ c.respawnGrace=Math.max(0,(c.respawnGrace||0)-dt);
+ c.impactGrace=Math.max(0,(c.impactGrace||0)-dt);
+ const preSurface=(isSofa()||isSeason())?{outside:!!c.offtrack,grip:DR.surface(c).grip,speedFactor:.72}:isMarket()&&c.marketState?{outside:false,grip:1,speedFactor:1}:isGarden()?{outside:false,grip:c.gardenGrip??1,speedFactor:1}:offTrackDynamics(isDesk()&&c.onBridge?D.shortcutNearest(c).distance:!isBreakfast()?nearestTrackWindow(c,points,c.routeStableP??c.p,.047).distance:nearestCourse(c,points).distance);
+ // Jam slowing is handled before acceleration; no fake tiny per-frame drag.
+
+ if(preSurface.outside)c.speed*=Math.max(.93,1-(1-preSurface.speedFactor)*dt*1.9);
+
+ const headingBeforeTurn=c.a,bathFlow=isBath()?events.bridgeWaterLevel(race.environmentEvents,c):0,bathGrip=isBath()?Bath.wetGrip(c)*(1-.32*bathFlow):1,sofaWet=isSofa()&&DR.hazardAt(c)?.id==='cola'?.58:1;
+ if(isBath()&&c.jump<=0&&c.speed>0&&!c.onBridge)c.speed=Math.max(0,c.speed-95*Bath.gradeAt(c.routeStableP??c.p)*dt);
+ let turn=c.profile.turn*(.24+clamp(Math.abs(c.speed)/160,0,1)*.76)*(c.slip>0?.38:1)*(c.greaseGripTime>0?(c.greaseGripFactor??1):1)*preSurface.grip*bathGrip*(c.profile.gripFactor||1);
+ if((c.oilSpin||0)>0){const step=Math.min(dt,c.oilSpin);c.a+=c.oilSpinDir*2*Math.PI*(step/1.16);c.oilSpin-=step;c.speed=Math.sign(c.speed)*Math.min(Math.abs(c.speed),isBath()&&Number.isFinite(c.bathBrushSpinHeading)?110:145);}
+ else {
+   const assist=boxExitAssist;
+   if(assist>0&&c.speed>0&&!ctl.brake&&!ctl.pedal){
+     // Follow the immediate road curvature, without fighting deliberate input.
+     const blend=clamp(1-assist/exitAssistDuration,0,1);
+     const target=(isDesk()?D:B).tangent((c.routeStableP??c.p)+.005);
+     const correction=clamp(angleDiff(target,c.a),-.55,.55);
+     c.a+=correction*Math.min(1,dt*4*(1-blend)*(1-.65*Math.min(1,Math.abs(ctl.steer))));
+     c.a+=ctl.steer*turn*(.65+.35*blend)*dt;
+   }else c.a+=ctl.steer*turn*(c.speed>=0?1:-.7)*dt*(isBreakfast()&&c.bridgeTakeoff?.38:1);
+   if(assist>0){if(isDesk())c.deskExitAssist=Math.max(0,assist-dt);else c.boxExitAssist=Math.max(0,assist-dt);}
+ }
+ c.a+=(c.hitYaw||0)*dt;c.hitYaw=(c.hitYaw||0)*Math.exp(-4.0*dt);
+ if(c.claw>0){
+   c.claw-=dt;const t=c.clawTarget,d=t?distance(c,t):0;
+   const front=t?Math.abs(angleDiff(Math.atan2(t.y-c.y,t.x-c.x),c.a)):99;
+   const obstructed=t?props.some(o=>o.solid&&K.segmentCircle(c,t,o,(o.r||18)+2)):true;
+   const rampBlocked=!!t&&!clawLayerCompatible(c,t);
+   if(!t||t.done||t.boxTransit>0||d>164||front>.65||obstructed||c.jump>0||t.jump>0||rampBlocked){
+     if(rampBlocked){const log=race.bridgeEvents??=[];if(log.length<256)log.push({kind:'claw-release-ramp',car:c.id,target:t.id,t:+race.time.toFixed(3),x:c.x,y:c.y,p:c.p,track:circuitId});else race.bridgeEventsDropped=(race.bridgeEventsDropped||0)+1;}
+     c.claw=0;c.clawTarget=null;
+   }
+   else{
+     const result=clawPullStep(c,t,dt);
+     if(!result.connected){c.claw=0;c.clawTarget=null;}
+   }
+ }
+ const oldX=c.x,oldY=c.y;
+ if(circuitId==='desk-drift'&&!window.TTRR45Desk.inRegion(oldX,oldY)&&c.lastValidPosition){c.r45DeskEntry={...c.lastValidPosition,flags:c.lastValidPosition.flags.slice()};c.r45DeskPlan=null;}
+ // Grip and stability govern lateral drift recovery, unlike top speed/acceleration.
+ const seasonWet=isSeason()?DR.surface(c).lateral??1:1;
+ const slideDrag=(c.slip>0?.95:5.6)*(c.profile.gripFactor||1)*(c.profile.stabilityFactor||1)*bathGrip*sofaWet*seasonWet*(1-.65*bathFlow);
+ // On wet ceramic, retain a bounded component of the previous velocity when steering.
+ // No snap to centreline, no hidden guidance. Dry surfaces remain unchanged.
+ if((isBath()&&bathGrip<1||isSofa()&&sofaWet<1||seasonWet<1)&&c.jump<=0&&c.speed>0&&!(c.oilSpin>0)&&c.slip>0){
+   const lateral=Math.sin(headingBeforeTurn-c.a)*c.speed*(1-Math.min(bathGrip,sofaWet,seasonWet))*1.35*(1+1.25*bathFlow);
+   c.skidVX=(c.skidVX||0)-Math.sin(c.a)*lateral;c.skidVY=(c.skidVY||0)+Math.cos(c.a)*lateral;
+   const skid=Math.hypot(c.skidVX,c.skidVY),cap=Math.max(18,c.speed*(.27+.11*bathFlow));
+   if(skid>cap){c.skidVX*=cap/skid;c.skidVY*=cap/skid;}
+ }
+ if(c.jump<=0&&c.speed>0&&!(c.oilSpin>0)&&!(c.slip>0)){
+ const skid=K.r45Skid(c.skidVX,c.skidVY,headingBeforeTurn,c.a,c.speed,preSurface.grip*bathGrip*sofaWet*seasonWet*(c.profile.gripFactor||1),c.profile.stabilityFactor,dt);c.skidVX=skid.x;c.skidVY=skid.y;c.r45Slip=skid.slip;
+ }else{c.skidVX=(c.skidVX||0)*Math.exp(-slideDrag*dt);c.skidVY=(c.skidVY||0)*Math.exp(-slideDrag*dt);c.r45Slip=0;}
+
+ const travelHeading=isBath()?DR.spinTravelHeading(c):c.a;
+ c.x+=(Math.cos(travelHeading)*c.speed+(c.hitVX||0)+c.skidVX)*dt;
+ c.y+=(Math.sin(travelHeading)*c.speed+(c.hitVY||0)+c.skidVY)*dt;events.effect(race.environmentEvents,race,c,dt,SND);if(isMarket())window.TTRMarketEvents.effect(race,c,dt,SND);
+ if(isBath()&&!(c.oilSpin>0))c.bathBrushSpinHeading=null;
+ const hitDrag=(c.impactGrace>0?2.65:6.0)*(c.profile.stabilityFactor||1);
+ c.hitVX=(c.hitVX||0)*Math.exp(-hitDrag*dt);c.hitVY=(c.hitVY||0)*Math.exp(-hitDrag*dt);
+ c.wheelPhase=(c.wheelPhase||0)+Math.abs(c.speed)*dt/11.5;
+ // FIX65: rolling ascent, launch from the actual lip, and land only on the carton.
+ c.rampEntryVisual=false;
+ if(isBreakfast()&&!c.onBridge&&c.jump<=0&&!c.bridgeFallAudit&&!c.bridgeMissActive&&!(c.bridgeMissGrace>0)&&!(c.respawnGrace>0)&&Base.breakfastEntry(c,{x:oldX,y:oldY})){
+   c.bridgeEntrySafe=c.lastValidPosition?{...c.lastValidPosition,flags:c.lastValidPosition.flags.slice()}:null;
+   c.onBridge=true;c.breakfastRampStage='ascent';c.bridgeTakeoff=false;c.bridgeOffSeconds=0;c.offtrack=false;c.offtrackEntry=null;c.offtrackSeconds=0;c.routePinch=null;
+   ttrRaceSafety.bridgeLog(c,'ramp-entry',{anchor:c.bridgeEntrySafe?.p??c.p});if(c===race.player)SND.sfx('boxWood');
+ }
+ if(isBreakfast()&&c.onBridge){
+   const event=Base.breakfastBridgeEvent(c,{x:oldX,y:oldY});const q=Base.breakfastProjection(c),prev=Base.breakfastProjection({x:oldX,y:oldY});if(c.breakfastRampStage==='deck'&&prev.t<Base.breakfastBridge.deckEnd&&q.t>=Base.breakfastBridge.deckEnd&&c===race.player)SND.sfx('boxWood');
+   if(event==='launch'){
+     c.breakfastRampStage='flight';c.bridgeTakeoff=true;c.jump=Base.breakfastBridge.flight;c.jumpTotal=c.jump;c.jumpCd=1.1;c.speed=Math.min(vmax*1.17,c.speed*1.10);c.rampBoosts=(c.rampBoosts||0)+1;
+     ttrRaceSafety.bridgeLog(c,'launch',{anchor:c.bridgeEntrySafe?.p??c.p,speed:+c.speed.toFixed(1),headingError:+angleDiff(c.a,Base.breakfastBridge.angle).toFixed(3),lateral:+q.lateral.toFixed(1),height:Base.breakfastBridge.height});
+     if(perfEnabled&&perfCars[c.id]){perfCars[c.id].ramps++;if(c!==race.player&&!c.tryShortcut)perfCars[c.id].unplannedRamps=(perfCars[c.id].unplannedRamps||0)+1;}
+     if(c===race.player)SND.sfx('ramp');
+   }else if(event==='land'){c.bridgeTakeoff=false;c.breakfastRampStage='deck';c.bridgeOffSeconds=0;ttrRaceSafety.bridgeLog(c,'land',{speed:+c.speed.toFixed(1),lateral:+q.lateral.toFixed(1),headingError:+angleDiff(c.a,Base.breakfastBridge.angle).toFixed(3)});if(c===race.player)SND.sfx('landing');}
+   else if(event==='miss'||event==='edge'){
+     if(event==='miss'||!(c.bridgeContactGrace>0)||(Base.breakfastProjection(c).t>Base.breakfastBridge.lip&&Base.breakfastProjection(c).t<Base.breakfastBridge.deckStart)){
+       if(bridgeFall(c)!==false&&c.bridgeFallAudit){ttrRaceSafety.bridgeLog(c,'ramp-failure-detail',{cause:event,lateral:+q.lateral.toFixed(1),along:+q.t.toFixed(4),headingError:+angleDiff(c.a,Base.breakfastBridge.angle).toFixed(3)});const safe=c.bridgeFallAudit.safe;c.bridgeFallAudit.breakfastJumpMiss=true;c.flags=safe.flags.slice();c.p=safe.p;c.lastP=safe.p;c.routeStableP=safe.p;if(race.mode==='elimination'){c.elimDistance=safe.elimDistance??c.elimDistance;c.elimPrevP=safe.p;c.elimPrevX=c.x;c.elimPrevY=c.y;c.elimTravelSinceCredit=0;}}
+       c.breakfastRampStage=null;
+     }
+   }else if(event==='exit'&&c.breakfastRampStage==='deck'&&nearestTrack(c,points).distance<138){
+     ttrRaceSafety.bridgeLog(c,'exit');if(race.mode==='career')c.shortcutCompleted=(c.shortcutCompleted||0)+1;c.bridgeEntrySafe=null;c.onBridge=false;c.breakfastRampStage=null;c.bridgeOffSeconds=0;c.bridgeExitVisual=.25;c.bridgeTakeoff=false;c.offtrack=false;c.offtrackEntry=null;c.offtrackSeconds=0;c.routePinch=null;c.routeStableP=shortcutTo;c.auditP=shortcutTo;c.auditTravel=0;c.auditOutsideTime=0;c.bridgeMissGrace=Math.max(c.bridgeMissGrace||0,.55);
+   }
+ }
+ const beforeCPURecovery=c.shortcutRespawns||0;ttrRaceCPU.updateRecovery(c,dt);if(!isBreakfast()&&(c.shortcutRespawns||0)!==beforeCPURecovery)continue;
+ // On-road snapshots are only written after complete frame of verified lane contact.
+ // No penalty for a normal outside detour at the finish-line seam (p=1 -> p=0).
+ if(isDesk()){if(DR.enter(c,{x:oldX,y:oldY},race,SND)){updateCommittedProgress(c,dt,oldX,oldY);continue;}const deskWasOnBridge=c.onBridge;if(!DR.environment(c,{x:oldX,y:oldY},dt,race,recoverCar,SND)){continue;}if(isSofa()){DR.cableContact(c,{x:oldX,y:oldY},race,SND);DR.magazineStep(c,race,SND);DR.hazardStep(c,dt,race,SND);}if(deskWasOnBridge&&!c.onBridge&&perfEnabled&&perfCars[c.id])perfCars[c.id].ramps++;if(edgeOfTable(c)){startTableFall(c);continue;}}else if(isBox()){if(!BR.environment(c,{x:oldX,y:oldY},dt,race,recoverCar,SND)){continue;}}else{
+ const bridgeGuard=c.bridgeFallAudit?(c.bridgeFallAudit.breakfastJumpMiss?breakfastMissReturn(c,dt):ttrRaceSafety.bridgeFallGuard(c,nearestTrack(c,points),dt,shortcutFrom)):'none';
+ if(bridgeGuard==='recover')continue;
+ if(bridgeGuard==='pending'){c.routeResolvedNear=null;continue;}
+ let near=c.onBridge?{...shortcutNearest(c),shortcut:true}:nearestCourse(c,points);
+ if(near.shortcut&&!c.onBridge&&!c.bridgeTakeoff&&!c.bridgeLandingActive&&!c.bridgeMissActive)near={...nearestTrack(c,points),shortcut:false};
+ if(isBreakfast()&&c.knifeRoute&&knifeRouteStep(c,{x:oldX,y:oldY},nearestTrack(c,points))==='reject'){recoverCar(c,'knife-curve-cut');continue;}
+ const routeCheck=junctionContinuity(c,near,oldX,oldY,dt);
+ if(routeCheck.penalty){recoverCar(c,'junction-cut');continue;}
+ near=routeCheck.near;c.routeResolvedNear=near;
+ let surface=offTrackDynamics(near.distance);
+ if(c.onBridge)surface={...surface,outside:false};
+ // In the first two bends, the cloth is visually continuous but nearest-track
+ // projection can briefly overshoot its nominal 138u centreline distance.
+ // A 20u edge cushion avoids false respawns on legitimate inside racing lines.
+ const protectedEarlyBend=near.p>.015&&near.p<.335&&near.distance<=165;
+ if(protectedEarlyBend&&surface.outside)surface={outside:false,grip:surface.grip,speedFactor:surface.speedFactor};
+ // Bridge return is validated by bridgeFallGuard before route projection.
+ const nowInside=insideTrackLoop(c,points);
+ // The toast bridge is the only approved shortcut and is explicitly exempt.
+ // It must be approached through the ramp (c.onBridge), not by jumping the map.
+ if(c.onBridge){c.auditBridge=true;}
+ else if(c.auditBridge){c.auditBridge=false;c.auditP=near.p;c.auditTravel=0;c.auditCleanTime=0;c.auditOutsideTime=0;}
+ else if(!c.bridgeMissActive && !c.bridgeLandingActive && !(c.respawnGrace>0) && !(c.impactGrace>0)){
+   const deltaTravel=Math.hypot(c.x-oldX,c.y-oldY);
+   c.auditTravel=(c.auditTravel||0)+Math.min(deltaTravel,40);
+   // A large phase jump is NOT sufficient evidence of an illegal shortcut:
+   // at adjacent hairpins, two legitimate road segments can project to widely
+   // separated phases. Require verified time away from the drivable corridor.
+   c.auditOutsideTime=near.distance>196&&!near.shortcut?(c.auditOutsideTime||0)+dt:Math.max(0,(c.auditOutsideTime||0)-dt*.6);
+   const suspiciousAdvance=illegalRouteGain(c.auditP??c.lastP??near.p,near.p,c.auditTravel,TRACK_LENGTH);
+   if(suspiciousAdvance&&c.auditOutsideTime>.47){
+     recoverCar(c,'route-cut');continue;
+   }
+   if(near.distance<75&&!surface.outside&&c.speed>=0&&Math.cos(angleDiff(c.a,tangent(near.p)))>.38){
+     c.auditCleanTime=(c.auditCleanTime||0)+dt;
+     const gain=K.forwardProgress(c.auditP??near.p,near.p)*TRACK_LENGTH;
+     if(c.auditCleanTime>.24&&gain>165&&gain<c.auditTravel*1.13+30){
+       c.auditP=near.p;c.auditTravel=0;c.auditCleanTime=0;c.auditOutsideTime=0;
+     }
+   } else c.auditCleanTime=0;
+ }
+ // Only a return to the entrance side of the ordinary road clears a missed bridge.
+ // This prevents crossing the cloth directly to the bridge exit as a free shortcut.
+ if(c.bridgeMissActive){const m=nearestTrack(c,points);
+   if(m.distance<85&&m.p>=shortcutFrom-.065&&m.p<=shortcutFrom+.045){
+     c.bridgeMissActive=false;c.bridgeMissPenalty=0;c.bridgeMissGrace=0;c.offtrack=false;
+     c.offtrackEntry=null;c.offtrackSeconds=0;
+   }
+ }
+ // Early bend gate: a big cut across the table before the cup is not a valid route.
+ // Do not interfere with the approved toast bridge, recovery grace or landing state.
+ if(perfEnabled&&near.p>=.238&&near.p<=.306&&!near.shortcut&&!c.onBridge){
+   if(mugBendGate(near,c,false).legalApex&&!c.perfCupApexSeen){c.perfCupApexSeen=true;c.cupApexVisits=(c.cupApexVisits||0)+1;}
+   if(c.impactGrace>0||c.respawnGrace>0||c.bridgeMissGrace>0)c.cupGraceFrames=(c.cupGraceFrames||0)+1;
+ }else c.perfCupApexSeen=false;
+ if(!near.shortcut&&!c.onBridge&&!c.bridgeLandingActive&&!c.bridgeMissActive&&!(c.bridgeMissGrace>0)&&!(c.respawnGrace>0)&&!(c.impactGrace>0)&&!(c.tableFalling>0)){
+   const gate=mugBendGate(near,c,c.mugApexPassed);
+   c.mugApexPassed=gate.passed;
+   if(gate.penalty){recoverCar(c,'cup-cut');continue;}
+ }
+ if(!c.routePinch&&!near.orangeLine&&near.distance<64&&!near.shortcut&&!c.offtrack&&!(c.respawnGrace>0)&&!c.stuckAnchor&&
+    Math.cos(angleDiff(c.a,tangent(near.p)))>.23&&c.speed>=0&&!c.bridgeMissActive&&!c.bridgeLandingActive&&!c.onBridge){
+   if(c.lastValidPosition&&(!c.previousValidPosition||K.phaseGap(c.previousValidPosition.p,c.lastValidPosition.p)>.025))c.previousValidPosition={...c.lastValidPosition,flags:c.lastValidPosition.flags.slice()};
+   c.lastValidPosition={x:near.x,y:near.y,a:tangent(near.p),p:near.p,speed:Math.abs(c.speed),laps:c.lapsCompleted,flags:c.flags.slice(),mugApexPassed:!!c.mugApexPassed,elimDistance:c.elimDistance};
+   c.lastCheckpoint=near.p;
+ }
+ if(surface.outside&&!c.offtrack){
+   if(!finishEdgeTolerance(c,near))c.lapGateBlocked=true; // short legal finish excursion does not disarm a previously earned gate
+   c.offtrackEntry=c.lastValidPosition||{x:near.x,y:near.y,a:tangent(near.p),p:near.p,speed:50,laps:c.lapsCompleted,flags:c.flags.slice(),mugApexPassed:!!c.mugApexPassed};
+    c.maxInteriorCut=0;c.offtrackSeconds=0;c.offtrackReturnGrace=0;c.offtrackLastDistance=near.distance;
+    if(c===race.player)SND.sfx('offtrack');
+ }
+ if(surface.outside||c.offtrack){
+   c.offtrackSeconds=(c.offtrackSeconds||0)+dt;
+   if(nowInside)c.maxInteriorCut=Math.max(c.maxInteriorCut||0,near.distance);
+   const penalty=!near.shortcut&&c.offtrackEntry&&shortcutViolation(c.offtrackEntry.p,near.p,nowInside,
+      c.offtrackSeconds,c.maxInteriorCut||0);
+   const lenientJamCurve=near.p>.77&&near.p<.84&&near.distance<164&&c.offtrackSeconds<.70;
+   const lenientFinish=(!near.shortcut)&&(near.p>.965||near.p<.03)&&near.distance<166&&c.offtrackSeconds<.62;
+   // A driver visibly returning to the course gets a short continuous correction window.
+    const retreat=(c.offtrackLastDistance??near.distance)-near.distance;
+    c.offtrackReturnGrace=Math.max(0,(c.offtrackReturnGrace||0)-dt);
+    if(retreat>Math.max(1.0,dt*20))c.offtrackReturnGrace=1.0;
+    c.offtrackLastDistance=near.distance;
+    const recoverWide=!(c.offtrackReturnGrace>0)&&wideCornerRecovery(near.distance,c.offtrackSeconds,near.shortcut);
+   // Early breakfast bend: keep legal tight lines safe, but do NOT allow a cloth-cut before the mug.
+   const earlyBendAdvance=!near.shortcut&&c.offtrackEntry?K.forwardProgress(c.offtrackEntry.p,near.p):0;
+   const lenientEarlyBend=!near.shortcut&&near.p>.095&&near.p<.335&&near.distance<166&&c.offtrackSeconds<.90&&earlyBendAdvance<.065&&(c.maxInteriorCut||0)<155;
+   if(!c.onBridge&&!c.bridgeLandingActive&&!c.bridgeMissActive&&!(c.bridgeMissGrace>0)&&!(c.respawnGrace>0)&&!(c.impactGrace>0)&&!(lenientEarlyBend||lenientJamCurve||lenientFinish)&&(penalty||recoverWide)){
+     recoverCar(c,penalty?'shortcut':'wide-corner');continue;
+   }else if(!surface.outside){
+     // A legal return resumes progress; the finish uses its own bounded tolerance.
+     c.offtrack=false;c.offtrackEntry=null;c.offtrackSeconds=0;c.maxInteriorCut=0;c.offtrackReturnGrace=0;c.offtrackLastDistance=0;
+   }else c.offtrack=true;
+ }
+ // Underpass traffic stays on the main road; no invisible bridge trigger in the middle.
+ if(edgeOfTable(c)&&!(c.tableFalling>0)){startTableFall(c);continue;}
+
+ }
+ if(c.bridgeFallAudit)continue;
+ const recoveryBefore=c.shortcutRespawns||0;
+ ttrRaceCollisions.handleObstacles(c,oldX,oldY,dt);
+ if((c.shortcutRespawns||0)!==recoveryBefore)continue;
+ const priorOilSpin=c.oilSpin||0;ttrRaceOil.handleOilContact(c,oldX,oldY);if(isBath()&&priorOilSpin<=0&&c.oilSpin>0)DR.beginBrushSpin(c);
+ ttrRacePickups.collect(c,{x:oldX,y:oldY});
+ const lapBefore=c.lapsCompleted;
+ updateCommittedProgress(c,dt,oldX,oldY);
+ if(perfEnabled&&perfCars[c.id]&&c.lapsCompleted===lapBefore+1){const m=perfCars[c.id];perfSyncCounters(c,m);perfRecordLap(m);}
+ if(race.mode==='elimination'&&c.lastValidPosition&&K.phaseGap(c.lastValidPosition.p,c.elimPrevP)<.008){const d=((K.forwardProgress(c.elimPrevP,c.lastValidPosition.p)+.5)%1-.5)*TRACK_LENGTH;c.lastValidPosition.elimDistance=c.elimDistance+d;}
+ ttrRaceCPU.useTacticalPowerup(c);
+ }
+ ttrRaceCollisions.handleCars();
+ window.TTRClassification.sample(race);
+ if(perfEnabled)for(const c of race.cars){const m=perfCars[c.id];if(m)perfSyncCounters(c,m);}
+ if(race.trialSession)race.trialSession.sample(race.time,isDesk()&&!isBath()&&race.player.deskExitRamp?{...race.player,bridgeExitVisual:.1}:race.player,{discontinuity:race.trialRecovery!==(race.player.shortcutRespawns||0)});race.trialRecovery=race.player.shortcutRespawns||0;
+ if(race.mode==='elimination'){eliminationEvaluate(dt);syncAudio();}
+ else if(race.mode==='online'&&onlineSession?.host){
+  const members=onlineSession.members.filter(Boolean);const humans=members.map(m=>race.cars[m.slot]).filter(Boolean);
+  if(humans.some(c=>c.done)&&!onlineFinishDeadline)onlineFinishDeadline=race.time+26;
+  if(humans.length&&((humans.every(c=>c.done))||(onlineFinishDeadline&&race.time>=onlineFinishDeadline))){
+   race.finished=true;syncAudio();onlineFinish();SND.stopMusic();SND.sfx('finish');const completedRace=race;setTimeout(()=>{if(race===completedRace&&race.finished)showResults();},850);
+  }else syncAudio();
+ }else if(race.player.done){if(race.mode==='race'||race.mode==='career')window.TTRClassification.freeze(race);race.finished=true;syncAudio();SND.stopMusic();SND.sfx('finish');const completedRace=race;setTimeout(()=>{if(race===completedRace&&race.finished)showResults();},850);}else syncAudio();
+ if(refreshHud)hud();
+}
+function showResults(){r40Clear();queueMicrotask(r34PaintRating);queueMicrotask(r35PaintResult);queueMicrotask(r38PaintReward);window.TTRR33Spectator?.hide();const r=ttrRaceResults.showResults();if(onlineSession?.career){const back=()=>{onlineQuit();window.TTRR44Embedded?.leave();};for(const id of ['again','toMenu']){const b=$(id);if(b){b.onclick=back;b.textContent=id==='again'?(onlineSession.career?.kind==='trial'?'PROVA A TEMPO':'CARRIERA'):'MENU TTR';}}}if(race?.mode==='online'&&onlineSession&&!onlineSession.career)window.TTRR24Live?.result();window.TTRR29?.result(race);return r;}
+const I18N=window.TTRI18N;
+const t=I18N.t;
+const ttrRaceResults=window.TTRRaceResults.create({
+ getRace:()=>race,$,SND,t,fmtTime,hideEliminationUI,profiles,
+ getShowroomStarts:()=>TTRShowroomStarts,getMembers:()=>onlineSession?.members,flow:window.TTRRaceFlow,
+ navigation:{mainMenu,openCircuitLoading,onlineQuit,onlineOpenPanel,openCareer:()=>window.TTRCareer?.open()}
+});
+let selectedCar=0,garagePreview=0,menuTimer=null,menuStep=0,lastShowroomDraw=0,garageRotationOrigin=0;
+
+// v0.13.6.68 — Canonical first-season circuit catalog. Locked tracks have no driving geometry,
+// so they may be previewed in text but are NEVER passed into initRace or misrepresented as playable.
+const TTRCircuitCatalog=Object.freeze([
+ {id:'colazione-turbo',name:'Colazione Turbo',scene:'colazione',ready:true},
+ {id:'box-di-biliardo',name:'Box di Biliardo',scene:'box',ready:true},
+ {id:'desk-drift',name:'Desk Drift',scene:'desk',ready:true},
+ {id:'bagno-sprint',name:'Bagno Sprint',scene:'bath',ready:true},
+ {id:'garage-grid',name:'Garage Grid',scene:'garage',ready:true},
+ {id:'giardino-mini-gp',name:'Giardino Mini GP',scene:'garden',ready:true},
+ {id:'market-rush',name:'Market Rush',scene:'market',ready:true},
+ {id:'sofa-loop',name:'Sofa Loop',scene:'sofa',ready:true},
+ {id:'playroom-panic',name:'Playroom Panic',scene:'playroom-panic',ready:true},
+ {id:'laundry-slide',name:'Laundry Slide',scene:'laundry-slide',ready:true},
+ {id:'terrazza-veloce',name:'Terrazza Veloce',scene:'terrazza-veloce',ready:true},
+ {id:'lab-finale',name:'Lab Finale – Chimica',scene:'lab-finale',ready:true}
+].map((v,i)=>Object.freeze({...v,index:i+1})));
+window.TTRTrackCatalog=TTRCircuitCatalog;
+let activeTrackMode=null, selectedTrackId='colazione-turbo';
+const TTRTrackCopy=Object.freeze({
+ it:{title:'SCEGLI IL CIRCUITO',ready:'GIOCABILE',locked:'IN SVILUPPO',info:'Minimappa reale · Power-up su tutto il tracciato',back:'← INDIETRO',continue:'CONTINUA',launch:'AVVIA GARA',lockedInfo:'Tracciato in sviluppo · minimappa non ancora disponibile'},
+ en:{title:'CHOOSE A TRACK',ready:'PLAYABLE',locked:'IN DEVELOPMENT',info:'Actual course map · Power-ups throughout',back:'← BACK',continue:'CONTINUE',launch:'START RACE',lockedInfo:'Track in development · no course map yet'},
+ es:{title:'ELIGE EL CIRCUITO',ready:'JUGABLE',locked:'EN DESARROLLO',info:'Minimapa real · Potenciadores en todo el circuito',back:'← VOLVER',continue:'CONTINUAR',launch:'INICIAR CARRERA',lockedInfo:'Circuito en desarrollo · minimapa pendiente'},
+ de:{title:'STRECKE WÄHLEN',ready:'SPIELBAR',locked:'IN ENTWICKLUNG',info:'Echte Streckenkarte · Power-ups auf der Strecke',back:'← ZURÜCK',continue:'WEITER',launch:'RENNEN STARTEN',lockedInfo:'Strecke in Entwicklung · noch keine Streckenkarte'},
+ fr:{title:'CHOISIR UN CIRCUIT',ready:'JOUABLE',locked:'EN DÉVELOPPEMENT',info:'Vraie carte · Bonus sur tout le parcours',back:'← RETOUR',continue:'CONTINUER',launch:'LANCER LA COURSE',lockedInfo:'Circuit en développement · carte non disponible'},
+ pt:{title:'ESCOLHER PISTA',ready:'JOGÁVEL',locked:'EM DESENVOLVIMENTO',info:'Minimapa real · Itens em toda a pista',back:'← VOLTAR',continue:'CONTINUAR',launch:'INICIAR CORRIDA',lockedInfo:'Pista em desenvolvimento · minimapa indisponível'}
+});

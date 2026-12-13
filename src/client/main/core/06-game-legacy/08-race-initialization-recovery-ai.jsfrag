@@ -1,0 +1,149 @@
+function initRace(mode){
+ const pending=mode==='trial'&&r39Pending;
+ if(!pending)return initRaceR39Base(mode);
+ r39Pending=null;const C=window.TTRR39Input,rng=C.random(C.seed(pending.track,pending.car));
+ // The circuit is recreated before recording; UI/rendering RNG cannot advance the trial RNG.
+ preparedCircuitId=null;const worldRng=C.random(C.seed(pending.track,pending.car)^0x91e10da5);C.scoped(worldRng,()=>selectCircuit(pending.track));
+ r39InitId=window.TTRR28UI.uid();try{C.scoped(rng,()=>initRaceR39Base(mode));}finally{r39InitId=null;}
+ if(race?.mode==='trial'&&race.trackId===pending.track&&race.player.profile.id===pending.car)race.r39={rng,rec:C.create(pending.track,pending.car),queued:false,applying:false,input:null};
+}
+function r39Tick(dt,command=null){
+ const x=race?.r39;if(!x||race.countdown>0||race.paused||race.finished||innerHeight>innerWidth)return update(dt,false);
+ if(Math.abs(dt-1/60)>1e-10){x.bad=true;return update(dt,false);}
+ const steer=command?.steer??((controls.right||keyDown('right')?1:0)-(controls.left||keyDown('left')?1:0));const reverse=command?.reverse??!!(controls.brake||keyDown('brake'));const turbo=command?.turbo??x.queued;x.queued=false;
+ x.input={steer,gas:true,brake:!!reverse};x.rec.add(steer,Number(!!reverse),Number(!!turbo));
+ try{return window.TTRR39Input.scoped(x.rng,()=>{if(turbo){x.applying=true;try{useItem(race.player);}finally{x.applying=false;}}return update(dt,false);});}finally{x.input=null;}
+}
+function r39Result(){const r=race,x=r?.r39;if(!x||x.bad||!r.finished||r.runtimeFault||!r.trialSession?.result()||x.reported)return;x.reported=true;const data=x.rec.finish();if(!data)return;const b=document.createElement('button');b.type='button';b.className='btn secondary';b.textContent=r39Words()[2];b.onclick=()=>{const url=URL.createObjectURL(new Blob([data],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='TTR-record-'+r.trackId+'-'+r.player.profile.id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};const row=$('screen').querySelector('.menu-row');if(row){row.append(b);if(window.TTR_R31_CONFIG?.verifiedGhostUpload===true&&window.TTRR42GhostPolicy.allowed(r.trackId,r.player.profile.id,window.TTRR41Certified,window.TTR_R31_CONFIG?.allGhostPairs===true)){const upload=document.createElement('button');upload.type='button';upload.className='btn secondary';upload.textContent=({it:'INVIA RECORD',en:'SUBMIT RECORD',es:'ENVIAR RÉCORD',fr:'ENVOYER RECORD',de:'REKORD SENDEN',pt:'ENVIAR RECORDE'})[I18N.getLang()]||'SUBMIT RECORD';upload.onclick=async()=>{if(upload.disabled)return;upload.disabled=true;const original=upload.textContent;try{const api=window.TTRR31Cloud.create({url:window.TTR_R31_CONFIG.url,store:localStorage});const payload=btoa(data);const v=await api.call('ghosts/submit',{track:r.trackId,car:r.player.profile.id,version:window.TTRR39Input.VERSION,bytes:payload});if(!v?.accepted)throw Error('Record non verificato');upload.textContent=(v.ms/1000).toFixed(3)+' s ✓';}catch(e){upload.textContent=original;upload.title=String(e.message||'Record non disponibile');upload.disabled=false;const note=document.createElement('small');note.textContent=upload.title;upload.after(note);}};row.append(upload);}}}
+function initRaceR39Base(mode){
+ if(mode==='career'){const e=window.TTRCareer?.getEvent();if(!e||e.trackId!==selectedTrackId||!window.TTRCareerCore.event(window.TTRCareer.getState(),e.index,e.boss)||e.boss&&profiles[selectedCar]?.id==='neon')return;}
+ if(mode==='online'&&(!onlineSession?.started||!ONLINE_TRACKS.includes(onlineSession.trackId)))return;
+ if(mode==='online')selectedTrackId=onlineSession?.trackId||'colazione-turbo';selectCircuit(selectedTrackId);
+ releaseAllControls();
+ const cfg=r28Config(mode);
+ const modeSettings=window.TTRRaceFlow.modeSettings(mode,cfg,selectedCar,onlineSession,mode==='career'?TTRCareerDifficulty():1);
+ const {num,pr,aiFactor,auto}=modeSettings;const careerV2=mode==='career'&&window.TTRCareer?.getEvent()?.careerVersion===2?window.TTRCareer.getEvent():null;if(careerV2?.eventMode==='elimination')mode='elimination';
+ lastRaceSettings={num,pr,aiFactor,auto};
+ onlineFinishDeadline=0;race={mode,trackId:circuitId,trackIndex:isSeason()?8+Season.ids.indexOf(circuitId):isSofa()?7:isMarket()?6:isGarden()?5:isGarage()?4:isBath()?3:isDesk()?2:isBox()?1:0,cars:[],player:null,pickups:[],oils:[],effects:[],time:0,countdown:3,paused:false,auto,aiFactor,finished:false,pauseOverlay:false,collisionCount:0,lastImpactSound:-10,careerStats:{pickups:0,turbos:0,oils:0,claws:0},careerRecorded:false,careerBoss:mode==='career'&&window.TTRCareer?.getEvent()?.boss===true};
+ race.careerV2=careerV2;if(careerV2){race.careerBoss=careerV2.boss;race.careerV2Rounds=[];}SND.setRaceContext(circuitId,race.careerBoss?'careerBoss':mode);
+ if(isBox())BR.resetBalls(props);race.environmentEvents=window.TTREnvironmentEvents.create(race,props);if(race.mode!=='online'&&race.mode!=='trial')window.GardenArt?.warmDynamic(race.trackId);if(isBox())race.boxBalls=props.filter(o=>o.movable);
+ if(isDesk()&&!isBath()){DR.resetObjects(props);race.deskProps=props;}
+ if(mode==='elimination')race.elim=window.TTRModeElimination.initialState(num,careerV2?.goal||TTRModeConfigs.elimination.elimGoal,ELIM_RULES_TEST.defaultGoal);
+ const opponents=mode==='online'?null:r28Opponents(careerV2?'career':mode,pr,num);
+ if(mode!=='online'&&mode!=='trial')offlineGridCursor=(offlineGridCursor+Math.max(1,num-1))%profiles.length;
+ const physicalGrid=onlineSession?.gridSlots;const slots=mode==='online'&&Array.isArray(physicalGrid)&&physicalGrid.length===num&&new Set(physicalGrid).size===num&&physicalGrid.every(x=>Number.isInteger(x)&&x>=0&&x<num)?physicalGrid:mode==='race'?window.TTRRaceGrid.startingSlots(num):Array.from({length:num},(_,i)=>i);
+ for(let i=0;i<num;i++){const own=mode==='online'&&(onlineSession?.grid??onlineSession?.members)?.[i];const carIndex=own?own.car:mode==='online'?i%7:i===0?pr:opponents[i-1];race.cars.push(createCar(i,carIndex,mod(-(ELIM_START_OFFSET+Math.floor(slots[i]/2)*ELIM_ROW_SPACING)/TRACK_LENGTH,1),slots[i]));}
+ if(isGarden()&&mode!=='elimination'){const grid=DR.startGrid(num);race.cars.forEach(c=>{const q=grid[c.gridSlot];Object.assign(c,{...q,lastP:q.p,auditP:q.p,routeStableP:q.p,lastCheckpoint:q.p});});}
+ assignDuplicateAccents();
+ race.player=race.cars[mode==='online'&&onlineSession?onlineSession.slot:0];
+ window.TTRR37Livery.assign(race,mode==='online'?(onlineSession.grid??onlineSession.members):null);
+ if(mode!=='online')race.r28={id:r39InitId||window.TTRR28UI.uid(),cup:mode==='race'&&r28Cup?{id:r28Cup.id,index:r28Cup.index}:null,laps:[],lapAt:0,lapRecovery:race.player.shortcutRespawns||0,reported:false,items:{turbo:0,oil:0,claw:0}};
+ if(r24Training&&mode==='race'&&isBreakfast()){race.tutorial=r24Training;window.TTRR24Core.newRace(r24Training);window.TTRR24UI.resetHud();}
+ if(mode==='trial'){const p=race.player.profile;race.trialSession=window.TTRTrialSession.create({trackId:circuitId,carId:p.id,carName:p.name});race.trialRecovery=race.player.shortcutRespawns||0;race.trialSession.sample(0,race.player,{force:true});race.trialGhost=window.TTRModeTrial.ghost(p.id,race.trialSession);if(r36Ghost&&r36Ghost.trackId===circuitId&&r36Ghost.carId===p.id){race.trialGhost=window.TTRTrialSession.playback(r36Ghost,circuitId,p.id);race.r36Challenge=true;}}
+ if(mode==='elimination'){
+   const placement=eliminationChooseGrid(0,num,true);
+   const slots=careerV2?.boss?[0,1]:window.TTRRaceGrid.startingSlots(num);
+   race.cars.forEach((c,i)=>{const slot=slots[i];eliminationApplyGrid(c,placement.grid[slot],slot);c.gridSlot=slot;c.eliminated=false;c.elimCelebration=0;});
+   ttrEliminationMode.recordGrid();
+ }
+ const refLap=TRACK_LENGTH/155;const count=isBath()?Math.min(D.pickupPhases.length,Math.max(3,pickupCount(refLap))):isDesk()?3:pickupCount(refLap);for(let i=0;i<count;i++){const p=pickupSegments[i],pt=trackPoint(p);race.pickups.push({x:pt.x,y:pt.y,size:22,r:isSofa()?22:16.5,cool:0,phase:i*1.7,segment:p,lift:isSofa()?DR.magazinePose({p,a:tangent(p)}).z*.79:0});}
+ for(const k of Object.keys(controls))controls[k]=false;
+ $('loadingTrack').hidden=true;$('pauseOverlay').hidden=true;$('screen').hidden=true;$('screen').style.display='none';$('hud').style.display='block';$('controls').style.display='flex';$('hint').classList.remove('show');
+ if(mode==='elimination'){elimBanner.style.display='none';refreshEliminationBoard();}else hideEliminationUI();
+ if(mode==='online'){$('pauseBtn').textContent='ESCI';$('pauseBtn').setAttribute('aria-label','Esci dalla gara online');}else{$('pauseBtn').textContent='Ⅱ';$('pauseBtn').setAttribute('aria-label','Pausa');}
+ $('position').parentElement.querySelector('small').textContent=mode==='elimination'?'IN PISTA':t('position');
+ $('lap').parentElement.querySelector('small').textContent=mode==='elimination'?'MANCHE':t('lap');
+ $('hud').classList.toggle('hud-elimination',mode==='elimination');
+ {const startingRace=race;if((mode!=='online'||onlineSession?.allLoaded)&&!SND.sfx('count'))SND.unlock().then(ok=>{if(ok&&race===startingRace&&race.countdown>2)SND.sfx('count');});}SND.stopMusic();frameTime=performance.now();camX=race.player.x;camY=race.player.y;
+ elimGridCamera=mode==='elimination'?eliminationGridCameraPosition(race.cars):{x:camX,y:camY};
+ if(mode==='elimination'){camX=elimGridCamera.x;camY=elimGridCamera.y;}
+ elimCameraId=null;elimFocusWeight=0;elimCandidateId=null;elimCandidateSince=0;hud();
+ if(mode==='online'){if(!onlineSession?.host&&onlinePendingSnapshot){onlineApplySnapshot(onlinePendingSnapshot);onlinePendingSnapshot=null;}if(!onlineSession.allLoaded)onlineSend({type:'loaded',track:race.trackId});if(onlineSession.pendingFinish){const d=onlineSession.pendingFinish;onlineSession.pendingFinish=null;onlineOnMessage(d);}}
+}
+// One recovery path for excessive shortcut, tabletop edge and blocked obstacles.
+// All recoveries are silent on the HUD; the audio cue is subtle and never prints text.
+function recoverCar(c,reason='edge'){c.gp1Finish=null;c.knifeRoute=null;if(isSeason()||isSofa())DR.restoreBefore(c);if(isMarket())DR.restoreBefore(c);if(isGarden())DR.reset(c);
+ if(isBox())c.boxRailRejoin=null;
+ if(isDesk()&&!isBath()){c.deskExitRamp=false;if((reason==='desk-bridge-fall'||reason==='garage-bridge-fall')&&c!==race.player){c.deskRetryUntil=race.time+5;c.aiPassUntil=0;c.aiPassCooldown=race.time+4;}}
+ c.aiOilSeen=null;c.inkPlan=null;
+ if(isBath()){
+  if((reason==='bath-shortcut-fall'||reason==='bath-water'&&c.onBridge)&&race){const safe=c.lastValidPosition;const p=mod(D.entry-Math.max(.022,320/D.length),1);const q=trackPoint(p);if(safe&&safe.laps===c.lapsCompleted&&K.forwardProgress(p,safe.p)<.10){const earlier=(c.bathSafeHistory||[]).slice().reverse().find(z=>z.laps===safe.laps&&K.forwardProgress(z.p,p)<.025);if(earlier){c.routePinch={phase:earlier.p,safe:{...earlier,flags:earlier.flags.slice()}};c.offtrackEntry=null;}else if(race.mode!=='elimination'&&!D.wet(q)&&!D.onBrushPhase(p)){const snapshot={...safe,...q,p,a:tangent(p),flags:safe.flags.slice()};c.routePinch={phase:p,safe:snapshot};c.offtrackEntry=null;}}c.deskChoiceVisit=null;c.deskTry=false;}
+  if(reason==='bath-route-cut'&&race){const safe=c.routePinch?.safe||c.offtrackEntry||c.lastValidPosition,prior=c.bathLastRecovery;
+   if(safe&&prior&&prior.lap===c.lapsCompleted&&race.time-prior.t<12&&K.phaseGap(prior.p,safe.p)<.012){const old=(c.bathSafeHistory||[]).slice().reverse().find(q=>q.laps===safe.laps&&K.forwardProgress(q.p,safe.p)>=.013&&K.forwardProgress(q.p,safe.p)<=.06);if(old){c.routePinch={phase:old.p,safe:{...old,flags:old.flags.slice()}};c.offtrackEntry=null;}}
+   if(safe)c.bathLastRecovery={p:safe.p,lap:c.lapsCompleted,t:race.time};}
+  c.bathBrushOff=0;c.bathBrush=false;c.bridgeOffSeconds=0;c.bathBrushSpinHeading=null;c.bathChoicePending=false;
+  if(reason==='bath-toothbrush-fall'&&c!==race.player){c.bathRejoinUntil=race.time+5;c.aiPassUntil=0;c.aiPassCooldown=race.time+5;c.reverseRecovery=0;}
+  // A valid completed lap is committed; stale pre-finish checkpoints cannot undo it.
+  const committed=c.lapsCompleted||0;
+  const safe=c.routePinch?.safe||c.offtrackEntry||c.lastValidPosition;
+  if(safe&&Number.isFinite(safe.laps)&&safe.laps<committed){
+   const p=.002,q=trackPoint(p),snapshot={...q,p,a:tangent(p),laps:committed,flags:[false,false,false],elimDistance:c.elimDistance};
+   c.lastValidPosition=snapshot;c.lastCheckpoint=p;c.offtrackEntry=null;c.routePinch={phase:p,safe:snapshot};
+  }
+ }
+ const result=ttrRaceSafety.recoverCar(c,reason);
+ if(isBath()&&(race.mode==='online'?!onlineSession?.members[c.id]:c!==race.player)){
+  if(reason==='bath-shortcut-fall'||reason==='bath-shortcut-cut'||reason==='bath-water'){
+   c.deskTry=false;c.bathChoicePending=false;c.deskChoiceVisit=(race.elim?.round||0)+':'+c.lapsCompleted;c.aiPassUntil=0;c.aiPassCooldown=race.time+4;
+  }
+ }
+if(isGarden()&&c!==race.player){c.gardenRetryUntil=race.time+4;c.aiRecoveryUntil=race.time+1.5;c.aiPassUntil=0;c.aiProgressWindow=null;c.aiOilSeen=null;}return result;
+}
+// Guard a real geometric crossing between two non-adjacent curves.
+// An abrupt phase jump is only suspicious at the known adjacent hairpin pair.
+// Legitimate inside lines are allowed until the car physically commits to the other arm.
+function junctionContinuity(c,near,oldX,oldY,dt){return ttrRaceSafety.junctionContinuity(c,near,oldX,oldY,dt);}
+function hud(){if(!race)return;if(race.tutorial&&!race.finished&&!race.paused){window.TTRR24UI.fadeTutorial(race.player,race.trackId);window.TTRR24UI.drawTutorial(race.tutorial);}else if(race.tutorial)window.TTRR24UI.resetHud();const c=race.player;const rank=race.cars.slice().sort((a,b)=>K.racePosition(b)-K.racePosition(a)||(a.gridSlot??a.id)-(b.gridSlot??b.id)).indexOf(c)+1;
+ const position=race.mode==='elimination'?`${eliminationActive().length} / ${race.cars.length}`:`${rank} / ${race.cars.length}`;
+ const lap=race.mode==='elimination'?`${race.elim.round}ª`:`${Math.min(3,c.lapsCompleted+1)} / 3`;
+ window.TTRHudVisuals.render({position,lap,time:fmtTime(race.time),item:c.item,typeNames,trial:race.trialSession?.hud(race.time)});alignLapHud(innerWidth);const use=$('use');if(use){use.classList.toggle('net-item-pending',race.mode==='online'&&!!onlineItemPending);use.setAttribute('aria-busy',String(race.mode==='online'&&!!onlineItemPending));}
+}
+function fmtTime(s){const m=Math.floor(s/60).toString().padStart(2,'0'),ss=Math.floor(s%60).toString().padStart(2,'0'),ms=Math.floor(s*10%10);return `${m}:${ss}.${ms}`;}
+function showHint(s,t=1.1){hint=s;lastHint=clock+t;$('hint').textContent=s;$('hint').classList.add('show');}
+function syncAudio(){const playing=!!(race&&!race.paused&&!race.finished&&race.countdown<=0&&innerWidth>=innerHeight&&!(race.elim&&race.elim.state!=='race')&&!race.player?.eliminated),now=performance.now();if(playing!==perfAudioPlaying||now-perfLastAudio>=50){perfAudioPlaying=playing;perfLastAudio=now;const player=race?.player;if(race?.mode==='online'&&player&&isDesk()&&!isBath()&&!isGarage()){const clip=playing?D.clipContact?.(player):null;if(clip&&player.onlineClipCue!==clip)SND.sfx('bathBrushRib');player.onlineClipCue=clip;}SND.syncEngine(race?.mode==='online'&&player?.netPrediction?{...player,speed:player.netPrediction.speed}:player,playing&&!(race?.mode==='online'&&(onlineResumeUntil||performance.now()-(player?.netAt||0)>350)));SND.syncRivals?.(race?.mode==='online'&&playing&&!onlineResumeUntil?race.cars.filter(c=>c!==player&&!c.done&&now-(c.netAt||0)<350).map(c=>({...c,...c.netRender})):[],player);}}
+function ping(freq=660,dur=.09,vol=.1){SND.sfx(freq>800?'pickup':freq<300?'impact':'select');}
+function refreshAudioUI(){const st=SND.status(),el=$('audioStatus');if(el)el.textContent=st.muted?t('audioDisabled'):st.supported?(st.context==='running'?t('audioReady'):t('audioBlocked')):t('audioUnavailable');
+ const mute=$('menuMute');if(mute){mute.textContent=t(st.muted?'audioOff':'audioOn').replace(/^\s*[♫♪]\s*/, '');mute.setAttribute('aria-pressed',String(!st.muted));}const pMute=$('pauseMute');if(pMute){pMute.textContent=t(st.muted?'audioOff':'audioOn');pMute.setAttribute('aria-pressed',String(!st.muted));}}
+function enableSound(){return SND.unlock().then(ok=>{refreshAudioUI();return ok;});}
+function useItem(c){
+ if(race?.r39&&c===race.player&&!race.r39.applying){if(!race.paused&&!race.finished&&race.countdown<=0)race.r39.queued=true;return;}
+ if(race?.mode==='online'&&c===race.player&&!onlineSession?.host){onlineRequestItem(c);return;}
+ const desk=isDesk()&&!isBath(),bath=isBath(),count=(desk||bath)?race?.oils.length||0:0;
+ const item=c?.item;const result=ttrRacePowerups.useItem(c);
+ if(item&&!c.item&&['turbo','oil','claw'].includes(item)){const k='items_'+item;c[k]=(c[k]||0)+1;if(race?.r28&&c===race.player&&!race.tutorial){race.r28.items[item]++;if(window.TTRR28UI.settings().vibration)try{navigator.vibrate?.(25);}catch(_){}}if(race?.tutorial&&c===race.player)r24Emit({type:'item',item,success:item!=='claw'||c.claw>0||c.clawTarget!=null});}
+ if((desk||bath)&&c&&race?.oils.length>count){for(let i=count;i<race.oils.length;i++)DR.markOil(c,race.oils[i]);}
+ return result;
+}
+// R22E-E3: honor AI throttle decisions offline as well as online.
+// A short forward traffic prediction prevents repeated pushing of a slower car.
+function cpuTrafficPace(c,ctl,cars,layerOf){
+ if(c.reverseRecovery>0)return ctl;
+ const speed=Math.max(0,c.speed||0),fx=Math.cos(c.a),fy=Math.sin(c.a);
+ let cap=Infinity;
+ if(!c.jump&&!c.bridgeTakeoff&&!c.bridgeFalling&&!c.bridgeMissActive&&!c.boxTransit&&!c.deskBridge&&!c.tableFalling){
+  for(const o of cars){
+   if(o===c||o.done||o.eliminated||o.tableFalling>0||o.bridgeFalling>0||o.boxTransit||o.deskBridge)continue;
+   const dx=o.x-c.x,dy=o.y-c.y,forward=dx*fx+dy*fy,side=-dx*fy+dy*fx;
+   if(forward<=0||forward>170||Math.abs(side)>85)continue;
+   if(Math.abs(layerOf(c)-layerOf(o))>15)continue;
+   const cos=Math.cos(o.a-c.a),sin=Math.sin(o.a-c.a),
+    halfL=((c.length||45)+(o.length||45)*Math.abs(cos)+(o.width||30)*Math.abs(sin))*.5,
+    halfW=((c.width||30)+(o.width||30)*Math.abs(cos)+(o.length||45)*Math.abs(sin))*.5;
+   const gap=forward-halfL,otherV=Math.max(0,(o.speed||0)*cos+(o.hitVX||0)*fx+(o.hitVY||0)*fy+(o.skidVX||0)*fx+(o.skidVY||0)*fy);
+   const closing=Math.max(0,speed+(c.hitVX||0)*fx+(c.hitVY||0)*fy-otherV);
+   const horizon=Math.min(.38,Math.max(.06,gap/Math.max(1,closing))),
+    otherSide=(o.speed||0)*sin-(o.hitVX||0)*fy+(o.hitVY||0)*fx-(o.skidVX||0)*fy+(o.skidVY||0)*fx,
+    ownSide=-(c.hitVX||0)*fy+(c.hitVY||0)*fx-(c.skidVX||0)*fy+(c.skidVY||0)*fx,
+    projectedSide=side+(otherSide-ownSide)*horizon;
+   // A clear adjacent lane remains free for overtaking. Only the swept overlap matters.
+   if(Math.abs(side)>halfW+3&&Math.abs(projectedSide)>halfW+3&&Math.sign(side)===Math.sign(projectedSide))continue;
+   if(gap>Math.max(18,closing*.32+closing*closing/650+8))continue;
+   const desired=Math.max(0,Math.min(otherV+(gap-8)*2.1,Math.sqrt(Math.max(0,otherV*otherV+2*320*Math.max(0,gap-8)))));
+   cap=Math.min(cap,desired);
+  }
+ }
+ const trafficBrake=speed>cap+5,trafficCoast=speed>=cap-2;
+ const brake=speed>7&&(!!ctl.brake||trafficBrake);
+ const gas=!brake&&!ctl.brake&&!trafficCoast&&!!ctl.gas;
+ return {...ctl,gas,brake,reverseActive:false,reverseDenied:false};
+}

@@ -1,0 +1,90 @@
+function TTRTrackAvailable(c,mode){if(Season?.has(c?.id))return !!c.ready&&['race','trial','career','elimination'].includes(mode);return !!(c?.ready&&c.scene&&({desk:Desk,bath:Bath,garage:Garage,garden:GardenTrack,market:Market,sofa:Sofa,box:B,colazione:Base})[c.scene]&&!(['garden','market','sofa'].includes(c.scene)&&mode==='online')&&['race','trial','career','elimination','online'].includes(mode));}
+function TTRDrawSelectedTrack(canvas,c,loading=false,thumbnail=false){
+ const box=c?.id==='box-di-biliardo';
+ if(Season?.has(c?.id)){const T=Season.get(c.id).track;window.TTRMinimapVisuals.drawTrackPreview(canvas,{points:T.points,point:T.point,tangent:T.tangent,theme:loading?'plain':T.theme==='lab'?'garage':T.theme==='playroom'?'desk':T.theme==='laundry'?'bath':'market',shortcuts:[],pickups:T.pickupPhases.map(T.point),selection:!loading,thumbnail:!loading&&thumbnail});return;}
+ if(c?.id==='sofa-loop'){const T=Sofa;window.TTRMinimapVisuals.drawTrackPreview(canvas,{points:T.points,point:T.point,tangent:T.tangent,theme:loading?'plain':'sofa',shortcuts:[],pickups:T.pickupPhases.map(T.point),selection:!loading,thumbnail:!loading&&thumbnail});return;}
+ if(c?.id==='market-rush'){const T=Market;window.TTRMinimapVisuals.drawTrackPreview(canvas,{points:T.points,point:T.point,tangent:T.tangent,theme:loading?'plain':'market',shortcuts:[T.shortcutSamples],pickups:T.pickupPhases.map(T.point),selection:!loading,thumbnail:!loading&&thumbnail});return;}
+ if(c?.id==='giardino-mini-gp'){const T=GardenTrack;window.TTRMinimapVisuals.drawTrackPreview(canvas,{points:T.points,point:T.point,tangent:T.tangent,theme:loading?'plain':'garden',shortcuts:T.shortcuts.map(s=>s.s),pickups:T.pickupPhases.map(T.point),selection:!loading,thumbnail:!loading&&thumbnail});return;}
+ const bath=c?.id==='bagno-sprint',desk=c?.id==='desk-drift'||c?.id==='garage-grid';
+ const T=bath?Bath:c?.id==='garage-grid'?Garage:Desk;
+ const opts=(desk||bath)?{points:T.points,point:T.point,tangent:T.tangent,theme:loading?'plain':bath?'bath':c?.id==='garage-grid'?'garage':'desk',shortcuts:[T.shortcutSamples],pickups:loading||bath?T.pickupPhases.slice(0,bath?Math.min(T.pickupPhases.length,Math.max(3,pickupCount(T.length/155))):3).map(T.point):[]}:box?{points:B.points,point:B.point,tangent:B.tangent,theme:loading?'plain':'billiard',pickups:loading?B.pickupPhases.map(B.point):[],pockets:loading?[B.entryPocket,B.exitPocket]:B.pockets}:{points:breakfastPoints,point:Base.trackPoint,tangent:Base.tangent,theme:loading?'plain':'breakfast',pickups:loading?Base.pickupSegments.slice(0,2).map(Base.trackPoint):[],shortcuts:loading?[Base.shortcutSamples]:[]};
+ window.TTRMinimapVisuals.drawTrackPreview(canvas,{...opts,selection:!loading,thumbnail:!loading&&thumbnail});
+}
+const TTRPrototypeCopy={it:['PROTOTIPO 0.2','Tracciato preliminare · Tutte le modalità','PROVA CIRCUITO'],en:['PROTOTYPE 0.2','Early track · All modes','TEST TRACK'],es:['PROTOTIPO 0.2','Circuito preliminar · Todos los modos','PROBAR CIRCUITO'],de:['PROTOTYP 0.1','Frühe Strecke · Alle Modi','STRECKE TESTEN'],fr:['PROTOTYPE 0.2','Circuit préliminaire · Tous les modes','TESTER LE CIRCUIT'],pt:['PROTÓTIPO 0.1','Pista preliminar · Todos os modos','TESTAR PISTA']};
+const TTRProtoCopy=()=>TTRPrototypeCopy[I18N.getLang()]||TTRPrototypeCopy.it;
+window.TTRCareerPreview=(canvas,index)=>{const c=TTRCircuitCatalog[index];if(c)TTRDrawSelectedTrack(canvas,c,false,true);};
+function TTRPaintCareerTracks(){const root=$('careerCircuitCatalog');if(!root)return;root.replaceChildren();TTRCircuitCatalog.forEach(c=>{const label=document.createElement('span');label.className='ttr-career-circuit'+(TTRTrackAvailable(c,'career')?' ready':'');label.textContent=String(c.index).padStart(2,'0')+' · '+c.name;root.append(label);});}
+TTRPaintCareerTracks();
+function TTROpenTrackSelect(mode){
+ if(mode!=='trial'&&mode!=='career'&&!TTRModeConfigs[mode])return;TTRCloseRaceConfig(false);activeTrackMode=mode;
+ selectedTrackId='colazione-turbo';const copy=TTRTrackCopy[I18N.getLang()]||TTRTrackCopy.it;
+ const panel=$('trackSelect'),grid=$('trackSelectGrid');if(!panel||!grid)return;
+ $('trackSelectTitle').textContent=copy.title;
+ $('trackSelectSubtitle').textContent=(mode==='trial'?($('trialBtn')?.textContent?.trim()||t('timeTrial')):t(mode==='career'?'career':mode==='race'?'quickRace':'elimination'))+' · '+TTRCircuitCatalog.filter(c=>TTRTrackAvailable(c,mode)).length+' / '+TTRCircuitCatalog.length;
+ $('trackSelectBack').textContent=copy.back;$('trackSelectNext').textContent=copy.continue;
+ grid.replaceChildren();grid.scrollTop=0;
+ // Complete catalog in original order, with unavailable tracks disabled.
+ const shown=TTRCircuitCatalog;
+ shown.forEach((c)=>{
+  const btn=document.createElement('button');btn.type='button';btn.className='ttr-track-card'+(c.id===selectedTrackId?' is-selected':'');btn.dataset.track=c.id;
+  const available=TTRTrackAvailable(c,mode),statusText=available?'':copy.locked;
+  btn.disabled=!available;btn.setAttribute('aria-label',String(c.index).padStart(2,'0')+' · '+c.name+(statusText?' · '+statusText:''));
+  if(available){const map=document.createElement('canvas');map.width=180;map.height=94;map.setAttribute('aria-hidden','true');btn.append(map);try{TTRDrawSelectedTrack(map,c,false,true);}catch(err){console.warn('TTR track thumbnail:',c.id,err);map.hidden=true;const blank=document.createElement('span');blank.className='ttr-track-empty';blank.setAttribute('aria-hidden','true');btn.append(blank);}}
+  else{const blank=document.createElement('span');blank.className='ttr-track-empty';blank.classList.add('ttr-v69-upcoming');blank.setAttribute('aria-hidden','true');btn.append(blank);}
+  const labels=document.createElement('span');labels.className='ttr-track-info';const title=document.createElement('b');title.textContent=String(c.index).padStart(2,'0')+' · '+c.name;
+  labels.append(title);if(statusText){const status=document.createElement('small');status.textContent=statusText;labels.append(status);}btn.append(labels);
+  if(available)btn.addEventListener('click',()=>{selectedTrackId=c.id;grid.querySelectorAll('button').forEach(e=>e.classList.toggle('is-selected',e.dataset.track===c.id));TTRUpdateTrackPreview();SND.sfx('select');});grid.append(btn);
+ });
+ TTRUpdateTrackPreview();panel.hidden=false;SND.unlock().then(ok=>{if(ok&&!panel.hidden&&activeTrackMode===mode)SND.music(SND.modeTheme(mode));});grid.querySelector('.is-selected')?.focus();SND.sfx('select');
+}
+function TTRUpdateTrackPreview(){const c=TTRCircuitCatalog.find(t=>t.id===selectedTrackId);const copy=TTRTrackCopy[I18N.getLang()]||TTRTrackCopy.it;if(!c)return;
+ const available=TTRTrackAvailable(c,activeTrackMode);
+ $('trackSelectSelected').textContent=String(c.index).padStart(2,'0')+' · '+c.name.toUpperCase();$('trackSelectInfo').textContent=available?copy.info:copy.lockedInfo;
+ if(available){SND.preloadRace?.(c.id,activeTrackMode);try{TTRDrawSelectedTrack($('trackSelectMap'),c);}catch(err){console.warn('TTR track preview:',c.id,err);const map=$('trackSelectMap');map.getContext('2d')?.clearRect(0,0,map.width,map.height);}try{const id=profiles[selectedCar]?.id,db=JSON.parse(localStorage.getItem('ttr_trial_records_v1_'+c.id+(c.id==='colazione-turbo'?'-bridge152-balance1':c.id==='market-rush'?'-market-events-fix23a':c.id==='lab-finale'?'-season1-fix69-chicanes':c.id==='playroom-panic'?'-playroom-r1-tunnel':Season?.has(c.id)?'-season1-r1':c.id==='sofa-loop'?'-fix24-remote':'-events151-balance1'))||'{}');const best=db[id]?.bestLap;$('trackSelectInfo').textContent+=' · '+TTRLoadText()[22]+': '+(typeof best==='number'&&Number.isFinite(best)&&best>0?window.TTRTrialSession.formatTime(best):'—');}catch(_){}}
+ $('trackSelectNext').textContent=copy.continue;
+ $('trackSelectNext').disabled=!available;
+}
+function TTRCloseTrackSelect(keepMusic=false){const mode=activeTrackMode;const panel=$('trackSelect');if(panel)panel.hidden=true;activeTrackMode=null;if(!keepMusic&&mode)SND.music(mode==='career'?'careerHome':'menu');}
+function TTRAdvanceTrackSelect(){const c=TTRCircuitCatalog.find(t=>t.id===selectedTrackId);if(!activeTrackMode||!TTRTrackAvailable(c,activeTrackMode))return;
+ const mode=activeTrackMode;TTRCloseTrackSelect(true);
+ if(!TTRTrackAvailable(c,mode)||!c.scene)return;
+ if(mode==='career'){SND.unlock();openCircuitLoading('career');return;}
+ if(mode==='trial'){window.TTRModeTrial.setTrack(c.id);window.TTRModeTrial.menu(profiles,profiles[selectedCar],()=>{openCircuitLoading('trial');});return;}
+ TTROpenRaceConfig(mode);
+}
+// v67: separate persistent race configurations; never mix with global language/audio settings.
+const TTRModeDefaults=Object.freeze({race:Object.freeze({racers:'4',difficulty:'1',elimGoal:'5'}),elimination:Object.freeze({racers:'4',difficulty:'1',elimGoal:'5'})});
+let TTRModeConfigs={race:{...TTRModeDefaults.race},elimination:{...TTRModeDefaults.elimination}},activeConfigMode=null;
+try{const saved=JSON.parse(localStorage.getItem('ttr_mode_config_v67')||'null');if(saved&&typeof saved==='object')for(const m of ['race','elimination'])if(saved[m])for(const k of Object.keys(TTRModeDefaults[m])){const old=String(saved[m][k]),val=k==='difficulty'&&old==='0.8'?'0.9':old;if(({racers:['4','6','8'],difficulty:['0.9','1','1.13'],elimGoal:['3','5','7']})[k].includes(val))TTRModeConfigs[m][k]=val;}}catch(_){}
+function TTRCareerDifficulty(){const state=window.TTRCareer?.getState?.()||{};return window.TTRRaceFlow.careerDifficulty(state,window.TTRCareerCore?.medalCount);}
+function TTRSyncRaceChoices(){for(const id of ['racers','difficulty','elimGoal']){const sel=$(id);if(!sel)continue;let group=$(id+'ArcadeChoices');if(!group){group=document.createElement('div');group.id=id+'ArcadeChoices';group.className='ttr-mode-choice-group';group.setAttribute('role','group');sel.after(group);sel.hidden=true;sel.tabIndex=-1;}group.setAttribute('aria-label',sel.parentElement.querySelector('span')?.textContent||id);group.replaceChildren(...Array.from(sel.options,opt=>{const b=document.createElement('button');b.type='button';b.textContent=opt.textContent.toLocaleUpperCase(I18N.getLang());b.dataset.value=opt.value;b.setAttribute('aria-pressed',String(opt.value===sel.value));b.onclick=()=>{sel.value=opt.value;sel.dispatchEvent(new Event('change',{bubbles:true}));for(const choice of group.children)choice.setAttribute('aria-pressed',String(choice.dataset.value===sel.value));SND.sfx('select');};return b;}));}}
+function TTRCloseRaceConfig(returnToTracks=false){const mode=activeConfigMode;const panel=$('raceConfig');if(panel)panel.hidden=true;activeConfigMode=null;if(returnToTracks&&mode)TTROpenTrackSelect(mode);}
+function TTROpenRaceConfig(mode){if(!TTRModeConfigs[mode])return;const chosen=TTRCircuitCatalog.find(c=>c.id===selectedTrackId);if(!TTRTrackAvailable(chosen,mode)||!chosen.scene)return;
+ activeConfigMode=mode;const panel=$('raceConfig'),cfg=TTRModeConfigs[mode];if(!panel)return;
+ for(const name of ['racers','difficulty','elimGoal'])$(name).value=cfg[name];$('eliminationGoalField').hidden=mode!=='elimination';
+ const title=$('raceConfigTitle');title.dataset.i18n=mode==='race'?'quickRace':'elimination';I18N.apply();TTRSyncRaceChoices();
+ $('raceSelectedTrack').textContent=String(chosen.index).padStart(2,'0')+' · '+chosen.name.toUpperCase();
+ const copy=TTRTrackCopy[I18N.getLang()]||TTRTrackCopy.it;const start=$('raceConfigStart');start.removeAttribute('data-i18n');start.textContent=copy.launch;
+ panel.hidden=false;SND.music(SND.modeTheme(mode));start.focus();SND.sfx('select');}
+function TTRStartConfiguredRace(){const mode=activeConfigMode;const track=TTRCircuitCatalog.find(c=>c.id===selectedTrackId);if(!TTRModeConfigs[mode]||!TTRTrackAvailable(track,mode)||!track.scene)return;
+ const cfg={};for(const name of ['racers','difficulty','elimGoal'])cfg[name]=$(name).value;TTRModeConfigs[mode]=cfg;
+ try{localStorage.setItem('ttr_mode_config_v67',JSON.stringify(TTRModeConfigs));}catch(_){}
+ TTRCloseRaceConfig(false);SND.unlock();openCircuitLoading(mode);}
+
+try{selectedCar=+localStorage.getItem('ttr_selected_car')||0;}catch(e){}selectedCar=clamp(selectedCar,0,profiles.length-1);
+const initialMenu=$('screen').innerHTML;
+function mainMenu(){if(fix16LoanCar!==null){selectedCar=fix16LoanCar;fix16LoanCar=null;}r39Pending=null;if(r39PreviousCar!==null){selectedCar=r39PreviousCar;r39PreviousCar=null;}window.TTRR37Livery.clearRace();window.TTRR37Livery.releaseGarage();window.TTRR33Spectator?.hide();if(r36OriginalCar!==null){selectedCar=r36OriginalCar;r36OriginalCar=null;}r36Ghost=null;
+ r28Cup=null;window.TTRR28UI.close();
+ r24Restore();
+ if(race){perfArchiveCompleted(race);const snap=perfSnapshot(race);Object.assign(perfContext,{collisionCount:snap.collisionCount,vehicleFootprints:snap.vehicleFootprints,vehicleCollisionSummary:snap.vehicleCollisionSummary,vehicleArt:snap.vehicleArt});}
+ window.TTRArt70.leaveRace();
+ cancelGarageLoad();
+ selectedTrackId='colazione-turbo';selectCircuit(selectedTrackId);
+ if(onlineSession)onlineQuit();
+ ttrRaceResults.cancelMusicTimer();
+ loadingToken++;$('loadingTrack').hidden=true;if(race){perfArchiveCompleted(race);perfContext.completed=!!race.finished;perfContext.serverAuthority=race.serverAuthority??null;perfContext.serverTick=race.serverTick??null;perfContext.eliminationEvents=race.elim?.events||[];perfContext.eliminationEventsDropped=race.elim?.eventsDropped||0;perfContext.bridgeEvents=race.bridgeEvents||[];perfContext.bridgeEventsDropped=race.bridgeEventsDropped||0;perfContext.runtimeFault=race.runtimeFault??null;perfContext.environmentEvents=perfEnvironmentSnapshot(race);perfRecoveries=race.recoveryHistory||[];perfRecoveryDropped=race.recoveryHistoryDropped||0;}race=null;releaseAllControls();hideEliminationUI();$('pauseOverlay').hidden=true;syncAudio();$('garageScreen').hidden=true;$('languageScreen').hidden=true;if($('careerScreen'))$('careerScreen').hidden=true;if($('careerMissionsScreen'))$('careerMissionsScreen').hidden=true;
+ const oldSettings=$('retroSettings');if(oldSettings)oldSettings.remove();const oldRaceConfig=$('raceConfig');if(oldRaceConfig)oldRaceConfig.remove();const oldTrackSelect=$('trackSelect');if(oldTrackSelect)oldTrackSelect.remove();
+ $('screen').innerHTML=initialMenu;$('screen').hidden=false;$('screen').style.display='flex';$('controls').style.display='none';$('hud').style.display='none';
+ I18N.apply();wireMenu();window.TTRMenu44?.refresh();startMenuMusic();refreshAudioUI();if($('menuCarName'))$('menuCarName').textContent=profiles[selectedCar].name.toUpperCase();drawShowroom($('menuCar'),selectedCar,'menu');warmGarageFromMenu();void SND.preloadCues?.();window.TTRR24UI.firstRun();setTimeout(()=>window.TTRR42SyncUI?.run(),0);
+}
+function showLanguage(){stopMenuMusic();$('screen').hidden=true;$('screen').style.display='none';$('garageScreen').hidden=true;$('languageScreen').hidden=false;}

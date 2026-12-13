@@ -23,3 +23,7 @@ The bootstrap carries out structural consolidation, separates the validation scr
 2. Separate rewards/mission/shop UI and localization, with browser and multilingual tests.
 3. Split track definitions and normalize CSS incrementally. Never change layout or mechanics as an incidental cleanup.
 4. Only then consider eliminating historical runtime variants or changing the build outputs, after proving no consumers remain.
+
+## CLEAN07A candidate
+
+Active client legacy engines are partitioned into ordered, byte-identical source sections. Semantic extraction, CLEAN08–12, and manual device testing remain pending. See `docs/CLEAN07A.md`.

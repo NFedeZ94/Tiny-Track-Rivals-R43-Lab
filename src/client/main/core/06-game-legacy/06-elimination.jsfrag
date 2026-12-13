@@ -1,0 +1,235 @@
+// ELIMINAZIONE PROTOTIPO v0.1 — not canonical rules.
+// The master design bible (2026-11-17) confirms points, jingle, side flip and a longer final victory,
+// but explicitly says exact scoring/win conditions must be recovered before declaring them canonical.
+const ELIM_RULES_TEST={defaultGoal:5,minimumRoundSeconds:6,trailGap:320,physicalSeparation:175,sustainedTrailSeconds:.55,respawnProtectionSeconds:2.0,edgeMargin:16,leaderSwitchGrace:.75,recoveryLoopSeconds:16,recoveryLoopCount:3,recoveryLoopProgress:220};
+const elimBoard=document.createElement('div');elimBoard.id='elimBoard';elimBoard.setAttribute('aria-label','Punteggi Eliminazione');document.body.appendChild(elimBoard);
+const elimBanner=document.createElement('div');elimBanner.id='elimBanner';elimBanner.innerHTML='<div class="elim-message"><strong id="elimBannerTitle">PUNTO!</strong><span id="elimBannerSub"></span></div>';document.body.appendChild(elimBanner);
+function hideEliminationUI(){elimBoard.style.display='none';elimBanner.style.display='none';$('hud')?.classList.remove('hud-elimination');}
+function elimDisplayName(c){return c.id===race?.player?.id?'TU':'';}
+function elimColor(c){return c.variantAccent||c.profile.color||'#82bfe9';}
+function refreshEliminationBoard(){
+ if(!race||race.mode!=='elimination'){hideEliminationUI();return;}
+ const e=race.elim;elimBoard.style.display='flex';
+ elimBoard.innerHTML=race.cars.map(c=>`<span class="e-score ${c.eliminated?'is-out':''} ${c===race.player?'is-me':''}" title="${c.profile.name} · ${e.points[c.id]} punti" aria-label="${c===race.player?'Tu':c.profile.name}: ${e.points[c.id]} punti" style="--car-color:${elimColor(c)}"><i class="e-color"></i>${c===race.player?'<b>TU</b>':''}<strong>${e.points[c.id]}</strong></span>`).join('');
+}
+// v84 - Small, non-overlapping two-column launch grid, anchored to the scoring location.
+// A fresh elimination match launches fully BEHIND the finish plane; later rounds
+// restart on a nearby safe road segment rather than teleporting to the finish.
+const ELIM_ROW_SPACING=84,ELIM_START_OFFSET=65;
+// Never line up a new heat ON the takeoff, knife jump or their short approach.
+// Phase is arc length around the *main* track; the ramp is an optional branch.
+const ELIM_JUMP_RUNUP=360,ELIM_JUMP_EXIT=190;
+function eliminationSignedArc(from,to){return (((mod(from-to,1)+.5)%1)-.5)*TRACK_LENGTH;}
+function eliminationJumpHazards(){
+ if(isGarden())return D.shortcuts.flatMap(s=>[{name:s.id+'-entry',phase:s.entry},{name:s.id+'-exit',phase:s.exit}]);
+ if(isBath())return [{name:'bath-deck',phase:Bath.entry},{name:'bath-exit',phase:Bath.exit}];
+ if(isDesk())return [];
+ if(isBox())return [{name:"box-pocket",phase:B.entry},{name:"box-cue",phase:nearestTrack(B.propWorld(B.cues[1],B.cues[1].len/2,0)).p}];
+ return [{name:'toast-ramp',phase:shortcutFrom},{name:'jam-knife',phase:knifePhase}];
+}
+function eliminationJumpSafeGrid(grid){
+ return grid.every(pt=>eliminationJumpHazards().every(h=>{
+   const ahead=eliminationSignedArc(pt.p,h.phase);
+   // Avoid both the approach (negative) and landing area (positive).
+   // For a grid after the jump, EVERY rear row must have cleared the hazard.
+   return ahead<-ELIM_JUMP_RUNUP || ahead>ELIM_JUMP_EXIT;
+ }));
+}
+function eliminationSafeRestartAnchor(p){
+ // If a score happens in/around a jump, rewind the grid rather than placing
+ // cars just ahead of the takeoff. All four/eight cars retain a full approach.
+ for(const hazard of eliminationJumpHazards()){
+   const delta=eliminationSignedArc(p,hazard.phase);
+   if(delta>=-ELIM_JUMP_RUNUP && delta<=ELIM_JUMP_EXIT+75){
+     return {phase:mod(hazard.phase-(ELIM_JUMP_RUNUP+90)/TRACK_LENGTH,1),jump:hazard.name};
+   }
+ }
+ return {phase:mod(p,1),jump:null};
+}
+function eliminationGridPosition(p,index,offset=0){
+ const row=Math.floor(index/2),phase=mod(p-(offset+row*ELIM_ROW_SPACING)/TRACK_LENGTH,1);
+ const spot=trackPoint(phase),angle=tangent(phase),side=index%2===0?-32:32;
+ return {x:spot.x-Math.sin(angle)*side,y:spot.y+Math.cos(angle)*side,p:phase,a:angle};
+}
+function eliminationGridValid(anchor,count,offset){
+ const proposed=Array.from({length:count},(_,i)=>eliminationGridPosition(anchor,i,offset));
+ return eliminationJumpSafeGrid(proposed)&&proposed.every((pt,i)=>{
+   if(pt.x<48||pt.x>WORLD_W-48||pt.y<48||pt.y>WORLD_H-48)return false;
+   const nearest=nearestTrackWindow(pt,points,pt.p,.022);
+   if(nearest.distance>LANE_HALF-41)return false;
+   const clearance=33+(race?.cars[i]?.length||68)*.42;
+   return !props.some(o=>(o.solid||o.type==='ramp')&&
+      Math.hypot(pt.x-o.x,pt.y-o.y)<(o.r||25)+clearance);
+ })&&proposed.every((a,i)=>proposed.slice(i+1).every(b=>Math.hypot(a.x-b.x,a.y-b.y)>57));
+}
+function eliminationChooseGrid(p,count,first=false){
+ if(first)return {phase:0,offset:ELIM_START_OFFSET,grid:isGarden()?DR.startGrid(count):Array.from({length:count},(_,i)=>eliminationGridPosition(0,i,ELIM_START_OFFSET))};
+ const safe=eliminationSafeRestartAnchor(p);
+ // Prefer the score location for ordinary heats, but only use a jump-safe
+ // position before a nearby ramp/knife. Search backward first if blocked.
+ const offsets=safe.jump?[0,50,80,105,125,145,-35,-70,-110,-160,-230,-310,-420,-550,-700,220,320,470]:
+     [0,-25,25,-50,50,-80,80,-115,115,-155,155,-210,210,-275,275,-350,350];
+ for(const metres of offsets){const at=mod(safe.phase+metres/TRACK_LENGTH,1);
+   if(eliminationGridValid(at,count,0))return {phase:at,offset:0,grid:Array.from({length:count},(_,i)=>eliminationGridPosition(at,i)),jumpAdjusted:safe.jump};
+ }
+ // Exhaustive safe fallback. No unsafe return near either jump.
+ for(let j=0;j<Math.ceil(TRACK_LENGTH/30);j++){
+   const at=mod(safe.phase-j*30/TRACK_LENGTH,1);
+   if(eliminationGridValid(at,count,0))return {phase:at,offset:0,grid:Array.from({length:count},(_,i)=>eliminationGridPosition(at,i)),jumpAdjusted:safe.jump};
+ }
+ const at=0,offset=ELIM_START_OFFSET;
+ return {phase:at,offset,grid:Array.from({length:count},(_,i)=>eliminationGridPosition(at,i,offset)),jumpAdjusted:'fallback'};
+}
+function eliminationApplyGrid(fresh,point,index){
+ Object.assign(fresh,{x:point.x,y:point.y,a:point.a,p:point.p,lastP:point.p,
+  auditP:point.p,routeStableP:point.p,orangeLine:null,aiPassUntil:0,aiPassCooldown:0,aiPassSide:0,aiItemCheckAt:0,aiProgressWindow:null,aiRecoveryUntil:0,lastCheckpoint:point.p});
+ fresh.elimDistance=-Math.floor(index/2)*ELIM_ROW_SPACING;fresh.mugApexPassed=point.p>.306&&point.p<.93;
+ fresh.elimPrevP=point.p;fresh.elimPrevX=point.x;fresh.elimPrevY=point.y;
+ fresh.elimTravelSinceCredit=0;fresh.elimLag=0;fresh.elimProtection=0;
+ fresh.lastValidPosition={x:point.x,y:point.y,p:point.p,a:point.a,speed:46,laps:0,flags:[false,false,false],mugApexPassed:fresh.mugApexPassed,elimDistance:fresh.elimDistance};fresh.previousValidPosition=null;
+ fresh.elimLastMeaningfulProgress=fresh.elimDistance;fresh.elimRecoveryCount=0;
+ fresh.elimRecoveryWindowStart=-999;fresh.elimRecoveryStartDistance=fresh.elimDistance;
+ fresh.elimStallSeconds=0;fresh.elimLastRecoveryAt=-999;
+ return fresh;
+}
+function eliminationGridCameraPosition(grid){
+ const mx=grid.reduce((sum,p)=>sum+p.x,0)/grid.length;
+ const my=grid.reduce((sum,p)=>sum+p.y,0)/grid.length;
+ return {x:mx,y:my};
+}
+function eliminationActive(){return ttrEliminationMode.eliminationActive();}
+function knockOutElimination(c,reason='distacco'){return ttrEliminationMode.knockOutElimination(c,reason);}
+function awardEliminationPoint(winner){return ttrEliminationMode.awardEliminationPoint(winner);}
+function eliminationNewRound(){
+ const e=race.elim;if(perfEnabled)for(const c of race.cars){const m=perfCars[c.id];if(m)perfSyncCounters(c,m);}e.state='race';e.timer=0;e.winner=null;e.round++;e.roundTime=0;
+ if(isDesk()&&!isBath())DR.resetObjects(props);
+ race.oils=[];race.effects=[];race.countdown=3;SND.sfx('count');race.pickups.forEach(p=>p.cool=0);
+ const placement=eliminationChooseGrid(e.restartPhase??0,race.cars.length);
+ const order=race.careerV2?.boss?(e.round%2?[0,1]:[1,0]):ttrEliminationMode.nextGridOrder();
+ race.cars.forEach(c=>{
+  const i=order.indexOf(c.id),profileIndex=profiles.findIndex(pr=>pr.id===c.profile.id);
+  const fresh=eliminationApplyGrid(createCar(c.id,profileIndex,placement.grid[i].p,i),placement.grid[i],i);
+  const keep={r45Effects:c.r45Effects,r37Livery:c.r37Livery,variantAccent:c.variantAccent,variantLabel:c.variantLabel,variantSprite:c.variantSprite,shortcutDecisionCount:c.shortcutDecisionCount||0,shortcutAttemptCount:c.shortcutAttemptCount||0};
+  // Reuse the object identity (player and UI references), not stale recovery/bridge state.
+   for(const key of Object.keys(c))if(!(key in fresh))delete c[key];
+   Object.assign(c,fresh,keep);c.eliminated=false;c.elimCelebration=0;
+ });
+ ttrEliminationMode.recordGrid();
+ elimGridCamera=eliminationGridCameraPosition(placement.grid);
+ camX=elimGridCamera.x;camY=elimGridCamera.y;
+ elimCameraId=null;elimCameraProgress=0;elimFocusWeight=0;elimCandidateId=null;elimCandidateSince=0;elimBanner.style.display='none';refreshEliminationBoard();
+ // The round number is already visible in the upper HUD; do not cover the race with a duplicate announcement.
+ hud();
+}
+function eliminationProgressUpdate(c,pr,dt){return ttrEliminationMode.eliminationProgressUpdate(c,pr,dt);}
+// A point is awarded only after every rival has genuinely left the leader's visible camera
+// for a sustained interval. Progress alone and recoveries never knock a car out.
+function eliminationViewBounds(){
+ // Use the ACTUAL camera and zoom used by the renderer, not a second prediction.
+ const zoom=scale||.65;
+ const yScale=window.TTRCameraLab?.factor||1,halfW=(sw||innerWidth)/(2*zoom),halfH=(sh||innerHeight)/(2*zoom*yScale);
+ return {x:camX,y:camY,halfW,halfH,yScale,worldW:WORLD_W,worldH:WORLD_H};
+}
+// A shallow, legal corner cut may put a car physically ahead while nearest-track
+// phase stalls or momentarily regresses. Resolve *close* overtakes from geometry,
+// independently of accumulated progress, only when the two cars share a bend.
+// Read the main track near a car's last known legal phase. A small inside bend cut
+// can be 150–225 units off the centreline and nearestCourse may temporarily latch
+// onto a different segment, so geometry beats that unstable projection.
+function eliminationLegalMainPosition(c){
+ const anchor=Number.isFinite(c.p)?c.p:nearestTrack(c,points).p;
+ const local=nearestTrackWindow(c,points,anchor,.092);
+ const global=nearestTrack(c,points);
+ return local.distance<=245?local:global;
+}
+function eliminationPhysicalOvertake(challenger,incumbent){
+ if(!challenger||!incumbent||challenger===incumbent)return false;
+ const bad=c=>c.done||c.eliminated||c.onBridge||c.bridgeMissActive||c.bridgeLandingActive||
+   c.routePinch||c.tableFalling>0||c.respawnGrace>0||
+   ((c.offtrackSeconds||0)>2.2&&!(c.offtrackReturnGrace>0));
+ if(bad(challenger)||bad(incumbent))return false;
+ const dx=challenger.x-incumbent.x,dy=challenger.y-incumbent.y;
+ if(Math.hypot(dx,dy)>335)return false; // only compare drivers sharing the same local bend
+ const a=eliminationLegalMainPosition(challenger),b=eliminationLegalMainPosition(incumbent);
+ if(a.distance>228||b.distance>228||phaseGap(a.p,b.p)>.065)return false;
+ const t0=tangent(b.p),t1=tangent(a.p);
+ // Opposing turns or unrelated hairpin branches are NOT overtakes.
+ if(Math.cos(angleDiff(t0,t1))<.60)return false;
+ const courseAdvance=eliminationSignedArc(a.p,b.p);
+ if(courseAdvance < -140 || courseAdvance > 360)return false;
+ if((challenger.elimDistance||0)+115<(incumbent.elimDistance||0))return false;
+ const fx0=Math.cos(t0)+Math.cos(t1),fy0=Math.sin(t0)+Math.sin(t1);
+ const norm=Math.hypot(fx0,fy0)||1,fx=fx0/norm,fy=fy0/norm;
+ const forward=dx*fx+dy*fy,across=-dx*fy+dy*fx;
+ if(forward<=29||Math.abs(across)>195)return false;
+ const heading=Math.atan2(fy,fx);
+ return challenger.speed>9&&Math.cos(angleDiff(challenger.a,heading))>.14&&
+        Math.cos(angleDiff(incumbent.a,heading))>-.08;
+}
+function eliminationProjectedAhead(challenger,incumbent){
+ if(!challenger||!incumbent||challenger===incumbent)return false;
+ const unsafe=c=>c.eliminated||c.done||c.tableFalling>0||c.routePinch||c.respawnGrace>0||
+  c.bridgeMissActive||c.bridgeLandingActive||((c.offtrackSeconds||0)>2.2&&!(c.offtrackReturnGrace>0));
+ if(unsafe(challenger)||unsafe(incumbent))return false;
+ const a=nearestTrackWindow(challenger,points,challenger.p,.055);
+ const b=nearestTrackWindow(incumbent,points,incumbent.p,.055);
+ if(a.distance>188||b.distance>188)return false;
+ if(Math.cos(angleDiff(tangent(a.p),tangent(b.p)))<.60)return false;
+ const ahead=mod(a.p-b.p,1);
+ if(ahead<=.012||ahead>=.085)return false;
+ if((incumbent.elimDistance||0)-(challenger.elimDistance||0)>65)return false;
+ if(Math.cos(angleDiff(challenger.a,tangent(a.p)))<.38)return false;
+ return true;
+}
+function eliminationCameraLeader(){
+ const active=eliminationActive();if(!active.length)return race.player;
+ const ranked=ttrEliminationMode.eliminationRanking();
+ const proposed=isBox()?(ranked.find(c=>!(c.boxTransit>0))||ranked[0]):ranked[0];
+ const incumbent=active.find(c=>c.id===elimCameraId&&!(isBox()&&c.boxTransit>0));
+ let leader=proposed;
+ if(incumbent&&proposed!==incumbent){
+   const gap=(proposed.elimDistance||0)-(incumbent.elimDistance||0);
+   const garden=race.trackId==='giardino-mini-gp';
+   const unstable=c=>garden&&(c.onBridge||c.gardenBranch||c.gardenExitProtectedUntil>race.time||c.routePinch||c.offtrack||c.respawnGrace>0);
+   const clearLead=gap>(garden?230:150)&&Math.hypot(proposed.x-incumbent.x,proposed.y-incumbent.y)>120&&!unstable(proposed)&&!unstable(incumbent)&&!eliminationPhysicalOvertake(incumbent,proposed);
+   if(!clearLead){
+     if(elimCandidateId!==proposed.id){elimCandidateId=proposed.id;elimCandidateSince=race.time;}
+     if(race.time-elimCandidateSince<(garden?.50:.30)-1e-8)leader=incumbent;
+   }
+ }
+ if(leader===proposed){elimCandidateId=null;elimCandidateSince=0;}
+ if(elimCameraId!==leader.id){race.elim.lastLeaderSwitchTime=race.time;elimFocusWeight=0;ttrEliminationMode.logEvent('camera',{from:elimCameraId,to:leader.id,progress:+(leader.elimDistance||0).toFixed(2)});}
+ race.elim.cameraPending=elimCandidateId!==null;
+ elimCameraId=leader.id;elimCameraProgress=leader.elimDistance||0;
+ return leader;
+}
+// The leader is always the anchor; a tightly packed group can share the image
+// without pulling the lens all the way back towards a cluster of slower cars.
+function eliminationCameraTarget(){
+ const active=eliminationActive();if(!active.length)return {x:camX,y:camY};
+ const leader=eliminationCameraLeader();
+ const near=active.filter(c=>c!==leader&&!(c.boxTransit>0)&&Math.hypot(c.x-leader.x,c.y-leader.y)<165&&
+   Math.abs((leader.elimDistance||0)-(c.elimDistance||0))<195);
+ const closest=active.filter(c=>c!==leader&&!(c.boxTransit>0)).reduce((best,c)=>
+   Math.min(best,Math.max(0,(leader.elimDistance||0)-(c.elimDistance||0))),Infinity);
+ const requested=clamp((closest-110)/135,0,1);
+ const smoothing=1-Math.exp(-Math.min(.05,renderDelta)*6.5);
+ elimFocusWeight+=(requested-elimFocusWeight)*smoothing;
+ let x=leader.x*2.8,y=leader.y*2.8,weight=2.8;
+ for(const c of near){
+   const dist=Math.hypot(c.x-leader.x,c.y-leader.y);
+   const w=Math.max(.10,(1-dist/175)*.54);
+   x+=c.x*w;y+=c.y*w;weight+=w;
+ }
+ x/=weight;y/=weight;
+ const blend=1-elimFocusWeight;
+ // Even an eight-car pileup cannot push the actual leader off the centre area.
+ return {x:leader.x+clamp((x-leader.x)*blend,-48,48),
+         y:leader.y+clamp((y-leader.y)*blend,-48,48)};
+}
+// A single atomic pass can eliminate ALL cars outside the actual camera on the
+// same frame. Individual timers are independent: never early-return after 1 KO.
+function eliminationEvaluate(dt){return ttrEliminationMode.eliminationEvaluate(dt);}
+function eliminationEndPoint(dt){return ttrEliminationMode.eliminationEndPoint(dt);}
+// Results hotfix: preserve each model's approved garage angle and distinguish
+// same-model racers by the actual race paint, not artificial name suffixes.

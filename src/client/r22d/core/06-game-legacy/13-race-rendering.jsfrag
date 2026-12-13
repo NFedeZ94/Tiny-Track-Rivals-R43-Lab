@@ -1,0 +1,98 @@
+function drawStartingLights(ctx,r,w,h,ratio){
+ const waiting=r.mode==='online'&&!onlineSession?.allLoaded;
+ const green=!waiting&&r.countdown<=0&&!r.finished&&performance.now()<(r.startGreenUntil||0);
+ if(r.paused||r.finished||(!waiting&&!green&&r.countdown<=0))return;
+ ctx.save();ctx.setTransform(ratio,0,0,ratio,0,0);
+ const rad=Math.min(17,w/36,h/18)*0.875,step=rad*2.65;
+ // R20I: anchor below the centered DOM lap block.
+ const lapBounds=typeof document!=='undefined'?document.getElementById('lap')?.parentElement?.getBoundingClientRect():null;
+ const gap=Math.max(6,Math.min(10,h*.02));
+ const y=lapBounds&&lapBounds.height>0&&Number.isFinite(lapBounds.bottom)?lapBounds.bottom+gap:Math.max(12,h*.12);
+ const cy=y+rad;
+ ctx.lineWidth=1.75;
+ const count=waiting?0:green?3:Math.max(1,Math.min(3,4-Math.ceil(r.countdown)));
+ for(let i=0;i<3;i++){const lit=i<count,cx=w/2+(i-1)*step;ctx.beginPath();ctx.arc(cx,cy,rad,0,Math.PI*2);ctx.fillStyle=lit?(green?'#38e66c':'#f23c40'):'#414752';ctx.fill();ctx.strokeStyle='#111827';ctx.stroke();if(lit){ctx.beginPath();ctx.ellipse(cx-rad*.19,cy-rad*.3,rad*.43,rad*.24,0,0,Math.PI*2);ctx.fillStyle='#ffffff55';ctx.fill();}}
+ if(waiting){ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillStyle='#fff';ctx.fillText('ATTESA GIOCATORI',w/2,y+2*rad+4);}
+ ctx.restore();
+}
+function render(){const qualityCap=qualityMode==='low'?1.25:qualityMode==='balanced'?1.45:qualityMode==='high'?1.65:perfQuality;const ratio=Math.min(qualityCap,race?.mode==='online'&&onlineSession&&!onlineSession.host?1.38:1.65,devicePixelRatio||1);if(sw!==innerWidth||sh!==innerHeight||dpr!==ratio){sw=innerWidth;sh=innerHeight;dpr=ratio;canvas.width=Math.ceil(sw*dpr);canvas.height=Math.ceil(sh*dpr);}g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#6e4a37';g.fillRect(0,0,sw,sh);
+ // Real follow camera: the circuit extends beyond the mobile viewport.
+ // Keep the player just behind centre, giving sight of the upcoming corner.
+ const gridLocked=race?.mode==='elimination'&&race.elim.state==='race'&&race.countdown>0;
+ const physicalPlayer=race?.r40Elimination?race.cars[race.r40Elimination.leader??race.player.id]:race?.mode==='elimination'?(gridLocked?race.player:race.elim.state==='celebration'?race.cars[race.elim.winner]:eliminationCameraLeader()):(window.TTRR33Spectator?.target(race)||race?.player),player=physicalPlayer?visualCar(physicalPlayer):null,playerFalling=!!(player&&player.tableFalling>0);
+ const assist=isBox()?(race?.mode==='online'?physicalPlayer?.netState?.ex:physicalPlayer?.boxExitAssist)||0:0;
+ const boxLook=assist>0?clamp((1.05-assist)/.55,0,1):1;
+ const look=player&&race.countdown<=0&&!playerFalling?(race?.mode==='elimination'||race?.r40Elimination?0:85*boxLook):0;
+ const groupTarget=race?.mode==='elimination'&&race.elim.state==='race'&&!gridLocked?{x:player.x,y:player.y}:null;
+ const pocketCamera=isBox()&&player?.boxTransit>0?BR.cameraPose(player):null;
+ let lookX=player?Math.cos(player.a)*look:0,lookY=player?Math.sin(player.a)*look:0;
+ if(race?.mode==='online'&&player){const offset=race.netCameraLook??={x:lookX,y:lookY};const alpha=physicalPlayer.netCameraRecovery?1:1-Math.exp(-Math.min(.10,renderDelta)*12);offset.x+=(lookX-offset.x)*alpha;offset.y+=(lookY-offset.y)*alpha;lookX=offset.x;lookY=offset.y;}
+ const targetX=pocketCamera?pocketCamera.x:gridLocked?elimGridCamera.x:groupTarget?groupTarget.x:player?player.x+lookX:WORLD_W/2;
+ const targetY=pocketCamera?pocketCamera.y:gridLocked?elimGridCamera.y:groupTarget?groupTarget.y:player?player.y+lookY:WORLD_H/2;
+ scale=sw<sh?Math.min(.85,Math.max(.60,sh/620)):
+   Math.min(.86,Math.max(.59,Math.min(sw/1140,sh/540)));
+ const cameraYScale=window.TTRCameraLab?.factor||1;if(race?.r40Elimination){const c=race.r40Elimination.camera;scale=Math.min(sw/(2*c.halfW),sh/(2*c.halfH*cameraYScale));}const halfW=sw/(2*scale),halfH=sh/(2*scale*cameraYScale);
+  // Progressive catch-up replaces the old instantaneous follow=1 branch.
+  const gapToTarget=Math.hypot(targetX-camX,targetY-camY);
+  const response=race?.mode==='elimination'?Math.min(15,9+gapToTarget/110):6.4;
+  const follow=gridLocked?1:playerFalling?(race?.mode==='elimination'?.23:1-Math.exp(-Math.min(.15,renderDelta)*15.68)):1-Math.exp(-Math.min(.15,renderDelta)*response);
+ let cameraFollow=follow;if(race?.mode==='online'&&physicalPlayer&&!playerFalling&&!pocketCamera&&race.countdown<=0){if(physicalPlayer.netCameraRecovery)cameraFollow=1;else{const cap=Math.max(145,Math.abs(player.speed||0)*1.35+35)+Math.max(0,gapToTarget-80)*3.2;cameraFollow=Math.min(1,Math.max(follow,Math.min(1,cap*Math.min(.1,renderDelta)/Math.max(1,gapToTarget))));}}if(physicalPlayer?.netCameraRecovery)physicalPlayer.netCameraRecovery=false;
+ camX+=(targetX-camX)*cameraFollow;camY+=(targetY-camY)*cameraFollow;if(race?.mode==='online'&&player&&!playerFalling&&!pocketCamera){camX=clamp(camX,player.x-halfW*.50,player.x+halfW*.50);camY=clamp(camY,player.y-halfH*.50,player.y+halfH*.50);}
+ const outerView=playerFalling?105:0;
+ camX=halfW>=WORLD_W/2?WORLD_W/2:clamp(camX,halfW-outerView,WORLD_W-halfW+outerView);
+ camY=halfH>=WORLD_H/2?WORLD_H/2:clamp(camY,halfH-outerView,WORLD_H-halfH+outerView);
+ if(race?.r40Elimination){camX=race.r40Elimination.camera.x;camY=race.r40Elimination.camera.y;}
+ g.setTransform(dpr*scale,0,0,dpr*scale*cameraYScale,dpr*(sw/2-camX*scale),dpr*(sh/2-camY*scale*cameraYScale));
+ const viewLeft=Math.max(0,Math.floor(camX-halfW-60)),viewTop=Math.max(0,Math.floor(camY-halfH-60));
+ const viewRight=Math.min(WORLD_W,Math.ceil(camX+halfW+60)),viewBottom=Math.min(WORLD_H,Math.ceil(camY+halfH+60));
+ if(viewRight>viewLeft&&viewBottom>viewTop)drawTrackBacking(g,track,viewLeft,viewTop,viewRight-viewLeft,viewBottom-viewTop);
+ if(isGarden()&&viewRight>Garden.hosePuddle.x-60&&viewLeft<Garden.hosePuddle.x+60&&viewBottom>Garden.hosePuddle.y-60&&viewTop<Garden.hosePuddle.y+60)window.TTRGardenVisuals.hoseWater(g,clock);
+ if(isBath()&&viewRight>Bath.pool.x-Bath.pool.rx&&viewLeft<Bath.pool.x+Bath.pool.rx&&viewBottom>Bath.pool.y-Bath.pool.ry&&viewTop<Bath.pool.y+Bath.pool.ry)window.TTRBathVisuals.waterMotion(g,clock);
+ if(race){if(!isGarden())window.TTREnvironmentEvents.draw(g,race.environmentEvents);const oilVisible=o=>Math.abs(o.x-camX)<halfW+100&&Math.abs(o.y-camY)<halfH+100;race.oils.forEach(o=>{if((!isDesk()||isBath()||!o.deskDeck)&&oilVisible(o)){if(isBath()&&o.bathBrushOil)DR.drawBrushOil(g,o,clock,renderOil);else renderOil(g,o,clock);}});race.pickups.forEach(p=>{if(Math.abs(p.x-camX)<halfW+80&&Math.abs(p.y-camY)<halfH+80)drawBox(g,p);});
+   // Genuine ramp-entry cars render ABOVE the ramp even before jump starts.
+  const visibleProp=o=>{const pad=window.TTRCameraLab?.tilted?Math.max(145,(o.r||0)*2.5):145;return Math.abs(o.x-camX)<halfW+pad&&Math.abs(o.y-camY)<halfH+pad;};
+  // Floor spills are decals below all four wheels, irrespective of their y-sort position.
+   // Overflow goes UNDER the puddle shapes, preserving exposed cereal pieces.
+   props.filter(o=>o.type==='milk_cereal_cup'&&visibleProp(o)).forEach(o=>drawMilkOverflow(g,o));
+    props.filter(o=>o.type==='milk_cereal_spill'&&visibleProp(o)).forEach(o=>drawObstacle(g,o));
+    // The spreading jam is a low ground decal, always BEHIND car wheels.
+    if(circuitId==='laundry-slide'||circuitId==='terrazza-veloce'||circuitId==='lab-finale')props.filter(o=>(o.laundrySpill||o.terraceWater)&&visibleProp(o)).forEach(o=>drawRaceProp(g,o));
+    if(isBreakfast()&&Math.abs(jamPatch.x-camX)<halfW+240&&Math.abs(jamPatch.y-camY)<halfH+280)drawJamPour(g);
+ const ghostPose=race.trialGhost&&race.countdown<=0?race.trialGhost(race.time):null;
+ const ghostCar=ghostPose&&!(ghostPose.boxTransit>=.8)?{profile:race.player.profile,id:-1,...ghostPose,jumpTotal:ghostPose.jumpTotal||.96,onBridge:!!ghostPose.onBridge,rampEntryVisual:!!ghostPose.rampEntryVisual,bridgeExitVisual:ghostPose.bridgeExitVisual||0,speed:0,slip:0,boost:0,claw:0,tableFalling:ghostPose.tableFalling||0}:null;
+ const visualRaceCars=race.cars.map(visualCar);
+ window.TTRR45Markers?.beginFrame(race,physicalPlayer,onlineSession?.members,dpr,sw,sh);
+ if(!race.paused&&!race.finished&&race.countdown<=0){for(const c of visualRaceCars){const slip=Math.abs((c.skidVX||0)*-Math.sin(c.a)+(c.skidVY||0)*Math.cos(c.a)),speed=Math.abs(c.speed||0);if(slip<28||speed<90||c.jump>0||c.tableFalling||Math.abs(c.x-camX)>halfW+50||Math.abs(c.y-camY)>halfH+50)continue;const intensity=clamp(slip/115,0,1);g.save();g.fillStyle='#e6e5e3';for(let i=0;i<4;i++){const f=(clock*7+i/4)%1,x=c.x-Math.cos(c.a)*(c.length*.37+f*22)-Math.sin(c.a)*(i%2?7:-7),y=c.y-Math.sin(c.a)*(c.length*.37+f*22)+Math.cos(c.a)*(i%2?7:-7);g.globalAlpha=(1-f)*intensity*.36;g.beginPath();g.ellipse(x,y,3+f*9,2+f*5,0,0,Math.PI*2);g.fill();}g.restore();if(c.id===race.player?.id&&performance.now()-(race.r45SkidCue||0)>135){race.r45SkidCue=performance.now();SND.sfx('r45Skid');}}}
+
+ const celebrating=race.mode==='elimination'&&race.elim.state==='celebration';
+ const celebrationWinner=celebrating?visualRaceCars.find(c=>c.id===race.elim.winner):null;
+ const elevated=c=>(isBreakfast()&&race.mode!=='online'&&(c.breakfastAbove||Base.breakfastVisualAbove(c)))||(c.onBridge&&!(circuitId==='playroom-panic'))||c.jump>0||c.rampEntryVisual||c.bridgeExitVisual>0||(isDesk()&&!isBath()&&DR.renderRampPose(c).above);
+ const drawGhost=()=>{if(!ghostCar||!visibleProp(ghostCar))return;g.save();g.globalAlpha=.35;carSprite(g,ghostCar);g.restore();};
+ props.filter(o=>(o.type==='orange_bump'||o.type==='orange')&&visibleProp(o)).forEach(o=>drawRaceProp(g,o));
+ // FIX72: breakfast has no traversable underpass. Draw its baked ramp before ALL cars, including failed approaches.
+ if((isBreakfast()||isGarden()||isMarket()||isSeason()&&circuitId!=='playroom-panic')&&viewRight>viewLeft&&viewBottom>viewTop)drawTrackBacking(g,bridgeLayer,viewLeft,viewTop,viewRight-viewLeft,viewBottom-viewTop);
+ if(isGarden()){window.TTREnvironmentEvents.draw(g,race.environmentEvents);props.filter(o=>['shard','pebble','leaf'].includes(o.gardenObject)&&visibleProp(o)).forEach(o=>drawRaceProp(g,o));}
+ if(isMarket()){window.TTRMarketEvents.draw(g,race);window.TTRMarketVisuals.drawCart(g);window.TTRMarketVisuals.animate(g,clock);}
+ if(ghostCar&&!elevated(ghostCar))drawGhost();
+   // Road cars are drawn first. The opaque raised bread deck then occludes them
+   // at crossings, while vehicles actually ON the bridge stay visible on top.
+   [...props.filter(o=>!o.laundrySpill&&!o.terraceWater&&o.type!=='ramp'&&o.type!=='milk_cereal_spill'&&o.type!=='orange_bump'&&o.type!=='orange'&&!(isGarden()&&['shard','pebble','leaf'].includes(o.gardenObject))&&visibleProp(o)).map(o=>({y:o.y,prop:o})),
+    ...visualRaceCars.filter(c=>!c.eliminated&&(!isBox()||BR.visualScale(c)>0)&&visibleProp(c)&&c!==celebrationWinner&&!elevated(c)).map(c=>({y:c.y,car:c}))]
+     .sort((a,b)=>a.y-b.y).forEach(e=>e.prop?drawCameraProp(g,e.prop,race.player&&!race.player.eliminated?visualCar(race.player):player):carSprite(g,e.car));
+   if(!isBreakfast()&&!isGarden()&&!isMarket()&&(!isSeason()||circuitId==='playroom-panic')&&viewRight>viewLeft&&viewBottom>viewTop)drawTrackBacking(g,bridgeLayer,viewLeft,viewTop,viewRight-viewLeft,viewBottom-viewTop);
+   
+   if(!isBreakfast())props.filter(o=>o.type==='ramp'&&visibleProp(o)).forEach(o=>drawRaceProp(g,o));
+   if(isDesk()&&!isBath())race.oils.forEach(o=>{if(o.deskDeck&&oilVisible(o)&&!window.TTRCircuitVisuals?.drawProjectedBridgeOil(g,D,o,clock,renderOil))DR.drawDeckOil(g,o,clock,renderOil);});
+   if(ghostCar&&elevated(ghostCar))drawGhost();
+   visualRaceCars.filter(c=>!c.eliminated&&(!isBox()||BR.visualScale(c)>0)&&visibleProp(c)&&c!==celebrationWinner&&elevated(c)).sort((a,b)=>a.y-b.y).forEach(c=>carSprite(g,c));
+   // Celebration is a dedicated foreground pass, clear of track props and bridge layers.
+   if(celebrationWinner){const c=celebrationWinner;const screenY=sh/2+(c.y-camY)*scale*cameraYScale;elimBanner.classList.toggle('is-bottom',screenY<sh*.40);const pose={...c,speed:0,slip:0,boost:0,jump:0,tableFalling:0};
+     const drawn=window.TTRAssets.drawVehicle(g,pose,clock);
+     if(drawn&&!race.elim.celebrationRendered){race.elim.celebrationRendered=true;ttrEliminationMode.logEvent('celebration-render',{winner:c.id,remaining:+(c.elimCelebration||0).toFixed(3)});}
+   }
+
+ window.TTRR45Markers?.draw(g);
+ for(const c of race.cars){if(!c.eliminated&&!(c.boxTransit>0)&&c.claw>0&&c.clawTarget)drawClawCable(g,visualCar(c),visualCar(c.clawTarget),clock);}
+ let impactBudget=(ttrLowGraphics||qualityMode==='low')?5:12;race.effects.forEach(e=>{if(e.kind==='impactBurst'&&impactBudget--<=0)return;if(Math.abs(e.x-camX)<halfW+160&&Math.abs(e.y-camY)<halfH+160)renderEffect(g,e,clamp);});drawStartingLights(g,race,sw,sh,dpr);}else gameObstacles(g);
+ if(clock>lastHint&&lastHint!==0){$('hint').classList.remove('show');lastHint=0;}
+}

@@ -1,0 +1,240 @@
+const trackCtx=track.getContext('2d');
+// Cached transparent deck: draw above road cars and below shortcut cars to express elevation.
+const bridgeLayer=document.createElement('canvas');bridgeLayer.width=WORLD_W;bridgeLayer.height=WORLD_H;
+const bridgeCtx=bridgeLayer.getContext('2d');
+// FIX34: keep the full physics world; cap only the terrace's raster backing for mobile devices.
+function resizeTrackBacking(){
+ const ratio=circuitId==='terrazza-veloce'?Math.min(1,3072/Math.max(WORLD_W,WORLD_H)):1;
+ track.width=bridgeLayer.width=Math.max(1,Math.floor(WORLD_W*ratio));
+ track.height=bridgeLayer.height=Math.max(1,Math.floor(WORLD_H*ratio));
+}
+function setTrackBackingTransform(){
+ trackCtx.setTransform(track.width/WORLD_W,0,0,track.height/WORLD_H,0,0);
+ bridgeCtx.setTransform(bridgeLayer.width/WORLD_W,0,0,bridgeLayer.height/WORLD_H,0,0);
+}
+function drawTrackBacking(ctx,layer,x,y,w,h,dx=x,dy=y){
+ const sx=layer.width/WORLD_W,sy=layer.height/WORLD_H;
+ ctx.drawImage(layer,x*sx,y*sy,w*sx,h*sy,dx,dy,w,h);
+}
+let preparedCircuitId=circuitId;
+const props=[];
+const milkCerealSpills=[]; // Static environmental hazards. Owner -1 means all cars can slip.
+const knifePhase=.747;
+const stickyAt=trackPoint(.758),stickyAngle=tangent(.758);
+const jamNormal={x:-Math.sin(stickyAngle),y:Math.cos(stickyAngle)};
+const jamPatch={x:stickyAt.x+jamNormal.x*32,y:stickyAt.y+jamNormal.y*32,rx:59,ry:96,r:110,angle:stickyAngle,coverage:192,laneWidth:256}; // covers -64..+128 from road center, leaving 64 for a longer outer line
+// Fase 6g: primitive grafiche importate dal modulo dedicato.
+const {drawPoly,capsule,rounded,colorMix,shadow}=window.TTRCanvasPrimitives;
+function route(ctx){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();}
+function addProp(p,t,side,r,solid=true){const at=trackPoint(p),a=tangent(p),nx=-Math.sin(a),ny=Math.cos(a);props.push({x:at.x+nx*side,y:at.y+ny*side,r,type:t,solid});}
+function drawCrumb(ctx,x,y,r,seed){ctx.save();ctx.translate(x,y);ctx.rotate((seed*1.731)%Math.PI);ctx.fillStyle='#472816bd';ctx.beginPath();ctx.ellipse(2,4,r*1.12,r*.69,0,0,Math.PI*2);ctx.fill();drawPoly(ctx,[[-r*.97,-r*.3],[-r*.43,-r*.92],[r*.55,-r*.70],[r,.08],[r*.32,r*.78],[-r*.82,r*.66]],seed%3===0?'#d49448':seed%3===1?'#f2c276':'#b66d2c','#784321',1.15);ctx.strokeStyle='#fff3b8ba';ctx.lineWidth=1.05;ctx.beginPath();ctx.moveTo(-r*.5,-r*.28);ctx.lineTo(r*.28,-r*.54);ctx.stroke();ctx.restore();}
+function worldInit(){
+  setTrackBackingTransform();
+  props.length=0;milkCerealSpills.length=0;
+  if(isSeason()){props.push(...DR.createRaceProps());window.TTRSeasonVisuals.render(circuitId,trackCtx,bridgeCtx);return;}
+  if(isSofa()){props.push(...window.TTRSofaVisuals.createRaceProps());window.TTRSofaVisuals.render(trackCtx,bridgeCtx);return;}
+  if(isMarket()){props.push(...D.props.map(o=>({...o})),...D.movable.map(o=>({...o})));window.TTRMarketVisuals.render(trackCtx,bridgeCtx);return;}
+  if(isGarden()){props.push(...D.props.map(o=>({...o,tall:true})),...D.movable.map(o=>({...o})));window.TTRGardenVisuals.render(trackCtx,bridgeCtx);return;}
+  if(isDesk()){props.push(...D.props.map(o=>({...o})),...(!isBath()?D.movable.map(o=>({...o})):[]));(isBath()?window.TTRBathVisuals:isGarage()?window.TTRGarageVisuals:window.TTRDeskVisuals).render(trackCtx,bridgeCtx);return;}
+  if(isBox()){props.push(...BR.obstacles());const original=B.balls.slice();try{B.balls.splice(0,B.balls.length,...original.filter(o=>!BR.movableBall(o)));window.TTRBoxVisuals.render(trackCtx);}finally{B.balls.splice(0,B.balls.length,...original);}bridgeCtx.clearRect(0,0,WORLD_W,WORLD_H);return;}
+  // Interactive props are deliberately few: props not marked solid never obstruct racing.
+  addProp(.231,'mug',-188,58,true);props.at(-1).tall=true;        // Mug Bend
+  // Removed confusing spiral/cereal decoration at the end of the second bend.
+  addProp(.512,'orange',163,49,false);    // Orange Jump background
+  const op=trackPoint(.502),oa=tangent(.502);props.push({type:'orange_bump',x:op.x+Math.sin(oa)*32,y:op.y-Math.cos(oa)*32,r:29,solid:false,jump:false,interactive:true});
+  // v0.13.6.68: upright physical bowl; TWO irregular, rounded-edge milk stains.
+  // Left stain is small; right stain is elongated and extends further from the bowl.
+  // Neither milk puddle is an occluding sprite or a solid obstacle.
+  props.push({type:'milk_cereal_cup',x:570,y:927,r:73,solid:true,scenery:false,interactive:true,tall:true});
+  const cerealPatches=[
+    {x:490,y:1016,rx:53,ry:28,angle:-.10,spillShape:'left'},
+    {x:690,y:1028,rx:117,ry:37,angle:.07,spillShape:'right'}
+  ];
+  for(const p of cerealPatches){
+    const spot={...p,r:Math.max(p.rx,p.ry),type:'milk_cereal_spill',owner:-1,
+      solid:false,scenery:true,interactive:false};
+    milkCerealSpills.push(spot);props.push(spot);
+  }
+  // Tipped jar attached to the jam spill, not a standing jar floating elsewhere.
+  const jnx=-Math.sin(stickyAngle),jny=Math.cos(stickyAngle);
+  props.push({type:'jam_spill_jar',x:jamPatch.x+jnx*198,y:jamPatch.y+jny*198,r:64,solid:true,scenery:false,interactive:true,tall:true});
+  addProp(.913,'cookie',168,44,true);    // Placemat Return
+  // A low breakfast knife lies transversally across the lane just before the jam.
+  const sp=knifePhase,at=trackPoint(sp),a=tangent(sp),nx=-Math.sin(a),ny=Math.cos(a);
+  const knifeLength=168,knifeBladeInLane=102.4; // 2/5 of 256-unit lane; stainless handle outside
+  props.push({type:'knife',x:at.x+nx*126,y:at.y+ny*126,r:11,angle:Math.atan2(-ny,-nx),solid:true,interactive:true,segment:sp,length:knifeLength,bladeInLane:knifeBladeInLane,jumpBladeStart:0,jumpBladeEnd:102.4,jumpTriggerHalfAcross:10});
+  // v80: locate the entrance ramp at the BEGINNING of the optional shortcut,
+  // not eight percent down the toast where a car has already entered it.
+  const launch=shortcutPoint(.018),next=shortcutPoint(.055),ang=Math.atan2(next.y-launch.y,next.x-launch.x);
+  props.push({type:'ramp',x:launch.x,y:launch.y,r:44,a:ang,solid:false,jump:true,shortcut:true,segment:shortcutFrom});
+  // World building: oversize breakfast props, not random obstacles in the lane.
+  const scenery=[
+    ['cookie',725,860,34],['cookie_alt',1100,890,36],
+    ['mug',1750,1040,51],['toast',1530,950,49],['cereal',1770,440,57],
+    ['orange',1250,165,48],
+    ['glass',2050,1130,42],['cookie',585,75,39],
+    ['plate_croissant',925,925,62],['toast',2000,280,55],['mug',200,1150,53]
+  ];
+  for(const [type,x,y,r] of scenery){
+    // Move decorative pieces if they would overlap a lane: clearance uses real route/shortcut.
+    const near=nearestCourse({x,y},points);
+    if(near.distance<r*.70+97)continue;
+    const tall=['mug','glass','plate_croissant','cereal'].includes(type),solid=tall||['cookie','cookie_alt','toast'].includes(type);props.push({type,x,y,r,solid,tall,scenery:!solid,interactive:solid});
+  }
+  props.filter(o=>o.type==='cookie'||o.type==='cookie_alt').forEach((o,i)=>{o.cookieKind=o.type==='cookie_alt'?'cookie_alt':i%2?'cookie_alt':'cookie';o.collisionR=o.r*.83;});
+  props.filter(o=>o.type==='toast').forEach(o=>{o.collisionR=o.r*.77;});
+  paintWorld();paintBridgeDeck();
+  // Prepare static sprites outside the race loop; assets-ready rebuild replaces fallbacks.
+  for(const o of props)prepareRaceProp(o);
+}
+
+function drawMug(ctx,x,y,r,fill='#f3efe7'){
+ if(window.TTRPropArt?.draw(ctx,'mug',x-r*.12,y,r*2.45,null,0,false))return;
+ if(window.TTRAssets?.draw(ctx,'mug',x-r*1.23,y-r*1.10,r*2.45,r*2.45))return;
+ ctx.save();ctx.translate(x,y);ctx.fillStyle=fill;ctx.beginPath();ctx.ellipse(0,0,r,r*.76,0,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+function drawCookie(ctx,x,y,r,rot=0,variant='cookie'){
+ if(window.TTRPropArt?.draw(ctx,variant,x,y,r*1.66,r*1.60,rot,true))return;
+ ctx.save();ctx.translate(x,y);ctx.rotate(rot);
+ // Soft, tightly grounded shadow, never the old doubled black oval.
+ ctx.save();ctx.translate(2.2,3.7);ctx.scale(1,.73);
+ const shade=ctx.createRadialGradient(0,0,r*.19,0,0,r*.87);
+ shade.addColorStop(0,'rgba(58,32,20,.20)');shade.addColorStop(1,'rgba(58,32,20,0)');
+ ctx.fillStyle=shade;ctx.beginPath();ctx.arc(0,0,r*.87,0,Math.PI*2);ctx.fill();ctx.restore();
+ ctx.save();ctx.beginPath();ctx.ellipse(0,-r*.028,r*.83,r*.79,0,0,Math.PI*2);ctx.clip();
+ if(!window.TTRAssets?.draw(ctx,variant,-r*1.18,-r*.95,r*2.36,r*1.9)){
+  ctx.fillStyle='#c38d4d';ctx.beginPath();ctx.ellipse(0,0,r*.81,r*.75,0,0,Math.PI*2);ctx.fill();
+ }ctx.restore();ctx.restore();
+}
+function drawToast(ctx,x,y,w=56,angle=0){if(window.TTRPropArt?.draw(ctx,'toast',x,y,w,w*.91,angle,true))return;ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+ if(!window.TTRAssets?.draw(ctx,'toast',-w*.5,-w*.48,w,w*.96)){ctx.fillStyle='#c8894c';ctx.fillRect(-w/2,-w*.38,w,w*.76);}ctx.restore();}
+// v0.13.6.82: restore world/bridge/milk drawing helpers accidentally removed in v81.
+function paintBridgeDeck(){return window.TTRCircuitVisuals.paintBridgeDeck({bridgeCtx,WORLD_W,WORLD_H,shortcutSamples});}
+ // Entire burgundy puddle: tangent is X, jarward track normal is +Y.
+ // Single silhouette extends from the drivable lane to the tipped jar mouth.
+ function jamSpillPath(ctx){
+   ctx.beginPath();ctx.moveTo(-5,-98);
+   ctx.bezierCurveTo(-39,-103,-64,-74,-63,-31);
+   ctx.bezierCurveTo(-69,5,-59,48,-45,84);
+   ctx.bezierCurveTo(-53,108,-43,139,-27,165);
+   ctx.bezierCurveTo(-12,158,9,153,27,165);
+   ctx.bezierCurveTo(44,136,42,108,49,83);
+   ctx.bezierCurveTo(65,39,69,-10,57,-48);
+   ctx.bezierCurveTo(51,-87,20,-102,-5,-98);
+   ctx.closePath();
+ }
+ function paintWorld(){return window.TTRCircuitVisuals.paintWorld({trackCtx,WORLD_W,WORLD_H,K,points,drawCrumb,jamPatch,jamSpillPath,trackPoint,tangent,drawPoly});}
+
+// The milk is drawn from smoothly joined asymmetric lobes, not circles.
+// Rotation and deterministic waviness make the scattered splashes look poured.
+
+function drawMilkCerealSpill(ctx,o){return window.TTRObstacleVisuals.drawMilkCerealSpill(ctx,o);}
+function drawMilkOverflow(ctx,o){return window.TTRObstacleVisuals.drawMilkOverflow(ctx,o);}
+function drawMilkCerealCup(ctx,o){return window.TTRObstacleVisuals.drawMilkCerealCup(ctx,o,clock);}
+
+function drawCoffeeAnimation(ctx,o){return window.TTRObstacleVisuals.drawCoffeeAnimation(ctx,o,clock);}
+function drawJamPour(ctx){return window.TTRObstacleVisuals.drawJamPour(ctx,jamPatch,jamSpillPath,clock);}
+function drawOrangeWedge(ctx,o){const r=o.type==='orange_bump'?33:o.r*1.18;ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.type==='orange_bump'?-.24:.35);const sy=.73;ctx.scale(1,sy);const a=-Math.PI*.84,b=-Math.PI*.16,cy=r*.34;function sector(radius,y){ctx.beginPath();ctx.moveTo(0,y);ctx.arc(0,y,radius,a,b);ctx.closePath();}sector(r,cy+r*.19);ctx.fillStyle='#b75b19';ctx.fill();ctx.strokeStyle='#713a1e';ctx.lineWidth=2.5;ctx.stroke();sector(r,cy);ctx.fillStyle='#ff9e24';ctx.fill();ctx.strokeStyle='#b75b19';ctx.stroke();sector(r*.85,cy);ctx.fillStyle='#fff1ac';ctx.fill();sector(r*.75,cy);const grad=ctx.createLinearGradient(0,-r,0,cy);grad.addColorStop(0,'#ffb443');grad.addColorStop(1,'#ffd36b');ctx.fillStyle=grad;ctx.fill();ctx.strokeStyle='#ffefb2';ctx.lineWidth=Math.max(1.2,r*.04);for(let k=1;k<5;k++){const t=a+(b-a)*k/5;ctx.beginPath();ctx.moveTo(0,cy);ctx.lineTo(Math.cos(t)*r*.75,cy+Math.sin(t)*r*.75);ctx.stroke();}ctx.restore();}
+function drawObstacle(ctx,o){
+ if(o.type!=='crumb'&&o.type!=='ramp'&&o.type!=='cookie'&&o.type!=='jam_spill_jar'&&o.type!=='milk_cereal_spill'&&o.type!=='milk_cereal_cup'){
+  // Ground contact shadow and subtle tabletop bounce light anchor object volume.
+  ctx.save();ctx.translate(o.x+Math.max(2,o.r*.10),o.y+Math.max(4,o.r*.24));
+  ctx.scale(1,.53);const rad=Math.max(12,o.r*1.25);
+  const grad=ctx.createRadialGradient(0,0,1,0,0,rad);
+  grad.addColorStop(0,'rgba(30,17,9,.44)');grad.addColorStop(.58,'rgba(42,23,14,.19)');grad.addColorStop(1,'rgba(55,31,17,0)');
+  ctx.fillStyle=grad;ctx.beginPath();ctx.arc(0,0,rad,0,Math.PI*2);ctx.fill();ctx.restore();
+ }
+ if(o.type==='milk_cereal_spill'){drawMilkCerealSpill(ctx,o);}
+ else if(o.type==='milk_cereal_cup'){drawMilkCerealCup(ctx,o);}
+ else if(o.type==='jam_spill_jar'){
+  ctx.save();ctx.translate(o.x,o.y);ctx.rotate(stickyAngle+Math.PI/2+Math.sin(clock*.6)*.006);
+  window.TTRAssets?.draw(ctx,'jam_tipped',-76,-62,152,124);
+  // Curved glass reflections over the existing tipped jar art; keep mouth and spill anchors.
+  ctx.save();ctx.globalAlpha=.72;ctx.lineCap='round';
+  const glass=ctx.createLinearGradient(0,-30,0,-16);glass.addColorStop(0,'#fff5edc9');glass.addColorStop(1,'#ffe3ed00');
+  ctx.beginPath();ctx.moveTo(-30,-25);ctx.bezierCurveTo(-12,-31,24,-31,43,-23);ctx.strokeStyle=glass;ctx.lineWidth=5;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(-45.1,-.6,10.6,21.3,-.04,Math.PI*.78,Math.PI*1.70);ctx.strokeStyle='#fff0e7bb';ctx.lineWidth=2;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-21,24);ctx.quadraticCurveTo(14,32,42,21);ctx.strokeStyle='#4b0d2b88';ctx.lineWidth=3;ctx.stroke();ctx.restore();
+  // Same dark, pulpy marmalade as on the ground, inside the open jar mouth.
+  ctx.save();ctx.beginPath();ctx.ellipse(-45.1,-.6,8.45,18.4,-.04,0,Math.PI*2);ctx.clip();
+  const jelly=ctx.createLinearGradient(-54,-17,-37,20);
+  jelly.addColorStop(0,'#84183b');jelly.addColorStop(.50,'#b02b52');jelly.addColorStop(1,'#8b1943');
+  ctx.fillStyle=jelly;ctx.fillRect(-56,-23,24,46);
+  for(let k=0;k<23;k++){
+   const y=-17+k*1.6+Math.sin(k*4.71+clock*.57)*.65;
+   const x=-45+Math.sin(k*2.91)*5.7;
+   const rx=1.3+(k*7%5)*.44,ry=1+(k*3%4)*.55;
+   ctx.fillStyle=k%3===0?'#df6576ab':k%2?'#721735bd':'#c33d5da9';
+   ctx.beginPath();ctx.ellipse(x,y,rx,ry,Math.sin(k)*.3,0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();ctx.restore();
+ }
+ else if(o.type==='crumb')drawCrumb(ctx,o.x,o.y,o.r,o.x|0);else if(o.type==='cookie'||o.type==='cookie_alt')drawCookie(ctx,o.x,o.y,o.r,(o.x+o.y)*.004,o.cookieKind||'cookie');else if(o.type==='mug'){drawMug(ctx,o.x,o.y,o.r,'#f1ddd6');if(!race||qualityMode==='high'||(!ttrLowGraphics&&qualityMode!=='low'&&qualityMode!=='balanced'))drawCoffeeAnimation(ctx,o);}else if(o.type==='toast')drawToast(ctx,o.x,o.y,o.r*1.7,.35);else if(o.type==='orange_bump'||o.type==='orange'){drawOrangeWedge(ctx,o);}else if(['plate_croissant','cereal','orange','jam','glass'].includes(o.type)){const width=o.r*2.8;if(o.type==='jam'){ctx.save();ctx.translate(o.x,o.y);ctx.rotate(.93);window.TTRAssets?.draw(ctx,o.type,-width/2,-width*.52,width,width*.92);ctx.restore();}else if(!window.TTRPropArt?.draw(ctx,o.type,o.x,o.y,width*.84,null,0,false))window.TTRAssets?.draw(ctx,o.type,o.x-width/2,o.y-width*.52,width,width*.92);}else if(o.type==='knife'){ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.angle??0);if(o.interactive)drawKnife(ctx,0,0,o.length||120,28);else drawKnife(ctx,0,0,157,38);ctx.restore();}else if(o.type==='ramp'&&!isBreakfast())drawRamp(ctx,o); // breakfast ramp is painted once in its own deck layer
+}
+
+// A knife near the jam is a low, visible obstacle. A fast, centred crossing
+// triggers a short hop over the sticky patch; only the knife and ramp launch cars.
+function prepareRaceProp(o){
+ const cacheable=['cookie','cookie_alt','orange','orange_bump','toast','glass','plate_croissant','cereal','knife','ramp'].includes(o.type);
+ if(!cacheable)return;
+ if(!o.staticSprite){const pad=Math.ceil(Math.max(96,o.r*2.25,(o.length||0)+22)),density=1.5;const cv=document.createElement('canvas');cv.width=cv.height=Math.ceil(pad*2*density);const cx=cv.getContext('2d');cx.scale(density,density);cx.translate(pad-o.x,pad-o.y);drawObstacle(cx,o);o.staticSprite={cv,pad};}
+}
+// Visual-only fade, independent of collision/authority; no fade on ramps or deck.
+function drawCameraProp(ctx,o,player){
+ const tall=window.TTRCameraLab?.tilted&&(o.tall||o.type==='bath-bottle'||isGarage()&&window.TTRGarageVisuals.isCameraTall(o));
+ if(isSeason()||!tall||!player){drawRaceProp(ctx,o);return;}
+ const r=o.r||50,dy=o.y-player.y,dx=Math.abs(o.x-player.x);
+ const hidden=window.TTRPropArt?.occludes(o,player)??(dy>=0&&dy<r*2.05+24&&dx<r*1.20+25);
+ const target=hidden?.38:1;o.cameraOpacity=(o.cameraOpacity??1)+(target-(o.cameraOpacity??1))*(1-Math.exp(-Math.min(.1,renderDelta)*14));
+ ctx.save();ctx.globalAlpha*=o.cameraOpacity;drawRaceProp(ctx,o);ctx.restore();
+}
+function drawRaceProp(ctx,o){
+ if(isSeason()){window.TTRSeasonVisuals.drawProp(circuitId,ctx,o);return;}
+ if(isSofa()){window.TTRSofaVisuals.drawProp(ctx,o);return;}
+ if(isMarket()){window.TTRMarketVisuals.drawProp(ctx,o);return;}
+ if(isGarden()){window.TTRGardenVisuals.drawProp(ctx,o);return;}
+ if(window.TTRCameraLab?.tilted&&isBath()&&o.type==='bath-bottle'){window.TTRBathVisuals.drawBottle(ctx,o);return;}
+ if(window.TTRCameraLab?.tilted&&isGarage()&&window.TTRGarageVisuals.isCameraTall(o)){window.TTRGarageVisuals.drawCameraObject(ctx,o);return;}
+ if(isBox()&&o.movable){if(!o.pocketed)BR.drawBall(ctx,o);return;}
+ if(isGarage()&&o.type==='garage-hardware'){window.TTRGarageVisuals.drawHardware(ctx,o);return;}
+ if(isGarage()&&o.type==='garage-cone'){window.TTRGarageVisuals.drawCameraObject(ctx,o);return;}
+ if(isDesk()&&!isBath()&&o.movable){window.TTRDeskVisuals.stationery(ctx,o);return;}
+ if(!isBreakfast())return;
+ if(!o.staticSprite){drawObstacle(ctx,o);return;}const {cv,pad}=o.staticSprite;ctx.drawImage(cv,o.x-pad,o.y-pad,pad*2,pad*2);
+}
+// R22E-E2: the knife grants a hop over jam, never a shortcut across the bend.
+// Two directed, finite road cross-sections certify the actual swept path.
+// Their half-width matches the existing 138u driving corridor plus 8u tolerance.
+function knifeRouteBegin(c){
+ const near=nearestTrackWindow(c,points,.747,.035),prior=c.lastValidPosition;
+ const p=clamp(near.p-.006,.705,.741),fallback={...trackPoint(p),p,a:tangent(p),laps:c.lapsCompleted,flags:c.flags.slice(),mugApexPassed:!!c.mugApexPassed,elimDistance:c.elimDistance};
+ const safe=prior&&prior.laps===c.lapsCompleted&&prior.p>=.695&&prior.p<=.747?{...prior,flags:prior.flags.slice()}:fallback;
+ c.knifeRoute={lap:c.lapsCompleted,start:near.p,safe,gates:[false,false],missed:[false,false]};
+ ttrRaceSafety.bridgeLog(c,'knife-launch',{anchor:safe.p});
+}
+function knifeRouteStep(c,old,near){
+ const a=c.knifeRoute;if(!a)return 'none';
+ if(c.lapsCompleted!==a.lap){c.knifeRoute=null;return 'none';}
+ const step=Math.hypot(c.x-old.x,c.y-old.y),gates=[.805,.835];
+ for(let i=0;i<gates.length;i++){
+  const p=gates[i],q=trackPoint(p),angle=tangent(p),tx=Math.cos(angle),ty=Math.sin(angle);
+  const u=(old.x-q.x)*tx+(old.y-q.y)*ty,v=(c.x-q.x)*tx+(c.y-q.y)*ty;
+  if(u>=0&&v<0&&a.gates[i]&&Math.abs(near.p-p)<.025){const k=u/(u-v),x=old.x+(c.x-old.x)*k,y=old.y+(c.y-old.y)*k,lateral=-(x-q.x)*ty+(y-q.y)*tx;
+   if(Math.abs(lateral)<=146){for(let j=i;j<gates.length;j++){a.gates[j]=false;a.missed[j]=false;}}}
+  if(u<0&&v>=0){const k=-u/(v-u),x=old.x+(c.x-old.x)*k,y=old.y+(c.y-old.y)*k,lateral=-(x-q.x)*ty+(y-q.y)*tx;
+   if(step<=40&&Math.abs(lateral)<=146&&Math.abs(near.p-p)<.025&&(i===0||a.gates[i-1])){if(!a.gates[i])ttrRaceSafety.bridgeLog(c,'knife-gate',{gate:i+1,lateral:+lateral.toFixed(1)});a.gates[i]=true;a.missed[i]=false;}
+   else if(!a.gates[i])a.missed[i]=true;
+  }
+ }
+ // Returning to the approach is allowed. A verified crossing clears only
+ // after the full bend, not at landing. Collision/landing grace never grants a gate.
+ if(!c.jump&&near.distance<=138&&near.p>=.68&&near.p<a.start-.027){c.knifeRoute=null;return 'none';}
+ const missing=gates.findIndex((p,i)=>!a.gates[i]&&((near.p>=p+.018&&near.p<.995)||(near.p<.05&&a.missed[i])));
+ if(missing>=0&&near.distance<=138){
+  c.routeDecision={kind:'knife-curve-cut',gate:missing+1,gatePhase:gates[missing],candidatePhase:near.p,roadDistance:near.distance,airborne:!!c.jump};
+  c.routePinch={phase:a.safe.p,safe:a.safe};c.offtrackEntry=a.safe;
+  ttrRaceSafety.bridgeLog(c,'knife-curve-cut',{gate:missing+1,candidate:near.p});c.knifeRoute=null;return 'reject';
+ }
+ if(!c.jump&&a.gates.every(Boolean)&&near.distance<=138&&near.p>=.853&&near.p<.98){ttrRaceSafety.bridgeLog(c,'knife-curve-cleared');c.knifeRoute=null;}
+ return 'none';
+}

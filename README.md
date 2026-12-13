@@ -11,3 +11,7 @@ Isolated development source tree, based on the verified FIX19 commit `0457f6859f
 - Create a feature branch from `ttr-clean-development` and a pull request back to it. Do not merge before CI, review, and manual checks where required. `ci/clean-ci.yml` is the small CI template; install it under `.github/workflows/clean-ci.yml` if the bootstrap token cannot create workflow files.
 
 See `AGENTS.md`, `docs/ROADMAP.md`, and `docs/baseline-stats.json`.
+
+## CLEAN07A source fragments
+
+For split runtime files, edit the ordered `parts` listed in `config/runtime-map.json`; the `source` field is a logical identifier, not a physical file in these entries. See `docs/CLEAN07A.md`. Do not format or execute fragments individually.

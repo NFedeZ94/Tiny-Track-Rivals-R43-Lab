@@ -5733,7 +5733,23 @@
       "target": "site/js/06-game-legacy.js",
       "mode": "100644",
       "sha256": "46697d44865b2b8d2fe4fa7f58c08e67fe37bc65d56e12417c51ec5ff0a873fe",
-      "bytes": 352010
+      "bytes": 352010,
+      "parts": [
+        "src/client/main/core/06-game-legacy/01-state-diagnostics.jsfrag",
+        "src/client/main/core/06-game-legacy/02-online-network.jsfrag",
+        "src/client/main/core/06-game-legacy/03-keyboard-controls.jsfrag",
+        "src/client/main/core/06-game-legacy/04-track-rendering-props.jsfrag",
+        "src/client/main/core/06-game-legacy/05-prop-collisions-powerups.jsfrag",
+        "src/client/main/core/06-game-legacy/06-elimination.jsfrag",
+        "src/client/main/core/06-game-legacy/07-results-loading.jsfrag",
+        "src/client/main/core/06-game-legacy/08-race-initialization-recovery-ai.jsfrag",
+        "src/client/main/core/06-game-legacy/09-driver-input-and-race-adapters.jsfrag",
+        "src/client/main/core/06-game-legacy/10-simulation-and-track-catalog.jsfrag",
+        "src/client/main/core/06-game-legacy/11-track-selection-and-race-configuration.jsfrag",
+        "src/client/main/core/06-game-legacy/12-showroom-ui-and-camera.jsfrag",
+        "src/client/main/core/06-game-legacy/13-race-rendering.jsfrag",
+        "src/client/main/core/06-game-legacy/14-frame-loop-and-bootstrap.jsfrag"
+      ]
     },
     {
       "source": "src/shared/rendering/legacy-online+main+r22d/06a-game-draw-utils.js",
@@ -13832,7 +13848,23 @@
       "target": "site/lab-r22d/js/06-game-legacy.js",
       "mode": "100644",
       "sha256": "477c202680c1850f2e356334a5cdc7ab78d105c28f0730ea59c921c49c55db2a",
-      "bytes": 369691
+      "bytes": 369691,
+      "parts": [
+        "src/client/r22d/core/06-game-legacy/01-state-diagnostics.jsfrag",
+        "src/client/r22d/core/06-game-legacy/02-online-network.jsfrag",
+        "src/client/r22d/core/06-game-legacy/03-keyboard-controls.jsfrag",
+        "src/client/r22d/core/06-game-legacy/04-track-rendering-props.jsfrag",
+        "src/client/r22d/core/06-game-legacy/05-prop-collisions-powerups.jsfrag",
+        "src/client/r22d/core/06-game-legacy/06-elimination.jsfrag",
+        "src/client/r22d/core/06-game-legacy/07-results-loading.jsfrag",
+        "src/client/r22d/core/06-game-legacy/08-race-initialization-recovery-ai.jsfrag",
+        "src/client/r22d/core/06-game-legacy/09-driver-input-and-race-adapters.jsfrag",
+        "src/client/r22d/core/06-game-legacy/10-simulation-and-track-catalog.jsfrag",
+        "src/client/r22d/core/06-game-legacy/11-track-selection-and-race-configuration.jsfrag",
+        "src/client/r22d/core/06-game-legacy/12-showroom-ui-and-camera.jsfrag",
+        "src/client/r22d/core/06-game-legacy/13-race-rendering.jsfrag",
+        "src/client/r22d/core/06-game-legacy/14-frame-loop-and-bootstrap.jsfrag"
+      ]
     },
     {
       "source": "src/shared/rendering/legacy-online+main+r22d/06a-game-draw-utils.js",

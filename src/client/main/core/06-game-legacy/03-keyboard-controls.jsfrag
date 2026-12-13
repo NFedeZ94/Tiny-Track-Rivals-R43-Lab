@@ -1,0 +1,15 @@
+function openKeyboardPanel(){
+ if(document.querySelector('.ttr-key-panel'))return;
+ releaseAllControls();for(const k in keys)delete keys[k];
+ const el=document.createElement('section');el.className='ttr-key-panel';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Comandi tastiera');el.innerHTML='<div class="panel"><h2>COMANDI TASTIERA</h2><p>Seleziona un tasto, poi premi il nuovo comando.</p><div data-rows></div><p data-msg aria-live="polite"></p><div class="menu-row"><button class="btn" data-reset>PREDEFINITI</button><button class="btn secondary" data-close>INDIETRO</button></div></div>';
+ document.body.append(el);let pending=null;const msg=el.querySelector('[data-msg]');
+ function save(){try{localStorage.setItem('ttr_keys_v1',JSON.stringify(keyMap));}catch(_){msg.textContent='Salvataggio non disponibile';}}
+ function draw(){const rows=el.querySelector('[data-rows]');rows.replaceChildren();for(const k of Object.keys(keyDefaults)){const row=document.createElement('div');row.className='ttr-key-row';const label=document.createElement('span');label.textContent=keyLabels[k];row.append(label);keyMap[k].forEach((code,i)=>{const b=document.createElement('button');b.className='btn secondary';b.textContent=code.replace(/^Key/,'').replace(/^Digit/,'').replace(/^Arrow/,'');b.onclick=()=>{pending=[k,i];msg.textContent='Premi un tasto per '+keyLabels[k];};row.append(b);});rows.append(row);}}
+ function close(){window.removeEventListener('keydown',capture,true);el.remove();for(const k in keys)delete keys[k];$('ttrKeyboardSettings')?.focus();}
+ function capture(e){if(!pending&&e.code==='Tab'){const items=[...el.querySelectorAll('button')];const i=items.indexOf(document.activeElement);if(items.length){e.preventDefault();e.stopImmediatePropagation();items[(i+(e.shiftKey?-1:1)+items.length)%items.length].focus();}return;}if(!pending&&(e.code==='Enter'||e.code==='Space')&&el.contains(document.activeElement)){e.stopImmediatePropagation();return;}e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(!pending){if(e.code==='Escape')close();return;}if(!allowedKey(e.code)){msg.textContent='Tasto non supportato';return;}const [k,i]=pending;if(Object.keys(keyMap).some(a=>keyMap[a].some((v,j)=>v===e.code&&(a!==k||j!==i)))){msg.textContent='Tasto già assegnato';return;}keyMap[k][i]=e.code;pending=null;msg.textContent='Comando aggiornato';save();draw();}
+ window.addEventListener('keydown',capture,true);el.querySelector('[data-close]').onclick=close;el.querySelector('[data-reset]').onclick=()=>{keyMap=JSON.parse(JSON.stringify(keyDefaults));pending=null;msg.textContent='Predefiniti ripristinati';save();draw();};draw();el.querySelector('[data-close]').focus();
+}
+
+const vehiclePalette=['#ef3d3d','#2987ee','#f4b942','#31ce98','#9447b4','#ef8f35','#f2f0e8','#2ca6bb'];
+const typeNames={turbo:'TURBO',oil:'OLIO',claw:'PINZA'};
+const track=(()=>{const c=document.createElement('canvas');c.width=WORLD_W;c.height=WORLD_H;return c;})();

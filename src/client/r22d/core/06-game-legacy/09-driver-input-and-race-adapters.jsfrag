@@ -1,0 +1,130 @@
+function inputFor(c){
+ const ctl=inputForBase(c),human=race.mode==='online'?!!onlineSession?.members[c.id]:c===race.player;
+ // R45 actual race loop: one human button; CPU service brake and recovery remain separate.
+ {
+ const allowed=human?!(c.jump>0||c.deskBridge||c.boxTransit>0||c.bridgeTakeoff||c.tableFalling>0):!c.onBridge&&!K.arcadeRecoveryProtected(c);
+ if(human)return K.r45Control(c.speed,ctl,c.profile,allowed);
+ if(c.reverseRecovery>0){const recovery=K.reverseOnlyControl(c.speed,{...ctl,brake:true},c.profile.max,allowed);return {...recovery,pedal:!recovery.reverseActive,gas:false};}
+ if(c.aiArcadeRecovery?.stage==='brake'&&allowed)return {...ctl,gas:false,brake:false,pedal:true,reverseActive:false,reverseDenied:false};
+ const factor=race.aiFactor||1,skill=factor>=1.1?1.08:factor>=.95?.94:((race.mode==='race'||race.mode==='elimination')&&!race.tutorial&&factor>=.9?.89:.81);
+ if(circuitId==='desk-drift'){const technical=window.TTRR45Desk.plan(c,D,factor);if(technical)return technical;}
+ const protectedPath=c.onBridge||c.jump>0||c.bridgeTakeoff||c.deskTry||c.tryShortcut||c.boxTryPocket||c.boxTransit>0||c.gardenCandidate||c.gardenAim||c.gardenBranch||c.seasonCandidate||c.seasonAim||c.seasonBranch||c.sofaTry||c.sofaBranch||c.bridgeMissActive;
+ const surface=isBath()?Bath.wetGrip(c):isSeason()||isSofa()||isGarden()?DR.surface(c).grip??1:1;
+ const cap=protectedPath?Infinity:K.r45CurveCap(trackPoint,tangent,c.routeStableP??c.p,Math.max(0,c.speed),c.profile,skill,TRACK_LENGTH,surface);
+ const traffic=(!protectedPath&&['colazione-turbo','bagno-sprint','playroom-panic'].includes(race.trackId))?cpuTrafficPace(c,ctl,race.cars,o=>Base.contactHeight(o,collisionSurface(o))):ctl;
+ // Respect circuit-specific limits as well as the curvature envelope, without turning a normal brake into reverse.
+ const desired=Math.min(cap,traffic.targetSpeed??Infinity);const curveBrake=Number.isFinite(desired)&&c.speed>desired+(c.rc39CurveBrake?3:(factor>=1.1?16:factor>=.95?11:7));c.rc39CurveBrake=curveBrake;const pedal=!(c.jump>0)&&(traffic.brake===true||curveBrake);
+ return {...traffic,brake:false,pedal,gas:!pedal&&!!traffic.gas,reverseActive:false,reverseDenied:false};
+ }
+
+ // Keep the existing ramp launch/flight control; no new braking in a committed jump.
+ if(!human&&Array.isArray(race.cars)&&!(c.reverseRecovery>0)&&['colazione-turbo','bagno-sprint','playroom-panic'].includes(race.trackId)&&!c.bridgeTakeoff&&!(c.jump>0))return cpuTrafficPace(c,ctl,race.cars,o=>Base.contactHeight(o,collisionSurface(o)));
+
+ // FIX22: enable short forward braking only for Garden AI with an explicit request.
+ const paced=!human&&isGarden()?DR.cpuThrottle(c,ctl):null;if(paced&&!c.reverseRecovery)return {...paced,brake:false,gas:!!paced.gas&&!paced.brake};if(paced)return paced;
+ if((isSeason()||race.trackId==='market-rush'||race.trackId==='sofa-loop'||isGarden())&&!human&&!(c.reverseRecovery>0))return {...ctl,brake:false,gas:!!ctl.gas&&!ctl.brake};
+ if(isBath()&&!human&&!(c.reverseRecovery>0)&&(c.onBridge||c.deskTry))return {...ctl,brake:false,gas:!!ctl.gas&&!ctl.brake};
+ const requested=human?!!ctl.brake:c.reverseRecovery>0;
+ const allowed=human?!(c.jump>0||c.deskBridge||c.boxTransit>0||c.bridgeTakeoff||c.tableFalling>0):!c.onBridge&&!K.arcadeRecoveryProtected(c);
+ // The old field name is kept for keyboard binding and network compatibility.
+ const out=K.reverseOnlyControl(c.speed,{...ctl,brake:requested},c.profile.max,allowed);
+ return out;
+}
+function inputForBase(c){const ctl=ttrRaceDrivers.inputFor(c);if(isBath()&&(race.mode==='online'?!onlineSession?.members[c.id]:c!==race.player)&&!c.onBridge){const p=c.routeStableP??c.p;if(p>D.brush.start-.065&&p<D.brush.end+.008)return ctl;}if(c===race.player||race.mode==='online'&&onlineSession?.members[c.id]||isBox()||isGarden()||isMarket()||isSeason()||c.onBridge)return ctl;const p=c.routeStableP??c.p,a=tangent(p+.008);return window.TTREnvironmentEvents.planSurface(c,race,ctl,a,q=>(isSofa()?DR.roadNear(q,p,.045).distance<DR.roadNear(q,p,.045).halfWidth-(c.width||36)*.5-8:nearestTrackWindow(q,points,p,.045).distance<LANE_HALF-(c.width||36)*.5-8)&&!props.some(o=>o.solid&&distance(q,o)<(o.r||20)+30)&&!race.cars.some(o=>o!==c&&!o.done&&!o.eliminated&&distance(q,o)<48)&&!race.oils.some(o=>o.owner!==c.id&&distance(q,o)<(o.r||34)+24)&&(!isBath()||!Bath.wet(q)));}
+function bridgeFall(c){const height=isBreakfast()?Base.breakfastHeight(c):0;const result=ttrRaceSafety.bridgeFall(c);if(result!==false&&isBreakfast())c.breakfastFallHeight=height;if(result!==false&&race.mode==='career'&&isBreakfast()&&c.bridgeFallAudit)c.careerBreakfastMisses=(c.careerBreakfastMisses||0)+1;return result;}
+function breakfastMissReturn(c,dt){
+ const a=c.bridgeFallAudit;const main=nearestTrack(c,points);a.elapsed+=dt;a.travel=(a.travel||0)+Math.min(40,Math.hypot(c.x-(a.lastX??c.x),c.y-(a.lastY??c.y)));a.lastX=c.x;a.lastY=c.y;
+ if(Base.breakfastLegalReturn(a.safe.p,main,shortcutFrom)&&!(c.bridgeFalling>0)){
+   ttrRaceSafety.bridgeLog(c,'return',{mainP:main.p,anchor:a.safe.p,elapsed:+a.elapsed.toFixed(3)});
+   c.bridgeFallAudit=null;c.bridgeEntrySafe=null;c.bridgeLandingActive=false;c.bridgeMissActive=false;c.bridgeMissPenalty=0;c.bridgeMissGrace=.55;c.routeStableP=main.p;c.auditP=main.p;c.auditTravel=0;c.auditOutsideTime=0;c.auditBridge=false;c.offtrack=false;c.offtrackEntry=null;c.offtrackSeconds=0;c.p=main.p;c.lastP=main.p;if(race.mode==='elimination'){c.elimPrevP=main.p;c.elimPrevX=c.x;c.elimPrevY=c.y;c.elimTravelSinceCredit=0;}return 'return';
+ }
+ // FIX72: late failures cannot credit the exit, nor leave an orphaned attempt for an entire sector.
+ const farWrong=!race.certifiedCareer&&race.mode!=='trial'&&a.elapsed>.8&&!(c.bridgeFalling>0)&&main.distance<60&&main.p>shortcutFrom+.11&&Math.abs(main.p-a.safe.p)>.12;a.fix16Wrong=farWrong?(a.fix16Wrong||0)+dt:0;if(a.elapsed>3.5||a.fix16Wrong>.55){c.routeDecision={kind:'breakfast-bridge-illegal-return',mainP:main.p,roadDistance:main.distance,anchor:a.safe.p,elapsed:a.elapsed,travel:a.travel};ttrRaceSafety.bridgeLog(c,'illegal-return',{mainP:main.p,anchor:a.safe.p,elapsed:+a.elapsed.toFixed(3)});c.routePinch=null;c.offtrackEntry=a.safe;c.lastValidPosition=a.safe;recoverCar(c,'bridge-cut');return 'recover';}
+ return 'pending';
+}
+function startTableFall(c){if(circuitId==='desk-drift'&&window.TTRR45Desk.inRegion(c.x,c.y)&&c.r45DeskEntry){c.lastValidPosition=c.r45DeskEntry;c.lastCheckpoint=c.r45DeskEntry.p;c.offtrackEntry=null;c.routePinch=null;}return ttrRaceSafety.startTableFall(c);}
+
+ // v0.13.6.71 — A short, controlled crossing just beyond the crumb border is legal.
+ // Outside the respawn/safety corridor, the old checkpoint and shortcut rules remain.
+ function finishEdgeTolerance(c,near){return ttrRaceSafety.finishEdgeTolerance(c,near);}
+
+// Fase 7 — adapter per la closure privata: stato condiviso, dipendenze esplicite, nessuna copia di race.
+const ttrRaceGrid=window.TTRRaceGrid.create({
+ profiles,ttrCalibratedProfile,trackPoint,tangent,mod,getRace:()=>race
+});
+function clawLayerCompatible(a,b){if(race?.mode==='online')return circuitId!=='desk-drift'||DR.clawCompatible(a,b);if(circuitId==='desk-drift')return DR.clawCompatible(a,b);return !a.jump&&!b.jump&&Math.abs(collisionSurface(a)-collisionSurface(b))<12&&!!a.onBridge===!!b.onBridge;}
+function raceClawTarget(user,cars,obstacles,range,cone){return clawTarget(user,cars,obstacles,range,cone,clawLayerCompatible);}
+const ttrRacePowerups=window.TTRRacePowerups.create({
+ getRace:()=>race,getOnlineSession:()=>onlineSession,onlineSend,SND,clawTarget:raceClawTarget,props,distance,showHint,t:(...args)=>t(...args)
+});
+let ttrRaceDrivers=window.TTRRaceDrivers.create({
+ getRace:()=>race,getOnlineSession:()=>onlineSession,onlineHostInput,controls,keys,trackPoint,mod,angleDiff,clamp,nearestTrack,points,K,props
+});
+const ttrRaceSafety=window.TTRRaceSafety.create({
+ getRace:()=>race,onRecovery:(c,reason)=>ttrRaceCollisions.noteRecovery(c,reason),setLastHint:value=>{lastHint=value;},trackPoint,tangent,mod,ELIM_RULES_TEST,SND,$,junctionPhaseHop,nearestTrackWindow,phaseGap,points
+});
+
+// Fase 8 — stessa closure privata della gara: dipendenze esplicite, nessuna copia dello stato.
+const ttrRaceProgress=window.TTRRaceProgress.create({
+ getRace:()=>race,nearestCourse,points,eliminationProgressUpdate,finishEdgeTolerance,
+ finishLinePlane,trackPoint,tangent,showHint,t:(...args)=>t(...args),SND
+});
+// Commit a new-lap checkpoint immediately after the real finish-plane crossing.
+function updateCommittedProgress(c,dt,oldX,oldY){
+ const laps=c.lapsCompleted;ttrRaceProgress.updateCarProgress(c,dt,oldX,oldY);if(c.lapsCompleted===laps+1)window.TTRRaceFlow.captureCareerLap(race,c);
+ // FIX75: bounded human junction telemetry also for successful and unpenalized cuts.
+ if(perfEnabled&&isBreakfast()&&c===race.player&&perfCars[c.id]&&c.routeResolvedNear){
+   const m=perfCars[c.id],accepted=c.routeResolvedNear,stable=c.routeStableP??c.p;
+   if(!c.onBridge&&stable>=.25&&stable<=.67&&race.time-(m._routeSampleAt??-1)>=.12){
+     const raw=nearestTrack(c,points),log=m.routeSamples??=[];
+     if(log.length<600)log.push({t:+race.time.toFixed(3),lap:laps+1,x:+c.x.toFixed(2),y:+c.y.toFixed(2),a:+c.a.toFixed(3),p:+c.p.toFixed(6),rawP:+raw.p.toFixed(6),rawD:+raw.distance.toFixed(1),acceptedD:+accepted.distance.toFixed(1),stable:+stable.toFixed(6),pending:c.routePinch?.phase??null,decision:c.routeDecision??null,flags:c.flags.slice(),blocked:!!c.lapGateBlocked,impact:!!(c.impactGrace>0)});
+     else m.routeSamplesDropped=(m.routeSamplesDropped||0)+1;
+     m._routeSampleAt=race.time;
+   }
+ }
+ if((isBath()||isGarage()||isGarden()||isMarket()||isSofa()||isSeason())&&c.lapsCompleted>laps){const p=.002,q=trackPoint(p);c.lastCheckpoint=p;c.lastValidPosition={...q,p,a:tangent(p),laps:c.lapsCompleted,flags:c.flags.slice(),elimDistance:c.elimDistance};c.previousValidPosition=null;c.offtrackEntry=null;c.routePinch=null;}
+}
+const ttrRaceTiming=window.TTRRaceTiming.create({
+ getRace:()=>race,showHint,t:(...args)=>t(...args),SND
+});
+
+// Fase 9 — blocchi di comportamento estratti senza alterare l'ordine in update(dt).
+const ttrRaceCPU=window.TTRRaceCPU.create({
+ getRace:()=>race,getOnlineSession:()=>onlineSession,distance,recoverCar,clawTarget:raceClawTarget,props,useItem
+});
+const ttrRaceOil=window.TTRRaceOil.create({
+ getRace:()=>race,milkCerealSpills,oilHit:(c,x,y,o)=>{const hit=(!isDesk()||isBath()||DR.sameOilSurface(c,o))&&oilHit(c,x,y,o);if(hit&&race.oils.includes(o))c.oilHits=(c.oilHits||0)+1;return hit;},SND
+});
+const ttrRacePickups=window.TTRRacePickups.create({
+ getRace:()=>race,circleRotatedRect,pickupType,K,SND
+});
+// FIS05 physical support height: do not infer layers from bridgeExitVisual.
+function collisionSurface(c){
+ if(c.done||c.eliminated||c.tableFalling>0||c.boxTransit>0)return 0;
+ if(isSeason()){const b=c.seasonBranch;return b&&!b.s.tunnel&&!b.s.groundPass?Math.max(0,b.s.at(b.t).z||0):0;}
+ if(isSofa()){const b=c.sofaBranch;return b?Math.max(0,DR.shortcutPoint(b.t).z||0):Math.max(0,DR.magazinePose(c).z||0);}
+ if(isGarden())return Math.max(0,DR.renderRampPose(c).hop/Math.cos(70*Math.PI/180));
+ if(isBath()&&!c.onBridge)return Math.max(0,Bath.brushPose(c).height||0);
+ if(isMarket())return c.onBridge?Math.max(0,DR.renderRampPose(c).hop/.364):0;
+ if(!c.onBridge)return 0;
+ const b=shortcutNearest(c),t=b.t??0;
+ if(isBreakfast())return Base.breakfastHeight(c);
+ const height=isBath()?52:40;
+ return height*clamp(Math.min(t/.18,(1-t)/.18),0,1);
+}
+const ttrRaceCollisions=window.TTRRaceCollisions.create({
+ getRace:()=>race,props,contactWithProp,stuckRecoveryStep:(c,dt,time,contact)=>{const stuck=stuckRecoveryStep(c,dt,time,contact);const human=race.mode==='online'?!!onlineSession?.members[c.id]:c===race.player;return stuck&&human;},recoverCar,
+ resolveCarContacts,eliminationActive,edgeOfTable,startTableFall,SND,collisionSurface
+});
+
+
+// Fase 10 — adapter Eliminazione: stato gara condiviso, nessuna copia di race.
+let ttrEliminationMode=makeEliminationMode();
+function makeEliminationMode(){return window.TTRModeElimination.create({
+ getRace:()=>race,getI18N:()=>I18N,K,SND,$,LANE_HALF,TRACK_LENGTH,
+ nearestTrack,nearestTrackWindow,nearestCourse,tangent,points,
+ elimBanner,elimDisplayName,refreshEliminationBoard,eliminationNewRound,
+ eliminationCameraLeader,eliminationViewBounds,eliminationPhysicalOvertake,
+ eliminationProjectedAhead,ELIM_RULES_TEST,hideEliminationUI,showResults
+});}
+

@@ -1,0 +1,482 @@
+// TTR Online Beta: server owns race simulation; clients send controls only.
+// The organizer has lobby privileges, not physics authority.
+const ONLINE_BETA_URL=window.TTRR22Config?.url||"";
+let onlineJoinRequest=null,onlineLobbyPending=false,onlineHandshakeTimer=null,onlineInputSeq=0,onlineEnvironmentSupported=false,onlinePendingSnapshot=null;
+let onlineSocket=null,onlineSession=null,onlineRemoteInputs={},onlineLatest=null,onlineLastSend=0,onlineLastSnapshot=0,onlineFinishDeadline=0;
+// v0.13.6.37: client-side VISUAL prediction and timestamped snapshot interpolation.
+// Authoritative results, collision, pickups, lap count and respawn are server-owned.
+// Requires the full-authoritative-153 capability on /ws-beta.
+const TTR_NET={inputIntervalMs:50,snapshotIntervalMs:50};
+const Net=window.TTROnlineNet;
+let onlineTimeline=Net.timeline(),onlineInputHistory=[],onlineResumeTimer=null,onlineResumeUntil=0,onlineLastReport=null;
+let onlineLastInputSignature='',onlineNetStats={},onlineLastMessage=0,onlineResumeMs=45000,onlineLastServerRelease=null;
+const ONLINE_TRACKS=Object.freeze(["colazione-turbo", "box-di-biliardo", "desk-drift", "bagno-sprint", "garage-grid", "giardino-mini-gp", "market-rush", "sofa-loop", "playroom-panic", "laundry-slide", "terrazza-veloce", "lab-finale"]);
+function onlineCompatible(d){return d.features?.includes('registered_accounts_v1')&&d.gameplaySync==='R45-DRIVING-C6'&&d.gameplayRevision==='R45-DRIVING-C6'&&d.protocol==='ttr-r45-1'&&d.authority==='server'&&Array.isArray(d.roster)&&d.roster.length===profiles.length&&d.roster.every((p,i)=>p.id===profiles[i].id)&&ONLINE_TRACKS.every(t=>d.tracks?.includes(t));}
+let onlineItemSeq=0,onlineItemPending=null;
+function onlineResetSmooth(){onlineItemSeq=0;onlineItemPending=null;onlineLastInputSignature='';onlineTimeline=Net.timeline();onlineInputHistory=[];onlineNetStats={snapshots:0,lastArrival:0,arrivalGapMs:null,jitterMs:null,maxCorrection:0,corrections:[],remoteCorrections:[],visualOverlapFrames:0,maxVisualOverlap:0,contactEvents:0,lastContactSeq:0,serverContacts:null,audioContactCues:0,gaps:[],acks:[],rtts:[],disconnects:[],reconnects:0,teleports:0,inputs:0,server:null,firstTick:null,firstAt:null,lastTick:null,lastAck:null,staleFrames:0,predictionHeldFrames:0,events:[],eventCounts:{},eventDrops:0,eventAt:{},holds:{remote:false,local:false},visualRates:[],lastVisual:null,frameCount:0,frameElapsedMs:0,frameOver40:0,frameMaxMs:0,correctionNear:[],correctionFar:[],lastSnapshotGapMaxMs:0};}
+onlineResetSmooth();
+function onlineTrace(kind,detail={},cooldown=0){const n=onlineNetStats,now=performance.now();if(!n.events)return; if(cooldown&&now-(n.eventAt[kind]??-Infinity)<cooldown)return;n.eventAt[kind]=now;n.eventCounts[kind]=(n.eventCounts[kind]||0)+1;const entry={kind,ms:n.firstAt==null?null:Math.round(now-n.firstAt),raceTime:+(race?.time||0).toFixed(3),tick:race?.serverTick??null,...detail};if(n.events.length>=1600){n.events.shift();n.eventDrops++;}n.events.push(entry);}
+function onlineHold(kind,active,detail){const n=onlineNetStats;if(n.holds[kind]===active)return;n.holds[kind]=active;onlineTrace(kind+(active?'Start':'End'),detail);}
+function onlineReport(){const n=onlineNetStats,t=onlineTimeline,span=n.firstAt==null?0:(n.lastArrival-n.firstAt)/1000;return {rttMinMs:n.rtts.length?Math.min(...n.rtts):null,rttMaxMs:n.rtts.length?Math.max(...n.rtts):null,rttMeanMs:n.rtts.length?n.rtts.reduce((a,b)=>a+b,0)/n.rtts.length:null,serverRelease:onlineLastServerRelease,protocol:"ttr-r45-1",rttMs:onlineRttMs,rttP95Ms:Net.quantile(n.rtts,.95),snapshots:n.snapshots,snapshotHz:span>0?+(Math.max(0,n.snapshots-1)/span).toFixed(2):null,serverTickHz:span>0?+((n.lastTick-n.firstTick)/span).toFixed(2):null,arrivalGapP95Ms:Net.quantile(n.gaps,.95),arrivalGapMaxMs:n.lastSnapshotGapMaxMs,onlineFrameCount:n.frameCount,onlineFps:n.frameElapsedMs>0?+(1000*n.frameCount/n.frameElapsedMs).toFixed(2):null,onlineFramesOver40Ms:n.frameOver40,onlineFrameMaxMs:n.frameMaxMs,nearCorrectionP95:Net.quantile(n.correctionNear,.95),farCorrectionP95:Net.quantile(n.correctionFar,.95),nearCorrectionSamples:n.correctionNear.length,farCorrectionSamples:n.correctionFar.length,jitterMs:t.jitter,bufferMs:t.delay,bufferPeakMs:t.delayPeak,presentationLagP95Ms:Net.quantile(t.lagSamples,.95),presentationLagMaxMs:t.maxPresentationLagMs,interpolationReserveP05Ms:Net.quantile(t.reserveSamples,.05),playbackRecoveryFrames:t.recoveryFrames,lateGaps:t.gaps,duplicateTicks:t.duplicates,maxCorrection:n.maxCorrection,correctionP95:Net.quantile(n.corrections,.95),inputAckP95Ms:Net.quantile(n.acks,.95),inputAcks:n.acks.length,inputs:n.inputs,lastAck:n.lastAck,teleports:n.teleports,staleFrames:n.staleFrames,bufferUnderrunFrames:t.underruns,bufferHeldFrames:t.heldFrames,localHeldFrames:t.localHeldFrames,predictionHeldFrames:n.predictionHeldFrames,visualSpeedRatioP95:Net.quantile(n.visualRates,.95),timelineEvents:n.events.slice(),timelineEventCounts:{...n.eventCounts},timelineEventsDropped:n.eventDrops,viewport:window.TTRImmersive?.info()??null,remoteCorrectionP95:Net.quantile(n.remoteCorrections,.95),remoteCorrectionSamples:n.remoteCorrections.length,visualOverlapFrames:n.visualOverlapFrames,maxVisualOverlap:n.maxVisualOverlap,contactEvents:n.contactEvents,serverContacts:n.serverContacts,audioContactCues:n.audioContactCues,remoteAudioCues:n.remoteAudioCues||0,audio:SND.status?.()??null,disconnects:n.disconnects.slice(),reconnects:n.reconnects,server:n.server,binaryFrames:n.binaryFrames||0,jsonFrames:n.jsonFrames||0,wireRevision:'R22E-E3',gameplaySync:'R44-GAMEPLAY-UNIFICATION',renderLocalHolds:n.renderLocalHolds||0,inputBackpressure:n.inputBackpressure||0,resyncs:n.resyncs||0,yawErrorP95:Net.quantile(n.yawErrors||[],.95),yawRateP95:Net.quantile(n.yawRates||[],.95),predictionSwitches:n.predictionSwitches||0};}
+function onlinePreserveReport(){if(race?.mode==='online'){race.networkFinal=onlineSocket||!race.networkFinal?onlineReport():race.networkFinal;race.serverAuthority=!!race.serverAuthority;onlineLastReport=race.networkFinal;}}
+// Independent application RTT over WebSocket, measured client->Render->client.
+// Not an estimate of host simulation latency. Missing replies remain unknown, never 0 ms.
+let onlineRttMs=null,onlinePingSeq=0,onlinePingPending=null,onlineNextPing=0,onlinePingSupported=false;
+let r44PeerQuality=new Map();
+function r44Quality(el,ms,jitter=null){const q=Number.isFinite(ms)&&ms>=0?(ms>130||jitter>45?1:ms>75||jitter>22?2:3):0;el.className='r44-quality';el.dataset.quality=['waiting','poor','medium','good'][q];const labels={it:['—','SCARSA','MEDIA','BUONA'],en:['—','POOR','FAIR','GOOD'],es:['—','BAJA','MEDIA','BUENA'],de:['—','SCHLECHT','MITTEL','GUT'],fr:['—','FAIBLE','MOYENNE','BONNE'],pt:['—','FRACA','MÉDIA','BOA']}[window.TTRI18N.getLang()]||['—','SCARSA','MEDIA','BUONA'];el.replaceChildren();const bars=document.createElement('span');bars.className='r44-bars';bars.setAttribute('aria-hidden','true');for(let i=0;i<3;i++){const b=document.createElement('i');if(i<q)b.className='on';bars.append(b);}el.append(bars,document.createTextNode(q?`${Math.round(ms)} ms · ${labels[q]}`:'—'));el.setAttribute('aria-label',q?labels[q]+' '+Math.round(ms)+' ms':labels[0]);}
+function r44PaintQuality(){const modal=$('onlineModal');if(!modal)return;let own=$('r44OwnQuality');if(!own){own=document.createElement('span');own.id='r44OwnQuality';modal.querySelector('.online-head h2')?.after(own);}r44Quality(own,onlineRttMs,onlineTimeline?.jitter);for(const node of modal.querySelectorAll('[data-r44-peer]')){const slot=Number(node.dataset.r44Peer),m=onlineSession?.members?.[slot];const remote=r44PeerQuality.get(slot);const local=slot===onlineSession?.slot;const live=m?.connected!==false;const fresh=remote&&Date.now()-remote.at<12000;r44Quality(node,live?(local?onlineRttMs:fresh?remote.ms:null):null,local?onlineTimeline?.jitter:fresh?remote.jitter:null);}}
+function onlineRttDisplay(){r44PaintQuality();
+ const label=$('onlineLatency');if(!label)return;
+ label.textContent=onlineRttMs==null?'RTT — ms':`RTT ${Math.round(onlineRttMs)} ms`;
+ label.dataset.quality=onlineRttMs==null?'waiting':onlineRttMs<90?'good':onlineRttMs<180?'high':'poor';
+}
+function onlinePingTick(now){
+ if(!onlinePingSupported||!onlineSocket||onlineSocket.readyState!==WebSocket.OPEN)return;
+ if(Date.now()-onlineLastMessage>15000){onlineSocket.close();return;}
+ if(onlinePingPending&&now-onlinePingPending.sent>6000){onlinePingPending=null;onlineRttMs=null;onlineRttDisplay();}
+ if(now<onlineNextPing||onlinePingPending)return;
+ const seq=++onlinePingSeq;onlinePingPending={seq,sent:now};onlineNextPing=now+3000;
+ onlineSend({type:'ping',seq,quality:true});
+}
+const onlineCarNames=profiles.map(p=>p.name);
+let onlineRetryTimer=null,onlineDeadline=0,onlineAckTimer=null,onlineOutstanding=null;
+function onlineClearAttempt(){clearTimeout(onlineRetryTimer);clearTimeout(onlineAckTimer);onlineRetryTimer=onlineAckTimer=null;onlineOutstanding=null;onlineDeadline=0;}
+function onlineStatus(text){const el=$('onlineStatus');if(el)el.textContent=window.TTRI18N.ui(String(text));}
+function onlineSend(obj){obj.ruleset='R45-DRIVING-C6';const socket=onlineSocket;if(socket?.readyState!==WebSocket.OPEN)return;if(socket.localLicense){socket.send(JSON.stringify(obj));return;}
+ if(['create','join','find_public','queue_public','find_elimination','find_event','career_start'].includes(obj.type)){
+  const cloud=window.TTRR31Cloud.create({url:window.TTR_R31_CONFIG?.url,store:localStorage});const pending=onlineOutstanding===obj;
+  cloud.call('race/ticket').then(v=>{if(socket!==onlineSocket||socket.readyState!==WebSocket.OPEN||(pending&&onlineOutstanding!==obj))return;if(!/^[A-Za-z0-9_-]{43}$/.test(v?.ticket))throw Error('Ticket non valido');const {name,...request}=obj;socket.send(JSON.stringify({...request,ticket:v.ticket}));}).catch(e=>{if(socket!==onlineSocket)return;onlineClearAttempt();onlineLobbyPending=false;onlineJoinRequest=null;onlineRefreshRoom();onlineStatus(e.message||'Account online richiesto.');});return;
+ }socket.send(JSON.stringify(obj));}
+function onlineCloseConnection(){
+ r40Feature=false;r40RankFeature=false;r40Clear();
+ r35Feature=false;r35Event=null;r35EventSlot=null;r38Rewards=false;r38Busy=false;r38Generation++;r38Reward=null;
+ r34Ranked?.reset();r34Match=null;r34Rating=null;
+ window.TTRR24Live?.clear();
+ onlinePreserveReport();clearTimeout(onlineResumeTimer);onlineResumeTimer=null;onlineResumeUntil=0;const sock=onlineSocket;onlineSocket=null;onlineSession=null;onlineLatest=null;onlineRemoteInputs={};
+ clearTimeout(onlineHandshakeTimer);onlineHandshakeTimer=null;onlineLobbyPending=false;onlineClearAttempt();
+ onlinePingPending=null;onlineRttMs=null;onlineNextPing=0;onlinePingSupported=false;onlineEnvironmentSupported=false;r44PeerQuality.clear();onlinePendingSnapshot=null;onlineJoinRequest=null;onlineRttDisplay();onlineResetSmooth();
+ if(sock){if(sock.readyState===WebSocket.OPEN)try{sock.send(JSON.stringify({type:'leave',ruleset:'R45-DRIVING-C6'}))}catch(e){};sock.onclose=null;sock.onmessage=null;sock.onerror=null;sock.onopen=null;sock.close();}
+ $('onlineGameTag').style.display='none';$('onlineGameTag').classList.remove('reconnecting');
+}
+let rc39uiAudioPending=false,rc39uiAudioRequest=0;
+function rc39uiLobbyMusic(force=false){const modal=$('onlineModal');if(!modal||modal.hidden||rc39uiAudioPending&&!force||SND.getSettings().muted)return;const request=++rc39uiAudioRequest;rc39uiAudioPending=true;SND.unlock().then(ok=>{if(request!==rc39uiAudioRequest||!ok||modal.hidden||SND.getSettings().muted)return;try{if(window.TTRR44Embedded?.active())parent.TTRR44Audio?.pause();}catch(_){}SND.fadeMusic?.(1);SND.music('onlineLobby');}).catch(()=>{}).finally(()=>{if(request===rc39uiAudioRequest)rc39uiAudioPending=false;});}
+for(const type of ['pointerdown','touchend','click','keydown'])document.addEventListener(type,()=>{if(!$('onlineModal')?.hidden)rc39uiLobbyMusic(true);},true);
+function onlineOpenPanel(connect=true){
+
+ $('onlineModal').hidden=false;rc39uiLobbyMusic();
+ // Retire obsolete manual server preferences; never use them for connection.
+ try{localStorage.removeItem('ttr_online_beta_server');}catch(_){}
+ $('onlineName').value=localStorage.getItem('ttr_online_name')||'';
+ $('onlineCar').value=String(selectedCar<onlineCarNames.length?selectedCar:0);if(!onlineSession){r45ApplyOwnership(null);r45RefreshOwnership();}
+ onlineRefreshRoom();
+ if(connect&&!onlineSession)onlineEnsureConnection();
+}
+function onlineRefreshCapacity(){const r=onlineSession,value=Number($('onlineCapacity').value);for(const b of $('onlineCapacityButtons').querySelectorAll('button')){const n=Number(b.dataset.capacity);b.disabled=$('onlineCapacity').disabled||!!r?.members.some(m=>m&&m.slot>=n);b.setAttribute('aria-pressed',String(n===value));}}
+function onlineChooseCapacity(n){if(![2,4,6,8].includes(n)||$('onlineCapacity').disabled)return;const r=onlineSession;if(r){if(!r.organizer||r.started||r.members.some(m=>m&&m.slot>=n))return;onlineSend({type:'capacity',capacity:n});}else{$('onlineCapacity').value=String(n);onlineRefreshCapacity();}}
+// FIX14: keep select values as protocol state, use game-owned option dialogs for touch and keyboard.
+function onlineSyncSelectors(){for(const id of ['onlineTrack','onlineCar']){const sel=$(id),btn=$(id+'Arcade');if(!sel||!btn)continue;btn.textContent=sel.selectedOptions[0]?.textContent||'—';btn.disabled=sel.disabled;}}
+function onlineCloseChoices(){const layer=$('onlineChoiceLayer');if(layer)layer.remove();}
+let r45Owned=new Set(['scatto','tuono','polvere','turbovan']);
+ function r45ApplyOwnership(ids){r45Owned=new Set(Array.isArray(ids)?ids:['scatto','tuono','polvere','turbovan']);const sel=$('onlineCar');if(!sel)return;for(const opt of sel.options)opt.disabled=!r45Owned.has(profiles[Number(opt.value)]?.id);if(!onlineSession&&sel.selectedOptions[0]?.disabled){const first=[...sel.options].find(o=>!o.disabled);if(first)sel.value=first.value;}onlineSyncSelectors();}
+ function r45RefreshOwnership(){const cloud=window.TTRR31Cloud.create({url:window.TTR_R31_CONFIG?.url,store:localStorage});cloud.call('profile').then(p=>{if(!onlineSession)r45ApplyOwnership(p.unlockedCars);}).catch(()=>{if(!onlineSession)r45ApplyOwnership(null);});}
+ function onlineOpenChoices(sel,trigger,title){
+ if(sel.disabled)return;onlineCloseChoices();const layer=document.createElement('div');layer.id='onlineChoiceLayer';layer.className='ttr-online-choice-layer';layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-label',title);
+ const box=document.createElement('div');box.className='ttr-online-choice-box';const h=document.createElement('h3');h.textContent=title;box.append(h);const cars=sel.id==='onlineCar',grid=document.createElement('div');grid.className='ttr-online-choice-grid'+(cars?' cars':'');const close=()=>{layer.remove();trigger.focus();};const x=document.createElement('button');x.type='button';x.className='ttr-online-choice-close';x.textContent='×';x.setAttribute('aria-label','Chiudi');x.onclick=close;box.append(x);
+ const opts=[...sel.options];const add=opt=>{const b=document.createElement('button');b.type='button';b.dataset.value=opt.value;b.disabled=opt.disabled;b.setAttribute('aria-pressed',String(opt.value===sel.value));if(cars){const car=profiles[Number(opt.value)]?.id;if(car){const img=document.createElement('img');img.className='r44-online-car-thumb';img.alt='';img.setAttribute('aria-hidden','true');const fallback='assets/vehicles-r15/'+encodeURIComponent(car)+'_preview.png';img.onerror=()=>{if(img.getAttribute('src')!==fallback){img.src=fallback;}else{img.onerror=null;img.hidden=true;}};img.src=window.TTRVehicleThumbnail?.(car)||fallback;b.append(img);}}if(cars){const label=document.createElement('span');label.textContent=opt.textContent+(opt.disabled?' 🔒':'');b.append(label);}else b.textContent=opt.textContent;b.onclick=()=>{if(!sel.disabled&&!opt.disabled&&sel.value!==opt.value){sel.value=opt.value;sel.dispatchEvent(new Event('change',{bubbles:true}));onlineSyncSelectors();}close();};grid.append(b);};
+ if(cars){box.classList.add('r44-car-picker');const lang=I18N.getLang?.()||'it',words=({it:['Set precedente','Set successivo','Seleziona vettura'],en:['Previous set','Next set','Choose vehicle'],es:['Set anterior','Set siguiente','Elegir coche'],de:['Vorheriges Set','Nächstes Set','Fahrzeug wählen'],fr:['Set précédent','Set suivant','Choisir voiture'],pt:['Set anterior','Próximo set','Escolher veículo']})[lang]||['Previous set','Next set','Choose vehicle'];h.textContent=words[2];layer.setAttribute('aria-label',words[2]);
+ const pages=garagePacks().map(pack=>pack.map(i=>opts.find(o=>Number(o.value)===i)).filter(Boolean));const known=new Set(pages.flat());const extra=opts.filter(o=>!known.has(o));for(let i=0;i<extra.length;i+=4)pages.push(extra.slice(i,i+4));let page=Math.max(0,pages.findIndex(p=>p.some(o=>o.value===sel.value)));const nav=document.createElement('div');nav.className='r44-car-page-nav';const prev=document.createElement('button'),next=document.createElement('button'),status=document.createElement('span');prev.type=next.type='button';prev.textContent='❮';next.textContent='❯';prev.setAttribute('aria-label',words[0]);next.setAttribute('aria-label',words[1]);status.setAttribute('aria-live','polite');nav.append(prev,status,next);box.append(nav,grid);
+ const render=()=>{grid.replaceChildren();for(const opt of pages[page]||[])add(opt);status.textContent=garagePackName(page)+' · '+(page+1)+'/'+pages.length;prev.disabled=page===0;next.disabled=page>=pages.length-1;};const turn=d=>{const n=page+d;if(n<0||n>=pages.length)return;page=n;render();(grid.querySelector('[aria-pressed=true]:not(:disabled)')||grid.querySelector('button:not(:disabled)')||x).focus({preventScroll:true});};prev.onclick=()=>turn(-1);next.onclick=()=>turn(1);
+ let touch=null,suppress=0;grid.addEventListener('touchstart',e=>{touch=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null;},{passive:true});grid.addEventListener('touchcancel',()=>{touch=null;},{passive:true});grid.addEventListener('touchend',e=>{if(!touch)return;const t=e.changedTouches[0],dx=t.clientX-touch[0],dy=t.clientY-touch[1];touch=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5){suppress=Date.now()+450;if(e.cancelable)e.preventDefault();turn(dx<0?1:-1);}},{passive:false});grid.addEventListener('click',e=>{if(Date.now()<suppress){e.preventDefault();e.stopImmediatePropagation();}},true);layer.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();turn(e.key==='ArrowLeft'?-1:1);}});render();
+ }else{box.append(grid);for(const opt of opts)add(opt);}
+ layer.append(box);$('onlineModal').append(layer);layer.onclick=e=>{if(e.target===layer)close();};layer.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}else if(e.key==='Tab'){const bs=[...box.querySelectorAll('button:not(:disabled)')],i=bs.indexOf(document.activeElement);e.preventDefault();bs[(i+(e.shiftKey?-1:1)+bs.length)%bs.length].focus();}};(grid.querySelector('[aria-pressed=true]:not(:disabled)')||grid.querySelector('button:not(:disabled)')||x).focus();
+}
+function onlineWireSelectors(){for(const [id,title] of [['onlineTrack','CIRCUITO'],['onlineCar','AUTO']]){const sel=$(id);if(!sel||$(id+'Arcade'))continue;const b=document.createElement('button');b.type='button';b.id=id+'Arcade';b.className='ttr-online-choice-trigger';b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-label',title);sel.after(b);sel.hidden=true;sel.tabIndex=-1;sel.setAttribute('aria-hidden','true');b.onclick=()=>onlineOpenChoices(sel,b,title);sel.addEventListener('change',onlineSyncSelectors);}onlineSyncSelectors();}
+function onlineRefreshRoom(){
+ queueMicrotask(r40Refresh);
+ queueMicrotask(r35Refresh);
+ queueMicrotask(r34RankedRefresh);
+ const r=onlineSession,body=$('onlineMembers');body.replaceChildren();const diff=$('r45CpuDifficulty');if(diff){diff.disabled=!!r&&(!r.organizer||r.public||r.started);if(r)diff.value=r.cpuDifficulty||'hard';}const mode=$('rc25PrivateMode');if(mode){mode.disabled=!!r;if(r)mode.value=r.r40Elimination?'elimination':'race';mode.dispatchEvent(new Event('change',{bubbles:true}));}
+ $('onlineRoomCode').textContent=r?.code?String(r.code):'';
+ $('onlineCopy').hidden=!r?.code;
+ const connected=onlineEnvironmentSupported&&!onlineResumeUntil&&onlineSocket?.readyState===WebSocket.OPEN;
+ $('onlineReady').disabled=!connected||!r||r.started;
+ $('onlineStart').disabled=!connected||!r||!r.organizer||r.started||r.members.filter(Boolean).length<2||!r.members.filter(Boolean).every(m=>m.ready&&m.connected);
+ $('onlineLeave').disabled=!r;$('onlineTrack').disabled=!!r&&(!connected||!r.organizer||!!r.started);$('onlineCar').disabled=!!r&&(!connected||!!r.started);$('onlineCapacity').disabled=!!r&&(!connected||!r.organizer||!!r.started);$('onlineName').readOnly=true;$('onlineName').disabled=true;for(const id of ['onlineCreate','onlineJoin','onlinePublic'])$(id).disabled=!!r;
+ $('onlineReady').textContent='Sono pronto';
+ onlineRefreshCapacity();onlineSyncSelectors();if(!r)return;
+ for(const m of r.members.filter(Boolean)){
+  const chip=document.createElement('span');chip.className='online-member'+(m.ready?' ready':'');
+  const name=document.createElement('b');name.textContent=`${m.slot+1}. ${m.name}`;
+  const info=document.createElement('span');info.textContent=`${onlineCarNames[m.car]||'Auto'} · ${m.connected===false?'Disconnesso · CPU':m.ready?'Pronto':'Attesa'}`;
+  chip.title=`${name.textContent}${m.host?' (organizzatore)':''} · ${info.textContent}`;
+  if(m.host)name.classList.add('online-host');
+  if(m.cosmetic&&window.TTRR29){const a=window.TTRR29.portrait(m.cosmetic.avatar,m.cosmetic.background);a.classList.add('r29-lobby-avatar');chip.append(a);}const quality=document.createElement('span');quality.dataset.r44Peer=String(m.slot);chip.append(name,quality,info);body.appendChild(chip);
+ }
+ if(!r.public&&!r.ranked&&!r.event&&window.TTRR45Drivers){for(let slot=0;slot<r.capacity;slot++){if(r.members[slot])continue;const d=window.TTRR45Drivers.cpu(slot),chip=document.createElement('span');chip.className='online-member r45-cpu-member';const img=document.createElement('img');img.src=window.TTRR29Core.avatarPath(d.avatar);img.alt='';img.className='r45-driver-avatar';const name=document.createElement('b');name.textContent=`${slot+1}. ${d.name} · CPU`;chip.append(img,name);body.append(chip);}}
+ const me=r.members[r.slot];if(me){$('onlineCar').value=String(me.car);$('onlineName').value=me.name;try{localStorage.setItem('ttr_online_name',me.name);}catch(_){}}$('onlineCapacity').value=String(r.capacity);onlineRefreshCapacity();onlineSyncSelectors();$('onlineReady').textContent=me?.ready?'Annulla pronto':'Sono pronto';
+ r44PaintQuality();
+ onlineStatus(`${r.members.filter(Boolean).length}/${r.capacity} giocatori reali · ${r.public?'pubblica':'privata'}. CPU riempiranno i posti liberi.`);
+}
+// One fixed endpoint, one connection, and at most one outstanding lobby request.
+function onlineFlushLobbyRequest(){
+ if(!onlineEnvironmentSupported||onlineSocket?.readyState!==WebSocket.OPEN||!onlineJoinRequest)return;
+ const request=onlineJoinRequest;onlineJoinRequest=null;onlineOutstanding=request;
+ onlineStatus('Accesso alla sala…');onlineSend(request);clearTimeout(onlineAckTimer);onlineAckTimer=setTimeout(()=>{if(onlineLobbyPending&&!onlineSession)onlineRetryLobby('Nessuna risposta dalla sala');},12000);
+}
+function onlineRetryLobby(reason){
+ const req=onlineJoinRequest||onlineOutstanding,deadline=onlineDeadline;
+ onlineCloseConnection();onlineRefreshRoom();
+ if($('onlineModal').hidden||!deadline||Date.now()>=deadline){onlineStatus(reason+'. Riprova con un pulsante Online.');return;}
+ onlineJoinRequest=req;onlineLobbyPending=!!req;onlineDeadline=deadline;onlineStatus('Server in risveglio o rete instabile… nuovo tentativo automatico.');
+ onlineRetryTimer=setTimeout(()=>{onlineRetryTimer=null;if(!$('onlineModal').hidden)onlineEnsureConnection();},2500);
+}
+function onlineEnsureConnection(){
+
+ if(onlineSocket&&onlineSocket.readyState<2){onlineFlushLobbyRequest();return;}
+ // Preserve an action selected while the server is waking up.
+ const request=onlineJoinRequest,pending=onlineLobbyPending,deadline=onlineDeadline||Date.now()+105000;
+ onlineCloseConnection();onlineJoinRequest=request;onlineLobbyPending=pending;onlineDeadline=deadline;
+ // HTTP wake-up in parallel; no response body or CORS permission needed.
+ if(!ONLINE_BETA_URL){onlineJoinRequest=null;onlineLobbyPending=false;onlineStatus('R22C: endpoint di collaudo non configurato.');return;}
+ onlineStatus('Connessione automatica al server… Se inattivo, può richiedere circa un minuto.');
+ let sock;
+ try{sock=new WebSocket(ONLINE_BETA_URL);}catch(e){onlineJoinRequest=null;onlineLobbyPending=false;onlineStatus('Connessione non disponibile. Riprova.');return;}
+ onlineSocket=sock;sock.binaryType='arraybuffer';
+ onlineHandshakeTimer=setTimeout(()=>{if(onlineSocket!==sock||onlineEnvironmentSupported)return;onlineRetryLobby('Il server non ha risposto');},Math.max(1000,Math.min(35000,onlineDeadline-Date.now())));
+ sock.onopen=()=>{if(onlineSocket!==sock)return;onlineStatus('Verifica compatibilità server…');onlineNextPing=performance.now()+450;};
+ sock.onmessage=e=>{if(onlineSocket!==sock)return;const d=onlineDecodeFrame(e.data);if(!d)return;onlineOnMessage(d);};
+ sock.onerror=()=>{if(onlineSocket===sock)onlineStatus('Server non raggiungibile. Controlla la connessione internet.');};
+ sock.onclose=e=>{if(onlineSocket!==sock)return;if(race?.mode==='online'&&race.finished){onlineCloseConnection();return;}if(onlineSession?.resumeToken){onlineResume(e);return;}const inGame=race?.mode==='online'||!!onlineSession?.started;if(!onlineSession){onlineRetryLobby('Connessione chiusa');return;}onlineCloseConnection();onlineRefreshRoom();if(inGame){mainMenu();onlineOpenPanel(false);onlineStatus('Connessione interrotta durante la gara.');}else onlineStatus('Connessione chiusa. Riprova con un pulsante Online.');};
+}
+// Local canonical simulation, wired to the existing graphical client. It never opens a WebSocket.
+window.TTRR45LocalLicenseStart=function(p){
+ const ticket=p?.localLicense,cfg=ticket?.config;if(!cfg||!Number.isInteger(ticket.seed)||typeof ticket.id!=='string'||!(cfg.kind==='trial'?cfg.racers===1:[2,4,6,8].includes(cfg.racers))||!ONLINE_TRACKS.includes(cfg.trackId)||!profiles.some(x=>x.id===cfg.car))return false;
+ onlineCloseConnection();$('onlineModal').hidden=false;onlineStatus('Preparazione prova licenza locale…');
+ const worker=new Worker(new URL('js/r45-license-engine-worker.js?v=r45rc6',location.href));let closed=false;
+ const sock={localLicense:true,readyState:WebSocket.OPEN,bufferedAmount:0,send:raw=>{if(!closed)worker.postMessage(JSON.parse(raw));},close:()=>{closed=true;sock.readyState=WebSocket.CLOSED;worker.terminate();}};
+ onlineSocket=sock;onlineEnvironmentSupported=true;onlinePingSupported=false;onlineLastMessage=Date.now();
+ const fail=msg=>{if(onlineSocket!==sock)return;onlineCloseConnection();mainMenu();$('onlineModal').hidden=false;onlineStatus(msg);};
+ const timeout=setTimeout(()=>fail('Motore licenza non disponibile. Riprova.'),12000);
+ worker.onerror=()=>{clearTimeout(timeout);fail('Motore licenza non disponibile.');};
+ worker.onmessage=e=>{if(closed||onlineSocket!==sock)return;const d=e.data;
+  if(d.type==='worker_error'){clearTimeout(timeout);fail('Prova locale non avviata. Riprova.');return;}
+  if(d.type==='local_ready'){clearTimeout(timeout);const members=d.members.map(m=>({...m,name:p.name||'Pilot'}));onlineOnMessage({type:'joined',code:'LOCAL0',slot:0,host:false,unlockedCars:[cfg.car],resumeToken:null});onlineOnMessage({type:'room_state',code:'LOCAL0',capacity:cfg.racers,track:cfg.trackId,public:false,started:false,members,cpuDifficulty:'hard',career:true});onlineOnMessage({type:'start',track:cfg.trackId,capacity:cfg.racers,members,gridSlots:Array.from({length:cfg.racers},(_,i)=>i),career:cfg,engine:'R22C.1-engine-candidate'});return;}
+  if(d.type==='license_receipt'){parent.postMessage({type:cfg.kind==='trial'?'ttr-r45-trial-receipt':'ttr-r45-license-receipt',id:d.id,trace:d.trace,record:d.record},location.origin);const el=document.getElementById('r45CareerReceipt')||document.createElement('p');el.id='r45CareerReceipt';el.setAttribute('role','status');el.textContent=d.trace?'Risultato salvato · sincronizzazione automatica delle nuove ricompense':'Gara conclusa senza risultato certificabile';($('screen').querySelector('.resultsPanel')||$('screen')).append(el);return;}
+  onlineOnMessage(d);
+ };
+ worker.postMessage({type:'init',ticket});return true;
+};
+
+function onlineConnect(kind){if(r38Busy)return;
+
+ if(onlineSession){onlineStatus('Esci prima dalla sala corrente.');return;}
+ if(onlineLobbyPending){onlineStatus('Accesso in corso…');return;}
+ const request={type:kind,track:$('onlineTrack').value,car:Number($('onlineCar').value),capacity:Number($('onlineCapacity').value),cpuDifficulty:$('r45CpuDifficulty')?.value||'hard',...(kind==='create'?{mode:$('rc25PrivateMode')?.value||'race'}:{})};
+ if(kind==='join')request.code=$('onlineCode').value.trim().toUpperCase();
+ if(kind==='join'&&!/^[A-Z0-9]{6}$/.test(request.code)){onlineStatus('Inserisci il codice della sala (6 caratteri).');return;}
+ onlineJoinRequest=request;onlineLobbyPending=true;onlineDeadline=Date.now()+105000;onlineEnsureConnection();
+}
+function onlineRequestItem(c){if(!race||race.finished||race.countdown>0||c.done||!onlineSession?.allLoaded||onlineItemPending)return;onlineItemPending={id:++onlineItemSeq,expected:c.item||null,at:performance.now(),sent:0};onlineTrace('itemRequest',{id:onlineItemSeq,item:c.item||null});onlineRetryItem();}
+function onlineRetryItem(){const p=onlineItemPending;if(!p)return;const now=performance.now();if(now-p.at>2500){onlineTrace('itemTimeout',{id:p.id});onlineItemPending=null;return;}if(now-p.sent>=250||!p.sent){if(onlineSocket?.readyState===WebSocket.OPEN&&!onlineResumeUntil){onlineSend({type:'action',action:'item',id:p.id,expected:p.expected});p.sent=now;}}}
+const r22Wire=window.TTRR16CWire.decoder();let r22Resync=-Infinity;
+function onlineDecodeFrame(data){if(typeof data==='string'){try{const d=JSON.parse(data);if(d.type==='snapshot'||d.type==='snapshot_delta')onlineNetStats.jsonFrames=(onlineNetStats.jsonFrames||0)+1;return d;}catch{return null;}}const d=window.TTRR16DBinary.decode(data);if(!d)onlineRequestKeyframe();else if(d.type==='snapshot'||d.type==='snapshot_delta')onlineNetStats.binaryFrames=(onlineNetStats.binaryFrames||0)+1;return d;}
+function onlineRequestKeyframe(){if(onlineSocket?.readyState!==WebSocket.OPEN)return;const now=performance.now();if(now-r22Resync>=400){r22Resync=now;r22Wire.reset();onlineSend({type:'snapshot_resync'});}}
+function onlineOnMessage(d){if(['joined','resumed'].includes(d.type))r45ApplyOwnership(d.unlockedCars);
+ if(d.type==='hello'){r40Feature=d.features?.includes('elimination_v1')===true;r40RankFeature=d.features?.includes('ranked_elimination_v1')===true;}
+ if(['joined','room_state','start','resumed'].includes(d.type)&&onlineSession)onlineSession.r40Elimination=d.elimination===true;
+ if(d.type==='finish'&&d.elimination&&race?.mode==='online')r40Apply(d.elimination);
+ if(['left','room_closed','round_reset'].includes(d.type))r40Clear();
+ if(['hello','joined','room_state','queue_cancelled','error','left','room_closed','round_reset'].includes(d.type))queueMicrotask(r40Refresh);
+
+ if(d.type==='hello'){r35Feature=Array.isArray(d.features)&&d.features.includes('weekly_event_v1');r38Rewards=Array.isArray(d.features)&&d.features.includes('weekly_event_rewards_v1');}if(d.type==='event_reward'){if(r35Event?.rewarded){r38Reward=d;queueMicrotask(r38PaintReward);}return;}if(['start','round_reset','left','room_closed'].includes(d.type)){r38Reward=null;r38Generation++;r38Busy=false;}
+ if(['room_state','start','round_reset','resumed'].includes(d.type)){r35Event=window.TTRR35Events.parse(d.event);if(onlineSession)onlineSession.r35Event=r35Event;}
+ if(d.type==='event_result'){const e=window.TTRR35Events.parse(d.event);if(e&&r35Event&&e.id===r35Event.id&&e.week===r35Event.week&&e.leg===r35Event.leg&&e.result){r35Event=e;r35EventSlot=onlineSession?.slot;queueMicrotask(r35PaintResult);}return;}
+ if(['left','room_closed'].includes(d.type)){r35Event=null;r35EventSlot=null;}if(['start','round_reset'].includes(d.type))r35EventSlot=onlineSession?.slot??null;
+ if(['hello','joined','room_state','queue_cancelled','error','left','room_closed','round_reset'].includes(d.type))queueMicrotask(r35Refresh);
+
+ r34Ranked?.receive(d);if(['hello','joined','room_state','queue_cancelled','error','left','room_closed'].includes(d.type))queueMicrotask(r34RankedRefresh);
+ if(['start','resumed'].includes(d.type)){r34Match=typeof d.rankMatch==='string'?d.rankMatch:null;r34Rating=null;}if(['round_reset','left','room_closed'].includes(d.type)){r34Match=null;r34Rating=null;}
+ if(d.type==='ranked_result'){if(r34Match&&d.match===r34Match){r34Rating=d;r34PaintRating();}return;}
+ 
+ window.TTRR24Live?.receive(d);
+ if(d.type==='queue_state'){onlineClearAttempt();onlineLobbyPending=true;return;}
+ if(d.type==='queue_cancelled'){onlineClearAttempt();onlineLobbyPending=false;onlineStatus('Coda annullata.');return;}
+ if(d.type==='round_reset'&&onlineSession){onlineSession.started=false;onlineSession.allLoaded=false;onlineSession.grid=null;onlineSession.gridSlots=null;onlineRefreshRoom();return;}
+ if(d.type==='hello'||d.type==='start'||d.type==='resumed'){r22Wire.reset();r22Resync=-Infinity;}
+ if(d.type==='snapshot'||d.type==='snapshot_delta'){const decoded=r22Wire.decode(d);if(!decoded){onlineRequestKeyframe();return;}d=decoded;}
+
+ if(d.type==='action_ack'){onlineTrace('itemAck',{id:d.id,ok:!!d.ok,item:d.item||null,reason:d.reason});if(onlineItemPending?.id===d.id){onlineItemPending=null;if(!d.ok||d.reason==='no_target'){SND.sfx('clawFail');}}return;}
+ if(d.type==='race_diagnostics'&&race?.mode==='online'){if(d.reset){race.recoveryHistory=[];race.bridgeEvents=[];race.recoveryHistoryDropped=d.recoveriesDropped||0;race.bridgeEventsDropped=d.bridgeEventsDropped||0;}if(d.recoveries)race.recoveryHistory=(race.recoveryHistory||[]).concat(d.recoveries);if(d.bridgeEvents)race.bridgeEvents=(race.bridgeEvents||[]).concat(d.bridgeEvents);return;}
+ onlineLastMessage=Date.now();
+ if(d.type==='peer_quality'){if(Array.isArray(d.members)){r44PeerQuality=new Map(d.members.filter(m=>Number.isInteger(m.slot)).map(m=>[m.slot,{ms:m.ms,jitter:m.jitter,at:Date.now()}]));r44PaintQuality();}return;}
+ if(d.type==='hello'){onlineEnvironmentSupported=onlineCompatible(d);onlinePingSupported=onlineEnvironmentSupported;if(!onlineEnvironmentSupported){onlineCloseConnection();onlineRefreshRoom();onlineStatus('Server non compatibile: richiesto R45.');return;}if(d.features?.includes('snapshot_binary_v2'))onlineSend({type:'snapshot_mode',mode:'binary-v2'});else if(d.features?.includes('snapshot_binary_v1'))onlineSend({type:'snapshot_mode',mode:'binary-v1'});else if(d.features?.includes('snapshot_delta_v1'))onlineSend({type:'snapshot_mode',mode:'delta-v1'});onlineLastServerRelease=d.release;onlineResumeMs=d.resumeMs||45000;clearTimeout(onlineHandshakeTimer);onlineHandshakeTimer=null;onlineStatus('Server connesso. Scegli come giocare.');onlineRefreshRoom();onlineFlushLobbyRequest();return;}
+ if(d.type==='pong'){
+  if(onlinePingPending && d.seq===onlinePingPending.seq){
+   const elapsed=performance.now()-onlinePingPending.sent;
+   if(elapsed>=0&&elapsed<6000){onlineRttMs=onlineRttMs==null?elapsed:onlineRttMs*.6+elapsed*.4;Net.append(onlineNetStats.rtts,elapsed);onlineRttDisplay();}
+   onlinePingPending=null;
+  }
+  return;
+ }
+ if(d.type==='career_result'){if(onlineSession?.career){const el=document.getElementById('r45CareerReceipt')||document.createElement('p');el.id='r45CareerReceipt';el.setAttribute('role','status');el.textContent=d.accepted?'Carriera certificata · '+(d.newMedals?.length||0)+' medaglie, '+(d.newUnlocks?.length||0)+' vetture':'Risultato non certificato. Controlla il profilo.';const screen=$('screen');(screen.querySelector('.resultsPanel')||screen).append(el);}return;}
+ if(d.type==='error'){if(onlineResumeUntil){onlineAbortResume(d.message||'Riconnessione rifiutata');return;}onlineClearAttempt();onlineLobbyPending=false;onlineJoinRequest=null;onlineStatus(d.message||'Errore di rete');return;}
+ if(d.type==='joined'){onlineClearAttempt();onlineLobbyPending=false;onlineJoinRequest=null;onlineSession={slot:d.slot,code:d.code,resumeToken:d.resumeToken,host:false,organizer:!!d.host,public:false,capacity:4,members:[],started:false,r40Elimination:d.elimination===true};onlineRefreshRoom();return;}
+ if(d.type==='room_state'&&onlineSession){
+  Object.assign(onlineSession,{code:d.code,public:d.public,capacity:d.capacity,started:d.started,cpuDifficulty:d.cpuDifficulty||'hard'});
+  const arr=Array(d.capacity).fill(null);
+  for(const m of d.members)arr[m.slot]=m;
+  onlineSession.members=arr;onlineSession.organizer=!!arr[onlineSession.slot]?.host;if(d.track&&ONLINE_TRACKS.includes(d.track))$('onlineTrack').value=d.track;
+  onlineRefreshRoom();return;
+ }
+ if(d.type==='player_left'&&onlineSession){
+  if(onlineSession.members[d.slot])onlineSession.members[d.slot]=null;
+  delete onlineRemoteInputs[d.slot];
+  onlineStatus('Un giocatore si è disconnesso: la CPU prende il suo posto.');return;
+ }
+ if(d.type==='start'&&onlineSession){
+  if(race?.mode==='online'){onlineSend({type:'loaded',track:race.trackId});return;}if(onlineSession.started&&!$('loadingTrack').hidden)return;
+  if(!onlineEnvironmentSupported||d.engine!=='R22C.1-engine-candidate'||!ONLINE_TRACKS.includes(d.track)){onlineStatus('Versione motore server incompatibile.');onlineSend({type:'leave',ruleset:'R45-DRIVING-C6'});onlineCloseConnection();onlineRefreshRoom();return;}
+  onlineSession.trackId=d.track;onlineSession.career=d.career||null;onlineSession.allLoaded=false;onlinePendingSnapshot=null;
+  onlineSession.started=true;onlineSession.members=Array(d.capacity).fill(null);
+  for(const m of d.members)onlineSession.members[m.slot]=m;
+  onlineSession.capacity=d.capacity;onlineSession.grid=onlineSession.members.slice();onlineSession.gridSlots=d.gridSlots;
+  onlineLatest=null;onlineLastReport=null;onlineLastSnapshot=0;onlineLastSend=0;onlineInputSeq=0;onlineResetSmooth();onlinePingPending=null;onlineRttMs=null;onlineNextPing=0;
+  $('onlineModal').hidden=true;try{if(window.TTRR44Embedded?.active())parent.TTRR44Audio?.pause();}catch(_){}
+  $('onlineGameLabel').textContent=onlineSession.career?.kind==='trial'?'PROVA A TEMPO':onlineSession.career?'CARRIERA':`ONLINE · ${onlineSession.code}`;
+  $('onlineGameRole').textContent=onlineSocket?.localLicense?'LOCALE':'SERVER · P'+(onlineSession.slot+1);
+  onlineRttDisplay();$('onlineGameTag').style.display='flex';
+  SND.unlock();openCircuitLoading('online');return;
+ }
+ if(d.type==='all_loaded'&&onlineSession&&d.track===onlineSession.trackId){const wasLoaded=onlineSession.allLoaded;onlineSession.allLoaded=true;if(!wasLoaded&&race?.mode==='online'&&race.countdown>2)SND.sfx('count');onlineGuestSendInput(true);return;}
+ if(d.type==='snapshot'&&onlineSession&&!onlineSession.host){
+  if(!race||race.mode!=='online'){onlinePendingSnapshot=d.state;return;}onlineApplySnapshot(d.state);return;
+ }
+ if(d.type==='finish'&&onlineSession&&race?.mode!=='online'){onlineSession.pendingFinish=d;return;}
+ if(d.type==='finish'&&onlineSession&&!onlineSession.host&&race?.mode==='online'&&!race.finished){
+  race.time=Math.max(0,Number(d.time)||race.time);
+  for(const res of d.results||[]){const c=race.cars[res.id];if(c){c.done=!!res.done;c.finishTime=res.finishTime??null;if(Number.isInteger(res.laps))c.lapsCompleted=res.laps;if(Number.isFinite(res.p))c.p=res.p;if(Array.isArray(res.flags))c.flags=res.flags.slice();if(Array.isArray(res.lt)&&perfCars[c.id]){const m=perfCars[c.id];m.lapTimes=res.lt.map((v,i)=>+(v-(res.lt[i-1]||0)).toFixed(3));m.lapStart=res.lt.at(-1)||0;}}}
+  if(race.netEnvironmentLatest)window.TTREnvironmentEvents.applyNet(race.environmentEvents,race.netEnvironmentLatest,props,race,null);if(Array.isArray(race.netMarketLatest))race.marketEvents=race.netMarketLatest;race.finished=true;onlinePreserveReport();SND.stopMusic();SND.sfx('finish');syncAudio();showResults();return;
+ }
+ if(d.type==='resume_rejected'){onlineAbortResume(d.message||'Sessione scaduta');return;}
+ if(d.type==='player_disconnected'||d.type==='player_reconnected'){onlineStatus(d.type==='player_disconnected'?'Pilota disconnesso: CPU temporanea.':'Pilota riconnesso.');return;}
+ if(d.type==='room_closed'){
+  if(race?.mode==='online'&&race.finished){onlineCloseConnection();return;}
+  if(race?.mode==='online'){if(d.server)onlineNetStats.server=d.server;onlineNetStats.disconnects.push({at:race.time,reason:d.reason||'room_closed'});}
+  const inGame=race?.mode==='online'||!!onlineSession?.started;onlineCloseConnection();if(inGame)mainMenu();onlineOpenPanel(false);onlineStatus(d.reason||'Sala chiusa. Riprova con un pulsante Online.');
+ }
+}
+function onlineAbortResume(reason){if(race?.mode==='online'){onlineNetStats.disconnects.push({at:race.time,reason});onlinePreserveReport();}onlineCloseConnection();mainMenu();onlineOpenPanel(false);onlineStatus(reason);}
+function onlineResume(e){
+ if(e?.code===1008&&e.reason==='session replaced'){onlineAbortResume('Sessione aperta su un altro dispositivo.');return;}
+ if(!onlineResumeUntil){onlineResumeUntil=Date.now()+onlineResumeMs;onlineNetStats.disconnects.push({at:race?.time??null,code:e?.code??null,reason:String(e?.reason||'transport closed').slice(0,100)});releaseAllControls();}
+ onlineSocket=null;onlinePingPending=null;onlinePingSupported=false;onlineEnvironmentSupported=false;$('onlineGameRole').textContent='RICONNESSIONE…';$('onlineGameTag').classList.add('reconnecting');onlineRefreshRoom();onlineStatus('Riconnessione automatica…');
+ clearTimeout(onlineResumeTimer);if(Date.now()>=onlineResumeUntil){onlineAbortResume('Riconnessione scaduta');return;}
+ onlineResumeTimer=setTimeout(()=>{if(!onlineResumeUntil||!onlineSession)return;let sock;try{sock=new WebSocket(ONLINE_BETA_URL);}catch(_){onlineResume();return;}onlineSocket=sock;sock.binaryType='arraybuffer';
+ const timeout=setTimeout(()=>{if(onlineSocket===sock&&onlineResumeUntil){onlineSocket=null;sock.close();onlineResume();}},Math.min(5000,Math.max(100,onlineResumeUntil-Date.now())));
+ sock.onmessage=e=>{if(onlineSocket!==sock)return;const d=onlineDecodeFrame(e.data);if(!d)return;onlineLastMessage=Date.now();
+ if(d.type==='hello'){if(!onlineCompatible(d)){clearTimeout(timeout);onlineAbortResume('Server non compatibile');return;}r22Wire.reset();r22Resync=-Infinity;if(d.features?.includes('snapshot_binary_v2'))onlineSend({type:'snapshot_mode',mode:'binary-v2'});else if(d.features?.includes('snapshot_binary_v1'))onlineSend({type:'snapshot_mode',mode:'binary-v1'});else if(d.features?.includes('snapshot_delta_v1'))onlineSend({type:'snapshot_mode',mode:'delta-v1'});sock.send(JSON.stringify({type:'resume',ruleset:'R45-DRIVING-C6',code:onlineSession.code,token:onlineSession.resumeToken}));return;}
+ if(d.type==='resumed'){r35Event=window.TTRR35Events.parse(d.event);r35EventSlot=d.slot;if(onlineSession)onlineSession.r35Event=r35Event;if(!ONLINE_TRACKS.includes(d.track)){clearTimeout(timeout);onlineAbortResume('Circuito online non supportato');return;}clearTimeout(timeout);onlineResumeUntil=0;onlineNetStats.reconnects++;onlineEnvironmentSupported=true;onlinePingSupported=true;onlineNextPing=0;onlineSession.allLoaded=!!d.running;onlineSession.slot=d.slot;onlineInputSeq=Math.max(onlineInputSeq,d.lastSeq||0);onlineInputHistory=[];onlineLastSend=0;onlineLastInputSignature='';onlineTimeline=Net.timeline();if(race?.mode==='online'){race.netEnvironmentFrames=[];race.netEnvironmentLatest=null;for(const c of race.cars){c.netFrames=[];c.netPrediction=null;c.netCorrection=null;c.netRender=null;c.netSpecialCorrection=null;c.netRemoteCorrection=null;c.netAt=0;c.netX=undefined;c.netContactVisual=null;c.netSpecialTarget=null;c.netRemoteTarget=null;c.netPoseMs=null;c.netUnsafeUntil=0;}if(!d.running&&!d.finished)onlineSend({type:'loaded',track:race.trackId});}else if(d.running&&!d.finished){onlineSession.trackId=d.track;onlineSession.capacity=d.capacity;onlineSession.started=true;onlineSession.gridSlots=d.gridSlots;onlineSession.grid=Array(d.capacity).fill(null);for(const m of d.members||[])onlineSession.grid[m.slot]=m;if($('loadingTrack').hidden)openCircuitLoading('online');} $('onlineGameRole').textContent='SERVER · P'+(onlineSession.slot+1);$('onlineGameTag').classList.remove('reconnecting');onlineRefreshRoom();onlineStatus('Riconnesso.');onlineGuestSendInput(true);return;}
+ if(d.type==='resume_rejected'){clearTimeout(timeout);onlineAbortResume(d.message||'Sessione scaduta');return;}onlineOnMessage(d);
+ };sock.onclose=e=>{clearTimeout(timeout);if(onlineSocket===sock)onlineResume(e);};sock.onerror=()=>{};
+ },650);
+}
+function onlineLocalInput(){
+ const steer=(controls.right||keyDown('right')?1:0)-(controls.left||keyDown('left')?1:0);
+ return {steer,gas:true,brake:!!(controls.brake||keyDown('brake'))};
+}
+function onlineHostInput(c){
+ if(!onlineSession?.members[c.id])return null; // vacant slot => CPU
+ const v=onlineRemoteInputs[c.id];
+ return v&&performance.now()-v.at<500?{steer:v.steer,gas:v.gas,brake:v.brake}:{steer:0,gas:true,brake:false};
+}
+// Send steering changes at the INPUT EVENT rather than waiting for a future frame.
+// Periodic refresh at 25Hz also recovers when a touch or packet is lost.
+function onlineGuestSendInput(change=false){
+ if(onlineResumeUntil||!race||race.mode!=='online'||!onlineSession||!onlineSession.allLoaded||onlineSession.host||race.finished||!onlineSocket||onlineSocket.readyState!==WebSocket.OPEN)return;
+ const now=performance.now(),input=onlineLocalInput();
+ const sig=`${input.steer}|${+input.gas}|${+input.brake}`;
+ if(change){if(sig===onlineLastInputSignature)return;}
+ else if(sig===onlineLastInputSignature&&now-onlineLastSend<TTR_NET.inputIntervalMs)return;
+ if(onlineSocket.bufferedAmount>4096){onlineNetStats.inputBackpressure=(onlineNetStats.inputBackpressure||0)+1;return;}onlineLastSend=now;onlineLastInputSignature=sig;const seq=++onlineInputSeq;onlineInputHistory.push({seq,at:now,ctl:input});if(onlineInputHistory.length>180)onlineInputHistory.shift();onlineNetStats.inputs++;onlineSend({type:'input',seq,...input});
+}
+function onlineApplySnapshot(state){
+ if(!race||race.mode!=='online'||!state||!Array.isArray(state.cars)||state.trackId!==race.trackId)return;
+ const r40Changed=!!state.elimination&&race.r40Elimination?.round!==state.elimination.round;
+ if(state.elimination)r40Apply(state.elimination);
+ if(r40Changed){for(const c of race.cars){c.netX=undefined;c.netFrames=[];c.netPrediction=null;c.netRender=null;c.netSpecialCorrection=null;c.netRemoteCorrection=null;}onlineItemPending=null;}
+
+ const now=performance.now(),n=onlineNetStats,previous=onlineLatest;
+ if(!Net.observe(onlineTimeline,state.tick,now))return;
+ if(n.lastArrival){n.arrivalGapMs=now-n.lastArrival;n.lastSnapshotGapMaxMs=Math.max(n.lastSnapshotGapMaxMs,n.arrivalGapMs);Net.append(n.gaps,n.arrivalGapMs);if(n.arrivalGapMs>90||state.tick-(n.lastTick??state.tick)>5)onlineTrace('snapshotGap',{gapMs:+n.arrivalGapMs.toFixed(1),tickDelta:state.tick-(n.lastTick??state.tick),incomingTick:state.tick,debtMs:state.server?.debtMs??null});}
+ if((state.server?.debtMs??0)>100)onlineTrace('serverDebt',{debtMs:+state.server.debtMs.toFixed(1),incomingTick:state.tick},250);
+ if(n.firstAt===null){n.firstAt=now;n.firstTick=state.tick;}n.lastArrival=now;n.lastTick=state.tick;n.snapshots++;n.jitterMs=onlineTimeline.jitter;n.server=state.server?{...n.server,...state.server}:n.server;
+ const ack=state.inputAcks?.[onlineSession?.slot];if(Number.isSafeInteger(ack)&&ack>=0&&ack!==n.lastAck){const applied=onlineInputHistory.find(x=>x.seq===ack);if(applied)Net.append(n.acks,now-applied.at);n.lastAck=ack;onlineInputHistory=onlineInputHistory.filter(x=>x.seq>ack);}
+ // Server event IDs deduplicate impact sounds across overlapping snapshots.
+ if(state.contacts){n.serverContacts={...state.contacts,events:undefined};for(const e of state.contacts.events||[]){if(!Number.isSafeInteger(e.seq)||e.seq<=n.lastContactSeq)continue;n.lastContactSeq=e.seq;n.contactEvents++;if(e.impulse>24&&state.time-e.time<.45&&(e.a===race.player.id||e.b===race.player.id)){race.player.netContactUntil=now+160;SND.sfx('impact');n.audioContactCues++;}}}
+ onlineLatest=state;race.serverAuthority=true;race.collisionCount=state.collisionCount??race.collisionCount;race.serverTick=state.tick;race.time=Number(state.time)||0;
+ const prevCount=race.countdown;race.countdown=Number(state.countdown)||0;
+ if(prevCount>0&&race.countdown<=0){race.startGreenUntil=performance.now()+550;const started=race;SND.unlock().then(ok=>{if(ok&&race===started&&!started.finished){SND.sfx('go');SND.music('race');}});}else if(race.countdown>0&&Math.ceil(prevCount)!==Math.ceil(race.countdown))SND.sfx('count');
+ for(const [src,dst,key] of [['bridgeEvents','bridgeEvents',e=>`${e.car}:${e.kind}:${e.t}`],['recoveries','recoveryHistory',e=>`${e.car}:${e.reason}:${e.time}`]])if(Array.isArray(state[src])){const a=race[dst]??=[],seen=new Set(a.map(key));for(const e of state[src])if(!seen.has(key(e))){a.push(e);seen.add(key(e));}}
+ const delta=previous&&state.tick>previous.tick?Math.min(.5,(state.tick-previous.tick)/60):0;
+ for(const r of state.cars){const c=race.cars[r.i];if(!c||![r.x,r.y,r.a,r.s].every(Number.isFinite))continue;
+  const first=c.netX===undefined,prior=c.netState,teleport=!!prior&&(r.sr||0)>(prior.sr||0);
+  const visual={x:c.x,y:c.y,a:c.a};const wasPredicted=!!c.netPrediction; // Never feed post-projection render offsets back into prediction.
+  const sample={x:r.x,y:r.y,a:r.a,s:r.tf||r.bt?0:r.s,ms:state.tick*1000/60,visual:{seasonRenderLift:r.srl??0,height:r.height??null,gardenBranch:r.gb||null,gardenCandidate:r.gc?{id:r.gc}:null,gardenFall:r.gf||0,gardenFallLatched:!!r.gfl,gardenFallStartHeight:r.gfh||0,gardenShardBump:r.gsb||0,gardenSurface:r.gmat||null,jump:r.j,jumpTotal:r.jt,boost:r.bo,onBridge:!!r.db,rampEntryVisual:!!r.rev,bridgeExitVisual:r.bev||0,deskExitRamp:!!r.de,boxTransit:r.bt||0,boxEntryPose:r.bp||null,tableFalling:r.tf||0,tableSpin:r.ts||0,tableFallImpact:!!r.tfi,oilSpin:r.os||0,wheelPhase:r.wp||0,hitYaw:r.hy||0,bridgeFalling:r.bf||0},vx:(r.svx||0)+(r.hvx||0),vy:(r.svy||0)+(r.hvy||0)};
+  const topology=r=>r?`${+!!r.db}:${+!!r.rev}:${+!!(r.j>0)}:${+!!(r.bev>0)}:${+!!(r.bf>0)}:${+!!(r.tf>0)}:${+!!(r.bt>0)}:${+!!r.de}`:'',transition=!!prior&&topology(r)!==topology(prior);if(transition)onlineTrace('surfaceTransition',{car:c.id,from:topology(prior),to:topology(r),phase:r.p,incomingTick:state.tick});
+  const frames=c.netFrames||(c.netFrames=[]);if(teleport||first){frames.length=0;c.netPrediction=null;c.netCorrection=null;c.netRender=null;c.netSpecialCorrection=null;c.netRemoteCorrection=null;c.netNearWeight=0;c.netRemoteTarget=null;c.netSpecialTarget=null;c.netCameraRecovery=teleport;c.netContactVisual=null;c.netPoseMs=null;c.netUnsafeUntil=0;c.x=r.x;c.y=r.y;c.a=r.a;if(teleport){n.teleports++;onlineTrace('respawn',{car:c.id,reason:r.pe||null,incomingTick:state.tick});}}
+  // A new authoritative packet may invalidate an extrapolated remote pose.
+  // Rebase the visual error at the current playback time; never move the
+  // authoritative state, and never smooth a genuine respawn.
+  if(!first&&!teleport&&c!==race.player){const corr=Net.rebase(frames,sample,c.netRemoteTarget??onlineTimeline.play,c.netRemoteCorrection);if(corr){c.netRemoteCorrection=corr;Net.append(n.remoteCorrections,Math.hypot(corr.x,corr.y));}}
+  if(!first&&!teleport&&c===race.player&&!c.netPrediction&&c.netSpecialCorrection){const corr=Net.rebase(frames,sample,c.netSpecialTarget??null,c.netSpecialCorrection,true,race.trackId==='colazione-turbo');if(corr)c.netSpecialCorrection=corr;}
+  frames.push(sample);if(frames.length>20)frames.shift();
+  c.seasonRenderLift=r.srl??0;c.netX=r.x;c.netY=r.y;c.netA=r.a;c.netAt=now;c.netState=r;c.netSteer=r.st||0;
+  c.speed=r.s;c.p=r.p;c.lastP=r.p;c.routeStableP=r.p;c.lapsCompleted=r.l;if(Array.isArray(r.flags))c.flags=r.flags.slice();c.lapGateBlocked=!!r.lapGateBlocked;c.shortcutEntered=r.se||0;c.shortcutCompleted=r.sc||0;c.shortcutFailed=r.sf||0;c.oilHits=r.oh||0;c.jump=r.j;c.jumpTotal=r.jt;c.boost=r.bo;
+  if(c===race.player&&prior&&!!(r.jm>0)!==!!(prior.jm>0))onlineTrace('jamTransition',{active:r.jm>0,phase:r.p,speed:r.s,incomingTick:state.tick});c.jamTimer=r.jm||0;c.item=r.it;c.done=r.d;c.finishTime=r.ft??null;c.tableFalling=r.tf;c.tableSpin=r.ts;c.tableFallImpact=r.tfi;
+  c.gardenBranch=r.gb||null;c.gardenCandidate=r.gc?{id:r.gc}:null;c.gardenFall=r.gf||0;c.gardenFallLatched=!!r.gfl;c.gardenFallStartHeight=r.gfh||0;c.gardenGrip=r.gg??1;c.gardenSpeed=r.gs??1;c.gardenShardBump=r.gsb||0;c.gardenSurface=r.gmat||null;c.onBridge=!!r.db;c.deskExitRamp=!!r.de;c.boxTransit=Number(r.bt)||0;c.boxEntryPose=r.bp&&Number.isFinite(r.bp.x)&&Number.isFinite(r.bp.y)?r.bp:null;c.bridgeExitVisual=Number(r.bev)||0;c.rampEntryVisual=!!r.rev;
+  c.oilSpin=r.os;c.oilSpinDir=r.od;c.wheelPhase=r.wp;c.hitYaw=r.hy;c.steer=r.st;c.skidVX=r.svx;c.skidVY=r.svy;c.shortcutRespawns=r.sr??0;c.lastPenaltyReason=r.pe||'';c.bridgeFalling=r.bf||0;c.claw=r.cl||0;c.clawTarget=Number.isInteger(r.ct)?race.cars[r.ct]||null:null;
+  c.pickupsCollected=r.pc??c.pickupsCollected??0;c.gardenRockHits=r.gh??0;c.gardenPebbleHits=r.gp??0;c.gardenShardHits=r.gsh??0;c.rampBoosts=r.rb||0;c.environmentContacts=r.ec||0;c.environmentBallHits=r.eb||0;c.items_turbo=r.ut||0;c.items_oil=r.uo||0;c.items_claw=r.uc||0;
+  if(c===race.player&&prior&&race.countdown<=0){if(teleport)SND.sfx('respawn');else if(r.tf>0&&!prior.tf)SND.sfx('fall');else if(r.tfi&&!prior.tfi)SND.sfx('fallImpact');else if(r.rb>prior.rb)SND.sfx('ramp');else if(r.j>0&&!prior.j)SND.sfx('spoon');else if(!r.j&&prior.j)SND.sfx('landing');else if(r.os>0&&!prior.os)SND.sfx('oilSkid');else if(r.jm>0&&!prior.jm)SND.sfx('jamSurface');else if(r.uc>prior.uc)SND.sfx('claw');else if(r.uo>prior.uo)SND.sfx('oil');else if(r.l>prior.l)SND.sfx('lap');else if(r.bo>0&&!prior.bo)SND.sfx('turbo');else if(r.it&&!prior.it)SND.sfx('pickup');else if(!state.contacts&&(r.hvx||r.hvy)&&Math.hypot(r.hvx||0,r.hvy||0)>Math.hypot(prior.hvx||0,prior.hvy||0)+25)SND.sfx('impact');}
+  if(c!==race.player&&prior&&race.countdown<=0&&!teleport&&Math.hypot(r.x-(race.player.netX??race.player.x),r.y-(race.player.netY??race.player.y))<140&&now-(n.lastRemoteCueAt??-Infinity)>150){let cue=null;if(r.uc>prior.uc)cue='claw';else if(r.uo>prior.uo)cue='oil';else if(r.bo>0&&!prior.bo)cue='turbo';else if(r.os>0&&!prior.os)cue='oilSkid';else if(r.jm>0&&!prior.jm)cue='jamSurface';if(cue){SND.sfx(cue);n.lastRemoteCueAt=now;n.remoteAudioCues=(n.remoteAudioCues||0)+1;}}
+  const unsafe=c===race.player&&(!onlineCanPredict(c)||onlineUnsafePrediction(r,state.cars,wasPredicted?155:180));
+  if(unsafe)c.netUnsafeUntil=now+220;
+  if(c===race.player&&!unsafe&&now>=(c.netUnsafeUntil||0)&&!onlineResumeUntil){
+   const base={x:r.x,y:r.y,a:r.a,speed:r.s,jam:r.jm||0,boost:r.bo||0,slip:r.sl||0,hitYaw:r.hy||0,hvx:r.hvx||0,hvy:r.hvy||0,svx:r.svx||0,svy:r.svy||0,exit:r.ex||0,p:r.p,miss:r.bm||0};
+   // Replay only a bounded visual lead; command acknowledgements identify the
+   // controls already consumed by the server. Never replay authoritative effects.
+   const near=race.cars.some(o=>o!==c&&o.netState&&Net.groundPair(r,o.netState)&&Net.nearWeight(r,o.netState)>.5),debt=state.server?.debtMs??0;
+   const tickMs=state.tick*1000/60,lead=Net.replayLead(state.tick,c.netPoseMs??c.netPrediction?.ms??onlineTimeline.localPlay,onlineRttMs,debt,near);
+   const snapshotAt=now-Math.min(100,Math.max(0,(onlineRttMs??90)/2));
+   let ctl={steer:r.st||0,gas:r.gas!==false,brake:!!r.br};const pending=onlineInputHistory;
+   for(let ms=0;ms<lead;ms+=1000/60){const at=snapshotAt+ms;for(const h of pending){if(h.at<=at)ctl=h.ctl;else break;}onlineAdvanceDrive(base,c,ctl,Math.min(1000/60,lead-ms)/1000);}
+   base.ms=tickMs+lead;c.netRender=null;c.netSpecialCorrection=null;c.netSpecialTarget=null;c.netPrediction=base;c.netNear=near;const err=first||teleport?0:Math.hypot(visual.x-base.x,visual.y-base.y);n.maxCorrection=Math.max(n.maxCorrection,err);Net.append(n.corrections,err);if(!first&&!teleport&&!c.done&&race.countdown<=0)Net.append(near?n.correctionNear:n.correctionFar,err);
+   c.netCorrection=first||teleport?{x:0,y:0,a:0}:Net.correction(visual,base);
+   if(!first&&!teleport&&!c.done){Net.append(n.yawErrors??=[],Math.abs(c.netCorrection.a)*180/Math.PI);if(err>160){n.resyncs=(n.resyncs||0)+1;onlineTrace('localResync',{error:+err.toFixed(2),phase:r.p});c.netCorrection={x:0,y:0,a:0};}}
+   if(err>25)onlineTrace('localCorrection',{error:+err.toFixed(2),leadMs:+lead.toFixed(1),incomingTick:state.tick,debtMs:debt,near,phase:r.p},100);
+
+  }else {if(c===race.player&&c.netPrediction){c.netSpecialTarget=c.netPoseMs??null;const handoff=Net.pose(frames,c.netSpecialTarget,100,true);c.netSpecialCorrection=handoff?Net.correction(visual,handoff):null;}c.netPrediction=null;c.netCorrection=null;}
+  if(c===race.player&&wasPredicted!==!!c.netPrediction)n.predictionSwitches=(n.predictionSwitches||0)+1;
+  // These are snapshot observations, not authoritative per-step telemetry.
+  if(perfEnabled&&race.countdown<=0){const m=perfCars[c.id]??={id:c.id,model:c.profile.name,seconds:0,sum:0,max:0,ramps:0,lapTimes:[],lapStart:0,source:'server-snapshots'};m.seconds+=delta;m.sum+=Math.abs(r.s)*delta;m.max=Math.max(m.max,Math.abs(r.s));m.ramps=c.rampBoosts;perfSyncCounters(c,m);if(Array.isArray(r.lt)){m.lapTimes=r.lt.map((v,i)=>+(v-(r.lt[i-1]||0)).toFixed(3));m.lapStart=r.lt.at(-1)||0;}else if(prior&&r.l>prior.l){m.lapTimes.push(+(race.time-m.lapStart).toFixed(3));m.lapStart=race.time;}}
+ }
+ if(Array.isArray(state.pickups))race.pickups.forEach((p,i)=>{p.cool=state.pickups[i]??p.cool});
+ if(Array.isArray(state.oils))race.oils=state.oils;if(Array.isArray(state.effects))race.effects=state.effects;onlineQueueEnvironment(state);
+ syncAudio();
+}
+function onlineQueueEnvironment(state){
+ const frames=race.netEnvironmentFrames??=[];const previous=race.netEnvironmentLatest;
+ const environment=state.environment&&previous?{...state.environment,log:state.environment.log??previous.log,logDropped:state.environment.logDropped??previous.logDropped,contactsByKind:state.environment.contactsByKind??previous.contactsByKind,contactSeconds:state.environment.contactSeconds??previous.contactSeconds}:state.environment;
+ frames.push({ms:state.tick*1000/60,environment,marketEvents:state.marketEvents,season:state.season,seasonTrack:state.trackId});if(frames.length>24)frames.shift();
+ race.netEnvironmentLatest=environment;race.netMarketLatest=state.marketEvents;
+}
+function onlineRenderEnvironment(target){
+ const frames=race.netEnvironmentFrames;if(!frames?.length||target===null)return;
+ const frame=Net.environmentPose(frames,target);if(!frame)return;
+ if(isSeason())DR.applyNet(race,props,frame.season,SND);else window.TTREnvironmentEvents.applyNet(race.environmentEvents,frame.environment,props,race,SND);
+ if(Array.isArray(frame.marketEvents))race.marketEvents=frame.marketEvents;
+}
+function onlineUnsafePrediction(r,cars,nearRadius=155){if(!r||r.swet||r.db||r.gc||r.gfl||r.jm>0||r.sl>0||r.cl>0||r.bt>0||r.tf>0||r.height>8||r.os>0||Math.hypot(r.hvx||0,r.hvy||0)>12)return true;return cars.some(o=>o.i!==r.i&&!o.d&&Math.hypot(o.x-r.x,o.y-r.y)<nearRadius)||props.some(o=>(o.solid||isSeason()&&(o.movable||o.seasonEvent||o.laundrySpill))&&!o.pocketed&&Math.hypot(o.x-r.x,o.y-r.y)<Math.min(190,(o.r||25)+65));}
+function onlineCanPredict(c){return !c.done&&race.countdown<=0&&performance.now()>=(c.netContactUntil||0)&&!(c.tableFalling>0)&&!c.boxTransit&&!c.onBridge&&!c.gardenCandidate&&!c.gardenFallLatched&&!c.rampEntryVisual&&!(c.bridgeExitVisual>0)&&!(c.claw>0)&&!(c.bridgeFalling>0)&&!(c.oilSpin>0)&&!(c.jump>0)&&!(c.deskExitRamp);}
+function onlineAdvanceDrive(p,c,ctl,dt){
+ const pr=c.profile,inJam=isBreakfast()&&jamHit(p,jamPatch);p.jam=inJam?.85:Math.max(0,p.jam-dt);
+ const seasonSurface=isSeason()?DR.surface({p:p.p,routeStableP:p.p}):{speed:1,grip:1};const vmax=pr.max*seasonSurface.speed,acc=pr.acc*(p.jam>0?.4:1),boost=p.boost>0;p.boost=Math.max(0,p.boost-dt);p.slip=Math.max(0,p.slip-dt);p.miss=Math.max(0,p.miss-dt);
+ ctl=K.r45Control(p.speed,ctl,c.profile);
+ p.speed=stepDriveSpeed(p.speed,ctl,dt,{max:vmax,acc,gripFactor:pr.gripFactor,brakeFactor:pr.brakeFactor},boost&&p.jam<=0);
+ if(p.jam>0)p.speed=Math.sign(p.speed)*Math.min(Math.abs(p.speed),Math.max(Math.max(54,vmax*.46),Math.abs(p.speed)-385*dt));
+ if(p.miss>0)p.speed=Math.sign(p.speed)*Math.min(Math.abs(p.speed),100);
+ const exit=Math.max(0,p.exit||0),dur=isDesk()?DR.exitAssistDuration:BR.exitAssistDuration;
+ if(exit>0&&p.speed>0){const u=clamp(1-exit/dur,0,1);p.speed=Math.min(p.speed,vmax*(.40+.60*u*u*(3-2*u)));}
+ const nearest=!isBreakfast()?nearestTrackWindow(p,points,p.p,.047):nearestCourse(p,points);if(Number.isFinite(nearest.p)&&!nearest.shortcut)p.p=nearest.p;const surface=offTrackDynamics(nearest.distance);
+ if(surface.outside)p.speed*=Math.max(.93,1-(1-surface.speedFactor)*dt*1.9);
+ const bathGrip=isBath()?Bath.wetGrip(p):1,oldA=p.a;
+ if(isBath()&&p.speed>0)p.speed=Math.max(0,p.speed-95*Bath.gradeAt(p.p)*dt);
+ const turn=pr.turn*(.24+clamp(Math.abs(p.speed)/160,0,1)*.76)*(p.slip>0?.38:1)*surface.grip*bathGrip*seasonSurface.grip*(pr.gripFactor||1);
+ if(exit>0&&p.speed>0&&!ctl.brake&&!ctl.pedal){const blend=clamp(1-exit/dur,0,1),target=(isDesk()?D:B).tangent(p.p+.005),corr=clamp(angleDiff(target,p.a),-.55,.55);p.a+=corr*Math.min(1,dt*4*(1-blend)*(1-.65*Math.min(1,Math.abs(ctl.steer))));p.a+=ctl.steer*turn*(.65+.35*blend)*dt;}else p.a+=ctl.steer*turn*(p.speed>=0?1:-.7)*dt;
+ p.exit=Math.max(0,exit-dt);p.a+=p.hitYaw*dt;p.hitYaw*=Math.exp(-4*dt);
+ if(isBath()&&bathGrip<1&&p.speed>0&&p.slip>0){const lat=Math.sin(oldA-p.a)*p.speed*(1-bathGrip)*1.35;p.svx-=Math.sin(p.a)*lat;p.svy+=Math.cos(p.a)*lat;const skid=Math.hypot(p.svx,p.svy),cap=Math.max(18,p.speed*.27);if(skid>cap){p.svx*=cap/skid;p.svy*=cap/skid;}}
+ const slide=Math.exp(-(p.slip>0?.95:5.6)*(pr.gripFactor||1)*(pr.stabilityFactor||1)*bathGrip*dt);if(p.speed>0&&!(p.slip>0)){const skid=K.r45Skid(p.svx,p.svy,oldA,p.a,p.speed,surface.grip*bathGrip*(typeof seasonSurface==="undefined"?1:seasonSurface.grip)*(pr.gripFactor||1),pr.stabilityFactor,dt);p.svx=skid.x;p.svy=skid.y;}else{p.svx*=slide;p.svy*=slide;}
+ p.x+=(Math.cos(p.a)*p.speed+p.hvx+p.svx)*dt;p.y+=(Math.sin(p.a)*p.speed+p.hvy+p.svy)*dt;const hit=Math.exp(-6*(pr.stabilityFactor||1)*dt);p.hvx*=hit;p.hvy*=hit;
+}
+function onlineGuestStep(dt){
+ if(!race||race.mode!=='online')return;
+ if(!race.finished){const now=performance.now(),target=Net.playback(onlineTimeline,now,dt),debt=onlineNetStats.server?.debtMs??0;
+  const localTarget=Net.localPlayback(onlineTimeline,now,onlineRttMs,dt,debt),latest=(onlineTimeline.lastTick??0)*1000/60;
+  onlineHold('remote',target!==null&&target>=latest+99,{reserveMs:onlineTimeline.reserve,debtMs:debt});onlineRenderEnvironment(target);
+  for(const c of race.cars){if(c.netX===undefined)continue;const stale=now-c.netAt>350||!!onlineResumeUntil;
+   if(c===race.player&&stale&&!c.done){onlineNetStats.staleFrames++;onlineTrace('stale',{ageMs:Math.round(now-c.netAt)},250);}
+   if(c===race.player&&onlineCanPredict(c)&&!stale&&c.netPrediction){const p=c.netPrediction,limit=latest+(debt>250?75:100),goal=Math.min(limit,Net.localHorizon(p.ms,localTarget,latest,dt));let remain=Math.max(0,Math.min(dt*1.25,.10,(goal-p.ms)/1000));if(dt>0){if(remain<dt*.15)onlineNetStats.predictionHeldFrames++;onlineHold('local',remain<dt*.15,{predictionMs:Math.round(p.ms-latest),debtMs:debt});}const ctl=onlineLocalInput();while(remain>1e-6){const step=Math.min(1/60,remain);onlineAdvanceDrive(p,c,ctl,step);p.ms+=step*1000;remain-=step;}
+    const correction=c.netCorrection||{x:0,y:0,a:0};Net.decay(correction,dt,Net.correctionLimit(p.speed,c.netNear));c.x=p.x+correction.x;c.y=p.y+correction.y;c.a=p.a+correction.a;c.netPoseMs=p.ms;c.netRender={...c.netFrames.at(-1)?.visual,x:c.x,y:c.y,a:c.a,speed:p.speed,jump:c.jump,onBridge:c.onBridge,tableFalling:c.tableFalling,boxTransit:c.boxTransit};continue;}
+   if(c===race.player&&stale){onlineHold('local',true,{stale:true,debtMs:debt});c.netPrediction=null;continue;}
+   const safeLocal=localTarget===null?null:Math.min(localTarget,latest+100);
+   const me=race.player?.netState,weight=c!==race.player&&me&&c.netState&&Net.groundPair(me,c.netState)?Net.nearWeight(me,c.netState):0;
+   c.netNearWeight=(c.netNearWeight||0)+(weight-(c.netNearWeight||0))*Math.min(1,dt*3.5);
+   const shared=race.player.netPoseMs??safeLocal;const desired=target===null?shared:shared===null?target:target+(shared-target)*c.netNearWeight;
+   // Do not jump the playback clock when a nearby rival enters/leaves range.
+   const remoteTarget=c.netRemoteTarget==null?desired:desired==null?c.netRemoteTarget:Net.followPlayback(c.netRemoteTarget,desired,latest+100,dt,c.netNearWeight>.25);
+   
+   const special=!!(c.onBridge||c.jump>0||c.rampEntryVisual||c.bridgeExitVisual>0||c.bridgeFalling>0||c.tableFalling>0||c.boxTransit||c.deskExitRamp);const flightExtra=c===race.player&&race.trackId==='colazione-turbo'&&!stale&&c.onBridge&&c.jump>0&&now>=(c.netContactUntil||0)&&debt<75?Net.breakfastFlightLimit(c.netFrames):100;
+   const flightTarget=flightExtra>100?Math.max(localTarget??latest,latest+Math.max(0,now-c.netAt)+Math.min(25,(onlineRttMs??90)/2)-20):localTarget;
+   const localPoseTarget=Net.localHorizon(c.netPoseMs??c.netSpecialTarget,flightTarget,latest,dt,special,flightExtra);const pose=Net.pose(c.netFrames,c===race.player?localPoseTarget:remoteTarget,c===race.player?flightExtra:100,c===race.player);if(!pose)continue;c.netRemoteTarget=remoteTarget;
+   if(c===race.player){if(dt>0){const held=c.netSpecialTarget!=null&&localPoseTarget<=c.netSpecialTarget+1e-6;onlineHold('local',held,{special:true,debtMs:debt});if(held&&!c.done&&race.countdown<=0)onlineNetStats.renderLocalHolds=(onlineNetStats.renderLocalHolds||0)+1;}const previousPose=Net.pose(c.netFrames,c.netSpecialTarget??c.netPoseMs??localPoseTarget,flightExtra,true)||pose;const correction=c.netSpecialCorrection??=Net.correction(c,previousPose);if(Math.hypot(correction.x,correction.y)>160){onlineNetStats.resyncs=(onlineNetStats.resyncs||0)+1;onlineTrace('localResync',{error:Math.hypot(correction.x,correction.y),special});correction.x=correction.y=correction.a=0;}c.netSpecialTarget=localPoseTarget;c.netPoseMs=localPoseTarget;Net.decay(correction,dt,Net.correctionLimit(pose.s));c.x=pose.x+correction.x;c.y=pose.y+correction.y;c.a=pose.a+correction.a;}else{const correction=c.netRemoteCorrection??={x:0,y:0,a:0};if(special)Net.limitOffset(correction,52);Net.decay(correction,dt,Net.correctionLimit(pose.s,true));c.x=pose.x+correction.x;c.y=pose.y+correction.y;c.a=pose.a+correction.a;}c.netRender={...(pose.visual||{}),x:c.x,y:c.y,a:c.a,speed:pose.s};
+  }const projected=Net.smoothVisualSeparation(race.cars,dt);if(projected.count){onlineNetStats.visualOverlapFrames++;onlineNetStats.maxVisualOverlap=Math.max(onlineNetStats.maxVisualOverlap,projected.max);}const v=race.player?.netRender,n=onlineNetStats;if(v&&dt>0&&race.countdown<=0&&!race.player.done){const last=n.lastVisual;if(last&&last.sr===race.player.shortcutRespawns&&Math.abs(v.speed)>80&&Math.abs(last.speed)>80&&dt<.05){const yaw=Math.abs(angleDiff(v.a,last.a))*180/Math.PI/dt;Net.append(n.yawRates??=[],yaw);if(yaw>360)onlineTrace('visualYaw',{degPerSec:+yaw.toFixed(1),phase:race.player.p,steer:onlineLocalInput().steer},150);const rate=Math.hypot(v.x-last.x,v.y-last.y)/(dt*Math.abs(v.speed));Net.append(n.visualRates,rate);if(rate>1.5||rate<.35)onlineTrace('visualPace',{ratio:+rate.toFixed(2),speed:+v.speed.toFixed(1),phase:race.player.p,debtMs:debt,mode:race.player.netPrediction?'predict':'interpolate',leadMs:Math.round((race.player.netPoseMs??latest)-latest),snapshotAgeMs:Math.round(now-race.player.netAt)},150);}n.lastVisual={x:v.x,y:v.y,a:v.a,speed:v.speed,sr:race.player.shortcutRespawns};}else if(race.player?.done)n.lastVisual=null;onlineGuestSendInput(false);onlineRetryItem();
+ }syncAudio();
+}
+function onlineAuthoritativeState(){
+ const cars=race.cars.map(c=>({i:c.id,x:+c.x.toFixed(2),y:+c.y.toFixed(2),a:+c.a.toFixed(5),s:+c.speed.toFixed(2),p:c.p,l:c.lapsCompleted,j:c.jump,jt:c.jumpTotal,bo:c.boost,it:c.item,d:c.done,ft:c.finishTime,tf:c.tableFalling||0,ts:c.tableSpin||0,tfi:!!c.tableFallImpact,os:c.oilSpin||0,od:c.oilSpinDir||0,wp:c.wheelPhase||0,hy:c.hitYaw||0,st:c.steer||0,svx:c.skidVX||0,svy:c.skidVY||0,sr:c.shortcutRespawns||0,pe:c.lastPenaltyReason||'',db:!!c.onBridge,de:!!c.deskExitRamp,bt:c.boxTransit||0,bp:c.boxEntryPose||null,bev:c.bridgeExitVisual||0,rev:!!c.rampEntryVisual,hvx:c.hitVX||0,hvy:c.hitVY||0,sl:c.slip||0,jm:c.jamTimer||0,ex:c.boxExitAssist||c.deskExitAssist||0,bm:c.bridgeMissPenalty||0,rb:c.rampBoosts||0,ec:c.environmentContacts||0,eb:c.environmentBallHits||0,ut:c.items_turbo||0,uo:c.items_oil||0,uc:c.items_claw||0,bf:c.bridgeFalling||0,cl:c.claw||0,ct:c.clawTarget?.id??null,gas:onlineRemoteInputs[c.id]?.gas??true,br:onlineRemoteInputs[c.id]?.brake??false}));
+ return {trackId:race.trackId,environment:window.TTREnvironmentEvents.net(race.environmentEvents,props),time:race.time,countdown:race.countdown,cars,pickups:race.pickups.map(p=>p.cool),oils:race.oils.map(o=>({x:o.x,y:o.y,t:o.t,r:o.r,owner:o.owner,phase:o.phase,deskDeck:!!o.deskDeck,bathBrushOil:!!o.bathBrushOil})),finished:race.finished,effects:race.effects.slice(-16).map(({kind,x,y,t,ttl,nx,ny,intensity})=>({kind,x,y,t,ttl,nx,ny,intensity})),bridgeEvents:(race.bridgeEvents||[]).slice(-24),recoveries:(race.recoveryHistory||[]).slice(-8).map(({car,reason,time,lap,x,y,phase})=>({car,reason,time,lap,x,y,phase}))};
+}
+
+function onlineFinish(){} // only the server decides results
+function onlineQuit(){
+ onlineCloseChoices();
+ if(race?.mode==='online'){onlinePreserveReport();perfArchiveCompleted(race);}
+ onlineCloseConnection();$('onlineModal').hidden=true;if(!race)startMenuMusic();
+ if($('pauseBtn')){$('pauseBtn').textContent='Ⅱ';$('pauseBtn').setAttribute('aria-label','Pausa');}
+}
+var r34Ranked=null,r34Match=null,r34Rating=null;
+var r35Feature=false,r35Event=null,r35EventSlot=null;
+var r38Rewards=false,r38Busy=false,r38Generation=0,r38Reward=null;
+function r38Cloud(){return window.TTRR31Cloud.create({url:window.TTR_R31_CONFIG?.url,store:localStorage});}
+async function r38Ticket(kind){if(r38Busy||r34Ranked?.busy()||!r38Rewards||!onlineEnvironmentSupported||onlineSocket?.readyState!==WebSocket.OPEN)return;const find=kind==='find_event_rewarded',room=onlineSession?.code||null;if(find?(room||onlineLobbyPending):(!r35Event?.rewarded||!room||onlineSession.started||r35Event.locked))return;const socket=onlineSocket,g=r38Generation;r38Busy=true;r35Refresh();r34RankedRefresh();try{const cloud=r38Cloud();if(!cloud.configured||!cloud.hasSession())throw Error('Accedi ad Account & Cloud per ottenere premi.');const result=await cloud.call('race/ticket');if(g!==r38Generation||socket!==onlineSocket||socket.readyState!==WebSocket.OPEN||room!==(onlineSession?.code||null)||(find&&onlineLobbyPending)||(!find&&onlineSession.started))return;if(!window.TTRR34Ranked.ticketOK(result?.ticket))throw Error('Ticket non valido');if(find){onlineLobbyPending=true;clearTimeout(onlineAckTimer);onlineAckTimer=setTimeout(()=>{if(!onlineSession&&onlineLobbyPending){onlineCloseConnection();onlineRefreshRoom();onlineStatus('Accesso evento scaduto.');}},12000);onlineSend({type:kind,ticket:result.ticket,car:Number($('onlineCar').value),capacity:Number($('onlineCapacity').value)});}else onlineSend({type:'ready',ready:true,ticket:result.ticket});}catch(e){if(g===r38Generation)onlineStatus(e.message||'Cloud non disponibile');}finally{if(g===r38Generation){r38Busy=false;onlineRefreshRoom();}}}
+function r38PaintReward(){if(!r38Reward||!race?.finished||race.mode!=='online'||!r35Event?.rewarded)return;const panel=$('screen')?.querySelector('.resultsPanel');if(!panel)return;let p=panel.querySelector('#r38Reward');if(!p){p=document.createElement('p');p.id='r38Reward';p.style.cssText='font-size:clamp(10px,1.8vh,14px);color:#ffdc42;margin:2px';panel.append(p);}p.textContent=r38Reward.error?'Premi in attesa di sincronizzazione':r38Reward.reward?'Nuova livrea sbloccata!':r38Reward.duplicate?'Risultato già registrato':r38Reward.credited?'Progresso settimanale aggiornato':'Evento non completato: nessun progresso';}
+
+function r35Refresh(){const b=$('r35EventFind');if(b){b.disabled=r38Busy||r34Ranked?.busy()||!r35Feature||!onlineEnvironmentSupported||onlineSocket?.readyState!==WebSocket.OPEN||!!onlineSession||onlineLobbyPending;b.title=b.disabled?'Evento non disponibile sul server':'Evento settimanale non classificato';}const rb=$('r38EventFind');if(rb)rb.disabled=!r38Rewards||r38Busy||r34Ranked?.busy()||!onlineEnvironmentSupported||onlineSocket?.readyState!==WebSocket.OPEN||!!onlineSession||onlineLobbyPending||!r38Cloud().configured||!r38Cloud().hasSession();if(r38Busy&&r35Event?.rewarded)$('onlineReady').disabled=true;if(r35Event&&onlineSession){$('onlineTrack').disabled=true;$('onlineCapacity').disabled=true;if(r35Event.forcedCar!==null||r35Event.locked)$('onlineCar').disabled=true;onlineRefreshCapacity();onlineSyncSelectors();}let info=$('r35EventInfo');if(!info&&$('onlineMembers')){info=document.createElement('p');info.id='r35EventInfo';info.style.cssText='font-size:clamp(10px,2.1vh,14px);color:#ffdc42;margin:3px 0;text-align:center';$('onlineMembers').before(info);}if(info){info.hidden=!r35Event||!onlineSession||!!onlineSession.started;info.textContent=r35Event?r35Event.name+' · Gara '+r35Event.leg+'/'+r35Event.legs+' · '+(r35Event.pure?'Nessun power-up':'Tutti i power-up')+(r35Event.rewarded?' · Premi account':' · Ospiti, senza premi'):'';}}
+function r35PaintResult(){if(!r35Event?.result||!race?.finished||race.mode!=='online')return;const text=window.TTRR35Events.resultText(r35Event,r35EventSlot);const panel=$('screen')?.querySelector('.resultsPanel');if(!panel||!text)return;let p=panel.querySelector('#r35EventResult');if(!p){p=document.createElement('p');p.id='r35EventResult';p.style.cssText='font-size:clamp(10px,1.8vh,14px);margin:2px 0;color:#ffdc42;text-align:center';panel.append(p);}p.textContent=text;let b=panel.querySelector('#r35Standings');if(!b){b=document.createElement('button');b.type='button';b.id='r35Standings';b.className='btn secondary';b.textContent='CLASSIFICA EVENTO';(panel.querySelector('.menu-row')||panel).append(b);}const event=r35Event,members=onlineSession?.grid||onlineSession?.members||[];b.onclick=()=>window.TTRR35Events.showStandings(event,members,r35EventSlot);const back=$('r24ReturnLobby');if(back)back.textContent=r35Event.result.final?'CONCLUDI EVENTO':'PROSSIMA MANCHE';}
+
+function r34PaintRating(){if(!r34Match||r34Rating?.match!==r34Match||!race?.finished||race.mode!=='online')return;const host=$('screen')?.querySelector('.resultsPanel');if(!host)return;let e=host.querySelector('#r34Rating');if(!e){e=document.createElement('p');e.id='r34Rating';host.append(e);}const d=r34Rating;e.textContent=d.void?'Gara non classificata: sostituzione temporanea CPU':d.error?'Classifica: risultato in attesa di sincronizzazione':Number.isFinite(d.rating)&&Number.isFinite(d.delta)?`Rating ${d.rating} RP (${d.delta>=0?'+':''}${d.delta})`:'Risultato registrato; consulta il profilo.';}
+function r34RankedRefresh(){const b=$('r34RankedFind');if(b){b.disabled=r38Busy||!r34Ranked?.available()||!!onlineSession||onlineLobbyPending;b.title=b.disabled?'Richiede account, connessione e server classificato':'Gara classificata';}const r=$('onlineReady');if(r&&r34Ranked?.ranked())r.disabled=r34Ranked.busy()||!onlineEnvironmentSupported||!!onlineResumeUntil||onlineSocket?.readyState!==WebSocket.OPEN||!onlineSession||!!onlineSession.started;}
+var r40Feature=false,r40RankFeature=false;
+const r40Text=()=>({it:['Eliminazione','Elim. classificata','Punti','Fuori gara','Manche'],en:['Elimination','Ranked elimination','Points','Eliminated','Round'],es:['Eliminación','Elim. clasificatoria','Puntos','Eliminado','Manga'],fr:['Élimination','Élim. classée','Points','Éliminé','Manche'],de:['Eliminierung','Rang-Eliminierung','Punkte','Ausgeschieden','Runde'],pt:['Eliminação','Elim. competitiva','Pontos','Eliminado','Manga']}[window.TTRI18N.getLang()]||['Elimination','Ranked elimination','Points','Eliminated','Round']);
+function r40Clear(){const b=$('r40Scores');if(b)b.remove();}
+function r40Apply(e){if(!race||!e||!Array.isArray(e.points)||e.points.length!==race.cars.length||!Array.isArray(e.active)||!e.camera||![e.camera.x,e.camera.y,e.camera.halfW,e.camera.halfH].every(Number.isFinite)||e.camera.halfW<=0||e.camera.halfH<=0||!Number.isInteger(e.round))return;const old=race.r40Elimination;race.r40Elimination=e;for(const c of race.cars)c.eliminated=!e.active.includes(c.id);const changed=!old||old.round!==e.round||old.phase!==e.phase||old.active.join(',')!==e.active.join(',')||old.points.join(',')!==e.points.join(',');if(!changed)return;if(old&&old.phase!==e.phase&&e.phase==='celebration'&&e.points[e.winner]<e.goal)SND.sfx('elimPoint');let b=$('r40Scores');if(!b){b=document.createElement('div');b.id='r40Scores';b.style.cssText='position:fixed;top:3%;left:50%;transform:translateX(-50%);z-index:10;display:flex;gap:6px;pointer-events:none;color:#ffdc42;background:#17132bd9;border-radius:8px;padding:4px 8px;font:bold 12px system-ui';document.body.append(b);}b.textContent=r40Text()[4]+' '+e.round+' · '+e.points.map((n,i)=>(i===race.player.id?'TU':('P'+(i+1)))+': '+n+(e.active.includes(i)?'':' ×')).join('  ');}
+function r40Refresh(){for(const [id,feature] of [['r40EliminationFind',r40Feature],['r40RankEliminationFind',r40RankFeature&&r34Ranked?.available()]]){const b=$(id);if(b)b.disabled=!feature||r38Busy||r34Ranked?.busy()||!!onlineSession||onlineLobbyPending||!onlineEnvironmentSupported||onlineSocket?.readyState!==WebSocket.OPEN;}if(window.TTRR41FocusElimination&&onlineEnvironmentSupported){window.TTRR41FocusElimination=false;const b=$('r40EliminationFind');if(b&&!b.disabled)b.focus();else onlineStatus(window.TTRI18N.ui('Eliminazione casuale o classificata · verifica nella lobby'));}}
+function onlineWire(){
+ window.TTRR24Live?.init({send:onlineSend,open:onlineOpenPanel,quit:onlineQuit,sync:onlineSyncSelectors,returnLobby:()=>{if(!onlineSession||onlineSession.career||!race?.finished)return;mainMenu(true);onlineOpenPanel(false);onlineStatus('Attesa del rientro degli altri piloti…');onlineSend({type:'return_lobby'});}});
+ onlineWireSelectors();
+ for(const b of $('onlineCapacityButtons').querySelectorAll('button'))b.onclick=()=>onlineChooseCapacity(Number(b.dataset.capacity));
+ $('onlineClose').onclick=()=>{onlineQuit();window.TTRR44Embedded?.leave();};
+ $('onlineCreate').onclick=()=>onlineConnect('create');if($('r45CpuDifficulty'))$('r45CpuDifficulty').onchange=e=>{if(onlineSession?.organizer&&!onlineSession.public&&!onlineSession.started)onlineSend({type:'cpu_difficulty',value:e.target.value});};
+ $('onlineJoin').onclick=()=>onlineConnect('join');
+ $('onlinePublic').onclick=()=>onlineConnect('find_public');
+ const r34Cloud=()=>window.TTRR31Cloud.create({url:window.TTR_R31_CONFIG?.url,store:localStorage});
+ const r34API={get configured(){return r34Cloud().configured;},hasSession:()=>r34Cloud().hasSession(),call:(...args)=>r34Cloud().call(...args)};
+ const r34Button=document.createElement('button');r34Button.id='r34RankedFind';r34Button.type='button';r34Button.textContent='Classificata';r34Button.disabled=true;$('onlinePublic').after(r34Button);const r35Button=document.createElement('button');r35Button.type='button';r35Button.id='r35EventFind';r35Button.textContent='Evento';r35Button.disabled=true;r34Button.after(r35Button);r35Button.textContent='Evento ospiti';r35Button.onclick=()=>{if(r35Feature&&!r35Button.disabled)onlineConnect('find_event');};const rb=document.createElement('button');rb.id='r38EventFind';rb.type='button';rb.textContent='Evento premi';rb.disabled=true;r35Button.after(rb);rb.onclick=()=>r38Ticket('find_event_rewarded');const eb=document.createElement('button');eb.id='r40EliminationFind';eb.type='button';eb.textContent=r40Text()[0];eb.disabled=true;rb.after(eb);eb.onclick=()=>{if(!eb.disabled)onlineConnect('find_elimination');};const er=document.createElement('button');er.id='r40RankEliminationFind';er.type='button';er.textContent=r40Text()[1];er.disabled=true;eb.after(er);er.onclick=()=>{if(!er.disabled)r34Ranked.find({car:Number($('onlineCar').value),capacity:Number($('onlineCapacity').value),elimination:true});};
+ r34Ranked=window.TTRR34Ranked.create({cloud:r34API,context:()=>({socket:onlineSocket,connected:onlineEnvironmentSupported&&onlineSocket?.readyState===WebSocket.OPEN,room:onlineSession?.code||null,started:!!onlineSession?.started,pending:onlineLobbyPending}),status:onlineStatus,onChange:()=>{r34RankedRefresh();r40Refresh();},send:msg=>{if(msg.type==='find_ranked'||msg.type==='find_ranked_elimination'){onlineLobbyPending=true;onlineStatus('Accesso classificato…');clearTimeout(onlineAckTimer);onlineAckTimer=setTimeout(()=>{if(onlineLobbyPending&&!onlineSession){onlineCloseConnection();onlineRefreshRoom();onlineStatus('Accesso classificato scaduto. Riprova.');}},12000);}onlineSend(msg);}});
+ r34Button.onclick=()=>{if(!r38Busy)r34Ranked.find({car:Number($('onlineCar').value),capacity:Number($('onlineCapacity').value)});};
+ $('onlineReady').onclick=()=>{const p=onlineSession?.members[onlineSession.slot];if(!p)return;if(r34Ranked.ranked()){r34Ranked.ready(!p.ready);return;}if(r35Event?.rewarded&&!r35Event.locked&&!p.ready){r38Ticket('ready');return;}onlineSend({type:'ready',ready:!p.ready});};
+ $('onlineStart').onclick=()=>{if(!onlineEnvironmentSupported){onlineStatus('Server non aggiornato: richiesto R22C.1-candidate.');return;}onlineSend({type:'start',track:$('onlineTrack').value});};
+ $('onlineLeave').onclick=()=>{onlineQuit();if(window.TTRR44Embedded?.enabled)onlineOpenPanel(false);onlineRefreshRoom();onlineStatus('Hai lasciato la sala.')};
+ $('onlineCar').onchange=()=>{if(onlineSession)onlineSend({type:'car',car:Number($('onlineCar').value)});};
+ $('onlineTrack').onchange=()=>{if(onlineSession?.organizer&&!onlineSession.started)onlineSend({type:'track',track:$('onlineTrack').value});};
+ $('onlineCopy').onclick=async()=>{const code=onlineSession?.code;if(!code)return;const b=$('onlineCopy'),fld=$('onlineCode');fld.value=code;if(document.activeElement===fld)fld.blur();const words={it:['CODICE COPIATO','Copia non disponibile. Codice: '],en:['CODE COPIED','Copy unavailable. Code: '],es:['CÓDIGO COPIADO','Copia no disponible. Código: '],de:['CODE KOPIERT','Kopieren nicht verfügbar. Code: '],fr:['CODE COPIÉ','Copie indisponible. Code : '],pt:['CÓDIGO COPIADO','Cópia indisponível. Código: ']}[I18N.getLang()]||['CODE COPIED','Copy unavailable. Code: '];const original=b.dataset.rc39CopyLabel||b.textContent;b.dataset.rc39CopyLabel=original;try{if(!navigator.clipboard?.writeText)throw Error('clipboard');await navigator.clipboard.writeText(code);if(onlineSession?.code!==code)return;b.textContent=words[0];clearTimeout(b.rc39CopyTimer);b.rc39CopyTimer=setTimeout(()=>{if(b.isConnected)b.textContent=original;},1800);}catch(_){onlineStatus(words[1]+code);}};
+}
+
+const keys={};
+
+const keyDefaults={left:['ArrowLeft','KeyA'],right:['ArrowRight','KeyD'],brake:['ArrowDown','KeyS'],power:['KeyE','Enter'],pause:['Escape']};
+const keyLabels={left:'Sinistra',right:'Destra',brake:'Freno / Retromarcia',power:'Power-up',pause:'Pausa'};
+let keyMap=JSON.parse(JSON.stringify(keyDefaults));
+const allowedKey=k=>typeof k==='string'&&/^(Arrow(Left|Right|Up|Down)|Key[A-Z]|Digit[0-9]|Space|Enter|Escape|Numpad[0-9])$/.test(k);
+try{const m=JSON.parse(localStorage.getItem('ttr_keys_v1')||'null');if(m&&Object.keys(keyDefaults).every(k=>Array.isArray(m[k])&&m[k].length===keyDefaults[k].length&&m[k].every(allowedKey))&&new Set(Object.keys(keyDefaults).flatMap(k=>m[k])).size===Object.keys(keyDefaults).flatMap(k=>m[k]).length)keyMap=Object.fromEntries(Object.keys(keyDefaults).map(k=>[k,m[k]]));}catch(_){}
+const keyDown=action=>!!keyMap[action]?.some(k=>keys[k]);
+window.TTRKeyboard={down:keyDown};

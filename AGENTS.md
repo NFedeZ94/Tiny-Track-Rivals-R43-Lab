@@ -8,3 +8,7 @@
 - Changes to a shared module must be tested in every mapped consumer. A new file needs an explicit runtime-map entry. If intentionally diverging a previously shared file, split its source mapping in a reviewed PR. Do not replace divergent variants merely because their names match.
 - Never access production user data, copy credentials, modify Altare or publish Pages from cleanup PRs. Use isolated temporary data, local tests and explicit approval for releases.
 - Run build and inherited browser suite; do not lower test thresholds to obtain green CI. Report manual iPhone/Samsung and online limitations truthfully.
+
+## CLEAN07A source fragments
+
+For split runtime files, edit the ordered `parts` listed in `config/runtime-map.json`; the `source` field is a logical identifier, not a physical file in these entries. See `docs/CLEAN07A.md`. Do not format or execute fragments individually.
