@@ -1370,8 +1370,8 @@
       "source": "src/server/race/server.js",
       "target": "race/server.js",
       "mode": "100644",
-      "sha256": "768b599feab53e54ed2aa638d56d190f1de727c922667a7a153deb71cea225d3",
-      "bytes": 64888
+      "sha256": "97d8fea4909158ed3ea1608e9a84f710663c94eb6d3230bd66d3892ba17f6b28",
+      "bytes": 22813
     },
     {
       "source": "src/server/race/snapshot-binary-fast.cjs",
@@ -15104,6 +15104,71 @@
       "mode": "100644",
       "sha256": "b3d8dc82d6bb3bbc6c412ccdf34ab95f5df0bee5f75d7455ae10d0ea3ffaa39d",
       "bytes": 10428
+    },
+    {
+      "source": "src/server/race/service/admission.cjs",
+      "target": "race/service/admission.cjs",
+      "mode": "100644",
+      "sha256": "1480090f73441fe7a02b34b85b77e6ac1a26ccffeb2653914727218eb622a0a4",
+      "bytes": 8039
+    },
+    {
+      "source": "src/server/race/service/certified-career.cjs",
+      "target": "race/service/certified-career.cjs",
+      "mode": "100644",
+      "sha256": "51216e7b9c6f3d37683a5992ec86014fa8ce95a5159e47851fa28d6bcacb0b94",
+      "bytes": 4416
+    },
+    {
+      "source": "src/server/race/service/http-endpoints.cjs",
+      "target": "race/service/http-endpoints.cjs",
+      "mode": "100644",
+      "sha256": "bfe39f4121670dcda8e2524dd6e1dd99c8d44295b30937779b9794a331699763",
+      "bytes": 6071
+    },
+    {
+      "source": "src/server/race/service/messages.cjs",
+      "target": "race/service/messages.cjs",
+      "mode": "100644",
+      "sha256": "f324c4209345b50b49dd665b6a6d0afc2065952bc4a49ae91f6f36a9f230c45c",
+      "bytes": 15853
+    },
+    {
+      "source": "src/server/race/service/race-lifecycle.cjs",
+      "target": "race/service/race-lifecycle.cjs",
+      "mode": "100644",
+      "sha256": "4f17892a6b49f96d0b2b7b62ba113c88284a33d3553e9f1ba0fa2999b557f0fa",
+      "bytes": 6061
+    },
+    {
+      "source": "src/server/race/service/ranked-events.cjs",
+      "target": "race/service/ranked-events.cjs",
+      "mode": "100644",
+      "sha256": "fe5382271754958fb136719fbb6187b552da817387e71025621cad253f413817",
+      "bytes": 15115
+    },
+    {
+      "source": "src/server/race/service/rooms-and-queue.cjs",
+      "target": "race/service/rooms-and-queue.cjs",
+      "mode": "100644",
+      "sha256": "598947ad79a7b964d2bc826ed8f48fcb78258c0aa32227b868abd65475c5260a",
+      "bytes": 20832
+    },
+    {
+      "source": "src/server/race/service/scheduler.cjs",
+      "target": "race/service/scheduler.cjs",
+      "mode": "100644",
+      "sha256": "d12d7dcc6b43f09b2f2a1c862ee0d443d90994c019331758f91176219c8709ff",
+      "bytes": 12821
+    },
+    {
+      "source": "src/server/race/service/snapshots-and-network.cjs",
+      "target": "race/service/snapshots-and-network.cjs",
+      "mode": "100644",
+      "sha256": "29dc8751ea0a8ff0f1eb2813dd72718cc3d51e9ed27bd9529e573759d28fa5b0",
+      "bytes": 6210
     }
-  ]
+  ],
+  "baselineRevision": "FASE1-race-server-modules",
+  "baselineParentCommit": "0d88db0f8d8622e5c21587e42896d7b9304e498d"
 }

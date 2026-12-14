@@ -1,0 +1,1131 @@
+{
+  "status": "PASS",
+  "base": "0d88db0f8d8622e5c21587e42896d7b9304e498d",
+  "before": {
+    "unit": {
+      "tests": 47,
+      "pass": 47,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    "server": {
+      "race-default": {
+        "total": 74,
+        "passed": 74,
+        "failed": 0,
+        "ok": true
+      },
+      "race-extra": {
+        "total": 31,
+        "passed": 31,
+        "failed": 0,
+        "ok": true
+      },
+      "race-all": {
+        "total": 105,
+        "passed": 105,
+        "failed": 0,
+        "ok": true
+      },
+      "gateway": {
+        "total": 1,
+        "passed": 1,
+        "failed": 0,
+        "ok": true
+      },
+      "online-r45": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "ok": true
+      },
+      "golden": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "ok": true
+      }
+    }
+  },
+  "after": {
+    "unit": {
+      "tests": 47,
+      "pass": 47,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "cancelled": 0
+    },
+    "server": {
+      "race-default": {
+        "total": 74,
+        "passed": 74,
+        "failed": 0,
+        "ok": true
+      },
+      "race-extra": {
+        "total": 31,
+        "passed": 31,
+        "failed": 0,
+        "ok": true
+      },
+      "race-all": {
+        "total": 105,
+        "passed": 105,
+        "failed": 0,
+        "ok": true
+      },
+      "gateway": {
+        "total": 1,
+        "passed": 1,
+        "failed": 0,
+        "ok": true
+      },
+      "online-r45": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "ok": true
+      },
+      "golden": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "ok": true
+      }
+    }
+  },
+  "testNamesUnchanged": true,
+  "modules": {
+    "extracted": 56,
+    "modules": [
+      {
+        "module": "race/service/admission.cjs",
+        "responsibility": "WebSocket origin/path/capacity guard, account admission and moderation",
+        "functions": [
+          "rejectWs",
+          "allowedCar",
+          "moderationReady",
+          "accountInUse",
+          "casualAdmission",
+          "handleUpgrade"
+        ],
+        "dependencies": [
+          "BUILD",
+          "CAP",
+          "MAX_PEERS",
+          "PROTOCOL",
+          "RELEASE",
+          "ROSTER",
+          "RULESET",
+          "Ranked",
+          "TRACKS",
+          "acceptWebSocket",
+          "allowNoOrigin",
+          "allowed",
+          "cancelRound",
+          "closing",
+          "depart",
+          "detach",
+          "eliminationEnabled",
+          "error",
+          "eventRewardsEnabled",
+          "eventsEnabled",
+          "lastWsLog",
+          "peers",
+          "publish",
+          "rankedHost",
+          "receive",
+          "removeStart",
+          "requireRegistered",
+          "resumeMs",
+          "rooms",
+          "send",
+          "unqueue",
+          "wsAdmission"
+        ]
+      },
+      {
+        "module": "race/service/rooms-and-queue.cjs",
+        "responsibility": "Room lifecycle, public lobby voting, queue, reconnection and player membership",
+        "functions": [
+          "active",
+          "members",
+          "roomState",
+          "publicVote",
+          "freshVote",
+          "removeStart",
+          "canJoin",
+          "allReady",
+          "createRoom",
+          "listRooms",
+          "queueStatus",
+          "unqueue",
+          "enqueue",
+          "openPublic",
+          "drainQueues",
+          "cancelRound",
+          "beginVote",
+          "requestStart",
+          "finishRound",
+          "publish",
+          "closeRoom",
+          "depart",
+          "roomCode",
+          "join",
+          "detach",
+          "resume"
+        ],
+        "dependencies": [
+          "ALPHABET",
+          "Automation",
+          "BUILD",
+          "Events",
+          "MAX_ACTIVE",
+          "MAX_QUEUE",
+          "MAX_ROOMS",
+          "Ranked",
+          "TRACKS",
+          "allowedCar",
+          "broadcast",
+          "chooseCandidates",
+          "counters",
+          "crypto",
+          "engineFail",
+          "error",
+          "eventClock",
+          "peers",
+          "queue",
+          "readyToRun",
+          "requireRegistered",
+          "resumeMs",
+          "rooms",
+          "send",
+          "sendDiagnostics",
+          "sessions",
+          "startQueue",
+          "voteMs"
+        ]
+      },
+      {
+        "module": "race/service/race-lifecycle.cjs",
+        "responsibility": "Admission to the simulation, grid allocation, loading barrier and engine failure handling",
+        "functions": [
+          "processStarts",
+          "canStart",
+          "engineFail",
+          "readyToRun",
+          "gridPlayers",
+          "startRace"
+        ],
+        "dependencies": [
+          "Automation",
+          "BUILD",
+          "Events",
+          "Grid",
+          "MAX_ACTIVE",
+          "SNAPSHOT",
+          "active",
+          "allReady",
+          "broadcast",
+          "cancelRound",
+          "closeRoom",
+          "counters",
+          "cpuStats",
+          "crypto",
+          "eventClock",
+          "factory",
+          "hostMetrics",
+          "lastRaceAdmission",
+          "members",
+          "moderationReady",
+          "performance",
+          "prepareRanked",
+          "prepareRewardedEvent",
+          "publish",
+          "removeStart",
+          "rooms",
+          "snapshotPhase",
+          "startQueue"
+        ]
+      },
+      {
+        "module": "race/service/ranked-events.cjs",
+        "responsibility": "Ranked and rewarded-event admission, preparation and settlement",
+        "functions": [
+          "findRanked",
+          "rankedReady",
+          "prepareRanked",
+          "settleRanked",
+          "findRewardedEvent",
+          "prepareRewardedEvent",
+          "settleRewardedEvent"
+        ],
+        "dependencies": [
+          "CAP",
+          "EventReward",
+          "Events",
+          "MAX_ROOMS",
+          "ROSTER",
+          "Ranked",
+          "TRACKS",
+          "accountInUse",
+          "allReady",
+          "allowedCar",
+          "beginVote",
+          "canJoin",
+          "cancelRound",
+          "createRoom",
+          "enqueue",
+          "error",
+          "eventClock",
+          "eventRewardsEnabled",
+          "eventsEnabled",
+          "join",
+          "openPublic",
+          "peers",
+          "processStarts",
+          "publish",
+          "rankedHost",
+          "requireRegistered",
+          "rooms",
+          "send"
+        ]
+      },
+      {
+        "module": "race/service/certified-career.cjs",
+        "responsibility": "Certified career admission and settlement; existing policy unchanged",
+        "functions": [
+          "startCertified",
+          "settleCertified"
+        ],
+        "dependencies": [
+          "CAP",
+          "MAX_ROOMS",
+          "ROSTER",
+          "RULESET",
+          "Ranked",
+          "TRACKS",
+          "accountInUse",
+          "allowedCar",
+          "closeRoom",
+          "createRoom",
+          "error",
+          "join",
+          "processStarts",
+          "rankedHost",
+          "requestStart",
+          "requireRegistered",
+          "rooms",
+          "send"
+        ]
+      },
+      {
+        "module": "race/service/messages.cjs",
+        "responsibility": "Inbound message validation, rate limit, R45 ruleset and command dispatch",
+        "functions": [
+          "receive",
+          "error"
+        ],
+        "dependencies": [
+          "CAP",
+          "Events",
+          "MAX_ROOMS",
+          "ROSTER",
+          "RULESET",
+          "TRACKS",
+          "allReady",
+          "allowedCar",
+          "beginVote",
+          "canJoin",
+          "cancelRound",
+          "casualAdmission",
+          "casualAdmissions",
+          "clamp",
+          "counters",
+          "createRoom",
+          "depart",
+          "drainQueues",
+          "eliminationEnabled",
+          "enqueue",
+          "eventClock",
+          "eventsEnabled",
+          "findRanked",
+          "findRewardedEvent",
+          "finishRound",
+          "hostMetrics",
+          "join",
+          "listRooms",
+          "openPublic",
+          "performance",
+          "processStarts",
+          "publish",
+          "queue",
+          "rankedReady",
+          "readyToRun",
+          "removeStart",
+          "requestStart",
+          "requireRegistered",
+          "resultMs",
+          "resume",
+          "rooms",
+          "send",
+          "startQueue",
+          "unqueue"
+        ]
+      },
+      {
+        "module": "race/service/snapshots-and-network.cjs",
+        "responsibility": "JSON/binary snapshot selection, fanout, backpressure and diagnostic messages",
+        "functions": [
+          "send",
+          "broadcast",
+          "sendDiagnostics",
+          "broadcastSnapshot"
+        ],
+        "dependencies": [
+          "Binary",
+          "SNAPSHOT_FAST",
+          "SNAPSHOT_HZ",
+          "Wire",
+          "asBinaryBuffer",
+          "compactNumber",
+          "compactRaceDiagnostics",
+          "compactSnapshots",
+          "hostMetrics",
+          "performance"
+        ]
+      },
+      {
+        "module": "race/service/scheduler.cjs",
+        "responsibility": "Per-room scheduler, physics-step accounting, snapshot deadlines and finish handling",
+        "functions": [
+          "visitRoom"
+        ],
+        "dependencies": [
+          "Automation",
+          "DT",
+          "Events",
+          "Grid",
+          "PACED",
+          "Ranked",
+          "SNAPSHOT",
+          "SNAPSHOT_HZ",
+          "allReady",
+          "broadcast",
+          "broadcastSnapshot",
+          "cancelRound",
+          "closeRoom",
+          "counters",
+          "cpuStats",
+          "crypto",
+          "depart",
+          "engineFail",
+          "finishRound",
+          "gridPlayers",
+          "hostMetrics",
+          "performance",
+          "publish",
+          "rankedHost",
+          "requestStart",
+          "resultMs",
+          "rooms",
+          "sendDiagnostics",
+          "settleCertified",
+          "settleRanked",
+          "settleRewardedEvent",
+          "snapshotDeadline",
+          "spinMs",
+          "weightedDraw"
+        ]
+      },
+      {
+        "module": "race/service/http-endpoints.cjs",
+        "responsibility": "HTTP health, availability, test page and HTTP response headers",
+        "functions": [
+          "availability",
+          "handleHttp"
+        ],
+        "dependencies": [
+          "BUILD",
+          "HOSTING_REVISION",
+          "MAX_ACTIVE",
+          "MAX_PEERS",
+          "MAX_QUEUE",
+          "MAX_ROOMS",
+          "PACED",
+          "PROTOCOL",
+          "RELEASE",
+          "ROOM_SLICE_MS",
+          "RULESET",
+          "SNAPSHOT_FAST",
+          "SNAPSHOT_HZ",
+          "TRACKS",
+          "active",
+          "allowed",
+          "availabilityAt",
+          "availabilityCache",
+          "canJoin",
+          "canStart",
+          "closing",
+          "compactSnapshots",
+          "counters",
+          "cpuQuota",
+          "eliminationEnabled",
+          "eventRewardsEnabled",
+          "eventsEnabled",
+          "fs",
+          "hostMetrics",
+          "path",
+          "peers",
+          "performance",
+          "queue",
+          "raceDirectory",
+          "rankedHost",
+          "resumeMs",
+          "rooms",
+          "startQueue",
+          "wsAdmission"
+        ]
+      }
+    ],
+    "liveBindings": [
+      {
+        "name": "wsAdmission",
+        "mutable": false
+      },
+      {
+        "name": "lastWsLog",
+        "mutable": false
+      },
+      {
+        "name": "ROSTER",
+        "mutable": false
+      },
+      {
+        "name": "requireRegistered",
+        "mutable": true
+      },
+      {
+        "name": "rankedHost",
+        "mutable": true
+      },
+      {
+        "name": "rooms",
+        "mutable": false
+      },
+      {
+        "name": "removeStart",
+        "mutable": false
+      },
+      {
+        "name": "send",
+        "mutable": false
+      },
+      {
+        "name": "depart",
+        "mutable": false
+      },
+      {
+        "name": "cancelRound",
+        "mutable": false
+      },
+      {
+        "name": "publish",
+        "mutable": false
+      },
+      {
+        "name": "peers",
+        "mutable": false
+      },
+      {
+        "name": "error",
+        "mutable": false
+      },
+      {
+        "name": "Ranked",
+        "mutable": false
+      },
+      {
+        "name": "receive",
+        "mutable": false
+      },
+      {
+        "name": "closing",
+        "mutable": true
+      },
+      {
+        "name": "allowNoOrigin",
+        "mutable": true
+      },
+      {
+        "name": "allowed",
+        "mutable": false
+      },
+      {
+        "name": "MAX_PEERS",
+        "mutable": false
+      },
+      {
+        "name": "acceptWebSocket",
+        "mutable": false
+      },
+      {
+        "name": "unqueue",
+        "mutable": false
+      },
+      {
+        "name": "detach",
+        "mutable": false
+      },
+      {
+        "name": "RELEASE",
+        "mutable": false
+      },
+      {
+        "name": "RULESET",
+        "mutable": false
+      },
+      {
+        "name": "PROTOCOL",
+        "mutable": false
+      },
+      {
+        "name": "BUILD",
+        "mutable": false
+      },
+      {
+        "name": "TRACKS",
+        "mutable": false
+      },
+      {
+        "name": "CAP",
+        "mutable": false
+      },
+      {
+        "name": "resumeMs",
+        "mutable": true
+      },
+      {
+        "name": "eventsEnabled",
+        "mutable": true
+      },
+      {
+        "name": "eventRewardsEnabled",
+        "mutable": true
+      },
+      {
+        "name": "eliminationEnabled",
+        "mutable": true
+      },
+      {
+        "name": "Events",
+        "mutable": false
+      },
+      {
+        "name": "startQueue",
+        "mutable": false
+      },
+      {
+        "name": "queue",
+        "mutable": false
+      },
+      {
+        "name": "chooseCandidates",
+        "mutable": false
+      },
+      {
+        "name": "allowedCar",
+        "mutable": false
+      },
+      {
+        "name": "MAX_ROOMS",
+        "mutable": false
+      },
+      {
+        "name": "MAX_ACTIVE",
+        "mutable": false
+      },
+      {
+        "name": "MAX_QUEUE",
+        "mutable": false
+      },
+      {
+        "name": "eventClock",
+        "mutable": true
+      },
+      {
+        "name": "voteMs",
+        "mutable": true
+      },
+      {
+        "name": "sessions",
+        "mutable": false
+      },
+      {
+        "name": "broadcast",
+        "mutable": false
+      },
+      {
+        "name": "sendDiagnostics",
+        "mutable": false
+      },
+      {
+        "name": "engineFail",
+        "mutable": false
+      },
+      {
+        "name": "readyToRun",
+        "mutable": false
+      },
+      {
+        "name": "ALPHABET",
+        "mutable": false
+      },
+      {
+        "name": "crypto",
+        "mutable": false
+      },
+      {
+        "name": "Automation",
+        "mutable": false
+      },
+      {
+        "name": "counters",
+        "mutable": false
+      },
+      {
+        "name": "allReady",
+        "mutable": false
+      },
+      {
+        "name": "moderationReady",
+        "mutable": false
+      },
+      {
+        "name": "prepareRewardedEvent",
+        "mutable": false
+      },
+      {
+        "name": "prepareRanked",
+        "mutable": false
+      },
+      {
+        "name": "lastRaceAdmission",
+        "mutable": true
+      },
+      {
+        "name": "performance",
+        "mutable": false
+      },
+      {
+        "name": "active",
+        "mutable": false
+      },
+      {
+        "name": "hostMetrics",
+        "mutable": false
+      },
+      {
+        "name": "closeRoom",
+        "mutable": false
+      },
+      {
+        "name": "snapshotPhase",
+        "mutable": true
+      },
+      {
+        "name": "SNAPSHOT",
+        "mutable": false
+      },
+      {
+        "name": "cpuStats",
+        "mutable": false
+      },
+      {
+        "name": "Grid",
+        "mutable": false
+      },
+      {
+        "name": "members",
+        "mutable": false
+      },
+      {
+        "name": "factory",
+        "mutable": true
+      },
+      {
+        "name": "accountInUse",
+        "mutable": false
+      },
+      {
+        "name": "openPublic",
+        "mutable": false
+      },
+      {
+        "name": "join",
+        "mutable": false
+      },
+      {
+        "name": "createRoom",
+        "mutable": false
+      },
+      {
+        "name": "enqueue",
+        "mutable": false
+      },
+      {
+        "name": "beginVote",
+        "mutable": false
+      },
+      {
+        "name": "processStarts",
+        "mutable": false
+      },
+      {
+        "name": "canJoin",
+        "mutable": false
+      },
+      {
+        "name": "EventReward",
+        "mutable": false
+      },
+      {
+        "name": "requestStart",
+        "mutable": false
+      },
+      {
+        "name": "resume",
+        "mutable": false
+      },
+      {
+        "name": "listRooms",
+        "mutable": false
+      },
+      {
+        "name": "casualAdmissions",
+        "mutable": false
+      },
+      {
+        "name": "casualAdmission",
+        "mutable": false
+      },
+      {
+        "name": "findRanked",
+        "mutable": false
+      },
+      {
+        "name": "findRewardedEvent",
+        "mutable": false
+      },
+      {
+        "name": "drainQueues",
+        "mutable": false
+      },
+      {
+        "name": "resultMs",
+        "mutable": true
+      },
+      {
+        "name": "finishRound",
+        "mutable": false
+      },
+      {
+        "name": "rankedReady",
+        "mutable": false
+      },
+      {
+        "name": "clamp",
+        "mutable": false
+      },
+      {
+        "name": "compactRaceDiagnostics",
+        "mutable": false
+      },
+      {
+        "name": "compactSnapshots",
+        "mutable": true
+      },
+      {
+        "name": "compactNumber",
+        "mutable": false
+      },
+      {
+        "name": "SNAPSHOT_FAST",
+        "mutable": false
+      },
+      {
+        "name": "SNAPSHOT_HZ",
+        "mutable": false
+      },
+      {
+        "name": "Wire",
+        "mutable": false
+      },
+      {
+        "name": "Binary",
+        "mutable": false
+      },
+      {
+        "name": "asBinaryBuffer",
+        "mutable": false
+      },
+      {
+        "name": "weightedDraw",
+        "mutable": false
+      },
+      {
+        "name": "spinMs",
+        "mutable": true
+      },
+      {
+        "name": "DT",
+        "mutable": false
+      },
+      {
+        "name": "PACED",
+        "mutable": false
+      },
+      {
+        "name": "snapshotDeadline",
+        "mutable": false
+      },
+      {
+        "name": "broadcastSnapshot",
+        "mutable": false
+      },
+      {
+        "name": "gridPlayers",
+        "mutable": false
+      },
+      {
+        "name": "settleRewardedEvent",
+        "mutable": false
+      },
+      {
+        "name": "settleRanked",
+        "mutable": false
+      },
+      {
+        "name": "settleCertified",
+        "mutable": false
+      },
+      {
+        "name": "availabilityAt",
+        "mutable": true
+      },
+      {
+        "name": "availabilityCache",
+        "mutable": true
+      },
+      {
+        "name": "canStart",
+        "mutable": false
+      },
+      {
+        "name": "HOSTING_REVISION",
+        "mutable": false
+      },
+      {
+        "name": "ROOM_SLICE_MS",
+        "mutable": false
+      },
+      {
+        "name": "cpuQuota",
+        "mutable": false
+      },
+      {
+        "name": "fs",
+        "mutable": false
+      },
+      {
+        "name": "path",
+        "mutable": false
+      },
+      {
+        "name": "raceDirectory",
+        "mutable": false
+      }
+    ]
+  },
+  "integrity": {
+    "status": "PASS",
+    "baselineParent": "0d88db0f8d8622e5c21587e42896d7b9304e498d",
+    "runtimeBefore": 2101,
+    "runtimeAfter": 2110,
+    "unchanged": 2100,
+    "outsideRaceUnchanged": 2018,
+    "groups": {
+      "site": {
+        "before": 1896,
+        "after": 1896,
+        "unchanged": 1896,
+        "beforeBytes": 311685203,
+        "afterBytes": 311685203
+      },
+      "cloud": {
+        "before": 109,
+        "after": 109,
+        "unchanged": 109,
+        "beforeBytes": 4503416,
+        "afterBytes": 4503416
+      },
+      "root": {
+        "before": 13,
+        "after": 13,
+        "unchanged": 13,
+        "beforeBytes": 38330,
+        "afterBytes": 38330
+      },
+      "race": {
+        "before": 83,
+        "after": 92,
+        "unchanged": 82,
+        "beforeBytes": 1468250,
+        "afterBytes": 1521593
+      }
+    },
+    "changed": [
+      {
+        "target": "race/server.js",
+        "old": {
+          "source": "src/server/race/server.js",
+          "target": "race/server.js",
+          "mode": "100644",
+          "sha256": "768b599feab53e54ed2aa638d56d190f1de727c922667a7a153deb71cea225d3",
+          "bytes": 64888
+        },
+        "new": {
+          "source": "src/server/race/server.js",
+          "target": "race/server.js",
+          "mode": "100644",
+          "sha256": "97d8fea4909158ed3ea1608e9a84f710663c94eb6d3230bd66d3892ba17f6b28",
+          "bytes": 22813
+        }
+      },
+      {
+        "target": "race/service/admission.cjs",
+        "old": null,
+        "new": {
+          "source": "src/server/race/service/admission.cjs",
+          "target": "race/service/admission.cjs",
+          "mode": "100644",
+          "sha256": "1480090f73441fe7a02b34b85b77e6ac1a26ccffeb2653914727218eb622a0a4",
+          "bytes": 8039
+        }
+      },
+      {
+        "target": "race/service/certified-career.cjs",
+        "old": null,
+        "new": {
+          "source": "src/server/race/service/certified-career.cjs",
+          "target": "race/service/certified-career.cjs",
+          "mode": "100644",
+          "sha256": "51216e7b9c6f3d37683a5992ec86014fa8ce95a5159e47851fa28d6bcacb0b94",
+          "bytes": 4416
+        }
+      },
+      {
+        "target": "race/service/http-endpoints.cjs",
+        "old": null,
+        "new": {
+          "source": "src/server/race/service/http-endpoints.cjs",
+          "target": "race/service/http-endpoints.cjs",
+          "mode": "100644",
+          "sha256": "bfe39f4121670dcda8e2524dd6e1dd99c8d44295b30937779b9794a331699763",
+          "bytes": 6071
+        }
+      },
+      {
+        "target": "race/service/messages.cjs",
+        "old": null,
+        "new": {
+          "source": "src/server/race/service/messages.cjs",
+          "target": "race/service/messages.cjs",
+          "mode": "100644",
+          "sha256": "f324c4209345b50b49dd665b6a6d0afc2065952bc4a49ae91f6f36a9f230c45c",
+          "bytes": 15853
+        }
+      },
+      {
+        "target": "race/service/race-lifecycle.cjs",
+        "old": null,
+        "new": {
+          "source": "src/server/race/service/race-lifecycle.cjs",
+          "target": "race/service/race-lifecycle.cjs",
+          "mode": "100644",
+          "sha256": "4f17892a6b49f96d0b2b7b62ba113c88284a33d3553e9f1ba0fa2999b557f0fa",
+          "bytes": 6061
+        }
+      },
+      {
+        "target": "race/service/ranked-events.cjs",
+        "old": null,
+        "new": {
+          "source": "src/server/race/service/ranked-events.cjs",
+          "target": "race/service/ranked-events.cjs",
+          "mode": "100644",
+          "sha256": "fe5382271754958fb136719fbb6187b552da817387e71025621cad253f413817",
+          "bytes": 15115
+        }
+      },
+      {
+        "target": "race/service/rooms-and-queue.cjs",
+        "old": null,
+        "new": {
+          "source": "src/server/race/service/rooms-and-queue.cjs",
+          "target": "race/service/rooms-and-queue.cjs",
+          "mode": "100644",
+          "sha256": "598947ad79a7b964d2bc826ed8f48fcb78258c0aa32227b868abd65475c5260a",
+          "bytes": 20832
+        }
+      },
+      {
+        "target": "race/service/scheduler.cjs",
+        "old": null,
+        "new": {
+          "source": "src/server/race/service/scheduler.cjs",
+          "target": "race/service/scheduler.cjs",
+          "mode": "100644",
+          "sha256": "d12d7dcc6b43f09b2f2a1c862ee0d443d90994c019331758f91176219c8709ff",
+          "bytes": 12821
+        }
+      },
+      {
+        "target": "race/service/snapshots-and-network.cjs",
+        "old": null,
+        "new": {
+          "source": "src/server/race/service/snapshots-and-network.cjs",
+          "target": "race/service/snapshots-and-network.cjs",
+          "mode": "100644",
+          "sha256": "29dc8751ea0a8ff0f1eb2813dd72718cc3d51e9ed27bd9529e573759d28fa5b0",
+          "bytes": 6210
+        }
+      }
+    ],
+    "manifestSha256": "f692a6cee02ed2034b64de7d191e78a605dc0d8c92ea5bbb591a199fe1b7479b",
+    "golden": {
+      "formato1": {
+        "snapshots": 10,
+        "bytes": 22217,
+        "sha256": "70f768a2e6de89790b8c7e77942c356ce0cfc3819e06f12e62dc928f70e9ae08"
+      },
+      "formato2": {
+        "snapshots": 10,
+        "bytes": 13709,
+        "sha256": "8699da6d66a386cf4d9b5f20151ce31ea8e9cdc33bb31f27fa6340755b3c1a69"
+      },
+      "stati": "e2f5bb822d8e997ef1facd1cfb27a198ae1f3fcfa9cff163b948fb57b8839849"
+    }
+  },
+  "httpAndWebSocketContract": {
+    "status": "PASS",
+    "comparison": "Exact stable fields, headers, response bodies, exports, hello and ruleset rejection; timing/resource metrics compared by type; dynamic Date and JSON Content-Length normalized."
+  },
+  "browserChecks": 188,
+  "careerChecks": 8,
+  "da_decidere": [],
+  "deployment": "not authorized"
+}
