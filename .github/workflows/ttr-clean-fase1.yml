@@ -1,0 +1,457 @@
+name: TTR FASE 1 - moduli CommonJS race server (NON PUBBLICARE)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ttr-clean-fase1
+  cancel-in-progress: false
+jobs:
+  refactor:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: 0d88db0f8d8622e5c21587e42896d7b9304e498d
+          persist-credentials: true
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Baseline FIX19 e 158 test prima della modifica
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/fase1-report"
+          mkdir -p "$report/before" "$report/after"
+          test "$(git rev-parse HEAD)" = 0d88db0f8d8622e5c21587e42896d7b9304e498d
+          test "$(git ls-remote --heads origin refs/heads/ttr-clean-fase0b | cut -f1)" = 0d88db0f8d8622e5c21587e42896d7b9304e498d
+          test "$(git ls-remote --heads origin refs/heads/ttr-clean-development | cut -f1)" = 7438428bfd721f6758fb4eb54a3f3cad65df1c15
+          test -z "$(git ls-remote --heads origin refs/heads/ttr-clean-fase1)"
+          test "$(sha256sum src/server/race/server.js | cut -d' ' -f1)" = 768b599feab53e54ed2aa638d56d190f1de727c922667a7a153deb71cea225d3
+          test "$(node -p process.version)" = v22.16.0
+          git show HEAD:config/runtime-map.json > "$report/manifest-before.json"
+          cp tests/server/race/snapshot-golden.json "$report/snapshot-golden.json"
+          cat > "$RUNNER_TEMP/fase1-parity.py" <<'PARITY_PY'
+          import hashlib,json,sys,subprocess
+          from pathlib import Path
+          r=Path(sys.argv[1]);phase=sys.argv[2];base=json.loads((r/'manifest-before.json').read_text());m=json.loads(Path('config/runtime-map.json').read_text());root=Path('build/runtime')
+          old={e['target']:e for e in base['files']};new={e['target']:e for e in m['files']};assert len(old)==2101
+          assert {p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()}==set(new)
+          for e in new.values():
+           p=root/e['target'];assert hashlib.sha256(p.read_bytes()).hexdigest()==e['sha256'],e['target'];assert p.stat().st_size==e['bytes'],e['target'];assert bool(p.stat().st_mode&0o111)==(e['mode']=='100755'),e['target']
+          g=Path('tests/server/race/snapshot-golden.json');assert g.read_bytes()==subprocess.check_output(['git','show','HEAD:'+str(g)])
+          d=json.loads(g.read_text());assert d=={'formato1':{'snapshots':10,'bytes':22217,'sha256':'70f768a2e6de89790b8c7e77942c356ce0cfc3819e06f12e62dc928f70e9ae08'},'formato2':{'snapshots':10,'bytes':13709,'sha256':'8699da6d66a386cf4d9b5f20151ce31ea8e9cdc33bb31f27fa6340755b3c1a69'},'stati':'e2f5bb822d8e997ef1facd1cfb27a198ae1f3fcfa9cff163b948fb57b8839849'}
+          if phase=='before':assert m==base;print('PASS: 2101 original paths, hashes, sizes and executable modes; golden reference unchanged');sys.exit(0)
+          mods=json.loads((r/'modules.json').read_text());added={x['module'] for x in mods['modules']};assert len(added)==9 and mods['extracted']==56
+          assert set(new)-set(old)==added and not set(old)-set(new)
+          assert {k for k in old if old[k]!=new[k]}=={'race/server.js'}
+          assert all(new[k]==old[k] for k in old if k!='race/server.js')
+          assert old['race/server.js']['sha256']=='768b599feab53e54ed2aa638d56d190f1de727c922667a7a153deb71cea225d3'
+          assert new['race/server.js']['sha256']!=old['race/server.js']['sha256']
+          counts={}
+          for k in ('site','cloud','root','race'):
+           def group(t):return t.split('/')[0] if t.startswith(('site/','cloud/','race/')) else 'root'
+           a=[t for t in old if group(t)==k];b=[t for t in new if group(t)==k];same=[t for t in a if new.get(t)==old[t]]
+           counts[k]={'before':len(a),'after':len(b),'unchanged':len(same),'beforeBytes':sum(old[t]['bytes'] for t in a),'afterBytes':sum(new[t]['bytes'] for t in b)}
+          assert sum(counts[k]['unchanged'] for k in ('site','cloud','root'))==2018
+          assert counts['race']['unchanged']==82 and len(new)==2110
+          changed=[{'target':k,'old':old.get(k),'new':new[k]} for k in sorted(added|{'race/server.js'})]
+          result={'status':'PASS','baselineParent':'0d88db0f8d8622e5c21587e42896d7b9304e498d','runtimeBefore':len(old),'runtimeAfter':len(new),'unchanged':2100,'outsideRaceUnchanged':2018,'groups':counts,'changed':changed,'manifestSha256':hashlib.sha256(Path('config/runtime-map.json').read_bytes()).hexdigest(),'golden':d}
+          (r/'integrity.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps({k:v for k,v in result.items() if k!='changed'},indent=2))
+          PARITY_PY
+          cat > "$RUNNER_TEMP/fase1-check-results.py" <<'RESULTS_PY'
+          import json,re,sys
+          from pathlib import Path
+          r=Path(sys.argv[1]);phase=sys.argv[2];p=r/phase
+          out={'status':'PASS','phase':phase,'da_decidere':[]}
+          errors=out['da_decidere']
+          def check(cond,reason):
+           if not cond: errors.append(reason)
+          def unit(path):
+           s=path.read_text();return {k:int(m.group(1)) if (m:=re.search(r'^# '+k+r' (\d+)\s*$',s,re.M)) else None for k in ['tests','pass','fail','skipped','todo','cancelled']}
+          def names(path):
+           return sorted(re.findall(r'^ok \d+ - (.+)$',path.read_text(),re.M))
+          try:
+           u=unit(p/'unit.tap');out['unit']=u
+           check(u=={'tests':47,'pass':47,'fail':0,'skipped':0,'todo':0,'cancelled':0},{'unit':u})
+           check(int((p/'exit.txt').read_text())==0,{'error':'npm test nonzero','evidence':phase+'/npm-test.log'})
+           s=json.loads((p/'server-results.json').read_text());out['server']=s
+           expected={'race-default':74,'race-extra':31,'race-all':105,'gateway':1,'online-r45':3,'golden':2}
+           for k,n in expected.items():
+            check(s['totals'].get(k)=={'total':n,'passed':n,'failed':0,'ok':True},{'group':k,'actual':s['totals'].get(k)})
+           for row in s['results']:
+            check(row['ok'] and all(row[k]==0 for k in ('failed','skipped','todo','cancelled')) and row['exitCode']==0,{'file':row['name'],'result':row,'evidence':phase+'/'+row['log']})
+           check(len(s['results'])==13,{'error':'Unexpected server test-file inventory'})
+           out['testNames']={'unit':names(p/'unit.tap'),**{row['name']:names(p/row['log']) for row in s['results']}}
+           check(len(out['testNames']['unit'])==47,{'error':'Unit test-name count mismatch'})
+           for row in s['results']:check(len(out['testNames'][row['name']])==row['total'],{'error':'Test-name count mismatch','file':row['name']})
+           if phase=='after':
+            b=json.loads((r/'before-summary.json').read_text())
+            check(b['status']=='PASS' and b['testNames']==out['testNames'],{'error':'Before/after test inventory or names changed'})
+            check([(x['name'],x['total']) for x in b['server']['results']]==[(x['name'],x['total']) for x in s['results']],{'error':'Test-file inventory or counts changed'})
+          except Exception as e:errors.append({'error':str(e)})
+          out['status']='PASS' if not errors else 'DA_DECIDERE'
+          (r/(phase+'-summary.json')).write_text(json.dumps(out,indent=2,ensure_ascii=False)+'\n')
+          print(json.dumps({'status':out['status'],'unit':out.get('unit'),'totals':out.get('server',{}).get('totals'),'da_decidere':errors},indent=2,ensure_ascii=False))
+          assert not errors,errors
+          RESULTS_PY
+          cat > "$RUNNER_TEMP/fase1-probe.cjs" <<'PROBE_JS'
+          'use strict';
+          const assert = require('node:assert/strict');
+          const http = require('node:http');
+          const crypto = require('node:crypto');
+          const path = require('node:path');
+          const api = require(path.resolve(process.argv[2]));
+          assert.deepEqual(Object.keys(api), ['createService','RELEASE','PROTOCOL','compactRaceDiagnostics']);
+          assert.equal(api.PROTOCOL,'ttr-r45-1');
+          const origin='http://127.0.0.1:8765';
+          const service=api.createService({origins:[origin],allowNoOrigin:true});
+          assert.deepEqual(Object.keys(service),['server','close','licenseBudget']);
+          function request(port,url,method='GET',originValue){
+           return new Promise((resolve,reject)=>{
+            const req=http.request({hostname:'127.0.0.1',port,path:url,method,agent:false,headers:originValue?{Origin:originValue}:{}},res=>{
+             const buffers=[];res.on('data',x=>buffers.push(x));res.on('end',()=>{
+              const body=Buffer.concat(buffers),headers={...res.headers};
+              // Date and JSON Content-Length can vary with live counters; preserve presence/type.
+              if('date' in headers)headers.date=typeof headers.date;
+              if('content-length' in headers && String(headers['content-type']).includes('json'))headers['content-length']=typeof headers['content-length'];
+              const data=String(headers['content-type']).includes('json')?JSON.parse(body):{bytes:body.length,sha256:crypto.createHash('sha256').update(body).digest('hex')};
+              if(url==='/health'&&res.statusCode===200){
+               assert.equal(data.protocol,'ttr-r45-1');assert.equal(data.gameplaySync,'R45-DRIVING-C6');assert.equal(data.gameplayRevision,'R45-DRIVING-C6');
+               assert.equal(data.tickHz,60);assert.equal(data.vehicles,20);assert.equal(data.tracks.length,12);
+               // Timing/resource counters are not deterministic. All other fields and their values are compared.
+               data.hostMetrics=Object.fromEntries(Object.entries(data.hostMetrics).map(([k,v])=>[k,typeof v==='number'?typeof v:v]));
+              }
+              resolve({status:res.statusCode,headers,data});
+             });res.on('error',reject);
+            });req.on('error',reject);req.setTimeout(5000,()=>req.destroy(Error('HTTP probe timeout')));req.end();
+           });
+          }
+          function wsProbe(port){
+           return new Promise((resolve,reject)=>{
+            const ws=new WebSocket('ws://127.0.0.1:'+port+'/ws-r16'),out=[];
+            const timer=setTimeout(()=>{ws.close();reject(Error('WebSocket probe timeout'));},8000);
+            ws.addEventListener('error',()=>{clearTimeout(timer);reject(Error('WebSocket probe error'));});
+            ws.addEventListener('message',e=>{
+             try{
+              const d=JSON.parse(e.data);
+              if(!out.length){assert.equal(d.type,'hello');assert.equal(d.protocol,'ttr-r45-1');assert.equal(d.gameplaySync,'R45-DRIVING-C6');out.push(d);ws.send(JSON.stringify({type:'ping',seq:11}));}
+              else if(out.length===1){assert.equal(d.type,'error');assert.match(d.message,/R45/);out.push(d);ws.send(JSON.stringify({type:'ping',seq:12,ruleset:'WRONG'}));}
+              else if(out.length===2){assert.equal(d.type,'error');out.push(d);ws.send(JSON.stringify({type:'ping',seq:13,ruleset:'R45-DRIVING-C6'}));}
+              else{assert.equal(d.type,'pong');assert.equal(d.seq,13);out.push(d);clearTimeout(timer);ws.close();resolve(out);}
+             }catch(e){clearTimeout(timer);ws.close();reject(e);}
+            });
+           });
+          }
+          (async()=>{
+           try{
+            await new Promise((resolve,reject)=>{service.server.once('error',reject);service.server.listen(0,'127.0.0.1',resolve);});
+            const port=service.server.address().port;
+            // Wait for the first health sample so optional live metric keys exist in both runs.
+            await new Promise(r=>setTimeout(r,1100));
+            const endpoints={};
+            for(const [key,url,method,orig] of [['health','/health'],['availability','/availability','GET',origin],['denied','/availability','GET','https://invalid.example'],['test','/test'],['root','/'],['missing','/missing'],['method','/health','POST']])endpoints[key]=await request(port,url,method,orig);
+            assert.equal(endpoints.health.status,200);assert.equal(endpoints.availability.status,200);assert.equal(endpoints.denied.status,403);assert.equal(endpoints.test.status,200);assert.equal(endpoints.root.status,200);assert.equal(endpoints.missing.status,404);assert.equal(endpoints.method.status,405);
+            const state={environment:{log:[1],contactsByKind:{a:1},contactSeconds:{a:2},a:1},server:{debtMs:7,steps:8}};
+            const compact=[api.compactRaceDiagnostics(state,1),api.compactRaceDiagnostics(state,2),api.compactRaceDiagnostics({...state,finished:true},2)];
+            const websocket=await wsProbe(port);
+            console.log(JSON.stringify({exports:Object.keys(api),release:api.RELEASE,protocol:api.PROTOCOL,serviceExports:Object.keys(service),endpoints,compact,websocket},null,2));
+           }finally{await service.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          PROBE_JS
+          cat > "$RUNNER_TEMP/fase1-split-server.cjs" <<'SPLIT_JS'
+          'use strict';
+          // One-off, scope-aware extraction of the pinned FASE 0B server. No runtime tooling dependency.
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const assert = require('node:assert/strict');
+          const ts = require('typescript');
+          const filename = path.resolve(process.argv[2] || 'src/server/race/server.js');
+          const source = fs.readFileSync(filename, 'utf8');
+          const program = ts.createProgram([filename], {allowJs:true, checkJs:false, noLib:true, noResolve:true, target:ts.ScriptTarget.ESNext, module:ts.ModuleKind.CommonJS});
+          const file = program.getSourceFile(filename), checker = program.getTypeChecker();
+          assert(file && file.parseDiagnostics.length === 0, 'Invalid source');
+          const service = file.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === 'createService');
+          assert(service?.body, 'Missing createService');
+          const groups = [
+           ['admission','createAdmission','WebSocket origin/path/capacity guard, account admission and moderation', ['rejectWs','allowedCar','moderationReady','accountInUse','casualAdmission','handleUpgrade']],
+           ['rooms-and-queue','createRoomsAndQueue','Room lifecycle, public lobby voting, queue, reconnection and player membership', ['active','members','roomState','publicVote','freshVote','removeStart','canJoin','allReady','createRoom','listRooms','queueStatus','unqueue','enqueue','openPublic','drainQueues','cancelRound','beginVote','requestStart','finishRound','publish','closeRoom','depart','roomCode','join','detach','resume']],
+           ['race-lifecycle','createRaceLifecycle','Admission to the simulation, grid allocation, loading barrier and engine failure handling', ['processStarts','canStart','engineFail','readyToRun','gridPlayers','startRace']],
+           ['ranked-events','createRankedEvents','Ranked and rewarded-event admission, preparation and settlement', ['findRanked','rankedReady','prepareRanked','settleRanked','findRewardedEvent','prepareRewardedEvent','settleRewardedEvent']],
+           ['certified-career','createCertifiedCareer','Certified career admission and settlement; existing policy unchanged', ['startCertified','settleCertified']],
+           ['messages','createMessages','Inbound message validation, rate limit, R45 ruleset and command dispatch', ['receive','error']],
+           ['snapshots-and-network','createSnapshotsAndNetwork','JSON/binary snapshot selection, fanout, backpressure and diagnostic messages', ['send','broadcast','sendDiagnostics','broadcastSnapshot']],
+           ['scheduler','createScheduler','Per-room scheduler, physics-step accounting, snapshot deadlines and finish handling', ['visitRoom']],
+           ['http-endpoints','createHttpEndpoints','HTTP health, availability, test page and HTTP response headers', ['availability','handleHttp']]
+          ];
+          const owner = new Map();
+          for(const [group,, ,names] of groups) for(const n of names){assert(!owner.has(n),n);owner.set(n,group);}
+          assert(!/\bserviceContext\b/.test(source),'Context identifier collision');
+          const bindings = new Map(), declarations = new Map();
+          function remember(name, mutable=false){
+           if(ts.isIdentifier(name)){
+            const sym=checker.getSymbolAtLocation(name);assert(sym,`Unresolved declaration: ${name.text}`);
+            assert(!bindings.has(sym),`Duplicate declaration: ${name.text}`);
+            bindings.set(sym,{name:name.text,mutable});return;
+           }
+           assert(ts.isObjectBindingPattern(name)||ts.isArrayBindingPattern(name));
+           for(const el of name.elements)if(ts.isBindingElement(el))remember(el.name,mutable);
+          }
+          function scanStatement(st,inside){
+           if(ts.isFunctionDeclaration(st)&&st.name){remember(st.name);if(inside)declarations.set(st.name.text,{kind:'function',node:st,statement:st});}
+           else if(ts.isVariableStatement(st)){
+            const mutable=!(st.declarationList.flags&ts.NodeFlags.Const);
+            for(const d of st.declarationList.declarations){remember(d.name,mutable);if(inside&&ts.isIdentifier(d.name))declarations.set(d.name.text,{kind:'variable',node:d,statement:st});}
+           }
+          }
+          for(const st of file.statements)scanStatement(st,false);
+          for(const p of service.parameters)remember(p.name,true);
+          for(const st of service.body.statements)scanStatement(st,true);
+          // Extract exactly the original two event callbacks, leaving registration in original order.
+          const serverDecl=declarations.get('server');
+          assert(serverDecl?.node.initializer && ts.isCallExpression(serverDecl.node.initializer));
+          const httpArrow=serverDecl.node.initializer.arguments[0];
+          assert(ts.isArrowFunction(httpArrow)&&ts.isBlock(httpArrow.body));
+          const upgrades=service.body.statements.filter(st=>ts.isExpressionStatement(st)&&ts.isCallExpression(st.expression)&&st.expression.expression.getText(file)==='server.on'&&st.expression.arguments[0]?.getText(file)==="'upgrade'");
+          assert.equal(upgrades.length,1);
+          const upgradeArrow=upgrades[0].expression.arguments[1];assert(ts.isArrowFunction(upgradeArrow)&&ts.isBlock(upgradeArrow.body));
+          declarations.set('handleHttp',{kind:'callback',node:httpArrow});declarations.set('handleUpgrade',{kind:'callback',node:upgradeArrow});
+          // Every direct function declaration in createService must be assigned to a module.
+          for(const [name,d] of declarations)if(d.kind==='function')assert(owner.has(name),`Unclassified function: ${name}`);
+          for(const name of owner.keys())assert(declarations.has(name),`Missing selected declaration: ${name}`);
+          const deps=new Map(), reports=[], files=new Map(), removals=new Map(), callbackEdits=[];
+          function apply(text,edits,base=0){let end=Infinity;for(const e of edits.sort((a,b)=>b.start-a.start)){assert(e.end<=end,'Overlapping AST edits');text=text.slice(0,e.start-base)+e.text+text.slice(e.end-base);end=e.start;}return text;}
+          function isPropertyName(n){const p=n.parent;return (ts.isPropertyAccessExpression(p)&&p.name===n)||(ts.isPropertyAssignment(p)&&p.name===n)||(ts.isBindingElement(p)&&p.propertyName===n)||(ts.isLabeledStatement(p)&&p.label===n)||(ts.isBreakOrContinueStatement(p)&&p.label===n)||(ts.isMethodDeclaration(p)&&p.name===n);}
+          function directCall(n){let x=n;while(ts.isParenthesizedExpression(x.parent)&&x.parent.expression===x)x=x.parent;return ts.isCallExpression(x.parent)&&x.parent.expression===x;}
+          function transform(node,group,used){
+           const edits=[];
+           function visit(n){
+            if(ts.isIdentifier(n)&&!isPropertyName(n)){
+             const shorthand=ts.isShorthandPropertyAssignment(n.parent)&&n.parent.name===n;
+             const symbol=shorthand?checker.getShorthandAssignmentValueSymbol(n.parent):checker.getSymbolAtLocation(n);
+             let binding=bindings.get(symbol);
+             if(n.text==='__dirname'&&!binding)binding={name:'raceDirectory',mutable:false,expression:'__dirname'};
+             if(binding&&owner.get(binding.name)!==group){
+              const {name}=binding;assert(name!=='createService','Unexpected self-reference');
+              if(deps.has(name))assert.deepEqual(deps.get(name),binding);else deps.set(name,binding);
+              used.add(name);
+              const ref=`serviceContext.${name}`;
+              // Do not turn a plain call of an injected function into a method call with a new receiver.
+              const replacement=shorthand?`${n.text}: ${ref}`:directCall(n)?`(0, ${ref})`:ref;
+              edits.push({start:n.getStart(file),end:n.end,text:replacement});
+             }
+            }
+            ts.forEachChild(n,visit);
+           }
+           visit(node);
+           return apply(node.getText(file),edits,node.getStart(file));
+          }
+          for(const [group,factory,description,names] of groups){
+           const used=new Set(), bodies=[];
+           for(const name of names){
+            const d=declarations.get(name);
+            if(d.kind==='function'){
+             bodies.push(transform(d.node,group,used));removals.set(d.statement,{start:d.statement.getStart(file),end:d.statement.end,text:''});
+            }else if(d.kind==='variable'){
+             assert(ts.isArrowFunction(d.node.initializer),`Not a pure function initializer: ${name}`);
+             assert(d.statement.declarationList.flags&ts.NodeFlags.Const);
+             assert(d.statement.declarationList.declarations.every(x=>ts.isIdentifier(x.name)&&owner.get(x.name.text)===group),`Cannot split mixed declaration: ${name}`);
+             bodies.push('const '+transform(d.node,group,used)+';');removals.set(d.statement,{start:d.statement.getStart(file),end:d.statement.end,text:''});
+            }else{
+             // These callbacks do not use lexical this, super, arguments or new.target.
+             assert(!/\b(?:this|super|arguments)\b|new\.target/.test(d.node.getText(file)),`Unsafe callback conversion: ${name}`);
+             bodies.push(`const ${name} = ${transform(d.node,group,used)};`);
+             callbackEdits.push({start:d.node.getStart(file),end:d.node.end,text:name});
+            }
+           }
+           const namesForComment=[...used].sort();
+           const chunks=[];let chunk='// Dependencies: ';for(const name of namesForComment){if(chunk.length+name.length+2>96){chunks.push(chunk.trimEnd());chunk='//   ';}chunk+=name+', ';}if(chunk.trim())chunks.push(chunk.trimEnd().replace(/,$/,'.'));
+           const comment=`// ${description}.\n// The context exposes live bindings of exactly one createService() instance.\n${chunks.join('\n')}\n`;
+           const content=`'use strict';\n\n${comment}module.exports = function ${factory}(serviceContext) {\n${bodies.join('\n\n')}\n\nreturn { ${names.join(', ')} };\n};\n`;
+           files.set(group+'.cjs',content);reports.push({module:`race/service/${group}.cjs`,responsibility:description,functions:names,dependencies:[...used].sort()});
+          }
+          const requires=groups.map(([group,factory])=>`const ${factory} = require('./service/${group}.cjs');`).join('\n');
+          const context=`\n  // Modules share live lexical bindings; no global singleton or copied room state.\n  // Accessors preserve original initialization order and writes to mutable counters/caches.\n  const serviceContext = {\n${[...deps].sort(([a],[b])=>a.localeCompare(b)).map(([name,b])=>`get ${name}() { return ${b.expression||name}; },${b.mutable?`\nset ${name}(value) { ${name} = value; },`:''}`).join('\n')}\n};\n${groups.map(([,, ,names],i)=>`const { ${names.join(', ')} } = ${groups[i][1]}(serviceContext);`).join('\n')}\n`;
+          const firstState=declarations.get('closing')?.statement;
+          const insertion=firstState?firstState.getStart(file):service.body.getStart(file)+1;
+          const output=apply(source,[...removals.values(),...callbackEdits,{start:insertion,end:insertion,text:context},{start:service.getStart(file),end:service.getStart(file),text:requires+'\n\n'}]);
+          // Parse every generated file before writing. Retain the original export object and CLI block.
+          for(const [name,text] of [['server.js',output],...files]){
+           const parsed=ts.createSourceFile(name,text,ts.ScriptTarget.Latest,true,ts.ScriptKind.JS);
+           assert.equal(parsed.parseDiagnostics.length,0,`Generated parse error: ${name}`);
+          }
+          const dir=path.join(path.dirname(filename),'service');assert(!fs.existsSync(dir),'Target module directory already exists');fs.mkdirSync(dir);
+          fs.writeFileSync(filename,output);
+          for(const [name,text] of files)fs.writeFileSync(path.join(dir,name),text);
+          console.log(JSON.stringify({extracted:owner.size,modules:reports,liveBindings:[...deps].map(([name,v])=>({name,mutable:v.mutable}))},null,2));
+          SPLIT_JS
+          cat > "$RUNNER_TEMP/fase1-update-map.py" <<'MAP_PY'
+          import json,sys,hashlib
+          from pathlib import Path
+          r=Path(sys.argv[1]);p=Path('config/runtime-map.json');m=json.loads(p.read_text());assert m==json.loads((r/'manifest-before.json').read_text());assert len(m['files'])==2101
+          mods=json.loads((r/'modules.json').read_text());assert mods['extracted']==56 and len(mods['modules'])==9
+          def row(target,source):
+           b=Path(source).read_bytes();return {'source':source,'target':target,'mode':'100644','sha256':hashlib.sha256(b).hexdigest(),'bytes':len(b)}
+          for i,e in enumerate(m['files']):
+           if e['target']=='race/server.js':
+            assert e['source']=='src/server/race/server.js' and e['sha256']=='768b599feab53e54ed2aa638d56d190f1de727c922667a7a153deb71cea225d3' and e['bytes']==64888
+            m['files'][i]=row(e['target'],e['source']);break
+          else:raise AssertionError('No server mapping')
+          for t in sorted(x['module'] for x in mods['modules']):
+           assert t.startswith('race/service/') and t.endswith('.cjs') and not any(e['target']==t for e in m['files'])
+           m['files'].append(row(t,'src/server/'+t))
+          m['baselineRevision']='FASE1-race-server-modules';m['baselineParentCommit']='0d88db0f8d8622e5c21587e42896d7b9304e498d'
+          # baselineCommit retains historical FIX19 provenance; all per-file digests are now FASE1.
+          p.write_text(json.dumps(m,indent=2,ensure_ascii=False)+'\n')
+          MAP_PY
+          cat > "$RUNNER_TEMP/fase1-finalize.py" <<'FINAL_PY'
+          import hashlib,json,sys
+          from pathlib import Path
+          r=Path(sys.argv[1]);read=lambda n:json.loads((r/n).read_text());b=read('before-summary.json');a=read('after-summary.json');i=read('integrity.json');mods=read('modules.json');browser=read('browser/browser-report.json');career=read('browser-v2/browser-report.json')
+          assert b['status']==a['status']==i['status']=='PASS' and b['testNames']==a['testNames']
+          assert read('contract-before.json')==read('contract-after.json')
+          assert len(browser['checks'])>=188 and len([k for k in browser['checks'] if k.startswith('FIX19 ')])>=11 and career['count']>=8
+          result={'status':'PASS','base':i['baselineParent'],'before':{'unit':b['unit'],'server':b['server']['totals']},'after':{'unit':a['unit'],'server':a['server']['totals']},'testNamesUnchanged':True,'modules':mods,'integrity':i,'httpAndWebSocketContract':{'status':'PASS','comparison':'Exact stable fields, headers, response bodies, exports, hello and ruleset rejection; timing/resource metrics compared by type; dynamic Date and JSON Content-Length normalized.'},'browserChecks':len(browser['checks']),'careerChecks':career['count'],'da_decidere':[],'deployment':'not authorized'}
+          (r/'FASE1-results.json').write_text(json.dumps(result,indent=2,ensure_ascii=False)+'\n');Path('docs/FASE1-results.json').write_bytes((r/'FASE1-results.json').read_bytes())
+          lines=['# FASE 1 — CommonJS race server modules','','Base: `'+i['baselineParent']+'`. Candidate only; no merge, deployment, production data or Altare.','', '## Architecture','', '`race/server.js` remains the entrypoint. Public exports are `createService`, `RELEASE`, `PROTOCOL`, `compactRaceDiagnostics`. The gateway and historical/R45 tests continue to import this entrypoint unchanged. `createService()` owns the state, service options, timers, lifecycle wiring and shutdown. Nine ordinary CommonJS factories create functions for each service instance. Their explicitly listed dependencies use a live context with accessors; no copied room state, global singleton, evaluation of generated source at runtime or new runtime dependency. The scope-aware migration was performed once with TypeScript and formatted with Prettier; neither is needed by the server. Direct external calls preserve receiver semantics. Original physical engine, encoders, security rules and account logic are unchanged. Independent semantic redesign of state ownership is intentionally deferred.','','| Module | Responsibility | Functions |','|---|---|---|']
+          for x in mods['modules']:lines.append('| `'+x['module']+'` | '+x['responsibility']+' | '+', '.join(x['functions'])+' |')
+          lines+=['','## Validation','', '| Suite | Before | After |','|---|---:|---:|','| Unit | 47/47 | 47/47 |','| Historical race (default) | 74/74 | 74/74 |','| Historical race (extra) | 31/31 | 31/31 |','| Gateway | 1/1 | 1/1 |','| R45 online | 3/3 | 3/3 |','| Golden | 2/2 | 2/2 |','| Total | 158/158 | 158/158 |','',f'Additional inherited browser checks: {len(browser["checks"])}; career: {career["count"]}. No changes to tests, no skipped tests or renamed test cases. HTTP and WebSocket contract compared before/after, including public exports, `/health`, `/availability`, `/test`, root, 404/405, headers, hello, missing/wrong ruleset rejection and valid ping. Timing/resource counters are not deterministic and are compared by type; Date and JSON Content-Length are normalized. Device tests and live load measurements are outside scope.','','## New runtime baseline','', 'Historical FIX19 `baselineCommit` is retained for provenance. `baselineRevision` identifies this FASE1 baseline; `baselineParentCommit` records the pinned input commit. Updated per-file digests and sizes in `config/runtime-map.json` are authoritative for `node scripts/build.cjs --baseline`. The map digest is `'+i['manifestSha256']+'`.','', '| Runtime group | Old paths | New paths | Byte/mode-identical paths |','|---|---:|---:|---:|']
+          for k,v in i['groups'].items():lines.append(f'| {k} | {v["before"]} | {v["after"]} | {v["unchanged"]} |')
+          lines+=['','All 2,018 non-race paths and 82 existing race paths are identical. Only `race/server.js` changes, plus nine new modules. The original source SHA and new hashes are below.','','| Target | Previous SHA-256 | New SHA-256 | New bytes |','|---|---|---|---:|']
+          for x in i['changed']:lines.append('| `'+x['target']+'` | '+('`'+x['old']['sha256']+'`' if x['old'] else 'new')+' | `'+x['new']['sha256']+'` | '+str(x['new']['bytes'])+' |')
+          lines+=['','Golden reference file unchanged (Node 22.16.0):','','- formato1: `'+i['golden']['formato1']['sha256']+'`','- formato2: `'+i['golden']['formato2']['sha256']+'`','- stati: `'+i['golden']['stati']+'`','','## Files touched','','- `src/server/race/server.js`','- Nine modules listed above in `src/server/race/service/`','- `config/runtime-map.json`','- `docs/FASE1.md` and `docs/FASE1-results.json`','','## Da decidere','','No unresolved automated test failures. Approval required before any next phase. No claims of improved FPS, latency or capacity. No deploy, merge, or Altare changes.','']
+          Path('docs/FASE1.md').write_text('\n'.join(lines));(r/'FASE1.md').write_bytes(Path('docs/FASE1.md').read_bytes());print('PASS: FASE1 full regression, exact stable contract, new baseline, no unresolved tests')
+          FINAL_PY
+          node scripts/build.cjs --baseline | tee "$report/baseline-before.log"
+          python "$RUNNER_TEMP/fase1-parity.py" "$report" before | tee "$report/parity-before.log"
+          # Probe the actual unmodified baseline, not a mock.
+          timeout 30s node "$RUNNER_TEMP/fase1-probe.cjs" "$PWD/build/runtime/race/server.js" > "$report/contract-before.json"
+          set +e
+          TTR_TEST_REPORT_DIR="$report/before" npm test 2>&1 | tee "$report/before/npm-test.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          printf '%s
+          ' "$rc" > "$report/before/exit.txt"
+          python "$RUNNER_TEMP/fase1-check-results.py" "$report" before | tee "$report/summary-before.log"
+      - name: Installa strumenti temporanei di analisi e formattazione
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Build-time tools only; no dependency or lockfile changes in the repository.
+          npm install --prefix "$RUNNER_TEMP/fase1-tools" --no-save --ignore-scripts --no-audit --no-fund typescript@5.8.3 prettier@3.6.2
+          printf '%s
+          ' '{"singleQuote":true,"printWidth":100,"trailingComma":"none","tabWidth":2,"semi":true}' > "$RUNNER_TEMP/fase1-prettier.json"
+      - name: Estrai i moduli CommonJS e crea la nuova mappa runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/fase1-report"
+          NODE_PATH="$RUNNER_TEMP/fase1-tools/node_modules" node "$RUNNER_TEMP/fase1-split-server.cjs" src/server/race/server.js > "$report/modules.json"
+          node "$RUNNER_TEMP/fase1-tools/node_modules/prettier/bin/prettier.cjs" --config "$RUNNER_TEMP/fase1-prettier.json" --no-editorconfig --write src/server/race/server.js 'src/server/race/service/*.cjs' | tee "$report/format.log"
+          node --check src/server/race/server.js
+          for f in src/server/race/service/*.cjs; do node --check "$f"; done
+          node "$RUNNER_TEMP/fase1-tools/node_modules/prettier/bin/prettier.cjs" --config "$RUNNER_TEMP/fase1-prettier.json" --no-editorconfig --check src/server/race/server.js 'src/server/race/service/*.cjs' | tee "$report/format-check.log"
+          python "$RUNNER_TEMP/fase1-update-map.py" "$report"
+          node scripts/source-map.cjs audit | tee "$report/source-map.json"
+          node scripts/build.cjs --baseline | tee "$report/baseline-after.log"
+          python "$RUNNER_TEMP/fase1-parity.py" "$report" after | tee "$report/parity-after.log"
+          # Same exports and same externally observable stable HTTP/WS contract.
+          timeout 30s node "$RUNNER_TEMP/fase1-probe.cjs" "$PWD/build/runtime/race/server.js" > "$report/contract-after.json"
+          python - "$report" <<'CONTRACT_PY'
+          import json,sys
+          from pathlib import Path
+          p=Path(sys.argv[1]);before=json.loads((p/'contract-before.json').read_text());after=json.loads((p/'contract-after.json').read_text());assert before==after, 'Public HTTP/WS contract differs; compare the two JSON reports'
+          print('PASS: HTTP headers/status/response contracts, hello, R45 ruleset, public exports')
+          CONTRACT_PY
+          git diff --check
+          # Scope guard: only server.js and the runtime map may change among tracked files.
+          python - "$report" <<'SCOPE_PY'
+          import json,subprocess,sys
+          from pathlib import Path
+          p=Path(sys.argv[1]);modules=json.loads((p/'modules.json').read_text())['modules'];expected={'src/server/'+x['module'] for x in modules}
+          tracked=set(subprocess.check_output(['git','diff','--name-only'],text=True).splitlines());untracked=set(subprocess.check_output(['git','ls-files','--others','--exclude-standard'],text=True).splitlines())
+          assert tracked=={'src/server/race/server.js','config/runtime-map.json'},tracked
+          assert untracked==expected,(untracked,expected)
+          SCOPE_PY
+      - name: Collaudo npm test dopo la modifica - stessa suite, stessi nomi
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/fase1-report"
+          set +e
+          TTR_TEST_REPORT_DIR="$report/after" npm test 2>&1 | tee "$report/after/npm-test.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          printf '%s
+          ' "$rc" > "$report/after/exit.txt"
+          python "$RUNNER_TEMP/fase1-check-results.py" "$report" after | tee "$report/summary-after.log"
+      - name: Collaudi browser e carriera ereditati, senza produzione
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/fase1-report"
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+          python -u tests/verify-browser19.py "$PWD/build/runtime" "$report/browser" 2>&1 | tee "$report/browser.log"
+          python -u tests/verify-v2-browser.py "$PWD/build/runtime" "$report/browser-v2" 2>&1 | tee "$report/browser-v2.log"
+      - name: Documenta hash e salva soltanto il ramo candidato
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/fase1-report"
+          node scripts/build.cjs --baseline | tee "$report/final-baseline.log"
+          python "$RUNNER_TEMP/fase1-parity.py" "$report" after | tee "$report/final-parity.log"
+          cmp tests/server/race/snapshot-golden.json "$report/snapshot-golden.json"
+          python "$RUNNER_TEMP/fase1-finalize.py" "$report"
+          python - "$report" <<'FILES_PY'
+          import json,subprocess,sys
+          from pathlib import Path
+          p=Path(sys.argv[1]);modules=json.loads((p/'modules.json').read_text())['modules'];expected={'src/server/'+x['module'] for x in modules}|{'src/server/race/server.js','config/runtime-map.json','docs/FASE1.md','docs/FASE1-results.json'}
+          actual=set(subprocess.check_output(['git','diff','--name-only'],text=True).splitlines())|set(subprocess.check_output(['git','ls-files','--others','--exclude-standard'],text=True).splitlines());assert actual==expected,(actual,expected)
+          FILES_PY
+          test "$(git ls-remote --heads origin refs/heads/ttr-clean-fase0b | cut -f1)" = 0d88db0f8d8622e5c21587e42896d7b9304e498d
+          test "$(git ls-remote --heads origin refs/heads/ttr-clean-development | cut -f1)" = 7438428bfd721f6758fb4eb54a3f3cad65df1c15
+          test -z "$(git ls-remote --heads origin refs/heads/ttr-clean-fase1)"
+          git switch -c ttr-clean-fase1
+          git add -- src/server/race/server.js src/server/race/service config/runtime-map.json docs/FASE1.md docs/FASE1-results.json
+          git diff --cached --check
+          git diff --cached --name-status | tee "$report/files-touched.txt"
+          git diff --cached --stat | tee "$report/diff-stat.txt"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'FASE 1: split race server into CommonJS service modules'
+          git push origin HEAD:refs/heads/ttr-clean-fase1
+          printf '%s
+          %s
+          ' ttr-clean-fase1 "$(git rev-parse HEAD)" > "$report/branch.txt"
+          printf 'PASS
+          ' > "$report/status.txt"
+      - name: Riepilogo e punti da decidere
+        if: always()
+        shell: bash
+        run: |
+          report="$RUNNER_TEMP/fase1-report"
+          mkdir -p "$report"
+          if [ ! -f "$report/status.txt" ]; then
+            printf '%s\n' 'DA_DECIDERE - no candidate branch saved by successful final step; inspect the failed gate and report.' > "$report/status.txt"
+          fi
+          {
+            echo '## FASE 1 - no deploy / no merge'
+            for f in status.txt branch.txt files-touched.txt summary-before.log summary-after.log final-parity.log; do
+              if [ -f "$report/$f" ]; then echo "### $f"; echo '```text'; cat "$report/$f"; echo '```'; fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: REPORT-FASE1
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TTR-FASE1-REPORT
+          path: ${{ runner.temp }}/fase1-report/
+          if-no-files-found: warn
