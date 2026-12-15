@@ -1,0 +1,958 @@
+
+name: TTR FASE 1-BIS - A/B runtime (NO DEPLOY)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ttr-fase1bis-runtime
+  cancel-in-progress: false
+jobs:
+  compare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      A_SHA: 0d88db0f8d8622e5c21587e42896d7b9304e498d
+      B_SHA: 2c298c2f45097585e6ca4b27b97431e51615e9d1
+      RC31_SHA: cb8790ba1b0668ad2fad6132862f8429035efad4
+      NETWORK_SHA: f4112b50cc9c1650d7899504fc34b0d8b56ebec9
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22.16.0'
+
+      - name: Materializza runtime e harness storici fuori dai sorgenti
+        shell: bash
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/ttr-fase1bis"
+          mkdir -p "$lab" "$lab/report/docs" "$lab/report/raw"
+
+          for variant in A B; do
+            if [ "$variant" = A ]; then
+              sha="$A_SHA"
+            else
+              sha="$B_SHA"
+            fi
+            git worktree add --detach "$lab/$variant" "$sha"
+            (
+              cd "$lab/$variant"
+              test "$(git rev-parse HEAD)" = "$sha"
+              node scripts/build.cjs --baseline
+              git diff --exit-code
+              test -z "$(git status --porcelain -- src assets)"
+            )
+          done
+
+          git show "$RC31_SHA:.github/workflows/r45-capacity-lab.yml" > "$lab/rc31.yml"
+          git show "$NETWORK_SHA:.github/workflows/r45-capacity-lab.yml" > "$lab/network.yml"
+
+          docker pull node:22.16.0-bookworm-slim
+          docker image inspect --format '{{.Id}}' node:22.16.0-bookworm-slim > "$lab/report/raw/image-id.txt"
+
+          docker run --rm --network none --cpus=1.5 --memory=4g \
+            "$(cat "$lab/report/raw/image-id.txt")" \
+            sh -ec 'test "$(cat /sys/fs/cgroup/cpu.max)" = "150000 100000"; test "$(node -v)" = "v22.16.0"; cat /sys/fs/cgroup/cpu.max; node -v' \
+            > "$lab/report/raw/environment.txt"
+
+          lscpu >> "$lab/report/raw/environment.txt"
+
+          python3 - "$lab" <<'PY'
+          import base64, hashlib, pathlib, re, sys
+
+          lab=pathlib.Path(sys.argv[1])
+          src=(lab/'rc31.yml').read_text()
+          net=(lab/'network.yml').read_text()
+
+          def extract(text, tag):
+              m=re.search(r"<<'"+tag+r"'\n(.*?)\n          "+tag+r"(?:\n|$)",text,re.S)
+              if not m:
+                  raise RuntimeError('Missing historical block: '+tag)
+              lines=m.group(1).splitlines()
+              if any(x and not x.startswith('          ') for x in lines):
+                  raise RuntimeError('Unexpected workflow indentation')
+              return '\n'.join(x[10:] for x in lines)+'\n'
+
+          old=extract(src,'RC31_SRC_RUN')
+          pilot=extract(src,'RC30_SRC_5')
+          network=base64.b64decode(extract(net,'TTR_NETWORK'))
+
+          for name, data in [
+              ('rc31-original.cjs',old.encode()),
+              ('rc26-pilot.cjs',pilot.encode()),
+              ('network.cjs',network)
+          ]:
+              (lab/name).write_bytes(data)
+
+          (lab/'report/raw/harness-sha256.txt').write_text(
+              ''.join(
+                  f'{hashlib.sha256((lab/n).read_bytes()).hexdigest()}  {n}\n'
+                  for n in ('rc31-original.cjs','rc26-pilot.cjs','network.cjs')
+              )
+          )
+
+          # Riutilizzo del laboratorio RC31 originale.
+          # Adattamento esclusivamente dell'orchestrazione del test.
+          head=old.split('async function wave(accounts,number)',1)[0]
+
+          def replace(s,a,b):
+              if s.count(a)!=1:
+                  raise RuntimeError('Historical harness mismatch: '+a)
+              return s.replace(a,b)
+
+          head=replace(head,'queueN=40','queueN=8')
+
+          head=replace(
+              head,
+              "if(cpu&&!['1.25','1.50'].includes(cpu)||![2,4,6,8,10,12].includes(rooms)||!short&&(!cpu||rooms===2))throw Error('invalid RC30 config');",
+              "if(cpu!=='1.50'||rooms!==1)throw Error('invalid FASE1BIS config');"
+          )
+
+          head=replace(
+              head,
+              "const plan=require('./rc31-plan.cjs'); const waves=short?1:40;",
+              'const waves=1;'
+          )
+
+          head=replace(head,'a.equal(h.limits.rooms,rooms)','a.equal(h.limits.rooms,2)')
+          head=replace(head,"'node:22.16.0-bookworm-slim'","process.env.TTR_AB_IMAGE")
+          head=replace(head,"['run','-d','--name',docker","['run','-d','--label','ttr.fase1bis=1','--name',docker")
+
+          (lab/'ab.cjs').write_text(head)
+          PY
+
+          cat >> "$lab/ab.cjs" <<'JS'
+          // Finestra Real Play autenticata, circuito identico.
+          // Nessuna modifica al codice applicativo.
+
+          async function compareWindow(accounts){
+            const row={
+              track:null,
+              samples:[],
+              clients:[],
+              queueClients:[],
+              errors:[],
+              measured:false
+            };
+
+            report.rounds.push(row);
+
+            let timer,err=null,cloudJob=null;
+            const target='colazione-turbo';
+
+            const valid=h=>
+              h.runningRooms===1 &&
+              h.runningPlayers===8 &&
+              h.queued===8 &&
+              h.connectedPeers===16;
+
+            try{
+              peers=accounts.map((_,i)=>peer(i));
+              await Promise.all(peers.map(c=>c.connect()));
+
+              const racers=peers.slice(0,8);
+              const queued=peers.slice(8);
+
+              for(let i=0;i<8;i++){
+                const j=await admission(
+                  racers[i],
+                  accounts[i],
+                  'find_public',
+                  {capacity:8}
+                );
+                if(i)a.equal(j.code,racers[0].code);
+              }
+
+              a.equal(new Set(racers.map(c=>c.slot)).size,8);
+
+              const lobby=await racers[0].wait(
+                'room_state',
+                m=>m.members.length===8&&m.vote?.phase==='open'
+              );
+
+              if(!lobby.vote.candidates.includes(target)){
+                row.trackMismatch=true;
+                return;
+              }
+
+              for(let i=0;i<8;i++){
+                const m=await admission(
+                  queued[i],
+                  accounts[8+i],
+                  'queue_public',
+                  {code:racers[0].code}
+                );
+                a.equal(m.position,i+1);
+              }
+
+              for(const c of racers){
+                c.send({type:'vote',track:target});
+                await c.wait('vote_self',m=>m.track===target);
+              }
+
+              for(const c of racers){
+                c.send({type:'ready',ready:true});
+              }
+
+              const starts=await Promise.all(
+                racers.map(c=>c.wait('start'))
+              );
+
+              row.track=starts[0].track;
+              a.ok(starts.every(s=>s.track===row.track));
+
+              if(row.track!==target){
+                row.trackMismatch=true;
+                return;
+              }
+
+              for(const c of racers){
+                c.send({type:'loaded',track:target});
+              }
+
+              await Promise.all(
+                racers.map(c=>c.wait('all_loaded'))
+              );
+
+              timer=setInterval(()=>{
+                try{
+                  for(const c of peers){
+                    if(c.closed||c.errors.length){
+                      throw Error(
+                        'peer '+c.label+': '+c.errors.join(';')
+                      );
+                    }
+
+                    if(c.slot!==null&&c.active&&!c.finish){
+                      const car=c.state?.cars?.find(x=>x.i===c.slot);
+                      c.send({
+                        type:'input',
+                        seq:++c.seq,
+                        ...pilot(car,c.slot)
+                      });
+                    }
+
+                    c.pseq=(c.pseq||0)+1;
+
+                    if(c.pseq%20===1){
+                      const seq=1000000+c.pseq;
+                      c.pingAt.set(seq,performance.now());
+                      c.send({type:'ping',seq});
+                    }
+                  }
+                }catch(e){
+                  err??=e;
+                }
+              },50);
+
+              const gate=await waitHealth(valid,25000);
+              a.ok(valid(gate),'full Real Play load not reached');
+
+              await sleep(3200);
+              if(err)throw err;
+
+              const containerCpu=async()=>{
+                const result=await exec(
+                  'docker',
+                  ['exec',docker,'cat','/sys/fs/cgroup/cpu.stat'],
+                  {timeout:5000}
+                );
+
+                return Object.fromEntries(
+                  result.stdout.trim().split('\n').map(l=>{
+                    const [k,v]=l.split(/\s+/);
+                    return [k,Number(v)];
+                  })
+                );
+              };
+
+              const initial=await health();
+              a.ok(valid(initial));
+
+              row.start=initial.counters;
+              row.cpuStart=await containerCpu();
+
+              for(const c of peers){
+                resetMeasure(c);
+              }
+
+              const began=performance.now();
+
+              let nextSample=0;
+              let nextCloud=0;
+              let cursor=0;
+
+              const written=new Set();
+
+              row.cloudReads=0;
+              row.cloudWrites=0;
+
+              while(performance.now()-began<45000){
+
+                if(err)throw err;
+
+                const elapsed=performance.now()-began;
+
+                if(elapsed>=nextSample){
+                  nextSample+=2000;
+
+                  const h=await health();
+
+                  row.samples.push({
+                    ms:Math.round(elapsed),
+                    runningRooms:h.runningRooms,
+                    runningPlayers:h.runningPlayers,
+                    queued:h.queued,
+                    connected:h.connectedPeers,
+                    counters:h.counters,
+                    metrics:h.hostMetrics
+                  });
+
+                  a.ok(valid(h),'load dropped during measurement');
+                }
+
+                if(elapsed>=nextCloud&&!cloudJob){
+                  nextCloud+=1000;
+
+                  const batch=Array.from(
+                    {length:12},
+                    ()=>accounts[(cursor++)%accounts.length]
+                  );
+
+                  cloudJob=Promise.all(batch.map(async x=>{
+                    const s=await post('sync/state',{},x.session);
+
+                    a.equal(s.profile.id,x.id);
+                    row.cloudReads++;
+
+                    if(!written.has(x.id)){
+                      const w=await post(
+                        'career/write',
+                        {
+                          revision:s.career.revision,
+                          data:career
+                        },
+                        x.session
+                      );
+
+                      a.equal(w.ok,true);
+
+                      written.add(x.id);
+                      row.cloudWrites++;
+                    }
+
+                  })).catch(e=>{
+                    err??=e;
+                  }).finally(()=>{
+                    cloudJob=null;
+                  });
+                }
+
+                await sleep(50);
+              }
+
+              row.durationMs=Math.round(performance.now()-began);
+
+              row.clients=racers.map(snapshotMetrics);
+
+              row.queueClients=queued.map(c=>({
+                pingP95Ms:q(c.pings),
+                errors:c.errors.slice(),
+                closed:c.closed
+              }));
+
+              row.cpuEnd=await containerCpu();
+
+              const end=await health();
+
+              row.end={
+                counters:end.counters,
+                metrics:end.hostMetrics
+              };
+
+              a.ok(valid(end),'load missing at end');
+
+              await cloudJob;
+
+              if(err)throw err;
+
+              a.ok(
+                row.cloudReads>=16&&row.cloudWrites===16,
+                'cloud workload incomplete'
+              );
+
+              row.measured=true;
+
+            }catch(e){
+              row.errors.push(String(e.stack||e));
+
+            }finally{
+              clearInterval(timer);
+
+              await Promise.allSettled([cloudJob]);
+
+              for(const c of peers){
+                try{c.ws?.close();}catch{}
+              }
+            }
+          }
+
+          async function main(){
+
+            Object.assign(report,{
+              mode:'FASE1BIS',
+              scope:'Single authenticated Real Play window on Colazione Turbo',
+              targetMeasuredMs:45000,
+              expectedWaves:1
+            });
+
+            tmp=await fs.mkdtemp(
+              p.join(os.tmpdir(),'ttr-fase1bis-')
+            );
+
+            data=p.join(
+              tmp,'initial','ttr-rc25-test-data'
+            );
+
+            port=await new Promise(r=>{
+              const s=net.createServer();
+
+              s.listen(0,'127.0.0.1',()=>{
+                const n=s.address().port;
+                s.close(()=>r(n));
+              });
+            });
+
+            base='http://127.0.0.1:'+port;
+
+            try{
+              const accounts=await seed();
+
+              report.actualCpuQuota=(await launch()).cpuQuota;
+
+              await compareWindow(accounts);
+
+            }catch(e){
+              report.errors.push(String(e.stack||e));
+
+            }finally{
+              try{
+                await stop();
+              }catch(e){
+                report.errors.push(String(e.stack||e));
+              }
+
+              await fs.writeFile(
+                out,
+                JSON.stringify(report,null,2)+'\n'
+              );
+
+              await fs.rm(tmp,{
+                recursive:true,
+                force:true
+              });
+            }
+
+            if(report.errors.length||report.rounds[0]?.errors.length){
+              process.exitCode=1;
+            }
+          }
+
+          main().catch(e=>{
+            console.error(e);
+            process.exitCode=1;
+          });
+          JS
+
+          node --check "$lab/ab.cjs"
+          node --check "$lab/network.cjs"
+
+          sha256sum "$lab/ab.cjs" >> "$lab/report/raw/harness-sha256.txt"
+
+      - name: Sei prove alternate A B A B A B - stessi runtime e quota
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          lab="$RUNNER_TEMP/ttr-fase1bis"
+
+          export RC30_SHORT=1
+          export RC30_CPU=1.50
+          export RC30_ROOMS=1
+          export TTR_AB_IMAGE="$(cat "$lab/report/raw/image-id.txt")"
+
+          for rep in 1 2 3; do
+            for variant in A B; do
+
+              id="$variant$rep"
+
+              echo "================================"
+              echo "FASE 1-BIS - PROVA $id"
+              echo "================================"
+
+              # Il voto nativo non viene modificato.
+              # Scarto solo delle piste differenti prima della misura.
+
+              for attempt in $(seq 1 40); do
+
+                raw="$lab/report/raw/$id-attempt-$attempt.json"
+
+                if ! timeout --kill-after=20s 180s \
+                  node "$lab/ab.cjs" \
+                  "$lab/$variant/build/runtime" \
+                  "$raw" \
+                  > "$lab/report/raw/$id-attempt-$attempt.log" 2>&1
+                then
+
+                  test ! -f "$raw" || cp "$raw" "$lab/report/raw/$id.json"
+
+                  docker ps -aq --filter label=ttr.fase1bis=1 \
+                    | xargs -r docker rm -f
+
+                  echo "Infrastructure/protocol failure $id"
+                  break
+
+                fi
+
+                if python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d["rounds"][0].get("trackMismatch") else 1)' "$raw"
+                then
+                  continue
+                fi
+
+                cp "$raw" "$lab/report/raw/$id.json"
+                break
+
+              done
+
+              # Controllo network indipendente.
+              # Nessuna aggregazione con il profilo Real Play.
+
+              set +e
+
+              timeout --kill-after=10s 240s \
+                docker run --rm \
+                --network none \
+                --cpus=1.5 \
+                --memory=4g \
+                -e RC26_DURATION_MS=20000 \
+                -e TTR_LAB_SEED="$((26001+rep))" \
+                -v "$lab/$variant/build/runtime:/repo:ro" \
+                -v "$lab:/lab:ro" \
+                -v "$lab/report/raw:/report" \
+                "$TTR_AB_IMAGE" \
+                node /lab/network.cjs /repo "/report/$id-network.json" \
+                > "$lab/report/raw/$id-network.log" 2>&1
+
+              status=$?
+
+              set -e
+
+              echo "$status" > "$lab/report/raw/$id-network.exit"
+
+            done
+          done
+
+      - name: Genera docs/FASE1C.md anche con prove incomplete
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          lab="$RUNNER_TEMP/ttr-fase1bis"
+
+          mkdir -p "$lab/report/docs" "$lab/report/raw"
+
+          python3 - "$lab/report" <<'PY'
+          import json, math, pathlib, statistics as st, sys
+
+          out=pathlib.Path(sys.argv[1])
+          raw=out/'raw'
+
+          def read(name):
+              try:
+                  return json.loads((raw/name).read_text())
+              except (OSError,ValueError):
+                  return None
+
+          def finite(x):
+              return (
+                  isinstance(x,(int,float))
+                  and not isinstance(x,bool)
+                  and math.isfinite(x)
+              )
+
+          def row(id):
+              d=read(id+'.json')
+
+              if not d or d.get('errors') or len(d.get('rounds',[]))!=1:
+                  return None
+
+              r=d['rounds'][0]
+              c=r.get('clients',[])
+              q=r.get('queueClients',[])
+
+              if (
+                  not r.get('measured')
+                  or r.get('errors')
+                  or len(c)!=8
+                  or len(q)!=8
+                  or r.get('track')!='colazione-turbo'
+                  or d.get('actualCpuQuota')!='150000 100000'
+                  or r.get('durationMs',0)<45000
+              ):
+                  return None
+
+              def ex(key,fn,items=c):
+                  vals=[x.get(key) for x in items]
+                  return fn(vals) if vals and all(map(finite,vals)) else None
+
+              samples=[
+                  s['metrics'].get('cpuMsPerSec')
+                  for s in r['samples']
+                  if s.get('ms',0)>=2000
+              ]
+
+              a,b=r['start'],r['end']['counters']
+
+              vals=[
+                  ex('tickHz',min),
+                  ex('snapshotHz',min),
+                  ex('gapP95Ms',max),
+                  ex('gapMaxMs',max),
+                  ex('pingP95Ms',max,c+q),
+                  st.median(samples) if samples and all(map(finite,samples)) else None,
+                  (r['cpuEnd']['usage_usec']-r['cpuStart']['usage_usec'])/(r['durationMs']*1000*1.5)*100,
+                  b['engineErrors']-a['engineErrors'],
+                  sum(len(x['errors'])+int(x['closed']) for x in c+q),
+                  b['overloads']-a['overloads']
+              ]
+
+              return vals if all(map(finite,vals)) else None
+
+          ids=['A1','B1','A2','B2','A3','B3']
+
+          data={i:row(i) for i in ids}
+
+          complete=all(data[i] is not None for i in ids)
+
+          labels=[
+              ('Fisica min (Hz)',-1),
+              ('Snapshot min (Hz)',-1),
+              ('Intervallo snapshot P95 peggiore (ms)',1),
+              ('Intervallo snapshot max (ms)',1),
+              ('RTT P95 peggiore - piloti e coda (ms)',1),
+              ('CPU processo race mediana (ms CPU/s)',1),
+              ('CPU container (% quota 1.50)',1),
+              ('Errori motore (delta)',1),
+              ('Errori client/chiusure (conteggio)',1),
+              ('Overload (delta)',1)
+          ]
+
+          fmt=lambda x:f'{x:.3f}'.rstrip('0').rstrip('.')
+
+          lines=[
+              '# FASE 1-BIS - confronto runtime A/B',
+              '',
+              'A: `0d88db0f8d8622e5c21587e42896d7b9304e498d`;',
+              'B: `2c298c2f45097585e6ca4b27b97431e51615e9d1`.',
+              '',
+              'Node 22.16.0; Docker 1.50 core / 4 GiB; stessa immagine;',
+              'runtime build --baseline in sola lettura.',
+              '8 piloti + 8 in coda, una gara attiva;',
+              'pista Colazione Turbo; 3.2 s warm-up e 45 s misurati;',
+              'account sintetici e traffico cloud RC31.',
+              'Nessun deploy, Altare, merge o modifica ai sorgenti.',
+              '',
+              'RC31 storico `cb8790ba1`;',
+              'network baseline storico `f4112b50`.',
+              'Orchestrazione RC31 adattata a una gara e 8 in coda.',
+              'Esclusi backup e test lifecycle esterni alla finestra.',
+              'Pilot, admission, decoder e statistiche originali.',
+              'Selezione pista tramite voto nativo.',
+              'Tentativi differenti scartati solo prima delle misure.',
+              'Network originale separato: 8 peer senza autenticazione o coda.',
+              '',
+              'Ordine: '+', '.join(
+                  i+(' OK' if data[i] is not None else ' NON VALIDA')
+                  for i in ids
+              )+'.',
+              '',
+              '| Metrica | A: mediana [min-max] | B: mediana [min-max] | Delta B-A | Esito |',
+              '|---|---:|---:|---:|---|'
+          ]
+
+          regressions=[]
+          noise=[]
+
+          for j,(label,direction) in enumerate(labels):
+
+              if not complete:
+                  lines.append(
+                      f'| {label} | N/D | N/D | N/D | Inconclusivo |'
+                  )
+                  continue
+
+              a=[data[f'A{i}'][j] for i in (1,2,3)]
+              b=[data[f'B{i}'][j] for i in (1,2,3)]
+
+              ma,mb=st.median(a),st.median(b)
+
+              delta=mb-ma
+
+              dispersion=max(
+                  max(a)-min(a),
+                  max(b)-min(b)
+              )
+
+              adverse=direction*delta
+
+              disjoint=(
+                  min(b)>max(a)
+                  if direction==1
+                  else max(b)<min(a)
+              )
+
+              regression=adverse>dispersion and disjoint
+
+              if regression:
+                  regressions.append(label)
+              elif adverse>0:
+                  noise.append(label)
+
+              status=(
+                  'REGRESSIONE'
+                  if regression
+                  else 'Entro variabilita / non dimostrata'
+                  if adverse>0
+                  else 'Nessun peggioramento mediano'
+              )
+
+              lines.append(
+                  f'| {label} | '
+                  f'{fmt(ma)} [{fmt(min(a))}-{fmt(max(a))}] | '
+                  f'{fmt(mb)} [{fmt(min(b))}-{fmt(max(b))}] | '
+                  f'{fmt(delta)} | {status} |'
+              )
+
+          lines+=[
+              '',
+              '## Risultati per ripetizione',
+              '',
+              '| Run | '+' | '.join(k for k,_ in labels)+' |',
+              '|---|'+'---:|'*len(labels)
+          ]
+
+          for id in ids:
+              if data[id] is not None:
+                  lines.append(
+                      '| '+id+' | '+' | '.join(map(fmt,data[id]))+' |'
+                  )
+              else:
+                  lines.append(
+                      '| '+id+' | '+' | '.join(['N/D']*len(labels))+' |'
+                  )
+
+          lines+=[
+              '',
+              '## Controllo network storico (separato)',
+              '',
+              '| Run | Exit | Scenari |',
+              '|---|---:|---|'
+          ]
+
+          for id in ids:
+
+              d=read(id+'-network.json')
+
+              p=raw/(id+'-network.exit')
+
+              code=p.read_text().strip() if p.exists() else 'N/D'
+
+              scenarios=', '.join(
+                  f"{x.get('scenario')}: {'PASS' if x.get('pass') else 'FAIL'}"
+                  for x in (d or {}).get('results',[])
+              ) or 'N/D'
+
+              lines.append(f'| {id} | {code} | {scenarios} |')
+
+          lines+=[
+              '',
+              'Metriche network separate:',
+              'mediana [min-max] per scenario e peggiore fra gli 8 peer.',
+              '',
+              '| Scenario / metrica | A | B |',
+              '|---|---:|---:|'
+          ]
+
+          for scenario in (
+              'local',
+              '30ms-stable',
+              '70ms-stable',
+              '70ms-variable'
+          ):
+              for key in (
+                  'pingP95Ms',
+                  'gapP95Ms',
+                  'gapMaxMs',
+                  'ackP95Ms'
+              ):
+
+                  def nseries(v):
+                      result=[]
+
+                      for i in (1,2,3):
+
+                          d=read(f'{v}{i}-network.json') or {}
+
+                          matches=[
+                              r for r in d.get('results',[])
+                              if r.get('scenario')==scenario
+                              and r.get('count')==8
+                          ]
+
+                          if len(matches)!=1:
+                              return None
+
+                          vals=[
+                              p.get(key)
+                              for p in matches[0].get('peers',[])
+                          ]
+
+                          if len(vals)!=8 or not all(map(finite,vals)):
+                              return None
+
+                          result.append(max(vals))
+
+                      return (
+                          f'{fmt(st.median(result))} '
+                          f'[{fmt(min(result))}-{fmt(max(result))}]'
+                      )
+
+                  lines.append(
+                      f'| {scenario} / {key} | '
+                      f'{nseries("A") or "N/D"} | '
+                      f'{nseries("B") or "N/D"} |'
+                  )
+
+          verdict=(
+              'INCONCLUSIVO - mancano sei prove valide'
+              if not complete
+              else 'REGRESSIONE RILEVATA: '+', '.join(regressions)
+              if regressions
+              else 'NESSUNA REGRESSIONE DIMOSTRATA NEL CAMPIONE'
+          )
+
+          lines+=[
+              '',
+              '## Verdetto',
+              '',
+              '**'+verdict+'**.',
+              '',
+              'Regola conservativa: peggioramento della mediana oltre la maggiore',
+              'ampiezza min-max delle due serie e intervalli osservati disgiunti',
+              'nella direzione del peggioramento.',
+              '',
+              'N=3 per ramo: non dimostra equivalenza statistica.',
+              '',
+              'Errori e overload sono anche anomalie assolute da analizzare',
+              'indipendentemente dal confronto.',
+              '',
+              'P95: peggiore tra i P95 per peer, non percentile aggregato.',
+              '',
+              'CPU: mediana dei campioni del processo race e uso medio',
+              'del container rispetto alla quota di 1.50 core.',
+              '',
+              'Le letture cgroup ai confini della finestra possono introdurre',
+              'un piccolo overhead identico tra i rami.',
+              '',
+              'Dati grezzi, log, quota, hash e immagine conservati nell artifact.'
+          ]
+
+          (out/'docs/FASE1C.md').write_text(
+              '\n'.join(lines)+'\n'
+          )
+
+          print('\n'.join(lines))
+
+          if not complete or regressions:
+              sys.exit(1)
+          PY
+
+      - name: Verifica sorgenti intatti
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          for variant in A B; do
+
+            d="$RUNNER_TEMP/ttr-fase1bis/$variant"
+
+            test -d "$d"
+
+            git -C "$d" diff --exit-code
+
+            test -z "$(git -C "$d" status --porcelain -- src assets)"
+
+          done
+
+      - name: Conserva report e dati grezzi - NON PUBBLICARE
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TTR-FASE1C-NON-PUBBLICARE
+          path: ${{ runner.temp }}/ttr-fase1bis/report
+          if-no-files-found: error
+          retention-days: 14
+
+  save-report:
+    if: always() && github.ref == 'refs/heads/main'
+    needs: compare
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ttr-clean-fase1
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: TTR-FASE1C-NON-PUBBLICARE
+          path: ${{ runner.temp }}/fase1bis-report
+
+      - name: Salva esclusivamente docs/FASE1C.md sul ramo FASE 1
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          baseline=2c298c2f45097585e6ca4b27b97431e51615e9d1
+
+          git merge-base --is-ancestor "$baseline" HEAD
+
+          test -z "$(git diff --name-only "$baseline" HEAD -- . ':!docs/FASE1C.md')"
+
+          cp "$RUNNER_TEMP/fase1bis-report/docs/FASE1C.md" docs/FASE1C.md
+
+          git add -- docs/FASE1C.md
+
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+
+          test "$(git diff --cached --name-only)" = 'docs/FASE1C.md'
+
+          git \
+            -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'docs: FASE 1-BIS runtime A/B report'
+
+          git push origin HEAD:refs/heads/ttr-clean-fase1
