@@ -1,0 +1,549 @@
+name: TTR FASE 4A - F02 completed (NO DEPLOY)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ttr-clean-fase4a-f02
+  cancel-in-progress: false
+jobs:
+  fix-f02:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      BASE: 27afaf0c1391a375e2fdf5f3c967846aace27493
+      TARGET: ttr-clean-fase4a-f02
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22.16.0'
+      - name: Pin base and create two isolated worktrees
+        shell: bash
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/ttr-fase4a"
+          mkdir -p "$lab/report/before" "$lab/report/after" "$lab/qa"
+          test "$(node -v)" = v22.16.0
+          git cat-file -e "$BASE^{commit}"
+          git merge-base --is-ancestor "$BASE" origin/ttr-clean-fase3b
+          test -z "$(git ls-remote --heads origin "refs/heads/$TARGET")"
+          git worktree add --detach "$lab/base" "$BASE"
+          git worktree add --detach "$lab/candidate" "$BASE"
+      - name: Apply only F02 and prepare regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/ttr-fase4a"
+          cat > "$lab/qa/f02-patch.py" <<'TTR_PATCH'
+          import hashlib,json,pathlib,re,sys
+          root=pathlib.Path(sys.argv[1])
+          source='src/server/race/durable-finish.cjs'
+          target='race/durable-finish.cjs'
+          file=root/source
+          old=file.read_bytes()
+          old_hash='9dbd8b5635a3476c25017ea617f9ff3ff954ca86c05ec7a9e4af351acc6d13da'
+          assert hashlib.sha256(old).hexdigest()==old_hash and len(old)==4617
+          # Preserve absence as absence, true and false as booleans. Reject an explicitly malformed field.
+          a=b"typeof p.abandoned!=='boolean'||typeof p.clean!=='boolean'"
+          b=a+b"||(Object.hasOwn(p,'completed')&&typeof p.completed!=='boolean')"
+          c=b"players.map(({id,rank,abandoned,clean})=>({id,rank,abandoned,clean}))"
+          d=b"players.map(p=>({id:p.id,rank:p.rank,abandoned:p.abandoned,clean:p.clean,...(Object.hasOwn(p,'completed')?{completed:p.completed}:{})}))"
+          assert old.count(a)==old.count(c)==1
+          new=old.replace(a,b).replace(c,d)
+          assert new!=old
+          new_hash=hashlib.sha256(new).hexdigest()
+          file.write_bytes(new)
+          # Preserve every byte of the map except the checksum and size of this single destination.
+          m=root/'config/runtime-map.json'
+          raw=m.read_text()
+          before=json.loads(raw)
+          entries=[x for x in before['files'] if x['source']==source or x['target']==target]
+          assert len(entries)==1 and entries[0]['source']==source and entries[0]['target']==target
+          entry=entries[0]
+          assert entry['sha256']==old_hash and entry['bytes']==len(old)
+          pattern=r'(\{\s*"source": "src/server/race/durable-finish\.cjs",\s*"target": "race/durable-finish\.cjs",\s*"mode": "100644",\s*"sha256": ")'+old_hash+r'(",\s*"bytes": )4617(\s*\})'
+          updated,n=re.subn(pattern,lambda z:z[1]+new_hash+z[2]+str(len(new))+z[3],raw)
+          assert n==1
+          entry['sha256']=new_hash;entry['bytes']=len(new)
+          assert json.loads(updated)==before
+          m.write_text(updated)
+          # Exactly one existing characterization changes, plus one accessor for the new HTTP tests.
+          t=root/'tests/cloud/cloud-safety.test.cjs'
+          s=t.read_text()
+          start="test('G10.01 [caratterizzazione F02] current outbox strips completed, mission counters stay zero',async t=>{"
+          end="\ntest('G10.02 "
+          assert s.count(start)==1 and s.count(end)==1
+          lo=s.index(start);hi=s.index(end,lo)
+          old_case=s[lo:hi]
+          assert "!Object.hasOwn(x,'completed')" in old_case
+          new_case=old_case.replace('[caratterizzazione F02] current outbox strips completed, mission counters stay zero','[regressione F02] outbox preserves completed and credits missions')
+          new_case=new_case.replace("!Object.hasOwn(x,'completed')","x.completed===true")
+          for table,value in [('r45_week_scores',2),('r45_mission_days',2),('r45_chests',2)]:
+              marker=f"a.equal(f.count('{table}'),0);"
+              assert new_case.count(marker)==1
+              new_case=new_case.replace(marker,f"a.equal(f.count('{table}'),{value});")
+          assert new_case.count("\n});")==1
+          new_case=new_case.replace("\n});", "\n  for(const pilot of p){\n    const status=f.core.rewards.status(pilot.session);\n    a.equal(status.modes.race.played,3);\n    a.equal(status.missions.daily,3);\n    a.equal(status.missions.weekly,3);\n    a.deepEqual(status.counts,{standard:1});\n  }\n});")
+          s=s[:lo]+new_case+s[hi:]
+          accessor='    get core(){return core;},\n'
+          assert s.count(accessor)==1
+          s=s.replace(accessor,accessor+'    get url(){return url;},\n')
+          assert s.count("\ntest('")==34
+          s+='\n'+pathlib.Path(sys.argv[2]).read_text()
+          assert s.count("\ntest('")==45
+          assert s.count("\ntest('F02.")==11
+          t.write_text(s)
+          print(json.dumps({'target':target,'oldSha256':old_hash,'newSha256':new_hash,'oldBytes':len(old),'newBytes':len(new)},indent=2))
+          TTR_PATCH
+          cat > "$lab/qa/f02-tests.cjs" <<'TTR_TEST'
+          // FASE 4A - F02. Uses the actual settlement module, ranked classifier/retry,
+          // persistent outbox, authenticated host HTTP adapter and unchanged cloud.
+          // Race final state and socket recipients are synthetic (not a full race simulation).
+          const F02Ranked=require(path.join(runtime,'race/ranked-runtime.cjs'));
+          const F02Events=require(path.join(runtime,'race/service/ranked-events.cjs'));
+          const F02Host=require(path.join(runtime,'race/host-client.cjs'));
+
+          function f02Legacy(match,rows){
+            // Exact canonical format of the previous release, used even without a second checkout.
+            return {match,players:rows.map(({id,rank,abandoned,clean})=>({id,rank,abandoned,clean})).sort((x,y)=>x.id.localeCompare(y.id))};
+          }
+          function f02Status(f,p){return f.core.rewards.status(p.session);}
+          function f02Progress(f,p,mode,n){
+            const s=f02Status(f,p);
+            a.equal(s.modes[mode].played,n);
+            a.equal(s.missions.daily,n);
+            a.equal(s.missions.weekly,n);
+            return s;
+          }
+          async function f02Lab(t){
+            const f=await fixture(t,{http:true});
+            const host=F02Host.create({origin:f.url,secret:f.secret,local:true});
+            const directory=path.join(f.dir,'f02-outbox');
+            fs.mkdirSync(directory,{mode:0o700});
+            const deliveries=[];
+            let loseNext=false;
+            const out=Outbox.create({finish:async(match,rows)=>{
+              const wire=plain({match,players:rows});
+              const result=await host.finish(match,rows);
+              deliveries.push({wire,result:plain(result)});
+              if(loseNext){loseNext=false;throw Error('QA response lost after cloud commit');}
+              return result;
+            }},{directory,intervalMs:3600000});
+            t.after(()=>out.close());
+            async function match(p,mode='race'){
+              const admissions=[];
+              for(const pilot of p){
+                const token=f.core.bridge.ticket(pilot.session).ticket;
+                admissions.push((await host.admit(token)).admission);
+              }
+              const m=await host.start(mode,admissions);
+              a.deepEqual(m.players,p.map(x=>x.profile.id));
+              return m;
+            }
+            async function settle(p,m,{mode='race',flags=[],rows=[],collisionCount=0}={}){
+              const roster=p.map((x,i)=>({pilot:x.profile.id,slot:i,abandoned:false,assisted:false,...flags[i]}));
+              const results=p.map((_,i)=>({id:i,laps:3,p:1,done:true,finishTime:20+i,...rows[i]}));
+              const state={finished:true,collisionCount,cars:results.map(x=>({i:x.id,progress:x.laps+x.p,sr:0}))};
+              if(mode==='elimination')state.elimination={points:p.map((_,i)=>i===0?5:0),winner:0,goal:5,order:p.map((_,i)=>i).reverse()};
+              const messages=[];
+              const recipients=new Map(p.map((x,i)=>[i,{ws:true,identity:{pilot:x.profile.id}}]));
+              await new Promise((ok,fail)=>{
+                const timer=setTimeout(()=>fail(Error('settleRanked did not deliver a result')),12000);
+                const context={Ranked:F02Ranked,rankedHost:out,send:(recipient,message)=>{
+                  messages.push({pilot:recipient.identity.pilot,message});
+                  if(messages.length===p.length){clearTimeout(timer);ok();}
+                }};
+                try{F02Events(context).settleRanked({ranked:true,rankMatch:m.match,rankRoster:roster,elimination:mode==='elimination',players:recipients,sim:{results:()=>results}},state);}
+                catch(e){clearTimeout(timer);fail(e);}
+              });
+              a.equal(messages.length,p.length);
+              a.ok(messages.every(x=>x.message.type==='ranked_result'&&x.message.match===m.match&&!x.message.error));
+              return messages;
+            }
+            const sentFor=m=>deliveries.filter(x=>x.wire.match===m.match);
+            return {f,host,out,directory,deliveries,match,settle,sentFor,loseNext:()=>{loseNext=true;}};
+          }
+
+          test('F02.01 canonical serializer preserves optional boolean and legacy shape',()=>{
+            const rows=[{id:'z',rank:1,abandoned:false,clean:true,completed:true,ignored:123},{id:'a',rank:2,abandoned:true,clean:false,completed:false}];
+            a.deepEqual(Outbox.payload('qa-match',rows),{match:'qa-match',players:[
+              {id:'a',rank:2,abandoned:true,clean:false,completed:false},
+              {id:'z',rank:1,abandoned:false,clean:true,completed:true}
+            ]});
+            const legacy=f02Legacy('qa-match',rows);
+            a.equal(JSON.stringify(Outbox.payload(legacy.match,legacy.players)),JSON.stringify(legacy));
+            for(const bad of [null,'true',1,{},undefined]){
+              a.throws(()=>Outbox.payload('qa-match',[{...rows[0],completed:bad},rows[1]]),/Invalid result payload/);
+            }
+            a.equal(Object.hasOwn(Outbox.payload('qa-match',[legacy.players[0],rows[0]]).players[0],'completed'),false);
+          });
+
+          test('F02.02 real settleRanked through HTTP credits finishers even if not clean',async t=>{
+            const l=await f02Lab(t),p=pair(l.f),m=await l.match(p);
+            await l.settle(p,m,{collisionCount:1});
+            const calls=l.sentFor(m);a.equal(calls.length,1);
+            a.ok(calls[0].wire.players.every(x=>x.completed===true&&x.clean===false));
+            for(const pilot of p){const s=f02Progress(l.f,pilot,'race',1);a.equal(s.chests,0);}
+            a.deepEqual(ratings(l.f,p),[{race:1016,elimination:1000},{race:984,elimination:1000}]);
+            a.equal(l.f.count('settled'),1);a.equal(await l.out.pending(),0);
+          });
+
+          test('F02.03 abandoned participant gets no R45 credit even with finite finish',async t=>{
+            const l=await f02Lab(t),p=pair(l.f),m=await l.match(p);
+            await l.settle(p,m,{flags:[{abandoned:true}]});
+            const rows=l.sentFor(m)[0].wire.players;
+            a.equal(rows.find(x=>x.id===p[0].profile.id).completed,false);
+            a.equal(rows.find(x=>x.id===p[1].profile.id).completed,true);
+            f02Progress(l.f,p[0],'race',0);f02Progress(l.f,p[1],'race',1);
+            a.equal(l.f.count('weekly'),1);
+            a.deepEqual(ratings(l.f,p),[{race:984,elimination:1000},{race:1016,elimination:1000}]);
+          });
+
+          test('F02.04 CPU assisted race finisher is excluded from R45 not legacy rating',async t=>{
+            const l=await f02Lab(t),p=pair(l.f),m=await l.match(p);
+            await l.settle(p,m,{flags:[{assisted:true}]});
+            const rows=l.sentFor(m)[0].wire.players;
+            a.equal(rows.find(x=>x.id===p[0].profile.id).completed,false);
+            a.equal(rows.find(x=>x.id===p[1].profile.id).completed,true);
+            f02Progress(l.f,p[0],'race',0);f02Progress(l.f,p[1],'race',1);
+            a.equal(l.f.get('SELECT sum(races) n FROM weekly').n,2);
+            a.deepEqual(ratings(l.f,p),[{race:1016,elimination:1000},{race:984,elimination:1000}]);
+          });
+
+          test('F02.05 no finish and non-finite finish time are not eligible',async t=>{
+            const l=await f02Lab(t),p=[...pair(l.f),l.f.register('QA Charlie')],m=await l.match(p);
+            await l.settle(p,m,{rows:[{done:false,finishTime:null,laps:1,p:.5},{done:true,finishTime:Infinity,laps:2,p:.8},{}]});
+            const rows=l.sentFor(m)[0].wire.players;
+            for(let i=0;i<3;i++){
+              a.equal(rows.find(x=>x.id===p[i].profile.id).completed,i===2);
+              f02Progress(l.f,p[i],'race',i===2?1:0);
+            }
+          });
+
+          test('F02.06 regular elimination credits both winner and eliminated player',async t=>{
+            const l=await f02Lab(t),p=pair(l.f),m=await l.match(p,'elimination');
+            await l.settle(p,m,{mode:'elimination',rows:[{done:false,finishTime:null},{done:false,finishTime:null}]});
+            a.ok(l.sentFor(m)[0].wire.players.every(x=>x.completed===true&&x.clean===false));
+            for(const pilot of p){const s=f02Progress(l.f,pilot,'elimination',1);a.equal(s.modes.race.played,0);}
+            a.deepEqual(ratings(l.f,p),[{race:1000,elimination:1016},{race:1000,elimination:984}]);
+          });
+
+          test('F02.07 assisted non-abandoned elimination remains void, no delivery',async t=>{
+            const l=await f02Lab(t),p=pair(l.f),m=await l.match(p,'elimination');
+            const messages=await l.settle(p,m,{mode:'elimination',flags:[{assisted:true}]});
+            a.ok(messages.every(x=>x.message.void===true));
+            a.equal(l.sentFor(m).length,0);a.equal(await l.out.pending(),0);a.equal(l.f.count('settled'),0);
+            for(const pilot of p)f02Progress(l.f,pilot,'elimination',0);
+          });
+
+          test('F02.08 old-format pending file drains unchanged, conflicting upgrade rejected, no backfill',async t=>{
+            const l=await f02Lab(t),p=pair(l.f),m=await l.match(p);
+            const rows=players(p,{completed:true}),old=f02Legacy(m.match,rows);
+            // In CI the actual pinned previous host must generate these very bytes.
+            if(process.env.F02_BASELINE_RUNTIME){
+              const oldHost=require(path.join(process.env.F02_BASELINE_RUNTIME,'race/durable-finish.cjs'));
+              a.equal(JSON.stringify(oldHost.payload(m.match,rows)),JSON.stringify(old));
+            }
+            const file=path.join(l.directory,m.match+'.json'),raw=JSON.stringify(old);
+            fs.writeFileSync(file,raw,{flag:'wx',mode:0o600});
+            await a.rejects(l.out.finish(m.match,rows),/Conflicting result for match/);
+            a.equal(fs.readFileSync(file,'utf8'),raw);
+            await l.out.drain();
+            a.equal(await l.out.pending(),0);
+            a.equal(JSON.stringify(l.sentFor(m)[0].wire),raw);
+            for(const pilot of p)f02Progress(l.f,pilot,'race',0);
+            a.equal(l.f.get('SELECT sum(races) n FROM weekly').n,2);
+            const before=ratings(l.f,p);
+            a.deepEqual(await l.out.finish(m.match,rows),{duplicate:true});
+            a.deepEqual(ratings(l.f,p),before);
+            for(const pilot of p)f02Progress(l.f,pilot,'race',0);
+          });
+
+          test('F02.09 response lost after commit, real ranked retry and idempotent delivery',async t=>{
+            const l=await f02Lab(t),p=pair(l.f),m=await l.match(p);
+            l.loseNext();
+            const messages=await l.settle(p,m);
+            const calls=l.sentFor(m);a.equal(calls.length,2);
+            a.deepEqual(calls[0].wire,calls[1].wire);
+            a.ok(calls[0].wire.players.every(x=>x.completed===true));
+            a.equal(calls[0].result.duplicate,false);a.deepEqual(calls[1].result,{duplicate:true});
+            a.ok(messages.every(x=>x.message.duplicate===true));
+            for(const pilot of p)f02Progress(l.f,pilot,'race',1);
+            a.equal(l.f.count('settled'),1);a.equal(await l.out.pending(),0);
+            a.deepEqual(ratings(l.f,p),[{race:1016,elimination:1000},{race:984,elimination:1000}]);
+          });
+
+          test('F02.10 real settlement at ten and eighteen races credits exact missions and chests once',async t=>{
+            const l=await f02Lab(t),p=pair(l.f);let m;
+            for(let i=1;i<=18;i++){
+              m=await l.match(p);await l.settle(p,m);
+              if(i===10||i===18){
+                for(const pilot of p){
+                  const s=f02Progress(l.f,pilot,'race',i);
+                  a.deepEqual(s.counts,i===10?{standard:2}:{standard:2,rare:1,elite:1});
+                  a.equal(s.chests,i===10?2:4);
+                }
+                const first=f02Status(l.f,p[0]);
+                a.equal(first.modes.race.points,1000);a.equal(first.modes.race.wins,10);
+                a.equal(f02Status(l.f,p[1]).modes.race.points,0);
+              }
+            }
+            const saved=p.map(pilot=>f02Status(l.f,pilot)),before=ratings(l.f,p);
+            const exact=l.sentFor(m)[0].wire.players;
+            const x=l.out.finish(m.match,exact),y=l.out.finish(m.match,[...exact].reverse());
+            a.equal(x,y);
+            await a.rejects(l.out.finish(m.match,exact.map((row,i)=>i===0?{...row,completed:!row.completed}:row)),/Conflicting result for match/);
+            a.deepEqual(await x,{duplicate:true});
+            a.deepEqual(p.map(pilot=>f02Status(l.f,pilot)),saved);a.deepEqual(ratings(l.f,p),before);
+            a.equal(l.f.count('settled'),18);a.equal(await l.out.pending(),0);
+          });
+
+          test('F02.11 rollback risk: old host consumes new pending file without R45 credit',async t=>{
+            const l=await f02Lab(t),p=pair(l.f),m=await l.match(p);
+            const fresh=Outbox.payload(m.match,players(p,{completed:true}));
+            const file=path.join(l.directory,m.match+'.json');
+            fs.writeFileSync(file,JSON.stringify(fresh),{flag:'wx',mode:0o600});
+            const expected=f02Legacy(m.match,fresh.players);
+            const delivered=[];
+            // The workflow always supplies the actual old runtime. In normal npm test,
+            // a literal old-wire fixture independently tests cloud compatibility.
+            if(process.env.F02_BASELINE_RUNTIME){
+              const old=require(path.join(process.env.F02_BASELINE_RUNTIME,'race/durable-finish.cjs'));
+              const prior=old.create({finish:async(match,rows)=>{
+                delivered.push(plain({match,players:rows}));return l.host.finish(match,rows);
+              }},{directory:l.directory,intervalMs:3600000});
+              try{await prior.drain();a.equal(await prior.pending(),0);}finally{prior.close();}
+            }else{
+              delivered.push(expected);await l.host.finish(expected.match,expected.players);fs.unlinkSync(file);
+            }
+            a.deepEqual(delivered,[expected]);
+            for(const pilot of p)f02Progress(l.f,pilot,'race',0);
+            a.equal(l.f.count('settled'),1);a.equal(l.f.get('SELECT sum(races) n FROM weekly').n,2);
+            const before=ratings(l.f,p);
+            a.deepEqual(await l.out.finish(m.match,fresh.players),{duplicate:true});
+            a.deepEqual(ratings(l.f,p),before);
+            for(const pilot of p)f02Progress(l.f,pilot,'race',0);
+          });
+          TTR_TEST
+          cat > "$lab/qa/verify-runtime.py" <<'TTR_RUNTIME'
+          import hashlib,json,pathlib,stat,sys
+          lab=pathlib.Path(sys.argv[1]); report=lab/'report'
+          allowed='race/durable-finish.cjs'
+          change=json.loads((report/'change.json').read_text())
+          def inventory(root):
+              out={}
+              for p in sorted(root.rglob('*')):
+                  assert not p.is_symlink(),p
+                  if p.is_file():
+                      out[p.relative_to(root).as_posix()]={'sha256':hashlib.file_digest(p.open('rb'),'sha256').hexdigest(),'bytes':p.stat().st_size,'mode':oct(stat.S_IMODE(p.stat().st_mode))}
+              return out
+          left=lab/'base/build/runtime';right=lab/'candidate/build/runtime'
+          a=inventory(left);b=inventory(right)
+          assert len(a)==len(b)==2110 and a.keys()==b.keys()
+          assert {p for p in a if a[p]!=b[p]}=={allowed}
+          assert a[allowed]['sha256']==change['oldSha256'] and b[allowed]['sha256']==change['newSha256']
+          assert a[allowed]['bytes']==change['oldBytes'] and b[allowed]['bytes']==change['newBytes'] and a[allowed]['mode']==b[allowed]['mode']
+          for p in a:
+              if p==allowed:continue
+              with (left/p).open('rb') as x,(right/p).open('rb') as y:
+                  while True:
+                      l=x.read(1048576);r=y.read(1048576);assert l==r,p
+                      if not l:break
+          for name,data in [('base-runtime.json',a),('candidate-runtime.json',b)]:
+              (report/name).write_text(json.dumps(data,indent=2)+'\n')
+          # Guard the entire map, not just emitted runtime; only sha/size of one entry may change.
+          m1=json.loads((lab/'base/config/runtime-map.json').read_text());m2=json.loads((lab/'candidate/config/runtime-map.json').read_text())
+          e=[x for x in m1['files'] if x['target']==allowed];assert len(e)==1
+          e[0]['sha256']=change['newSha256'];e[0]['bytes']=change['newBytes'];assert m1==m2
+          print('PASS: 2110 paths, 2109 identical byte by byte, only '+allowed+' changed')
+          TTR_RUNTIME
+          cat > "$lab/qa/report.py" <<'TTR_REPORT'
+          import json,pathlib,re,sys
+          lab=pathlib.Path(sys.argv[1]);report=lab/'report';cand=lab/'candidate';docs=cand/'docs/FASE4A.md'
+          def check_tap(txt,n):
+              for key,v in [('tests',n),('pass',n),('fail',0),('cancelled',0),('skipped',0),('todo',0)]:
+                  matches=re.findall(r'^# '+key+r' (\d+)\s*$',txt,re.M)
+                  assert matches and int(matches[-1])==v,(key,matches,v)
+              return n
+          counts={}
+          for side,n in [('before',34),('after',45)]:
+              d=report/side
+              unit=check_tap((d/'unit.tap').read_text(),47)
+              server=json.loads((d/'server-results.json').read_text());rows=server['results']
+              assert len(rows)==13 and all(x['ok'] and x['passed']==x['total'] and all(x[k]==0 for k in ['failed','skipped','todo','cancelled']) for x in rows)
+              totals=server['totals'];expected={'race-all':105,'gateway':1,'online-r45':3,'golden':2}
+              for k,v in expected.items():assert totals[k]['ok'] and totals[k]['total']==totals[k]['passed']==v,(k,totals[k])
+              log=(d/'npm-test.log').read_text();marker='> node --test --test-concurrency=1 tests/cloud/cloud-safety.test.cjs'
+              assert marker in log;cloud=log.split(marker,1)[1]
+              check_tap(cloud,n);(d/'cloud.tap').write_text(cloud)
+              for x in ('G7.06','G7.07','G10.01'):assert re.search(r'^ok \d+ - '+re.escape(x)+r' ',cloud,re.M),x
+              if side=='after':
+                  for i in range(1,12):assert re.search(r'^ok \d+ - F02\.'+f'{i:02}'+r' ',cloud,re.M),i
+              clock=check_tap((d/'clock.tap').read_text(),4)
+              counts[side]={'unit':unit,'cloud':n,'race':105,'gateway':1,'online':3,'golden':2,'clock':clock,'npmTotal':unit+n+111,'total':unit+n+111+clock}
+          assert counts['before']['total']==196 and counts['after']['total']==207
+          change=json.loads((report/'change.json').read_text())
+          golden=pathlib.Path('tests/server/race/snapshot-golden.json');assert (lab/'base'/golden).read_bytes()==(cand/golden).read_bytes()
+          g=json.loads((cand/golden).read_text());assert g['formato1']['sha256']=='70f768a2e6de89790b8c7e77942c356ce0cfc3819e06f12e62dc928f70e9ae08';assert g['formato2']['sha256']=='8699da6d66a386cf4d9b5f20151ce31ea8e9cdc33bb31f27fa6340755b3c1a69';assert g['stati']=='e2f5bb822d8e997ef1facd1cfb27a198ae1f3fcfa9cff163b948fb57b8839849'
+          s=docs.read_text().replace('STATO: DA ESEGUIRE SU GITHUB ACTIONS. Nessun risultato completo certificato prima del collaudo.','STATO: PASS MISURATO SU GITHUB ACTIONS. Baseline 196/196; candidato 207/207 (203 npm + 4 clock).')
+          s=s.replace('Da misurare: la creazione del ramo deve essere bloccata se fallisce una suite, un hash, la verifica dei file consentiti o un invariant. Atteso: 2110 percorsi identici, 2109 file identici per byte/mode/hash e unica differenza autorizzata; golden identici. Non presentare gli obiettivi come risultati.','Verificati 2110 percorsi; 2109 file identici per byte/mode/hash; unica differenza autorizzata `race/durable-finish.cjs`. Tutti i test PASS, nessun fallimento, skip, TODO o cancel. Entrambi i golden e il digest degli stati sono invariati. Compatibilità con il vero vecchio outbox verificata in F02.08 e F02.11.')
+          s+='\n| Gruppo | Prima | Dopo |\n|---|---:|---:|\n'
+          for k,label in [('unit','Unitari'),('cloud','Cloud'),('race','Race'),('gateway','Gateway'),('online','Online R45'),('golden','Golden'),('clock','Clock (separati)'),('npmTotal','npm test'),('total','Totale')]:s+=f"| {label} | {counts['before'][k]}/{counts['before'][k]} | {counts['after'][k]}/{counts['after'][k]} |\n"
+          s+='\n### Hash runtime modificato\n\n'+f"- Prima: `{change['oldSha256']}` ({change['oldBytes']} byte)\n- Dopo: `{change['newSha256']}` ({change['newBytes']} byte)\n"
+          s+='\n### Golden invariati\n\n'+''.join(f'- {k}: `{v["sha256"] if isinstance(v,dict) else v}`\n' for k,v in g.items())
+          s+='\n### Diff applicativo effettivo\n\n```diff\n'+(report/'source.diff').read_text()+'```\n\nSTOP FASE 4A. Nessun merge/deploy. In attesa dell’approvazione del proprietario.\n'
+          docs.write_text(s);(report/'FASE4A.md').write_text(s)
+          (report/'results.json').write_text(json.dumps({'counts':counts,'runtimePaths':2110,'identicalFiles':2109,'changed':change,'golden':g},indent=2)+'\n')
+          print(s)
+          TTR_REPORT
+          cat > "$lab/candidate/docs/FASE4A.md" <<'TTR_DOC'
+          # FASE 4A — F02: preservare completed nell'outbox ranked
+
+          STATO: DA ESEGUIRE SU GITHUB ACTIONS. Nessun risultato completo certificato prima del collaudo.
+
+          Base: `27afaf0c1391a375e2fdf5f3c967846aace27493` (`ttr-clean-fase3b`). Destinazione: `ttr-clean-fase4a-f02`. Nessun merge, deploy o intervento Altare. Unico obiettivo F02.
+
+          ## Diff e motivazione
+
+          Unico file applicativo modificato: `src/server/race/durable-finish.cjs` (runtime `race/durable-finish.cjs`), funzione `payload`. La validazione richiede un booleano se il campo `completed` è presente come proprietà propria; non lo rende obbligatorio per i payload legacy. La proiezione canonica conserva true/false, lascia assente ciò che era assente, mantiene ordine dei campi precedenti e ordinamento per id; continua a scartare gli altri campi. Non deduce completed da clean, rank o abandoned. `settleRanked` resta identico: autorità server, traguardo con tempo finito, assenza di abbandono e assistenza CPU; eliminazione regolare secondo la regola attuale (incluso il void già previsto per assistenza non abbandonata). Il campo è scritto dal server autorevole, non dal client.
+
+          Il cloud non richiede una modifica: `host-client.cjs` manda JSON via POST autenticato, `http.cjs` accetta il corpo oggetto, `race-bridge.cjs` verifica il roster e `progression.cjs/settleRace` mantiene le proprietà con spread. `rewards.raceInside` esclude abandoned o completed diverso da true. Tutti questi file sono invariati; nessuna modifica a F01.
+
+          Solo l'entry di `race/durable-finish.cjs` in `config/runtime-map.json` aggiorna SHA-256 e bytes. Il workflow aggiunge a questo documento il diff applicativo esatto, gli hash e la verifica integrale dei 2110 file. Nessun aggiornamento golden. I report storici FASE2B restano documenti della baseline, non descrizioni della versione corretta.
+
+          ## Compatibilità e idempotenza
+
+          | Combinazione | Comportamento atteso e verificato dal gate |
+          |---|---|
+          | Host nuovo, cloud precedente | Il cloud precedente è byte-identico a quello candidato; accetta completed true/false via HTTP e accredita esclusivamente gli eleggibili. |
+          | Host precedente, cloud candidato | Il vecchio host scarta completed; il cloud, invariato, accredita solo rating/legacy come prima. Nessun R45 per quel match. |
+          | File pendente vecchio | La proiezione resta byte-identica in JSON canonico; drain normale, senza inventare completed o riscrivere il file in migrazione. |
+          | File pendente vecchio, nuova richiesta stesso match con completed esplicito | Conflitto JSON canonico, rifiuto; il pendente originale resta intatto e può essere drenato. Non promuovere a true un vecchio risultato. Anche assente vs false è un conflitto di rappresentazione, pur avendo lo stesso effetto R45. |
+          | File nuovo, rollback a vecchio host | Il vecchio serializzatore scarta il campo anche durante drain; può consumare il file senza accredito R45. Non è un rollback senza perdita semantica. |
+          | Duplicato con payload identico | La mappa inflight indicizzata per match riusa la promise se la chiave JSON coincide; l'outbox confronta JSON canonico su disco. Dopo commit, cloud risponde duplicate:true; nessun doppio rating/premio. |
+          | Duplicato già liquidato con formato diverso | Idempotenza cloud per match id (host_matches.completed e settled.id), non per digest del body; il primo risultato liquidato vince. Nessun accredito retroattivo se la prima consegna era legacy. |
+
+          Non c'è firma o HMAC del payload nel percorso ispezionato: HTTP usa Bearer secret del trusted host, che resta invariato; il controllo dei ticket e roster resta invariato. La chiave JSON locale cambia solo quando completed è presente, come previsto; il nome del file, il match id, i TTL e il meccanismo persist/retry/fsync/unlink non cambiano. F01 (settlement e flag in due scritture, retry con scadenza) resta intenzionalmente invariato; i suoi test G7.06/G7.07 devono restare PASS.
+
+          ## Test
+
+          `npm test` baseline 192 = 47 unitari + 105 race + 1 gateway + 3 online + 2 golden + 34 cloud. A parte 4 clock = 196. G10.01 cambia da caratterizzazione del difetto a regressione positiva. Si aggiungono 11 casi cloud, senza modificare gli altri casi; unico accessore test-only della fixture per ottenere l'URL loopback HTTP. Candidato atteso 203 + 4 clock = 207. Test F02.01–F02.11:
+
+          1. Campo booleano facoltativo, true/false, formato legacy canonico, input malformato respinto.
+          2. Percorso reale settleRanked, classifier, outbox, host-client HTTP, bridge, settleRace, rewards: due finisher, anche clean false.
+          3. Abbandono: no R45, rating invariato come regola.
+          4. Assistito CPU in race: no R45, rating/legacy secondo regola esistente.
+          5. Non arrivato e tempo non finito: no R45.
+          6. Eliminazione regolare: vincitore e perdente accreditati, rating separato.
+          7. Eliminazione assistita non abbandonata: void, nessuna liquidazione.
+          8. File legacy persistito: confronto col vecchio serializer in CI, conflitto senza alterazione, drain e duplicato senza backfill.
+          9. Risposta persa dopo commit: retry reale Ranked.finish, due consegne uguali, nessun doppio accredito.
+          10. Dieci e diciotto gare: punteggio primo cap 1000, missioni 10/18, 2/4 casse, coalescenza inflight e conflitto.
+          11. Rollback: nel workflow carica il vero Outbox.create della baseline, fa drain di un nuovo file e verifica la perdita di completed e l'impossibilità di backfill automatico. In npm test senza secondo checkout usa una fixture wire legacy equivalente per il cloud (non emula la persistenza del vecchio host).
+
+          I test nuovi usano DB temporanei isolati, account fittizi, orologio fissato, HTTP loopback e funzioni reali di produzione; lo stato finale del motore e i destinatari dei messaggi sono fixture sintetiche. Non sono un collaudo di una gara giocata nel browser. In CI viene sempre impostato F02_BASELINE_RUNTIME al runtime originale per verificare realmente il serializzatore vecchio e il rollback. Nessun dato reale, nessuna migrazione e nessun benchmark richiesto in questa fase. I numeri di missioni/casse valgono nello stesso giorno e settimana UTC con account nuovi; a 10: 2 standard, a 18: 2 standard, 1 rare, 1 elite. Il codice delle soglie è immutato.
+
+          ## Da decidere prima di qualsiasi rilascio
+
+          - Approvazione del diff e dei risultati, separata da un'eventuale autorizzazione al deploy.
+          - Inventario dei pendenti e dei match non accreditati, finestra di rollout e riconciliazione operativa. Non toccare o svuotare dati reali in questa fase.
+          - Politica per eventuali compensazioni delle missioni/casse passate: nessuna deduzione da clean o rating, nessun backfill incluso. Valutazione separata e approvazione esplicita.
+          - Strategia di rollback: arrestare l'ingresso di nuovi match in modo controllato, verificare e drenare con host nuovo le voci con completed prima di tornare al precedente; conservare evidenze/backup e considerare i TTL. Non eseguire qui.
+          - F01, coerenza dopo scadenza del retry, telemetria di produzione e test Real Play restano attività distinte. Nessuna modifica aggiuntiva autorizzata.
+
+          ## Risultati
+
+          Da misurare: la creazione del ramo deve essere bloccata se fallisce una suite, un hash, la verifica dei file consentiti o un invariant. Atteso: 2110 percorsi identici, 2109 file identici per byte/mode/hash e unica differenza autorizzata; golden identici. Non presentare gli obiettivi come risultati.
+          TTR_DOC
+          python3 "$lab/qa/f02-patch.py" "$lab/candidate" "$lab/qa/f02-tests.cjs" | tee "$lab/report/change.json"
+          python3 - "$lab/report/change.json" <<'PYTHON'
+          import json,sys
+          r=json.load(open(sys.argv[1]));assert r['newSha256']=='9483132a01085cd977012d6c6c18bc6d3e0f85321102503303a82a0e24d1ed35' and r['newBytes']==4748
+          PYTHON
+          cd "$lab/candidate"
+          node --check src/server/race/durable-finish.cjs
+          node --check tests/cloud/cloud-safety.test.cjs
+          git diff -- src/server/race/durable-finish.cjs > "$lab/report/source.diff"
+          git diff -- config/runtime-map.json > "$lab/report/map.diff"
+          git diff -- tests/cloud/cloud-safety.test.cjs > "$lab/report/test.diff"
+          # Check the exact tracked paths before running anything.
+          python3 - <<'PYTHON'
+          import subprocess
+          p=set(subprocess.check_output(['git','diff','--name-only'],text=True).splitlines())
+          assert p=={'src/server/race/durable-finish.cjs','config/runtime-map.json','tests/cloud/cloud-safety.test.cjs'},p
+          PYTHON
+      - name: Rebuild and compare runtime with only one allowed difference
+        shell: bash
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/ttr-fase4a"
+          for side in base candidate; do
+            (cd "$lab/$side"; node scripts/build.cjs --baseline)
+          done
+          python3 "$lab/qa/verify-runtime.py" "$lab"
+      - name: Execute both entire suites and four clock tests per copy
+        shell: bash
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/ttr-fase4a"
+          unset TTR_GOLDEN_UPDATE TTR_AA_RUNTIME F02_BASELINE_RUNTIME
+          # Run both suites and both clock checks even if one fails; report all exits.
+          set +e
+          (cd "$lab/base"; TTR_TEST_REPORT_DIR="$lab/report/before" npm test) > "$lab/report/before/npm-test.log" 2>&1
+          before=$?
+          (cd "$lab/base"; node --test --test-concurrency=1 tests/online/clock-invariants.test.cjs) > "$lab/report/before/clock.tap" 2>&1
+          clock_before=$?
+          (cd "$lab/candidate"; F02_BASELINE_RUNTIME="$lab/base/build/runtime" TTR_TEST_REPORT_DIR="$lab/report/after" npm test) > "$lab/report/after/npm-test.log" 2>&1
+          after=$?
+          (cd "$lab/candidate"; node --test --test-concurrency=1 tests/online/clock-invariants.test.cjs) > "$lab/report/after/clock.tap" 2>&1
+          clock_after=$?
+          set -e
+          printf 'baseline npm=%s clock=%s\ncandidate npm=%s clock=%s\n' "$before" "$clock_before" "$after" "$clock_after" | tee "$lab/report/exits.txt"
+          for side in before after; do
+            tail -n 100 "$lab/report/$side/npm-test.log"
+            cat "$lab/report/$side/clock.tap"
+          done
+          test "$before" = 0 && test "$after" = 0 && test "$clock_before" = 0 && test "$clock_after" = 0
+      - name: Validate measured counts, exact runtime and golden evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/ttr-fase4a"
+          python3 "$lab/qa/verify-runtime.py" "$lab"
+          python3 "$lab/qa/report.py" "$lab"
+      - name: Commit and publish only four authorized paths to candidate branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/ttr-fase4a"
+          cd "$lab/candidate"
+          test "$(git rev-parse HEAD)" = "$BASE"
+          git add -- src/server/race/durable-finish.cjs config/runtime-map.json tests/cloud/cloud-safety.test.cjs docs/FASE4A.md
+          python3 - <<'PYTHON'
+          import subprocess
+          expected={'src/server/race/durable-finish.cjs','config/runtime-map.json','tests/cloud/cloud-safety.test.cjs','docs/FASE4A.md'}
+          assert set(subprocess.check_output(['git','diff','--cached','--name-only'],text=True).splitlines())==expected
+          assert not subprocess.check_output(['git','diff','--name-only'],text=True).strip()
+          PYTHON
+          git diff --cached --check
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'fix: FASE 4A preserve ranked completed in durable outbox (F02 only)'
+          git diff --exit-code "$BASE" HEAD -- assets .github package.json tests/server tests/online src/server/cloud src/server/race/service/ranked-events.cjs
+          python3 - <<'PYTHON'
+          import os,subprocess
+          expected={'src/server/race/durable-finish.cjs','config/runtime-map.json','tests/cloud/cloud-safety.test.cjs','docs/FASE4A.md'}
+          p=set(subprocess.check_output(['git','diff','--name-only',os.environ['BASE'],'HEAD'],text=True).splitlines());assert p==expected,p
+          PYTHON
+          git push origin "HEAD:refs/heads/$TARGET"
+      - name: Retain evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TTR-FASE4A-F02-NON-PUBBLICARE
+          path: ${{ runner.temp }}/ttr-fase4a/report
+          if-no-files-found: warn
+          retention-days: 14
