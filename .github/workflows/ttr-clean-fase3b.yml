@@ -1,0 +1,536 @@
+name: TTR FASE 3B - online A-A measurement (NO DEPLOY)
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "pilot = una coppia 70ms variabile; full = 40 run dopo verifica pilot"
+        required: true
+        type: choice
+        default: pilot
+        options:
+          - pilot
+          - full
+permissions:
+  contents: write
+concurrency:
+  group: ttr-clean-fase3b
+  cancel-in-progress: false
+jobs:
+  measure:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      BASE: 669d773d158cd8824d6e7dd7b261985b6702675d
+      TARGET: ttr-clean-fase3b
+      AA_MODE: ${{ inputs.mode }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22.16.0'
+      - name: Pin both copies to the same commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/ttr-fase3b"
+          mkdir -p "$lab/report/A1" "$lab/report/A2" "$lab/report/aa"
+          test "$(node -v)" = v22.16.0
+          git cat-file -e "$BASE^{commit}"
+          git merge-base --is-ancestor "$BASE" origin/ttr-clean-fase2b1
+          if [ "$AA_MODE" = full ]; then
+            test -z "$(git ls-remote --heads origin "refs/heads/$TARGET")"
+          fi
+          git worktree add --detach "$lab/A1" "$BASE"
+          git worktree add --detach "$lab/A2" "$BASE"
+      - name: Write test-only harness and document
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/ttr-fase3b/A2"
+          mkdir -p tests/online scripts docs
+          test ! -e scripts/online-aa.cjs
+          cat > scripts/online-aa.cjs <<'TTR_FASE3B_0'
+          'use strict';
+          // FASE 3B. Laboratory only: no accounts, cloud, public network or runtime writes.
+          const net=require('node:net');
+          const fs=require('node:fs');
+          const path=require('node:path');
+          const vm=require('node:vm');
+          const assert=require('node:assert/strict');
+          const crypto=require('node:crypto');
+          const {performance}=require('node:perf_hooks');
+          const SEEDS=[26001,36001,46001,56001,66001];
+          const SCENARIOS=[
+           {name:'locale',rtt:0,jitter:0,stallChance:0,stallMs:0},
+           {name:'30ms-stabile',rtt:30,jitter:2,stallChance:0,stallMs:0},
+           {name:'70ms-stabile',rtt:70,jitter:5,stallChance:0,stallMs:0},
+           {name:'70ms-variabile',rtt:70,jitter:12,stallChance:.005,stallMs:180}
+          ];
+          const STEP=1000/60, DURATION=20000, WARMUP=3200;
+          const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+          function quantile(a,p){if(!a.length)return null;return [...a].sort((x,y)=>x-y)[Math.max(0,Math.ceil(a.length*p)-1)];}
+          const max=a=>a.length?Math.max(...a):null;
+          function rng(seed){return()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
+          function loadNet(root){const file=path.join(root,'site/lab-r22d/js/21-online-netcode.js');const src=fs.readFileSync(file,'utf8');const ctx={window:{}};vm.runInNewContext(src,ctx,{filename:file});return ctx.window.TTROnlineNet;}
+          function assertClock(prev,value,latest,cap){assert.ok(Number.isFinite(value));assert.ok(prev===null||value>=prev-1e-6,'clock backwards');assert.ok(value<=latest+cap+1e-6,'clock exceeds horizon');}
+          // Wall duration = time from first held callback through first non-held callback
+          // (or measurement end); nominal duration is separately reported at 60 Hz.
+          function episodes(){let open=null;const list=[];return {observe(held,at){if(held){if(!open)open={startMs:at,frames:0};open.frames++;}else if(open){list.push({...open,endMs:at,durationMs:at-open.startMs,censored:false});open=null;}},finish(at){if(open){list.push({...open,endMs:at,durationMs:at-open.startMs,censored:true});open=null;}return list.map(x=>({...x,nominalMs:x.frames*STEP}));}};}
+          function episodeSummary(list){return {count:list.length,durationMs:list.reduce((n,x)=>n+x.durationMs,0),maxMs:list.length?Math.max(...list.map(x=>x.durationMs)):0,nominalMs:list.reduce((n,x)=>n+x.nominalMs,0),censored:list.filter(x=>x.censored).length};}
+          // Same ordered byte relay as RC33: stalls are per TCP read, NOT packet loss.
+          async function relay(port,s,seed){
+           const sockets=new Set(),timers=new Set();let serial=0;
+           const stats={stalls:0,bytes:0,maxQueue:0,overflow:0,reads:0};
+           const server=net.createServer(client=>{
+            const upstream=net.connect(port,'127.0.0.1');client.setNoDelay(true);upstream.setNoDelay(true);
+            sockets.add(client);sockets.add(upstream);
+            const clean=()=>{client.destroy();upstream.destroy();sockets.delete(client);sockets.delete(upstream);};
+            for(const sock of [client,upstream]){sock.on('error',clean);sock.on('close',clean);}
+            function lane(src,dst){let queue=[],pending=0,timer=null,lastDue=0,blocked=false;const rand=rng(seed+ ++serial*977);
+             function pump(){if(timer||blocked||!queue.length||dst.destroyed)return;
+              timer=setTimeout(()=>{timers.delete(timer);timer=null;if(dst.destroyed)return;const now=performance.now();
+               while(queue.length&&queue[0].due<=now+1){const x=queue.shift();pending-=x.data.length;if(!dst.write(x.data)){blocked=true;dst.once('drain',()=>{blocked=false;pump();});return;}}
+               pump();},Math.max(1,queue[0].due-performance.now()));timers.add(timer);
+             }
+             src.on('data',data=>{stats.reads++;stats.bytes+=data.length;let delay=Math.max(0,s.rtt/2+(rand()*2-1)*s.jitter);if(rand()<s.stallChance){stats.stalls++;delay+=s.stallMs;}const due=Math.max(lastDue,performance.now()+delay);lastDue=due;pending+=data.length;stats.maxQueue=Math.max(stats.maxQueue,pending);if(pending>2*1024*1024){stats.overflow++;return clean();}queue.push({data,due});pump();});
+             src.on('close',()=>{if(timer){clearTimeout(timer);timers.delete(timer);timer=null;}queue=[];});
+            }
+            lane(client,upstream);lane(upstream,client);
+           });
+           await new Promise((ok,fail)=>{server.once('error',fail);server.listen(0,'127.0.0.1',ok);});
+           return {port:server.address().port,stats,close:async()=>{for(const t of timers)clearTimeout(t);for(const sock of sockets)sock.destroy();await new Promise(r=>server.close(r));}};
+          }
+          function sample(r,tick){return {x:r.x,y:r.y,a:r.a,s:r.tf||r.bt?0:r.s,ms:tick*STEP,vx:(r.svx||0)+(r.hvx||0),vy:(r.svy||0)+(r.hvy||0),visual:{height:r.height??null,gardenBranch:r.gb||null,gardenFallLatched:!!r.gfl,jump:r.j,onBridge:!!r.db,boxTransit:r.bt||0,tableFalling:r.tf||0,bridgeFalling:r.bf||0,oilSpin:r.os||0,hitYaw:r.hy||0,wheelPhase:r.wp||0,boost:r.bo||0}};}
+          function createPeer({port,slot,N,B,W,s,shared}){
+           let assignedSlot=slot;
+           const ws=new WebSocket(`ws://127.0.0.1:${port}/ws-r16`);ws.binaryType='arraybuffer';
+           const wire=W.decoder(),messages=[],pending=new Map(),pingAt=new Map(),clock=N.timeline();
+           const histories=new Map(),prior=new Map(),corrections=new Map();
+           const raw={snapshots:[],frames:[],acks:[],pings:[],remoteRebases:[],localPoseRebases:[],residuals:[]};
+           const remoteEpisodes=episodes(),localEpisodes=episodes();
+           let errors=[],lastTick=null,lastArrival=null,lastAck=-1,powerAck=0,prevRemote=null,prevLocal=null,lastFrame=null,teleports=0,binary=0,json=0;
+           let warmSnapshots=0,warmFrames=0,measurementStart=null,peak=0;
+           const send=d=>ws.send(JSON.stringify({...d,ruleset:'R45-DRIVING-C6'}));
+           function error(e){if(errors.length<30)errors.push(String(e?.message||e));}
+           ws.onerror=()=>error('WebSocket error');
+           ws.onclose=()=>{if(!shared.closing)error('unexpected close');};
+           ws.onmessage=e=>{try{
+            let m=typeof e.data==='string'?JSON.parse(e.data):B.decode(e.data);if(!m)throw Error('binary decode failed');
+            if(m.type==='snapshot'||m.type==='snapshot_delta'){
+             if(shared.measuring){if(typeof e.data==='string')json++;else binary++;}
+             m=wire.decode(m);if(!m)throw Error('delta decode failed');const state=m.state,now=performance.now();
+             if(lastTick!==null&&state.tick<=lastTick)throw Error('snapshot tick order');lastTick=state.tick;
+             if(shared.warming||shared.measuring){
+              const gap=lastArrival===null?null:now-lastArrival;lastArrival=now;
+              assert.ok(N.observe(clock,state.tick,now));
+              if(shared.warming)warmSnapshots++;
+              if(shared.measuring){peak=Math.max(peak,clock.delay);raw.snapshots.push({atMs:now-shared.begin,tick:state.tick,gapMs:raw.snapshots.length?gap:null,bufferMs:clock.delay,jitterMs:clock.jitter,debtMs:state.server?.debtMs??null});}
+              for(const r of state.cars){if(![r.x,r.y,r.a,r.s].every(Number.isFinite))continue;
+               const f=histories.get(r.i)||[],old=prior.get(r.i),isLocal=r.i===assignedSlot,point=sample(r,state.tick);
+               if(old&&(r.sr||0)>(old.sr||0)){f.length=0;corrections.delete(r.i);if(shared.measuring)teleports++;}
+               const target=isLocal?clock.localPlay:clock.play;
+               if(f.length&&target!==null){const c=N.rebase(f,point,target,corrections.get(r.i),isLocal,false);if(c){corrections.set(r.i,c);if(shared.measuring)(isLocal?raw.localPoseRebases:raw.remoteRebases).push({atMs:now-shared.begin,tick:state.tick,car:r.i,error:Math.hypot(c.x,c.y),yawRad:Math.abs(c.a)});}}
+               f.push(point);if(f.length>20)f.shift();histories.set(r.i,f);prior.set(r.i,r);
+              }
+             }
+             if(shared.measuring||shared.draining){const ack=state.inputAcks?.[assignedSlot];if(Number.isSafeInteger(ack)){if(ack<lastAck)throw Error('ack backwards');if(shared.measuring&&pending.has(ack))raw.acks.push(now-pending.get(ack));for(const seq of pending.keys())if(seq<=ack)pending.delete(seq);lastAck=ack;}}
+             if(!shared.measuring&&!shared.draining&&messages.length<200)messages.push(m);return;
+            }
+            if(m.type==='pong'&&pingAt.has(m.seq)){if(shared.measuring)raw.pings.push(performance.now()-pingAt.get(m.seq));pingAt.delete(m.seq);}
+            if(m.type==='action_ack')powerAck++;
+            if(m.type==='error')error(m.message||'server error');
+            if(messages.length<200)messages.push(m);
+           }catch(e){error(e);}};
+           async function wait(type,fn=()=>true){const end=performance.now()+15000;while(performance.now()<end){if(errors.length)throw Error(errors.join('; '));const k=messages.findIndex(x=>x.type===type&&fn(x));if(k>=0)return messages.splice(k,1)[0];await sleep(10);}throw Error(`timeout ${type} slot ${slot}`);}
+           function render(){if((!shared.warming&&!shared.measuring)||clock.lastTick===null)return;try{
+            const now=performance.now(),at=now-shared.begin,latest=clock.lastTick*STEP;
+            // Match RC33: fixed nominal render dt and configured RTT; debt is observed,
+            // not fed into this historical clock test. Not the browser frame loop.
+            const remote=N.playback(clock,now,1/60),local=N.localPlayback(clock,now,s.rtt,1/60);
+            assertClock(prevRemote,remote,latest,100);assertClock(prevLocal,local,latest,100);
+            const rh=prevRemote!==null&&remote<=prevRemote+1e-6,lh=prevLocal!==null&&local<=prevLocal+1e-6;
+            let residualMax=0;for(const c of corrections.values()){N.decay(c,1/60);residualMax=Math.max(residualMax,Math.hypot(c.x,c.y));}
+            if(shared.warming)warmFrames++;
+            if(shared.measuring){
+            remoteEpisodes.observe(rh,at);localEpisodes.observe(lh,at);
+            peak=Math.max(peak,clock.delay);raw.residuals.push(residualMax);
+            raw.frames.push({atMs:at,tick:clock.lastTick,renderGapMs:raw.frames.length&&lastFrame!==null?now-lastFrame:null,ageMs:now-clock.lastAt,remoteHeld:rh,localHeld:lh,remoteLeadMs:remote-latest,localLeadMs:local-latest,reserveMs:latest-remote,lagMs:Math.max(0,now-clock.offset-remote),bufferMs:clock.delay});
+            }
+            prevRemote=remote;prevLocal=local;lastFrame=now;
+           }catch(e){error(e);}}
+           function beginMeasurement(){
+            assert.ok(warmSnapshots>=20&&warmFrames>=20,`cold peer ${assignedSlot}: ${warmSnapshots}/${warmFrames}`);
+            assert.ok(clock.offset!==null&&Number.isFinite(clock.play)&&Number.isFinite(clock.localPlay)&&histories.size>0,'uninitialized warmup');
+            assert.ok(raw.frames.length===0&&raw.snapshots.length===0,'warmup leaked into measurement');
+            // Preserve all adaptive state, histories, corrections, prior clocks and arrival timestamps.
+            // Counter baselines implement a logical reset; no adaptive state is reset.
+            measurementStart={snapshots:warmSnapshots,frames:warmFrames,tick:clock.lastTick,play:clock.play,localPlay:clock.localPlay,bufferMs:clock.delay,reserveMs:clock.reserve,ageMs:performance.now()-clock.lastAt,heldFrames:clock.heldFrames,localHeldFrames:clock.localHeldFrames,underruns:clock.underruns};
+            peak=clock.delay;
+           }
+           function stop(at){const re=remoteEpisodes.finish(at),le=localEpisodes.finish(at);const gaps=raw.snapshots.map(x=>x.gapMs).filter(Number.isFinite),frames=raw.frames;
+            const correctionsSummary=a=>({samples:a.length,p95:quantile(a.map(x=>x.error),.95),p99:quantile(a.map(x=>x.error),.99),max:max(a.map(x=>x.error))});
+            const held=frames.filter(x=>x.remoteHeld),localHeld=frames.filter(x=>x.localHeld);
+            assert.ok(measurementStart);assert.equal(held.length,clock.heldFrames-measurementStart.heldFrames);assert.equal(localHeld.length,clock.localHeldFrames-measurementStart.localHeldFrames);
+            return {slot:assignedSlot,warmup:measurementStart,metrics:{snapshots:raw.snapshots.length,frames:frames.length,gapP95Ms:quantile(gaps,.95),gapP99Ms:quantile(gaps,.99),gapMaxMs:max(gaps),heldFrames:held.length,localHeldFrames:localHeld.length,heldPct:frames.length?100*held.length/frames.length:null,localHeldPct:frames.length?100*localHeld.length/frames.length:null,holdEpisodes:episodeSummary(re),localHoldEpisodes:episodeSummary(le),reserveP05Ms:quantile(frames.map(x=>x.reserveMs),.05),bufferP95Ms:quantile(frames.map(x=>x.bufferMs),.95),bufferPeakMs:peak,ackP95Ms:quantile(raw.acks,.95),ackSamples:raw.acks.length,pingP95Ms:quantile(raw.pings,.95),pingSamples:raw.pings.length,remoteLagP95Ms:quantile(frames.map(x=>x.lagMs),.95),remoteRebase:correctionsSummary(raw.remoteRebases),localPoseRebase:correctionsSummary(raw.localPoseRebases),residualMaxP95:quantile(raw.residuals,.95),browserPredictionCorrectionP95:null,renderGapP95Ms:quantile(frames.map(x=>x.renderGapMs).filter(Number.isFinite),.95),renderGapMaxMs:max(frames.map(x=>x.renderGapMs).filter(Number.isFinite)),heldAtCapFrames:held.filter(x=>x.remoteLeadMs>=100-1e-5).length,localHeldAtCapFrames:localHeld.filter(x=>x.localLeadMs>=100-1e-5).length,heldAgeP95Ms:quantile(held.map(x=>x.ageMs),.95),localHeldAgeP95Ms:quantile(localHeld.map(x=>x.ageMs),.95),staleAgeFrames:frames.filter(x=>x.ageMs>350).length,underrunFrames:clock.underruns-measurementStart.underruns,teleports,binaryFrames:binary,jsonFrames:json},episodes:{remote:re,local:le},raw};}
+           return {get slot(){return assignedSlot;},assign(v){assert.ok(Number.isInteger(v)&&v>=0&&v<8);assignedSlot=v;},ws,send,wait,render,beginMeasurement,stop,pending,pingAt,errors,get lastAck(){return lastAck;},get powerAck(){return powerAck;}};
+          }
+          async function run(root,s,seed,copy,pair){
+           const N=loadNet(root),B=require(path.join(root,'site/lab-r22d/js/snapshot-binary.js')),W=require(path.join(root,'site/lab-r22d/js/snapshot-wire.js'));
+           const {createService}=require(path.join(root,'race/server.js'));
+           const svc=createService({allowNoOrigin:true}),peers=[],shared={warming:false,measuring:false,draining:false,closing:false,begin:0};let proxy,timer;
+           try{
+            await new Promise((ok,fail)=>{svc.server.once('error',fail);svc.server.listen(0,'127.0.0.1',ok);});
+            proxy=await relay(svc.server.address().port,s,seed);
+            const peer=slot=>{const p=createPeer({port:proxy.port,slot,N,B,W,s,shared});peers.push(p);return p;};
+            const host=peer(0);const hello=await host.wait('hello');assert.equal(hello.protocol,'ttr-r45-1');assert.equal(hello.gameplayRevision,'R45-DRIVING-C6');
+            host.send({type:'snapshot_mode',mode:'binary-v2'});host.send({type:'create',name:'Pilot0',car:0,capacity:8,track:'colazione-turbo'});const j=await host.wait('joined');host.assign(j.slot);
+            await Promise.all(Array.from({length:7},async(_,i)=>{const p=peer(i+1);await p.wait('hello');p.send({type:'snapshot_mode',mode:'binary-v2'});p.send({type:'join',name:'Pilot'+(i+1),car:0,code:j.code});const joined=await p.wait('joined');p.assign(joined.slot);}));
+            assert.equal(new Set(peers.map(p=>p.slot)).size,8);
+            for(const p of peers)p.send({type:'ready',ready:true});await host.wait('room_state',d=>d.members.length===8&&d.members.every(m=>m.ready));host.send({type:'start'});
+            await Promise.all(peers.map(async p=>{await p.wait('start');p.send({type:'loaded',track:'colazione-turbo'});}));await host.wait('all_loaded');await Promise.all(peers.map(p=>p.wait('snapshot')));
+            shared.warming=true;timer=setInterval(()=>peers.forEach(p=>p.render()),STEP);
+            await sleep(WARMUP);
+            for(const p of peers)p.beginMeasurement();
+            const relayBefore={...proxy.stats};shared.begin=performance.now();shared.warming=false;shared.measuring=true;
+            let seq=0;while(performance.now()-shared.begin<DURATION){seq++;for(const p of peers){p.pending.set(seq,performance.now());p.send({type:'input',seq,steer:Math.sin(seq*.15+p.slot)*.6,gas:seq%30<25,brake:seq%30>=25});if(seq%5===1){p.pingAt.set(seq,performance.now());p.send({type:'ping',seq});}if(seq===15)p.send({type:'action',action:'item',id:1,expected:'turbo'});}await sleep(50);}
+            shared.measuring=false;clearInterval(timer);const elapsed=performance.now()-shared.begin;
+            const rows=peers.map(p=>p.stop(elapsed));const relayMeasured=Object.fromEntries(Object.keys(relayBefore).map(k=>[k,k==='maxQueue'?proxy.stats[k]:proxy.stats[k]-relayBefore[k]]));
+            shared.draining=true;await sleep(s.rtt+2*s.stallMs+500);shared.draining=false;
+            for(const [i,p] of peers.entries()){rows[i].finalAck=p.lastAck;rows[i].powerAck=p.powerAck;rows[i].errors=p.errors;}
+            const h=await (await fetch(`http://127.0.0.1:${svc.server.address().port}/health`,{signal:AbortSignal.timeout(5000)})).json();
+            const failures=[];for(const p of rows){if(p.errors.length||p.metrics.snapshots<20||p.metrics.frames<20||!p.metrics.ackSamples||!p.metrics.pingSamples||p.finalAck!==seq||!p.powerAck||!p.metrics.binaryFrames)failures.push({slot:p.slot,errors:p.errors,finalAck:p.finalAck,expectedAck:seq,powerAck:p.powerAck,snapshots:p.metrics.snapshots});}
+            if(h.counters.engineErrors||h.runningPlayers!==8||proxy.stats.overflow||h.pacedLoop!==false||h.snapshotHz!==20||h.roomSliceMs!==3||!h.snapshotFast)failures.push({health:h});
+            return {scenario:s.name,settings:s,seed,copy,pair,elapsedMs:elapsed,inputsPerPeer:seq,relay:relayMeasured,relayWhole:proxy.stats,peers:rows,server:{runningPlayers:h.runningPlayers,engineErrors:h.counters.engineErrors,overloads:h.counters.overloads,dispatchGapMaxMs:h.hostMetrics.snapshotDispatchGapMaxMs,eventLoopP95Ms:h.hostMetrics.eventLoopP95Ms,cpuMsPerSec:h.hostMetrics.cpuMsPerSec},pass:!failures.length,failures};
+           }finally{shared.closing=true;shared.measuring=false;clearInterval(timer);for(const p of peers)p.ws.close();if(proxy)await proxy.close();await svc.close();}
+          }
+          async function main(){
+           const [a,b,out,mode='pilot']=process.argv.slice(2);assert.ok(a&&b&&out&&['pilot','full'].includes(mode),'usage: online-aa.cjs runtime-A runtime-A2 report-dir [pilot|full]');
+           const scenarios=mode==='pilot'?SCENARIOS.filter(s=>s.name==='70ms-variabile'):SCENARIOS;
+           const seeds=mode==='pilot'?[SEEDS[0]]:SEEDS;
+           assert.equal(process.version,'v22.16.0');for(const k of Object.keys(process.env))if(k.startsWith('TTR_'))delete process.env[k];
+           Object.assign(process.env,{TTR_LAB_PACED_LOOP:'0',TTR_LAB_ROOM_SLICE_MS:'3',TTR_LAB_SNAPSHOT_HZ:'20',TTR_LAB_SNAPSHOT_FAST:'1',TTR_MAX_ROOMS:'2',TTR_MAX_ACTIVE_RACES:'1',TTR_MAX_QUEUE:'8'});
+           const cpu=fs.readFileSync('/sys/fs/cgroup/cpu.max','utf8').trim();assert.equal(cpu,'150000 100000');fs.mkdirSync(out,{recursive:true});
+           const roots={A1:path.resolve(a),A2:path.resolve(b)};const hash=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+           const netHashes=Object.fromEntries(Object.entries(roots).map(([k,v])=>[k,hash(path.join(v,'site/lab-r22d/js/21-online-netcode.js'))]));assert.equal(netHashes.A1,netHashes.A2);
+           const index={schema:1,commit:'669d773d158cd8824d6e7dd7b261985b6702675d',node:process.version,cpu,netHashes,mode,scenarios,seeds,durationMs:DURATION,warmupMs:WARMUP,runs:[]};
+           // Each scenario gets 5 pairs, alternating which copy runs first. No parallel runs.
+           for(const s of scenarios)for(const [i,seed] of seeds.entries())for(const copy of i%2?['A2','A1']:['A1','A2']){
+            const name=`${s.name}-${seed}-${copy}.json`;let row;
+            try{row=await run(roots[copy],s,seed,copy,i+1);}catch(e){row={scenario:s.name,seed,copy,pair:i+1,pass:false,error:String(e.stack)};}
+            fs.writeFileSync(path.join(out,name),JSON.stringify(row)+'\n');index.runs.push({name,scenario:s.name,seed,copy,pass:row.pass});fs.writeFileSync(path.join(out,'index.json'),JSON.stringify(index,null,2)+'\n');
+            console.log(JSON.stringify({name,pass:row.pass,failures:row.failures,error:row.error}));
+           }
+           assert.equal(index.runs.length,mode==='pilot'?2:40);assert.ok(index.runs.every(x=>x.pass),'A/A contains failed runs; do not certify');
+          }
+          module.exports={loadNet,assertClock,episodes,episodeSummary,quantile,SCENARIOS,SEEDS};
+          if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1;});
+          TTR_FASE3B_0
+          test ! -e scripts/online-aa-report.py
+          cat > scripts/online-aa-report.py <<'TTR_FASE3B_1'
+          #!/usr/bin/env python3
+          """Summarize measured A/A JSON only; never turn missing data into zero."""
+          import json, math, pathlib, statistics, sys
+          root, target = map(pathlib.Path, sys.argv[1:3])
+          idx = json.loads((root/'index.json').read_text())
+          seeds = [26001,36001,46001,56001,66001]
+          scenarios = ['locale','30ms-stabile','70ms-stabile','70ms-variabile']
+          assert idx['seeds']==seeds and idx['cpu']=='150000 100000' and idx['node']=='v22.16.0'
+          assert idx['netHashes']['A1']==idx['netHashes']['A2']
+          expected=[(s,seed,c) for s in scenarios for i,seed in enumerate(seeds) for c in (['A2','A1'] if i%2 else ['A1','A2'])]
+          assert [(r['scenario'],r['seed'],r['copy']) for r in idx['runs']]==expected
+          assert all(r['pass'] for r in idx['runs'])
+          # For each run, report worst peer (max except reserve P05); no pooled percentiles.
+          fields=[
+           ('Gap snapshot P95 ms','gapP95Ms'),('Gap snapshot P99 ms','gapP99Ms'),('Gap snapshot max ms','gapMaxMs'),
+           ('Hold remoti frame','heldFrames'),('Hold locali frame','localHeldFrames'),('Hold remoti %','heldPct'),('Hold locali %','localHeldPct'),
+           ('Episodi remoti','holdEpisodes.count'),('Durata hold remoti ms','holdEpisodes.durationMs'),('Episodio remoto max ms','holdEpisodes.maxMs'),
+           ('Durata nominale remota ms','holdEpisodes.nominalMs'),('Episodi locali','localHoldEpisodes.count'),('Durata hold locali ms','localHoldEpisodes.durationMs'),('Episodio locale max ms','localHoldEpisodes.maxMs'),('Durata nominale locale ms','localHoldEpisodes.nominalMs'),
+           ('Riserva P05 ms','reserveP05Ms'),('Buffer P95 ms','bufferP95Ms'),('Buffer peak ms','bufferPeakMs'),('Ack P95 ms','ackP95Ms'),('Ping P95 ms','pingP95Ms'),('Lag remoto P95 ms','remoteLagP95Ms'),
+           ('Rebase remoto P95 unita mondo','remoteRebase.p95'),('Rebase remoto P99 unita mondo','remoteRebase.p99'),('Rebase remoto max unita mondo','remoteRebase.max'),('Rebase posa locale P95 unita mondo','localPoseRebase.p95'),('Rebase posa locale max unita mondo','localPoseRebase.max'),('Residuo correzione P95 unita mondo','residualMaxP95'),
+           ('Render timer gap P95 ms','renderGapP95Ms'),('Render timer gap max ms','renderGapMaxMs'),('Underrun frame','underrunFrames'),('Stale age frame','staleAgeFrames')]
+          def val(row,key):
+              for k in key.split('.'): row=row[k]
+              return row
+          
+          def worst(peers,key):
+              vals=[val(p['metrics'],key) for p in peers]
+              if not all(isinstance(v,(int,float)) and math.isfinite(v) for v in vals):
+                  raise ValueError(f'Incomplete required metric {key}: {vals}')
+              return (min if key=='reserveP05Ms' else max)(vals)
+          
+          def fmt(v): return f'{v:.2f}'
+          def stats(a): return {'median':statistics.median(a),'min':min(a),'max':max(a)}
+          def show(s): return f"{fmt(s['median'])} [{fmt(s['min'])}; {fmt(s['max'])}]"
+          rows={}; aggregate=[]
+          for entry in idx['runs']:
+              data=json.loads((root/entry['name']).read_text()); assert data['pass']
+              peers=data['peers']; assert sorted(p['slot'] for p in peers)==list(range(8))
+              assert all(not p['errors'] and p['finalAck']==data['inputsPerPeer'] for p in peers)
+              for p in peers:
+                  m=p['metrics']; assert m['heldFrames']==sum(e['frames'] for e in p['episodes']['remote'])
+                  assert m['localHeldFrames']==sum(e['frames'] for e in p['episodes']['local'])
+              summary={k:worst(peers,k) for _,k in fields}
+              summary.update({'server.overloads':data['server']['overloads'],'server.engineErrors':data['server']['engineErrors'],'relay.stalls':data['relay']['stalls']})
+              entry2={**entry,'worstPeer':summary,'totalRemoteHolds':sum(p['metrics']['heldFrames'] for p in peers),'totalLocalHolds':sum(p['metrics']['localHeldFrames'] for p in peers),'totalRemoteAtCap':sum(p['metrics']['heldAtCapFrames'] for p in peers),'totalLocalAtCap':sum(p['metrics']['localHeldAtCapFrames'] for p in peers),'totalRemoteEpisodes':sum(p['metrics']['holdEpisodes']['count'] for p in peers),'totalLocalEpisodes':sum(p['metrics']['localHoldEpisodes']['count'] for p in peers),'relay':data['relay'],'server':data['server']}
+              rows[(entry['scenario'],entry['seed'],entry['copy'])]=entry2;aggregate.append(entry2)
+          for title,key in [('Stall relay','relay.stalls'),('Overload server','server.overloads'),('Errori motore','server.engineErrors')]:fields.append((title,key))
+          summary={}; lines=['## Risultati misurati A/A','',f"40/40 run validi; 320 peer-run. Node {idx['node']}; CPU {idx['cpu']}; 20 s misura, 3.2 s warm-up.", '', 'Per ogni run: valore peggiore degli 8 peer (minimo per riserva P05; massimo per gli altri). I percentili non sono calcolati mescolando peer o run. A1 e A2 sono copie identiche. Delta appaiato = A2−A1 sullo stesso seed; mediana |delta| e max |delta| descrivono rumore, non regressione. Unita mondo per correzioni, non pixel.', '']
+          for scenario in scenarios:
+              lines.extend([f'### {scenario}','','| Metrica | A1 mediana [min; max] | A2 mediana [min; max] | Delta appaiato mediana [min; max] | Mediana / max differenza assoluta |','|---|---:|---:|---:|---:|'])
+              summary[scenario]={}
+              for label,key in fields:
+                  a=[rows[(scenario,s,'A1')]['worstPeer'][key] for s in seeds];b=[rows[(scenario,s,'A2')]['worstPeer'][key] for s in seeds]
+                  d=[y-x for x,y in zip(a,b)];ad=[abs(x) for x in d]
+                  s={'A1':stats(a),'A2':stats(b),'pairedDelta':stats(d),'medianAbsDelta':statistics.median(ad),'maxAbsDelta':max(ad),'pairs':[{'seed':seed,'A1':x,'A2':y,'delta':z} for seed,x,y,z in zip(seeds,a,b,d)]};summary[scenario][key]=s
+                  lines.append(f"| {label} | {show(s['A1'])} | {show(s['A2'])} | {show(s['pairedDelta'])} | {fmt(s['medianAbsDelta'])} / {fmt(s['maxAbsDelta'])} |")
+              lines+=['','| Seed | Ordine | Gap max A1/A2 (ms) | Hold remoti A1/A2 | Hold locali A1/A2 | Stall A1/A2 |','|---|---|---:|---:|---:|---:|']
+              for i,seed in enumerate(seeds):
+                  a,b=[rows[(scenario,seed,c)]['worstPeer'] for c in ('A1','A2')]
+                  lines.append(f"| {seed} | {'A2/A1' if i%2 else 'A1/A2'} | {fmt(a['gapMaxMs'])} / {fmt(b['gapMaxMs'])} | {a['heldFrames']} / {b['heldFrames']} | {a['localHeldFrames']} / {b['localHeldFrames']} | {a['relay.stalls']} / {b['relay.stalls']} |")
+              lines.append('')
+          lines+=['## Ipotesi: evidenza osservata e limiti','']
+          for scenario in scenarios:
+              group=[r for r in aggregate if r['scenario']==scenario];rh=sum(r['totalRemoteHolds'] for r in group);lh=sum(r['totalLocalHolds'] for r in group);rc=sum(r['totalRemoteAtCap'] for r in group);lc=sum(r['totalLocalAtCap'] for r in group)
+              lines.append(f'- **{scenario}:** {rh} callback remote ferme, di cui {rc} al limite +100 ms; {lh} callback locali ferme, di cui {lc} al limite. '+('Tutti gli hold remoti osservati coincidono con il cap globale.' if rh and rh==rc else 'Non tutti gli hold remoti coincidono con il cap, oppure non sono stati osservati hold.'))
+              if lh and lh==lc: lines.append('  Tutti gli hold locali osservati coincidono con il cap del clock locale nel test a debito non iniettato.')
+          var=[r for r in aggregate if r['scenario']=='70ms-variabile'];stable=[r for r in aggregate if r['scenario']=='70ms-stabile']
+          for label,k in [('gap max','gapMaxMs'),('hold remoti','heldFrames'),('hold locali','localHeldFrames')]:
+              va=[r['worstPeer'][k] for r in var];st=[r['worstPeer'][k] for r in stable]
+              relation='intervalli disgiunti verso valori maggiori' if min(va)>max(st) else 'nessuna separazione completa verso valori maggiori'
+              lines.append(f'- **{label}, variabile vs stabile:** {show(stats(va))} vs {show(stats(st))}; {relation}. Confronto descrittivo di scenari, non effetto causale isolato del jitter: cambiano anche gli stall.')
+          lines+=['- **Clock che retrocede o supera +100 ms:** non osservato nelle 40 finestre valide; i test deterministici separati controllano anche replay 100/70/55, posa speciale 35 e volo locale fino a 150 ms. Non dimostra ogni transizione browser.', '- **FPS/GPU/camera e collisioni percepite:** non verificabili con il relay Node. I gap del timer, rebase e residui non sono frame realmente mostrati, errore della predizione browser o eventi di contatto correlati.', '- **Snapshot stale >350 ms:** conteggio di eta dei pacchetti nel relay, non equivalenza con staleFrames del client. Un hold puo apparire prima della soglia stale. Verificare raw.frames in corrispondenza di ciascun episodio.', '- **Debito server e accodamento:** health e debito snapshot disponibili nei JSON; senza timestamp dispatch/relay/ricezione appaiati per singolo pacchetto non si attribuisce causalmente uno scatto a CPU o rete.', '', 'Nessun candidato confrontato. Non ottimizzare sulla base di differenze A/A.','']
+          (root/'summary.json').write_text(json.dumps({'index':idx,'runs':aggregate,'metrics':summary},indent=2)+'\n')
+          text=target.read_text();assert 'STATO: NON ESEGUITO' in text
+          text=text.replace('STATO: NON ESEGUITO','STATO: PASS MISURATO — 40/40 run A/A; 192/192 test esistenti in entrambe le worktree; 4/4 test harness separati; 2110 file runtime identici byte per byte.')
+          target.write_text(text+'\n'+'\n'.join(lines)+'\n**STOP FASE 3B. Nessuna modifica applicativa, nessun deploy.**\n')
+          TTR_FASE3B_1
+          test ! -e tests/online/clock-invariants.test.cjs
+          cat > tests/online/clock-invariants.test.cjs <<'TTR_FASE3B_2'
+          'use strict';
+          const {test}=require('node:test');
+          const a=require('node:assert/strict');
+          const path=require('node:path');
+          const {loadNet,assertClock,episodes,episodeSummary,quantile}=require('../../scripts/online-aa.cjs');
+          const runtime=process.env.TTR_AA_RUNTIME||path.resolve(__dirname,'../../build/runtime');
+          // Helpers can be checked in isolation without a checkout; full run always uses real runtime.
+          test('episode grouping, wall/nominal durations and right censoring',()=>{
+           const e=episodes();e.observe(false,0);e.observe(true,16);e.observe(true,32);e.observe(false,48);e.observe(true,64);const rows=e.finish(80);
+           a.equal(rows.length,2);a.equal(rows[0].durationMs,32);a.equal(rows[0].frames,2);a.equal(rows[1].censored,true);a.equal(episodeSummary(rows).durationMs,48);a.equal(quantile([1,4,3,2],.95),4);a.equal(quantile([],.95),null);
+          });
+          test('real remote/local clocks never retreat and stay inside their 100ms horizons',()=>{
+           const N=loadNet(runtime);const t=N.timeline();let tick=0,lastRemote=null,lastLocal=null;
+           // A long deliberate gap exercises the actual heldFrames branch, not merely a smooth trace.
+           for(let now=0;now<6000;now+=1000/60){if(now<1000||now>1500){if(tick===0||Math.floor(now/50)>Math.floor((now-1000/60)/50)){tick=Math.max(tick+3,Math.floor(now/50)*3);a.ok(N.observe(t,tick,now));}}
+            if(t.lastTick===null)continue;const latest=t.lastTick*1000/60,r=N.playback(t,now,1/60),l=N.localPlayback(t,now,70,1/60);assertClock(lastRemote,r,latest,100);assertClock(lastLocal,l,latest,100);lastRemote=r;lastLocal=l;}
+           a.ok(t.heldFrames>0);a.ok(t.localHeldFrames>0);a.ok(t.delay>=95&&t.delay<=280);a.equal(N.observe(t,t.lastTick,6001),false);
+          });
+          test('fixed high-debt local clock cap 75ms and replay caps 100/70/55ms',()=>{
+           const N=loadNet(runtime),t=N.timeline();N.observe(t,60,1000);let prev=null;
+           for(let i=0;i<60;i++){let p=N.localPlayback(t,1000+i*1000/60,70,1/60,251);assertClock(prev,p,1000,75);prev=p;}
+           a.equal(N.replayLead(60,2000,70,0,false),100);a.equal(N.replayLead(60,2000,70,0,true),70);a.equal(N.replayLead(60,2000,70,251,true),55);
+          });
+          test('real pose bounds: ordinary 100ms, special remote/discontinuous 35ms, eligible local flight <=150ms',()=>{
+           const N=loadNet(runtime),make=(ms,x,visual={})=>({ms,x,y:0,a:0,s:100,vx:0,vy:0,visual});
+           const ordinary=[make(0,0),make(50,5)];let p=N.pose(ordinary,1000,100,false);a.ok(Math.abs(p.x-15)<1e-8);
+           const special=[make(0,0,{onBridge:true}),make(50,5,{onBridge:true})];p=N.pose(special,1000,100,false);a.ok(Math.abs(p.x-8.5)<1e-8);
+           const falling=[make(0,0,{tableFalling:1}),make(50,5,{tableFalling:1})];p=N.pose(falling,1000,150,true);a.ok(Math.abs(p.x-8.5)<1e-8);
+           const flight=[make(0,0,{onBridge:true,jump:.3}),make(50,5,{onBridge:true,jump:.25})];a.equal(N.breakfastFlightLimit(flight),150);p=N.pose(flight,1000,150,true);a.ok(Math.abs(p.x-20)<1e-8);a.ok(p.visual.jump>0);
+           a.equal(N.breakfastFlightLimit(special),100);
+           let prev=50;for(let i=0;i<100;i++){const value=N.localHorizon(prev,1000,50,1/60,true,150);assertClock(prev,value,50,150);prev=value;}
+          });
+          TTR_FASE3B_2
+          test ! -e docs/FASE3B.md
+          cat > docs/FASE3B.md <<'TTR_FASE3B_3'
+          # FASE 3B — Misurazione A/A del client online
+          
+          STATO: NON ESEGUITO
+          
+          Base fissata: `669d773d158cd8824d6e7dd7b261985b6702675d` (`ttr-clean-fase2b1`). Ramo destinazione `ttr-clean-fase3b`. Entrambe le copie A1/A2 provengono dallo stesso commit; non esiste un candidato prestazionale. Nessuna modifica a src/, assets/, config/, runtime o workflow preesistenti. Nessun deploy o Altare. Nessuna nuova dipendenza, package.json invariato.
+          
+          ## Metodo
+          
+          - Harness `scripts/online-aa.cjs` e riepilogo `scripts/online-aa-report.py`; verifiche separate in `tests/online/clock-invariants.test.cjs` (4 casi). La suite npm test preesistente resta identica (192 casi). Il workflow esegue entrambe le suite originali e i nuovi quattro test separatamente.
+          - Due worktree staccate dallo stesso SHA, build --baseline e confronto integrale di tutti i 2110 file: percorsi, modalità, SHA-256 e byte. Il container monta entrambe le build in sola lettura. Node 22.16.0, Docker stessa immagine risolta per tutta la sessione, quota 1.50 core / 4 GiB; `--network none` con loopback. Server e otto peer sintetici condividono la quota, come RC33. Nessun account o dati reali, nessuna coda. Non è il profilo completo Real Play gateway/cloud.
+          - Fonte del relay e scenario: `.github/workflows/r45-capacity-lab.yml` al commit `f4112b50cc9c1650d7899504fc34b0d8b56ebec9`, heredoc `TTR_NETWORK`. Nuova implementazione test-only ispirata a quel relay; mantiene delay per direzione RTT/2 ± jitter, stall per lettura TCP, PRNG LCG, ordine dei byte, limite coda 2 MiB. Aggiunge gestione esplicita backpressure. Nessuna simulazione di perdita IP; TCP può raggruppare letture in modo diverso anche a parità di seed. Il seed base è esattamente quello indicato per ciascuno scenario (RC33 aggiungeva l'indice scenario al seed): non dichiarare equivalenza numerica con i run storici.
+          - Gara privata Colazione Turbo, otto peer reali WebSocket, server `createService({allowNoOrigin:true})`, codec client `snapshot-binary.js` e `snapshot-wire.js` del lab, modalità binary-v2 con fallback reali; slot assegnati dal server. Vero `site/lab-r22d/js/21-online-netcode.js` caricato in VM senza modifiche. Fisica 60 Hz, snapshot 20 Hz, fast snapshot, room slice 3 ms, paced loop off. Input RC33 ogni 50 ms, ping ogni cinque input, action item; 3.2 s warm-up attivo (snapshot, storie pose, rebase, decay e clock già in funzione), 20 s misurati, drain fuori finestra per verificare ultimo ack. Timer nominale 60 Hz (dt fisso 1/60 come RC33; intervalli reali del callback esportati). Nessun browser/GPU. La registrazione dei dati e i rebase per vettura aggiungono lavoro rispetto a RC33: le misure sono confrontabili all’interno del nuovo harness A/A, non direttamente con i numeri RC33.
+          
+          | Scenario | RTT nominale ms | Jitter per direzione ms | Probabilità stall per read | Stall ms |
+          |---|---:|---:|---:|---:|
+          | locale | 0 | 0 | 0 | 0 |
+          | 30ms-stabile | 30 | ±2 | 0 | 0 |
+          | 70ms-stabile | 70 | ±5 | 0 | 0 |
+          | 70ms-variabile | 70 | ±12 | 0.005 | 180 |
+          
+          Ogni scenario: seed 26001, 36001, 46001, 56001, 66001. Ordine A1/A2, A2/A1, A1/A2, A2/A1, A1/A2. Totale 20 coppie, 40 run, 320 peer-run. Nessun parallelismo fra run, nuova istanza server e relay per run, nessun retry silenzioso o rimozione outlier. Un run fallito resta documentato e impedisce la certificazione.
+          
+          ## Misure e interpretazione
+          
+          Ogni JSON run contiene 8 peer, dati grezzi snapshot/frame/ack/ping/correzioni ed episodi, statistiche relay e health. `summary.json` contiene aggregati per run e coppia. Gap snapshot P95/P99/max dalla ricezione accettata (non da tick server). Hold remoto `heldFrames` e locale `localHeldFrames` confrontano l'avanzamento del clock, non l'immobilità effettiva di ogni auto; conteggi separati, non sommare. Episodio = callback consecutive senza avanzamento; durata wall-clock fino al primo callback non held o fine finestra (censored), durata nominale frames×1000/60 separata. Riserva P05 `latest-play`, buffer P95 campionato ai callback e picco esclusivamente nella finestra di misura, ack P95 da input a snapshot di conferma; ping RTT applicativo. Al confine warm-up/misura si conservano timeline, offset, jitter, riserva, storie e correzioni; si azzerano logicamente i contatori tramite differenza dalla baseline e si inizia la raccolta dei campioni. Il primo gap tra snapshot e il primo gap tra callback sono esclusi dalle statistiche degli intervalli perché attraversano il confine; un hold già in corso è contato solo nella finestra. JSON warmup per peer documenta lo stato iniziale. Nessuna imputazione di dati mancanti. Il relay registra anche stall, byte, coda e numero letture; maxQueue è il massimo dell'intero run incluso setup.
+          
+          Correzioni: `Net.rebase` originale prima di aggiungere uno snapshot alla storia per vettura (20 campioni), alla stessa timeline; reset su respawn. Misura magnitudine dell'offset (unità del mondo) e yaw (radianti, dati grezzi) e residuo dopo `Net.decay` nominale. `remoteRebase` su rivali e `localPoseRebase` sul clock locale sono proxy di riconciliazione di pose, **non** il replay della fisica locale di `onlineApplySnapshot`/`onlineAdvanceDrive`, né il comportamento near/far/camera/contatti completo del browser. `browserPredictionCorrectionP95` resta null: non disponibile in questo harness. Nessun valore fittizio. Non si presume che questi proxy coincidano con `network.correctionP95` dei report di gara. La timeline sintetica usa RTT nominale e debt=0 per confrontabilità RC33; debito osservato nei raw snapshot. Il test separato verifica il cap locale 75 ms a debito alto fisso; non prova tutte le transizioni di cap durante una gara reale.
+          
+          Clock: assert ad ogni callback che entrambi non retrocedano e non superino latest+100 ms nel profilo sintetico. Test deterministici reali con gap lungo e tick duplicati, replay 100/70/55, locale cap 75, pose normali 100, remote speciali/discontinue 35 e volo locale eleggibile max 150; helper episodi. Quattro test separati, non alterano la suite 192. Nessuna modifica alla netcode policy.
+          
+          Aggregazione: peggiore tra peer per run (minimo per riserva P05, massimo per le altre metriche); mediana e [min; max] su cinque run per copia. Delta appaiato A2−A1 stesso seed, mediana, dispersione, mediana e massimo delle differenze assolute. Nessun test di superiorità; cinque coppie non stimano una coda statistica robusta. I valori storici ~250 ms e 12–13 frame held sono riferimenti da verificare, non soglie PASS e non risultati di questa fase.
+          
+          ## Ipotesi da verificare
+          
+          1. Hold globale dovuto alla saturazione dell'orizzonte +100 ms in assenza di snapshot: confrontare raw.frames, riserva, età e cap per callback. Un gap non implica sempre un hold, il buffer può assorbirlo.
+          2. Il profilo variabile genera più gap e hold del 70ms-stabile: confronto descrittivo, non prova causale separata di jitter e stall.
+          3. L'hold locale e quello remoto non sono equivalenti: timeline separate, né conteggio né durata vanno sommati.
+          4. Buffer adattivo riduce il rischio di esaurimento ma introduce ritardo di presentazione: osservare buffer e lag; non cambiare parametri in 3B.
+          5. Un frame trattenuto può precedere stale 350 ms; il render timer del processo Node può risentire della quota CPU. Non confondere con FPS del browser.
+          6. Collisioni visive, camera, transizione predizione/interpolazione, geometria e GPU non sono diagnosticabili da questi clock soli. Serve futura strumentazione browser separata, non implementata in 3B.
+          
+          ## Evidenze e pubblicazione
+          
+          Report e dati grezzi in artifact GitHub Actions, non ZIP o JSON grezzi versionati. Il workflow nuovo è unicamente un launcher temporaneo sul main; non cambia workflow esistenti. Il ramo candidato contiene solo i due script nuovi, il test nuovo e questo documento. Nessun merge. Nessun esito numerico viene scritto prima dei risultati effettivi. Se il workflow fallisce, conservare l'artifact e non creare il ramo. La spunta verde certifica la misura eseguita, non un miglioramento.
+          TTR_FASE3B_3
+          node --check scripts/online-aa.cjs
+          node --check tests/online/clock-invariants.test.cjs
+      - name: Rebuild both identical runtimes
+        shell: bash
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/ttr-fase3b"
+          for copy in A1 A2; do
+            (cd "$lab/$copy" && node scripts/build.cjs --baseline)
+          done
+          cat > "$lab/compare.py" <<'PYTHON'
+          import hashlib,json,pathlib,stat,sys
+          lab=pathlib.Path(sys.argv[1])
+          def inventory(root):
+              result={}
+              for f in sorted(root.rglob('*')):
+                  assert not f.is_symlink(),f
+                  if f.is_file():
+                      with f.open('rb') as s:
+                          digest=hashlib.file_digest(s,'sha256').hexdigest()
+                      result[f.relative_to(root).as_posix()]={'sha256':digest,'bytes':f.stat().st_size,'mode':stat.S_IMODE(f.stat().st_mode)}
+              return result
+          a,b=[inventory(lab/c/'build/runtime') for c in ('A1','A2')]
+          assert len(a)==2110 and a==b
+          for p in a:
+              with (lab/'A1/build/runtime'/p).open('rb') as f,(lab/'A2/build/runtime'/p).open('rb') as g:
+                  while True:
+                      x,y=f.read(1024*1024),g.read(1024*1024)
+                      assert x==y,p
+                      if not x:break
+          out=lab/'report/runtime-inventory.json'
+          if out.exists():assert json.loads(out.read_text())==a,'Runtime changed during tests'
+          else:out.write_text(json.dumps(a,indent=2)+'\n')
+          print('PASS: 2110 files identical (path, mode, hash and exact bytes)')
+          PYTHON
+          python3 "$lab/compare.py" "$lab"
+      - name: Run existing 192 tests on both copies and four standalone harness tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/ttr-fase3b"
+          for copy in A1 A2; do
+            (cd "$lab/$copy" && TTR_TEST_REPORT_DIR="$lab/report/$copy" npm test) 2>&1 | tee "$lab/report/$copy/npm-test.log"
+          done
+          (cd "$lab/A2" && node --test --test-concurrency=1 tests/online/clock-invariants.test.cjs) 2>&1 | tee "$lab/report/clock.tap"
+          python3 - "$lab" <<'PYTHON'
+          import json,pathlib,re,sys
+          lab=pathlib.Path(sys.argv[1]);report=lab/'report'
+          def tap(text,n):
+              for k,v in [('tests',n),('pass',n),('fail',0),('cancelled',0),('skipped',0),('todo',0)]:
+                  vals=re.findall(r'^# '+k+r' (\d+)\s*$',text,re.M)
+                  assert vals and int(vals[-1])==v,(k,vals,v)
+          for c in ['A1','A2']:
+              d=report/c
+              tap((d/'unit.tap').read_text(),47)
+              rows=json.loads((d/'server-results.json').read_text())['results']
+              assert len(rows)==13 and sum(r['total'] for r in rows)==111
+              assert all(r['ok'] and r['total']==r['passed'] and all(r[k]==0 for k in ['failed','skipped','todo','cancelled']) for r in rows)
+              log=(d/'npm-test.log').read_text()
+              marker='> node --test --test-concurrency=1 tests/cloud/cloud-safety.test.cjs'
+              assert marker in log
+              tap(log.split(marker,1)[1],34)
+          tap((report/'clock.tap').read_text(),4)
+          (report/'test-counts.json').write_text(json.dumps({'A1':192,'A2':192,'standalone':4},indent=2)+'\n')
+          PYTHON
+          python3 "$lab/compare.py" "$lab"
+      - name: Execute selected A-A measurement in one isolated container
+        shell: bash
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/ttr-fase3b"
+          docker pull node:22.16.0-bookworm-slim
+          image="$(docker image inspect --format '{{.Id}}' node:22.16.0-bookworm-slim)"
+          printf '%s\n' "$image" > "$lab/report/image-id.txt"
+          docker run --rm --network none --cpus=1.50 --memory=4g \
+            --mount "type=bind,src=$lab/A1/build/runtime,dst=/a1,readonly" \
+            --mount "type=bind,src=$lab/A2/build/runtime,dst=/a2,readonly" \
+            --mount "type=bind,src=$lab/A2/scripts/online-aa.cjs,dst=/lab/online-aa.cjs,readonly" \
+            --mount "type=bind,src=$lab/report/aa,dst=/report" \
+            "$image" node /lab/online-aa.cjs /a1 /a2 /report "$AA_MODE" 2>&1 | tee "$lab/report/aa.log"
+          python3 "$lab/compare.py" "$lab"
+      - name: Validate pilot report without creating any branch
+        if: inputs.mode == 'pilot'
+        shell: bash
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/ttr-fase3b"
+          python3 - "$lab/report" <<'PYTHON'
+          import json,math,pathlib,sys
+          report=pathlib.Path(sys.argv[1]); root=report/'aa'
+          index=json.loads((root/'index.json').read_text())
+          assert index['mode']=='pilot' and index['seeds']==[26001]
+          assert [(r['scenario'],r['seed'],r['copy']) for r in index['runs']]==[('70ms-variabile',26001,c) for c in ('A1','A2')]
+          assert all(r['pass'] for r in index['runs'])
+          keys=['gapP95Ms','gapP99Ms','gapMaxMs','heldFrames','localHeldFrames','reserveP05Ms','bufferP95Ms','bufferPeakMs','ackP95Ms','pingP95Ms']
+          lines=['# FASE 3B - PILOT A/A','', 'Una coppia 70ms-variabile, seed 26001; non certifica la matrice di 40 run. Nessun ramo pubblicato.', '', '| Copia | Peer | Warm snapshot | Warm frame | Gap max ms | Hold remoti | Hold locali | Buffer peak ms |','|---|---:|---:|---:|---:|---:|---:|---:|']
+          for entry in index['runs']:
+              data=json.loads((root/entry['name']).read_text()); assert data['pass']
+              assert sorted(p['slot'] for p in data['peers'])==list(range(8))
+              for p in data['peers']:
+                  w=p['warmup'];m=p['metrics'];assert w['snapshots']>=20 and w['frames']>=20
+                  assert all(math.isfinite(w[k]) for k in ['tick','play','localPlay','bufferMs','reserveMs','ageMs'])
+                  assert all(isinstance(m[k],(int,float)) and math.isfinite(m[k]) for k in keys)
+                  for k,e in [('heldFrames','remote'),('localHeldFrames','local')]:
+                      assert m[k]==sum(x['frames'] for x in p['episodes'][e])
+                  for k in ['remoteRebase','localPoseRebase']:
+                      assert m[k]['samples']>0 and all(math.isfinite(m[k][q]) for q in ['p95','p99','max'])
+                  assert not p['errors'] and p['finalAck']==data['inputsPerPeer']
+                  lines.append(f"| {entry['copy']} | {p['slot']} | {w['snapshots']} | {w['frames']} | {m['gapMaxMs']:.2f} | {m['heldFrames']} | {m['localHeldFrames']} | {m['bufferPeakMs']:.2f} |")
+          lines+=['','PASS pilota: 2/2 run, warm-up attivo per tutti i 16 peer-run; 192/192 test per copia, 4/4 test harness, runtime identico. Nessuna conclusione A/A completa.']
+          (report/'FASE3B-PILOT.md').write_text('\n'.join(lines)+'\n')
+          print('\n'.join(lines))
+          PYTHON
+      - name: Generate measured report and publish only allowed files
+        if: inputs.mode == 'full'
+        shell: bash
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/ttr-fase3b"
+          cd "$lab/A2"
+          test "$(git rev-parse HEAD)" = "$BASE"
+          python3 scripts/online-aa-report.py "$lab/report/aa" docs/FASE3B.md
+          cp docs/FASE3B.md "$lab/report/FASE3B.md"
+          git diff --exit-code
+          git add -- scripts/online-aa.cjs scripts/online-aa-report.py tests/online/clock-invariants.test.cjs docs/FASE3B.md
+          python3 - <<'PYTHON'
+          import subprocess
+          paths=set(subprocess.check_output(['git','diff','--cached','--name-only'],text=True).splitlines())
+          assert paths=={'scripts/online-aa.cjs','scripts/online-aa-report.py','tests/online/clock-invariants.test.cjs','docs/FASE3B.md'},paths
+          assert all(l.startswith('A\t') for l in subprocess.check_output(['git','diff','--cached','--name-status'],text=True).splitlines())
+          PYTHON
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'test: FASE 3B online A/A measurement harness and report'
+          git diff --exit-code "$BASE" HEAD -- src assets config .github/workflows package.json
+          git diff --exit-code "$BASE" HEAD -- scripts tests ':!scripts/online-aa.cjs' ':!scripts/online-aa-report.py' ':!tests/online/clock-invariants.test.cjs'
+          test -z "$(git ls-remote --heads origin "refs/heads/$TARGET")"
+          git push origin "HEAD:refs/heads/$TARGET"
+      - name: Retain evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TTR-FASE3B-AA-NON-PUBBLICARE
+          path: ${{ runner.temp }}/ttr-fase3b/report
+          if-no-files-found: warn
+          retention-days: 14
