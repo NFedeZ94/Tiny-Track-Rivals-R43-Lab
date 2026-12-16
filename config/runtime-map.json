@@ -860,8 +860,8 @@
       "source": "src/server/race/durable-finish.cjs",
       "target": "race/durable-finish.cjs",
       "mode": "100644",
-      "sha256": "9dbd8b5635a3476c25017ea617f9ff3ff954ca86c05ec7a9e4af351acc6d13da",
-      "bytes": 4617
+      "sha256": "9483132a01085cd977012d6c6c18bc6d3e0f85321102503303a82a0e24d1ed35",
+      "bytes": 4748
     },
     {
       "source": "src/server/race/engine.cjs",

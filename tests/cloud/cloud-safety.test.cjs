@@ -183,6 +183,7 @@ async function fixture(t,{http=false,options={}}={}){
 
   return {
     get core(){return core;},
+    get url(){return url;},
     file,dir,secret,clock,
     advance:ms=>{now+=ms;},
     all,get,run,exec,schema,count,register,request,close,
@@ -1095,7 +1096,7 @@ test('G7.08 event interruption rolls back settlement and completion together',as
 
 // GROUP 10 - REWARDS
 
-test('G10.01 [caratterizzazione F02] current outbox strips completed, mission counters stay zero',async t=>{
+test('G10.01 [regressione F02] outbox preserves completed and credits missions',async t=>{
   const f=await fixture(t);
   const p=pair(f);
 
@@ -1107,7 +1108,7 @@ test('G10.01 [caratterizzazione F02] current outbox strips completed, mission co
       players(p,{completed:true})
     );
 
-    a.ok(payload.players.every(x=>!Object.hasOwn(x,'completed')));
+    a.ok(payload.players.every(x=>x.completed===true));
 
     f.core.bridge.finish(payload);
   }
@@ -1115,9 +1116,16 @@ test('G10.01 [caratterizzazione F02] current outbox strips completed, mission co
   a.equal(f.get('SELECT sum(races) n FROM weekly').n,6);
   a.equal(f.get('SELECT sum(played) n FROM season_scores').n,6);
 
-  a.equal(f.count('r45_week_scores'),0);
-  a.equal(f.count('r45_mission_days'),0);
-  a.equal(f.count('r45_chests'),0);
+  a.equal(f.count('r45_week_scores'),2);
+  a.equal(f.count('r45_mission_days'),2);
+  a.equal(f.count('r45_chests'),2);
+  for(const pilot of p){
+    const status=f.core.rewards.status(pilot.session);
+    a.equal(status.modes.race.played,3);
+    a.equal(status.missions.daily,3);
+    a.equal(status.missions.weekly,3);
+    a.deepEqual(status.counts,{standard:1});
+  }
 });
 
 test('G10.02 trusted synthetic completed rows: daily and weekly grants, no double credit',async t=>{
@@ -1351,3 +1359,232 @@ test('G10.08 weekly finalization UTC boundary, review required and no repeat awa
   );
 });
 
+
+// FASE 4A - F02. Uses the actual settlement module, ranked classifier/retry,
+// persistent outbox, authenticated host HTTP adapter and unchanged cloud.
+// Race final state and socket recipients are synthetic (not a full race simulation).
+const F02Ranked=require(path.join(runtime,'race/ranked-runtime.cjs'));
+const F02Events=require(path.join(runtime,'race/service/ranked-events.cjs'));
+const F02Host=require(path.join(runtime,'race/host-client.cjs'));
+
+function f02Legacy(match,rows){
+  // Exact canonical format of the previous release, used even without a second checkout.
+  return {match,players:rows.map(({id,rank,abandoned,clean})=>({id,rank,abandoned,clean})).sort((x,y)=>x.id.localeCompare(y.id))};
+}
+function f02Status(f,p){return f.core.rewards.status(p.session);}
+function f02Progress(f,p,mode,n){
+  const s=f02Status(f,p);
+  a.equal(s.modes[mode].played,n);
+  a.equal(s.missions.daily,n);
+  a.equal(s.missions.weekly,n);
+  return s;
+}
+async function f02Lab(t){
+  const f=await fixture(t,{http:true});
+  const host=F02Host.create({origin:f.url,secret:f.secret,local:true});
+  const directory=path.join(f.dir,'f02-outbox');
+  fs.mkdirSync(directory,{mode:0o700});
+  const deliveries=[];
+  let loseNext=false;
+  const out=Outbox.create({finish:async(match,rows)=>{
+    const wire=plain({match,players:rows});
+    const result=await host.finish(match,rows);
+    deliveries.push({wire,result:plain(result)});
+    if(loseNext){loseNext=false;throw Error('QA response lost after cloud commit');}
+    return result;
+  }},{directory,intervalMs:3600000});
+  t.after(()=>out.close());
+  async function match(p,mode='race'){
+    const admissions=[];
+    for(const pilot of p){
+      const token=f.core.bridge.ticket(pilot.session).ticket;
+      admissions.push((await host.admit(token)).admission);
+    }
+    const m=await host.start(mode,admissions);
+    a.deepEqual(m.players,p.map(x=>x.profile.id));
+    return m;
+  }
+  async function settle(p,m,{mode='race',flags=[],rows=[],collisionCount=0}={}){
+    const roster=p.map((x,i)=>({pilot:x.profile.id,slot:i,abandoned:false,assisted:false,...flags[i]}));
+    const results=p.map((_,i)=>({id:i,laps:3,p:1,done:true,finishTime:20+i,...rows[i]}));
+    const state={finished:true,collisionCount,cars:results.map(x=>({i:x.id,progress:x.laps+x.p,sr:0}))};
+    if(mode==='elimination')state.elimination={points:p.map((_,i)=>i===0?5:0),winner:0,goal:5,order:p.map((_,i)=>i).reverse()};
+    const messages=[];
+    const recipients=new Map(p.map((x,i)=>[i,{ws:true,identity:{pilot:x.profile.id}}]));
+    await new Promise((ok,fail)=>{
+      const timer=setTimeout(()=>fail(Error('settleRanked did not deliver a result')),12000);
+      const context={Ranked:F02Ranked,rankedHost:out,send:(recipient,message)=>{
+        messages.push({pilot:recipient.identity.pilot,message});
+        if(messages.length===p.length){clearTimeout(timer);ok();}
+      }};
+      try{F02Events(context).settleRanked({ranked:true,rankMatch:m.match,rankRoster:roster,elimination:mode==='elimination',players:recipients,sim:{results:()=>results}},state);}
+      catch(e){clearTimeout(timer);fail(e);}
+    });
+    a.equal(messages.length,p.length);
+    a.ok(messages.every(x=>x.message.type==='ranked_result'&&x.message.match===m.match&&!x.message.error));
+    return messages;
+  }
+  const sentFor=m=>deliveries.filter(x=>x.wire.match===m.match);
+  return {f,host,out,directory,deliveries,match,settle,sentFor,loseNext:()=>{loseNext=true;}};
+}
+
+test('F02.01 canonical serializer preserves optional boolean and legacy shape',()=>{
+  const rows=[{id:'z',rank:1,abandoned:false,clean:true,completed:true,ignored:123},{id:'a',rank:2,abandoned:true,clean:false,completed:false}];
+  a.deepEqual(Outbox.payload('qa-match',rows),{match:'qa-match',players:[
+    {id:'a',rank:2,abandoned:true,clean:false,completed:false},
+    {id:'z',rank:1,abandoned:false,clean:true,completed:true}
+  ]});
+  const legacy=f02Legacy('qa-match',rows);
+  a.equal(JSON.stringify(Outbox.payload(legacy.match,legacy.players)),JSON.stringify(legacy));
+  for(const bad of [null,'true',1,{},undefined]){
+    a.throws(()=>Outbox.payload('qa-match',[{...rows[0],completed:bad},rows[1]]),/Invalid result payload/);
+  }
+  a.equal(Object.hasOwn(Outbox.payload('qa-match',[legacy.players[0],rows[0]]).players[0],'completed'),false);
+});
+
+test('F02.02 real settleRanked through HTTP credits finishers even if not clean',async t=>{
+  const l=await f02Lab(t),p=pair(l.f),m=await l.match(p);
+  await l.settle(p,m,{collisionCount:1});
+  const calls=l.sentFor(m);a.equal(calls.length,1);
+  a.ok(calls[0].wire.players.every(x=>x.completed===true&&x.clean===false));
+  for(const pilot of p){const s=f02Progress(l.f,pilot,'race',1);a.equal(s.chests,0);}
+  a.deepEqual(ratings(l.f,p),[{race:1016,elimination:1000},{race:984,elimination:1000}]);
+  a.equal(l.f.count('settled'),1);a.equal(await l.out.pending(),0);
+});
+
+test('F02.03 abandoned participant gets no R45 credit even with finite finish',async t=>{
+  const l=await f02Lab(t),p=pair(l.f),m=await l.match(p);
+  await l.settle(p,m,{flags:[{abandoned:true}]});
+  const rows=l.sentFor(m)[0].wire.players;
+  a.equal(rows.find(x=>x.id===p[0].profile.id).completed,false);
+  a.equal(rows.find(x=>x.id===p[1].profile.id).completed,true);
+  f02Progress(l.f,p[0],'race',0);f02Progress(l.f,p[1],'race',1);
+  a.equal(l.f.count('weekly'),1);
+  a.deepEqual(ratings(l.f,p),[{race:984,elimination:1000},{race:1016,elimination:1000}]);
+});
+
+test('F02.04 CPU assisted race finisher is excluded from R45 not legacy rating',async t=>{
+  const l=await f02Lab(t),p=pair(l.f),m=await l.match(p);
+  await l.settle(p,m,{flags:[{assisted:true}]});
+  const rows=l.sentFor(m)[0].wire.players;
+  a.equal(rows.find(x=>x.id===p[0].profile.id).completed,false);
+  a.equal(rows.find(x=>x.id===p[1].profile.id).completed,true);
+  f02Progress(l.f,p[0],'race',0);f02Progress(l.f,p[1],'race',1);
+  a.equal(l.f.get('SELECT sum(races) n FROM weekly').n,2);
+  a.deepEqual(ratings(l.f,p),[{race:1016,elimination:1000},{race:984,elimination:1000}]);
+});
+
+test('F02.05 no finish and non-finite finish time are not eligible',async t=>{
+  const l=await f02Lab(t),p=[...pair(l.f),l.f.register('QA Charlie')],m=await l.match(p);
+  await l.settle(p,m,{rows:[{done:false,finishTime:null,laps:1,p:.5},{done:true,finishTime:Infinity,laps:2,p:.8},{}]});
+  const rows=l.sentFor(m)[0].wire.players;
+  for(let i=0;i<3;i++){
+    a.equal(rows.find(x=>x.id===p[i].profile.id).completed,i===2);
+    f02Progress(l.f,p[i],'race',i===2?1:0);
+  }
+});
+
+test('F02.06 regular elimination credits both winner and eliminated player',async t=>{
+  const l=await f02Lab(t),p=pair(l.f),m=await l.match(p,'elimination');
+  await l.settle(p,m,{mode:'elimination',rows:[{done:false,finishTime:null},{done:false,finishTime:null}]});
+  a.ok(l.sentFor(m)[0].wire.players.every(x=>x.completed===true&&x.clean===false));
+  for(const pilot of p){const s=f02Progress(l.f,pilot,'elimination',1);a.equal(s.modes.race.played,0);}
+  a.deepEqual(ratings(l.f,p),[{race:1000,elimination:1016},{race:1000,elimination:984}]);
+});
+
+test('F02.07 assisted non-abandoned elimination remains void, no delivery',async t=>{
+  const l=await f02Lab(t),p=pair(l.f),m=await l.match(p,'elimination');
+  const messages=await l.settle(p,m,{mode:'elimination',flags:[{assisted:true}]});
+  a.ok(messages.every(x=>x.message.void===true));
+  a.equal(l.sentFor(m).length,0);a.equal(await l.out.pending(),0);a.equal(l.f.count('settled'),0);
+  for(const pilot of p)f02Progress(l.f,pilot,'elimination',0);
+});
+
+test('F02.08 old-format pending file drains unchanged, conflicting upgrade rejected, no backfill',async t=>{
+  const l=await f02Lab(t),p=pair(l.f),m=await l.match(p);
+  const rows=players(p,{completed:true}),old=f02Legacy(m.match,rows);
+  // In CI the actual pinned previous host must generate these very bytes.
+  if(process.env.F02_BASELINE_RUNTIME){
+    const oldHost=require(path.join(process.env.F02_BASELINE_RUNTIME,'race/durable-finish.cjs'));
+    a.equal(JSON.stringify(oldHost.payload(m.match,rows)),JSON.stringify(old));
+  }
+  const file=path.join(l.directory,m.match+'.json'),raw=JSON.stringify(old);
+  fs.writeFileSync(file,raw,{flag:'wx',mode:0o600});
+  await a.rejects(l.out.finish(m.match,rows),/Conflicting result for match/);
+  a.equal(fs.readFileSync(file,'utf8'),raw);
+  await l.out.drain();
+  a.equal(await l.out.pending(),0);
+  a.equal(JSON.stringify(l.sentFor(m)[0].wire),raw);
+  for(const pilot of p)f02Progress(l.f,pilot,'race',0);
+  a.equal(l.f.get('SELECT sum(races) n FROM weekly').n,2);
+  const before=ratings(l.f,p);
+  a.deepEqual(await l.out.finish(m.match,rows),{duplicate:true});
+  a.deepEqual(ratings(l.f,p),before);
+  for(const pilot of p)f02Progress(l.f,pilot,'race',0);
+});
+
+test('F02.09 response lost after commit, real ranked retry and idempotent delivery',async t=>{
+  const l=await f02Lab(t),p=pair(l.f),m=await l.match(p);
+  l.loseNext();
+  const messages=await l.settle(p,m);
+  const calls=l.sentFor(m);a.equal(calls.length,2);
+  a.deepEqual(calls[0].wire,calls[1].wire);
+  a.ok(calls[0].wire.players.every(x=>x.completed===true));
+  a.equal(calls[0].result.duplicate,false);a.deepEqual(calls[1].result,{duplicate:true});
+  a.ok(messages.every(x=>x.message.duplicate===true));
+  for(const pilot of p)f02Progress(l.f,pilot,'race',1);
+  a.equal(l.f.count('settled'),1);a.equal(await l.out.pending(),0);
+  a.deepEqual(ratings(l.f,p),[{race:1016,elimination:1000},{race:984,elimination:1000}]);
+});
+
+test('F02.10 real settlement at ten and eighteen races credits exact missions and chests once',async t=>{
+  const l=await f02Lab(t),p=pair(l.f);let m;
+  for(let i=1;i<=18;i++){
+    m=await l.match(p);await l.settle(p,m);
+    if(i===10||i===18){
+      for(const pilot of p){
+        const s=f02Progress(l.f,pilot,'race',i);
+        a.deepEqual(s.counts,i===10?{standard:2}:{standard:2,rare:1,elite:1});
+        a.equal(s.chests,i===10?2:4);
+      }
+      const first=f02Status(l.f,p[0]);
+      a.equal(first.modes.race.points,1000);a.equal(first.modes.race.wins,10);
+      a.equal(f02Status(l.f,p[1]).modes.race.points,0);
+    }
+  }
+  const saved=p.map(pilot=>f02Status(l.f,pilot)),before=ratings(l.f,p);
+  const exact=l.sentFor(m)[0].wire.players;
+  const x=l.out.finish(m.match,exact),y=l.out.finish(m.match,[...exact].reverse());
+  a.equal(x,y);
+  await a.rejects(l.out.finish(m.match,exact.map((row,i)=>i===0?{...row,completed:!row.completed}:row)),/Conflicting result for match/);
+  a.deepEqual(await x,{duplicate:true});
+  a.deepEqual(p.map(pilot=>f02Status(l.f,pilot)),saved);a.deepEqual(ratings(l.f,p),before);
+  a.equal(l.f.count('settled'),18);a.equal(await l.out.pending(),0);
+});
+
+test('F02.11 rollback risk: old host consumes new pending file without R45 credit',async t=>{
+  const l=await f02Lab(t),p=pair(l.f),m=await l.match(p);
+  const fresh=Outbox.payload(m.match,players(p,{completed:true}));
+  const file=path.join(l.directory,m.match+'.json');
+  fs.writeFileSync(file,JSON.stringify(fresh),{flag:'wx',mode:0o600});
+  const expected=f02Legacy(m.match,fresh.players);
+  const delivered=[];
+  // The workflow always supplies the actual old runtime. In normal npm test,
+  // a literal old-wire fixture independently tests cloud compatibility.
+  if(process.env.F02_BASELINE_RUNTIME){
+    const old=require(path.join(process.env.F02_BASELINE_RUNTIME,'race/durable-finish.cjs'));
+    const prior=old.create({finish:async(match,rows)=>{
+      delivered.push(plain({match,players:rows}));return l.host.finish(match,rows);
+    }},{directory:l.directory,intervalMs:3600000});
+    try{await prior.drain();a.equal(await prior.pending(),0);}finally{prior.close();}
+  }else{
+    delivered.push(expected);await l.host.finish(expected.match,expected.players);fs.unlinkSync(file);
+  }
+  a.deepEqual(delivered,[expected]);
+  for(const pilot of p)f02Progress(l.f,pilot,'race',0);
+  a.equal(l.f.count('settled'),1);a.equal(l.f.get('SELECT sum(races) n FROM weekly').n,2);
+  const before=ratings(l.f,p);
+  a.deepEqual(await l.out.finish(m.match,fresh.players),{duplicate:true});
+  a.deepEqual(ratings(l.f,p),before);
+  for(const pilot of p)f02Progress(l.f,pilot,'race',0);
+});
