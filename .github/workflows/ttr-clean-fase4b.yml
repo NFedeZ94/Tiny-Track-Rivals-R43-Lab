@@ -344,7 +344,7 @@ jobs:
                   old=replace_once(old,'| `node scripts/build.cjs --baseline` | Exact FIX19 byte hashes |','| `node scripts/build.cjs --baseline` | Exact hashes in the current runtime manifest |')
                   old=replace_once(old,'only for the unchanged FIX19 baseline','only for the current unchanged manifest baseline')
                   old=replace_once(old,'do not overwrite FIX19 baseline hashes just to obtain a pass','do not overwrite current manifest hashes just to obtain a pass')
-              p.write_text(old.rstrip()+'\n\n'+section.replace('DOC/',prefix)+'\n')
+              p.write_text(old.rstrip()+'\n\n'+section.replace('DOC/',prefix).rstrip('\r\n')+'\n')
           p=root/'package.json'; d=json.loads(p.read_text()); assert d['scripts']['test']=='node scripts/test-all.cjs && npm run test:cloud'; assert 'check:lines' not in d['scripts']; d['scripts']['test']+=' && npm run check:lines'; d['scripts']['check:lines']='node scripts/check-line-length.cjs'; p.write_text(json.dumps(d,indent=2,ensure_ascii=False)+'\n')
           p=root/'.github/workflows/clean-ci.yml'; old=p.read_text(); old=replace_once(old,'      - run: python -m pip install playwright==1.57.0','      - name: Source line-length gate\n        run: npm run check:lines\n      - run: python -m pip install playwright==1.57.0'); old=replace_once(old,'      - run: bash scripts/validate.sh','      - run: bash scripts/validate.sh\n      - name: Existing online clock tests\n        run: node --test tests/online/clock-invariants.test.cjs'); p.write_text(old)
           TTR4B_PAYLOAD_4
