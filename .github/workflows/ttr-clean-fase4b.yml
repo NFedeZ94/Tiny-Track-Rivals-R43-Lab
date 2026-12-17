@@ -1,1 +1,614 @@
+name: TTR FASE 4B - barriere di qualita e documenti (NON PUBBLICARE)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ttr-clean-fase4b
+  cancel-in-progress: false
+jobs:
+  quality:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      BASE: d6c3b59637a94b863bd09364a31a8bc3b67f7933
+      OLD_F02: 27afaf0c1391a375e2fdf5f3c967846aace27493
+      TARGET: ttr-clean-fase4b
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - name: Checkout immutabile FASE 4A
+        uses: actions/checkout@v5
+        with:
+          ref: d6c3b59637a94b863bd09364a31a8bc3b67f7933
+          fetch-depth: 1
+          token: ${{ secrets.TTR_WORKFLOW_TOKEN || github.token }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Preparazione worktree separate e materiali 4B
+        shell: bash
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/ttr-fase4b"
+          mkdir -p "$lab/payload" "$lab/report/before/server" "$lab/report/after/server"
+          test "$(node -v)" = v22.16.0
+          test "$(git rev-parse HEAD)" = "$BASE"
+          test "$(git ls-remote --heads origin refs/heads/ttr-clean-fase4a-f02 | cut -f1)" = "$BASE"
+          test -z "$(git ls-remote --heads origin "refs/heads/$TARGET")" || { echo 'Target already exists; stop without changing it'; exit 1; }
+          git fetch --no-tags --depth=1 origin "$OLD_F02"
+          git worktree add --detach "$lab/base" "$BASE"
+          git worktree add --detach "$lab/candidate" "$BASE"
+          git worktree add --detach "$lab/pre-f02" "$OLD_F02"
+          cat > "$lab/payload/check-line-length.cjs" <<'TTR4B_PAYLOAD_0'
+          'use strict';
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const crypto = require('node:crypto');
+          const { TextDecoder } = require('node:util');
+          const LIMIT = 160;
+          const root = path.resolve(__dirname, '..');
+          const baselinePath = path.join(root, 'config/line-length-baseline.json');
+          const hash = data => crypto.createHash('sha256').update(data).digest('hex');
+          function inventory(dir) {
+            const files = {};
+            function walk(current) {
+              for (const entry of fs.readdirSync(current, { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) {
+                const p = path.join(current, entry.name);
+                if (entry.isDirectory()) { walk(p); continue; }
+                if (!entry.isFile()) throw Error(`Not a regular source file: ${p}`);
+                const relative = path.relative(path.join(dir, 'src'), p).split(path.sep).join('/');
+                const data = fs.readFileSync(p);
+                let text;
+                try { text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(data); }
+                catch { text = null; }
+                if (text === null || text.includes('\0')) {
+                  files[`src/${relative}`] = { kind: 'binary', longLines: null, sha256: hash(data) };
+                } else {
+                  const lines = text.split(/\r\n|\n|\r/);
+                  const longLines = lines.reduce((n, line) => n + (Array.from(line).length > LIMIT ? 1 : 0), 0);
+                  files[`src/${relative}`] = { kind: 'text', longLines };
+                }
+              }
+            }
+            if (!fs.lstatSync(path.join(dir, 'src')).isDirectory()) throw Error('src must be a real directory');
+            walk(path.join(dir, 'src'));
+            return Object.fromEntries(Object.entries(files).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
+          }
+          function stats(files) {
+            const all = Object.values(files);
+            return { files: all.length, textFiles: all.filter(x => x.kind === 'text').length,
+              binaryFiles: all.filter(x => x.kind === 'binary').length,
+              filesWithLongLines: all.filter(x => x.longLines > 0).length,
+              longLines: all.reduce((n, x) => n + (x.longLines ?? 0), 0) };
+          }
+          function validateBaseline(b) {
+            if (b.schema !== 1 || b.limit !== LIMIT || !b.files || Array.isArray(b.files) ||
+                typeof b.files !== 'object' || Object.keys(b.files).length === 0) throw Error('Invalid baseline');
+            for (const [p, entry] of Object.entries(b.files)) {
+              if (!p.startsWith('src/') || p.split('/').some(s => !s || s === '.' || s === '..') || !entry ||
+                  !(entry.kind === 'text' && Number.isSafeInteger(entry.longLines) && entry.longLines >= 0 ||
+                    entry.kind === 'binary' && entry.longLines === null && /^[a-f0-9]{64}$/.test(entry.sha256))) {
+                throw Error(`Invalid baseline entry: ${p}`);
+              }
+            }
+          }
+          function compare(base, current) {
+            const failures = [];
+            for (const [p, now] of Object.entries(current)) {
+              const old = Object.hasOwn(base, p) ? base[p] : undefined;
+              if (now.kind === 'binary' || old?.kind === 'binary') {
+                if (now.kind !== 'binary' || old?.kind !== 'binary' || now.sha256 !== old.sha256) {
+                  failures.push(`${p}: binary/new or changed type requires explicit review`);
+                }
+              } else if (now.longLines > (old?.longLines ?? 0)) {
+                failures.push(`${p}: ${old?.longLines ?? 0} -> ${now.longLines} lines over ${LIMIT}`);
+              }
+            }
+            return failures;
+          }
+          function main() {
+            const args = process.argv.slice(2);
+            const files = inventory(root);
+            if (args.length === 1 && args[0] === '--capture') {
+              fs.writeFileSync(baselinePath, JSON.stringify({ schema: 1, limit: LIMIT, files }, null, 2) + '\n', { flag: 'wx' });
+              console.log(JSON.stringify({ status: 'CAPTURED', ...stats(files) }));
+              return;
+            }
+            if (args.length) throw Error('Usage: node scripts/check-line-length.cjs [--capture]');
+            const baseline = JSON.parse(fs.readFileSync(baselinePath, 'utf8'));
+            validateBaseline(baseline);
+            const failures = compare(baseline.files, files);
+            console.log(JSON.stringify({ status: failures.length ? 'FAIL' : 'PASS', baseline: stats(baseline.files), current: stats(files), failures }, null, 2));
+            if (failures.length) process.exitCode = 1;
+          }
+          module.exports = { inventory, stats, validateBaseline, compare };
+          if (require.main === module) main();
+          TTR4B_PAYLOAD_0
+          cat > "$lab/payload/VERSION.md" <<'TTR4B_PAYLOAD_1'
+          # VERSION — inventario unico delle etichette
 
+          Baseline FASE 4A: `d6c3b59637a94b863bd09364a31a8bc3b67f7933`.
+          La fonte documentale unica è questa tabella. Non è un nuovo numero di release,
+          non sostituisce le costanti runtime e non autorizza a sincronizzare etichette
+          con scopi diversi. Percorsi sorgente canonici → percorsi in `build/runtime/`.
+
+          | Etichetta / valore | Dove vive | Scopo | Allineamento |
+          |---|---|---|---|
+          | `0.1.0` | `package.json` in root | Tooling clean development | Indipendente dal pacchetto runtime |
+          | `0.44.2` | `src/runtime-root/package.json` → `package.json` | Pacchetto gateway R44 online | Non è il protocollo; non deve coincidere con il tooling |
+          | `0.22.1` | `src/server/race/package.json` → `race/package.json` | Pacchetto race candidato | Storico/identificativo; non uniformare per cosmetica |
+          | `R39-RECORDER-QA` | `src/client/main/public/version.txt` → `site/version.txt` | Identificativo del client principale | Storico/diagnostico, non negoziazione WS |
+          | `R22E-E3-ALTARE-COLLAUDO` | `src/client/r22d/public/version.txt` → `site/lab-r22d/version.txt` | Identificativo client embedded | Storico/diagnostico |
+          | `R16D.1-market-FIX4A` | `src/client/legacy-online/public/version.txt` → `site/lab-online/version.txt` | Client storico conservato | Storico; non prova compatibilità col server attuale |
+          | `R22C.1-engine-candidate` | `src/server/race/engine.cjs` (`BUILD`), `engine/manifest.json` (`build`), `engine/version.txt` → `race/engine*` | Motore autorevole e verifica hash moduli | Devono coincidere esattamente tra loader, manifest e version.txt; compatibilità con replay da verificare a ogni cambio |
+          | `R22C.1-candidate` | `src/server/race/server.js` (`RELEASE`, hosting revision); `service/http-endpoints.cjs` | Release/hosting race in health/hello | Identificativo esposto, distinto dal ruleset |
+          | `R22C-binary-v1` | `src/server/race/service/http-endpoints.cjs` (`networkRevision`) | Identificativo storico della revisione rete | Non sostituisce la modalità codec negoziata |
+          | `R22D.3-origin-guard` | `src/server/race/server.js` (`WS_ADMISSION_REVISION`) | Diagnostica della barriera di ammissione | Server; storico/diagnostico |
+          | `R42` | `src/server/cloud/server-foundation/http.cjs`, `/health` | Release esposta dal cloud | Non allineare artificialmente col race/client |
+          | `R45-DRIVING-C6` | `src/server/race/server.js` (`RULESET`), `service/messages.cjs`, gateway `X-TTR-Gameplay`, messaggi client R45 | Contratto gameplay e ammissione messaggi | Client/server devono concordare; il server rifiuta ruleset diverso o assente |
+          | `ttr-r45-1` | `src/server/race/server.js` (`PROTOCOL`), health/hello e consumer client | Protocollo online | Compatibilità client/server obbligatoria; non rinominare senza revisione |
+          | `binary-v2`, `binary-v1`, `delta-v1` | `src/server/race/service/messages.cjs` (`snapshot_mode`) e codec client/server | Modalità snapshot negoziate, non release prodotto | Encoder/decoder devono essere compatibili, fallback preservati |
+          | `RC39-POLISH-1` | `src/runtime-root/start.cjs`, `X-TTR-Candidate` | Candidato gateway | Storico/diagnostico |
+          | `R44-FINAL-1` | stesso file, `X-TTR-Polish` | Identificativo polish | Storico/diagnostico |
+          | `registered-only-v1` | stesso file, `X-TTR-Account-Policy` | Politica account | Contratto operativo, non numero di release |
+          | `R45-RC25-REAL-PLAY-TEST`, `R45-RC25-SINGLE-SLOT-TEST`, `R44-ONLINE-RECONNECT` | stesso file, `X-TTR-Deployment` | Profilo di avvio selezionato | Dipende dalla configurazione, non dal commit live |
+          | `b0537ba4e91b42510465` | `src/client/main/public/r33-offline-manifest.json`, campo `build` | Identificativo contenuto offline | Conservare coerenza con cache/manifest e hash; non è il protocollo |
+          | FIX19 `0457f6859faee8706bb4eb9c43401ad42a24c90b` | `config/runtime-map.json`, `baselineCommit` | Provenienza storica della pulizia | Non è più l'identità byte per byte dell'intero candidato dopo FASE 1 e F02 |
+          | FASE 4A `d6c3b59637a94b863bd09364a31a8bc3b67f7933` | Git, `docs/FASE4A.md` e manifest runtime corrente | Identità esatta del candidato base per 4B | Riferimento immutabile per confronto byte; nessuna promozione live |
+          | FIX18 | Riferimento del proprietario alla produzione Altare | Versione presumibilmente distribuita | NON VERIFICATO dal revisore: serve SHA live; non dedurre dagli header |
+          | Node `22.16.0`, range `>=22.13 <23` (gateway/tooling), `>=22 <23` (race) | package e CI | Ambiente di build/test/esecuzione | Stesso Node nei confronti; non etichetta gameplay |
+
+          ## Regole
+
+          - Un commit Git e il manifest con SHA-256 identificano la build riproducibile.
+          - Ruleset, protocollo, codec, manifest motore, replay, cache e schema dati sono
+            contratti distinti. Non sostituire le stringhe con una versione cosmetica unica.
+          - Nomi storici R15–R45, RC e FIX in commenti, file, directory e fixture non
+            costituiscono altre release correnti. Il nome di un asset non va rinominato.
+          - L'inventario copre le etichette esplicite del runtime e della filiera note e
+            verificate sopra, non è un censimento di ogni costante interna o commento.
+          - Nessun valore in `src/`, `assets/` o `config/runtime-map.json` cambia in 4B.
+          TTR4B_PAYLOAD_1
+          cat > "$lab/payload/KNOWN-ISSUES.md" <<'TTR4B_PAYLOAD_2'
+          # KNOWN ISSUES — stato alla FASE 4B
+
+          Baseline: FASE 4A, commit `d6c3b59637a94b863bd09364a31a8bc3b67f7933`.
+          Nessun intervento correttivo autorizzato in 4B.
+
+          ## F01 — settlement ranked in due scritture
+
+          **NON CORRETTO, rinviato su raccomandazione del revisore (Claude).**
+
+          Origine: [FASE 2B-1](FASE2B-FINDINGS.md), G7.06/G7.07; rimasto invariato in
+          [FASE 4A](FASE4A.md). `src/server/cloud/server-foundation/progression.cjs`:
+          `settleRace` usa `tx` (BEGIN IMMEDIATE / COMMIT) e la tabella `settled` per
+          l'idempotenza; rating, classifiche e ricompense applicabili sono liquidati
+          prima di ritornare. `race-bridge.cjs`, `finish`, esegue successivamente
+          `UPDATE host_matches SET completed=1`, fuori dalla transazione precedente.
+
+          - Se il processo si interrompe al confine, la liquidazione può essere già
+            committata, mentre `host_matches.completed` resta 0. G7.06 riproduce il
+            confine con un trigger SQL che abortisce l'UPDATE, non con un kill reale.
+            Verifica settled presente, rating 1016/984, somma gare weekly/season/R45
+            pari a 2 nella fixture con completed:true.
+          - Retry entro 24 ore dalla **creazione del match**: G7.06 riapre il DB dopo
+            aver rimosso il trigger, ottiene `duplicate:true`, flag a 1 e righe di
+            rating, progressi, missioni e ricompense identiche. Nessun doppio accredito
+            nella fixture. Il flag è riparato senza ripetere la liquidazione.
+          - Retry oltre 24 ore: `finish` rifiuta prima del controllo duplicato
+            (`clock()-r.created>86400000`). G7.07 avanza l'orologio di 24 ore + 1 ms:
+            eccezione, settled presente, flag ancora 0, rating del vincitore 1016.
+            `sweep()` può cancellare `host_matches` più vecchi di 7 giorni quando
+            invocato; non è dimostrato che questo rimuova un file outbox.
+
+          ### Coda persistente: cosa è verificato e cosa no
+
+          **Verificato sul codice:** `src/server/race/durable-finish.cjs` persiste il
+          payload JSON prima di invocare `host.finish`; elimina il file soltanto dopo
+          una risposta riuscita. `src/server/race/host-client.cjs` genera un errore
+          quando la risposta HTTP non è OK. In caso di rigetto, il file rimane;
+          `drain()` lo può riprendere (fino a 20 file per chiamata), registra warning
+          `[TTR outbox] pending`, e il timer predefinito riprova ogni 15 secondi;
+          `start.cjs` invoca anche `ranked.drain()` all'avvio. Il limite predefinito
+          è 1000 JSON; la persistenza di un nuovo match oltre il limite fallisce.
+          `ranked-runtime.cjs` prevede inoltre tentativi di finish con backoff.
+          Quindi, **se** esiste un file persistito per il match e il cloud continua a
+          rifiutare dopo la scadenza, non c'è in questo percorso una cancellazione
+          automatica per età o un dead-letter: può ripresentarsi in drain. Non è la
+          coda dei giocatori in attesa di gara. Non è una prova che in produzione
+          esistano realmente voci pendenti o che tutte le voci siano trattate a ogni giro.
+
+          **Verificato dai test precedenti:** G7.06/G7.07 chiamano direttamente
+          `core.bridge.finish`, quindi caratterizzano DB e scadenza, non attraversano
+          HTTP/outbox e non misurano il conteggio dei file pendenti. F02.09 in 4A
+          verifica retry dopo risposta persa, non il caso F01 oltre 24 ore.
+
+          **NON VERIFICATO:** arresto reale del processo tra i due commit, catena F01
+          end-to-end fino a file outbox persistente dopo 24 ore, frequenza di warning
+          live, numero di voci reali, impatto quantitativo su CPU o sul backlog, dati
+          Altare e riconciliazioni effettive. Non dichiarare una perdita di rating o
+          duplicazione non dimostrata. Nessuna lettura di database reali.
+
+          **Condizione di rivalutazione:** il proprietario deve decidere se correggere
+          F01 **prima di aprire le gare classificate al pubblico, e comunque prima di
+          qualunque rilascio che le abiliti**. La presente documentazione non autorizza
+          la correzione, una modifica ai TTL, la rimozione dell'outbox o un deploy.
+
+          ## Altri limiti e decisioni
+
+          | Origine | Problema/limite | Stato |
+          |---|---|---|
+          | 2B-1 / 4A | F02, serializer ranked ometteva completed | CORRETTO in 4A; 207/207 PASS storico, nessun backfill incluso |
+          | 4A | Rollback a vecchio outbox può consumare payload nuovo senza accredito R45; conflitto formato legacy/nuovo | DA DECIDERE prima del rilascio: drain, inventario, backup e riconciliazione; nessun dato reale toccato |
+          | CLEAN08 / CLEAN12 | Probabilità fallback UI non necessariamente uguali a quelle server autorevole | RINVIATO; nessuna modifica alle probabilità |
+          | CLEAN07A / CLEAN12 | Frammenti ordinati non equivalgono a moduli semantici indipendenti; client storico conservato | RINVIATO, nessuna eliminazione senza prova di non utilizzo |
+          | CLEAN09 / CLEAN12 | Traduzioni e CSS non certificati visivamente su device reali | DA VERIFICARE |
+          | 1-BIS | A/B, 6 run: nessuna regressione dimostrata nel campione; 1 gara e 8 in coda | VERIFICATO in lab, non equivalenza statistica, non ping WAN o capacità multiroom |
+          | 1-BIS | Report network: scenari PASS ma tabella metriche separate N/D | DA VERIFICARE nei raw artifact se disponibili |
+          | 3B | 70 ms variabile: stall e hold al cap; nessun candidato ottimizzato | CARATTERIZZATO, RINVIATO; nessuna modifica alla netcode policy |
+          | 3B | Rebase/clock sintetici non misurano FPS/GPU, predizione browser, camera o contatti visivi | NON VERIFICATO su browser/device reali |
+          | CLEAN12 / 2A | Carriera certificata, replay, migrazione e flag cloud opt-in | DA VERIFICARE prima di abilitazione/rilascio, nessuna migrazione automatica |
+          | 2A / 4A | Presenza, stato e dati della produzione Altare; FIX18 riferito dal proprietario | NON VERIFICATO dal revisore |
+          | 4A / 4B | Gara classificata reale, test iOS/Android con questa build | NON VERIFICATO |
+          | 4B | Dettagli documentali di FASE 3A non recuperati; fase indicata completata dal proprietario | NON VERIFICATO indipendentemente |
+
+          Per dettagli: [CLEAN12](CLEAN12.md), [FASE1C](FASE1C.md),
+          [FASE2B1](FASE2B1.md), [FASE3B](FASE3B.md), [FASE4A](FASE4A.md),
+          [MANUAL-TESTS](MANUAL-TESTS.md). Nessun limite qui elencato è un'autorizzazione
+          ad aprire una nuova fase.
+          TTR4B_PAYLOAD_2
+          cat > "$lab/payload/handoff-section.md" <<'TTR4B_PAYLOAD_3'
+          ## Stato attuale — percorso dopo CLEAN12
+
+          Base di provenienza FIX19; candidato 4A `d6c3b59637a94b863bd09364a31a8bc3b67f7933`.
+          FASE 4B è esclusivamente tooling e documentazione; non è un rilascio.
+          La sequenza non implica che tutte le modifiche siano già confluite in
+          `ttr-clean-development`: i candidati restano isolati.
+
+          | Fase | Stato / evidenza |
+          |---|---|
+          | 0 | Rete di sicurezza, [FASE0.md](DOC/FASE0.md) |
+          | 0B | Fixture e golden, [FASE0B.md](DOC/FASE0B.md) |
+          | 1 | Nove moduli race CommonJS, 158/158, [FASE1.md](DOC/FASE1.md) |
+          | 1-BIS | 6/6 A/B Real Play, nessuna regressione dimostrata, [FASE1C.md](DOC/FASE1C.md) |
+          | 2A | Inventario cloud; report `docs/FASE2A.md` sul ramo `ttr-clean-fase1` (non nel ramo 4A) |
+          | 2B-1 | 34 caratterizzazioni cloud, 192/192, [FASE2B1.md](DOC/FASE2B1.md) |
+          | 3A | Completata secondo la sequenza del proprietario; rapporto specifico non recuperato, dettagli NON VERIFICATI |
+          | 3B | 40/40 A/A, quattro test clock separati, [FASE3B.md](DOC/FASE3B.md) |
+          | 4A | F02 corretto, 207/207 totali (203 npm + 4 clock), [FASE4A.md](DOC/FASE4A.md) |
+
+          Leggere [VERSION.md](DOC/VERSION.md) come inventario delle versioni e
+          [KNOWN-ISSUES.md](DOC/KNOWN-ISSUES.md) per i limiti e i vincoli. F01 rimane
+          rinviato; prima di ogni rilascio che abilita classificate decide il proprietario.
+          La suite 4A include 47 unitari, 45 cloud, 105 race, 1 gateway, 3 R45 online,
+          2 golden e 4 clock. `npm test` include i primi 203; i 4 clock si eseguono
+          separatamente dopo il build. La barriera righe è un controllo non-TAP in 4B.
+
+          ### Struttura reale
+
+          - `src/`: sorgenti canonici client (main, r22d, legacy), condivisi, server
+            (race, cloud) e runtime-root (gateway). Alcuni file sono frammenti ordinati.
+          - `assets/`: arte condivisa o specifica dei client; non è output generato.
+          - `config/`: manifest mapping e baseline di qualità.
+          - `build/runtime/`: output rigenerato; non editare né versionare.
+          - `tests/`: unitari, overlay race/gateway/golden, cloud, online/clock e browser.
+          - `scripts/`: build, audit, suite, harness A/A, controllo righe.
+          - `.github/workflows/clean-ci.yml`: validazione senza deploy; `ci/clean-ci.yml`
+            è un template storico, non il workflow effettivo.
+
+          Il server `src/server/race/server.js` è l'entrypoint; i nove moduli factory
+          CommonJS in `src/server/race/service/` condividono contesto della singola
+          istanza. Il gateway `src/runtime-root/start.cjs` avvia `cloud-worker.cjs`
+          come processo separato. `durable-finish.cjs` conserva `completed` da 4A.
+          Non toccare F01, F02, sorgenti o asset nella fase 4B.
+
+          ### Non verificato
+
+          - Produzione su Altare = FIX18 secondo il proprietario; SHA live non
+            confermato dal revisore. Nessun accesso o modifica ad Altare.
+          - Nessuna prova su dispositivi reali con questa versione candidata.
+          - Nessuna gara classificata reale con questa versione; test sintetici e
+            browser automatizzato non equivalgono a una gara reale.
+          - Nessuna approvazione al merge o al deploy. I risultati storici non sono
+            una nuova esecuzione; il report FASE4B registra le nuove verifiche effettive.
+          TTR4B_PAYLOAD_3
+          cat > "$lab/payload/prepare.py" <<'TTR4B_PAYLOAD_4'
+          import json, pathlib, shutil, sys
+          root=pathlib.Path(sys.argv[1]); payload=pathlib.Path(sys.argv[2])
+          def replace_once(text, old, new):
+              if text.count(old)!=1: raise RuntimeError(f'Unexpected baseline text: {old[:90]}')
+              return text.replace(old,new,1)
+          for name in ['VERSION.md','KNOWN-ISSUES.md']:
+              dest=root/'docs'/name
+              if dest.exists(): raise RuntimeError(f'Unexpected existing {dest}')
+              shutil.copyfile(payload/name,dest)
+          shutil.copyfile(payload/'check-line-length.cjs',root/'scripts/check-line-length.cjs')
+          section=(payload/'handoff-section.md').read_text()
+          for name in ['README.md','docs/ARCHITECTURE.md','docs/DEVELOPMENT.md']:
+              p=root/name; old=p.read_text(); prefix='docs/' if name=='README.md' else ''
+              if name=='README.md':
+                  old=replace_once(old,'- `npm test` runs the full source unit suite;', '- `npm test` runs the 203 existing npm tests and the FASE 4B line-length gate;')
+                  old=replace_once(old,'`node scripts/build.cjs --baseline` checks original content hashes;', '`node scripts/build.cjs --baseline` checks the current runtime-map content hashes;')
+                  old=replace_once(old,'Altare continues using its approved deployment branch.', 'The deployed Altare revision is not independently verified.')
+                  old=replace_once(old,'`ci/clean-ci.yml` is the small CI template; install it under `.github/workflows/clean-ci.yml` if the bootstrap token cannot create workflow files.', '`ci/clean-ci.yml` is a historical template; `.github/workflows/clean-ci.yml` is the active workflow.')
+                  old=replace_once(old,'Use `ttr-clean-development` as the development base after CLEAN12 promotion. Create a feature branch and a pull request back to it.', 'For FASE 4B, use the isolated FASE 4A commit specified below. Use `ttr-clean-development` only as the CLEAN12 integration base, after explicit approval.')
+              elif name=='docs/ARCHITECTURE.md':
+                  old=replace_once(old,'The development tree reconstructs the FIX19 candidate at `0457f6859faee8706bb4eb9c43401ad42a24c90b`. This is a byte-preserving source reorganization, not a release or rewrite.', 'The development tree derives from FIX19 `0457f6859faee8706bb4eb9c43401ad42a24c90b`; FASE 1 modularized the race service and FASE 4A corrected F02. FASE 4B preserves the current 4A runtime, not the original FIX19 bytes of those deliberately changed files. This is not a release.')
+              else:
+                  old=replace_once(old,'Start from the consolidated `ttr-clean-development` branch (only after the CLEAN12 run has succeeded). Create one feature branch per task; use a pull request back to that base.', 'For FASE 4B, start from the isolated FASE 4A commit specified below. For other tasks, use the exact approved candidate base; `ttr-clean-development` is the CLEAN12 integration base, not the latest isolated candidate.')
+                  old=replace_once(old,'| `npm test` | Source unit tests |','| `npm test` | 203 existing unit/cloud/server/gateway/online/golden tests + line-length gate |\n| `node --test tests/online/clock-invariants.test.cjs` | Four existing clock tests after building the runtime |\n| `npm run check:lines` | Compare counts of lines longer than 160 per source file |')
+                  old=replace_once(old,'| `node scripts/build.cjs --baseline` | Exact FIX19 byte hashes |','| `node scripts/build.cjs --baseline` | Exact hashes in the current runtime manifest |')
+                  old=replace_once(old,'only for the unchanged FIX19 baseline','only for the current unchanged manifest baseline')
+                  old=replace_once(old,'do not overwrite FIX19 baseline hashes just to obtain a pass','do not overwrite current manifest hashes just to obtain a pass')
+              p.write_text(old.rstrip()+'\n\n'+section.replace('DOC/',prefix)+'\n')
+          p=root/'package.json'; d=json.loads(p.read_text()); assert d['scripts']['test']=='node scripts/test-all.cjs && npm run test:cloud'; assert 'check:lines' not in d['scripts']; d['scripts']['test']+=' && npm run check:lines'; d['scripts']['check:lines']='node scripts/check-line-length.cjs'; p.write_text(json.dumps(d,indent=2,ensure_ascii=False)+'\n')
+          p=root/'.github/workflows/clean-ci.yml'; old=p.read_text(); old=replace_once(old,'      - run: python -m pip install playwright==1.57.0','      - name: Source line-length gate\n        run: npm run check:lines\n      - run: python -m pip install playwright==1.57.0'); old=replace_once(old,'      - run: bash scripts/validate.sh','      - run: bash scripts/validate.sh\n      - name: Existing online clock tests\n        run: node --test tests/online/clock-invariants.test.cjs'); p.write_text(old)
+          TTR4B_PAYLOAD_4
+          cat > "$lab/payload/verify.py" <<'TTR4B_PAYLOAD_5'
+          import hashlib,json,pathlib,re,subprocess,sys
+          lab=pathlib.Path(sys.argv[1]); base=lab/'base'; candidate=lab/'candidate'; report=lab/'report'
+          def git(dir,*args): return subprocess.check_output(['git','-C',str(dir),*args])
+          def inventory(root):
+              out={}
+              for p in root.rglob('*'):
+                  if p.is_symlink(): raise RuntimeError(f'Symlink: {p}')
+                  if p.is_file():
+                      b=p.read_bytes(); out[str(p.relative_to(root))]=(len(b),p.stat().st_mode & 0o777,hashlib.sha256(b).hexdigest())
+              return out
+          expected={'unitari':47,'cloud':45,'race':105,'gateway':1,'online R45':3,'golden':2,'clock':4}
+          def tap_counts(text):
+              result={}
+              for key in ['tests','pass','fail','cancelled','skipped','todo']:
+                  vals=re.findall(r'^# '+key+r' (\d+)\s*$',text,re.M)
+                  if not vals: raise RuntimeError('Missing TAP '+key)
+                  result[key]=int(vals[-1])
+              return result
+          def check_tap(path,n):
+              result=tap_counts(path.read_text()); assert result==dict(tests=n,**{'pass':n},fail=0,cancelled=0,skipped=0,todo=0),(path,result); return n
+          def suite(name):
+              p=report/name
+              counts={'unitari':check_tap(p/'server/unit.tap',47),'cloud':check_tap(p/'race-gate.log',45),'clock':check_tap(p/'clock.tap',4)}
+              s=json.loads((p/'server/server-results.json').read_text())
+              assert all(x['ok'] and x['exitCode']==0 and x['total']==x['passed'] and x['failed']==x['skipped']==x['todo']==x['cancelled']==0 for x in s['results'])
+              for group,key,n in [('race-all','race',105),('gateway','gateway',1),('online-r45','online R45',3),('golden','golden',2)]:
+                  row=s['totals'][group]; assert row=={'total':n,'passed':n,'failed':0,'ok':True},row; counts[key]=n
+              assert counts==expected
+              verdict=json.loads((p/'verdict.json').read_text()); assert verdict['browserChecks']>=188 and verdict['careerChecks']>=8 and verdict['status']=='PASS_FOR_MANUAL_REVIEW'
+              assert 'G7.06 [caratterizzazione F01]' in (p/'race-gate.log').read_text() and 'G7.07 [caratterizzazione F01]' in (p/'race-gate.log').read_text()
+              return counts,verdict
+          before,vb=suite('before'); after,va=suite('after')
+          assert vb['browserChecks']==va['browserChecks'] and vb['careerChecks']==va['careerChecks'],(vb,va)
+          a=inventory(base/'build/runtime'); b=inventory(candidate/'build/runtime'); assert a==b, 'runtime file hash/bytes/mode mismatch'
+          assert len(a)==2110 and sum(x[0] for x in a.values())==317748673,(len(a),sum(x[0] for x in a.values()))
+          for p in a: assert (base/'build/runtime'/p).read_bytes()==(candidate/'build/runtime'/p).read_bytes(),p
+          (report/'runtime-inventory.json').write_text(json.dumps(a,indent=2)+'\n')
+          for area in ['src','assets']:
+              assert inventory(base/area)==inventory(candidate/area),area
+              assert git(candidate,'diff','--exit-code','HEAD','--',area)==b''
+          assert git(candidate,'diff','--exit-code','HEAD','--','config/runtime-map.json','tests')==b''
+          bl=json.loads((candidate/'config/line-length-baseline.json').read_text()); gate=json.loads((report/'line-length.json').read_text()); assert gate['status']=='PASS' and gate['baseline']==gate['current']; assert set(bl['files'])==set(git(base,'ls-files','-z','src/').decode().strip('\0').split('\0'))
+          stat=gate['baseline']; assert stat['files']==624,stat
+          assert (report/'gate-selftest.txt').read_text().strip()=='PASS'
+          assert (report/'outbox-probe.txt').read_text().splitlines()[-1]=='PASS: generic reject/retain/retry/success; not F01 end-to-end'
+          files=['.github/workflows/clean-ci.yml','README.md','config/line-length-baseline.json','docs/ARCHITECTURE.md','docs/DEVELOPMENT.md','docs/FASE4B.md','docs/KNOWN-ISSUES.md','docs/VERSION.md','package.json','scripts/check-line-length.cjs']
+          rows='\n'.join(f'| {k} | {before[k]}/{before[k]} | {after[k]}/{after[k]} |' for k in expected)
+          file_rows='\n'.join(f'- `{p}`' for p in files)
+          md=f'''# FASE 4B — Barriere di qualità, versione unica e documenti
+
+          **PASS misurato su GitHub Actions — candidato da approvare, non un rilascio.**
+
+          Base immutabile: `d6c3b59637a94b863bd09364a31a8bc3b67f7933` (`ttr-clean-fase4a-f02`).
+          Destinazione: `ttr-clean-fase4b`. Node 22.16.0. Nessun deploy, merge o Altare.
+          Il report descrive l'esito delle verifiche; la creazione del ramo avviene soltanto dopo i gate.
+
+          ## File toccati
+
+          {file_rows}
+
+          Quattro punti di integrazione del controllo righe: script, baseline, package.json e workflow CI.
+          Nessun test esistente alterato, escluso o indebolito. `ci/clean-ci.yml` resta il template storico.
+          I quattro clock test già esistenti sono ora richiamati anche dalla CI effettiva.
+
+          ## Prima / dopo — esecuzioni effettive
+
+          | Gruppo | Prima | Dopo |
+          |---|---:|---:|
+          {rows}
+          | Totale npm | 203/203 | 203/203 |
+          | Totale con clock | 207/207 | 207/207 |
+          | Browser automatizzato | {vb['browserChecks']} | {va['browserChecks']} |
+          | Carriera automatizzata | {vb['careerChecks']} | {va['careerChecks']} |
+
+          Nessun fail, skip, TODO o cancel nelle suite Node. Build --baseline prima/dopo.
+          I test F02 usano il vero runtime 3B precedente alla correzione (F02_BASELINE_RUNTIME),
+          non soltanto il fallback wire. G7.06/G7.07 continuano a caratterizzare F01, invariato.
+          La barriera line-length è un gate separato non contato come test TAP.
+
+          ## Parità runtime
+
+          - 2110 file, 317.748.673 byte in entrambe le build.
+          - 2110/2110 percorsi, modalità, dimensioni, SHA-256 e byte effettivi identici.
+          - src/, assets/, config/runtime-map.json e tests/ invariati.
+          - Nessuna modifica applicativa, nessun aggiornamento golden; F01 e F02 intatti.
+
+          ## Baseline righe > 160
+
+          | Voce | Conteggio |
+          |---|---:|
+          | File src/ registrati | {stat['files']} |
+          | File di testo | {stat['textFiles']} |
+          | File binari (lunghezza N/A) | {stat['binaryFiles']} |
+          | File con almeno una riga lunga | {stat['filesWithLongLines']} |
+          | Righe oltre 160 totali | {stat['longLines']} |
+
+          Acquisita dal checkout esatto della 4A, con src/ invariato, confrontata con tutti i path Git.
+          Caratteri Unicode (code point), CRLF/LF/CR, tab = un carattere; riga di 160 ammessa.
+          Tutti i file di testo, inclusi frammenti, JSON, CSS, SVG e file senza estensione, sono inclusi.
+          I binari già presenti hanno SHA-256 e longLines=null; nuovi binari in src/ o cambi di tipo
+          sono bloccati per evitare l'elusione della barriera. File nuovo di testo: zero righe lunghe.
+          La baseline non viene riscritta in check; --capture rifiuta sovrascrittura.
+          Il self-test in cartella temporanea ha verificato 160/161, aumento, nuovo file, CRLF,
+          Unicode, riduzione e rifiuto di binari nuovi. Non modifica src/ del progetto.
+
+          ## F01: evidenze e limiti
+
+          G7.06/G7.07 passano prima e dopo. Il probe separato sull'outbox reale con host
+          sintetico rifiutante conferma che un file resta pendente dopo finish e due drain,
+          e viene rimosso dopo risposta riuscita. Non simula il DB o il TTL di F01; non è
+          una prova end-to-end del caso oltre 24 ore. Vedi KNOWN-ISSUES.md.
+
+          ## Da decidere
+
+          - Approvazione del diff e di FASE 4B, prima di qualsiasi altra fase.
+          - F01: NON CORRETTO, rinviato su raccomandazione del revisore (Claude). Decisione
+            del proprietario prima di apertura pubblica delle classificate e comunque
+            prima di qualsiasi release che le abiliti.
+          - F02: rollout/rollback, pendenti legacy e compensazioni solo su approvazione.
+          - Versioni: eventuale futura unificazione dei soli identificativi cosmetici
+            separata da protocollo, ruleset, replay e cache; oggi nessuna modifica runtime.
+          - FASE 3A: recuperare documento di evidenza specifico; sequenza riportata dal proprietario.
+          - Altare FIX18 non confermato dal revisore; nessuna prova con questa versione su
+            dispositivi reali o gara classificata reale. Nessuna autorizzazione al deploy.
+          - Eventuali riduzioni della baseline righe sono cambi separati e revisionati;
+            non aumentare la baseline per aggirare un fallimento.
+
+          Log TAP, inventari runtime, risultati linea, probe, browser e patch conservati
+          nell'artifact del workflow. STOP FASE 4B: attendere approvazione del proprietario.
+          '''
+          (candidate/'docs/FASE4B.md').write_text(md); (report/'FASE4B.md').write_text(md)
+          print(md)
+          TTR4B_PAYLOAD_5
+          cat > "$lab/payload/selftest.cjs" <<'TTR4B_PAYLOAD_6'
+          'use strict';
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const os = require('node:os');
+          const path = require('node:path');
+          const gate = require(process.argv[2]);
+          const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ttr-lines-test-'));
+          try {
+            const dir = path.join(tmp, 'src'); fs.mkdirSync(dir);
+            const write = (p, s) => fs.writeFileSync(path.join(dir, p), s);
+            write('old.js', 'a'.repeat(160) + '\r\n' + 'a'.repeat(161) + '\n' + '😀'.repeat(160));
+            write('binary.png', Buffer.from([0,255,1]));
+            const b = gate.inventory(tmp);
+            assert.equal(b['src/old.js'].longLines, 1);
+            assert.equal(b['src/binary.png'].longLines, null);
+            gate.validateBaseline({schema:1,limit:160,files:b});
+            assert.deepEqual(gate.compare(b, gate.inventory(tmp)), []);
+            write('old.js', 'x'.repeat(161)+'\n'+'y'.repeat(161));
+            assert.equal(gate.compare(b, gate.inventory(tmp)).length, 1);
+            write('old.js','x'.repeat(160));
+            write('new.js','x'.repeat(161));
+            assert.equal(gate.compare(b, gate.inventory(tmp)).length, 1);
+            write('new.js','x'.repeat(160));
+            assert.deepEqual(gate.compare(b, gate.inventory(tmp)), []);
+            write('new.bin', Buffer.from([0,255]));
+            assert.equal(gate.compare(b, gate.inventory(tmp)).length,1);
+            fs.unlinkSync(path.join(dir,'new.bin'));
+            write('binary.png',Buffer.from([0,255,2]));
+            assert.equal(gate.compare(b,gate.inventory(tmp)).length,1);
+            console.log('PASS');
+          } finally { fs.rmSync(tmp,{recursive:true,force:true}); }
+          TTR4B_PAYLOAD_6
+          cat > "$lab/payload/outbox-probe.cjs" <<'TTR4B_PAYLOAD_7'
+          'use strict';
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs/promises');
+          const path = require('node:path');
+          const os = require('node:os');
+          const { create } = require(process.argv[2]);
+          (async()=>{
+            const directory=await fs.mkdtemp(path.join(os.tmpdir(),'ttr-outbox-4b-'));
+            let calls=0, reject=true;
+            const out=create({finish:async()=>{calls++; if(reject)throw Error('synthetic HTTP rejection');return {duplicate:true};}}, {directory,intervalMs:600000});
+            try {
+              const rows=[{id:'pilot-a',rank:1,abandoned:false,clean:true,completed:true},{id:'pilot-b',rank:2,abandoned:false,clean:true,completed:true}];
+              await assert.rejects(out.finish('test-match',rows),/synthetic HTTP rejection/);
+              assert.equal(await out.pending(),1);
+              await out.drain(); await out.drain();
+              assert.equal(calls,3); assert.equal(await out.pending(),1);
+              reject=false; await out.drain();
+              assert.equal(calls,4); assert.equal(await out.pending(),0);
+              console.log('PASS: generic reject/retain/retry/success; not F01 end-to-end');
+            } finally {out.close(); await fs.rm(directory,{recursive:true,force:true});}
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          TTR4B_PAYLOAD_7
+          python "$lab/payload/prepare.py" "$lab/candidate" "$lab/payload"
+          (cd "$lab/candidate"; git diff --exit-code HEAD -- src assets config/runtime-map.json tests; node scripts/check-line-length.cjs --capture | tee "$lab/report/baseline-capture.json")
+          (cd "$lab/candidate"; node scripts/check-line-length.cjs > "$lab/report/line-length.json")
+          node "$lab/payload/selftest.cjs" "$lab/candidate/scripts/check-line-length.cjs" | tee "$lab/report/gate-selftest.txt"
+          cp "$lab/candidate/config/line-length-baseline.json" "$lab/report/line-length-baseline.json"
+      - name: Installa dipendenze browser di test gia previste
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+      - name: Build runtime base e candidato, suite completa prima e dopo
+        shell: bash
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/ttr-fase4b"
+          unset TTR_GOLDEN_UPDATE TTR_AA_RUNTIME F02_BASELINE_RUNTIME
+          (cd "$lab/pre-f02"; node scripts/build.cjs --baseline) | tee "$lab/report/pre-f02-build.log"
+          export F02_BASELINE_RUNTIME="$lab/pre-f02/build/runtime"
+          for label in before after; do
+            if [[ "$label" = before ]]; then dir="$lab/base"; else dir="$lab/candidate"; fi
+            dest="$lab/report/$label"
+            (cd "$dir"; node scripts/build.cjs --baseline) | tee "$dest/baseline-build.log"
+            (cd "$dir"; export TTR_TEST_REPORT_DIR="$dest/server"; bash scripts/validate.sh "$dest") 2>&1 | tee "$dest/validate.log"
+            (cd "$dir"; node --test tests/online/clock-invariants.test.cjs) 2>&1 | tee "$dest/clock.tap"
+            (cd "$dir"; node scripts/build.cjs --baseline) | tee "$dest/final-baseline-build.log"
+          done
+          node "$lab/payload/outbox-probe.cjs" "$lab/candidate/build/runtime/race/durable-finish.cjs" 2>&1 | tee "$lab/report/outbox-probe.txt"
+      - name: Verifica integrale e prepara report e patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/ttr-fase4b"
+          python "$lab/payload/verify.py" "$lab" | tee "$lab/report/verification.log"
+          cd "$lab/candidate"
+          git add -- .github/workflows/clean-ci.yml README.md config/line-length-baseline.json docs/ARCHITECTURE.md docs/DEVELOPMENT.md docs/FASE4B.md docs/KNOWN-ISSUES.md docs/VERSION.md package.json scripts/check-line-length.cjs
+          python - "$lab" <<'TTR4B_ALLOWLIST'
+          import pathlib, subprocess, sys, zipfile
+          lab=pathlib.Path(sys.argv[1]); expected={'.github/workflows/clean-ci.yml','README.md','config/line-length-baseline.json','docs/ARCHITECTURE.md','docs/DEVELOPMENT.md','docs/FASE4B.md','docs/KNOWN-ISSUES.md','docs/VERSION.md','package.json','scripts/check-line-length.cjs'}
+          actual=set(subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().strip('\0').split('\0')); assert actual==expected,(actual,expected)
+          assert not subprocess.check_output(['git','diff','--name-only','-z']), 'Unstaged tracked modifications'
+          assert not subprocess.check_output(['git','ls-files','--others','--exclude-standard','-z']), 'Unexpected untracked files'
+          with zipfile.ZipFile(lab/'report/FASE4B-files.zip','w',zipfile.ZIP_DEFLATED) as z:
+              for p in sorted(actual): z.write(p,p)
+          TTR4B_ALLOWLIST
+          git diff --cached --check
+          git diff --cached --binary > "$lab/report/FASE4B.patch"
+          git diff --cached --stat | tee "$lab/report/changes.txt"
+      - name: Crea solo il ramo candidato, dopo tutti i gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/ttr-fase4b"
+          cd "$lab/candidate"
+          test "$(git rev-parse HEAD)" = "$BASE"
+          test "$(git ls-remote --heads origin refs/heads/ttr-clean-fase4a-f02 | cut -f1)" = "$BASE"
+          test -z "$(git ls-remote --heads origin "refs/heads/$TARGET")"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore: FASE 4B quality gates and version documentation'
+          git diff --exit-code "$BASE" HEAD -- src assets tests config/runtime-map.json
+          test "$(git rev-parse HEAD^)" = "$BASE"
+          git push origin "HEAD:refs/heads/$TARGET"
+          test "$(git ls-remote --heads origin "refs/heads/$TARGET" | cut -f1)" = "$(git rev-parse HEAD)"
+          git rev-parse HEAD | tee "$lab/report/candidate-commit.txt"
+          cat "$lab/report/FASE4B.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Conserva evidenze, patch e file anche in caso di errore
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ttr-fase4b-NON-PUBBLICARE
+          path: ${{ runner.temp }}/ttr-fase4b/report/
+          if-no-files-found: warn
+          retention-days: 14
