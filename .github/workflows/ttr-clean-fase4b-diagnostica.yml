@@ -1,0 +1,151 @@
+name: TTR FASE 4B - diagnostica predizione (SOLO LAB, NO DEPLOY)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ttr-fase4b-prediction-diagnostic
+  cancel-in-progress: false
+jobs:
+  diagnose:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      BASE: d6c3b59637a94b863bd09364a31a8bc3b67f7933
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: d6c3b59637a94b863bd09364a31a8bc3b67f7933
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22.16.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build immutabile e installazione browser
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$BASE"
+          lab="$RUNNER_TEMP/ttr-prediction-diagnostic"
+          mkdir -p "$lab/report" "$lab/probe"
+          node scripts/build.cjs --baseline | tee "$lab/report/build.log"
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+          cp tests/race-gate-probe.js "$lab/probe/"
+          cp tests/verify-browser19.py "$lab/probe/original.py"
+          cat > "$lab/probe/prepare.py" <<'PY'
+          from pathlib import Path
+          import sys, re, hashlib
+          root=Path(sys.argv[1]); probe=Path(sys.argv[2])
+          test=(probe/'original.py').read_text()
+          # Instrument only the response in a separate diagnostic browser.
+          # Never edit the repository or the runtime on disk.
+          marker='const unsafe=c===race.player&&(!onlineCanPredict(c)||onlineUnsafePrediction(r,state.cars,wasPredicted?155:180));'
+          runtime=root/'build/runtime/site/lab-r22d/js/06-game-legacy.js'
+          original=runtime.read_text()
+          assert original.count(marker)==1, 'Unexpected runtime marker'
+          js=r'''
+          if(c===race.player){
+            try {
+              const d=window.__ttrPredictionDiagnostic??={total:0,counts:{},samples:[],lastSample:-Infinity};
+              d.total++;
+              const radius=wasPredicted?155:180;
+              const nearestCar=Math.min(Infinity,...state.cars.filter(o=>o.i!==r.i&&!o.d).map(o=>Math.hypot(o.x-r.x,o.y-r.y)));
+              const nearProp=props.some(o=>(o.solid||isSeason()&&(o.movable||o.seasonEvent||o.laundrySpill))&&!o.pocketed&&Math.hypot(o.x-r.x,o.y-r.y)<Math.min(190,(o.r||25)+65));
+              const flags={unsafe,canPredict:onlineCanPredict(c),nearCar:nearestCar<radius,nearProp,
+                authoritativeHazard:!!(r.swet||r.db||r.gc||r.gfl||r.jm>0||r.sl>0||r.cl>0||r.bt>0||r.tf>0||r.height>8||r.os>0||Math.hypot(r.hvx||0,r.hvy||0)>12),
+                done:!!c.done,countdown:race.countdown>0,contactCooldown:performance.now()<(c.netContactUntil||0),
+                tableFalling:c.tableFalling>0,boxTransit:!!c.boxTransit,onBridge:!!c.onBridge,gardenCandidate:!!c.gardenCandidate,
+                gardenFallLatched:!!c.gardenFallLatched,rampEntryVisual:!!c.rampEntryVisual,bridgeExitVisual:c.bridgeExitVisual>0,
+                claw:c.claw>0,bridgeFalling:c.bridgeFalling>0,oilSpin:c.oilSpin>0,jump:c.jump>0,deskExitRamp:!!c.deskExitRamp,
+                unsafeCooldown:now<(c.netUnsafeUntil||0),resuming:!!onlineResumeUntil,
+                eligible:!unsafe&&now>=(c.netUnsafeUntil||0)&&!onlineResumeUntil};
+              for(const [k,v] of Object.entries(flags)) if(v)d.counts[k]=(d.counts[k]||0)+1;
+              if(now-d.lastSample>=100&&d.samples.length<800){d.lastSample=now;d.samples.push({tick:state.tick,ms:now,track:race.trackId,slot:r.i,x:r.x,y:r.y,nearestCar:Number.isFinite(nearestCar)?nearestCar:null,radius,wasPredicted,flags});}
+            } catch(e){window.__ttrPredictionDiagnosticError=String(e);}
+          }
+          '''
+          route_marker="    # Same-origin gateway WebSockets remain enabled; closing every retry can flood the renderer."
+          assert test.count(route_marker)==1
+          route_code=("    def diagnose_route(route):\n"
+                      "     response=route.fetch()\n"
+                      "     body=response.text()\n"
+                      "     assert body.count(MARKER)==1, 'Unexpected served runtime marker'\n"
+                      "     route.fulfill(response=response,body=body.replace(MARKER,MARKER+'\\n'+INSTRUMENT,1))\n"
+                      "    ctx.route(re.compile(r'/lab-r22d/js/06-game-legacy\\.js(?:\\?.*)?$'),diagnose_route)\n")
+          test=test.replace(route_marker,route_code+route_marker,1)
+          dump_marker="      (out/'monomodel-gate-trace.json').write_text(json.dumps(diagnostic,indent=2))"
+          assert test.count(dump_marker)==1
+          dump=("      try:\n"
+                "       extra=live.evaluate('()=>({data:window.__ttrPredictionDiagnostic??null,error:window.__ttrPredictionDiagnosticError??null})')\n"
+                "       (out/'prediction-reasons.json').write_text(json.dumps(extra,indent=2))\n"
+                "      except Exception as e:\n"
+                "       (out/'prediction-reasons-error.txt').write_text(str(e))\n")
+          test=test.replace(dump_marker,dump+dump_marker,1)
+          pos='from playwright.sync_api import sync_playwright\n'
+          assert test.count(pos)==1
+          test=test.replace(pos,pos+'MARKER='+repr(marker)+'\nINSTRUMENT='+repr(js)+'\n',1)
+          compile(test,'instrumented.py','exec')
+          (probe/'instrumented.py').write_text(test)
+          (probe/'instrument.js').write_text(js)
+          print('Diagnostic copy prepared. Original runtime SHA256:',hashlib.sha256(runtime.read_bytes()).hexdigest())
+          PY
+          python "$lab/probe/prepare.py" "$GITHUB_WORKSPACE" "$lab/probe" | tee "$lab/report/prepare.log"
+          git diff --exit-code HEAD -- src assets tests config/runtime-map.json
+      - name: Una prova originale e due diagnostiche con condizioni invariate
+        shell: bash
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/ttr-prediction-diagnostic"
+          for label in control diagnostic-1 diagnostic-2; do
+            mkdir -p "$lab/report/$label"
+            if [[ "$label" = control ]]; then script=original.py; else script=instrumented.py; fi
+            if python -u "$lab/probe/$script" "$GITHUB_WORKSPACE/build/runtime" "$lab/report/$label" 2>&1 | tee "$lab/report/$label/run.log"; then
+              echo 0 > "$lab/report/$label/exit.txt"
+            else
+              echo 1 > "$lab/report/$label/exit.txt"
+            fi
+          done
+          git diff --exit-code HEAD -- src assets tests config/runtime-map.json
+          node scripts/build.cjs --baseline | tee "$lab/report/final-build.log"
+      - name: Riepilogo diagnostico (non certifica FASE 4B)
+        shell: bash
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/ttr-prediction-diagnostic"
+          python - "$lab/report" <<'PY'
+          from pathlib import Path
+          import sys,json,os
+          p=Path(sys.argv[1]); lines=['# Diagnostica predizione FASE 4B','', 'SOLO DIAGNOSTICA: nessuna promozione, nessun deploy, nessun test indebolito.','']
+          complete=True
+          for label in ['control','diagnostic-1','diagnostic-2']:
+              d=p/label; exitcode=(d/'exit.txt').read_text().strip()
+              trace=d/'monomodel-gate-trace.json'
+              if trace.exists():
+                  g=json.loads(trace.read_text()); last=g.get('last',{}); lines.append(f'- {label}: exit={exitcode}; neverTrue={g.get("neverTrue")}; snapshots={last.get("snapshots")}; frames={last.get("frames")}; ack={last.get("ack")}')
+              else:
+                  complete=False; lines.append(f'- {label}: exit={exitcode}; gate trace assente')
+              if label!='control':
+                  f=d/'prediction-reasons.json'; extra=json.loads(f.read_text()) if f.exists() else {}
+                  data=extra.get('data') or {}; total=data.get('total',0)
+                  if not total or extra.get('error'): complete=False; lines.append(f'  - Strumentazione incompleta: {extra.get("error")}')
+                  else:
+                      lines.append(f'  - Snapshot locali analizzati: {total}; contatori (cause sovrapposte, non sommare): {json.dumps(data.get("counts",{}),sort_keys=True)}')
+          lines+=['','I run strumentati non sono prove di accettazione: la risposta JS contiene solo una sonda diagnostica, non il runtime originale. Il controllo originale mantiene tutte le asserzioni. Nessuna modifica persistente.']
+          report='\n'.join(lines)+'\n'; (p/'DIAGNOSTICA.md').write_text(report); print(report)
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write(report)
+          if not complete: raise SystemExit('Diagnostica incompleta: consultare artifact')
+          PY
+      - name: Salva tutti i risultati, anche in caso di fallimento
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ttr-fase4b-prediction-diagnostic
+          path: ${{ runner.temp }}/ttr-prediction-diagnostic/report/
+          if-no-files-found: warn
+          retention-days: 14
