@@ -1,4 +1,4 @@
-/* Bagno Sprint R4. Mandatory brush, manual wet drain cut, bounded route tracking. */
+/* Bagno Sprint R5 (proposal). Mandatory brush, manual wet drain cut, bounded route tracking, tolerant foam-lane entry. */
 (()=>{'use strict';const D=window.TTRBathTrack,K=window.TTRCore;
  const signed=(a,b)=>K.mod(b-a+.5,1)-.5,exitAssistDuration=.75;
  const gate=.10,gatePhase=D.entry+(D.exit-D.entry)*gate;
@@ -20,7 +20,12 @@
   const trace=(decision,distance)=>{if(race.time-(c.routeTraceAt??-Infinity)<.099)return;const log=c.routeTrace??=[];log.push({t:+race.time.toFixed(3),x:+c.x.toFixed(2),y:+c.y.toFixed(2),p:c.p,stable:c.routeStableP??p,near:b.p,d:+distance.toFixed(1),branchT:b.t,decision});if(log.length>40)log.shift();c.routeTraceAt=race.time;};
   const fail=reason=>{if(c.onBridge)c.shortcutFailed=(c.shortcutFailed||0)+1;trace(reason,b.distance);c.routeDecision={kind:reason,branch:!!c.onBridge,phase:p,t:b.t,branchDistance:b.distance,normalDistance:n.distance,exitDistance:K.nearestTrackWindow(c,D.points,D.exit,.025).distance,brushU:D.brushContact(c).u,brushSide:D.brushContact(c).side,brushHalf:D.brushDeckHalf(D.brushContact(c).u),brushLimit:D.brushLimit(c,D.brushContact(c).u),brushOffSeconds:c.bathBrushOff||0,oilSpin:c.oilSpin||0,slip:c.slip||0,water:D.wet(c)};if(c===race.player&&reason==='bath-water')SND?.sfx('boxPocket');recover(c,reason);return false;};
   // The branch is acquired only at the real entrance plane, with forward movement.
-  if(!c.onBridge&&!(c.respawnGrace>0)&&physical>.02&&plane(old,P,axis)<0&&plane(c,P,axis)>=0&&b.t<gate+.03&&b.distance<D.bridgeHalf-15&&Math.abs(signed(D.entry,p))<.043&&Math.cos(K.angleDiff(c.a,axis))>.58&&c.speed>0){c.onBridge=true;c.bridgeOffSeconds=0;c.routePinch=null;c.deskTry=false;c.shortcutEntered=(c.shortcutEntered||0)+1;if(c===race.player)SND?.sfx('oilSkid');}
+  // R5: besides the clean gate crossing, a car already inside the first stretch of the foam lane and moving along it has entered the cut
+  // (side entry over the curb, or a contact push across the gate). The rest of the route-integrity checks are unchanged.
+  const gateCross=plane(old,P,axis)<0&&plane(c,P,axis)>=0&&b.t<gate+.03&&b.distance<D.bridgeHalf-15&&Math.cos(K.angleDiff(c.a,axis))>.58;
+  const laneEntry=b.t>=gate&&b.t<=.24&&before.t<=b.t+.002&&b.distance<=D.shortcutHalfAt(b.t)+4&&plane(c,P,axis)>=0&&
+   Math.cos(K.angleDiff(c.a,D.shortcutTangent(b.t)))>.55&&c.speed>40&&!D.wet(c);
+  if(!c.onBridge&&!(c.respawnGrace>0)&&physical>.02&&(gateCross||laneEntry)&&Math.abs(signed(D.entry,p))<.043&&c.speed>0){c.onBridge=true;c.bridgeOffSeconds=0;c.routePinch=null;c.deskTry=false;c.shortcutEntered=(c.shortcutEntered||0)+1;if(c===race.player)SND?.sfx('oilSkid');}
   if(D.wet(c)&&!(c.jump>0))return fail('bath-water');
   if(c.onBridge){
    // The legal main lane and the shortcut form one continuous surface at the exit.
@@ -129,7 +134,9 @@
   if(brushApproach){const q=D.brushContact(c);if(q.u<.10){const m=c.bathBrushApproachStats??={samples:0,slowSamples:0,oilSamples:0,trafficSamples:0,minSpeed:null,sumSpeed:0,sumDesired:0};m.samples++;m.sumSpeed+=speed;m.sumDesired+=desired;m.minSpeed=m.minSpeed===null?speed:Math.min(m.minSpeed,speed);if(speed<cap*.55)m.slowSamples++;if(oil.slow)m.oilSamples++;if(lead)m.trafficSamples++;}}
   if(c.onBridge&&water>0){const edge=D.shortcutNearest(c).distance;const wetLimit=cap*(hard?.92:.82)*(1-.18*water*K.clamp((edge-10)/40,0,1));desired=Math.min(desired,wetLimit);}
   if(hard&&!(c.aiRecoveryUntil>race.time)&&!(c.respawnGrace>0))desired=Math.min(cap,desired*hardPaceGain+(brushApproach?3:4));
-  if(brushNarrow){const z=D.brushContact(c),heading=Math.abs(K.angleDiff(c.a,brushAxis)),off=Math.abs(z.side);const safe=off>38||heading>.45?125:off>20||heading>.22?165:Infinity;desired=Math.min(desired,safe,c.bathRejoinUntil>race.time?150:Infinity);}
+  if(brushNarrow){const z=D.brushContact(c),heading=Math.abs(K.angleDiff(c.a,brushAxis)),off=Math.abs(z.side);const safe=off>38||heading>.45?125:off>20||heading>.22?165:Infinity;desired=Math.min(desired,safe,c.bathRejoinUntil>race.time?150:Infinity);
+   // R5: a non-hard CPU still far off the axis at the neck crawls until it has merged (queues at the ramp no longer end in a fall).
+   if(!hard&&z.u>-.03&&z.u<.12&&(off>34||heading>.55))desired=Math.min(desired,62);}
   if(c.onBridge||c.deskTry&&p>=D.entry-.009){const z=D.shortcutNearest(c);if(Math.abs(d)>.28||z.distance>28)desired=Math.min(desired,145);}
   const brake=c.speed>desired+(brushApproach?5:12)&&c.speed>(brushApproach?8:70);return {steer,gas:!brake&&(desired>=cap*(hard?.94:.96)||c.speed<desired+(hard&&!brushApproach?10:5)),brake};
  }
