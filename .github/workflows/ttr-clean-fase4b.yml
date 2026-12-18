@@ -1,14 +1,14 @@
-name: TTR FASE 4B - barriere di qualita e documenti (NON PUBBLICARE)
+name: TTR FASE 4B FIX2 - test online e controlli (NO DEPLOY)
 on:
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: ttr-clean-fase4b
   cancel-in-progress: false
 jobs:
   quality:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.repository == 'NFedeZ94/Tiny-Track-Rivals-R43-Lab'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
@@ -16,13 +16,26 @@ jobs:
       OLD_F02: 27afaf0c1391a375e2fdf5f3c967846aace27493
       TARGET: ttr-clean-fase4b
       PYTHONUNBUFFERED: '1'
+      GIT_TERMINAL_PROMPT: '0'
+      TEST_ORIGINAL: 'c53e15652afafe530c3b7b09c5effe1e475229fc'
+      TEST_FIX2: 'ccb33eab35e9692113454d83f792e033b949b8e7'
     steps:
+      - name: Verifica la presenza del secret dedicato al ramo candidato
+        env:
+          HAS_TOKEN: ${{ secrets.TTR_WORKFLOW_TOKEN != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$HAS_TOKEN" != true ]]; then
+            echo '::error::TTR_WORKFLOW_TOKEN assente. Verifica il secret gia concordato per questo repository.'
+            exit 1
+          fi
       - name: Checkout immutabile FASE 4A
         uses: actions/checkout@v5
         with:
           ref: d6c3b59637a94b863bd09364a31a8bc3b67f7933
           fetch-depth: 1
-          token: ${{ secrets.TTR_WORKFLOW_TOKEN || github.token }}
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: '22.16.0'
@@ -30,16 +43,31 @@ jobs:
         with:
           python-version: '3.12'
       - name: Preparazione worktree separate e materiali 4B
+        env:
+          READ_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
           lab="$RUNNER_TEMP/ttr-fase4b"
           mkdir -p "$lab/payload" "$lab/report/before/server" "$lab/report/after/server"
           test "$(node -v)" = v22.16.0
+          test "$(git remote get-url origin)" = "https://github.com/$GITHUB_REPOSITORY" ||
+            test "$(git remote get-url origin)" = "https://github.com/$GITHUB_REPOSITORY.git"
+          cat > "$lab/askpass.sh" <<'TTR_ASKPASS'
+          #!/usr/bin/env bash
+          case "$1" in
+            Username*) printf '%s\n' x-access-token ;;
+            Password*) printf '%s\n' "${PUSH_TOKEN:-$READ_TOKEN}" ;;
+            *) exit 1 ;;
+          esac
+          TTR_ASKPASS
+          chmod 700 "$lab/askpass.sh"
+          export GIT_ASKPASS="$lab/askpass.sh" LC_ALL=C
           test "$(git rev-parse HEAD)" = "$BASE"
           test "$(git ls-remote --heads origin refs/heads/ttr-clean-fase4a-f02 | cut -f1)" = "$BASE"
           test -z "$(git ls-remote --heads origin "refs/heads/$TARGET")" || { echo 'Target already exists; stop without changing it'; exit 1; }
           git fetch --no-tags --depth=1 origin "$OLD_F02"
+          unset READ_TOKEN GIT_ASKPASS
           git worktree add --detach "$lab/base" "$BASE"
           git worktree add --detach "$lab/candidate" "$BASE"
           git worktree add --detach "$lab/pre-f02" "$OLD_F02"
@@ -265,7 +293,7 @@ jobs:
           ## Stato attuale — percorso dopo CLEAN12
 
           Base di provenienza FIX19; candidato 4A `d6c3b59637a94b863bd09364a31a8bc3b67f7933`.
-          FASE 4B è esclusivamente tooling e documentazione; non è un rilascio.
+          FASE 4B comprende strumenti, collaudo browser FIX2 e documentazione. Nessun rilascio.
           La sequenza non implica che tutte le modifiche siano già confluite in
           `ttr-clean-development`: i candidati restano isolati.
 
@@ -287,6 +315,12 @@ jobs:
           La suite 4A include 47 unitari, 45 cloud, 105 race, 1 gateway, 3 R45 online,
           2 golden e 4 clock. `npm test` include i primi 203; i 4 clock si eseguono
           separatamente dopo il build. La barriera righe è un controllo non-TAP in 4B.
+
+          In FIX2 soltanto il test browser `tests/verify-browser19.py` cambia tra i test.
+          I sette piloti di prova sterzano a sinistra alla partenza. La vettura nel
+          browser prosegue dritta. In una sola gara si verificano gli otto partecipanti
+          e poi la predizione effettiva. Rimangono obbligatorie tutte le condizioni
+          di `tests/race-gate-probe.js`, la verifica dei colori e la riconnessione.
 
           ### Struttura reale
 
@@ -377,11 +411,36 @@ jobs:
               for group,key,n in [('race-all','race',105),('gateway','gateway',1),('online-r45','online R45',3),('golden','golden',2)]:
                   row=s['totals'][group]; assert row=={'total':n,'passed':n,'failed':0,'ok':True},row; counts[key]=n
               assert counts==expected
-              verdict=json.loads((p/'verdict.json').read_text()); assert verdict['browserChecks']>=188 and verdict['careerChecks']>=8 and verdict['status']=='PASS_FOR_MANUAL_REVIEW'
+              verdict=json.loads((p/'verdict.json').read_text()); assert verdict['browserChecks']>=190 and verdict['careerChecks']>=8 and verdict['status']=='PASS_FOR_MANUAL_REVIEW'
               assert 'G7.06 [caratterizzazione F01]' in (p/'race-gate.log').read_text() and 'G7.07 [caratterizzazione F01]' in (p/'race-gate.log').read_text()
               return counts,verdict
           before,vb=suite('before'); after,va=suite('after')
           assert vb['browserChecks']==va['browserChecks'] and vb['careerChecks']==va['careerChecks'],(vb,va)
+          def browser_evidence(name):
+              folder=report/name/'browser'
+              checks=json.loads((folder/'browser-report.json').read_text())['checks']
+              inherited=[label for label in checks if not label.startswith('FIX2 ')]
+              assert len(inherited)>=188 and len(checks)==len(inherited)+2, name
+              trace=json.loads((folder/'monomodel-gate-trace.json').read_text())
+              first=trace['phases']['eight']
+              last=trace['phases']['prediction']
+              assert trace['neverTrue']==[] and trace['last']['pass'] and last['pass'],name
+              mandatory={'race','connected','loaded','snapshots','frames','ack','prediction','finite'}
+              assert set(last['gates'])==mandatory and all(last['gates'].values())
+              assert all(first['gates'][key] for key in mandatory-{'prediction'})
+              assert first['slot']==last['slot'] and first['grid']==last['grid']
+              assert all(x['cars']==x['runningPlayers']==8 for x in (first,last))
+              assert all(last[k]>first[k] for k in ('ms','frames','snapshots','ack'))
+              assert last['nearestRendered']>=180
+              assert trace['last']['rivalStates']==[1]*7 and trace['last']['rivalErrors']==[[]]*7
+              return inherited,first,last
+          prior,begin1,clear1=browser_evidence('before')
+          current,begin2,clear2=browser_evidence('after')
+          assert prior==current, 'Unexpected change in inherited browser checks'
+          def phase_row(label,start,end):
+              return (f"| {label} | {start['grid']} | {start['runningPlayers']} → {end['runningPlayers']} | "
+                      f"{start['snapshots']} → {end['snapshots']} | {start['frames']} → {end['frames']} | "
+                      f"{start['ack']} → {end['ack']} | {end['nearestRendered']:.1f} |")
           a=inventory(base/'build/runtime'); b=inventory(candidate/'build/runtime'); assert a==b, 'runtime file hash/bytes/mode mismatch'
           assert len(a)==2110 and sum(x[0] for x in a.values())==317748673,(len(a),sum(x[0] for x in a.values()))
           for p in a: assert (base/'build/runtime'/p).read_bytes()==(candidate/'build/runtime'/p).read_bytes(),p
@@ -389,12 +448,15 @@ jobs:
           for area in ['src','assets']:
               assert inventory(base/area)==inventory(candidate/area),area
               assert git(candidate,'diff','--exit-code','HEAD','--',area)==b''
-          assert git(candidate,'diff','--exit-code','HEAD','--','config/runtime-map.json','tests')==b''
+          for work in (base,candidate):
+              assert git(work,'diff','--exit-code','HEAD','--','config/runtime-map.json','tests',':(exclude)tests/verify-browser19.py')==b''
+              assert (work/'tests/verify-browser19.py').read_bytes()==(lab/'payload/verify-browser19.py').read_bytes()
+          assert inventory(base/'tests')==inventory(candidate/'tests')
           bl=json.loads((candidate/'config/line-length-baseline.json').read_text()); gate=json.loads((report/'line-length.json').read_text()); assert gate['status']=='PASS' and gate['baseline']==gate['current']; assert set(bl['files'])==set(git(base,'ls-files','-z','src/').decode().strip('\0').split('\0'))
           stat=gate['baseline']; assert stat['files']==624,stat
           assert (report/'gate-selftest.txt').read_text().strip()=='PASS'
           assert (report/'outbox-probe.txt').read_text().splitlines()[-1]=='PASS: generic reject/retain/retry/success; not F01 end-to-end'
-          files=['.github/workflows/clean-ci.yml','README.md','config/line-length-baseline.json','docs/ARCHITECTURE.md','docs/DEVELOPMENT.md','docs/FASE4B.md','docs/KNOWN-ISSUES.md','docs/VERSION.md','package.json','scripts/check-line-length.cjs']
+          files=['.github/workflows/clean-ci.yml','README.md','config/line-length-baseline.json','docs/ARCHITECTURE.md','docs/DEVELOPMENT.md','docs/FASE4B.md','docs/KNOWN-ISSUES.md','docs/VERSION.md','package.json','scripts/check-line-length.cjs','tests/verify-browser19.py']
           rows='\n'.join(f'| {k} | {before[k]}/{before[k]} | {after[k]}/{after[k]} |' for k in expected)
           file_rows='\n'.join(f'- `{p}`' for p in files)
           md=f'''# FASE 4B — Barriere di qualità, versione unica e documenti
@@ -410,7 +472,8 @@ jobs:
           {file_rows}
 
           Quattro punti di integrazione del controllo righe: script, baseline, package.json e workflow CI.
-          Nessun test esistente alterato, escluso o indebolito. `ci/clean-ci.yml` resta il template storico.
+          Il solo test modificato è `tests/verify-browser19.py`. I controlli ereditati restano
+          obbligatori. `ci/clean-ci.yml` resta il template storico.
           I quattro clock test già esistenti sono ora richiamati anche dalla CI effettiva.
 
           ## Prima / dopo — esecuzioni effettive
@@ -428,11 +491,33 @@ jobs:
           non soltanto il fallback wire. G7.06/G7.07 continuano a caratterizzare F01, invariato.
           La barriera line-length è un gate separato non contato come test TAP.
 
+          ## FIX2 — prova online in due momenti della stessa gara
+
+          Entrambe le esecuzioni usano lo stesso test FIX2. La copia temporanea 4A
+          riceve soltanto il test e il ramo 4A resta intatto. Per ogni build si esegue
+          una gara con un client Chromium e sette avversari registrati sul gateway locale.
+          I rivali sterzano a sinistra alla partenza, il giocatore prosegue dritto.
+          Il primo controllo richiede otto partecipanti attivi. Il secondo richiede ancora
+          otto partecipanti, avanzamento di snapshot, fotogrammi e ACK, distanza visiva
+          minima di 180 unità e tutte le otto condizioni originali contemporaneamente,
+          compresa la predizione locale realmente attiva. Limite complessivo di 60 secondi.
+
+          | Build | Posizione griglia da 0 | Connessi | Snapshot | Fotogrammi | ACK | Distanza visiva finale |
+          |---|---:|---:|---:|---:|---:|---:|
+          {phase_row('4A',begin1,clear1)}
+          {phase_row('4B',begin2,clear2)}
+
+          Controlli browser ereditati per build {len(prior)}. Due controlli aggiuntivi.
+          Il file `monomodel-gate-trace.json` registra le due osservazioni e i campioni.
+          La distanza proviene dalle posizioni visualizzate. Il segnale di predizione
+          proviene dal client originale. Riconnessione, colori e prove carriera restano attivi.
+
           ## Parità runtime
 
           - 2110 file, 317.748.673 byte in entrambe le build.
           - 2110/2110 percorsi, modalità, dimensioni, SHA-256 e byte effettivi identici.
-          - src/, assets/, config/runtime-map.json e tests/ invariati.
+          - src/, assets/ e config/runtime-map.json invariati.
+          - In tests/ cambia soltanto verify-browser19.py. La sonda race-gate-probe.js è invariata.
           - Nessuna modifica applicativa, nessun aggiornamento golden; F01 e F02 intatti.
 
           ## Baseline righe > 160
@@ -543,6 +628,88 @@ jobs:
           (cd "$lab/candidate"; node scripts/check-line-length.cjs > "$lab/report/line-length.json")
           node "$lab/payload/selftest.cjs" "$lab/candidate/scripts/check-line-length.cjs" | tee "$lab/report/gate-selftest.txt"
           cp "$lab/candidate/config/line-length-baseline.json" "$lab/report/line-length-baseline.json"
+          for tree in "$lab/base" "$lab/candidate"; do
+            test "$(git -C "$tree" hash-object tests/verify-browser19.py)" = "$TEST_ORIGINAL"
+            test "$(git -C "$tree" hash-object tests/race-gate-probe.js)" = ad5a131b1434f5df2cd286e29a8e2165fb61d351
+          done
+          cat > "$lab/payload/gate.txt" <<'TTR_FIX2_GATE'
+               # Real simulation, one deadline. Only the seven test drivers change direction.
+               # They turn left at lights-out while the browser car keeps going straight.
+               probe=Path(__file__).with_name('race-gate-probe.js').read_text()
+               observe="""first => {
+                 const passed=("""+probe+""")();
+                 const row=window.__rc39GateTrace.at(-1), gates=row.gates;
+                 const cars=window.TTRDebug?.getCars?.()??[];
+                 const me=cars.find(c=>c.id===row.slot);
+                 row.phase=first?'prediction':'eight';
+                 row.grid=window.TTROnlineDebug?.state()?.gridSlots?.[row.slot]??null;
+                 row.cars=cars.length;
+                 row.nearestRendered=me&&cars.length===8
+                   ? Math.min(...cars.filter(c=>c!==me).map(c=>Math.hypot(c.x-me.x,c.y-me.y))) : null;
+                 const eight=me && cars.length===8 && new Set(cars.map(c=>c.id)).size===8 &&
+                   Number.isFinite(row.nearestRendered) && row.rivalStates.length===7 &&
+                   row.rivalStates.every(x=>x===WebSocket.OPEN) && row.rivalErrors.every(x=>x.length===0);
+                 if(!eight) return false;
+                 if(!first){
+                   if(!(gates.race && gates.connected && gates.loaded && gates.snapshots &&
+                        gates.frames && gates.ack && gates.finite)) return false;
+                 }else{
+                   // The unchanged probe must now pass all eight conditions at once.
+                   // Displayed distance is additional evidence, never a proxy for prediction.
+                   if(!passed || row.nearestRendered<180 || row.slot!==first.slot ||
+                      row.snapshots<=first.snapshots || row.frames<=first.frames || row.ack<=first.ack) return false;
+                 }
+                 return {phase:row.phase,ms:row.ms,slot:row.slot,grid:row.grid,cars:row.cars,
+                         snapshots:row.snapshots,frames:row.frames,ack:row.ack,
+                         nearestRendered:row.nearestRendered,gates,pass:passed};
+               }"""
+               live.evaluate("()=>{window.__rc39GateTrace=[]}")
+               gate_started=time.monotonic()
+               phases={}
+               try:
+                first=live.wait_for_function(observe,arg=None,polling=100,timeout=60000).json_value()
+                first['runningPlayers']=get('/health')['runningPlayers']
+                phases['eight']=first
+                check('FIX2 eight live participants with advancing race data',first['runningPlayers']==8)
+                remaining=60000-int((time.monotonic()-gate_started)*1000)
+                if remaining<=0:raise TimeoutError('No time left for local prediction')
+                clear=live.wait_for_function(observe,arg=first,polling=100,timeout=remaining).json_value()
+                clear['runningPlayers']=get('/health')['runningPlayers']
+                phases['prediction']=clear
+                check('FIX2 original prediction gate on a clear stretch with all eight connected',
+                      clear['runningPlayers']==8 and clear['pass'] and clear['gates']['prediction'] and clear['nearestRendered']>=180)
+               finally:
+                diagnostic={'elapsedSec':round(time.monotonic()-gate_started,3),'phases':phases}
+          TTR_FIX2_GATE
+          python - "$lab" <<'TTR_FIX2_PATCH'
+          from pathlib import Path
+          import sys
+          lab=Path(sys.argv[1])
+          src=lab/'base/tests/verify-browser19.py'
+          text=src.read_text()
+          def replace(text,old,new):
+              if text.count(old)!=1:
+                  raise RuntimeError(f'Unexpected browser test: {old[:70]}')
+              return text.replace(old,new,1)
+          text=replace(text,'window.__rc38Rivals=[];', 'window.__rc38Rivals=[];window.__rc38RivalSteer=-1;')
+          text=replace(text,'seq:++seq,steer:0,gas:true,brake:false','seq:++seq,steer:window.__rc38RivalSteer,gas:true,brake:false')
+          start=text.index('     # Same mandatory conditions as FIX12')
+          stop=text.index('      try:\n       samples=live.evaluate',start)
+          gate=(lab/'payload/gate.txt').read_text()
+          text=replace(text,text[start:stop],gate)
+          text=replace(text,'()=>window.__rc39GateTrace||[]','()=>{window.__rc38RivalSteer=0;return window.__rc39GateTrace||[];}')
+          compile(text,str(src),'exec')
+          (lab/'payload/verify-browser19.py').write_text(text)
+          TTR_FIX2_PATCH
+          test "$(git hash-object "$lab/payload/verify-browser19.py")" = "$TEST_FIX2"
+          # Run the two builds with exactly the same test. The 4A ref and source checkout stay untouched.
+          for tree in "$lab/base" "$lab/candidate"; do
+            cp "$lab/payload/verify-browser19.py" "$tree/tests/verify-browser19.py"
+            git -C "$tree" diff --exit-code HEAD -- src assets config/runtime-map.json tests ':(exclude)tests/verify-browser19.py'
+            test "$(git -C "$tree" diff --name-only HEAD -- tests)" = tests/verify-browser19.py
+          done
+          git -C "$lab/base" diff -- tests/verify-browser19.py > "$lab/report/FIX2-browser.patch"
+          git diff --exit-code HEAD -- src assets config/runtime-map.json tests
       - name: Installa dipendenze browser di test gia previste
         shell: bash
         run: |
@@ -560,10 +727,13 @@ jobs:
           for label in before after; do
             if [[ "$label" = before ]]; then dir="$lab/base"; else dir="$lab/candidate"; fi
             dest="$lab/report/$label"
+            test "$(git -C "$dir" hash-object tests/verify-browser19.py)" = "$TEST_FIX2"
             (cd "$dir"; node scripts/build.cjs --baseline) | tee "$dest/baseline-build.log"
             (cd "$dir"; export TTR_TEST_REPORT_DIR="$dest/server"; bash scripts/validate.sh "$dest") 2>&1 | tee "$dest/validate.log"
             (cd "$dir"; node --test tests/online/clock-invariants.test.cjs) 2>&1 | tee "$dest/clock.tap"
             (cd "$dir"; node scripts/build.cjs --baseline) | tee "$dest/final-baseline-build.log"
+            test "$(git -C "$dir" hash-object tests/verify-browser19.py)" = "$TEST_FIX2"
+            git -C "$dir" diff --exit-code HEAD -- src assets config/runtime-map.json tests ':(exclude)tests/verify-browser19.py'
           done
           node "$lab/payload/outbox-probe.cjs" "$lab/candidate/build/runtime/race/durable-finish.cjs" 2>&1 | tee "$lab/report/outbox-probe.txt"
       - name: Verifica integrale e prepara report e patch
@@ -573,10 +743,10 @@ jobs:
           lab="$RUNNER_TEMP/ttr-fase4b"
           python "$lab/payload/verify.py" "$lab" | tee "$lab/report/verification.log"
           cd "$lab/candidate"
-          git add -- .github/workflows/clean-ci.yml README.md config/line-length-baseline.json docs/ARCHITECTURE.md docs/DEVELOPMENT.md docs/FASE4B.md docs/KNOWN-ISSUES.md docs/VERSION.md package.json scripts/check-line-length.cjs
+          git add -- .github/workflows/clean-ci.yml README.md config/line-length-baseline.json docs/ARCHITECTURE.md docs/DEVELOPMENT.md docs/FASE4B.md docs/KNOWN-ISSUES.md docs/VERSION.md package.json scripts/check-line-length.cjs tests/verify-browser19.py
           python - "$lab" <<'TTR4B_ALLOWLIST'
           import pathlib, subprocess, sys, zipfile
-          lab=pathlib.Path(sys.argv[1]); expected={'.github/workflows/clean-ci.yml','README.md','config/line-length-baseline.json','docs/ARCHITECTURE.md','docs/DEVELOPMENT.md','docs/FASE4B.md','docs/KNOWN-ISSUES.md','docs/VERSION.md','package.json','scripts/check-line-length.cjs'}
+          lab=pathlib.Path(sys.argv[1]); expected={'.github/workflows/clean-ci.yml','README.md','config/line-length-baseline.json','docs/ARCHITECTURE.md','docs/DEVELOPMENT.md','docs/FASE4B.md','docs/KNOWN-ISSUES.md','docs/VERSION.md','package.json','scripts/check-line-length.cjs','tests/verify-browser19.py'}
           actual=set(subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().strip('\0').split('\0')); assert actual==expected,(actual,expected)
           assert not subprocess.check_output(['git','diff','--name-only','-z']), 'Unstaged tracked modifications'
           assert not subprocess.check_output(['git','ls-files','--others','--exclude-standard','-z']), 'Unexpected untracked files'
@@ -586,21 +756,28 @@ jobs:
           git diff --cached --check
           git diff --cached --binary > "$lab/report/FASE4B.patch"
           git diff --cached --stat | tee "$lab/report/changes.txt"
-      - name: Crea solo il ramo candidato, dopo tutti i gate
+      - name: Crea solo il ramo candidato, dopo tutti i controlli
+        env:
+          PUSH_TOKEN: ${{ secrets.TTR_WORKFLOW_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
           lab="$RUNNER_TEMP/ttr-fase4b"
           cd "$lab/candidate"
+          export GIT_ASKPASS="$lab/askpass.sh" LC_ALL=C
           test "$(git rev-parse HEAD)" = "$BASE"
           test "$(git ls-remote --heads origin refs/heads/ttr-clean-fase4a-f02 | cut -f1)" = "$BASE"
           test -z "$(git ls-remote --heads origin "refs/heads/$TARGET")"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'chore: FASE 4B quality gates and version documentation'
-          git diff --exit-code "$BASE" HEAD -- src assets tests config/runtime-map.json
+          git commit -m 'chore: FASE 4B quality gates, documentation and controlled browser race FIX2'
+          git diff --exit-code "$BASE" HEAD -- src assets tests config/runtime-map.json ':(exclude)tests/verify-browser19.py'
+          test "$(git rev-parse HEAD:tests/verify-browser19.py)" = "$TEST_FIX2"
+          test "$(git rev-parse HEAD:tests/race-gate-probe.js)" = ad5a131b1434f5df2cd286e29a8e2165fb61d351
           test "$(git rev-parse HEAD^)" = "$BASE"
-          git push origin "HEAD:refs/heads/$TARGET"
+          test "$(git remote get-url --push origin)" = "$(git remote get-url origin)"
+          # Empty expected ref means create only. An existing branch cannot be overwritten.
+          git push --force-with-lease="refs/heads/$TARGET:" origin "HEAD:refs/heads/$TARGET"
           test "$(git ls-remote --heads origin "refs/heads/$TARGET" | cut -f1)" = "$(git rev-parse HEAD)"
           git rev-parse HEAD | tee "$lab/report/candidate-commit.txt"
           cat "$lab/report/FASE4B.md" >> "$GITHUB_STEP_SUMMARY"
@@ -608,7 +785,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ttr-fase4b-NON-PUBBLICARE
+          name: ttr-fase4b-FIX2-NON-PUBBLICARE
           path: ${{ runner.temp }}/ttr-fase4b/report/
           if-no-files-found: warn
           retention-days: 14
