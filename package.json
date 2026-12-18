@@ -7,7 +7,7 @@
   },
   "scripts": {
     "build": "node scripts/build.cjs",
-    "test": "node scripts/test-all.cjs && npm run test:cloud",
+    "test": "node scripts/test-all.cjs && npm run test:cloud && npm run check:lines",
     "validate": "bash scripts/validate.sh",
     "audit:sources": "node scripts/source-map.cjs audit",
     "locate": "node scripts/source-map.cjs locate",
@@ -15,6 +15,7 @@
     "benchmark:clean": "node scripts/benchmark-clean.cjs",
     "test:unit": "node --test tests/race-gate-probe.test.cjs tests/perf-metrics.test.cjs tests/reward-catalog.test.cjs tests/localization.test.cjs tests/track-structure.test.cjs tests/style-structure.test.cjs tests/source-map.test.cjs",
     "test:server": "node scripts/test-server.cjs",
-    "test:cloud": "node --test --test-concurrency=1 tests/cloud/cloud-safety.test.cjs"
+    "test:cloud": "node --test --test-concurrency=1 tests/cloud/cloud-safety.test.cjs",
+    "check:lines": "node scripts/check-line-length.cjs"
   }
 }

@@ -1,0 +1,2530 @@
+{
+  "schema": 1,
+  "limit": 160,
+  "files": {
+    "src/client/legacy-online/ai/07c-race-driver-logic.js": {
+      "kind": "text",
+      "longLines": 27
+    },
+    "src/client/legacy-online/ai/07e-racing-intelligence.js": {
+      "kind": "text",
+      "longLines": 11
+    },
+    "src/client/legacy-online/ai/09a-race-cpu-logic.js": {
+      "kind": "text",
+      "longLines": 10
+    },
+    "src/client/legacy-online/audio/05-audio.js": {
+      "kind": "text",
+      "longLines": 78
+    },
+    "src/client/legacy-online/core/01-core.js": {
+      "kind": "text",
+      "longLines": 18
+    },
+    "src/client/legacy-online/core/06-game-legacy.js": {
+      "kind": "text",
+      "longLines": 375
+    },
+    "src/client/legacy-online/core/07b-race-powerups-logic.js": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/client/legacy-online/core/08a-race-progress-logic.js": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/client/legacy-online/core/08b-race-timing-logic.js": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/client/legacy-online/core/09c-race-pickup-logic.js": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/client/legacy-online/core/11a-race-results.js": {
+      "kind": "text",
+      "longLines": 10
+    },
+    "src/client/legacy-online/core/15b-box-biliardo-rules.js": {
+      "kind": "text",
+      "longLines": 33
+    },
+    "src/client/legacy-online/core/17b-bagno-sprint-rules.js": {
+      "kind": "text",
+      "longLines": 38
+    },
+    "src/client/legacy-online/core/19-environment-events.js": {
+      "kind": "text",
+      "longLines": 61
+    },
+    "src/client/legacy-online/core/20-garage-grid.js": {
+      "kind": "text",
+      "longLines": 82
+    },
+    "src/client/legacy-online/core/28-market-rush.js": {
+      "kind": "text",
+      "longLines": 56
+    },
+    "src/client/legacy-online/core/r16c-host-config.js": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/legacy-online/core/r16c-public-lobby.js": {
+      "kind": "text",
+      "longLines": 10
+    },
+    "src/client/legacy-online/localization/02-i18n.js": {
+      "kind": "text",
+      "longLines": 12
+    },
+    "src/client/legacy-online/modes/08-career-core.js": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/client/legacy-online/modes/09-career-ui.js": {
+      "kind": "text",
+      "longLines": 8
+    },
+    "src/client/legacy-online/modes/10b-mode-trial.js": {
+      "kind": "text",
+      "longLines": 16
+    },
+    "src/client/legacy-online/modes/11b-race-flow.js": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/legacy-online/online/r16c-snapshot-wire.js": {
+      "kind": "text",
+      "longLines": 7
+    },
+    "src/client/legacy-online/online/r16d-snapshot-binary.js": {
+      "kind": "text",
+      "longLines": 5
+    },
+    "src/client/legacy-online/physics/07a-race-grid-logic.js": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/client/legacy-online/physics/07d-race-safety-logic.js": {
+      "kind": "text",
+      "longLines": 25
+    },
+    "src/client/legacy-online/physics/09d-race-collision-logic.js": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/client/legacy-online/public/RELEASE_NOTES.txt": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/legacy-online/public/apple-touch-icon.png": {
+      "kind": "binary",
+      "longLines": null,
+      "sha256": "0b1dd362c30469080845921bd7a4b0103596212fb2389b47c4ddd7e6dda07ebd"
+    },
+    "src/client/legacy-online/public/favicon-64.png": {
+      "kind": "binary",
+      "longLines": null,
+      "sha256": "3610c264bbf65f580cd0ca83ef5859fb679b820fd708051049d5f637e4ab435d"
+    },
+    "src/client/legacy-online/public/icon-192.png": {
+      "kind": "binary",
+      "longLines": null,
+      "sha256": "72f903c2135b9f9c881ee920b2cafdfce67996e40efca7d2ac30cc9125ba5f64"
+    },
+    "src/client/legacy-online/public/icon-512.png": {
+      "kind": "binary",
+      "longLines": null,
+      "sha256": "e00b306c1d7e8fd40b3cff5dc5b8c74b19019e33a18d9028d1ccfe4fd7207765"
+    },
+    "src/client/legacy-online/public/index.html": {
+      "kind": "text",
+      "longLines": 48
+    },
+    "src/client/legacy-online/public/manifest.webmanifest": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/legacy-online/public/pages-redeploy.txt": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/legacy-online/public/scripts/phase12-architecture-audit.mjs": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/legacy-online/public/titan_color1.png": {
+      "kind": "binary",
+      "longLines": null,
+      "sha256": "2e6b04d12e040f058db8ffd3fb7703bab74b15e151e5cbb2b17918935f48e7f2"
+    },
+    "src/client/legacy-online/public/version.txt": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/legacy-online/rendering/04-assets.js": {
+      "kind": "text",
+      "longLines": 21
+    },
+    "src/client/legacy-online/rendering/06b-game-results-visuals.js": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/client/legacy-online/rendering/06h-game-minimap-visuals.js": {
+      "kind": "text",
+      "longLines": 11
+    },
+    "src/client/legacy-online/rendering/17a-bagno-sprint-visuals.js": {
+      "kind": "text",
+      "longLines": 52
+    },
+    "src/client/legacy-online/styles/00-core.css": {
+      "kind": "text",
+      "longLines": 145
+    },
+    "src/client/legacy-online/styles/r16c2-public-lobby.css": {
+      "kind": "text",
+      "longLines": 10
+    },
+    "src/client/legacy-online/tracks/06d-game-circuit-visuals.js": {
+      "kind": "text",
+      "longLines": 8
+    },
+    "src/client/legacy-online/tracks/15-box-biliardo-track.js": {
+      "kind": "text",
+      "longLines": 15
+    },
+    "src/client/legacy-online/tracks/16-desk-drift-track.js": {
+      "kind": "text",
+      "longLines": 12
+    },
+    "src/client/legacy-online/tracks/16a-desk-drift-visuals.js": {
+      "kind": "text",
+      "longLines": 18
+    },
+    "src/client/legacy-online/tracks/16b-desk-drift-rules.js": {
+      "kind": "text",
+      "longLines": 34
+    },
+    "src/client/legacy-online/tracks/17-bagno-sprint-track.js": {
+      "kind": "text",
+      "longLines": 17
+    },
+    "src/client/legacy-online/tracks/22-prop-art-r10.js": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/client/legacy-online/tracks/27-garden-track.js": {
+      "kind": "text",
+      "longLines": 16
+    },
+    "src/client/legacy-online/tracks/27b-garden-rules.js": {
+      "kind": "text",
+      "longLines": 12
+    },
+    "src/client/legacy-online/tracks/27c-garden-engine-adapter.js": {
+      "kind": "text",
+      "longLines": 49
+    },
+    "src/client/legacy-online/tracks/27d-garden-art.js": {
+      "kind": "text",
+      "longLines": 37
+    },
+    "src/client/legacy-online/tracks/27e-garden-visuals.js": {
+      "kind": "text",
+      "longLines": 44
+    },
+    "src/client/legacy-online/vehicles/06f-game-vehicle-visuals.js": {
+      "kind": "text",
+      "longLines": 18
+    },
+    "src/client/legacy-online/vehicles/07-vehicle-roster.js": {
+      "kind": "text",
+      "longLines": 18
+    },
+    "src/client/legacy-online/vehicles/23-vehicle-art-70.js": {
+      "kind": "text",
+      "longLines": 7
+    },
+    "src/client/legacy-online/vehicles/25-r15m14-sizing.js": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/client/main/ai/07c-race-driver-logic.js": {
+      "kind": "text",
+      "longLines": 31
+    },
+    "src/client/main/core/06-game-legacy/01-state-diagnostics-01.jsfrag": {
+      "kind": "text",
+      "longLines": 9
+    },
+    "src/client/main/core/06-game-legacy/01-state-diagnostics-02.jsfrag": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/client/main/core/06-game-legacy/01-state-diagnostics-03.jsfrag": {
+      "kind": "text",
+      "longLines": 10
+    },
+    "src/client/main/core/06-game-legacy/01-state-diagnostics-04.jsfrag": {
+      "kind": "text",
+      "longLines": 8
+    },
+    "src/client/main/core/06-game-legacy/02-online-network.jsfrag": {
+      "kind": "text",
+      "longLines": 98
+    },
+    "src/client/main/core/06-game-legacy/03-keyboard-controls.jsfrag": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/client/main/core/06-game-legacy/04-track-rendering-props.jsfrag": {
+      "kind": "text",
+      "longLines": 15
+    },
+    "src/client/main/core/06-game-legacy/05-prop-collisions-powerups.jsfrag": {
+      "kind": "text",
+      "longLines": 14
+    },
+    "src/client/main/core/06-game-legacy/06-elimination.jsfrag": {
+      "kind": "text",
+      "longLines": 11
+    },
+    "src/client/main/core/06-game-legacy/07-results-loading.jsfrag": {
+      "kind": "text",
+      "longLines": 20
+    },
+    "src/client/main/core/06-game-legacy/08-race-initialization-recovery-ai.jsfrag": {
+      "kind": "text",
+      "longLines": 30
+    },
+    "src/client/main/core/06-game-legacy/09-driver-input-and-race-adapters.jsfrag": {
+      "kind": "text",
+      "longLines": 20
+    },
+    "src/client/main/core/06-game-legacy/10-simulation-and-track-catalog.jsfrag": {
+      "kind": "text",
+      "longLines": 48
+    },
+    "src/client/main/core/06-game-legacy/11-track-selection-and-race-configuration.jsfrag": {
+      "kind": "text",
+      "longLines": 31
+    },
+    "src/client/main/core/06-game-legacy/12-showroom-ui-and-camera.jsfrag": {
+      "kind": "text",
+      "longLines": 87
+    },
+    "src/client/main/core/06-game-legacy/13-race-rendering.jsfrag": {
+      "kind": "text",
+      "longLines": 24
+    },
+    "src/client/main/core/06-game-legacy/14-frame-loop-and-bootstrap.jsfrag": {
+      "kind": "text",
+      "longLines": 51
+    },
+    "src/client/main/core/11a-race-results.js": {
+      "kind": "text",
+      "longLines": 15
+    },
+    "src/client/main/core/32-r24-core.js": {
+      "kind": "text",
+      "longLines": 7
+    },
+    "src/client/main/core/35-r28-core.js": {
+      "kind": "text",
+      "longLines": 15
+    },
+    "src/client/main/core/39-r30-core.js": {
+      "kind": "text",
+      "longLines": 6
+    },
+    "src/client/main/core/41-r31-cloud.js": {
+      "kind": "text",
+      "longLines": 6
+    },
+    "src/client/main/core/43-r32-client.js": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/client/main/core/45-r32-pwa.js": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/client/main/core/48-r33-offline.js": {
+      "kind": "text",
+      "longLines": 9
+    },
+    "src/client/main/core/54-r36-ghost.js": {
+      "kind": "text",
+      "longLines": 3
+    },
+    "src/client/main/core/56-r39-input.js": {
+      "kind": "text",
+      "longLines": 3
+    },
+    "src/client/main/core/57-r39-ghost.js": {
+      "kind": "text",
+      "longLines": 6
+    },
+    "src/client/main/core/58-r41-certified.js": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/client/main/core/59-r42-sync.js": {
+      "kind": "text",
+      "longLines": 6
+    },
+    "src/client/main/core/61-r42-ghost-policy.js": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/client/main/core/r45-license-client.js": {
+      "kind": "text",
+      "longLines": 14
+    },
+    "src/client/main/localization/02-i18n/01-client-overrides.jsfrag": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/client/main/modes/08-career-core.js": {
+      "kind": "text",
+      "longLines": 29
+    },
+    "src/client/main/modes/09-career-ui.js": {
+      "kind": "text",
+      "longLines": 26
+    },
+    "src/client/main/modes/10b-mode-trial.js": {
+      "kind": "text",
+      "longLines": 17
+    },
+    "src/client/main/modes/10c-mode-elimination.js": {
+      "kind": "text",
+      "longLines": 11
+    },
+    "src/client/main/modes/11b-race-flow.js": {
+      "kind": "text",
+      "longLines": 6
+    },
+    "src/client/main/modes/46-r33-career.js": {
+      "kind": "text",
+      "longLines": 3
+    },
+    "src/client/main/modes/51-r34-career-sync.js": {
+      "kind": "text",
+      "longLines": 5
+    },
+    "src/client/main/modes/r45-career-proof-client.js": {
+      "kind": "text",
+      "longLines": 13
+    },
+    "src/client/main/modes/r45-career-proof-seed.js": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/client/main/modes/r45-trial-archive-ui.js": {
+      "kind": "text",
+      "longLines": 6
+    },
+    "src/client/main/modes/r45-trial-proof-client.js": {
+      "kind": "text",
+      "longLines": 7
+    },
+    "src/client/main/online/21-online-netcode.js": {
+      "kind": "text",
+      "longLines": 18
+    },
+    "src/client/main/online/62-r44-online-shell.js": {
+      "kind": "text",
+      "longLines": 6
+    },
+    "src/client/main/physics/07a-race-grid-logic.js": {
+      "kind": "text",
+      "longLines": 6
+    },
+    "src/client/main/public/.nojekyll": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/main/public/RELEASE_NOTES.txt": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/main/public/apple-touch-icon.png": {
+      "kind": "binary",
+      "longLines": null,
+      "sha256": "0173acb96ff27865705195796d5ad64026b675f0f5259108947059c68a5367fb"
+    },
+    "src/client/main/public/favicon-64.png": {
+      "kind": "binary",
+      "longLines": null,
+      "sha256": "3b8b14a1b58d5be8c60edac817ed545e49f880a39616256198a4f10820c69ae8"
+    },
+    "src/client/main/public/icon-192.png": {
+      "kind": "binary",
+      "longLines": null,
+      "sha256": "2e90d0cb20f51b60200e8989212e765b30774b0901931a4f00a0432678050914"
+    },
+    "src/client/main/public/icon-512.png": {
+      "kind": "binary",
+      "longLines": null,
+      "sha256": "025d6f5b40cbbe101ee97113e2a25592e24d4c3c074e66003599393d3f5f4836"
+    },
+    "src/client/main/public/index.html": {
+      "kind": "text",
+      "longLines": 44
+    },
+    "src/client/main/public/manifest.webmanifest": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/main/public/network-diagnostics/diagnostics.js": {
+      "kind": "text",
+      "longLines": 10
+    },
+    "src/client/main/public/network-diagnostics/index.html": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/client/main/public/offline-r32.html": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/client/main/public/pages-redeploy.txt": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/main/public/r29-integration.json": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/main/public/r30-integration.json": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/main/public/r31-integration.json": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/main/public/r32-integration.json": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/main/public/r33-integration.json": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/main/public/r33-offline-manifest.json": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/client/main/public/r34-integration.json": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/main/public/r35-integration.json": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/main/public/r36-integration.json": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/main/public/r37-integration.json": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/main/public/r39-engine-integrity.json": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/main/public/r39-integration.json": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/main/public/r40-integration.json": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/main/public/r41-integration.json": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/main/public/r42-integration.json": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/main/public/r43-integration.json": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/main/public/r44-integration.json": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/client/main/public/scripts/phase12-architecture-audit.mjs": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/main/public/sw-r32.js": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/client/main/public/sw-r33.js": {
+      "kind": "text",
+      "longLines": 12
+    },
+    "src/client/main/public/titan_color1.png": {
+      "kind": "binary",
+      "longLines": null,
+      "sha256": "2e6b04d12e040f058db8ffd3fb7703bab74b15e151e5cbb2b17918935f48e7f2"
+    },
+    "src/client/main/public/ttr-share-r44-fix2.png": {
+      "kind": "binary",
+      "longLines": null,
+      "sha256": "025d6f5b40cbbe101ee97113e2a25592e24d4c3c074e66003599393d3f5f4836"
+    },
+    "src/client/main/public/version.txt": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/main/rendering/15a-box-biliardo-visuals.js": {
+      "kind": "text",
+      "longLines": 16
+    },
+    "src/client/main/rendering/17a-bagno-sprint-visuals.js": {
+      "kind": "text",
+      "longLines": 53
+    },
+    "src/client/main/rendering/31-r17-intro.js": {
+      "kind": "text",
+      "longLines": 21
+    },
+    "src/client/main/styles/32-r24.css": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/client/main/styles/35-r28.css": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/client/main/styles/39-r30.css": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/client/main/styles/41-r31.css": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/client/main/styles/43-r32.css": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/client/main/styles/62-r44/00-client-specific.cssfrag": {
+      "kind": "text",
+      "longLines": 33
+    },
+    "src/client/main/styles/r45-license.css": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/client/main/styles/r45-rankings.css": {
+      "kind": "text",
+      "longLines": 7
+    },
+    "src/client/main/tracks/30c-season-visuals.js": {
+      "kind": "text",
+      "longLines": 33
+    },
+    "src/client/main/ui/33-r24-ui.js": {
+      "kind": "text",
+      "longLines": 25
+    },
+    "src/client/main/ui/36-r28-ui.js": {
+      "kind": "text",
+      "longLines": 29
+    },
+    "src/client/main/ui/38-r29-ui.js": {
+      "kind": "text",
+      "longLines": 12
+    },
+    "src/client/main/ui/40-r30-ui.js": {
+      "kind": "text",
+      "longLines": 9
+    },
+    "src/client/main/ui/42-r31-ui.js": {
+      "kind": "text",
+      "longLines": 14
+    },
+    "src/client/main/ui/44-r32-ui.js": {
+      "kind": "text",
+      "longLines": 3
+    },
+    "src/client/main/ui/47-r33-ui.js": {
+      "kind": "text",
+      "longLines": 5
+    },
+    "src/client/main/ui/52-r34-sync-ui.js": {
+      "kind": "text",
+      "longLines": 3
+    },
+    "src/client/main/ui/60-r42-sync-ui.js": {
+      "kind": "text",
+      "longLines": 5
+    },
+    "src/client/main/ui/63-r44-pilot.js": {
+      "kind": "text",
+      "longLines": 8
+    },
+    "src/client/main/ui/r45-rankings-ui.js": {
+      "kind": "text",
+      "longLines": 8
+    },
+    "src/client/r22d/ai/07c-race-driver-logic.js": {
+      "kind": "text",
+      "longLines": 31
+    },
+    "src/client/r22d/core/06-game-legacy/01-state-diagnostics-01.jsfrag": {
+      "kind": "text",
+      "longLines": 9
+    },
+    "src/client/r22d/core/06-game-legacy/01-state-diagnostics-02.jsfrag": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/client/r22d/core/06-game-legacy/01-state-diagnostics-03.jsfrag": {
+      "kind": "text",
+      "longLines": 10
+    },
+    "src/client/r22d/core/06-game-legacy/01-state-diagnostics-04.jsfrag": {
+      "kind": "text",
+      "longLines": 8
+    },
+    "src/client/r22d/core/06-game-legacy/02-online-network.jsfrag": {
+      "kind": "text",
+      "longLines": 141
+    },
+    "src/client/r22d/core/06-game-legacy/03-keyboard-controls.jsfrag": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/client/r22d/core/06-game-legacy/04-track-rendering-props.jsfrag": {
+      "kind": "text",
+      "longLines": 15
+    },
+    "src/client/r22d/core/06-game-legacy/05-prop-collisions-powerups.jsfrag": {
+      "kind": "text",
+      "longLines": 15
+    },
+    "src/client/r22d/core/06-game-legacy/06-elimination.jsfrag": {
+      "kind": "text",
+      "longLines": 11
+    },
+    "src/client/r22d/core/06-game-legacy/07-results-loading.jsfrag": {
+      "kind": "text",
+      "longLines": 16
+    },
+    "src/client/r22d/core/06-game-legacy/08-race-initialization-recovery-ai.jsfrag": {
+      "kind": "text",
+      "longLines": 25
+    },
+    "src/client/r22d/core/06-game-legacy/09-driver-input-and-race-adapters.jsfrag": {
+      "kind": "text",
+      "longLines": 19
+    },
+    "src/client/r22d/core/06-game-legacy/10-simulation-and-track-catalog.jsfrag": {
+      "kind": "text",
+      "longLines": 48
+    },
+    "src/client/r22d/core/06-game-legacy/11-track-selection-and-race-configuration.jsfrag": {
+      "kind": "text",
+      "longLines": 31
+    },
+    "src/client/r22d/core/06-game-legacy/12-showroom-ui-and-camera.jsfrag": {
+      "kind": "text",
+      "longLines": 84
+    },
+    "src/client/r22d/core/06-game-legacy/13-race-rendering.jsfrag": {
+      "kind": "text",
+      "longLines": 25
+    },
+    "src/client/r22d/core/06-game-legacy/14-frame-loop-and-bootstrap.jsfrag": {
+      "kind": "text",
+      "longLines": 37
+    },
+    "src/client/r22d/core/11a-race-results.js": {
+      "kind": "text",
+      "longLines": 14
+    },
+    "src/client/r22d/core/34-r24-live.js": {
+      "kind": "text",
+      "longLines": 15
+    },
+    "src/client/r22d/core/41-r31-cloud.js": {
+      "kind": "text",
+      "longLines": 6
+    },
+    "src/client/r22d/core/50-r34-ranked.js": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/client/r22d/core/53-r35-events.js": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/client/r22d/core/r45-license-engine-worker.js": {
+      "kind": "text",
+      "longLines": 1254
+    },
+    "src/client/r22d/localization/02-i18n/01-client-overrides.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/client/r22d/modes/08-career-core.js": {
+      "kind": "text",
+      "longLines": 20
+    },
+    "src/client/r22d/modes/09-career-ui.js": {
+      "kind": "text",
+      "longLines": 23
+    },
+    "src/client/r22d/modes/10b-mode-trial.js": {
+      "kind": "text",
+      "longLines": 16
+    },
+    "src/client/r22d/modes/11b-race-flow.js": {
+      "kind": "text",
+      "longLines": 3
+    },
+    "src/client/r22d/online/21-online-netcode.js": {
+      "kind": "text",
+      "longLines": 31
+    },
+    "src/client/r22d/online/62-r44-embedded.js": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/client/r22d/online/r22-config.js": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/r22d/online/snapshot-binary.js": {
+      "kind": "text",
+      "longLines": 5
+    },
+    "src/client/r22d/online/snapshot-wire.js": {
+      "kind": "text",
+      "longLines": 9
+    },
+    "src/client/r22d/physics/07a-race-grid-logic.js": {
+      "kind": "text",
+      "longLines": 6
+    },
+    "src/client/r22d/public/RELEASE_NOTES.txt": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/r22d/public/apple-touch-icon.png": {
+      "kind": "binary",
+      "longLines": null,
+      "sha256": "0173acb96ff27865705195796d5ad64026b675f0f5259108947059c68a5367fb"
+    },
+    "src/client/r22d/public/connection-test.html": {
+      "kind": "text",
+      "longLines": 6
+    },
+    "src/client/r22d/public/favicon-64.png": {
+      "kind": "binary",
+      "longLines": null,
+      "sha256": "3b8b14a1b58d5be8c60edac817ed545e49f880a39616256198a4f10820c69ae8"
+    },
+    "src/client/r22d/public/icon-192.png": {
+      "kind": "binary",
+      "longLines": null,
+      "sha256": "2e90d0cb20f51b60200e8989212e765b30774b0901931a4f00a0432678050914"
+    },
+    "src/client/r22d/public/icon-512.png": {
+      "kind": "binary",
+      "longLines": null,
+      "sha256": "025d6f5b40cbbe101ee97113e2a25592e24d4c3c074e66003599393d3f5f4836"
+    },
+    "src/client/r22d/public/index.html": {
+      "kind": "text",
+      "longLines": 45
+    },
+    "src/client/r22d/public/manifest.webmanifest": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/r22d/public/pages-redeploy.txt": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/r22d/public/scripts/phase12-architecture-audit.mjs": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/r22d/public/titan_color1.png": {
+      "kind": "binary",
+      "longLines": null,
+      "sha256": "2e6b04d12e040f058db8ffd3fb7703bab74b15e151e5cbb2b17918935f48e7f2"
+    },
+    "src/client/r22d/public/version.txt": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/client/r22d/rendering/17a-bagno-sprint-visuals.js": {
+      "kind": "text",
+      "longLines": 53
+    },
+    "src/client/r22d/rendering/31-r17-intro.js": {
+      "kind": "text",
+      "longLines": 25
+    },
+    "src/client/r22d/styles/33-r24-live.css": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/client/r22d/styles/62-r44/00-client-specific.cssfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/client/r22d/tracks/30c-season-visuals.js": {
+      "kind": "text",
+      "longLines": 33
+    },
+    "src/client/r22d/ui/38-r29-ui.js": {
+      "kind": "text",
+      "longLines": 11
+    },
+    "src/runtime-root/.gitignore": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/runtime-root/Procfile": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/runtime-root/RC25-TEST-ONLY.txt": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/runtime-root/README-R45-RC25-REAL-PLAY-LAB.txt": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/runtime-root/README-RC25-SINGLE-SLOT.txt": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/runtime-root/README.md": {
+      "kind": "text",
+      "longLines": 6
+    },
+    "src/runtime-root/cloud-worker.cjs": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/runtime-root/package-lock.json": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/runtime-root/package.json": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/runtime-root/r45-real-play-static.cjs": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/runtime-root/start.cjs": {
+      "kind": "text",
+      "longLines": 19
+    },
+    "src/runtime-root/verify-gateway.cjs": {
+      "kind": "text",
+      "longLines": 6
+    },
+    "src/runtime-root/verify-rc25-single-slot.cjs": {
+      "kind": "text",
+      "longLines": 7
+    },
+    "src/server/cloud/Dockerfile.cloud": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/server/cloud/ci/prepare-r41-anchor.py": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/server/cloud/ci/prepare-r42-stage.sh": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/server/cloud/ci/prepare-r43-stage.sh": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/server/cloud/ci/r34-ranked-live.cjs": {
+      "kind": "text",
+      "longLines": 3
+    },
+    "src/server/cloud/ci/r35-events-live.cjs": {
+      "kind": "text",
+      "longLines": 6
+    },
+    "src/server/cloud/ci/r36-ghost-playback.cjs": {
+      "kind": "text",
+      "longLines": 3
+    },
+    "src/server/cloud/ci/r37-livery-render.cjs": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/server/cloud/ci/r38-client.cjs": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/server/cloud/ci/r38-event-live.cjs": {
+      "kind": "text",
+      "longLines": 9
+    },
+    "src/server/cloud/ci/r39-cloud-live.cjs": {
+      "kind": "text",
+      "longLines": 10
+    },
+    "src/server/cloud/ci/r39-engine-browser.py": {
+      "kind": "text",
+      "longLines": 7
+    },
+    "src/server/cloud/ci/r40-client-browser.py": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/server/cloud/ci/r40-elimination-finish.cjs": {
+      "kind": "text",
+      "longLines": 7
+    },
+    "src/server/cloud/ci/r40-elimination-live.cjs": {
+      "kind": "text",
+      "longLines": 6
+    },
+    "src/server/cloud/ci/r41-cloud-matrix.cjs": {
+      "kind": "text",
+      "longLines": 11
+    },
+    "src/server/cloud/ci/r41-event-finish.cjs": {
+      "kind": "text",
+      "longLines": 8
+    },
+    "src/server/cloud/ci/r41-ghost-matrix.py": {
+      "kind": "text",
+      "longLines": 7
+    },
+    "src/server/cloud/ci/r41-host-matrix.cjs": {
+      "kind": "text",
+      "longLines": 3
+    },
+    "src/server/cloud/ci/r41-locales-browser.py": {
+      "kind": "text",
+      "longLines": 6
+    },
+    "src/server/cloud/ci/r42-career-browser.py": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/server/cloud/ci/r42-ghost-live.cjs": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/server/cloud/ci/r42-tests.cjs": {
+      "kind": "text",
+      "longLines": 9
+    },
+    "src/server/cloud/ci/r43-manual-restore-browser.py": {
+      "kind": "text",
+      "longLines": 6
+    },
+    "src/server/cloud/ci/r43-polish.cjs": {
+      "kind": "text",
+      "longLines": 7
+    },
+    "src/server/cloud/ci/rebuild-r23-from-repo.sh": {
+      "kind": "text",
+      "longLines": 251
+    },
+    "src/server/cloud/ci/rebuild-r40-server.sh": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/server/cloud/ci/rebuild-r42-cloud.sh": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/server/cloud/ci/run-r42-local.sh": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/server/cloud/ci/run-r43-local.sh": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/server/cloud/ci/verify-r43-stage.sh": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/server/cloud/extension/css/35-r28.css": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/server/cloud/extension/js/35-r28-core.js": {
+      "kind": "text",
+      "longLines": 15
+    },
+    "src/server/cloud/extension/js/36-r28-ui.js": {
+      "kind": "text",
+      "longLines": 26
+    },
+    "src/server/cloud/r29/assets/r29/avatars/00.svg": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/server/cloud/r29/assets/r29/avatars/01.svg": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/server/cloud/r29/assets/r29/avatars/02.svg": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/server/cloud/r29/assets/r29/avatars/03.svg": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/server/cloud/r29/assets/r29/avatars/04.svg": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/server/cloud/r29/assets/r29/avatars/05.svg": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/server/cloud/r29/assets/r29/avatars/06.svg": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/server/cloud/r29/assets/r29/avatars/07.svg": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/server/cloud/r29/assets/r29/avatars/08.svg": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/server/cloud/r29/assets/r29/avatars/09.svg": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/server/cloud/r29/assets/r29/avatars/10.svg": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/server/cloud/r29/assets/r29/avatars/11.svg": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/server/cloud/r29/assets/r29/avatars/12.svg": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/server/cloud/r29/assets/r29/avatars/13.svg": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/server/cloud/r29/assets/r29/avatars/14.svg": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/server/cloud/r29/assets/r29/avatars/15.svg": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/server/cloud/r29/css/37-r29.css": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/server/cloud/r29/js/37-r29-core.js": {
+      "kind": "text",
+      "longLines": 5
+    },
+    "src/server/cloud/r29/js/38-r29-ui.js": {
+      "kind": "text",
+      "longLines": 11
+    },
+    "src/server/cloud/r30/css/39-r30.css": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/server/cloud/r30/js/39-r30-core.js": {
+      "kind": "text",
+      "longLines": 6
+    },
+    "src/server/cloud/r30/js/40-r30-ui.js": {
+      "kind": "text",
+      "longLines": 9
+    },
+    "src/server/cloud/r33/css/46-r33.css": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/server/cloud/r33/js/46-r33-career.js": {
+      "kind": "text",
+      "longLines": 3
+    },
+    "src/server/cloud/r33/js/47-r33-ui.js": {
+      "kind": "text",
+      "longLines": 5
+    },
+    "src/server/cloud/r33/js/48-r33-offline.js": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/server/cloud/r33/js/49-r33-spectator.js": {
+      "kind": "text",
+      "longLines": 5
+    },
+    "src/server/cloud/r33/sw-r33.js": {
+      "kind": "text",
+      "longLines": 8
+    },
+    "src/server/cloud/r36/js/54-r36-ghost.js": {
+      "kind": "text",
+      "longLines": 3
+    },
+    "src/server/cloud/r36/server/replay-verifier.cjs": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/server/cloud/r37/assets/r37/liveries/lampo-ice-garage.webp": {
+      "kind": "binary",
+      "longLines": null,
+      "sha256": "cca3bd7028ef1be14ec7ca8ac67b362a22aab46b8e93a747f7793cc79ee3742e"
+    },
+    "src/server/cloud/r37/assets/r37/liveries/lampo-ice-preview.png": {
+      "kind": "binary",
+      "longLines": null,
+      "sha256": "3e5caac743e0d29809b365c209ed78a14538b470d2fc97e1c549c414b5fcf343"
+    },
+    "src/server/cloud/r37/assets/r37/liveries/lampo-ice-race.webp": {
+      "kind": "binary",
+      "longLines": null,
+      "sha256": "2443dde2e6585258311f2f3dde1cedea1dea08885abf5aa6e5c0dec8875eba32"
+    },
+    "src/server/cloud/r37/assets/r37/liveries/polvere-rally-garage.webp": {
+      "kind": "binary",
+      "longLines": null,
+      "sha256": "1642b8d75b68b7c3a3dc6c84129155ab7be36d483b4ab134c82003b86d11bd32"
+    },
+    "src/server/cloud/r37/assets/r37/liveries/polvere-rally-preview.png": {
+      "kind": "binary",
+      "longLines": null,
+      "sha256": "e418e7a78194fffec91d85f748e0a4e127130edabe071dbc97e5affe0a809041"
+    },
+    "src/server/cloud/r37/assets/r37/liveries/polvere-rally-race.webp": {
+      "kind": "binary",
+      "longLines": null,
+      "sha256": "dcd03d483c9fa6805c68238076f1d8828f55577cf2fe929adf32d190e9b40dd5"
+    },
+    "src/server/cloud/r37/assets/r37/liveries/scatto-black-gold-garage.webp": {
+      "kind": "binary",
+      "longLines": null,
+      "sha256": "651b18049717efb7c1b1a0a9bceac2e4115019475f25b4834c51f94fbf11c8a6"
+    },
+    "src/server/cloud/r37/assets/r37/liveries/scatto-black-gold-preview.png": {
+      "kind": "binary",
+      "longLines": null,
+      "sha256": "a4b205745ec82332f62675873dccc1e1c3cb31a1f4520bbe5af2b332753db051"
+    },
+    "src/server/cloud/r37/assets/r37/liveries/scatto-black-gold-race.webp": {
+      "kind": "binary",
+      "longLines": null,
+      "sha256": "87f1d2782734ed7886e359f8d4201c457c4c7faa246063481c3db8c0d7418a03"
+    },
+    "src/server/cloud/r37/assets/r37/liveries/tuono-sunset-garage.webp": {
+      "kind": "binary",
+      "longLines": null,
+      "sha256": "0227294e4c87d61655fbd73156b74595ed31b0fe881675200bd3b96c3e09e021"
+    },
+    "src/server/cloud/r37/assets/r37/liveries/tuono-sunset-preview.png": {
+      "kind": "binary",
+      "longLines": null,
+      "sha256": "e1f01c8d9869b78e4430ec40e0f7ee5c2cc1732faed42d94100e5184376793d2"
+    },
+    "src/server/cloud/r37/assets/r37/liveries/tuono-sunset-race.webp": {
+      "kind": "binary",
+      "longLines": null,
+      "sha256": "c15b44b0e1b49c2bfc05daa6ae2e2aa603b9d2e53c24186015956bf5a8ca1990"
+    },
+    "src/server/cloud/r37/js/55-r37-livery.js": {
+      "kind": "text",
+      "longLines": 11
+    },
+    "src/server/cloud/r37/server/livery.cjs": {
+      "kind": "text",
+      "longLines": 3
+    },
+    "src/server/cloud/r38/server/event-reward.cjs": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/server/cloud/r39/js/56-r39-input.js": {
+      "kind": "text",
+      "longLines": 3
+    },
+    "src/server/cloud/r39/js/57-r39-ghost.js": {
+      "kind": "text",
+      "longLines": 6
+    },
+    "src/server/cloud/r39/server/validate.cjs": {
+      "kind": "text",
+      "longLines": 5
+    },
+    "src/server/cloud/r41/js/58-r41-certified.js": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/server/cloud/r42/js/61-r42-ghost-policy.js": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/server/cloud/server-foundation/admin-web.cjs": {
+      "kind": "text",
+      "longLines": 3
+    },
+    "src/server/cloud/server-foundation/admin-web.html": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/server/cloud/server-foundation/admin.cjs": {
+      "kind": "text",
+      "longLines": 3
+    },
+    "src/server/cloud/server-foundation/career-backup.cjs": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/server/cloud/server-foundation/host-client.cjs": {
+      "kind": "text",
+      "longLines": 3
+    },
+    "src/server/cloud/server-foundation/http.cjs": {
+      "kind": "text",
+      "longLines": 26
+    },
+    "src/server/cloud/server-foundation/progression.cjs": {
+      "kind": "text",
+      "longLines": 26
+    },
+    "src/server/cloud/server-foundation/r45-career-core.js": {
+      "kind": "text",
+      "longLines": 20
+    },
+    "src/server/cloud/server-foundation/r45-career-proof-policy.cjs": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/server/cloud/server-foundation/r45-career-proof-seed.js": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/server/cloud/server-foundation/r45-career-proofs.cjs": {
+      "kind": "text",
+      "longLines": 22
+    },
+    "src/server/cloud/server-foundation/r45-certified-career.cjs": {
+      "kind": "text",
+      "longLines": 10
+    },
+    "src/server/cloud/server-foundation/r45-event-admin.cjs": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/server/cloud/server-foundation/r45-license-rules.cjs": {
+      "kind": "text",
+      "longLines": 3
+    },
+    "src/server/cloud/server-foundation/r45-licenses.cjs": {
+      "kind": "text",
+      "longLines": 11
+    },
+    "src/server/cloud/server-foundation/r45-moderation-cli.cjs": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/server/cloud/server-foundation/r45-moderation.cjs": {
+      "kind": "text",
+      "longLines": 8
+    },
+    "src/server/cloud/server-foundation/r45-ownership.cjs": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/server/cloud/server-foundation/r45-qualification-beta.json": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/server/cloud/server-foundation/r45-rewards.cjs": {
+      "kind": "text",
+      "longLines": 17
+    },
+    "src/server/cloud/server-foundation/r45-trial-events.cjs": {
+      "kind": "text",
+      "longLines": 11
+    },
+    "src/server/cloud/server-foundation/r45-weekly-scheduler.cjs": {
+      "kind": "text",
+      "longLines": 12
+    },
+    "src/server/cloud/server-foundation/race-bridge.cjs": {
+      "kind": "text",
+      "longLines": 13
+    },
+    "src/server/cloud/server-foundation/social.cjs": {
+      "kind": "text",
+      "longLines": 18
+    },
+    "src/server/race/README-R16C.md": {
+      "kind": "text",
+      "longLines": 6
+    },
+    "src/server/race/README-R22C.md": {
+      "kind": "text",
+      "longLines": 17
+    },
+    "src/server/race/README.md": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/server/race/durable-finish.cjs": {
+      "kind": "text",
+      "longLines": 8
+    },
+    "src/server/race/engine.cjs": {
+      "kind": "text",
+      "longLines": 26
+    },
+    "src/server/race/engine/js/ai/07c-race-driver-logic.js": {
+      "kind": "text",
+      "longLines": 30
+    },
+    "src/server/race/engine/js/core/06-game-legacy.js": {
+      "kind": "text",
+      "longLines": 427
+    },
+    "src/server/race/engine/js/core/25b-race-classification.js": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/server/race/engine/js/modes/10c-mode-elimination.js": {
+      "kind": "text",
+      "longLines": 11
+    },
+    "src/server/race/engine/js/modes/11b-race-flow.js": {
+      "kind": "text",
+      "longLines": 3
+    },
+    "src/server/race/engine/js/physics/07a-race-grid-logic.js": {
+      "kind": "text",
+      "longLines": 5
+    },
+    "src/server/race/engine/js/rendering/29c-sofa-loop-visuals.js": {
+      "kind": "text",
+      "longLines": 6
+    },
+    "src/server/race/engine/js/tracks/16b-desk-drift-rules.js": {
+      "kind": "text",
+      "longLines": 42
+    },
+    "src/server/race/engine/manifest.json": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/server/race/engine/version.txt": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/server/race/event-catalog.cjs": {
+      "kind": "text",
+      "longLines": 6
+    },
+    "src/server/race/event-reward.cjs": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/server/race/event-runtime.cjs": {
+      "kind": "text",
+      "longLines": 6
+    },
+    "src/server/race/host-client.cjs": {
+      "kind": "text",
+      "longLines": 3
+    },
+    "src/server/race/load-r16c.cjs": {
+      "kind": "text",
+      "longLines": 19
+    },
+    "src/server/race/load-r45-c7.cjs": {
+      "kind": "text",
+      "longLines": 21
+    },
+    "src/server/race/load-r45-c9.cjs": {
+      "kind": "text",
+      "longLines": 21
+    },
+    "src/server/race/package.json": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/server/race/public-vote.js": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/server/race/r45-automation-review.cjs": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/server/race/r45-career-outbox.cjs": {
+      "kind": "text",
+      "longLines": 5
+    },
+    "src/server/race/r45-career-proof-worker.cjs": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/server/race/r45-grid.cjs": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/server/race/r45-license-rules.cjs": {
+      "kind": "text",
+      "longLines": 3
+    },
+    "src/server/race/r45-license-worker.cjs": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/server/race/r45-moderation-outbox.cjs": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/server/race/r45-paced-loop.cjs": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/server/race/r45-rc12-engine-patch.cjs": {
+      "kind": "text",
+      "longLines": 10
+    },
+    "src/server/race/r45-room-pump.cjs": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/server/race/r45-trial-verifier.cjs": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/server/race/ranked-runtime.cjs": {
+      "kind": "text",
+      "longLines": 7
+    },
+    "src/server/race/server.js": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/server/race/service/admission.cjs": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/server/race/service/certified-career.cjs": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/server/race/service/http-endpoints.cjs": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/server/race/service/messages.cjs": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/server/race/service/race-lifecycle.cjs": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/server/race/service/ranked-events.cjs": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/server/race/service/rooms-and-queue.cjs": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/server/race/service/scheduler.cjs": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/server/race/service/snapshots-and-network.cjs": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/server/race/snapshot-binary-fast.cjs": {
+      "kind": "text",
+      "longLines": 6
+    },
+    "src/server/race/snapshot-binary.js": {
+      "kind": "text",
+      "longLines": 6
+    },
+    "src/server/race/snapshot-wire.js": {
+      "kind": "text",
+      "longLines": 10
+    },
+    "src/server/race/test.html": {
+      "kind": "text",
+      "longLines": 9
+    },
+    "src/server/race/verify-balance.cjs": {
+      "kind": "text",
+      "longLines": 5
+    },
+    "src/server/race/verify-binary.cjs": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/server/race/verify-circuits.cjs": {
+      "kind": "text",
+      "longLines": 13
+    },
+    "src/server/race/verify-fix22.cjs": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/server/race/verify-garden.cjs": {
+      "kind": "text",
+      "longLines": 11
+    },
+    "src/server/race/verify-host.cjs": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/server/race/verify-public.cjs": {
+      "kind": "text",
+      "longLines": 8
+    },
+    "src/server/race/verify-r22c.cjs": {
+      "kind": "text",
+      "longLines": 5
+    },
+    "src/server/race/verify-r22c1.cjs": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/server/race/verify.test.cjs": {
+      "kind": "text",
+      "longLines": 15
+    },
+    "src/server/race/ws-lite.js": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/shared/ai/engine+main+r22d/07e-racing-intelligence.js": {
+      "kind": "text",
+      "longLines": 12
+    },
+    "src/shared/ai/engine+main+r22d/09a-race-cpu-logic.js": {
+      "kind": "text",
+      "longLines": 8
+    },
+    "src/shared/ai/legacy-online+main+r22d/14a-cpu-diagnostics.js": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/shared/audio/main+r22d/05-audio.js": {
+      "kind": "text",
+      "longLines": 120
+    },
+    "src/shared/core/engine+legacy-online+main+r22d/09b-race-oil-logic.js": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/shared/core/engine+legacy-online/18-diagnostics-history.js": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/shared/core/engine+main+r22d/01-core.js": {
+      "kind": "text",
+      "longLines": 38
+    },
+    "src/shared/core/engine+main+r22d/07b-race-powerups-logic.js": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/shared/core/engine+main+r22d/08a-race-progress-logic.js": {
+      "kind": "text",
+      "longLines": 8
+    },
+    "src/shared/core/engine+main+r22d/08b-race-timing-logic.js": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/core/engine+main+r22d/09c-race-pickup-logic.js": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/shared/core/engine+main+r22d/15b-box-biliardo-rules.js": {
+      "kind": "text",
+      "longLines": 33
+    },
+    "src/shared/core/engine+main+r22d/17b-bagno-sprint-rules.js": {
+      "kind": "text",
+      "longLines": 41
+    },
+    "src/shared/core/engine+main+r22d/19-environment-events/01-environment-configuration.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/core/engine+main+r22d/19-environment-events/02-event-definitions.jsfrag": {
+      "kind": "text",
+      "longLines": 8
+    },
+    "src/shared/core/engine+main+r22d/19-environment-events/03-traffic-scheduling.jsfrag": {
+      "kind": "text",
+      "longLines": 5
+    },
+    "src/shared/core/engine+main+r22d/19-environment-events/04-initialization.jsfrag": {
+      "kind": "text",
+      "longLines": 5
+    },
+    "src/shared/core/engine+main+r22d/19-environment-events/05-garden-scheduling.jsfrag": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/shared/core/engine+main+r22d/19-environment-events/06-fixed-step.jsfrag": {
+      "kind": "text",
+      "longLines": 16
+    },
+    "src/shared/core/engine+main+r22d/19-environment-events/07-impact-and-capture.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/core/engine+main+r22d/19-environment-events/08-zones-and-effects.jsfrag": {
+      "kind": "text",
+      "longLines": 13
+    },
+    "src/shared/core/engine+main+r22d/19-environment-events/09-ai-rendering-and-network.jsfrag": {
+      "kind": "text",
+      "longLines": 33
+    },
+    "src/shared/core/engine+main+r22d/19-environment-events/10-public-api.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/core/engine+main+r22d/20-garage-grid.js": {
+      "kind": "text",
+      "longLines": 84
+    },
+    "src/shared/core/engine+main+r22d/28-market-rush.js": {
+      "kind": "text",
+      "longLines": 58
+    },
+    "src/shared/core/engine+main+r22d/29b-sofa-loop-rules.js": {
+      "kind": "text",
+      "longLines": 41
+    },
+    "src/shared/core/legacy-online+main+r22d/10-legends-hidden.js": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/shared/core/legacy-online+main+r22d/11-patch54-audit.js": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/core/legacy-online+main+r22d/13-lampo-style-audit.js": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/core/legacy-online+main+r22d/25b-race-classification.js": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/shared/core/legacy-online+main+r22d/26-r16b2-immersive.js": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/shared/core/main+r22d/18-diagnostics-history.js": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/shared/core/main+r22d/37-r29-core.js": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/shared/core/main+r22d/41-r31-config.js": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/shared/core/main+r22d/49-r33-spectator.js": {
+      "kind": "text",
+      "longLines": 5
+    },
+    "src/shared/core/main+r22d/r45-driver-identity.js": {
+      "kind": "text",
+      "longLines": 3
+    },
+    "src/shared/diagnostics/perf-metrics/empty-perf.jsfrag": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/shared/diagnostics/perf-metrics/public-car.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/diagnostics/perf-metrics/record-and-summarize.jsfrag": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/shared/localization/i18n-common/01-preamble.jsfrag": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/shared/localization/i18n-common/02-italian.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/localization/i18n-common/03-english.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/localization/i18n-common/04-spanish.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/localization/i18n-common/05-common-extensions.jsfrag": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/shared/localization/i18n-common/06-german.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/localization/i18n-common/07-french.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/localization/i18n-common/08-portuguese.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/localization/i18n-common/09-language-storage.jsfrag": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/shared/localization/i18n-common/10-vehicle-descriptions.jsfrag": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/shared/localization/i18n-common/11-controls.jsfrag": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/shared/localization/i18n-common/12-r41-ui.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/localization/i18n-common/13-tutorial-lessons.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/localization/i18n-common/14-sync-ui.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/localization/i18n-common/15-translation-adapters.jsfrag": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/shared/localization/i18n-common/16-settings-labels.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/localization/i18n-common/17-public-api.jsfrag": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/shared/localization/main+r22d/r45-localization/01-rewards-and-rankings.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/localization/main+r22d/r45-localization/02-time-trial-and-events.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/localization/main+r22d/r45-localization/03-career-sync.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/localization/main+r22d/r45-localization/04-public-api.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/modes/engine+legacy-online+main+r22d/10d-trial-session.js": {
+      "kind": "text",
+      "longLines": 11
+    },
+    "src/shared/modes/legacy-online+main+r22d/10a-mode-race.js": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/shared/modes/legacy-online+r22d/10c-mode-elimination.js": {
+      "kind": "text",
+      "longLines": 10
+    },
+    "src/shared/online/engine+legacy-online/21-online-netcode.js": {
+      "kind": "text",
+      "longLines": 18
+    },
+    "src/shared/online/main+r22d/r45-availability.js": {
+      "kind": "text",
+      "longLines": 5
+    },
+    "src/shared/physics/engine+main+r22d/07d-race-safety-logic.js": {
+      "kind": "text",
+      "longLines": 28
+    },
+    "src/shared/physics/engine+main+r22d/09d-race-collision-logic.js": {
+      "kind": "text",
+      "longLines": 15
+    },
+    "src/shared/rendering/legacy-online+main+r22d/06a-game-draw-utils.js": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/shared/rendering/legacy-online+main+r22d/06c-game-effects-visuals.js": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/shared/rendering/legacy-online+main+r22d/06g-game-canvas-primitives.js": {
+      "kind": "text",
+      "longLines": 3
+    },
+    "src/shared/rendering/legacy-online+main+r22d/06i-game-hud-visuals.js": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/shared/rendering/legacy-online+main+r22d/12-patch56-visual-audit.js": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/rendering/legacy-online+r22d/15a-box-biliardo-visuals.js": {
+      "kind": "text",
+      "longLines": 16
+    },
+    "src/shared/rendering/main+r22d/04-assets.js": {
+      "kind": "text",
+      "longLines": 24
+    },
+    "src/shared/rendering/main+r22d/06b-game-results-visuals.js": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/shared/rendering/main+r22d/06h-game-minimap-visuals.js": {
+      "kind": "text",
+      "longLines": 11
+    },
+    "src/shared/rendering/main+r22d/29c-sofa-loop-visuals.js": {
+      "kind": "text",
+      "longLines": 6
+    },
+    "src/shared/rendering/main+r22d/r45-race-markers.js": {
+      "kind": "text",
+      "longLines": 11
+    },
+    "src/shared/rewards/r45-reward-catalog.js": {
+      "kind": "text",
+      "longLines": 5
+    },
+    "src/shared/styles/legacy-online+main+r22d/01-elimination.css": {
+      "kind": "text",
+      "longLines": 3
+    },
+    "src/shared/styles/legacy-online+main+r22d/02-online-preview.css": {
+      "kind": "text",
+      "longLines": 7
+    },
+    "src/shared/styles/legacy-online+main+r22d/03-career.css": {
+      "kind": "text",
+      "longLines": 7
+    },
+    "src/shared/styles/legacy-online+main+r22d/04-compact-landscape.css": {
+      "kind": "text",
+      "longLines": 6
+    },
+    "src/shared/styles/legacy-online+main+r22d/05-layout-elimination-v41.css": {
+      "kind": "text",
+      "longLines": 8
+    },
+    "src/shared/styles/legacy-online+main+r22d/06-garage-layout-v42.css": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/shared/styles/legacy-online+main+r22d/07-garage-readability-v43.css": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/shared/styles/legacy-online+main+r22d/08-garage-six-stats-v45.css": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/shared/styles/legacy-online+main+r22d/09-menu-icons-v61.css": {
+      "kind": "text",
+      "longLines": 3
+    },
+    "src/shared/styles/legacy-online+main+r22d/10-icons-consistency-v64.css": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/shared/styles/legacy-online+main+r22d/11-menu-alignment-v65.css": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/shared/styles/legacy-online+main+r22d/12-menu-settings-cursor-v66.css": {
+      "kind": "text",
+      "longLines": 14
+    },
+    "src/shared/styles/legacy-online+main+r22d/13-ui-mode-cursor-v67.css": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/styles/legacy-online+main+r22d/14-track-selection-v68.css": {
+      "kind": "text",
+      "longLines": 33
+    },
+    "src/shared/styles/legacy-online+main+r22d/15-unified-icons-v69.css": {
+      "kind": "text",
+      "longLines": 5
+    },
+    "src/shared/styles/legacy-online+main+r22d/16-loading-style.css": {
+      "kind": "text",
+      "longLines": 5
+    },
+    "src/shared/styles/legacy-online+main+r22d/17-roster.css": {
+      "kind": "text",
+      "longLines": 10
+    },
+    "src/shared/styles/legacy-online+main+r22d/18-roster-design.css": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/shared/styles/legacy-online+main+r22d/19-loading-polish.css": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/shared/styles/legacy-online+main+r22d/20-unified-menu-actions.css": {
+      "kind": "text",
+      "longLines": 38
+    },
+    "src/shared/styles/legacy-online+main+r22d/21-r15m10-settings-track.css": {
+      "kind": "text",
+      "longLines": 3
+    },
+    "src/shared/styles/legacy-online+main+r22d/22-r15m12-settings-arcade.css": {
+      "kind": "text",
+      "longLines": 22
+    },
+    "src/shared/styles/legacy-online+main+r22d/23-r15m13-mode-arcade.css": {
+      "kind": "text",
+      "longLines": 9
+    },
+    "src/shared/styles/legacy-online+main+r22d/24-r15m14-classification.css": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/shared/styles/legacy-online+main+r22d/25-r15m16-loading-safearea.css": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/shared/styles/legacy-online+main+r22d/26-r16b-online.css": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/shared/styles/legacy-online+main+r22d/27-r16b1.css": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/shared/styles/legacy-online+main+r22d/28-r16b2-immersive.css": {
+      "kind": "text",
+      "longLines": 3
+    },
+    "src/shared/styles/main+r22d/00-core/01-base.cssfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/styles/main+r22d/00-core/02-arcade-ui.cssfrag": {
+      "kind": "text",
+      "longLines": 16
+    },
+    "src/shared/styles/main+r22d/00-core/03-retro-selection.cssfrag": {
+      "kind": "text",
+      "longLines": 47
+    },
+    "src/shared/styles/main+r22d/00-core/04-garage-and-menu.cssfrag": {
+      "kind": "text",
+      "longLines": 15
+    },
+    "src/shared/styles/main+r22d/00-core/05-violet-showroom.cssfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/styles/main+r22d/00-core/06-compact-options-and-splash.cssfrag": {
+      "kind": "text",
+      "longLines": 3
+    },
+    "src/shared/styles/main+r22d/00-core/07-items-and-orientation.cssfrag": {
+      "kind": "text",
+      "longLines": 6
+    },
+    "src/shared/styles/main+r22d/00-core/08-loading-and-results.cssfrag": {
+      "kind": "text",
+      "longLines": 17
+    },
+    "src/shared/styles/main+r22d/00-core/09-hud-and-pause.cssfrag": {
+      "kind": "text",
+      "longLines": 3
+    },
+    "src/shared/styles/main+r22d/00-core/10-garage-stats-and-results.cssfrag": {
+      "kind": "text",
+      "longLines": 8
+    },
+    "src/shared/styles/main+r22d/00-core/11-touch-and-hud.cssfrag": {
+      "kind": "text",
+      "longLines": 7
+    },
+    "src/shared/styles/main+r22d/00-core/12-safe-area-and-final-hud.cssfrag": {
+      "kind": "text",
+      "longLines": 21
+    },
+    "src/shared/styles/main+r22d/29-r17-intro.css": {
+      "kind": "text",
+      "longLines": 14
+    },
+    "src/shared/styles/main+r22d/30-career-edition.css": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/styles/main+r22d/37-r29.css": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/shared/styles/main+r22d/46-r33.css": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/shared/styles/main+r22d/r45-rewards.css": {
+      "kind": "text",
+      "longLines": 7
+    },
+    "src/shared/styles/main+r22d/rc25-ui-polish/01-palette-and-actions.cssfrag": {
+      "kind": "text",
+      "longLines": 12
+    },
+    "src/shared/styles/main+r22d/rc25-ui-polish/02-dialogs-and-navigation.cssfrag": {
+      "kind": "text",
+      "longLines": 8
+    },
+    "src/shared/styles/main+r22d/rc25-ui-polish/03-pickers-and-orientation.cssfrag": {
+      "kind": "text",
+      "longLines": 9
+    },
+    "src/shared/styles/main+r22d/rc25-ui-polish/04-online-dialogs.cssfrag": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/shared/styles/main+r22d/rc25-ui-polish/05-responsive-and-loading.cssfrag": {
+      "kind": "text",
+      "longLines": 8
+    },
+    "src/shared/styles/main+r22d/rc25-ui-polish/06-missions-and-navigation.cssfrag": {
+      "kind": "text",
+      "longLines": 9
+    },
+    "src/shared/styles/main+r22d/rc25-ui-polish/07-rc39-menu-polish.cssfrag": {
+      "kind": "text",
+      "longLines": 29
+    },
+    "src/shared/styles/main+r22d/rc25-ui-polish/08-preferences-and-rewards.cssfrag": {
+      "kind": "text",
+      "longLines": 22
+    },
+    "src/shared/styles/main+r22d/rc25-ui-polish/09-preferences-and-drop.cssfrag": {
+      "kind": "text",
+      "longLines": 12
+    },
+    "src/shared/styles/main+r22d/rc25-ui-polish/10-landscape-and-modal-grid.cssfrag": {
+      "kind": "text",
+      "longLines": 14
+    },
+    "src/shared/styles/main+r22d/rc25-ui-polish/11-typography.cssfrag": {
+      "kind": "text",
+      "longLines": 31
+    },
+    "src/shared/styles/main+r22d/rc25-ui-polish/12-settings-picker.cssfrag": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/shared/styles/main+r22d/rc25-ui-polish/13-online-and-results.cssfrag": {
+      "kind": "text",
+      "longLines": 6
+    },
+    "src/shared/styles/main+r22d/rc25-ui-polish/14-fix19-navigation.cssfrag": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/shared/styles/r44-common/01-unification.cssfrag": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/shared/styles/r44-common/02-surroundings.cssfrag": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/shared/styles/r44-common/03-option-vocabulary.cssfrag": {
+      "kind": "text",
+      "longLines": 3
+    },
+    "src/shared/styles/r44-common/04-actions-and-dialogs.cssfrag": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/shared/styles/r44-common/05-car-picker.cssfrag": {
+      "kind": "text",
+      "longLines": 8
+    },
+    "src/shared/styles/r44-common/06-final-palette.cssfrag": {
+      "kind": "text",
+      "longLines": 10
+    },
+    "src/shared/tracks/engine+legacy-online+main+r22d/27a-garden-paving/01-curbs.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/tracks/engine+legacy-online+main+r22d/27a-garden-paving/02-paving.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/tracks/engine+main+r22d/15-box-biliardo-track.js": {
+      "kind": "text",
+      "longLines": 15
+    },
+    "src/shared/tracks/engine+main+r22d/16-desk-drift-track.js": {
+      "kind": "text",
+      "longLines": 22
+    },
+    "src/shared/tracks/engine+main+r22d/17-bagno-sprint-track.js": {
+      "kind": "text",
+      "longLines": 17
+    },
+    "src/shared/tracks/engine+main+r22d/27-garden-track.js": {
+      "kind": "text",
+      "longLines": 18
+    },
+    "src/shared/tracks/engine+main+r22d/27b-garden-rules.js": {
+      "kind": "text",
+      "longLines": 12
+    },
+    "src/shared/tracks/engine+main+r22d/27c-garden-engine-adapter.js": {
+      "kind": "text",
+      "longLines": 57
+    },
+    "src/shared/tracks/engine+main+r22d/29-sofa-loop-track/01-metadata.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/tracks/engine+main+r22d/29-sofa-loop-track/02-geometry.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/tracks/engine+main+r22d/29-sofa-loop-track/03-sections-and-pickups.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/tracks/engine+main+r22d/29-sofa-loop-track/04-surfaces-and-shortcut.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/tracks/engine+main+r22d/29-sofa-loop-track/05-props.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/tracks/engine+main+r22d/29-sofa-loop-track/06-events-and-layout.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/tracks/engine+main+r22d/29-sofa-loop-track/07-public-api.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/tracks/engine+main+r22d/30-season-tracks/01-preamble.jsfrag": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/shared/tracks/engine+main+r22d/30-season-tracks/02-playroom-panic-metadata.jsfrag": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/shared/tracks/engine+main+r22d/30-season-tracks/03-playroom-panic-geometry.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/tracks/engine+main+r22d/30-season-tracks/04-playroom-panic-shortcuts.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/tracks/engine+main+r22d/30-season-tracks/05-playroom-panic-props.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/tracks/engine+main+r22d/30-season-tracks/06-playroom-panic-events-and-settings.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/tracks/engine+main+r22d/30-season-tracks/07-laundry-slide-metadata.jsfrag": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/shared/tracks/engine+main+r22d/30-season-tracks/08-laundry-slide-geometry.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/tracks/engine+main+r22d/30-season-tracks/09-laundry-slide-shortcuts.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/tracks/engine+main+r22d/30-season-tracks/10-laundry-slide-props.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/tracks/engine+main+r22d/30-season-tracks/11-laundry-slide-events-and-settings.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/tracks/engine+main+r22d/30-season-tracks/12-terrazza-veloce-metadata.jsfrag": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/shared/tracks/engine+main+r22d/30-season-tracks/13-terrazza-veloce-geometry.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/tracks/engine+main+r22d/30-season-tracks/14-terrazza-veloce-shortcuts.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/tracks/engine+main+r22d/30-season-tracks/15-terrazza-veloce-props.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/tracks/engine+main+r22d/30-season-tracks/16-terrazza-veloce-events-and-settings.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/tracks/engine+main+r22d/30-season-tracks/17-lab-finale-metadata.jsfrag": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/shared/tracks/engine+main+r22d/30-season-tracks/18-lab-finale-geometry.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/tracks/engine+main+r22d/30-season-tracks/19-lab-finale-shortcuts.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/tracks/engine+main+r22d/30-season-tracks/20-lab-finale-props.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/tracks/engine+main+r22d/30-season-tracks/21-lab-finale-events-and-settings.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/tracks/engine+main+r22d/30-season-tracks/22-public-api.jsfrag": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/shared/tracks/engine+main+r22d/30b-season-rules/01-geometry-and-shortcut-registry.jsfrag": {
+      "kind": "text",
+      "longLines": 14
+    },
+    "src/shared/tracks/engine+main+r22d/30b-season-rules/02-route-verification.jsfrag": {
+      "kind": "text",
+      "longLines": 13
+    },
+    "src/shared/tracks/engine+main+r22d/30b-season-rules/03-surfaces-and-ramp-pose.jsfrag": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/shared/tracks/engine+main+r22d/30b-season-rules/04-props-and-collisions.jsfrag": {
+      "kind": "text",
+      "longLines": 5
+    },
+    "src/shared/tracks/engine+main+r22d/30b-season-rules/05-playroom-events.jsfrag": {
+      "kind": "text",
+      "longLines": 16
+    },
+    "src/shared/tracks/engine+main+r22d/30b-season-rules/06-laundry-events.jsfrag": {
+      "kind": "text",
+      "longLines": 5
+    },
+    "src/shared/tracks/engine+main+r22d/30b-season-rules/07-terrace-events.jsfrag": {
+      "kind": "text",
+      "longLines": 6
+    },
+    "src/shared/tracks/engine+main+r22d/30b-season-rules/08-chemical-events.jsfrag": {
+      "kind": "text",
+      "longLines": 14
+    },
+    "src/shared/tracks/engine+main+r22d/30b-season-rules/09-cpu-driving.jsfrag": {
+      "kind": "text",
+      "longLines": 19
+    },
+    "src/shared/tracks/engine+main+r22d/30b-season-rules/10-network-snapshots.jsfrag": {
+      "kind": "text",
+      "longLines": 7
+    },
+    "src/shared/tracks/engine+main+r22d/30b-season-rules/11-public-api.jsfrag": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/shared/tracks/legacy-online+main+r22d/06e-game-obstacle-visuals.js": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/shared/tracks/main+r22d/06d-game-circuit-visuals.js": {
+      "kind": "text",
+      "longLines": 28
+    },
+    "src/shared/tracks/main+r22d/16a-desk-drift-visuals.js": {
+      "kind": "text",
+      "longLines": 19
+    },
+    "src/shared/tracks/main+r22d/16b-desk-drift-rules.js": {
+      "kind": "text",
+      "longLines": 41
+    },
+    "src/shared/tracks/main+r22d/22-prop-art-r10.js": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/shared/tracks/main+r22d/27d-garden-art.js": {
+      "kind": "text",
+      "longLines": 37
+    },
+    "src/shared/tracks/main+r22d/27e-garden-visuals.js": {
+      "kind": "text",
+      "longLines": 45
+    },
+    "src/shared/ui/legacy-online+main+r22d/14-aero-build-audit.js": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/ui/main+r22d/r45-rewards-ui/01-panel-and-api.jsfrag": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/shared/ui/main+r22d/r45-rewards-ui/02-chest-art-standard.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/ui/main+r22d/r45-rewards-ui/03-chest-art-rare.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/ui/main+r22d/r45-rewards-ui/04-chest-art-elite.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/ui/main+r22d/r45-rewards-ui/05-effect-preview-and-reveal.jsfrag": {
+      "kind": "text",
+      "longLines": 2
+    },
+    "src/shared/ui/main+r22d/r45-rewards-ui/06-collection.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/ui/main+r22d/r45-rewards-ui/07-rewards-and-opening.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/ui/main+r22d/r45-rewards-ui/08-daily-weekly-missions.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/ui/main+r22d/r45-rewards-ui/09-mode-missions.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/ui/main+r22d/r45-rewards-ui/10-drop-display-and-trial.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/ui/main+r22d/r45-rewards-ui/11-exchange-shop.jsfrag": {
+      "kind": "text",
+      "longLines": 4
+    },
+    "src/shared/ui/main+r22d/r45-rewards-ui/12-weekly-ranking.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/ui/main+r22d/r45-rewards-ui/13-garage-liveries.jsfrag": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/ui/main+r22d/r45-rewards-ui/14-public-api.jsfrag": {
+      "kind": "text",
+      "longLines": 0
+    },
+    "src/shared/ui/main+r22d/rc25-ui-polish.js": {
+      "kind": "text",
+      "longLines": 19
+    },
+    "src/shared/vehicles/engine+main+r22d/25-r15m14-sizing.js": {
+      "kind": "text",
+      "longLines": 1
+    },
+    "src/shared/vehicles/legacy-online+main+r22d/03-vehicle-art.js": {
+      "kind": "text",
+      "longLines": 5
+    },
+    "src/shared/vehicles/legacy-online+main+r22d/24-showroom-r15i.js": {
+      "kind": "text",
+      "longLines": 3
+    },
+    "src/shared/vehicles/main+r22d/06f-game-vehicle-visuals.js": {
+      "kind": "text",
+      "longLines": 19
+    },
+    "src/shared/vehicles/main+r22d/07-vehicle-roster.js": {
+      "kind": "text",
+      "longLines": 18
+    },
+    "src/shared/vehicles/main+r22d/23-vehicle-art-70.js": {
+      "kind": "text",
+      "longLines": 13
+    },
+    "src/shared/vehicles/main+r22d/55-r37-livery.js": {
+      "kind": "text",
+      "longLines": 13
+    }
+  }
+}

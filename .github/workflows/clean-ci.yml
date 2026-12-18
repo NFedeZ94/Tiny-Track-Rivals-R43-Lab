@@ -19,9 +19,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Source line-length gate
+        run: npm run check:lines
       - run: python -m pip install playwright==1.57.0
       - run: python -m playwright install --with-deps chromium
       - run: bash scripts/validate.sh
+      - name: Existing online clock tests
+        run: node --test tests/online/clock-invariants.test.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

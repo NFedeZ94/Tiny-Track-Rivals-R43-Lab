@@ -260,23 +260,62 @@ with tempfile.TemporaryDirectory(prefix='rc25-ui-only-') as tmp:
 
      joined=live.evaluate('''async code=>{
       const post=async(route,body={},session)=>{const r=await fetch('/v1/'+route,{method:'POST',headers:{'Content-Type':'application/json',...(session?{Authorization:'Bearer '+session}:{})},body:JSON.stringify(body)});if(!r.ok)throw Error(route+' '+r.status);return (await r.json()).data;};
-      window.__rc38Rivals=[];return Promise.all(Array.from({length:7},async(_,i)=>{const account=await post('register',{name:'RC39 Rival '+(i+1),cosmetic:{avatar:13}}),ticket=await post('race/ticket',{},account.session);
-      return new Promise((resolve,reject)=>{const ws=new WebSocket('ws://'+location.host+'/ws-r16');let seq=0,timer=null;const send=d=>ws.send(JSON.stringify({...d,ruleset:'R45-DRIVING-C6'}));const timeout=setTimeout(()=>{ws.close();reject(Error('rival join timeout'));},12000);const rival={ws,errors:[]};window.__rc38Rivals.push(rival);ws.onerror=()=>{clearTimeout(timeout);reject(Error('rival websocket'));};ws.onclose=()=>{clearTimeout(timeout);clearInterval(timer);};ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.type==='hello')send({type:'join',code,car:0,ticket:ticket.ticket});if(m.type==='joined'){send({type:'ready',ready:true});clearTimeout(timeout);resolve({slot:m.slot});}if(m.type==='start'){seq=0;send({type:'loaded',track:m.track});}if(m.type==='all_loaded'&&!timer)timer=setInterval(()=>{if(ws.readyState===1)send({type:'input',seq:++seq,steer:0,gas:true,brake:false});},50);if(m.type==='error')rival.errors.push(m.message);}catch(e){rival.errors.push(String(e));}};});}));
+      window.__rc38Rivals=[];window.__rc38RivalSteer=-1;return Promise.all(Array.from({length:7},async(_,i)=>{const account=await post('register',{name:'RC39 Rival '+(i+1),cosmetic:{avatar:13}}),ticket=await post('race/ticket',{},account.session);
+      return new Promise((resolve,reject)=>{const ws=new WebSocket('ws://'+location.host+'/ws-r16');let seq=0,timer=null;const send=d=>ws.send(JSON.stringify({...d,ruleset:'R45-DRIVING-C6'}));const timeout=setTimeout(()=>{ws.close();reject(Error('rival join timeout'));},12000);const rival={ws,errors:[]};window.__rc38Rivals.push(rival);ws.onerror=()=>{clearTimeout(timeout);reject(Error('rival websocket'));};ws.onclose=()=>{clearTimeout(timeout);clearInterval(timer);};ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.type==='hello')send({type:'join',code,car:0,ticket:ticket.ticket});if(m.type==='joined'){send({type:'ready',ready:true});clearTimeout(timeout);resolve({slot:m.slot});}if(m.type==='start'){seq=0;send({type:'loaded',track:m.track});}if(m.type==='all_loaded'&&!timer)timer=setInterval(()=>{if(ws.readyState===1)send({type:'input',seq:++seq,steer:window.__rc38RivalSteer,gas:true,brake:false});},50);if(m.type==='error')rival.errors.push(m.message);}catch(e){rival.errors.push(String(e));}};});}));
      }''',code);assert len(joined)==7 and len({x['slot'] for x in joined})==7
      live.wait_for_function("[...document.querySelectorAll('#onlineMembers .online-member>b')].filter(e=>e.textContent.includes('RC39 Rival')).length===7")
      check('RC39 eight real nickname rows have visible text',live.locator('#onlineMembers .online-member:not(.r45-cpu-member)>b').evaluate_all("a=>a.length===8&&a.every(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>15&&r.height>0&&s.visibility==='visible'&&s.display!=='none'&&s.opacity!=='0'})"))
      check('RC39 own name near avatar',live.locator('.rc39-header-pilot .rc39-pilot-name').evaluate("e=>e.textContent==='UiPilot'&&e.getBoundingClientRect().width>10"))
      live.locator('#onlineReady').click();live.locator('#onlineStart:enabled').wait_for(state='visible',timeout=15000);live.locator('#onlineStart').click()
-     # Same mandatory conditions as FIX12; sample them independently, even on failure.
+     # Real simulation, one deadline. Only the seven test drivers change direction.
+     # They turn left at lights-out while the browser car keeps going straight.
      probe=Path(__file__).with_name('race-gate-probe.js').read_text()
+     observe="""first => {
+       const passed=("""+probe+""")();
+       const row=window.__rc39GateTrace.at(-1), gates=row.gates;
+       const cars=window.TTRDebug?.getCars?.()??[];
+       const me=cars.find(c=>c.id===row.slot);
+       row.phase=first?'prediction':'eight';
+       row.grid=window.TTROnlineDebug?.state()?.gridSlots?.[row.slot]??null;
+       row.cars=cars.length;
+       row.nearestRendered=me&&cars.length===8
+         ? Math.min(...cars.filter(c=>c!==me).map(c=>Math.hypot(c.x-me.x,c.y-me.y))) : null;
+       const eight=me && cars.length===8 && new Set(cars.map(c=>c.id)).size===8 &&
+         Number.isFinite(row.nearestRendered) && row.rivalStates.length===7 &&
+         row.rivalStates.every(x=>x===WebSocket.OPEN) && row.rivalErrors.every(x=>x.length===0);
+       if(!eight) return false;
+       if(!first){
+         if(!(gates.race && gates.connected && gates.loaded && gates.snapshots &&
+              gates.frames && gates.ack && gates.finite)) return false;
+       }else{
+         // The unchanged probe must now pass all eight conditions at once.
+         // Displayed distance is additional evidence, never a proxy for prediction.
+         if(!passed || row.nearestRendered<180 || row.slot!==first.slot ||
+            row.snapshots<=first.snapshots || row.frames<=first.frames || row.ack<=first.ack) return false;
+       }
+       return {phase:row.phase,ms:row.ms,slot:row.slot,grid:row.grid,cars:row.cars,
+               snapshots:row.snapshots,frames:row.frames,ack:row.ack,
+               nearestRendered:row.nearestRendered,gates,pass:passed};
+     }"""
      live.evaluate("()=>{window.__rc39GateTrace=[]}")
      gate_started=time.monotonic()
+     phases={}
      try:
-      live.wait_for_function(probe,polling=100,timeout=60000)
+      first=live.wait_for_function(observe,arg=None,polling=100,timeout=60000).json_value()
+      first['runningPlayers']=get('/health')['runningPlayers']
+      phases['eight']=first
+      check('FIX2 eight live participants with advancing race data',first['runningPlayers']==8)
+      remaining=60000-int((time.monotonic()-gate_started)*1000)
+      if remaining<=0:raise TimeoutError('No time left for local prediction')
+      clear=live.wait_for_function(observe,arg=first,polling=100,timeout=remaining).json_value()
+      clear['runningPlayers']=get('/health')['runningPlayers']
+      phases['prediction']=clear
+      check('FIX2 original prediction gate on a clear stretch with all eight connected',
+            clear['runningPlayers']==8 and clear['pass'] and clear['gates']['prediction'] and clear['nearestRendered']>=180)
      finally:
-      diagnostic={'elapsedSec':round(time.monotonic()-gate_started,3)}
+      diagnostic={'elapsedSec':round(time.monotonic()-gate_started,3),'phases':phases}
       try:
-       samples=live.evaluate("()=>window.__rc39GateTrace||[]")
+       samples=live.evaluate("()=>{window.__rc38RivalSteer=0;return window.__rc39GateTrace||[];}")
        diagnostic['samples']=samples
        if samples:
         diagnostic['last']=samples[-1]
