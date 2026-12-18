@@ -2,16 +2,25 @@
  * No authoritative game state is written here. All times are monotonic ms. */
 (()=>{'use strict';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), angle=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
+// RETE-R1: rivals in ordinary driving may be extrapolated up to 180 ms past the newest snapshot (was 100),
+// so a short TCP stall keeps them moving instead of freezing. Special states keep 35 ms; the local car is unchanged.
+const REMOTE_EXTRA_MS=180;
 // R16B.2: server tick clock with a resilient interpolation reserve.
-function timeline(){return {offset:null,jitter:0,delay:115,lastTick:null,lastAt:null,play:null,localPlay:null,gaps:0,duplicates:0,lateness:[],gapExcess:[],offsets:[],underruns:0,heldFrames:0,localHeldFrames:0,reserve:null,delayPeak:115,recoveryFrames:0,maxPresentationLagMs:0,lagSamples:[],reserveSamples:[],nextMetricAt:0};}
+function timeline(){return {offset:null,jitter:0,delay:115,lastTick:null,lastAt:null,play:null,localPlay:null,gaps:0,duplicates:0,lateness:[],gapExcess:[],offsets:[],intervals:[],underruns:0,heldFrames:0,localHeldFrames:0,reserve:null,delayPeak:115,recoveryFrames:0,maxPresentationLagMs:0,lagSamples:[],reserveSamples:[],nextMetricAt:0};}
+// RETE-R1: the reserve follows the measured snapshot spacing (median tick delta): 20 Hz keeps the
+// historical 85/95 ms, 30 Hz gets 68/78 ms. Unknown or unusual spacing falls back to 50 ms.
+// Windows, drift, attack and release are scaled by the spacing, so they keep the same duration in
+// seconds at any rate (at 20 Hz every value is exactly the historical one).
+function snapshotInterval(t){const m=quantile(t.intervals||[],.5);return Number.isFinite(m)?clamp(m,25,50):50;}
 function observe(t,tick,now){if(!Number.isSafeInteger(tick)||tick<0||!Number.isFinite(now))return false;if(t.lastTick!==null&&tick<=t.lastTick){t.duplicates++;return false;}
  const ms=tick*1000/60,offset=now-ms;
- if(t.lastTick!==null){const actual=now-t.lastAt,expected=(tick-t.lastTick)*1000/60;t.jitter=.85*t.jitter+.15*Math.abs(actual-expected);if(actual>150)t.gaps++;append(t.gapExcess,Math.max(0,actual-50),40);append(t.lateness,Math.max(0,offset-t.offset),40);}
- append(t.offsets,offset,120);const floor=Math.min(...t.offsets);t.offset=t.offset===null?floor:Math.min(floor,t.offset+.8);
- const target=clamp(85+Math.max(3*t.jitter,quantile(t.lateness,.95)||0,quantile(t.gapExcess,.95)||0),95,280);
+ if(t.lastTick!==null){const actual=now-t.lastAt,expected=(tick-t.lastTick)*1000/60;t.jitter=.85*t.jitter+.15*Math.abs(actual-expected);if(actual>150)t.gaps++;append(t.intervals,expected,40);const n=Math.round(40*50/snapshotInterval(t));append(t.gapExcess,Math.max(0,actual-snapshotInterval(t)),n);append(t.lateness,Math.max(0,offset-t.offset),n);}
+ const k=snapshotInterval(t)/50;append(t.offsets,offset,Math.round(120/k));
+ const floor=Math.min(...t.offsets);t.offset=t.offset===null?floor:Math.min(floor,t.offset+.8*k);
+ const base=snapshotInterval(t)+35,target=clamp(base+Math.max(3*t.jitter,quantile(t.lateness,.95)||0,quantile(t.gapExcess,.95)||0),base+10,280);
  // Fast attack, measured release: an isolated stall must not inflate reserve for many seconds.
- t.delay+=clamp(target-t.delay,-2,40);t.delayPeak=Math.max(t.delayPeak,t.delay);t.lastTick=tick;t.lastAt=now;return true;}
-function playback(t,now,dt){if(t.offset===null)return null;const latest=t.lastTick*1000/60,target=now-t.offset-t.delay,limit=latest+100;
+ t.delay+=clamp(target-t.delay,-2*k,40*k);t.delayPeak=Math.max(t.delayPeak,t.delay);t.lastTick=tick;t.lastAt=now;return true;}
+function playback(t,now,dt){if(t.offset===null)return null;const latest=t.lastTick*1000/60,target=now-t.offset-t.delay,limit=latest+REMOTE_EXTRA_MS;
  if(t.play===null)t.play=Math.min(target,latest);else{const step=clamp(dt*1000,0,100),delta=target-t.play,reserve=latest-t.play;const recovering=delta>80&&reserve>=90;let rate=1+clamp(delta*.0018,-.20,recovering?.18:.08);if(recovering&&rate>1.08&&step>0)t.recoveryFrames++;if(reserve<30&&delta>0)rate=Math.min(rate,clamp(.82+reserve*.004,.65,1));const prev=t.play;t.play=Math.max(prev,Math.min(limit,prev+step*rate));if(step>0&&t.play<=prev+1e-6)t.heldFrames++;}
  t.reserve=latest-t.play;if(t.play>latest)t.underruns++;
  const lag=Math.max(0,now-t.offset-t.play);t.maxPresentationLagMs=Math.max(t.maxPresentationLagMs,lag);
@@ -33,7 +42,7 @@ function localHorizon(previous,target,latest,dt,special=false,maxExtra=100){
  return Math.max(previous,Math.min(limit,previous+clamp(dt*1000,0,100)*Math.min(1+clamp((desired-previous)*.004,-.22,.12),clamp((limit-previous)/35,.30,1.12))));
 }
 function replayLead(tick,previousMs,rtt,debt,near){const latest=tick*1000/60,cap=debt>250?55:near?70:100;return clamp(Number.isFinite(previousMs)?previousMs-latest:clamp((rtt??90)/2,0,20),0,cap);}
-function followPlayback(prev,target,limit,dt,near=false){const catchup=!near&&target-prev>80&&limit-100-prev>=90;const advance=clamp(dt*1000,0,100)*(1+clamp((target-prev)*.003,-.30,catchup?.18:.08));return Math.max(prev,Math.min(limit,prev+advance));}
+function followPlayback(prev,target,limit,dt,near=false,latest=limit-100){const catchup=!near&&target-prev>80&&latest-prev>=90;const advance=clamp(dt*1000,0,100)*(1+clamp((target-prev)*.003,-.30,catchup?.18:.08));return Math.max(prev,Math.min(limit,prev+advance));}
 function correctionLimit(speed,near=false){return clamp(Math.abs(speed)*(near?.18:.26),18,near?48:78);}
 // Shape-preserving Hermite interpolation: tangents are derived from actual
 // neighboring samples, not commanded speed. Never overshoot the interval.
@@ -53,7 +62,7 @@ function breakfastFlightLimit(frames){
 }
 
 function pose(frames,target,maxExtra=100,local=false){if(!frames?.length||target===null)return null;let i=0;while(i<frames.length-2&&frames[i+1].ms<=target)i++;const a=frames[i],b=frames[i+1];if(!b||target<=a.ms){if(b||target<=a.ms)return a;}if(b&&target<=b.ms){const u=clamp((target-a.ms)/(b.ms-a.ms||1),0,1);const p=frames[i-1],q=frames[i+2],curved=continuousPair(a,b)&&continuousPair(p,a)&&continuousPair(b,q);const axis=k=>curved?smoothAxis(p[k],a[k],b[k],q[k],a.ms,b.ms,p.ms,q.ms,u):a[k]+(b[k]-a[k])*u;return {x:axis('x'),y:axis('y'),a:a.a+angle(b.a,a.a)*u,s:a.s+(b.s-a.s)*u,visual:blendVisual(a.visual,b.visual,u)};}
- const l=frames[frames.length-1],prev=frames[frames.length-2],special=l.visual&&(l.visual.onBridge||l.visual.jump>0||l.visual.boxTransit>0||l.visual.tableFalling>0||l.visual.bridgeFalling>0||l.visual.gardenFallLatched);const discontinuous=l.visual&&(l.visual.tableFalling>0||l.visual.bridgeFalling>0||l.visual.boxTransit>0||l.visual.gardenFallLatched);const dt=clamp((target-l.ms)/1000,0,Math.min(maxExtra,discontinuous||special&&!local?35:local&&maxExtra>100?breakfastFlightLimit(frames):100)/1000);
+ const l=frames[frames.length-1],prev=frames[frames.length-2],special=l.visual&&(l.visual.onBridge||l.visual.jump>0||l.visual.boxTransit>0||l.visual.tableFalling>0||l.visual.bridgeFalling>0||l.visual.gardenFallLatched);const discontinuous=l.visual&&(l.visual.tableFalling>0||l.visual.bridgeFalling>0||l.visual.boxTransit>0||l.visual.gardenFallLatched);const dt=clamp((target-l.ms)/1000,0,Math.min(maxExtra,discontinuous||special&&!local?35:local&&maxExtra>100?breakfastFlightLimit(frames):local?100:REMOTE_EXTRA_MS)/1000);
  let vx=Math.cos(l.a)*l.s+(l.vx||0),vy=Math.sin(l.a)*l.s+(l.vy||0);const span=prev?(l.ms-prev.ms)/1000:0;
  if(span>0&&span<=.15){vx=(l.x-prev.x)/span;vy=(l.y-prev.y)/span;const speed=Math.hypot(vx,vy),cap=Math.abs(l.s)+Math.hypot(l.vx||0,l.vy||0)+40;if(speed>cap&&speed>0){vx*=cap/speed;vy*=cap/speed;}}
  const yaw=span>0&&span<=.15?clamp(angle(l.a,prev.a)/span,-5,5):0;
@@ -122,5 +131,5 @@ function environmentPose(frames,target){
 }
 function quantile(a,p){if(!a.length)return null;const b=a.slice().sort((x,y)=>x-y);return +b[Math.min(b.length-1,Math.max(0,Math.ceil(b.length*p)-1))].toFixed(2);}
 function append(a,v,limit=512){if(!Number.isFinite(v))return;a.push(v);if(a.length>limit)a.shift();}
-window.TTROnlineNet=Object.freeze({timeline,observe,playback,localPlayback,pose,correction,decay,limitOffset,rebase,replayLead,followPlayback,correctionLimit,localHorizon,breakfastFlightLimit,nearWeight,groundPair,visualContact,separateVisual,smoothVisualSeparation,environmentPose,quantile,append});
+window.TTROnlineNet=Object.freeze({REMOTE_EXTRA_MS,timeline,observe,playback,localPlayback,pose,correction,decay,limitOffset,rebase,replayLead,followPlayback,correctionLimit,localHorizon,breakfastFlightLimit,nearWeight,groundPair,visualContact,separateVisual,smoothVisualSeparation,environmentPose,quantile,append});
 })();
