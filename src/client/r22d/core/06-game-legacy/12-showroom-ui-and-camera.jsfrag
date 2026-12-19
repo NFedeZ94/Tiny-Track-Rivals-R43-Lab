@@ -289,6 +289,59 @@ function bindControl(id,key){const b=$(id);if(!b)return;
  b.addEventListener('contextmenu',e=>e.preventDefault());
 }
 for(const [id,key] of [['left','left'],['right','right'],['brake','brake']])bindControl(id,key);
+// Touch steering R1: optional D-pad in place of #left/#right, chosen per device in PREFERENZE and kept outside the R28 profile.
+// It feeds the same 'left'/'right' owners as the arrows: commands, online input, replays and integrity checks are unchanged.
+const TTR_TOUCH_KEY='ttr_touch_controls_v1',ttrDpadTouches=new Map(),ttrDpadPointers=new Map();
+function ttrTouchPrefs(){let p=null;try{p=JSON.parse(localStorage.getItem(TTR_TOUCH_KEY)||'null');}catch(_){}p=p&&typeof p==='object'?p:{};
+ return {steering:p.steering==='dpad'?'dpad':'arrows',size:[85,115].includes(p.size)?p.size:100,opacity:[55,75].includes(p.opacity)?p.opacity:100};}
+function ttrDpadKnob(dx,dy){const pad=$('dpad'),k=pad?.querySelector('.ttr-dpad-knob');if(!k)return;
+ const max=pad.offsetWidth*.31,l=Math.hypot(dx,dy),s=l>max?max/l:1;k.style.transform=l?`translate(${dx*s}px,${dy*s}px)`:'';}
+function ttrDpadSide(){const pad=$('dpad');if(!pad)return;const keys=[...ttrDpadTouches.keys()].map(id=>ttrTouchOwners.get(id))
+ .concat([...ttrDpadPointers.keys()].map(id=>ttrPointerOwners.get(id)));
+ pad.classList.toggle('left',keys.includes('left'));pad.classList.toggle('right',keys.includes('right'));pad.classList.toggle('on',keys.length>0);}
+// Horizontal offset only, with hysteresis (16 px to engage, 10 px to release); 'dpad' is a neutral owner.
+function ttrDpadMove(owners,id,x,y,c){const dx=x-c.cx,old=owners.get(id);
+ const key=(old==='right'?dx>10:dx>16)?'right':(old==='left'?dx<-10:dx<-16)?'left':'dpad';
+ ttrDpadKnob(dx,y-c.cy);if(key!==old){owners.set(id,key);refreshControls();}ttrDpadSide();}
+function ttrDpadRelease(map,ids){for(const id of ids)map.delete(id);if(!ttrDpadTouches.size&&!ttrDpadPointers.size)ttrDpadKnob(0,0);ttrDpadSide();}
+function bindDpad(){const b=$('dpad');if(!b)return;b.setAttribute('draggable','false');
+ const centre=()=>{const r=b.getBoundingClientRect();return {cx:r.left+r.width/2,cy:r.top+r.height/2};};
+ b.addEventListener('touchstart',e=>{e.preventDefault();const c=centre();for(const t of e.changedTouches){ttrDpadTouches.set(t.identifier,c);
+  ttrDpadMove(ttrTouchOwners,t.identifier,t.clientX,t.clientY,c);}},{passive:false});
+ b.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){const c=ttrDpadTouches.get(t.identifier);
+  if(c)ttrDpadMove(ttrTouchOwners,t.identifier,t.clientX,t.clientY,c);}},{passive:false});
+ const end=e=>ttrDpadRelease(ttrDpadTouches,[...e.changedTouches].map(t=>t.identifier));
+ b.addEventListener('touchend',end);b.addEventListener('touchcancel',end);b.addEventListener('contextmenu',e=>e.preventDefault());
+ b.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;e.preventDefault();const c=centre();ttrDpadPointers.set(e.pointerId,c);
+  ttrDpadMove(ttrPointerOwners,e.pointerId,e.clientX,e.clientY,c);});
+ window.addEventListener('pointermove',e=>{const c=ttrDpadPointers.get(e.pointerId);if(c)ttrDpadMove(ttrPointerOwners,e.pointerId,e.clientX,e.clientY,c);});
+ const up=e=>{if(ttrDpadPointers.has(e.pointerId))ttrDpadRelease(ttrDpadPointers,[e.pointerId]);};
+ window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+ window.addEventListener('blur',()=>{ttrDpadTouches.clear();ttrDpadPointers.clear();ttrDpadKnob(0,0);ttrDpadSide();});}
+// D-pad styles live here, with its behaviour: the shared core CSS is byte-characterized by tests/style-structure.test.cjs (CLEAN11).
+const TTR_DPAD_CSS=['#controls #dpad{display:none}#controls[data-steer="dpad"] #dpad{display:block}',
+ '#controls[data-steer="dpad"] #left,#controls[data-steer="dpad"] #right{display:none!important}',
+ '#controls .ttr-dpad{position:relative;box-sizing:border-box;width:clamp(132px,19vw,168px);height:clamp(132px,19vw,168px);border-radius:50%;',
+ 'pointer-events:auto;touch-action:none;background:rgba(15,32,49,.1);border:1px solid rgba(255,255,255,.27)}',
+ '#controls .ttr-dpad.on{background:rgba(235,245,255,.23);border-color:rgba(255,255,255,.72)}',
+ '#controls .ttr-dpad-arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}',
+ '#controls .ttr-dpad-arrows path{fill:#fff;stroke:#14283c;stroke-width:3;stroke-linejoin:round}',
+ '#controls .ttr-dpad.left .l,#controls .ttr-dpad.right .r{fill:#ffdc42}',
+ '#controls .ttr-dpad-knob{position:absolute;left:31%;top:31%;width:38%;height:38%;box-sizing:border-box;border-radius:50%;pointer-events:none;',
+ 'background:radial-gradient(circle at 38% 32%,#fffdf4,#f3e6bf 60%,#d8c48e);border:3px solid #14283c;box-shadow:0 3px 6px rgba(0,0,0,.3)}',
+ 'html[data-r28-scale="yes"] #controls :is(#left,#right,#brake,#use,#dpad){scale:var(--r28-control-scale)}',
+ 'html[data-r28-opacity="yes"] #controls :is(#left,#right,#brake,#use,#dpad){opacity:var(--r28-control-opacity)}',
+ '@media (orientation:landscape) and (pointer:coarse) and (max-height:500px){',
+ '#controls .ttr-dpad{width:clamp(128px,18vw,150px);height:clamp(128px,18vw,150px)}}'].join('');
+function ttrDpadStyle(){if($('ttrDpadStyle'))return;const s=document.createElement('style');s.id='ttrDpadStyle';s.textContent=TTR_DPAD_CSS;
+ document.head.append(s);}
+// The main client sizes the controls from R28; the embedded online client takes size and opacity from the same per-device key.
+function applyTouchPrefs(){const p=ttrTouchPrefs(),c=$('controls');
+ if(c&&c.dataset.steer!==p.steering){c.dataset.steer=p.steering;releaseAllControls();ttrDpadRelease(ttrDpadTouches,[...ttrDpadTouches.keys()]);}
+ if(window.TTRR28UI)return;const h=document.documentElement;h.style.setProperty('--r28-control-scale',String(p.size/100));
+ h.style.setProperty('--r28-control-opacity',String(p.opacity/100));h.dataset.r28Scale=p.size===100?'no':'yes';h.dataset.r28Opacity=p.opacity===100?'no':'yes';}
+ttrDpadStyle();bindDpad();applyTouchPrefs();window.addEventListener('ttr-touch-controls',applyTouchPrefs);
+window.addEventListener('storage',e=>{if(e.key===null||String(e.key).endsWith(TTR_TOUCH_KEY))applyTouchPrefs();});
 const onTouchRelease=e=>{for(const t of e.changedTouches)ttrTouchOwners.delete(t.identifier);refreshControls();};
 window.addEventListener('touchend',onTouchRelease,{passive:true,capture:true});
 window.addEventListener('touchcancel',onTouchRelease,{passive:true,capture:true});
