@@ -40,14 +40,16 @@ I pacchetti del proprietario sono stati verificati con le impronte SHA-256 dei l
 
 | N. catalogo R2 | ID | Nome nel gioco | Origine (catalogo congelato) |
 |---|---|---|---|
-| 21 | `bottone` | Bottone | `icone_13` |
-| 22 | `rovente` | Rovente GT | `icone_36` |
-| 23 | `bolla` | Bolla S | `icone_06` |
-| 24 | `trike3` | Trike 3 | `veh_legends_08_trike_3` |
-| 25 | `scheggia` | Scheggia R | `veh_legends_01_mini_s` |
-| 26 | `rossa` | Copertina Rossa | `copertina_rossa_r10` |
+| 21 | `bottone` | Tascorri | `icone_13` |
+| 22 | `rovente` | Vampa VX | `icone_36` |
+| 23 | `bolla` | Guscio 63 | `icone_06` |
+| 24 | `trike3` | Scalcia 3 | `veh_legends_08_trike_3` |
+| 25 | `scheggia` | Pugno R | `veh_legends_01_mini_s` |
+| 26 | `rossa` | Rasante 10 | `copertina_rossa_r10` |
 
-Nomi e ID li ha scelti il proprietario il 20/12/2026, per non usare nomi di marchi o modelli reali: valgono per i file grafici, le tabelle del renderer e il modulo della riserva. Le prime quattro avevano nel catalogo il nome del modello reale a cui si ispirano; Trike 3 e Copertina Rossa avevano già nomi generici o originali.
+- **ID e file**: neutri, scelti il 20/12/2026 per togliere i nomi di marchi e modelli reali dai file grafici, dalle tabelle del renderer e dal modulo della riserva. Restano fissi: salvataggi, sblocchi e rete useranno questi ID.
+- **Nomi nel gioco**: elenco definitivo del proprietario del 20/12/2026, dopo uno screening dei nomi. Sono solo testo da mostrare e stanno in `TTRVehicleReserve26.names`. La corrispondenza con le chiavi del pacchetto è stata verificata col campo origine, non con l'ordine o i nomi commerciali.
+- Lo screening non è una verifica nei registri dei marchi; le osservazioni sulla somiglianza delle forme sono per un passaggio grafico separato, prima di renderle visibili.
 
 - **Cosa c'è:**
   - file grafici in `assets/shared/main+r22d/`, solo per il client principale e il client online;
@@ -82,11 +84,11 @@ Per renderle giocabili in futuro servono, in un ramo approvato a parte:
   - `06f-game-vehicle-visuals.js` riceve `drawBaseTurntable` dal pacchetto: garage R6.2 con centro fisso e celle 80×60 o 192×144. I fogli diversi, come le livree R37 o le immagini vecchie ancora in cache, seguono il percorso precedente.
 - **Mappa e manifest.**
   - `config/runtime-map.json`: 150 voci nuove con impronta e byte reali; 465 voci con il nuovo percorso sorgente. Le voci esistenti conservano impronta e byte della baseline FIX19, come da convenzione.
-  - Manifest offline: 3 script nuovi e 165 voci aggiornate. Nuovo id di build `3817fe66c70ab3765487`, anche in `sw-r33.js`. Il totale scende da 111,0 a 105,0 MB, perché i nuovi fogli HD del garage pesano meno.
+  - Manifest offline: 3 script nuovi e 165 voci aggiornate. Nuovo id di build `cc14ecc71a766c889456`, anche in `sw-r33.js`. Il totale scende da 111,0 a 105,0 MB, perché i nuovi fogli HD del garage pesano meno.
 
 ## Prove
 
-- Audit e build PASS: 2260 file, 345.171.574 byte (prima 2110 file e 317,8 MB). Due build consecutive: manifest offline invariato.
+- Audit e build PASS: 2260 file, 345.171.742 byte (prima 2110 file e 317,8 MB). Due build consecutive: manifest offline invariato.
 - `npm test` 203/203: unitari 47, race 105, gateway 1, online R45 3, golden 2, cloud 45. Barriera righe PASS.
 - Clock 7/7.
 - `npm run validate`: `PASS_FOR_MANUAL_REVIEW`, browser 192, carriera 8.

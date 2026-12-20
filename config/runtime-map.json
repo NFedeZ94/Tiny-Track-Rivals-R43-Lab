@@ -16208,15 +16208,15 @@
       "source": "src/shared/vehicles/main+r22d/24b-vehicle-reserve-26.js",
       "target": "site/js/24b-vehicle-reserve-26.js",
       "mode": "100644",
-      "sha256": "b1ceaa715fae9a082995023f7dbdc2ccd8fd171e4e93139df00e8dababe412b9",
-      "bytes": 1733
+      "sha256": "721b22ca0452d0d2c9a9af9223349a1fb72cf6d168ce2f5cacc67cf96c5ad0f7",
+      "bytes": 1817
     },
     {
       "source": "src/shared/vehicles/main+r22d/24b-vehicle-reserve-26.js",
       "target": "site/lab-r22d/js/24b-vehicle-reserve-26.js",
       "mode": "100644",
-      "sha256": "b1ceaa715fae9a082995023f7dbdc2ccd8fd171e4e93139df00e8dababe412b9",
-      "bytes": 1733
+      "sha256": "721b22ca0452d0d2c9a9af9223349a1fb72cf6d168ce2f5cacc67cf96c5ad0f7",
+      "bytes": 1817
     }
   ],
   "baselineRevision": "FASE1-race-server-modules",

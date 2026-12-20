@@ -1,6 +1,7 @@
 /* TTR 26 R2 — six reserve models (collection R2, numbers 21-26), present in code but not playable.
    Single list of reserve IDs, game names, link to the frozen catalogue versions (origin) and garage metrics.
-   IDs, file names and game names are original to Tiny Track Rivals (owner's choice, 20/12/2026);
+   IDs and file names are neutral and stay fixed (saves, unlocks and network will use them);
+   game names are the final list chosen by the owner on 20/12/2026 and are display text only.
    origin keeps only the internal code of the source catalogue entry, for traceability.
    The metrics stay out of TTRShowroomI.data on purpose: that table drives the shared garage scale,
    the boot preload of posters and the visible roster, which remain those of the 20 cars.
@@ -17,8 +18,8 @@ const showroom=Object.freeze({
  scheggia:entry(150,109,89),
  rossa:entry(166,114,108.41192513241704)
 });
-const names=Object.freeze({bottone:'Bottone',rovente:'Rovente GT',bolla:'Bolla S',
- trike3:'Trike 3',scheggia:'Scheggia R',rossa:'Copertina Rossa'});
+const names=Object.freeze({bottone:'Tascorri',rovente:'Vampa VX',bolla:'Guscio 63',
+ trike3:'Scalcia 3',scheggia:'Pugno R',rossa:'Rasante 10'});
 const origin=Object.freeze({bottone:'icone_13',rovente:'icone_36',bolla:'icone_06',
  trike3:'veh_legends_08_trike_3',scheggia:'veh_legends_01_mini_s',rossa:'copertina_rossa_r10'});
 window.TTRVehicleReserve26=Object.freeze({
