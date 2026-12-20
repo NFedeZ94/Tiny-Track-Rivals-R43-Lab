@@ -147,7 +147,7 @@ async function run(root,s,seed,copy,pair){
   for(const [i,p] of peers.entries()){rows[i].finalAck=p.lastAck;rows[i].powerAck=p.powerAck;rows[i].errors=p.errors;}
   const h=await (await fetch(`http://127.0.0.1:${svc.server.address().port}/health`,{signal:AbortSignal.timeout(5000)})).json();
   const failures=[];for(const p of rows){if(p.errors.length||p.metrics.snapshots<20||p.metrics.frames<20||!p.metrics.ackSamples||!p.metrics.pingSamples||p.finalAck!==seq||!p.powerAck||!p.metrics.binaryFrames)failures.push({slot:p.slot,errors:p.errors,finalAck:p.finalAck,expectedAck:seq,powerAck:p.powerAck,snapshots:p.metrics.snapshots});}
-  if(h.counters.engineErrors||h.runningPlayers!==8||proxy.stats.overflow||h.pacedLoop!==false||h.snapshotHz!==20||h.roomSliceMs!==3||!h.snapshotFast)failures.push({health:h});
+  if(h.counters.engineErrors||h.runningPlayers!==8||proxy.stats.overflow||h.pacedLoop!==false||h.snapshotHz!==30||h.roomSliceMs!==3||!h.snapshotFast)failures.push({health:h});
   return {scenario:s.name,settings:s,seed,copy,pair,elapsedMs:elapsed,inputsPerPeer:seq,relay:relayMeasured,relayWhole:proxy.stats,peers:rows,server:{runningPlayers:h.runningPlayers,engineErrors:h.counters.engineErrors,overloads:h.counters.overloads,dispatchGapMaxMs:h.hostMetrics.snapshotDispatchGapMaxMs,eventLoopP95Ms:h.hostMetrics.eventLoopP95Ms,cpuMsPerSec:h.hostMetrics.cpuMsPerSec},pass:!failures.length,failures};
  }finally{shared.closing=true;shared.measuring=false;clearInterval(timer);for(const p of peers)p.ws.close();if(proxy)await proxy.close();await svc.close();}
 }
@@ -156,7 +156,7 @@ async function main(){
  const scenarios=mode==='pilot'?SCENARIOS.filter(s=>s.name==='70ms-variabile'):SCENARIOS;
  const seeds=mode==='pilot'?[SEEDS[0]]:SEEDS;
  assert.equal(process.version,'v22.16.0');for(const k of Object.keys(process.env))if(k.startsWith('TTR_'))delete process.env[k];
- Object.assign(process.env,{TTR_LAB_PACED_LOOP:'0',TTR_LAB_ROOM_SLICE_MS:'3',TTR_LAB_SNAPSHOT_HZ:'20',TTR_LAB_SNAPSHOT_FAST:'1',TTR_MAX_ROOMS:'2',TTR_MAX_ACTIVE_RACES:'1',TTR_MAX_QUEUE:'8'});
+ Object.assign(process.env,{TTR_LAB_PACED_LOOP:'0',TTR_LAB_ROOM_SLICE_MS:'3',TTR_LAB_SNAPSHOT_HZ:'30',TTR_LAB_SNAPSHOT_FAST:'1',TTR_MAX_ROOMS:'2',TTR_MAX_ACTIVE_RACES:'1',TTR_MAX_QUEUE:'8'});
  const cpu=fs.readFileSync('/sys/fs/cgroup/cpu.max','utf8').trim();assert.equal(cpu,'150000 100000');fs.mkdirSync(out,{recursive:true});
  const roots={A1:path.resolve(a),A2:path.resolve(b)};const hash=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
  const netHashes=Object.fromEntries(Object.entries(roots).map(([k,v])=>[k,hash(path.join(v,'site/lab-r22d/js/21-online-netcode.js'))]));assert.equal(netHashes.A1,netHashes.A2);

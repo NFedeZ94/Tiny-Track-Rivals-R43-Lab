@@ -23,8 +23,9 @@ const RELEASE = 'R22C.1-candidate',
   PROTOCOL = 'ttr-r45-1',
   RULESET = 'R45-DRIVING-C6',
   DT = 1000 / 60;
-const SNAPSHOT_HZ = boundedEnv('TTR_LAB_SNAPSHOT_HZ', 20, 15, 20);
-if (![15, 20].includes(SNAPSHOT_HZ)) throw Error('Unsupported experimental snapshot rate');
+// RETE-R1: 30 Hz by default (one snapshot every 2 physics ticks); 15 and 20 remain lab options.
+const SNAPSHOT_HZ = boundedEnv('TTR_LAB_SNAPSHOT_HZ', 30, 15, 30);
+if (![15, 20, 30].includes(SNAPSHOT_HZ)) throw Error('Unsupported experimental snapshot rate');
 const SNAPSHOT = 1000 / SNAPSHOT_HZ;
 const ROOM_SLICE_MS = boundedEnv('TTR_LAB_ROOM_SLICE_MS', 0, 0, 10);
 const { createRoomPump } = require('./r45-room-pump.cjs');
@@ -747,9 +748,25 @@ function createService({
         metrics: hostMetrics
       })
     : null;
-  const loop = PACED ? null : setInterval(roomPump, 10);
+  // RETE-R1: wake on the 60 Hz tick boundary instead of a free-running 10 ms interval, so physics
+  // steps and snapshots leave at regular times (less dispatch jitter, smaller client buffer).
+  // A late wake re-anchors instead of bursting; createRoomPump already skips overlapping passes.
+  let tickTimer = null;
+  const wakeOnTick = (due) => {
+    tickTimer = setTimeout(() => {
+      tickTimer = null;
+      if (closing) return;
+      roomPump();
+      const now = performance.now();
+      let next = due + DT;
+      if (now - next > 100) next = now + DT;
+      wakeOnTick(next);
+    }, Math.max(0, due - performance.now() + 0.3));
+    tickTimer.unref();
+  };
+  const loop = null;
   if (paced) paced.start();
-  else loop.unref();
+  else wakeOnTick(performance.now() + DT);
   const heartbeat = setInterval(() => {
     for (const p of peers) {
       if (Date.now() - p.ws.lastPong > 60000) p.ws.socket.destroy();
@@ -762,6 +779,8 @@ function createService({
     closing = true;
     paced?.stop();
     if (loop) clearInterval(loop);
+    if (tickTimer) clearTimeout(tickTimer);
+    tickTimer = null;
     clearInterval(heartbeat);
     clearInterval(healthTimer);
     eventLoopDelay.disable();

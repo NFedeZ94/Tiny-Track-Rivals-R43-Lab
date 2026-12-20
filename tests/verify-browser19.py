@@ -29,7 +29,7 @@ with tempfile.TemporaryDirectory(prefix='rc25-ui-only-') as tmp:
      if server.poll() is not None:raise RuntimeError('Gateway exited; inspect gateway.log')
      time.sleep(.15)
    else:raise RuntimeError('Gateway startup timeout')
-   check('Actual gateway and cloud health',h['ok'] and h['tickHz']==60 and h['snapshotHz']==20 and h['limits']['activeRaces']==1 and get('/cloud/health')['ok'])
+   check('Actual gateway and cloud health',h['ok'] and h['tickHz']==60 and h['snapshotHz']==30 and h['limits']['activeRaces']==1 and get('/cloud/health')['ok'])
    with sync_playwright() as pw:
     chromium=os.environ.get('TTR_CHROMIUM');b=pw.chromium.launch(**({'executable_path':chromium} if chromium else {}),headless=True,args=['--no-sandbox','--disable-dev-shm-usage','--autoplay-policy=no-user-gesture-required'])
     ctx=b.new_context(viewport={'width':926,'height':428},device_scale_factor=1,is_mobile=True,has_touch=True,service_workers='block')
