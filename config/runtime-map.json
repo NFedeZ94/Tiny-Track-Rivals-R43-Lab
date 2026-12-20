@@ -15186,68 +15186,68 @@
       "source": "src/shared/tracks/main+r22d/box-b1.js",
       "target": "site/js/box-b1.js",
       "mode": "100644",
-      "sha256": "9d73d0c816e1faf0aa3d3562a88dfcd641385f7342f0278cd7f677d6fb586cc9",
-      "bytes": 26121
+      "sha256": "71ba939282ee7f79b185e7812e4b214de83cba75c4502b562a310155eede4ca8",
+      "bytes": 26329
     },
     {
       "source": "src/shared/tracks/main+r22d/box-b1.js",
       "target": "site/lab-r22d/js/box-b1.js",
       "mode": "100644",
-      "sha256": "9d73d0c816e1faf0aa3d3562a88dfcd641385f7342f0278cd7f677d6fb586cc9",
-      "bytes": 26121
+      "sha256": "71ba939282ee7f79b185e7812e4b214de83cba75c4502b562a310155eede4ca8",
+      "bytes": 26329
     },
     {
-      "source": "assets/shared/main+r22d/garage-r15k/f40.webp",
-      "target": "site/assets/garage-r15k/f40.webp",
+      "source": "assets/shared/main+r22d/garage-r15k/rovente.webp",
+      "target": "site/assets/garage-r15k/rovente.webp",
       "mode": "100644",
       "sha256": "7fcc70e5de7b34831612b29790e2fc5720956de9e1f8329dbb78b8ffb81fce94",
       "bytes": 554828
     },
     {
-      "source": "assets/shared/main+r22d/garage-r15k/f40.webp",
-      "target": "site/lab-r22d/assets/garage-r15k/f40.webp",
+      "source": "assets/shared/main+r22d/garage-r15k/rovente.webp",
+      "target": "site/lab-r22d/assets/garage-r15k/rovente.webp",
       "mode": "100644",
       "sha256": "7fcc70e5de7b34831612b29790e2fc5720956de9e1f8329dbb78b8ffb81fce94",
       "bytes": 554828
     },
     {
-      "source": "assets/shared/main+r22d/garage-r15k/fiat500.webp",
-      "target": "site/assets/garage-r15k/fiat500.webp",
+      "source": "assets/shared/main+r22d/garage-r15k/bottone.webp",
+      "target": "site/assets/garage-r15k/bottone.webp",
       "mode": "100644",
       "sha256": "72397a3e047c19ba39b558734e4cdcf02f97e9984b607ce43fd63b01a980b4cc",
       "bytes": 607794
     },
     {
-      "source": "assets/shared/main+r22d/garage-r15k/fiat500.webp",
-      "target": "site/lab-r22d/assets/garage-r15k/fiat500.webp",
+      "source": "assets/shared/main+r22d/garage-r15k/bottone.webp",
+      "target": "site/lab-r22d/assets/garage-r15k/bottone.webp",
       "mode": "100644",
       "sha256": "72397a3e047c19ba39b558734e4cdcf02f97e9984b607ce43fd63b01a980b4cc",
       "bytes": 607794
     },
     {
-      "source": "assets/shared/main+r22d/garage-r15k/maggiolino.webp",
-      "target": "site/assets/garage-r15k/maggiolino.webp",
+      "source": "assets/shared/main+r22d/garage-r15k/bolla.webp",
+      "target": "site/assets/garage-r15k/bolla.webp",
       "mode": "100644",
       "sha256": "66dc9cd339a59ea70f72f0511c69e121b0e480c6ab108e4625e32e2164775bf5",
       "bytes": 622650
     },
     {
-      "source": "assets/shared/main+r22d/garage-r15k/maggiolino.webp",
-      "target": "site/lab-r22d/assets/garage-r15k/maggiolino.webp",
+      "source": "assets/shared/main+r22d/garage-r15k/bolla.webp",
+      "target": "site/lab-r22d/assets/garage-r15k/bolla.webp",
       "mode": "100644",
       "sha256": "66dc9cd339a59ea70f72f0511c69e121b0e480c6ab108e4625e32e2164775bf5",
       "bytes": 622650
     },
     {
-      "source": "assets/shared/main+r22d/garage-r15k/mini.webp",
-      "target": "site/assets/garage-r15k/mini.webp",
+      "source": "assets/shared/main+r22d/garage-r15k/scheggia.webp",
+      "target": "site/assets/garage-r15k/scheggia.webp",
       "mode": "100644",
       "sha256": "87d9e37bea7c8bd66f8f321b73abcbb9f12feb1de6c66ccba67628571722f8d8",
       "bytes": 565456
     },
     {
-      "source": "assets/shared/main+r22d/garage-r15k/mini.webp",
-      "target": "site/lab-r22d/assets/garage-r15k/mini.webp",
+      "source": "assets/shared/main+r22d/garage-r15k/scheggia.webp",
+      "target": "site/lab-r22d/assets/garage-r15k/scheggia.webp",
       "mode": "100644",
       "sha256": "87d9e37bea7c8bd66f8f321b73abcbb9f12feb1de6c66ccba67628571722f8d8",
       "bytes": 565456
@@ -15281,57 +15281,57 @@
       "bytes": 502370
     },
     {
-      "source": "assets/shared/main+r22d/images/f40_turntable_compact.webp",
-      "target": "site/assets/images/f40_turntable_compact.webp",
+      "source": "assets/shared/main+r22d/images/rovente_turntable_compact.webp",
+      "target": "site/assets/images/rovente_turntable_compact.webp",
       "mode": "100644",
       "sha256": "a4bf9a9940763872cb955759036c93c96353cd3e6e7620a59f17118fc21eb649",
       "bytes": 2083888
     },
     {
-      "source": "assets/shared/main+r22d/images/f40_turntable_compact.webp",
-      "target": "site/lab-r22d/assets/images/f40_turntable_compact.webp",
+      "source": "assets/shared/main+r22d/images/rovente_turntable_compact.webp",
+      "target": "site/lab-r22d/assets/images/rovente_turntable_compact.webp",
       "mode": "100644",
       "sha256": "a4bf9a9940763872cb955759036c93c96353cd3e6e7620a59f17118fc21eb649",
       "bytes": 2083888
     },
     {
-      "source": "assets/shared/main+r22d/images/fiat500_turntable_compact.webp",
-      "target": "site/assets/images/fiat500_turntable_compact.webp",
+      "source": "assets/shared/main+r22d/images/bottone_turntable_compact.webp",
+      "target": "site/assets/images/bottone_turntable_compact.webp",
       "mode": "100644",
       "sha256": "c0e120c831990bba1dbc06aedb86c4fbd75b4c8b6a7d6845a61bf2404e2edbf3",
       "bytes": 2391298
     },
     {
-      "source": "assets/shared/main+r22d/images/fiat500_turntable_compact.webp",
-      "target": "site/lab-r22d/assets/images/fiat500_turntable_compact.webp",
+      "source": "assets/shared/main+r22d/images/bottone_turntable_compact.webp",
+      "target": "site/lab-r22d/assets/images/bottone_turntable_compact.webp",
       "mode": "100644",
       "sha256": "c0e120c831990bba1dbc06aedb86c4fbd75b4c8b6a7d6845a61bf2404e2edbf3",
       "bytes": 2391298
     },
     {
-      "source": "assets/shared/main+r22d/images/maggiolino_turntable_compact.webp",
-      "target": "site/assets/images/maggiolino_turntable_compact.webp",
+      "source": "assets/shared/main+r22d/images/bolla_turntable_compact.webp",
+      "target": "site/assets/images/bolla_turntable_compact.webp",
       "mode": "100644",
       "sha256": "e8cdd658bf9b03bb92d4c73658e357fe2365b19ef07d8efc270a19b33729af37",
       "bytes": 2499568
     },
     {
-      "source": "assets/shared/main+r22d/images/maggiolino_turntable_compact.webp",
-      "target": "site/lab-r22d/assets/images/maggiolino_turntable_compact.webp",
+      "source": "assets/shared/main+r22d/images/bolla_turntable_compact.webp",
+      "target": "site/lab-r22d/assets/images/bolla_turntable_compact.webp",
       "mode": "100644",
       "sha256": "e8cdd658bf9b03bb92d4c73658e357fe2365b19ef07d8efc270a19b33729af37",
       "bytes": 2499568
     },
     {
-      "source": "assets/shared/main+r22d/images/mini_turntable_compact.webp",
-      "target": "site/assets/images/mini_turntable_compact.webp",
+      "source": "assets/shared/main+r22d/images/scheggia_turntable_compact.webp",
+      "target": "site/assets/images/scheggia_turntable_compact.webp",
       "mode": "100644",
       "sha256": "05c7d914a1d483c935a9f7fd973f847e4afb9e90c82bf6f434e3b4451ae8bc5b",
       "bytes": 2099686
     },
     {
-      "source": "assets/shared/main+r22d/images/mini_turntable_compact.webp",
-      "target": "site/lab-r22d/assets/images/mini_turntable_compact.webp",
+      "source": "assets/shared/main+r22d/images/scheggia_turntable_compact.webp",
+      "target": "site/lab-r22d/assets/images/scheggia_turntable_compact.webp",
       "mode": "100644",
       "sha256": "05c7d914a1d483c935a9f7fd973f847e4afb9e90c82bf6f434e3b4451ae8bc5b",
       "bytes": 2099686
@@ -15365,57 +15365,57 @@
       "bytes": 1993262
     },
     {
-      "source": "assets/shared/main+r22d/showroom-r15i/f40.png",
-      "target": "site/assets/showroom-r15i/f40.png",
+      "source": "assets/shared/main+r22d/showroom-r15i/rovente.png",
+      "target": "site/assets/showroom-r15i/rovente.png",
       "mode": "100644",
       "sha256": "e5edc22c8fa349a5c86fb25b4c69beec1eba2da9816024bf8521b0b2fcb64690",
       "bytes": 58100
     },
     {
-      "source": "assets/shared/main+r22d/showroom-r15i/f40.png",
-      "target": "site/lab-r22d/assets/showroom-r15i/f40.png",
+      "source": "assets/shared/main+r22d/showroom-r15i/rovente.png",
+      "target": "site/lab-r22d/assets/showroom-r15i/rovente.png",
       "mode": "100644",
       "sha256": "e5edc22c8fa349a5c86fb25b4c69beec1eba2da9816024bf8521b0b2fcb64690",
       "bytes": 58100
     },
     {
-      "source": "assets/shared/main+r22d/showroom-r15i/fiat500.png",
-      "target": "site/assets/showroom-r15i/fiat500.png",
+      "source": "assets/shared/main+r22d/showroom-r15i/bottone.png",
+      "target": "site/assets/showroom-r15i/bottone.png",
       "mode": "100644",
       "sha256": "eff34353819bd7ce3a4a25bf3d7031a8ad7ce23277e1a77a90891bbe743ab153",
       "bytes": 47959
     },
     {
-      "source": "assets/shared/main+r22d/showroom-r15i/fiat500.png",
-      "target": "site/lab-r22d/assets/showroom-r15i/fiat500.png",
+      "source": "assets/shared/main+r22d/showroom-r15i/bottone.png",
+      "target": "site/lab-r22d/assets/showroom-r15i/bottone.png",
       "mode": "100644",
       "sha256": "eff34353819bd7ce3a4a25bf3d7031a8ad7ce23277e1a77a90891bbe743ab153",
       "bytes": 47959
     },
     {
-      "source": "assets/shared/main+r22d/showroom-r15i/maggiolino.png",
-      "target": "site/assets/showroom-r15i/maggiolino.png",
+      "source": "assets/shared/main+r22d/showroom-r15i/bolla.png",
+      "target": "site/assets/showroom-r15i/bolla.png",
       "mode": "100644",
       "sha256": "46a541ec26e953e14d68727b45240d0e7914d4f608ab4cf4490f4706e7cdc631",
       "bytes": 54445
     },
     {
-      "source": "assets/shared/main+r22d/showroom-r15i/maggiolino.png",
-      "target": "site/lab-r22d/assets/showroom-r15i/maggiolino.png",
+      "source": "assets/shared/main+r22d/showroom-r15i/bolla.png",
+      "target": "site/lab-r22d/assets/showroom-r15i/bolla.png",
       "mode": "100644",
       "sha256": "46a541ec26e953e14d68727b45240d0e7914d4f608ab4cf4490f4706e7cdc631",
       "bytes": 54445
     },
     {
-      "source": "assets/shared/main+r22d/showroom-r15i/mini.png",
-      "target": "site/assets/showroom-r15i/mini.png",
+      "source": "assets/shared/main+r22d/showroom-r15i/scheggia.png",
+      "target": "site/assets/showroom-r15i/scheggia.png",
       "mode": "100644",
       "sha256": "f126335b9fcf83b546868c9f57a368aca4fac37db421611ff9b813c151ff9cd4",
       "bytes": 50089
     },
     {
-      "source": "assets/shared/main+r22d/showroom-r15i/mini.png",
-      "target": "site/lab-r22d/assets/showroom-r15i/mini.png",
+      "source": "assets/shared/main+r22d/showroom-r15i/scheggia.png",
+      "target": "site/lab-r22d/assets/showroom-r15i/scheggia.png",
       "mode": "100644",
       "sha256": "f126335b9fcf83b546868c9f57a368aca4fac37db421611ff9b813c151ff9cd4",
       "bytes": 50089
@@ -15449,281 +15449,281 @@
       "bytes": 42639
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/f40_70.webp",
-      "target": "site/assets/vehicles-r15/f40_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/rovente_70.webp",
+      "target": "site/assets/vehicles-r15/rovente_70.webp",
       "mode": "100644",
       "sha256": "7d8d5cbb2542d45a481b41143df3248eabe4653335810d371a0a1512bcba8276",
       "bytes": 146910
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/f40_70.webp",
-      "target": "site/lab-r22d/assets/vehicles-r15/f40_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/rovente_70.webp",
+      "target": "site/lab-r22d/assets/vehicles-r15/rovente_70.webp",
       "mode": "100644",
       "sha256": "7d8d5cbb2542d45a481b41143df3248eabe4653335810d371a0a1512bcba8276",
       "bytes": 146910
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/f40_color1_70.webp",
-      "target": "site/assets/vehicles-r15/f40_color1_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/rovente_color1_70.webp",
+      "target": "site/assets/vehicles-r15/rovente_color1_70.webp",
       "mode": "100644",
       "sha256": "8bbe0895db0900cc197f99dbdeca594d68b6a460de2e75be7a73213cb441a28e",
       "bytes": 157874
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/f40_color1_70.webp",
-      "target": "site/lab-r22d/assets/vehicles-r15/f40_color1_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/rovente_color1_70.webp",
+      "target": "site/lab-r22d/assets/vehicles-r15/rovente_color1_70.webp",
       "mode": "100644",
       "sha256": "8bbe0895db0900cc197f99dbdeca594d68b6a460de2e75be7a73213cb441a28e",
       "bytes": 157874
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/f40_color2_70.webp",
-      "target": "site/assets/vehicles-r15/f40_color2_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/rovente_color2_70.webp",
+      "target": "site/assets/vehicles-r15/rovente_color2_70.webp",
       "mode": "100644",
       "sha256": "636e63dcbb651a9e325106c983ad8e9664803164d2b78f4ada8152569dd7d49f",
       "bytes": 144386
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/f40_color2_70.webp",
-      "target": "site/lab-r22d/assets/vehicles-r15/f40_color2_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/rovente_color2_70.webp",
+      "target": "site/lab-r22d/assets/vehicles-r15/rovente_color2_70.webp",
       "mode": "100644",
       "sha256": "636e63dcbb651a9e325106c983ad8e9664803164d2b78f4ada8152569dd7d49f",
       "bytes": 144386
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/f40_color3_70.webp",
-      "target": "site/assets/vehicles-r15/f40_color3_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/rovente_color3_70.webp",
+      "target": "site/assets/vehicles-r15/rovente_color3_70.webp",
       "mode": "100644",
       "sha256": "5891357fc48711232afdcebb69d3d46f2b1b3982277807ad87ddced4608ef1cd",
       "bytes": 134970
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/f40_color3_70.webp",
-      "target": "site/lab-r22d/assets/vehicles-r15/f40_color3_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/rovente_color3_70.webp",
+      "target": "site/lab-r22d/assets/vehicles-r15/rovente_color3_70.webp",
       "mode": "100644",
       "sha256": "5891357fc48711232afdcebb69d3d46f2b1b3982277807ad87ddced4608ef1cd",
       "bytes": 134970
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/f40_preview.png",
-      "target": "site/assets/vehicles-r15/f40_preview.png",
+      "source": "assets/shared/main+r22d/vehicles-r15/rovente_preview.png",
+      "target": "site/assets/vehicles-r15/rovente_preview.png",
       "mode": "100644",
       "sha256": "37250124852aebe525e050e0ca1d86847dc44e5c565615872bb4691772311a48",
       "bytes": 9619
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/f40_preview.png",
-      "target": "site/lab-r22d/assets/vehicles-r15/f40_preview.png",
+      "source": "assets/shared/main+r22d/vehicles-r15/rovente_preview.png",
+      "target": "site/lab-r22d/assets/vehicles-r15/rovente_preview.png",
       "mode": "100644",
       "sha256": "37250124852aebe525e050e0ca1d86847dc44e5c565615872bb4691772311a48",
       "bytes": 9619
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/fiat500_70.webp",
-      "target": "site/assets/vehicles-r15/fiat500_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/bottone_70.webp",
+      "target": "site/assets/vehicles-r15/bottone_70.webp",
       "mode": "100644",
       "sha256": "d6f58f6ad7b439082eef09a2208b4690e6f69aabe045ae91c2795602e83eebf2",
       "bytes": 111800
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/fiat500_70.webp",
-      "target": "site/lab-r22d/assets/vehicles-r15/fiat500_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/bottone_70.webp",
+      "target": "site/lab-r22d/assets/vehicles-r15/bottone_70.webp",
       "mode": "100644",
       "sha256": "d6f58f6ad7b439082eef09a2208b4690e6f69aabe045ae91c2795602e83eebf2",
       "bytes": 111800
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/fiat500_color1_70.webp",
-      "target": "site/assets/vehicles-r15/fiat500_color1_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/bottone_color1_70.webp",
+      "target": "site/assets/vehicles-r15/bottone_color1_70.webp",
       "mode": "100644",
       "sha256": "338e91f421aca9640ce966a0ea5392e9c957dfd2b25ccabe07e232dfc5293b01",
       "bytes": 101044
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/fiat500_color1_70.webp",
-      "target": "site/lab-r22d/assets/vehicles-r15/fiat500_color1_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/bottone_color1_70.webp",
+      "target": "site/lab-r22d/assets/vehicles-r15/bottone_color1_70.webp",
       "mode": "100644",
       "sha256": "338e91f421aca9640ce966a0ea5392e9c957dfd2b25ccabe07e232dfc5293b01",
       "bytes": 101044
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/fiat500_color2_70.webp",
-      "target": "site/assets/vehicles-r15/fiat500_color2_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/bottone_color2_70.webp",
+      "target": "site/assets/vehicles-r15/bottone_color2_70.webp",
       "mode": "100644",
       "sha256": "09957dbe69bcad529049d3c357493d57e6102de453c8653d02a2fdd43c2cbd9c",
       "bytes": 102944
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/fiat500_color2_70.webp",
-      "target": "site/lab-r22d/assets/vehicles-r15/fiat500_color2_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/bottone_color2_70.webp",
+      "target": "site/lab-r22d/assets/vehicles-r15/bottone_color2_70.webp",
       "mode": "100644",
       "sha256": "09957dbe69bcad529049d3c357493d57e6102de453c8653d02a2fdd43c2cbd9c",
       "bytes": 102944
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/fiat500_color3_70.webp",
-      "target": "site/assets/vehicles-r15/fiat500_color3_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/bottone_color3_70.webp",
+      "target": "site/assets/vehicles-r15/bottone_color3_70.webp",
       "mode": "100644",
       "sha256": "1c64a1ebbecfbda17b5fc3aba9cce501e43b396a96b2d741525f0b65b0777e5f",
       "bytes": 108394
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/fiat500_color3_70.webp",
-      "target": "site/lab-r22d/assets/vehicles-r15/fiat500_color3_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/bottone_color3_70.webp",
+      "target": "site/lab-r22d/assets/vehicles-r15/bottone_color3_70.webp",
       "mode": "100644",
       "sha256": "1c64a1ebbecfbda17b5fc3aba9cce501e43b396a96b2d741525f0b65b0777e5f",
       "bytes": 108394
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/fiat500_preview.png",
-      "target": "site/assets/vehicles-r15/fiat500_preview.png",
+      "source": "assets/shared/main+r22d/vehicles-r15/bottone_preview.png",
+      "target": "site/assets/vehicles-r15/bottone_preview.png",
       "mode": "100644",
       "sha256": "92c2fba74a40bd1d0dc5f7d92386eb18750cb04063f687cfa4f1bb18602323ad",
       "bytes": 11331
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/fiat500_preview.png",
-      "target": "site/lab-r22d/assets/vehicles-r15/fiat500_preview.png",
+      "source": "assets/shared/main+r22d/vehicles-r15/bottone_preview.png",
+      "target": "site/lab-r22d/assets/vehicles-r15/bottone_preview.png",
       "mode": "100644",
       "sha256": "92c2fba74a40bd1d0dc5f7d92386eb18750cb04063f687cfa4f1bb18602323ad",
       "bytes": 11331
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/maggiolino_70.webp",
-      "target": "site/assets/vehicles-r15/maggiolino_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/bolla_70.webp",
+      "target": "site/assets/vehicles-r15/bolla_70.webp",
       "mode": "100644",
       "sha256": "cb9aa9d55c128ef8e567cb31a75a73597244d72906cb63a4f54ce57f59bcbf48",
       "bytes": 137390
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/maggiolino_70.webp",
-      "target": "site/lab-r22d/assets/vehicles-r15/maggiolino_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/bolla_70.webp",
+      "target": "site/lab-r22d/assets/vehicles-r15/bolla_70.webp",
       "mode": "100644",
       "sha256": "cb9aa9d55c128ef8e567cb31a75a73597244d72906cb63a4f54ce57f59bcbf48",
       "bytes": 137390
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/maggiolino_color1_70.webp",
-      "target": "site/assets/vehicles-r15/maggiolino_color1_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/bolla_color1_70.webp",
+      "target": "site/assets/vehicles-r15/bolla_color1_70.webp",
       "mode": "100644",
       "sha256": "ffd920eab0ee750594ebf2325d04fa573fa7c85e50510bb621ddad5445c5e11f",
       "bytes": 127922
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/maggiolino_color1_70.webp",
-      "target": "site/lab-r22d/assets/vehicles-r15/maggiolino_color1_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/bolla_color1_70.webp",
+      "target": "site/lab-r22d/assets/vehicles-r15/bolla_color1_70.webp",
       "mode": "100644",
       "sha256": "ffd920eab0ee750594ebf2325d04fa573fa7c85e50510bb621ddad5445c5e11f",
       "bytes": 127922
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/maggiolino_color2_70.webp",
-      "target": "site/assets/vehicles-r15/maggiolino_color2_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/bolla_color2_70.webp",
+      "target": "site/assets/vehicles-r15/bolla_color2_70.webp",
       "mode": "100644",
       "sha256": "23323a2ed9a6dc074b501840b09136970806260c7cc0174c3fc3bc497e5e1a7d",
       "bytes": 140120
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/maggiolino_color2_70.webp",
-      "target": "site/lab-r22d/assets/vehicles-r15/maggiolino_color2_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/bolla_color2_70.webp",
+      "target": "site/lab-r22d/assets/vehicles-r15/bolla_color2_70.webp",
       "mode": "100644",
       "sha256": "23323a2ed9a6dc074b501840b09136970806260c7cc0174c3fc3bc497e5e1a7d",
       "bytes": 140120
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/maggiolino_color3_70.webp",
-      "target": "site/assets/vehicles-r15/maggiolino_color3_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/bolla_color3_70.webp",
+      "target": "site/assets/vehicles-r15/bolla_color3_70.webp",
       "mode": "100644",
       "sha256": "87bcb9de46899cc9eedde81ecda9bff764d20be60716a2673853482e9c1fd9d2",
       "bytes": 132458
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/maggiolino_color3_70.webp",
-      "target": "site/lab-r22d/assets/vehicles-r15/maggiolino_color3_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/bolla_color3_70.webp",
+      "target": "site/lab-r22d/assets/vehicles-r15/bolla_color3_70.webp",
       "mode": "100644",
       "sha256": "87bcb9de46899cc9eedde81ecda9bff764d20be60716a2673853482e9c1fd9d2",
       "bytes": 132458
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/maggiolino_preview.png",
-      "target": "site/assets/vehicles-r15/maggiolino_preview.png",
+      "source": "assets/shared/main+r22d/vehicles-r15/bolla_preview.png",
+      "target": "site/assets/vehicles-r15/bolla_preview.png",
       "mode": "100644",
       "sha256": "5dfea7ebc0c20fd988f6745a7d4548d45079a80e74158adf21be4aac46a068a4",
       "bytes": 10885
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/maggiolino_preview.png",
-      "target": "site/lab-r22d/assets/vehicles-r15/maggiolino_preview.png",
+      "source": "assets/shared/main+r22d/vehicles-r15/bolla_preview.png",
+      "target": "site/lab-r22d/assets/vehicles-r15/bolla_preview.png",
       "mode": "100644",
       "sha256": "5dfea7ebc0c20fd988f6745a7d4548d45079a80e74158adf21be4aac46a068a4",
       "bytes": 10885
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/mini_70.webp",
-      "target": "site/assets/vehicles-r15/mini_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/scheggia_70.webp",
+      "target": "site/assets/vehicles-r15/scheggia_70.webp",
       "mode": "100644",
       "sha256": "4ba22a602259aae0ce5dabbc416a59e211fde0fe72549de50badf234d9e781e9",
       "bytes": 85086
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/mini_70.webp",
-      "target": "site/lab-r22d/assets/vehicles-r15/mini_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/scheggia_70.webp",
+      "target": "site/lab-r22d/assets/vehicles-r15/scheggia_70.webp",
       "mode": "100644",
       "sha256": "4ba22a602259aae0ce5dabbc416a59e211fde0fe72549de50badf234d9e781e9",
       "bytes": 85086
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/mini_color1_70.webp",
-      "target": "site/assets/vehicles-r15/mini_color1_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/scheggia_color1_70.webp",
+      "target": "site/assets/vehicles-r15/scheggia_color1_70.webp",
       "mode": "100644",
       "sha256": "e29d164a09cdc20c3066e8cc173b406add079db05c9853d81fa5c3ad1611f5aa",
       "bytes": 82906
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/mini_color1_70.webp",
-      "target": "site/lab-r22d/assets/vehicles-r15/mini_color1_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/scheggia_color1_70.webp",
+      "target": "site/lab-r22d/assets/vehicles-r15/scheggia_color1_70.webp",
       "mode": "100644",
       "sha256": "e29d164a09cdc20c3066e8cc173b406add079db05c9853d81fa5c3ad1611f5aa",
       "bytes": 82906
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/mini_color2_70.webp",
-      "target": "site/assets/vehicles-r15/mini_color2_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/scheggia_color2_70.webp",
+      "target": "site/assets/vehicles-r15/scheggia_color2_70.webp",
       "mode": "100644",
       "sha256": "308d81dc81e656304e5ff90f98a4cca06aa2f143bc7b0b97b178048bb42d0fe4",
       "bytes": 81928
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/mini_color2_70.webp",
-      "target": "site/lab-r22d/assets/vehicles-r15/mini_color2_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/scheggia_color2_70.webp",
+      "target": "site/lab-r22d/assets/vehicles-r15/scheggia_color2_70.webp",
       "mode": "100644",
       "sha256": "308d81dc81e656304e5ff90f98a4cca06aa2f143bc7b0b97b178048bb42d0fe4",
       "bytes": 81928
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/mini_color3_70.webp",
-      "target": "site/assets/vehicles-r15/mini_color3_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/scheggia_color3_70.webp",
+      "target": "site/assets/vehicles-r15/scheggia_color3_70.webp",
       "mode": "100644",
       "sha256": "da5d160d1b24e93c4a7df8512b021fa0e3c89220117b51156442711f00f68d87",
       "bytes": 85166
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/mini_color3_70.webp",
-      "target": "site/lab-r22d/assets/vehicles-r15/mini_color3_70.webp",
+      "source": "assets/shared/main+r22d/vehicles-r15/scheggia_color3_70.webp",
+      "target": "site/lab-r22d/assets/vehicles-r15/scheggia_color3_70.webp",
       "mode": "100644",
       "sha256": "da5d160d1b24e93c4a7df8512b021fa0e3c89220117b51156442711f00f68d87",
       "bytes": 85166
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/mini_preview.png",
-      "target": "site/assets/vehicles-r15/mini_preview.png",
+      "source": "assets/shared/main+r22d/vehicles-r15/scheggia_preview.png",
+      "target": "site/assets/vehicles-r15/scheggia_preview.png",
       "mode": "100644",
       "sha256": "b9eb3f65f27ce870e07a6ff665f715262d5b2bcc7c348964ee6ee70b196a13b2",
       "bytes": 10712
     },
     {
-      "source": "assets/shared/main+r22d/vehicles-r15/mini_preview.png",
-      "target": "site/lab-r22d/assets/vehicles-r15/mini_preview.png",
+      "source": "assets/shared/main+r22d/vehicles-r15/scheggia_preview.png",
+      "target": "site/lab-r22d/assets/vehicles-r15/scheggia_preview.png",
       "mode": "100644",
       "sha256": "b9eb3f65f27ce870e07a6ff665f715262d5b2bcc7c348964ee6ee70b196a13b2",
       "bytes": 10712
@@ -15869,225 +15869,225 @@
       "bytes": 10309
     },
     {
-      "source": "assets/shared/main+r22d/images/f40_ttr26.png",
-      "target": "site/assets/images/f40_ttr26.png",
+      "source": "assets/shared/main+r22d/images/rovente_ttr26.png",
+      "target": "site/assets/images/rovente_ttr26.png",
       "mode": "100644",
       "sha256": "f65ba750be26a77352b5d183f98a74bb55b90fbbe34eb87d320509624718e7e6",
       "bytes": 4574
     },
     {
-      "source": "assets/shared/main+r22d/images/f40_ttr26.png",
-      "target": "site/lab-r22d/assets/images/f40_ttr26.png",
+      "source": "assets/shared/main+r22d/images/rovente_ttr26.png",
+      "target": "site/lab-r22d/assets/images/rovente_ttr26.png",
       "mode": "100644",
       "sha256": "f65ba750be26a77352b5d183f98a74bb55b90fbbe34eb87d320509624718e7e6",
       "bytes": 4574
     },
     {
-      "source": "assets/shared/main+r22d/images/f40_ttr26_color1.png",
-      "target": "site/assets/images/f40_ttr26_color1.png",
+      "source": "assets/shared/main+r22d/images/rovente_ttr26_color1.png",
+      "target": "site/assets/images/rovente_ttr26_color1.png",
       "mode": "100644",
       "sha256": "881ef12db0b5f401831b3352b8a374d8b933775b8bacf7526f456883bb521ed4",
       "bytes": 4673
     },
     {
-      "source": "assets/shared/main+r22d/images/f40_ttr26_color1.png",
-      "target": "site/lab-r22d/assets/images/f40_ttr26_color1.png",
+      "source": "assets/shared/main+r22d/images/rovente_ttr26_color1.png",
+      "target": "site/lab-r22d/assets/images/rovente_ttr26_color1.png",
       "mode": "100644",
       "sha256": "881ef12db0b5f401831b3352b8a374d8b933775b8bacf7526f456883bb521ed4",
       "bytes": 4673
     },
     {
-      "source": "assets/shared/main+r22d/images/f40_ttr26_color2.png",
-      "target": "site/assets/images/f40_ttr26_color2.png",
+      "source": "assets/shared/main+r22d/images/rovente_ttr26_color2.png",
+      "target": "site/assets/images/rovente_ttr26_color2.png",
       "mode": "100644",
       "sha256": "7d66be734fe1440012a9b2ac44801044f7f1ebbc20bdfad5cd96c60e7f150d09",
       "bytes": 4540
     },
     {
-      "source": "assets/shared/main+r22d/images/f40_ttr26_color2.png",
-      "target": "site/lab-r22d/assets/images/f40_ttr26_color2.png",
+      "source": "assets/shared/main+r22d/images/rovente_ttr26_color2.png",
+      "target": "site/lab-r22d/assets/images/rovente_ttr26_color2.png",
       "mode": "100644",
       "sha256": "7d66be734fe1440012a9b2ac44801044f7f1ebbc20bdfad5cd96c60e7f150d09",
       "bytes": 4540
     },
     {
-      "source": "assets/shared/main+r22d/images/f40_ttr26_color3.png",
-      "target": "site/assets/images/f40_ttr26_color3.png",
+      "source": "assets/shared/main+r22d/images/rovente_ttr26_color3.png",
+      "target": "site/assets/images/rovente_ttr26_color3.png",
       "mode": "100644",
       "sha256": "6995a0ee2b12b4de9edbf05d36884750039c0870babcf9f5da48923b2d0e47a1",
       "bytes": 4823
     },
     {
-      "source": "assets/shared/main+r22d/images/f40_ttr26_color3.png",
-      "target": "site/lab-r22d/assets/images/f40_ttr26_color3.png",
+      "source": "assets/shared/main+r22d/images/rovente_ttr26_color3.png",
+      "target": "site/lab-r22d/assets/images/rovente_ttr26_color3.png",
       "mode": "100644",
       "sha256": "6995a0ee2b12b4de9edbf05d36884750039c0870babcf9f5da48923b2d0e47a1",
       "bytes": 4823
     },
     {
-      "source": "assets/shared/main+r22d/images/fiat500_ttr26.png",
-      "target": "site/assets/images/fiat500_ttr26.png",
+      "source": "assets/shared/main+r22d/images/bottone_ttr26.png",
+      "target": "site/assets/images/bottone_ttr26.png",
       "mode": "100644",
       "sha256": "c93773f6eb99c679f601778af4c947740d269fda2b0e3adebe70870bdb525ec3",
       "bytes": 3847
     },
     {
-      "source": "assets/shared/main+r22d/images/fiat500_ttr26.png",
-      "target": "site/lab-r22d/assets/images/fiat500_ttr26.png",
+      "source": "assets/shared/main+r22d/images/bottone_ttr26.png",
+      "target": "site/lab-r22d/assets/images/bottone_ttr26.png",
       "mode": "100644",
       "sha256": "c93773f6eb99c679f601778af4c947740d269fda2b0e3adebe70870bdb525ec3",
       "bytes": 3847
     },
     {
-      "source": "assets/shared/main+r22d/images/fiat500_ttr26_color1.png",
-      "target": "site/assets/images/fiat500_ttr26_color1.png",
+      "source": "assets/shared/main+r22d/images/bottone_ttr26_color1.png",
+      "target": "site/assets/images/bottone_ttr26_color1.png",
       "mode": "100644",
       "sha256": "30002dc2f981dd418c004cff8c7d1dbf1ba5717917fe8410e8b907bf6ced23ce",
       "bytes": 3848
     },
     {
-      "source": "assets/shared/main+r22d/images/fiat500_ttr26_color1.png",
-      "target": "site/lab-r22d/assets/images/fiat500_ttr26_color1.png",
+      "source": "assets/shared/main+r22d/images/bottone_ttr26_color1.png",
+      "target": "site/lab-r22d/assets/images/bottone_ttr26_color1.png",
       "mode": "100644",
       "sha256": "30002dc2f981dd418c004cff8c7d1dbf1ba5717917fe8410e8b907bf6ced23ce",
       "bytes": 3848
     },
     {
-      "source": "assets/shared/main+r22d/images/fiat500_ttr26_color2.png",
-      "target": "site/assets/images/fiat500_ttr26_color2.png",
+      "source": "assets/shared/main+r22d/images/bottone_ttr26_color2.png",
+      "target": "site/assets/images/bottone_ttr26_color2.png",
       "mode": "100644",
       "sha256": "377024a64d62a3f8964d92c292921fc4aa4dc6721ca716ac862a14550eed55e9",
       "bytes": 3821
     },
     {
-      "source": "assets/shared/main+r22d/images/fiat500_ttr26_color2.png",
-      "target": "site/lab-r22d/assets/images/fiat500_ttr26_color2.png",
+      "source": "assets/shared/main+r22d/images/bottone_ttr26_color2.png",
+      "target": "site/lab-r22d/assets/images/bottone_ttr26_color2.png",
       "mode": "100644",
       "sha256": "377024a64d62a3f8964d92c292921fc4aa4dc6721ca716ac862a14550eed55e9",
       "bytes": 3821
     },
     {
-      "source": "assets/shared/main+r22d/images/fiat500_ttr26_color3.png",
-      "target": "site/assets/images/fiat500_ttr26_color3.png",
+      "source": "assets/shared/main+r22d/images/bottone_ttr26_color3.png",
+      "target": "site/assets/images/bottone_ttr26_color3.png",
       "mode": "100644",
       "sha256": "c4d497540a4a7bc600d48c9dd9b29d3c10c73607878c7c651f1996a06b972d5f",
       "bytes": 3746
     },
     {
-      "source": "assets/shared/main+r22d/images/fiat500_ttr26_color3.png",
-      "target": "site/lab-r22d/assets/images/fiat500_ttr26_color3.png",
+      "source": "assets/shared/main+r22d/images/bottone_ttr26_color3.png",
+      "target": "site/lab-r22d/assets/images/bottone_ttr26_color3.png",
       "mode": "100644",
       "sha256": "c4d497540a4a7bc600d48c9dd9b29d3c10c73607878c7c651f1996a06b972d5f",
       "bytes": 3746
     },
     {
-      "source": "assets/shared/main+r22d/images/maggiolino_ttr26.png",
-      "target": "site/assets/images/maggiolino_ttr26.png",
+      "source": "assets/shared/main+r22d/images/bolla_ttr26.png",
+      "target": "site/assets/images/bolla_ttr26.png",
       "mode": "100644",
       "sha256": "244a7fd4e2effa930ddd98b7328cfb5d78320ebb464aacb944d8e16a3f14d1ae",
       "bytes": 4887
     },
     {
-      "source": "assets/shared/main+r22d/images/maggiolino_ttr26.png",
-      "target": "site/lab-r22d/assets/images/maggiolino_ttr26.png",
+      "source": "assets/shared/main+r22d/images/bolla_ttr26.png",
+      "target": "site/lab-r22d/assets/images/bolla_ttr26.png",
       "mode": "100644",
       "sha256": "244a7fd4e2effa930ddd98b7328cfb5d78320ebb464aacb944d8e16a3f14d1ae",
       "bytes": 4887
     },
     {
-      "source": "assets/shared/main+r22d/images/maggiolino_ttr26_color1.png",
-      "target": "site/assets/images/maggiolino_ttr26_color1.png",
+      "source": "assets/shared/main+r22d/images/bolla_ttr26_color1.png",
+      "target": "site/assets/images/bolla_ttr26_color1.png",
       "mode": "100644",
       "sha256": "8df66b32e21059087e5f234042f9ae94abe42791c79218fa885fdd132305a151",
       "bytes": 4788
     },
     {
-      "source": "assets/shared/main+r22d/images/maggiolino_ttr26_color1.png",
-      "target": "site/lab-r22d/assets/images/maggiolino_ttr26_color1.png",
+      "source": "assets/shared/main+r22d/images/bolla_ttr26_color1.png",
+      "target": "site/lab-r22d/assets/images/bolla_ttr26_color1.png",
       "mode": "100644",
       "sha256": "8df66b32e21059087e5f234042f9ae94abe42791c79218fa885fdd132305a151",
       "bytes": 4788
     },
     {
-      "source": "assets/shared/main+r22d/images/maggiolino_ttr26_color2.png",
-      "target": "site/assets/images/maggiolino_ttr26_color2.png",
+      "source": "assets/shared/main+r22d/images/bolla_ttr26_color2.png",
+      "target": "site/assets/images/bolla_ttr26_color2.png",
       "mode": "100644",
       "sha256": "07c78e74b6c5b900289ede7c9a725d59a51075e7b16c5ca74d3f1c1b6b434c97",
       "bytes": 4736
     },
     {
-      "source": "assets/shared/main+r22d/images/maggiolino_ttr26_color2.png",
-      "target": "site/lab-r22d/assets/images/maggiolino_ttr26_color2.png",
+      "source": "assets/shared/main+r22d/images/bolla_ttr26_color2.png",
+      "target": "site/lab-r22d/assets/images/bolla_ttr26_color2.png",
       "mode": "100644",
       "sha256": "07c78e74b6c5b900289ede7c9a725d59a51075e7b16c5ca74d3f1c1b6b434c97",
       "bytes": 4736
     },
     {
-      "source": "assets/shared/main+r22d/images/maggiolino_ttr26_color3.png",
-      "target": "site/assets/images/maggiolino_ttr26_color3.png",
+      "source": "assets/shared/main+r22d/images/bolla_ttr26_color3.png",
+      "target": "site/assets/images/bolla_ttr26_color3.png",
       "mode": "100644",
       "sha256": "aa87c0a22b3823c4315de6876c5ea1bf7fd7240e4a95d2632ba993b23db62cc9",
       "bytes": 4691
     },
     {
-      "source": "assets/shared/main+r22d/images/maggiolino_ttr26_color3.png",
-      "target": "site/lab-r22d/assets/images/maggiolino_ttr26_color3.png",
+      "source": "assets/shared/main+r22d/images/bolla_ttr26_color3.png",
+      "target": "site/lab-r22d/assets/images/bolla_ttr26_color3.png",
       "mode": "100644",
       "sha256": "aa87c0a22b3823c4315de6876c5ea1bf7fd7240e4a95d2632ba993b23db62cc9",
       "bytes": 4691
     },
     {
-      "source": "assets/shared/main+r22d/images/mini_ttr26.png",
-      "target": "site/assets/images/mini_ttr26.png",
+      "source": "assets/shared/main+r22d/images/scheggia_ttr26.png",
+      "target": "site/assets/images/scheggia_ttr26.png",
       "mode": "100644",
       "sha256": "4804c913e6ead93614d2466999297631a5a147a2f73db95a0d0d918b663400d9",
       "bytes": 2754
     },
     {
-      "source": "assets/shared/main+r22d/images/mini_ttr26.png",
-      "target": "site/lab-r22d/assets/images/mini_ttr26.png",
+      "source": "assets/shared/main+r22d/images/scheggia_ttr26.png",
+      "target": "site/lab-r22d/assets/images/scheggia_ttr26.png",
       "mode": "100644",
       "sha256": "4804c913e6ead93614d2466999297631a5a147a2f73db95a0d0d918b663400d9",
       "bytes": 2754
     },
     {
-      "source": "assets/shared/main+r22d/images/mini_ttr26_color1.png",
-      "target": "site/assets/images/mini_ttr26_color1.png",
+      "source": "assets/shared/main+r22d/images/scheggia_ttr26_color1.png",
+      "target": "site/assets/images/scheggia_ttr26_color1.png",
       "mode": "100644",
       "sha256": "1a3499acfbf280afb906115c4f9293b4d47bd866908675b81f3548538a1bbc00",
       "bytes": 2682
     },
     {
-      "source": "assets/shared/main+r22d/images/mini_ttr26_color1.png",
-      "target": "site/lab-r22d/assets/images/mini_ttr26_color1.png",
+      "source": "assets/shared/main+r22d/images/scheggia_ttr26_color1.png",
+      "target": "site/lab-r22d/assets/images/scheggia_ttr26_color1.png",
       "mode": "100644",
       "sha256": "1a3499acfbf280afb906115c4f9293b4d47bd866908675b81f3548538a1bbc00",
       "bytes": 2682
     },
     {
-      "source": "assets/shared/main+r22d/images/mini_ttr26_color2.png",
-      "target": "site/assets/images/mini_ttr26_color2.png",
+      "source": "assets/shared/main+r22d/images/scheggia_ttr26_color2.png",
+      "target": "site/assets/images/scheggia_ttr26_color2.png",
       "mode": "100644",
       "sha256": "27c5bc3583703ffd5bcc19251298e4cb3b4cea262cd8fcf51a4ba2a1c22eec4a",
       "bytes": 2746
     },
     {
-      "source": "assets/shared/main+r22d/images/mini_ttr26_color2.png",
-      "target": "site/lab-r22d/assets/images/mini_ttr26_color2.png",
+      "source": "assets/shared/main+r22d/images/scheggia_ttr26_color2.png",
+      "target": "site/lab-r22d/assets/images/scheggia_ttr26_color2.png",
       "mode": "100644",
       "sha256": "27c5bc3583703ffd5bcc19251298e4cb3b4cea262cd8fcf51a4ba2a1c22eec4a",
       "bytes": 2746
     },
     {
-      "source": "assets/shared/main+r22d/images/mini_ttr26_color3.png",
-      "target": "site/assets/images/mini_ttr26_color3.png",
+      "source": "assets/shared/main+r22d/images/scheggia_ttr26_color3.png",
+      "target": "site/assets/images/scheggia_ttr26_color3.png",
       "mode": "100644",
       "sha256": "9f8322c7f85df727a1c882a92347dcd9d8ce22035d031bb733a011be282a2766",
       "bytes": 2759
     },
     {
-      "source": "assets/shared/main+r22d/images/mini_ttr26_color3.png",
-      "target": "site/lab-r22d/assets/images/mini_ttr26_color3.png",
+      "source": "assets/shared/main+r22d/images/scheggia_ttr26_color3.png",
+      "target": "site/lab-r22d/assets/images/scheggia_ttr26_color3.png",
       "mode": "100644",
       "sha256": "9f8322c7f85df727a1c882a92347dcd9d8ce22035d031bb733a011be282a2766",
       "bytes": 2759
@@ -16208,15 +16208,15 @@
       "source": "src/shared/vehicles/main+r22d/24b-vehicle-reserve-26.js",
       "target": "site/js/24b-vehicle-reserve-26.js",
       "mode": "100644",
-      "sha256": "982597bd8bc2245166b9d144591f4b695e9679d3c2002d1af5d64ca3e3fd16d5",
-      "bytes": 1373
+      "sha256": "b1ceaa715fae9a082995023f7dbdc2ccd8fd171e4e93139df00e8dababe412b9",
+      "bytes": 1733
     },
     {
       "source": "src/shared/vehicles/main+r22d/24b-vehicle-reserve-26.js",
       "target": "site/lab-r22d/js/24b-vehicle-reserve-26.js",
       "mode": "100644",
-      "sha256": "982597bd8bc2245166b9d144591f4b695e9679d3c2002d1af5d64ca3e3fd16d5",
-      "bytes": 1373
+      "sha256": "b1ceaa715fae9a082995023f7dbdc2ccd8fd171e4e93139df00e8dababe412b9",
+      "bytes": 1733
     }
   ],
   "baselineRevision": "FASE1-race-server-modules",

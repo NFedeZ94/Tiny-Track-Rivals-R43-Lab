@@ -207,8 +207,15 @@ function hole(c,p){
  c.restore();
  arc(c,0,0,r,PI*.13,PI*.82,active?light:'#e89d69',2.2);
  if(active){
-  // Richiesta del proprietario: niente frecce accanto alle buche; restano gli anelli colorati.
+  // Frecce della scorciatoia: oro all'entrata, azzurro all'uscita (disegno B1 originale).
   for(let j=0;j<12;j++)arc(c,0,-1,R,j*PI/6+.08,(j+1)*PI/6-.08,j%3?light:dark,2.7);
+  const a=enter?-.95:.642;
+  local(c,0,0,a);
+  for(const d of [60,78]){
+   const x=d*(enter?-1:1);
+   const v=[[x-5,-14],[x+5,0],[x-5,14]];
+   line(c,v,ink,11);line(c,v,hue,6.5);line(c,v,light,1.6)
+  }c.restore()
  }
  c.restore()
 }

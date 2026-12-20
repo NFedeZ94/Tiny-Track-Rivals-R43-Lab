@@ -27,7 +27,8 @@ I pacchetti del proprietario sono stati verificati con le impronte SHA-256 dei l
 - **Box di Biliardo B1.**
   - Nuovo tavolo: cornice in noce, buche in cuoio, rombi avorio, viti in ottone.
   - Stecche, gessetti e triangolo ridisegnati; biglie numerate che restano riconoscibili anche mentre cadono in buca.
-  - **Senza le frecce accanto alle buche e senza il logo sul panno.** Il proprietario ne aveva chiesto la rimozione dopo la B1; il `LEGGIMI` del pacchetto segnala che quella versione non era stata consegnata. Restano gli anelli colorati delle buche di entrata e uscita.
+  - **Senza il logo sul panno.** Il proprietario ne aveva chiesto la rimozione dopo la B1; il `LEGGIMI` del pacchetto segnala che quella versione non era stata consegnata.
+  - **Le frecce restano**, per decisione del proprietario del 20/12/2026: oro all'entrata e azzurro all'uscita delle buche che portano alla scorciatoia, come nel disegno B1.
 - **Le 20 vetture** hanno la grafica R6.2 ovunque: sprite di gara con le quattro tinte, miniature, poster, garage leggero e HD.
   - Due livree di base cambiano: Tuono V8 diventa nera con strisce oro (prima blu), Apex 1 bianca e rossa (prima rossa). Le altre tinte restano nello stesso ordine.
 - **Restano invariati:**
@@ -37,19 +38,21 @@ I pacchetti del proprietario sono stati verificati con le impronte SHA-256 dei l
 
 ## Riserva: sei vetture nel codice, non visibili
 
-| ID | Nome di catalogo | Origine (catalogo congelato) |
-|---|---|---|
-| `fiat500` | 500 F | `icone_13` |
-| `f40` | F40 | `icone_36` |
-| `maggiolino` | Maggiolino | `icone_06` |
-| `trike3` | Trike 3 | `veh_legends_08_trike_3` |
-| `mini` | Mini Rally | `veh_legends_01_mini_s` |
-| `rossa` | Copertina Rossa R10 | `copertina_rossa_r10` |
+| N. catalogo R2 | ID | Nome nel gioco | Origine (catalogo congelato) |
+|---|---|---|---|
+| 21 | `bottone` | Bottone | `icone_13` |
+| 22 | `rovente` | Rovente GT | `icone_36` |
+| 23 | `bolla` | Bolla S | `icone_06` |
+| 24 | `trike3` | Trike 3 | `veh_legends_08_trike_3` |
+| 25 | `scheggia` | Scheggia R | `veh_legends_01_mini_s` |
+| 26 | `rossa` | Copertina Rossa | `copertina_rossa_r10` |
+
+Nomi e ID li ha scelti il proprietario il 20/12/2026, per non usare nomi di marchi o modelli reali: valgono per i file grafici, le tabelle del renderer e il modulo della riserva. Le prime quattro avevano nel catalogo il nome del modello reale a cui si ispirano; Trike 3 e Copertina Rossa avevano già nomi generici o originali.
 
 - **Cosa c'è:**
   - file grafici in `assets/shared/main+r22d/`, solo per il client principale e il client online;
   - voci nelle tabelle per ID del renderer: `atlasLayouts` e `spriteVisualScale` in `04-assets.js`, `meta` in `23-vehicle-art-70.js`, scala del garage in `06f`;
-  - il modulo `24b-vehicle-reserve-26.js` (`window.TTRVehicleReserve26`), con l'elenco unico degli ID, il campo origine, le misure del garage ed `enabled:false`.
+  - il modulo `24b-vehicle-reserve-26.js` (`window.TTRVehicleReserve26`), con l'elenco unico degli ID, i nomi nel gioco, il campo origine, le misure del garage ed `enabled:false`.
 - **Cosa non c'è:**
   - nessun profilo in `PROFILES`, nessuna statistica, fisica, sblocco, carriera, CPU, online o server;
   - non stanno in `TTRShowroomI.data`, che decide la scala comune del garage e il precaricamento dei poster;
@@ -64,7 +67,7 @@ Per renderle giocabili in futuro servono, in un ramo approvato a parte:
 1. profilo di guida e statistiche in `PROFILES` di `01-core.js`. Il file è condiviso col motore del server: servono il manifest del motore, un rilascio del server e una revisione delle certificazioni;
 2. ID in `names` e `modelNames` di `04-assets.js` e misure del garage spostate in `TTRShowroomI.data`, ricontrollando la scala comune;
 3. roster, garage, sblocchi, carriera, testi in tutte le lingue, manifest offline ed elenco delle vetture ammesse online;
-4. la verifica legale su nomi e aspetto già annotata per la collezione 26.
+4. la verifica legale sull'aspetto: i nomi sono originali, ma le forme restano riconoscibili.
 
 ## Come è stato integrato
 
@@ -79,11 +82,11 @@ Per renderle giocabili in futuro servono, in un ramo approvato a parte:
   - `06f-game-vehicle-visuals.js` riceve `drawBaseTurntable` dal pacchetto: garage R6.2 con centro fisso e celle 80×60 o 192×144. I fogli diversi, come le livree R37 o le immagini vecchie ancora in cache, seguono il percorso precedente.
 - **Mappa e manifest.**
   - `config/runtime-map.json`: 150 voci nuove con impronta e byte reali; 465 voci con il nuovo percorso sorgente. Le voci esistenti conservano impronta e byte della baseline FIX19, come da convenzione.
-  - Manifest offline: 3 script nuovi e 165 voci aggiornate. Nuovo id di build `d5d547f7ee2761c0b770`, anche in `sw-r33.js`. Il totale scende da 111,0 a 105,0 MB, perché i nuovi fogli HD del garage pesano meno.
+  - Manifest offline: 3 script nuovi e 165 voci aggiornate. Nuovo id di build `3817fe66c70ab3765487`, anche in `sw-r33.js`. Il totale scende da 111,0 a 105,0 MB, perché i nuovi fogli HD del garage pesano meno.
 
 ## Prove
 
-- Audit e build PASS: 2260 file, 345.170.414 byte (prima 2110 file e 317,8 MB). Due build consecutive: manifest offline invariato.
+- Audit e build PASS: 2260 file, 345.171.574 byte (prima 2110 file e 317,8 MB). Due build consecutive: manifest offline invariato.
 - `npm test` 203/203: unitari 47, race 105, gateway 1, online R45 3, golden 2, cloud 45. Barriera righe PASS.
 - Clock 7/7.
 - `npm run validate`: `PASS_FOR_MANUAL_REVIEW`, browser 192, carriera 8.

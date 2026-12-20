@@ -75,11 +75,11 @@ function ttrSyncGarageCanvasResolution(canvas){
 // TTR C3. Base turntables share a fixed centre at 48% of the model height.
 // The two resolutions use the same camera. Do not apply legacy crop offsets.
 const ttrBaseAtlasPPU=Object.freeze({
-  fiat500: 49.629585,
-  f40: 43.995822,
-  maggiolino: 50.306139,
+  bottone: 49.629585,
+  rovente: 43.995822,
+  bolla: 50.306139,
   trike3: 56.825829,
-  mini: 55.245567,
+  scheggia: 55.245567,
   rossa: 45.51362,
   scatto: 48.737827,
   tuono: 42.98291,
