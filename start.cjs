@@ -9,7 +9,7 @@ if(SINGLE&&(!REAL||process.env.TTR_RC25_BACKUP_CONFIRMED!=='1'||process.env.TTR_
 if(REAL&&!SINGLE&&process.env.TTR_RC25_ORIGIN===SINGLE_ORIGIN)throw Error('RC25 existing origin requires explicit single slot mode');
 const TEST_DIR=SINGLE?'ttr-rc25-single-slot-test-data':'ttr-rc25-test-data';
 const MARKER_TEXT=SINGLE?'RC25 SINGLE SLOT TEST ONLY\n':'RC25 ISOLATED TEST ONLY\n';
-if(REAL){for(const [k,v] of Object.entries({TTR_LAB_PACED_LOOP:'0',TTR_LAB_ROOM_SLICE_MS:'3',TTR_LAB_SNAPSHOT_HZ:'20',TTR_LAB_SNAPSHOT_FAST:'1',TTR_MAX_ROOMS:'2',TTR_MAX_ACTIVE_RACES:'1',TTR_MAX_QUEUE:'8'})){if(process.env[k]!==undefined&&process.env[k]!==v)throw Error('RC25 real play requires '+k+'='+v);process.env[k]=v;}}
+if(REAL){for(const [k,v] of Object.entries({TTR_LAB_PACED_LOOP:'0',TTR_LAB_ROOM_SLICE_MS:'3',TTR_LAB_SNAPSHOT_HZ:'30',TTR_LAB_SNAPSHOT_FAST:'1',TTR_MAX_ROOMS:'2',TTR_MAX_ACTIVE_RACES:'1',TTR_MAX_QUEUE:'8'})){if(process.env[k]!==undefined&&process.env[k]!==v)throw Error('RC25 real play requires '+k+'='+v);process.env[k]=v;}}
 const {createService}=require('./race/server.js'),Ranked=require('./race/ranked-runtime.cjs'),Durable=require('./race/durable-finish.cjs');
 const PORT=Number(process.env.PORT||process.env.SERVER_PORT||10000);
 if(!Number.isInteger(PORT)||PORT<1||PORT>65535)throw Error('Invalid public port');

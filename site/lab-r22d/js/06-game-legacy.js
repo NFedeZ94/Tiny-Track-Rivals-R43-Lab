@@ -504,11 +504,11 @@ function onlineGuestStep(dt){
    c.netNearWeight=(c.netNearWeight||0)+(weight-(c.netNearWeight||0))*Math.min(1,dt*3.5);
    const shared=race.player.netPoseMs??safeLocal;const desired=target===null?shared:shared===null?target:target+(shared-target)*c.netNearWeight;
    // Do not jump the playback clock when a nearby rival enters/leaves range.
-   const remoteTarget=c.netRemoteTarget==null?desired:desired==null?c.netRemoteTarget:Net.followPlayback(c.netRemoteTarget,desired,latest+100,dt,c.netNearWeight>.25);
+   const remoteTarget=c.netRemoteTarget==null?desired:desired==null?c.netRemoteTarget:Net.followPlayback(c.netRemoteTarget,desired,latest+Net.REMOTE_EXTRA_MS,dt,c.netNearWeight>.25,latest);
    
    const special=!!(c.onBridge||c.jump>0||c.rampEntryVisual||c.bridgeExitVisual>0||c.bridgeFalling>0||c.tableFalling>0||c.boxTransit||c.deskExitRamp);const flightExtra=c===race.player&&race.trackId==='colazione-turbo'&&!stale&&c.onBridge&&c.jump>0&&now>=(c.netContactUntil||0)&&debt<75?Net.breakfastFlightLimit(c.netFrames):100;
    const flightTarget=flightExtra>100?Math.max(localTarget??latest,latest+Math.max(0,now-c.netAt)+Math.min(25,(onlineRttMs??90)/2)-20):localTarget;
-   const localPoseTarget=Net.localHorizon(c.netPoseMs??c.netSpecialTarget,flightTarget,latest,dt,special,flightExtra);const pose=Net.pose(c.netFrames,c===race.player?localPoseTarget:remoteTarget,c===race.player?flightExtra:100,c===race.player);if(!pose)continue;c.netRemoteTarget=remoteTarget;
+   const localPoseTarget=Net.localHorizon(c.netPoseMs??c.netSpecialTarget,flightTarget,latest,dt,special,flightExtra);const pose=Net.pose(c.netFrames,c===race.player?localPoseTarget:remoteTarget,c===race.player?flightExtra:Net.REMOTE_EXTRA_MS,c===race.player);if(!pose)continue;c.netRemoteTarget=remoteTarget;
    if(c===race.player){if(dt>0){const held=c.netSpecialTarget!=null&&localPoseTarget<=c.netSpecialTarget+1e-6;onlineHold('local',held,{special:true,debtMs:debt});if(held&&!c.done&&race.countdown<=0)onlineNetStats.renderLocalHolds=(onlineNetStats.renderLocalHolds||0)+1;}const previousPose=Net.pose(c.netFrames,c.netSpecialTarget??c.netPoseMs??localPoseTarget,flightExtra,true)||pose;const correction=c.netSpecialCorrection??=Net.correction(c,previousPose);if(Math.hypot(correction.x,correction.y)>160){onlineNetStats.resyncs=(onlineNetStats.resyncs||0)+1;onlineTrace('localResync',{error:Math.hypot(correction.x,correction.y),special});correction.x=correction.y=correction.a=0;}c.netSpecialTarget=localPoseTarget;c.netPoseMs=localPoseTarget;Net.decay(correction,dt,Net.correctionLimit(pose.s));c.x=pose.x+correction.x;c.y=pose.y+correction.y;c.a=pose.a+correction.a;}else{const correction=c.netRemoteCorrection??={x:0,y:0,a:0};if(special)Net.limitOffset(correction,52);Net.decay(correction,dt,Net.correctionLimit(pose.s,true));c.x=pose.x+correction.x;c.y=pose.y+correction.y;c.a=pose.a+correction.a;}c.netRender={...(pose.visual||{}),x:c.x,y:c.y,a:c.a,speed:pose.s};
   }const projected=Net.smoothVisualSeparation(race.cars,dt);if(projected.count){onlineNetStats.visualOverlapFrames++;onlineNetStats.maxVisualOverlap=Math.max(onlineNetStats.maxVisualOverlap,projected.max);}const v=race.player?.netRender,n=onlineNetStats;if(v&&dt>0&&race.countdown<=0&&!race.player.done){const last=n.lastVisual;if(last&&last.sr===race.player.shortcutRespawns&&Math.abs(v.speed)>80&&Math.abs(last.speed)>80&&dt<.05){const yaw=Math.abs(angleDiff(v.a,last.a))*180/Math.PI/dt;Net.append(n.yawRates??=[],yaw);if(yaw>360)onlineTrace('visualYaw',{degPerSec:+yaw.toFixed(1),phase:race.player.p,steer:onlineLocalInput().steer},150);const rate=Math.hypot(v.x-last.x,v.y-last.y)/(dt*Math.abs(v.speed));Net.append(n.visualRates,rate);if(rate>1.5||rate<.35)onlineTrace('visualPace',{ratio:+rate.toFixed(2),speed:+v.speed.toFixed(1),phase:race.player.p,debtMs:debt,mode:race.player.netPrediction?'predict':'interpolate',leadMs:Math.round((race.player.netPoseMs??latest)-latest),snapshotAgeMs:Math.round(now-race.player.netAt)},150);}n.lastVisual={x:v.x,y:v.y,a:v.a,speed:v.speed,sr:race.player.shortcutRespawns};}else if(race.player?.done)n.lastVisual=null;onlineGuestSendInput(false);onlineRetryItem();
  }syncAudio();
@@ -2217,6 +2217,59 @@ function bindControl(id,key){const b=$(id);if(!b)return;
  b.addEventListener('contextmenu',e=>e.preventDefault());
 }
 for(const [id,key] of [['left','left'],['right','right'],['brake','brake']])bindControl(id,key);
+// Touch steering R1: optional D-pad in place of #left/#right, chosen per device in PREFERENZE and kept outside the R28 profile.
+// It feeds the same 'left'/'right' owners as the arrows: commands, online input, replays and integrity checks are unchanged.
+const TTR_TOUCH_KEY='ttr_touch_controls_v1',ttrDpadTouches=new Map(),ttrDpadPointers=new Map();
+function ttrTouchPrefs(){let p=null;try{p=JSON.parse(localStorage.getItem(TTR_TOUCH_KEY)||'null');}catch(_){}p=p&&typeof p==='object'?p:{};
+ return {steering:p.steering==='dpad'?'dpad':'arrows',size:[85,115].includes(p.size)?p.size:100,opacity:[55,75].includes(p.opacity)?p.opacity:100};}
+function ttrDpadKnob(dx,dy){const pad=$('dpad'),k=pad?.querySelector('.ttr-dpad-knob');if(!k)return;
+ const max=pad.offsetWidth*.31,l=Math.hypot(dx,dy),s=l>max?max/l:1;k.style.transform=l?`translate(${dx*s}px,${dy*s}px)`:'';}
+function ttrDpadSide(){const pad=$('dpad');if(!pad)return;const keys=[...ttrDpadTouches.keys()].map(id=>ttrTouchOwners.get(id))
+ .concat([...ttrDpadPointers.keys()].map(id=>ttrPointerOwners.get(id)));
+ pad.classList.toggle('left',keys.includes('left'));pad.classList.toggle('right',keys.includes('right'));pad.classList.toggle('on',keys.length>0);}
+// Horizontal offset only, with hysteresis (16 px to engage, 10 px to release); 'dpad' is a neutral owner.
+function ttrDpadMove(owners,id,x,y,c){const dx=x-c.cx,old=owners.get(id);
+ const key=(old==='right'?dx>10:dx>16)?'right':(old==='left'?dx<-10:dx<-16)?'left':'dpad';
+ ttrDpadKnob(dx,y-c.cy);if(key!==old){owners.set(id,key);refreshControls();}ttrDpadSide();}
+function ttrDpadRelease(map,ids){for(const id of ids)map.delete(id);if(!ttrDpadTouches.size&&!ttrDpadPointers.size)ttrDpadKnob(0,0);ttrDpadSide();}
+function bindDpad(){const b=$('dpad');if(!b)return;b.setAttribute('draggable','false');
+ const centre=()=>{const r=b.getBoundingClientRect();return {cx:r.left+r.width/2,cy:r.top+r.height/2};};
+ b.addEventListener('touchstart',e=>{e.preventDefault();const c=centre();for(const t of e.changedTouches){ttrDpadTouches.set(t.identifier,c);
+  ttrDpadMove(ttrTouchOwners,t.identifier,t.clientX,t.clientY,c);}},{passive:false});
+ b.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){const c=ttrDpadTouches.get(t.identifier);
+  if(c)ttrDpadMove(ttrTouchOwners,t.identifier,t.clientX,t.clientY,c);}},{passive:false});
+ const end=e=>ttrDpadRelease(ttrDpadTouches,[...e.changedTouches].map(t=>t.identifier));
+ b.addEventListener('touchend',end);b.addEventListener('touchcancel',end);b.addEventListener('contextmenu',e=>e.preventDefault());
+ b.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;e.preventDefault();const c=centre();ttrDpadPointers.set(e.pointerId,c);
+  ttrDpadMove(ttrPointerOwners,e.pointerId,e.clientX,e.clientY,c);});
+ window.addEventListener('pointermove',e=>{const c=ttrDpadPointers.get(e.pointerId);if(c)ttrDpadMove(ttrPointerOwners,e.pointerId,e.clientX,e.clientY,c);});
+ const up=e=>{if(ttrDpadPointers.has(e.pointerId))ttrDpadRelease(ttrDpadPointers,[e.pointerId]);};
+ window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+ window.addEventListener('blur',()=>{ttrDpadTouches.clear();ttrDpadPointers.clear();ttrDpadKnob(0,0);ttrDpadSide();});}
+// D-pad styles live here, with its behaviour: the shared core CSS is byte-characterized by tests/style-structure.test.cjs (CLEAN11).
+const TTR_DPAD_CSS=['#controls #dpad{display:none}#controls[data-steer="dpad"] #dpad{display:block}',
+ '#controls[data-steer="dpad"] #left,#controls[data-steer="dpad"] #right{display:none!important}',
+ '#controls .ttr-dpad{position:relative;box-sizing:border-box;width:clamp(132px,19vw,168px);height:clamp(132px,19vw,168px);border-radius:50%;',
+ 'pointer-events:auto;touch-action:none;background:rgba(15,32,49,.1);border:1px solid rgba(255,255,255,.27)}',
+ '#controls .ttr-dpad.on{background:rgba(235,245,255,.23);border-color:rgba(255,255,255,.72)}',
+ '#controls .ttr-dpad-arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}',
+ '#controls .ttr-dpad-arrows path{fill:#fff;stroke:#14283c;stroke-width:3;stroke-linejoin:round}',
+ '#controls .ttr-dpad.left .l,#controls .ttr-dpad.right .r{fill:#ffdc42}',
+ '#controls .ttr-dpad-knob{position:absolute;left:31%;top:31%;width:38%;height:38%;box-sizing:border-box;border-radius:50%;pointer-events:none;',
+ 'background:radial-gradient(circle at 38% 32%,#fffdf4,#f3e6bf 60%,#d8c48e);border:3px solid #14283c;box-shadow:0 3px 6px rgba(0,0,0,.3)}',
+ 'html[data-r28-scale="yes"] #controls :is(#left,#right,#brake,#use,#dpad){scale:var(--r28-control-scale)}',
+ 'html[data-r28-opacity="yes"] #controls :is(#left,#right,#brake,#use,#dpad){opacity:var(--r28-control-opacity)}',
+ '@media (orientation:landscape) and (pointer:coarse) and (max-height:500px){',
+ '#controls .ttr-dpad{width:clamp(128px,18vw,150px);height:clamp(128px,18vw,150px)}}'].join('');
+function ttrDpadStyle(){if($('ttrDpadStyle'))return;const s=document.createElement('style');s.id='ttrDpadStyle';s.textContent=TTR_DPAD_CSS;
+ document.head.append(s);}
+// The main client sizes the controls from R28; the embedded online client takes size and opacity from the same per-device key.
+function applyTouchPrefs(){const p=ttrTouchPrefs(),c=$('controls');
+ if(c&&c.dataset.steer!==p.steering){c.dataset.steer=p.steering;releaseAllControls();ttrDpadRelease(ttrDpadTouches,[...ttrDpadTouches.keys()]);}
+ if(window.TTRR28UI)return;const h=document.documentElement;h.style.setProperty('--r28-control-scale',String(p.size/100));
+ h.style.setProperty('--r28-control-opacity',String(p.opacity/100));h.dataset.r28Scale=p.size===100?'no':'yes';h.dataset.r28Opacity=p.opacity===100?'no':'yes';}
+ttrDpadStyle();bindDpad();applyTouchPrefs();window.addEventListener('ttr-touch-controls',applyTouchPrefs);
+window.addEventListener('storage',e=>{if(e.key===null||String(e.key).endsWith(TTR_TOUCH_KEY))applyTouchPrefs();});
 const onTouchRelease=e=>{for(const t of e.changedTouches)ttrTouchOwners.delete(t.identifier);refreshControls();};
 window.addEventListener('touchend',onTouchRelease,{passive:true,capture:true});
 window.addEventListener('touchcancel',onTouchRelease,{passive:true,capture:true});
