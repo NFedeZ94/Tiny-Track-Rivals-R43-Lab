@@ -72,6 +72,58 @@ function ttrSyncGarageCanvasResolution(canvas){
   canvas.height=height;
  }
 }
+// TTR C3. Base turntables share a fixed centre at 48% of the model height.
+// The two resolutions use the same camera. Do not apply legacy crop offsets.
+const ttrBaseAtlasPPU=Object.freeze({
+  fiat500: 49.629585,
+  f40: 43.995822,
+  maggiolino: 50.306139,
+  trike3: 56.825829,
+  mini: 55.245567,
+  rossa: 45.51362,
+  scatto: 48.737827,
+  tuono: 42.98291,
+  polvere: 42.542976,
+  lampo: 46.910092,
+  aero: 46.272909,
+  enduro: 47.147016,
+  brezza: 48.279603,
+  volt: 43.299842,
+  roccia: 35.501978,
+  martello: 38.487556,
+  turbovan: 38.538044,
+  titan: 42.629101,
+  hotflash: 50.704808,
+  metrocab: 43.313141,
+  interceptor: 44.456141,
+  retrosprint: 48.487961,
+  apex: 41.083505,
+  tempesta: 46.426853,
+  neon: 43.918812,
+  behemoth: 29.979357
+});
+function drawBaseTurntable(ctx,key,sheet,w,h,clock,origin,menu,drive,hop,view){
+  const cols=key==='aero'?24:12;
+  const cw=sheet.naturalWidth/cols,ch=sheet.naturalHeight/16;
+  if(!((cw===80&&ch===60)||(cw===192&&ch===144)))return false;
+  const ppm=ttrBaseAtlasPPU[key];
+  const metrics=window.TTRShowroomI.data[key];
+  if(!ppm||!metrics)return false;
+  const count=cols*16;
+  const fps=key==='aero'?60:30;
+  const frame=menu?0:Math.floor(Math.max(0,clock-origin)*fps)%count;
+  const x=w*.5+(menu?drive*TTRShowroom60.drivePixels:0);
+  const y=h*(menu?.585:.5)-(menu?hop:0);
+  const unit=window.TTRShowroomI.scale(key,w,h,view)*metrics.maxW*100/metrics.length;
+  const ideal=unit*192/(ppm*2.983);
+  const width=Math.min(ideal,1.93*(w*.5-Math.abs(x-w*.5)),2.54*Math.min(y,h-y));
+  if(!(width>0))return false;
+  const height=width*.75;
+  window.TTRSizing.showroom(ctx,key,frame,count,x,y,()=>ctx.drawImage(sheet,
+    frame%cols*cw,Math.floor(frame/cols)*ch,cw,ch,
+    x-width*.5,y-height*.5,width,height));
+  return true;
+}
 function drawShowroom(canvas,index,view='menu',clock,garageRotationOrigin,profiles){
  if(!canvas)return;
  if(view==='garage')ttrSyncGarageCanvasResolution(canvas);
@@ -87,7 +139,8 @@ function drawShowroom(canvas,index,view='menu',clock,garageRotationOrigin,profil
  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
  const key=profiles[index]?.id||'scatto';
  const assets=window.TTRAssets?.images;
- const sheet=(view==='garage'?window.TTRR37Livery?.showroom(key):null)||(window.TTRAssets?.ensureTurntable?window.TTRAssets.ensureTurntable(key):assets?.[key+'_turntable']);
+ const specialSheet=view==='garage'?window.TTRR37Livery?.showroom(key):null;
+ const sheet=specialSheet||(window.TTRAssets?.ensureTurntable?window.TTRAssets.ensureTurntable(key):assets?.[key+'_turntable']);
  const valid=sheet?.complete && sheet.naturalWidth>=12 && sheet.naturalHeight>=16;
  const menu=view==='menu';
  const cycle=TTRShowroom60.menuCycleSeconds;
@@ -105,6 +158,7 @@ function drawShowroom(canvas,index,view='menu',clock,garageRotationOrigin,profil
    if(phase>=.56&&phase<1.30)hop=jumpHeight*Math.sin(Math.PI*(phase-.56)/.74);
  }
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ if(valid&&!specialSheet&&drawBaseTurntable(ctx,key,sheet,w,h,clock,garageRotationOrigin,menu,drive,hop,view))return;
  if(menu&&window.TTRShowroomI.draw(ctx,key,sheet,w,h,clock,garageRotationOrigin,menu,drive,hop,TTRShowroom60.drivePixels))return;
  if(menu){const poster=assets?.[key+'_presentation'];if(poster?.complete&&poster.naturalWidth){const z=Math.min(w/480,h/260)*.85;ctx.drawImage(poster,w/2-240*z+drive*TTRShowroom60.drivePixels,h*.585-130*z-hop,480*z,260*z);return;}}
  if(valid){
