@@ -672,7 +672,7 @@ function worldInit(){
   }
   props.filter(o=>o.type==='cookie'||o.type==='cookie_alt').forEach((o,i)=>{o.cookieKind=o.type==='cookie_alt'?'cookie_alt':i%2?'cookie_alt':'cookie';o.collisionR=o.r*.83;});
   props.filter(o=>o.type==='toast').forEach(o=>{o.collisionR=o.r*.77;});
-  paintWorld();paintBridgeDeck();
+  paintWorld();paintBridgeDeck();window.TTRColazioneC3?.prepare(props,stickyAngle);
   // Prepare static sprites outside the race loop; assets-ready rebuild replaces fallbacks.
   for(const o of props)prepareRaceProp(o);
 }
@@ -718,13 +718,16 @@ function paintBridgeDeck(){return window.TTRCircuitVisuals.paintBridgeDeck({brid
 // Rotation and deterministic waviness make the scattered splashes look poured.
 
 function drawMilkCerealSpill(ctx,o){return window.TTRObstacleVisuals.drawMilkCerealSpill(ctx,o);}
-function drawMilkOverflow(ctx,o){return window.TTRObstacleVisuals.drawMilkOverflow(ctx,o);}
+function drawMilkOverflow(ctx,o){
+ if(isBreakfast()&&window.TTRColazioneC3)return window.TTRColazioneC3.flow(ctx,o);
+ return window.TTRObstacleVisuals.drawMilkOverflow(ctx,o);}
 function drawMilkCerealCup(ctx,o){return window.TTRObstacleVisuals.drawMilkCerealCup(ctx,o,clock);}
 
 function drawCoffeeAnimation(ctx,o){return window.TTRObstacleVisuals.drawCoffeeAnimation(ctx,o,clock);}
 function drawJamPour(ctx){return window.TTRObstacleVisuals.drawJamPour(ctx,jamPatch,jamSpillPath,clock);}
 function drawOrangeWedge(ctx,o){const r=o.type==='orange_bump'?33:o.r*1.18;ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.type==='orange_bump'?-.24:.35);const sy=.73;ctx.scale(1,sy);const a=-Math.PI*.84,b=-Math.PI*.16,cy=r*.34;function sector(radius,y){ctx.beginPath();ctx.moveTo(0,y);ctx.arc(0,y,radius,a,b);ctx.closePath();}sector(r,cy+r*.19);ctx.fillStyle='#b75b19';ctx.fill();ctx.strokeStyle='#713a1e';ctx.lineWidth=2.5;ctx.stroke();sector(r,cy);ctx.fillStyle='#ff9e24';ctx.fill();ctx.strokeStyle='#b75b19';ctx.stroke();sector(r*.85,cy);ctx.fillStyle='#fff1ac';ctx.fill();sector(r*.75,cy);const grad=ctx.createLinearGradient(0,-r,0,cy);grad.addColorStop(0,'#ffb443');grad.addColorStop(1,'#ffd36b');ctx.fillStyle=grad;ctx.fill();ctx.strokeStyle='#ffefb2';ctx.lineWidth=Math.max(1.2,r*.04);for(let k=1;k<5;k++){const t=a+(b-a)*k/5;ctx.beginPath();ctx.moveTo(0,cy);ctx.lineTo(Math.cos(t)*r*.75,cy+Math.sin(t)*r*.75);ctx.stroke();}ctx.restore();}
 function drawObstacle(ctx,o){
+ if(isBreakfast()&&window.TTRColazioneC3?.draw(ctx,o,stickyAngle,clock,qualityMode))return;
  if(o.type!=='crumb'&&o.type!=='ramp'&&o.type!=='cookie'&&o.type!=='jam_spill_jar'&&o.type!=='milk_cereal_spill'&&o.type!=='milk_cereal_cup'){
   // Ground contact shadow and subtle tabletop bounce light anchor object volume.
   ctx.save();ctx.translate(o.x+Math.max(2,o.r*.10),o.y+Math.max(4,o.r*.24));
