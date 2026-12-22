@@ -16404,15 +16404,113 @@
       "source": "assets/shared/main+r22d/soundtrack-r20/G01-Garage-Officina-Luce.mp3",
       "target": "site/assets/soundtrack-r20/G01-Garage-Officina-Luce.mp3",
       "mode": "100644",
-      "sha256": "a9dbacfed18153ff63a62e08fed1451cdfd5cd62a9140c76b205d1cd2ead6d34",
-      "bytes": 1740140
+      "sha256": "f7a3dfb001092dcd1865baf72b82f42ca3a9bed4e052fec17ee62849756477ea",
+      "bytes": 1740185
     },
     {
       "source": "assets/shared/main+r22d/soundtrack-r20/G01-Garage-Officina-Luce.mp3",
       "target": "site/lab-r22d/assets/soundtrack-r20/G01-Garage-Officina-Luce.mp3",
       "mode": "100644",
-      "sha256": "a9dbacfed18153ff63a62e08fed1451cdfd5cd62a9140c76b205d1cd2ead6d34",
-      "bytes": 1740140
+      "sha256": "f7a3dfb001092dcd1865baf72b82f42ca3a9bed4e052fec17ee62849756477ea",
+      "bytes": 1740185
+    },
+    {
+      "source": "assets/shared/main+r22d/soundtrack-r20/M01-Menu-Pocket-Pole-Heritage.ogg",
+      "target": "site/assets/soundtrack-r20/M01-Menu-Pocket-Pole-Heritage.ogg",
+      "mode": "100644",
+      "sha256": "566f16e44f844225bad310df7a42101e56c3eb2abfcf8a5ca853621f8e33a465",
+      "bytes": 816646
+    },
+    {
+      "source": "assets/shared/main+r22d/soundtrack-r20/M01-Menu-Pocket-Pole-Heritage.mp3",
+      "target": "site/assets/soundtrack-r20/M01-Menu-Pocket-Pole-Heritage.mp3",
+      "mode": "100644",
+      "sha256": "8086fda6a516cc0667de3734757c5fd38dbb10e7ed98f0d977e10bd7e3365c10",
+      "bytes": 1281810
+    },
+    {
+      "source": "assets/shared/main+r22d/soundtrack-r20/G01-Garage-Officina-Luce.ogg",
+      "target": "site/assets/soundtrack-r20/G01-Garage-Officina-Luce.ogg",
+      "mode": "100644",
+      "sha256": "8f1ee8d41c2ec153aa1f3422d24651b51560124e9beb42d8f9535916d7f242fa",
+      "bytes": 1059776
+    },
+    {
+      "source": "assets/shared/main+r22d/soundtrack-r20/crediti/bass-LICENSE.txt",
+      "target": "site/assets/soundtrack-r20/crediti/bass-LICENSE.txt",
+      "mode": "100644",
+      "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+      "bytes": 7048
+    },
+    {
+      "source": "assets/shared/main+r22d/soundtrack-r20/crediti/bass-README.txt",
+      "target": "site/assets/soundtrack-r20/crediti/bass-README.txt",
+      "mode": "100644",
+      "sha256": "5a5cba6c7c44bdebd3ca195e4e3077c477bbfbee7947a6a37da52b2249649c2f",
+      "bytes": 571
+    },
+    {
+      "source": "assets/shared/main+r22d/soundtrack-r20/crediti/drums-LICENSE.txt",
+      "target": "site/assets/soundtrack-r20/crediti/drums-LICENSE.txt",
+      "mode": "100644",
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+      "bytes": 18657
+    },
+    {
+      "source": "assets/shared/main+r22d/soundtrack-r20/crediti/drums-README.txt",
+      "target": "site/assets/soundtrack-r20/crediti/drums-README.txt",
+      "mode": "100644",
+      "sha256": "d3d69df4db7bd93b568af9cbc901a9ac00bf17a8f98b9229787bd6023cc4d665",
+      "bytes": 3394
+    },
+    {
+      "source": "assets/shared/main+r22d/soundtrack-r20/M01-Menu-Pocket-Pole-Heritage.ogg",
+      "target": "site/lab-r22d/assets/soundtrack-r20/M01-Menu-Pocket-Pole-Heritage.ogg",
+      "mode": "100644",
+      "sha256": "566f16e44f844225bad310df7a42101e56c3eb2abfcf8a5ca853621f8e33a465",
+      "bytes": 816646
+    },
+    {
+      "source": "assets/shared/main+r22d/soundtrack-r20/M01-Menu-Pocket-Pole-Heritage.mp3",
+      "target": "site/lab-r22d/assets/soundtrack-r20/M01-Menu-Pocket-Pole-Heritage.mp3",
+      "mode": "100644",
+      "sha256": "8086fda6a516cc0667de3734757c5fd38dbb10e7ed98f0d977e10bd7e3365c10",
+      "bytes": 1281810
+    },
+    {
+      "source": "assets/shared/main+r22d/soundtrack-r20/G01-Garage-Officina-Luce.ogg",
+      "target": "site/lab-r22d/assets/soundtrack-r20/G01-Garage-Officina-Luce.ogg",
+      "mode": "100644",
+      "sha256": "8f1ee8d41c2ec153aa1f3422d24651b51560124e9beb42d8f9535916d7f242fa",
+      "bytes": 1059776
+    },
+    {
+      "source": "assets/shared/main+r22d/soundtrack-r20/crediti/bass-LICENSE.txt",
+      "target": "site/lab-r22d/assets/soundtrack-r20/crediti/bass-LICENSE.txt",
+      "mode": "100644",
+      "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+      "bytes": 7048
+    },
+    {
+      "source": "assets/shared/main+r22d/soundtrack-r20/crediti/bass-README.txt",
+      "target": "site/lab-r22d/assets/soundtrack-r20/crediti/bass-README.txt",
+      "mode": "100644",
+      "sha256": "5a5cba6c7c44bdebd3ca195e4e3077c477bbfbee7947a6a37da52b2249649c2f",
+      "bytes": 571
+    },
+    {
+      "source": "assets/shared/main+r22d/soundtrack-r20/crediti/drums-LICENSE.txt",
+      "target": "site/lab-r22d/assets/soundtrack-r20/crediti/drums-LICENSE.txt",
+      "mode": "100644",
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+      "bytes": 18657
+    },
+    {
+      "source": "assets/shared/main+r22d/soundtrack-r20/crediti/drums-README.txt",
+      "target": "site/lab-r22d/assets/soundtrack-r20/crediti/drums-README.txt",
+      "mode": "100644",
+      "sha256": "d3d69df4db7bd93b568af9cbc901a9ac00bf17a8f98b9229787bd6023cc4d665",
+      "bytes": 3394
     }
   ],
   "baselineRevision": "FASE1-race-server-modules",

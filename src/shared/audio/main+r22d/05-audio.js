@@ -146,7 +146,7 @@
   let heardRivals=[];
   const rivalRank=n=>n.d*(heardRivals.includes(n.c.id)?.75:1);
   // Fetch the recordings of the whole grid during the countdown, so nothing is downloaded while racing.
-  function preloadEngines(ids){for(const id of new Set(ids))raceAudio?.prepare(id);}
+  function preloadEngines(ids){for(const download of themeDownloads.values())download.abort();for(const id of new Set(ids))raceAudio?.prepare(id);}
   function syncRivals(cars,player){if(!ctx||!engine)return;const at=ctx.currentTime;
     const near=player&&!settings.muted&&ctx.state==='running'?cars.map(c=>({c,d:Math.hypot(c.x-player.x,c.y-player.y)})).filter(x=>x.d<340):[];
     const nearest=near.sort((a,b)=>rivalRank(a)-rivalRank(b)).slice(0,3);heardRivals=nearest.map(n=>n.c.id);
@@ -393,7 +393,7 @@
     raceAudio:raceAudio?.status()??null};}
 
   // R20 sample soundtrack. The existing synthesizer remains an immediate, offline fallback.
-  const sampledFiles=Object.freeze({"breakfast":"01-Colazione-Turbo","billiards":"02-Box-di-Biliardo","desk":"03-Desk-Drift","bath":"04-Bagno-Sprint","workshop":"05-Garage-Grid","garden":"06-Giardino-Mini-GP","market":"07-Market-Rush","sofa":"08-Sofa-Loop","playroom":"09-Playroom-Panic","laundry":"10-Laundry-Slide","terrace":"11-Terrazza-Veloce","lab":"12-Lab-Finale","menu":"M01-Menu-Principale","menuCalm":"M02-TTR-Soft","garage":"G01-Garage-Officina-Luce","careerBossPrep":"N01-Neon-Pre-Challenge","careerBoss":"N02-Neon-Voltage-Overdrive","deep":"Deep-Start-APPROVATO"});
+  const sampledFiles=Object.freeze({"breakfast":"01-Colazione-Turbo","billiards":"02-Box-di-Biliardo","desk":"03-Desk-Drift","bath":"04-Bagno-Sprint","workshop":"05-Garage-Grid","garden":"06-Giardino-Mini-GP","market":"07-Market-Rush","sofa":"08-Sofa-Loop","playroom":"09-Playroom-Panic","laundry":"10-Laundry-Slide","terrace":"11-Terrazza-Veloce","lab":"12-Lab-Finale","menu":"M01-Menu-Pocket-Pole-Heritage","menuCalm":"M02-TTR-Soft","garage":"G01-Garage-Officina-Luce","careerBossPrep":"N01-Neon-Pre-Challenge","careerBoss":"N02-Neon-Voltage-Overdrive","deep":"Deep-Start-APPROVATO"});
   const resultFallback=Object.freeze({resultWin:'menuCalm',resultPodium:'menuCalm',resultDefeat:'menuCalm',resultTrial:'menuCalm',resultNeon:'menuCalm'});
   const cueKeys=new Set(['deep']);
   const menuAliases=new Set(['careerHome','careerRookie','careerPro','careerMaster','quickPrep','trialMenu','trialPocket','elimPrep','elimination','onlineLobby']);
@@ -406,24 +406,51 @@
   function cacheSample(key,buffer){sampleCache.delete(key);sampleCache.set(key,buffer);
     // At most two decoded music tracks, plus six short cues. The currently playing source owns its own reference.
     const songs=[...sampleCache.keys()].filter(k=>!cueKeys.has(k));while(songs.length>2){let i=songs.findIndex(k=>k!==sampleIntent&&k!==key);if(i<0)i=0;sampleCache.delete(songs.splice(i,1)[0]);}}
+  // MUSICHE R2 (22/12/2026): the menu and garage themes chosen by the owner ship as Ogg Opus, which repeats without a fade, and
+  // as MP3 for browsers that cannot read it. What a browser declares is not reliable: decode a tiny clip once and trust that.
+  const ownThemes=new Set(['menu','garage']);
+  const opusClip=[
+    'T2dnUwACAAAAAAAAAAAAAAAAAAAAAAIotXIBE09wdXNIZWFkAQE4AYC7AAAAAABPZ2dTAAAAAAAAAAAAAAAAAAABAAAASZW+VAEuT3B1c1RhZ3MGAAAAZmZtcGVnAQAAABQAAABlbmNvZG',
+    'VyPUxhdmMgbGlib3B1c09nZ1MABHgMAAAAAAAAAAAAAAIAAABGzvF6BA8PDw8Igz9e48IgaPj92aBTWfALQQGs54r6/uLF+J7IEAAIpeO7Nfl0oELrWdHy3ggLQQAGV75BLlAQ6zjUBGI='].join('');
+  let opusReady=null;
+  // They weigh three times as much as the others. On a slow phone network they get the time they need, but they give way to a
+  // race: the garage theme as soon as a circuit is chosen, both of them when the cars line up on the grid.
+  const themeDownloads=new Map();
+  function readsOpus(){
+    return opusReady??=Promise.resolve().then(()=>ctx.decodeAudioData(Uint8Array.from(root.atob(opusClip),c=>c.charCodeAt(0)).buffer))
+      .then(b=>b.length>0,()=>false);
+  }
+  function themeBuffer(file,signal){
+    return root.fetch('assets/soundtrack-r20/'+file,{cache:'force-cache',...(signal?{signal}:{})})
+      .then(r=>{if(!r.ok)throw Error('audio HTTP '+r.status);return r.arrayBuffer();}).then(b=>ctx.decodeAudioData(b));
+  }
+  async function loadTheme(key,signal){
+    const name=sampledFiles[key];
+    if(!ownThemes.has(key))return themeBuffer(name+'.mp3?v='+(['deep','careerBoss','careerBossPrep'].includes(key)?'r20a':'r20e'),signal);
+    if(await readsOpus())try{return await themeBuffer(name+'.ogg?v=r2',signal);}
+      catch(e){if(signal?.aborted)throw e;if(e?.name==='EncodingError')opusReady=Promise.resolve(false);}
+    return themeBuffer(name+'.mp3?v=r2',signal);
+  }
   function preloadTheme(key,stillNeeded=()=>true){key=identityTheme(key);if(!stillNeeded()||!sampledFiles[key]||settings.muted||!sampleAvailable())return Promise.resolve(null);
     if(sampleCache.has(key))return Promise.resolve(sampleCache.get(key));if(samplePending.has(key))return samplePending.get(key);
     // Bounded network + decode work, never gates screen transitions. Retry on later entry.
     if(samplePending.size>=2)return Promise.race([...samplePending.values()]).then(()=>stillNeeded()?preloadTheme(key,stillNeeded):null);
-    const controller=typeof root.AbortController==='function'?new root.AbortController():null;const timeout=controller?setTimeout(()=>controller.abort(),15000):null;
-    const request=Promise.resolve().then(()=>root.fetch('assets/soundtrack-r20/'+sampledFiles[key]+'.mp3?v='+(key==='garage'?'g01':['deep','careerBoss','careerBossPrep'].includes(key)?'r20a':'r20e'),{cache:'force-cache',...(controller?{signal:controller.signal}:{})})).then(r=>{if(!r.ok)throw Error('audio HTTP '+r.status);return r.arrayBuffer();}).then(b=>ctx.decodeAudioData(b)).then(b=>{cacheSample(key,b);return b;}).catch(()=>null).finally(()=>{if(timeout!==null)clearTimeout(timeout);samplePending.delete(key);});
+    const controller=typeof root.AbortController==='function'?new root.AbortController():null,heavy=ownThemes.has(key);
+    const timeout=controller?setTimeout(()=>controller.abort(),heavy?60000:15000):null;if(heavy&&controller)themeDownloads.set(key,controller);
+    const request=loadTheme(key,controller?.signal).then(b=>{cacheSample(key,b);return b;}).catch(()=>null)
+      .finally(()=>{if(timeout!==null)clearTimeout(timeout);samplePending.delete(key);if(heavy)themeDownloads.delete(key);});
     samplePending.set(key,request);return request;
   }
   function preloadStartup(){void preloadTheme('menu');void preloadTheme('deep');}
   async function preloadCues(){for(const key of cueKeys){if(settings.muted)return;await preloadTheme(key);}}
   function sampledKey(next){return next==='race'?raceTheme:identityTheme(next);}
   let racePreloadGeneration=0;
-  function preloadRace(track,kind,car=''){raceAudio?.prepare(car);const request=++racePreloadGeneration,key=kind==='careerBoss'&&track==='lab-finale'?'careerBoss':circuitThemes[track]||'breakfast';void preloadTheme(key,()=>request===racePreloadGeneration);void preloadTheme('deep');}
+  function preloadRace(track,kind,car=''){if(sampleIntent!=='garage')themeDownloads.get('garage')?.abort();raceAudio?.prepare(car);const request=++racePreloadGeneration,key=kind==='careerBoss'&&track==='lab-finale'?'careerBoss':circuitThemes[track]||'breakfast';void preloadTheme(key,()=>request===racePreloadGeneration);void preloadTheme('deep');}
   function stopSample(){sampleGeneration++;sampleIntent=null;if(!samplePlaying)return;const {source,gain}=samplePlaying;samplePlaying=null;
     try{gain.gain.setTargetAtTime(0,ctx.currentTime,.015);source.stop(ctx.currentTime+.09);}catch(_){try{source.disconnect();gain.disconnect();}catch(__){}}}
-  // MUSICHE R1: useful length of the menu and garage themes, and their first audible moment, in seconds. A browser that keeps
-  // the silent padding of the MP3 encoder would leave a small hole at every repeat: there, loop only the useful part.
-  const themeLoops=Object.freeze({menu:[27.82609375,.0003],garage:[72.45283333,.0006]});
+  // Useful length of the two themes and their first audible moment, in seconds. A browser that keeps the silent padding of the
+  // encoder would leave a small hole at every repeat: there, loop only the useful part.
+  const themeLoops=Object.freeze({menu:[53.33333333,.0001],garage:[72.45283333,.0006]});
   function loopWindow(key,buffer){
     const [length,onset]=themeLoops[key]||[];if(!length||buffer.duration-length<.002)return null;
     const data=buffer.getChannelData(0),limit=Math.min(data.length,Math.ceil(buffer.sampleRate*.12));
@@ -440,11 +467,11 @@
     if(sampleIntent===key&&(samplePlaying||seqTimer!==null))return;
     if(sampleCache.has(key)&&beginSample(key,next,sampleCache.get(key)))return;
     // Start the known local procedural soundtrack immediately. Switch only if the request is still current.
-    // The garage theme has no synthesized twin: wait for the recording in silence, so two melodies never follow each other.
-    if(key==='garage')stopMusic();else music(fallback);
+    // The two chosen themes have no synthesized twin: wait for the recording in silence, so two melodies never follow each other.
+    if(ownThemes.has(key)&&!(mode===fallback&&seqTimer!==null))stopMusic();else music(fallback);
     sampleIntent=key;const generation=++sampleGeneration;
     void preloadTheme(key,()=>generation===sampleGeneration&&sampleIntent===key).then(buffer=>{if(generation!==sampleGeneration||sampleIntent!==key)return;
-      if(buffer)beginSample(key,next,buffer);else if(key==='garage')sampledMusic('menuCalm');});
+      if(buffer)beginSample(key,next,buffer);else if(key==='garage')sampledMusic('menuCalm');else music(fallback);});
   }
   function sampledSfx(kind){if(!sampleAvailable()||ctx.state!=='running'||settings.muted)return sfx(kind);
     const key=kind==='count'||kind==='go'?'deep':kind;const buffer=sampleCache.get(key);
