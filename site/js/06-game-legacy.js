@@ -1970,7 +1970,7 @@ async function loadGarageModel(index,enter=false){
    if(!commit())return;await garagePaint();if(token!==garageLoadToken)return;overlay.hidden=true;prefetchGaragePacks(pack);
  }catch(err){if(!current())return;SND.fadeMusic?.(1);garagePendingPack=null;overlay.dataset.failed='true';$('ttrGarageLoadingStatus').textContent=assetCopy()[1];retry.hidden=false;retry.onclick=()=>loadGarageModel(index,enter);}
 }
-// The garage theme weighs 1.7 MB: fetch it from the menu, after the garage pictures, and never once a race is loading.
+// The garage theme weighs over 1 MB: fetch it from the menu, after the garage pictures, and never once a race is loading.
 function warmGarageMusic(){
  const idle=()=>!race&&!$('screen').hidden&&$('garageScreen').hidden&&$('loadingTrack').hidden;
  if(idle())void SND.preloadTheme?.('garage',idle);
@@ -2023,7 +2023,7 @@ function wireMenu(){
  // 14.15: tolerate a cached pre-14.14 HTML shell; manual acceleration is no longer supported.
  const obsoleteAuto=$('auto');if(obsoleteAuto){const label=obsoleteAuto.closest('label');if(label)label.remove();else obsoleteAuto.remove();}
  document.documentElement.dataset.ttrJsBuild='R44-UI-POLISH-2-camera70';
- const buildLabel=$('ttrBuildLabel');if(buildLabel)buildLabel.textContent='R44 · GAMEPLAY UNIFICATION · CAMERA 70°';
+ const buildLabel=$('ttrBuildLabel');if(buildLabel)buildLabel.textContent=(document.querySelector('meta[name="ttr-build"]')?.content||'R45').replace('-',' · ');
  // A transformed menu creates a non-viewport containing block for fixed dialogs.
  // Move Options to document.body, so the overlay is genuinely viewport-sized on iPhone.
  const settingsDialog=$('retroSettings');if(settingsDialog&&settingsDialog.parentNode!==document.body)document.body.appendChild(settingsDialog);const configDialog=$('raceConfig');if(configDialog&&configDialog.parentNode!==document.body)document.body.appendChild(configDialog);const trackDialog=$('trackSelect');if(trackDialog&&trackDialog.parentNode!==document.body)document.body.appendChild(trackDialog);
@@ -2072,6 +2072,29 @@ const words={it:['IMPOSTAZIONI','LINGUA','GRAFICA','PREFERENZE','AUDIO','DIAGNOS
 const actions={it:['COPIA REPORT','ESPORTA TUTTE LE GARE','COPIA SOLO ANOMALIE','CANCELLA STORICO'],en:['COPY REPORT','EXPORT ALL RACES','COPY ANOMALIES ONLY','CLEAR HISTORY'],es:['COPIAR INFORME','EXPORTAR TODAS LAS CARRERAS','COPIAR SOLO ANOMALÍAS','BORRAR HISTORIAL'],de:['BERICHT KOPIEREN','ALLE RENNEN EXPORTIEREN','NUR ANOMALIEN KOPIEREN','VERLAUF LÖSCHEN'],fr:['COPIER LE RAPPORT','EXPORTER TOUTES LES COURSES','COPIER LES ANOMALIES','EFFACER L’HISTORIQUE'],pt:['COPIAR RELATÓRIO','EXPORTAR TODAS AS CORRIDAS','COPIAR SÓ ANOMALIAS','LIMPAR HISTÓRICO']};
 const lang=()=>window.TTRI18N?.getLang?.()||'it',w=()=>words[lang()]||words.it;
 function el(tag,cls){const n=d.createElement(tag);n.className=cls;return n;}
+// Attribution required by the CC BY 4.0 drum samples of the menu theme: {0} is the kit, {1} the licence.
+// The full texts travel with the music, in assets/soundtrack-r20/crediti.
+const creditText={
+ it:'Musica del menu: batteria {0} di Lars Muldjord, versione FreePats di Roberto, {1}, campioni modificati; '+
+  'basso Finger Bass YR di Andrea Biasior, CC0. Motori e derapata: BigSoundBank, CC0.',
+ en:'Menu music: {0} drums by Lars Muldjord, FreePats version by Roberto, {1}, samples modified; '+
+  'Finger Bass YR by Andrea Biasior, CC0. Engines and skids: BigSoundBank, CC0.',
+ es:'Música del menú: batería {0} de Lars Muldjord, versión FreePats de Roberto, {1}, muestras modificadas; '+
+  'bajo Finger Bass YR de Andrea Biasior, CC0. Motores y derrapes: BigSoundBank, CC0.',
+ de:'Menümusik: Schlagzeug {0} von Lars Muldjord, FreePats-Version von Roberto, {1}, Samples verändert; '+
+  'Bass Finger Bass YR von Andrea Biasior, CC0. Motoren und Driften: BigSoundBank, CC0.',
+ fr:'Musique du menu : batterie {0} de Lars Muldjord, version FreePats de Roberto, {1}, échantillons modifiés ; '+
+  'basse Finger Bass YR d’Andrea Biasior, CC0. Moteurs et dérapages : BigSoundBank, CC0.',
+ pt:'Música do menu: bateria {0} de Lars Muldjord, versão FreePats de Roberto, {1}, amostras modificadas; '+
+  'baixo Finger Bass YR de Andrea Biasior, CC0. Motores e derrapagens: BigSoundBank, CC0.'};
+const creditLinks=[['MuldjordKit','https://freepats.zenvoid.org/Percussion/acoustic-drum-kit.html'],
+ ['CC BY 4.0','https://creativecommons.org/licenses/by/4.0/']];
+function fillCredits(node){
+ node.replaceChildren(...(creditText[lang()]||creditText.it).split(/\{(\d)\}/).map((part,i)=>{
+  if(i%2===0)return d.createTextNode(part);
+  const a=d.createElement('a');[a.textContent,a.href]=creditLinks[part];a.target='_blank';a.rel='noopener noreferrer';return a;
+ }));
+}
 function mount(){const dialog=$('retroSettings'),card=dialog?.querySelector('.v11-settings-card'),langButton=$('ttrSettingsLanguageButton'),quality=$('ttrQuality'),mute=$('menuMute'),toggle=$('ttrPerfToggle');
 if(card?.dataset.rc39Settings8)return true;
 const required={card,langButton,quality,mute,toggle};const missing=Object.entries(required).filter(([,n])=>!n).map(([k])=>k);if(quality&&quality.tagName!=='BUTTON')missing.push('qualityButton');
@@ -2092,8 +2115,8 @@ language.querySelector('span')?.remove();graphics.querySelector(':scope > span')
 home.append(choice(language,1),choice(graphics,2),ab,db);if(prefs){prefs.classList.add('rc39s-pref');home.append(prefs);}if(keyboard){const old=keyboard.parentElement;keyboard.classList.add('rc39s-keyboard');head.insertBefore(keyboard,cross);if(old?.classList.contains('ttr-keyboard-footer'))old.remove();}
 // Five full-width rows in DOM order. The optional desktop keyboard command is a separate header shortcut.
 for(const box of home.querySelectorAll('.rc39s-choice')){const b=box.querySelector('button');box.addEventListener('click',e=>{if(!b||b.contains(e.target))return;e.preventDefault();b.click();});}
-audio.append(common,volumes);diag.append(row);card.append(home,audio,diag);card.dataset.rc39Settings8='1';
-function refresh(){const t=w();for(const n of home.querySelectorAll('[data-word]')){const v=t[+n.dataset.word];if(n.textContent!==v)n.textContent=v;}const a=ab.querySelector('.rc39s-value'),b=db.querySelector('.rc39s-value');const av=(window.TTRSound?.status?.().muted??(mute.getAttribute('aria-pressed')==='false'))?'OFF':'ON',bv=toggle.checked?t[6]:t[7];if(a.textContent!==av)a.textContent=av;if(b.textContent!==bv)b.textContent=bv;if(prefs&&prefs.textContent!==t[3])prefs.textContent=t[3];if(keyboard&&keyboard.textContent!==t[8])keyboard.textContent=t[8];if(locale!==lang()){locale=lang();const label=toggle.closest('label')?.querySelector('span');if(label)label.textContent=t[5];['ttrPerfCopy','ttrPerfExport','ttrPerfAnomalies','ttrPerfHistoryClear'].forEach((id,i)=>{const n=$(id);if(n)n.textContent=(actions[locale]||actions.it)[i];});}const name=t[view==='audio'?4:view==='diagnostic'?5:0];if(title.textContent!==name)title.textContent=name;cross.setAttribute('aria-label',t[9]);}
+const credits=el('p','rc39s-credits');audio.append(common,volumes,credits);diag.append(row);card.append(home,audio,diag);card.dataset.rc39Settings8='1';
+function refresh(){const t=w();for(const n of home.querySelectorAll('[data-word]')){const v=t[+n.dataset.word];if(n.textContent!==v)n.textContent=v;}const a=ab.querySelector('.rc39s-value'),b=db.querySelector('.rc39s-value');const av=(window.TTRSound?.status?.().muted??(mute.getAttribute('aria-pressed')==='false'))?'OFF':'ON',bv=toggle.checked?t[6]:t[7];if(a.textContent!==av)a.textContent=av;if(b.textContent!==bv)b.textContent=bv;if(prefs&&prefs.textContent!==t[3])prefs.textContent=t[3];if(keyboard&&keyboard.textContent!==t[8])keyboard.textContent=t[8];if(locale!==lang()){locale=lang();fillCredits(credits);const label=toggle.closest('label')?.querySelector('span');if(label)label.textContent=t[5];['ttrPerfCopy','ttrPerfExport','ttrPerfAnomalies','ttrPerfHistoryClear'].forEach((id,i)=>{const n=$(id);if(n)n.textContent=(actions[locale]||actions.it)[i];});}const name=t[view==='audio'?4:view==='diagnostic'?5:0];if(title.textContent!==name)title.textContent=name;cross.setAttribute('aria-label',t[9]);}
 function show(v,focus=true){view=v;for(const [k,n] of Object.entries(sections))n.hidden=k!==v;card.dataset.settingsView=v;if(keyboard)keyboard.hidden=v!=='home';refresh();if(focus)(v==='home'?last||cross:cross).focus({preventScroll:true});}
 ab.onclick=()=>{last=ab;show('audio');};db.onclick=()=>{last=db;show('diagnostic');};
 // The existing X closes Settings from home; from a child it returns to home. Existing

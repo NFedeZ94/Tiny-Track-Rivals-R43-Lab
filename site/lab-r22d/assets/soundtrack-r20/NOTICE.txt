@@ -1,1 +1,9 @@
 R20E — original TTR circuit scores and R19C Pocket Pole Position rendered with additive synthesis, no sampled instruments added. Original WebAudio result jingles retained. Deep Start and Neon prep/duel unchanged from R20C; Neon uses TimGM6mb.sf2 via FluidSynth (Tim Brechbill 2004; David Bolton 2010; SoundFont distributed under GPL-2). Confirm conditions applicable to rendered Neon samples before public distribution. No original Nintendo/Codemasters ROM audio included.
+
+Menu theme, 22/12/2026 - Pocket Pole Position Heritage: original Tiny Track Rivals score (R19C), new arrangement at 144 BPM.
+Drums: MuldjordKit by Lars Muldjord (https://www.drumgizmo.org/), stereo FreePats adaptation by Roberto
+(https://freepats.zenvoid.org/Percussion/acoustic-drum-kit.html), licensed under Creative Commons Attribution 4.0
+(https://creativecommons.org/licenses/by/4.0/). The samples were modified: sequenced, filtered, mixed and encoded.
+Bass: Finger Bass YR by Andrea Biasior, CC0 1.0 (https://freepats.zenvoid.org/ElectricGuitar/clean-electric-bass.html).
+Garage theme, 22/12/2026 - Officina Luce: original Tiny Track Rivals composition.
+Licences and readme files of the samples: crediti/.
