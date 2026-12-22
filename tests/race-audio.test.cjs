@@ -99,8 +99,10 @@ test('seven rivals share three quiet voices, the nearest first',async()=>{
   audio.rivals(near([[0,40],[1,90],[2,140],[3,200],[4,260],[5,300],[6,330]]));assert.equal(playing().length,3);
   const nodes=ctx.created;for(let i=0;i<200;i++){ctx.currentTime+=.05;audio.rivals(near([[0,40+i/9],[1,90],[2,140-i/9]]));}
   assert.equal(ctx.created,nodes);assert.equal(audio.status().rivals,3);
-  const loudest=Math.max(...playing().map(s=>s.outputs[0].outputs[0].outputs[0].gain.value));
-  assert.ok(loudest>0&&loudest<api.MIX.muscle[0]*.3,String(loudest));
+  const level=s=>s.outputs[0].outputs[0].outputs[0].gain.value,length=s=>s.buffer.length;
+  const share=[['muscle',167889],['electric',47942],['heavy',172320]].map(([name,n])=>level(playing().find(s=>length(s)===n))/api.MIX[name][0]);
+  assert.ok(share[0]>share[1]&&share[1]>share[2]&&share[2]>0,'the nearest car is the clearest: '+share);
+  assert.ok(share[0]<api.RIVAL_LEVELS[0]&&Math.hypot(...api.RIVAL_LEVELS)<.8,'all together stay below the own engine');
   audio.rivals([]);assert.ok(playing().every(s=>s.outputs[0].outputs[0].outputs[0].gain.value===0));
 });
 

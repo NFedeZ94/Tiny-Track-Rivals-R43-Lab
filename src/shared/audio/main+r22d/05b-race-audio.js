@@ -3,7 +3,7 @@
  * The synthesizer of 05-audio.js stays as the immediate fallback: a voice moves to its recording when the buffer
  * is ready, and simply keeps the synthesizer when the file cannot be downloaded or decoded. */
 (function(root){'use strict';
- const DIR='assets/audio-gara-r1/',VERSION='r1',FADE=.12,RIVAL_VOICES=3,RIVAL_RANGE=340,RIVAL_LEVEL=.30;
+ const DIR='assets/audio-gara-r1/',VERSION='r1',FADE=.12,RIVAL_VOICES=3,RIVAL_RANGE=340;
  // Archetype and pitch offset in semitones, from the owner's map: 20 roster cars, then the 6 hidden reserve cars.
  const VOICES=Object.freeze({
   scatto:['compact',0],tuono:['muscle',0],polvere:['rally',-1],lampo:['sport',1],aero:['sport',0],enduro:['buggy',3],
@@ -18,6 +18,9 @@
  // of the synthesizer on headphones and sits next to the music on a phone speaker, where the darker loops need more gain.
  const MIX=Object.freeze({compact:[.150,1100,3300],muscle:[.265,1900,4600],rally:[.220,1700,4600],sport:[.150,2100,5600],
   heavy:[.180,1500,4000],buggy:[.225,1700,4600],electric:[.150,1900,5200]});
+ // Rivals, against the local engine: the nearest car must emerge from music and engine when it comes alongside (measured per
+ // critical band, 22/12/2026), the second and third only fill the background.
+ const RIVAL_LEVELS=Object.freeze([.60,.38,.26]);
  // Same thresholds and intensity as the tyre smoke (28 px/s of slide above 90 px/s, full at 115); lower exit to avoid chatter.
  const SKID=Object.freeze({on:28,off:20,full:115,speed:90,attack:.035,release:.125,chirp:.18,cooldown:.32});
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -130,7 +133,7 @@
    local.filter.frequency.setTargetAtTime(tunnel?420:low+(high-low)*rpm,at,.15);
    local.gain.gain.setTargetAtTime(level*(.72+.28*rpm+(boost?.06:0))*(tunnel?.32:1),at,.12);return true;
   }
-  // The three nearest rivals, much quieter than the local car. A car keeps its voice while it stays near.
+  // The three nearest rivals, nearest first, quieter than the local car. A car keeps its voice while it stays near.
   function rivals(nearest){
    const at=ctx.currentTime;for(const v of pool)v.want=null;
    for(const n of nearest){const v=pool.find(x=>x.car===n.c.id);if(v)v.want=n;}
@@ -145,8 +148,8 @@
     if(!play(v,voiceOf(id)[0]+'_loop')){v.gain.gain.setTargetAtTime(0,at,.08);v.want=null;continue;}
     v.source.playbackRate.setTargetAtTime(rateOf(id,rpm)*(c.boost>0?1.06:1),at,.12);
     const [level,low,high]=MIX[voiceOf(id)[0]],near=Math.pow(1-Math.min(1,d/RIVAL_RANGE),1.5);
-    v.filter.frequency.setTargetAtTime(low*.7+(high-low)*.6*rpm,at,.15);
-    v.gain.gain.setTargetAtTime(level*RIVAL_LEVEL*near*(c.boxTransit>0?.3:1),at,.10);
+    v.filter.frequency.setTargetAtTime(low*.85+(high-low)*.8*rpm,at,.15);
+    v.gain.gain.setTargetAtTime(level*(RIVAL_LEVELS[nearest.indexOf(v.want)]||0)*near*(c.boxTransit>0?.3:1),at,.15);
    }
    return n=>pool.some(v=>v.want===n);
   }
@@ -159,5 +162,5 @@
    loaded:[...buffers.keys()],failed:[...retryAt.keys()].filter(k=>!buffers.has(k)),nodes});
   return Object.freeze({prepare,engine,rivals,silence,driftReady,status});
  }
- root.TTRRaceAudio=Object.freeze({create,parseWav,seamless,voiceOf,rateOf,slideOf,VOICES,RATES,MIX,SKID});
+ root.TTRRaceAudio=Object.freeze({create,parseWav,seamless,voiceOf,rateOf,slideOf,VOICES,RATES,MIX,RIVAL_LEVELS,SKID});
 })(typeof window==='undefined'?globalThis:window);
