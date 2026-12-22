@@ -16399,6 +16399,20 @@
       "mode": "100644",
       "sha256": "3daecbd8bfb88615e4f6f4ca810bdca349279e28b018e45a7d376ec36150b708",
       "bytes": 62282
+    },
+    {
+      "source": "assets/shared/main+r22d/soundtrack-r20/G01-Garage-Officina-Luce.mp3",
+      "target": "site/assets/soundtrack-r20/G01-Garage-Officina-Luce.mp3",
+      "mode": "100644",
+      "sha256": "a9dbacfed18153ff63a62e08fed1451cdfd5cd62a9140c76b205d1cd2ead6d34",
+      "bytes": 1740140
+    },
+    {
+      "source": "assets/shared/main+r22d/soundtrack-r20/G01-Garage-Officina-Luce.mp3",
+      "target": "site/lab-r22d/assets/soundtrack-r20/G01-Garage-Officina-Luce.mp3",
+      "mode": "100644",
+      "sha256": "a9dbacfed18153ff63a62e08fed1451cdfd5cd62a9140c76b205d1cd2ead6d34",
+      "bytes": 1740140
     }
   ],
   "baselineRevision": "FASE1-race-server-modules",

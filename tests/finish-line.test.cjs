@@ -3,15 +3,9 @@
 // CPU car that ran wide out of the last bend crossed the line off the road at every lap and never finished.
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const root=path.join(__dirname,'..');
-function shipped(client,name){
-  const file=path.join(root,`src/client/${client}/core/06-game-legacy/09-driver-input-and-race-adapters.jsfrag`);
-  const text=fs.readFileSync(file,'utf8'),start=text.indexOf(`function ${name}(`);assert.ok(start>=0,client);
-  for(let end=text.indexOf('}',start);end>0;end=text.indexOf('}',end+1)){const source=text.slice(start,end+1);
-    try{new vm.Script('('+source+')');return source;}catch{/* keep looking for the closing brace */}}
-  throw Error('function not closed: '+client);
-}
+const vm=require('node:vm');
+const {shipped:extract}=require('./shipped.cjs');
+const shipped=(client,name)=>extract(client,'09-driver-input-and-race-adapters',name);
 function load(client,race){
   const no=()=>false,seen=[],context=vm.createContext({race,perfEnabled:false,Math,
     isBreakfast:no,isBath:no,isGarage:no,isGarden:no,isMarket:no,isSofa:no,isSeason:no,

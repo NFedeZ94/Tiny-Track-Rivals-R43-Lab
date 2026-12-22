@@ -67,6 +67,11 @@ async function loadGarageModel(index,enter=false){
    if(!commit())return;await garagePaint();if(token!==garageLoadToken)return;overlay.hidden=true;prefetchGaragePacks(pack);
  }catch(err){if(!current())return;SND.fadeMusic?.(1);garagePendingPack=null;overlay.dataset.failed='true';$('ttrGarageLoadingStatus').textContent=assetCopy()[1];retry.hidden=false;retry.onclick=()=>loadGarageModel(index,enter);}
 }
+// The garage theme weighs 1.7 MB: fetch it from the menu, after the garage pictures, and never once a race is loading.
+function warmGarageMusic(){
+ const idle=()=>!race&&!$('screen').hidden&&$('garageScreen').hidden&&$('loadingTrack').hidden;
+ if(idle())void SND.preloadTheme?.('garage',idle);
+}
 let r17GarageWarm=null;
 function warmGarageFromMenu(startup=false){
  const id=profiles[selectedCar]?.id,a=window.TTRAssets;
@@ -74,11 +79,14 @@ function warmGarageFromMenu(startup=false){
  SND.preloadStartup?.();
  const pack=garagePackOf(selectedCar),ids=[id,...garagePackIds(pack).filter(m=>m!==id)];
  void a.warmAllShowroom?.(id);
- if(a.isGarageReady(ids)){a.trimGarageAtlases(garageKeep(pack));return;}
+ if(a.isGarageReady(ids)){a.trimGarageAtlases(garageKeep(pack));warmGarageMusic();return;}
  // Do not wait for the whole legacy asset queue. Reuse existing pending loads.
  const key=ids.join(',');if(r17GarageWarm?.key===key)return r17GarageWarm.promise;
  const job={key,promise:null};r17GarageWarm=job;
- job.promise=a.ensureGaragePack(ids,undefined,garageKeep(pack)).catch(()=>false).finally(()=>{if(r17GarageWarm===job)r17GarageWarm=null;});return job.promise;
+ job.promise=a.ensureGaragePack(ids,undefined,garageKeep(pack)).catch(()=>false).finally(()=>{
+  if(r17GarageWarm===job)r17GarageWarm=null;warmGarageMusic();
+ });
+ return job.promise;
 }
 function showGarage(){const pending=loadGarageModel(selectedCar,true);window.TTRR37Livery.refresh().then(()=>{if(!$('garageScreen').hidden)window.TTRR37Livery.prepareGarage(profiles[garagePreview].id);}).catch(()=>{});return pending;}
 window.TTRVehicleDesignStats=Object.freeze({"scatto":[6,7,7,7,5,7],"tuono":[7,8,5,6,8,6],"polvere":[6,7,8,8,6,7],"lampo":[8,7,8,7,4,5],"aero":[9,8,7,8,4,5],"enduro":[8,7,9,9,3,6],"brezza":[7,8,10,8,2,5],"volt":[9,10,6,7,4,5],"roccia":[6,6,5,7,9,9],"martello":[6,7,5,6,10,7],"turbovan":[6,7,6,7,8,7],"titan":[5,6,6,9,9,8],"hotflash":[8,10,5,5,7,5],"metrocab":[6,7,7,7,6,7],"interceptor":[7,8,7,7,8,6],"retrosprint":[7,6,8,8,5,6],"apex":[10,9,10,9,2,3],"tempesta":[8,9,9,7,5,5],"neon":[10,10,4,5,3,3],"behemoth":[5,6,3,5,10,10]});

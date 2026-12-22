@@ -11,7 +11,7 @@ con scopi diversi. Percorsi sorgente canonici → percorsi in `build/runtime/`.
 | `0.44.2` | `src/runtime-root/package.json` → `package.json` | Pacchetto gateway R44 online | Non è il protocollo; non deve coincidere con il tooling |
 | `0.22.1` | `src/server/race/package.json` → `race/package.json` | Pacchetto race candidato | Storico/identificativo; non uniformare per cosmetica |
 | `R39-RECORDER-QA` | `src/client/main/public/version.txt` → `site/version.txt` | Identificativo del client principale | Storico/diagnostico, non negoziazione WS |
-| `R45-RC3` | `src/client/{main,r22d}/public/index.html`, `<meta name="ttr-build">` e scritta in basso nel menu | Versione mostrata al giocatore e scritta nei report diagnostici | Si aggiorna a ogni rilascio; nessun controllo dipende da questo valore |
+| `R45-RC4` | `src/client/{main,r22d}/public/index.html`, `<meta name="ttr-build">` e scritta in basso nel menu | Versione mostrata al giocatore e scritta nei report diagnostici | Si aggiorna a ogni rilascio; nessun controllo dipende da questo valore |
 | `R22E-E3-ALTARE-COLLAUDO` | `src/client/r22d/public/version.txt` → `site/lab-r22d/version.txt` | Identificativo client embedded | Storico/diagnostico |
 | `R16D.1-market-FIX4A` | `src/client/legacy-online/public/version.txt` → `site/lab-online/version.txt` | Client storico conservato | Storico; non prova compatibilità col server attuale |
 | `R22C.1-engine-candidate` | `src/server/race/engine.cjs` (`BUILD`), `engine/manifest.json` (`build`), `engine/version.txt` → `race/engine*` | Motore autorevole e verifica hash moduli | Devono coincidere esattamente tra loader, manifest e version.txt; compatibilità con replay da verificare a ogni cambio |
