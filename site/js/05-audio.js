@@ -142,8 +142,14 @@
   }
   // Three reusable remote engine voices; no per-frame oscillator allocation.
   const rivals=[];let activeRivals=0;
+  // In a tight pack the third place changes hands many times a second: a car already heard keeps a small advantage.
+  let heardRivals=[];
+  const rivalRank=n=>n.d*(heardRivals.includes(n.c.id)?.75:1);
+  // Fetch the recordings of the whole grid during the countdown, so nothing is downloaded while racing.
+  function preloadEngines(ids){for(const id of new Set(ids))raceAudio?.prepare(id);}
   function syncRivals(cars,player){if(!ctx||!engine)return;const at=ctx.currentTime;
-    const nearest=player&&!settings.muted&&ctx.state==='running'?cars.map(c=>({c,d:Math.hypot(c.x-player.x,c.y-player.y)})).filter(x=>x.d<340).sort((a,b)=>a.d-b.d).slice(0,3):[];
+    const near=player&&!settings.muted&&ctx.state==='running'?cars.map(c=>({c,d:Math.hypot(c.x-player.x,c.y-player.y)})).filter(x=>x.d<340):[];
+    const nearest=near.sort((a,b)=>rivalRank(a)-rivalRank(b)).slice(0,3);heardRivals=nearest.map(n=>n.c.id);
     activeRivals=nearest.length;const recorded=raceAudio?.rivals(nearest);
     for(let i=0;i<Math.max(nearest.length,rivals.length);i++){let v=rivals[i],n=nearest[i];if(!v&&n){const osc=ctx.createOscillator(),sub=ctx.createOscillator(),filter=ctx.createBiquadFilter(),mix=gainNode(0,engineBus),subMix=gainNode(.35,filter);filter.type='lowpass';osc.connect(filter);sub.connect(subMix);filter.connect(mix);osc.start();sub.start();v=rivals[i]={osc,sub,filter,mix,id:null};}if(!v)continue;
       if(!n){v.mix.gain.setTargetAtTime(0,at,.08);continue;}const c=n.c,p=vehicleTones[c.profile?.id]||vehicleTones.scatto,rpm=Math.min(1,Math.abs(c.speed||0)/(c.profile?.max||250));
@@ -387,12 +393,12 @@
     raceAudio:raceAudio?.status()??null};}
 
   // R20 sample soundtrack. The existing synthesizer remains an immediate, offline fallback.
-  const sampledFiles=Object.freeze({"breakfast":"01-Colazione-Turbo","billiards":"02-Box-di-Biliardo","desk":"03-Desk-Drift","bath":"04-Bagno-Sprint","workshop":"05-Garage-Grid","garden":"06-Giardino-Mini-GP","market":"07-Market-Rush","sofa":"08-Sofa-Loop","playroom":"09-Playroom-Panic","laundry":"10-Laundry-Slide","terrace":"11-Terrazza-Veloce","lab":"12-Lab-Finale","menu":"M01-Menu-Principale","menuCalm":"M02-TTR-Soft","careerBossPrep":"N01-Neon-Pre-Challenge","careerBoss":"N02-Neon-Voltage-Overdrive","deep":"Deep-Start-APPROVATO"});
+  const sampledFiles=Object.freeze({"breakfast":"01-Colazione-Turbo","billiards":"02-Box-di-Biliardo","desk":"03-Desk-Drift","bath":"04-Bagno-Sprint","workshop":"05-Garage-Grid","garden":"06-Giardino-Mini-GP","market":"07-Market-Rush","sofa":"08-Sofa-Loop","playroom":"09-Playroom-Panic","laundry":"10-Laundry-Slide","terrace":"11-Terrazza-Veloce","lab":"12-Lab-Finale","menu":"M01-Menu-Principale","menuCalm":"M02-TTR-Soft","garage":"G01-Garage-Officina-Luce","careerBossPrep":"N01-Neon-Pre-Challenge","careerBoss":"N02-Neon-Voltage-Overdrive","deep":"Deep-Start-APPROVATO"});
   const resultFallback=Object.freeze({resultWin:'menuCalm',resultPodium:'menuCalm',resultDefeat:'menuCalm',resultTrial:'menuCalm',resultNeon:'menuCalm'});
   const cueKeys=new Set(['deep']);
   const menuAliases=new Set(['careerHome','careerRookie','careerPro','careerMaster','quickPrep','trialMenu','trialPocket','elimPrep','elimination','onlineLobby']);
   // Shared sound identity. Never restart a loop when moving between ordinary menu screens.
-  function identityTheme(next){return menuAliases.has(next)?'menu':next==='garage'||resultFallback[next]?'menuCalm':next;}
+  function identityTheme(next){return menuAliases.has(next)?'menu':resultFallback[next]?'menuCalm':next;}
   function identityRaceContext(track,kind){return setRaceContext(track,kind==='careerBoss'?'careerBoss':'race');}
   function identityModeTheme(){return 'menu';}
   const sampleCache=new Map(),samplePending=new Map();let sampleGeneration=0,sampleIntent=null,samplePlaying=null;
@@ -405,7 +411,7 @@
     // Bounded network + decode work, never gates screen transitions. Retry on later entry.
     if(samplePending.size>=2)return Promise.race([...samplePending.values()]).then(()=>stillNeeded()?preloadTheme(key,stillNeeded):null);
     const controller=typeof root.AbortController==='function'?new root.AbortController():null;const timeout=controller?setTimeout(()=>controller.abort(),15000):null;
-    const request=Promise.resolve().then(()=>root.fetch('assets/soundtrack-r20/'+sampledFiles[key]+'.mp3?v='+(['deep','careerBoss','careerBossPrep'].includes(key)?'r20a':'r20e'),{cache:'force-cache',...(controller?{signal:controller.signal}:{})})).then(r=>{if(!r.ok)throw Error('audio HTTP '+r.status);return r.arrayBuffer();}).then(b=>ctx.decodeAudioData(b)).then(b=>{cacheSample(key,b);return b;}).catch(()=>null).finally(()=>{if(timeout!==null)clearTimeout(timeout);samplePending.delete(key);});
+    const request=Promise.resolve().then(()=>root.fetch('assets/soundtrack-r20/'+sampledFiles[key]+'.mp3?v='+(key==='garage'?'g01':['deep','careerBoss','careerBossPrep'].includes(key)?'r20a':'r20e'),{cache:'force-cache',...(controller?{signal:controller.signal}:{})})).then(r=>{if(!r.ok)throw Error('audio HTTP '+r.status);return r.arrayBuffer();}).then(b=>ctx.decodeAudioData(b)).then(b=>{cacheSample(key,b);return b;}).catch(()=>null).finally(()=>{if(timeout!==null)clearTimeout(timeout);samplePending.delete(key);});
     samplePending.set(key,request);return request;
   }
   function preloadStartup(){void preloadTheme('menu');void preloadTheme('deep');}
@@ -415,17 +421,30 @@
   function preloadRace(track,kind,car=''){raceAudio?.prepare(car);const request=++racePreloadGeneration,key=kind==='careerBoss'&&track==='lab-finale'?'careerBoss':circuitThemes[track]||'breakfast';void preloadTheme(key,()=>request===racePreloadGeneration);void preloadTheme('deep');}
   function stopSample(){sampleGeneration++;sampleIntent=null;if(!samplePlaying)return;const {source,gain}=samplePlaying;samplePlaying=null;
     try{gain.gain.setTargetAtTime(0,ctx.currentTime,.015);source.stop(ctx.currentTime+.09);}catch(_){try{source.disconnect();gain.disconnect();}catch(__){}}}
+  // MUSICHE R1: useful length of the menu and garage themes, and their first audible moment, in seconds. A browser that keeps
+  // the silent padding of the MP3 encoder would leave a small hole at every repeat: there, loop only the useful part.
+  const themeLoops=Object.freeze({menu:[27.82609375,.0003],garage:[72.45283333,.0006]});
+  function loopWindow(key,buffer){
+    const [length,onset]=themeLoops[key]||[];if(!length||buffer.duration-length<.002)return null;
+    const data=buffer.getChannelData(0),limit=Math.min(data.length,Math.ceil(buffer.sampleRate*.12));
+    let first=0;while(first<limit&&Math.abs(data[first])<.01)first++;
+    const start=Math.max(0,first/buffer.sampleRate-onset),end=start+length;
+    return end>buffer.duration+.001?null:{start,end:Math.min(end,buffer.duration)};
+  }
   function beginSample(key,next,buffer){if(!buffer||!sampleAvailable()||ctx.state!=='running'||settings.muted)return false;
-    let source,gain;try{source=ctx.createBufferSource();source.buffer=buffer;source.loop=true;gain=gainNode(0,musicBus);source.connect(gain);source.onended=()=>{source.disconnect();gain.disconnect();};source.start();}catch(_){try{source?.disconnect();gain?.disconnect();}catch(__){}return false;}
+    let source,gain;try{source=ctx.createBufferSource();source.buffer=buffer;source.loop=true;gain=gainNode(0,musicBus);source.connect(gain);source.onended=()=>{source.disconnect();gain.disconnect();};const loop=loopWindow(key,buffer);if(loop){source.loopStart=loop.start;source.loopEnd=loop.end;}source.start(0,loop?.start||0);}catch(_){try{source?.disconnect();gain?.disconnect();}catch(__){}return false;}
     stopMusic();samplePlaying={source,gain,key};sampleIntent=key;mode=key;gain.gain.setTargetAtTime(Object.values(circuitThemes).includes(key)||key==='careerBoss'?.72:1,ctx.currentTime,.035);return true;
   }
-  function sampledMusic(next){const key=sampledKey(next),fallback=key;
+  function sampledMusic(next){const key=sampledKey(next),fallback=key==='garage'?'menuCalm':key;
     if(mode===key&&seqTimer!==null&&!sampleIntent&&(!sampleAvailable()||!sampledFiles[key]))return;if(!sampleAvailable()||!sampledFiles[key]||cueKeys.has(key)||ctx.state!=='running'||settings.muted){music(fallback);return;}
     if(sampleIntent===key&&(samplePlaying||seqTimer!==null))return;
     if(sampleCache.has(key)&&beginSample(key,next,sampleCache.get(key)))return;
     // Start the known local procedural soundtrack immediately. Switch only if the request is still current.
-    music(fallback);sampleIntent=key;const generation=++sampleGeneration;
-    void preloadTheme(key,()=>generation===sampleGeneration&&sampleIntent===key).then(buffer=>{if(buffer&&generation===sampleGeneration&&sampleIntent===key)beginSample(key,next,buffer);});
+    // The garage theme has no synthesized twin: wait for the recording in silence, so two melodies never follow each other.
+    if(key==='garage')stopMusic();else music(fallback);
+    sampleIntent=key;const generation=++sampleGeneration;
+    void preloadTheme(key,()=>generation===sampleGeneration&&sampleIntent===key).then(buffer=>{if(generation!==sampleGeneration||sampleIntent!==key)return;
+      if(buffer)beginSample(key,next,buffer);else if(key==='garage')sampledMusic('menuCalm');});
   }
   function sampledSfx(kind){if(!sampleAvailable()||ctx.state!=='running'||settings.muted)return sfx(kind);
     const key=kind==='count'||kind==='go'?'deep':kind;const buffer=sampleCache.get(key);
@@ -434,5 +453,5 @@
       if(key==='deep')source.start(0,kind==='go'?3:0,kind==='go'?.54:.22);else source.start();return true;}catch(_){return sfx(kind);}}
 
   function cueDuration(kind){return ({victoryJingle:3.01,podiumJingle:1.91,defeatJingle:2.65,record:.51,careerNeonUnlock:1.87,finish:.72}[kind]||.6);}
-  root.TTRSound={fadeMusic,cueDuration,unlock,initialize,music:sampledMusic,stopMusic,suspend,sfx:sampledSfx,preloadTheme,preloadStartup,preloadCues,preloadRace,playEliminationJingle,introEngines,syncEngine,syncRivals,setMuted,setVolume,status,setRaceContext:identityRaceContext,modeTheme:identityModeTheme,getSettings:()=>({...settings})};
+  root.TTRSound={fadeMusic,cueDuration,unlock,initialize,music:sampledMusic,stopMusic,suspend,sfx:sampledSfx,preloadTheme,preloadStartup,preloadCues,preloadRace,preloadEngines,playEliminationJingle,introEngines,syncEngine,syncRivals,setMuted,setVolume,status,setRaceContext:identityRaceContext,modeTheme:identityModeTheme,getSettings:()=>({...settings})};
 })(window);

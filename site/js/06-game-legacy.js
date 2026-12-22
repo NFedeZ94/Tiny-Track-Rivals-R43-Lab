@@ -1221,7 +1221,7 @@ function initRaceR39Base(mode){
  $('position').parentElement.querySelector('small').textContent=mode==='elimination'?'IN PISTA':t('position');
  $('lap').parentElement.querySelector('small').textContent=mode==='elimination'?'MANCHE':t('lap');
  $('hud').classList.toggle('hud-elimination',mode==='elimination');
- {const startingRace=race;if((mode!=='online'||onlineSession?.allLoaded)&&!SND.sfx('count'))SND.unlock().then(ok=>{if(ok&&race===startingRace&&race.countdown>2)SND.sfx('count');});}SND.stopMusic();frameTime=performance.now();camX=race.player.x;camY=race.player.y;
+ {const startingRace=race;if((mode!=='online'||onlineSession?.allLoaded)&&!SND.sfx('count'))SND.unlock().then(ok=>{if(ok&&race===startingRace&&race.countdown>2)SND.sfx('count');});}SND.preloadEngines?.(race.cars.map(c=>c.profile.id));SND.stopMusic();frameTime=performance.now();camX=race.player.x;camY=race.player.y;
  elimGridCamera=mode==='elimination'?eliminationGridCameraPosition(race.cars):{x:camX,y:camY};
  if(mode==='elimination'){camX=elimGridCamera.x;camY=elimGridCamera.y;}
  elimCameraId=null;elimFocusWeight=0;elimCandidateId=null;elimCandidateSince=0;hud();
@@ -1267,7 +1267,14 @@ function hud(){if(!race)return;if(race.tutorial&&!race.finished&&!race.paused){w
 }
 function fmtTime(s){const m=Math.floor(s/60).toString().padStart(2,'0'),ss=Math.floor(s%60).toString().padStart(2,'0'),ms=Math.floor(s*10%10);return `${m}:${ss}.${ms}`;}
 function showHint(s,t=1.1){hint=s;lastHint=clock+t;$('hint').textContent=s;$('hint').classList.add('show');}
-function syncAudio(){const playing=!!(race&&!race.paused&&!race.finished&&race.countdown<=0&&innerWidth>=innerHeight&&!(race.elim&&race.elim.state!=='race')&&!race.player?.eliminated),now=performance.now();if(playing!==perfAudioPlaying||now-perfLastAudio>=50){perfAudioPlaying=playing;perfLastAudio=now;const player=race?.player;if(race?.mode==='online'&&player&&isDesk()&&!isBath()&&!isGarage()){const clip=playing?D.clipContact?.(player):null;if(clip&&player.onlineClipCue!==clip)SND.sfx('bathBrushRib');player.onlineClipCue=clip;}SND.syncEngine(race?.mode==='online'&&player?.netPrediction?{...player,speed:player.netPrediction.speed}:player,playing&&!(race?.mode==='online'&&(onlineResumeUntil||performance.now()-(player?.netAt||0)>350)));SND.syncRivals?.(race?.mode==='online'&&playing&&!onlineResumeUntil?race.cars.filter(c=>c!==player&&!c.done&&now-(c.netAt||0)<350).map(c=>({...c,...c.netRender})):[],player);}}
+// Engines of the cars near the player: fresh network cars online, the CPU field offline (owner's choice, 22/12/2026).
+// 05-audio keeps only the three nearest and fades them with distance.
+function rivalEngines(playing,player,now){
+ if(!race||!playing)return [];
+ if(race.mode==='online')return onlineResumeUntil?[]:race.cars.filter(c=>c!==player&&!c.done&&now-(c.netAt||0)<350).map(c=>({...c,...c.netRender}));
+ return race.cars.filter(c=>c!==player&&!c.done&&!c.eliminated&&!(c.tableFalling>0)&&!(c.bridgeFalling>0));
+}
+function syncAudio(){const playing=!!(race&&!race.paused&&!race.finished&&race.countdown<=0&&innerWidth>=innerHeight&&!(race.elim&&race.elim.state!=='race')&&!race.player?.eliminated),now=performance.now();if(playing!==perfAudioPlaying||now-perfLastAudio>=50){perfAudioPlaying=playing;perfLastAudio=now;const player=race?.player;if(race?.mode==='online'&&player&&isDesk()&&!isBath()&&!isGarage()){const clip=playing?D.clipContact?.(player):null;if(clip&&player.onlineClipCue!==clip)SND.sfx('bathBrushRib');player.onlineClipCue=clip;}SND.syncEngine(race?.mode==='online'&&player?.netPrediction?{...player,speed:player.netPrediction.speed}:player,playing&&!(race?.mode==='online'&&(onlineResumeUntil||performance.now()-(player?.netAt||0)>350)));SND.syncRivals?.(rivalEngines(playing,player,now),player);}}
 function ping(freq=660,dur=.09,vol=.1){SND.sfx(freq>800?'pickup':freq<300?'impact':'select');}
 function refreshAudioUI(){const st=SND.status(),el=$('audioStatus');if(el)el.textContent=st.muted?t('audioDisabled'):st.supported?(st.context==='running'?t('audioReady'):t('audioBlocked')):t('audioUnavailable');
  const mute=$('menuMute');if(mute){mute.textContent=t(st.muted?'audioOff':'audioOn').replace(/^\s*[♫♪]\s*/, '');mute.setAttribute('aria-pressed',String(!st.muted));}const pMute=$('pauseMute');if(pMute){pMute.textContent=t(st.muted?'audioOff':'audioOn');pMute.setAttribute('aria-pressed',String(!st.muted));}}
@@ -1963,6 +1970,11 @@ async function loadGarageModel(index,enter=false){
    if(!commit())return;await garagePaint();if(token!==garageLoadToken)return;overlay.hidden=true;prefetchGaragePacks(pack);
  }catch(err){if(!current())return;SND.fadeMusic?.(1);garagePendingPack=null;overlay.dataset.failed='true';$('ttrGarageLoadingStatus').textContent=assetCopy()[1];retry.hidden=false;retry.onclick=()=>loadGarageModel(index,enter);}
 }
+// The garage theme weighs 1.7 MB: fetch it from the menu, after the garage pictures, and never once a race is loading.
+function warmGarageMusic(){
+ const idle=()=>!race&&!$('screen').hidden&&$('garageScreen').hidden&&$('loadingTrack').hidden;
+ if(idle())void SND.preloadTheme?.('garage',idle);
+}
 let r17GarageWarm=null;
 function warmGarageFromMenu(startup=false){
  const id=profiles[selectedCar]?.id,a=window.TTRAssets;
@@ -1970,11 +1982,14 @@ function warmGarageFromMenu(startup=false){
  SND.preloadStartup?.();
  const pack=garagePackOf(selectedCar),ids=[id,...garagePackIds(pack).filter(m=>m!==id)];
  void a.warmAllShowroom?.(id);
- if(a.isGarageReady(ids)){a.trimGarageAtlases(garageKeep(pack));return;}
+ if(a.isGarageReady(ids)){a.trimGarageAtlases(garageKeep(pack));warmGarageMusic();return;}
  // Do not wait for the whole legacy asset queue. Reuse existing pending loads.
  const key=ids.join(',');if(r17GarageWarm?.key===key)return r17GarageWarm.promise;
  const job={key,promise:null};r17GarageWarm=job;
- job.promise=a.ensureGaragePack(ids,undefined,garageKeep(pack)).catch(()=>false).finally(()=>{if(r17GarageWarm===job)r17GarageWarm=null;});return job.promise;
+ job.promise=a.ensureGaragePack(ids,undefined,garageKeep(pack)).catch(()=>false).finally(()=>{
+  if(r17GarageWarm===job)r17GarageWarm=null;warmGarageMusic();
+ });
+ return job.promise;
 }
 function showGarage(){const pending=loadGarageModel(selectedCar,true);window.TTRR37Livery.refresh().then(()=>{if(!$('garageScreen').hidden)window.TTRR37Livery.prepareGarage(profiles[garagePreview].id);}).catch(()=>{});return pending;}
 window.TTRVehicleDesignStats=Object.freeze({"scatto":[6,7,7,7,5,7],"tuono":[7,8,5,6,8,6],"polvere":[6,7,8,8,6,7],"lampo":[8,7,8,7,4,5],"aero":[9,8,7,8,4,5],"enduro":[8,7,9,9,3,6],"brezza":[7,8,10,8,2,5],"volt":[9,10,6,7,4,5],"roccia":[6,6,5,7,9,9],"martello":[6,7,5,6,10,7],"turbovan":[6,7,6,7,8,7],"titan":[5,6,6,9,9,8],"hotflash":[8,10,5,5,7,5],"metrocab":[6,7,7,7,6,7],"interceptor":[7,8,7,7,8,6],"retrosprint":[7,6,8,8,5,6],"apex":[10,9,10,9,2,3],"tempesta":[8,9,9,7,5,5],"neon":[10,10,4,5,3,3],"behemoth":[5,6,3,5,10,10]});

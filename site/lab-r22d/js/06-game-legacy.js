@@ -1305,7 +1305,7 @@ function initRace(mode){
  $('position').parentElement.querySelector('small').textContent=mode==='elimination'?'IN PISTA':t('position');
  $('lap').parentElement.querySelector('small').textContent=mode==='elimination'?'MANCHE':t('lap');
  $('hud').classList.toggle('hud-elimination',mode==='elimination');
- {const startingRace=race;if((mode!=='online'||onlineSession?.allLoaded)&&!SND.sfx('count'))SND.unlock().then(ok=>{if(ok&&race===startingRace&&race.countdown>2)SND.sfx('count');});}SND.stopMusic();frameTime=performance.now();camX=race.player.x;camY=race.player.y;
+ {const startingRace=race;if((mode!=='online'||onlineSession?.allLoaded)&&!SND.sfx('count'))SND.unlock().then(ok=>{if(ok&&race===startingRace&&race.countdown>2)SND.sfx('count');});}SND.preloadEngines?.(race.cars.map(c=>c.profile.id));SND.stopMusic();frameTime=performance.now();camX=race.player.x;camY=race.player.y;
  elimGridCamera=mode==='elimination'?eliminationGridCameraPosition(race.cars):{x:camX,y:camY};
  if(mode==='elimination'){camX=elimGridCamera.x;camY=elimGridCamera.y;}
  elimCameraId=null;elimFocusWeight=0;elimCandidateId=null;elimCandidateSince=0;hud();
@@ -1351,7 +1351,14 @@ function hud(){if(!race)return;const c=race.player;const rank=race.cars.slice().
 }
 function fmtTime(s){const m=Math.floor(s/60).toString().padStart(2,'0'),ss=Math.floor(s%60).toString().padStart(2,'0'),ms=Math.floor(s*10%10);return `${m}:${ss}.${ms}`;}
 function showHint(s,t=1.1){hint=s;lastHint=clock+t;$('hint').textContent=s;$('hint').classList.add('show');}
-function syncAudio(){const playing=!!(race&&!race.paused&&!race.finished&&race.countdown<=0&&innerWidth>=innerHeight&&!(race.elim&&race.elim.state!=='race')&&!race.player?.eliminated),now=performance.now();if(playing!==perfAudioPlaying||now-perfLastAudio>=50){perfAudioPlaying=playing;perfLastAudio=now;const player=race?.player;if(race?.mode==='online'&&player&&isDesk()&&!isBath()&&!isGarage()){const clip=playing?D.clipContact?.(player):null;if(clip&&player.onlineClipCue!==clip)SND.sfx('bathBrushRib');player.onlineClipCue=clip;}SND.syncEngine(race?.mode==='online'&&player?.netPrediction?{...player,speed:player.netPrediction.speed}:player,playing&&!(race?.mode==='online'&&(onlineResumeUntil||performance.now()-(player?.netAt||0)>350)));SND.syncRivals?.(race?.mode==='online'&&playing&&!onlineResumeUntil?race.cars.filter(c=>c!==player&&!c.done&&now-(c.netAt||0)<350).map(c=>({...c,...c.netRender})):[],player);}}
+// Engines of the cars near the player: fresh network cars online, the CPU field offline (owner's choice, 22/12/2026).
+// 05-audio keeps only the three nearest and fades them with distance.
+function rivalEngines(playing,player,now){
+ if(!race||!playing)return [];
+ if(race.mode==='online')return onlineResumeUntil?[]:race.cars.filter(c=>c!==player&&!c.done&&now-(c.netAt||0)<350).map(c=>({...c,...c.netRender}));
+ return race.cars.filter(c=>c!==player&&!c.done&&!c.eliminated&&!(c.tableFalling>0)&&!(c.bridgeFalling>0));
+}
+function syncAudio(){const playing=!!(race&&!race.paused&&!race.finished&&race.countdown<=0&&innerWidth>=innerHeight&&!(race.elim&&race.elim.state!=='race')&&!race.player?.eliminated),now=performance.now();if(playing!==perfAudioPlaying||now-perfLastAudio>=50){perfAudioPlaying=playing;perfLastAudio=now;const player=race?.player;if(race?.mode==='online'&&player&&isDesk()&&!isBath()&&!isGarage()){const clip=playing?D.clipContact?.(player):null;if(clip&&player.onlineClipCue!==clip)SND.sfx('bathBrushRib');player.onlineClipCue=clip;}SND.syncEngine(race?.mode==='online'&&player?.netPrediction?{...player,speed:player.netPrediction.speed}:player,playing&&!(race?.mode==='online'&&(onlineResumeUntil||performance.now()-(player?.netAt||0)>350)));SND.syncRivals?.(rivalEngines(playing,player,now),player);}}
 function ping(freq=660,dur=.09,vol=.1){SND.sfx(freq>800?'pickup':freq<300?'impact':'select');}
 function refreshAudioUI(){const st=SND.status(),el=$('audioStatus');if(el)el.textContent=st.muted?t('audioDisabled'):st.supported?(st.context==='running'?t('audioReady'):t('audioBlocked')):t('audioUnavailable');
  const mute=$('menuMute');if(mute){mute.textContent=t(st.muted?'audioOff':'audioOn').replace(/^\s*[♫♪]\s*/, '');mute.setAttribute('aria-pressed',String(!st.muted));}const pMute=$('pauseMute');if(pMute){pMute.textContent=t(st.muted?'audioOff':'audioOn');pMute.setAttribute('aria-pressed',String(!st.muted));}}
