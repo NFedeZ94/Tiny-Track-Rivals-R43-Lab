@@ -114,10 +114,19 @@ function useItem(c){
  if((desk||bath)&&c&&race?.oils.length>count){for(let i=count;i<race.oils.length;i++)DR.markOil(c,race.oils[i]);}
  return result;
 }
+// RC3 (offline): signed lane position of a car (offset from the centre line) and its drift, once per simulation step.
+function cpuLane(c){
+ const lane=c.rc3Lane??={t:-1,side:0,rate:0};if(lane.t===race.time)return lane;
+ const p=c.routeStableP??c.p,q=trackPoint(p),a=tangent(p),sin=Math.sin(a),cos=Math.cos(a);
+ const extraX=(c.hitVX||0)+(c.skidVX||0),extraY=(c.hitVY||0)+(c.skidVY||0);
+ lane.t=race.time;lane.side=-(c.x-q.x)*sin+(c.y-q.y)*cos;
+ lane.rate=(c.speed||0)*Math.sin(c.a-a)-extraX*sin+extraY*cos;return lane;
+}
 // R22E-E3: honor AI throttle decisions offline as well as online.
 // A short forward traffic prediction prevents repeated pushing of a slower car.
 function cpuTrafficPace(c,ctl,cars,layerOf){
  if(c.reverseRecovery>0)return ctl;
+ const offline=race?.mode!=='online';
  const speed=Math.max(0,c.speed||0),fx=Math.cos(c.a),fy=Math.sin(c.a);
  let cap=Infinity;
  if(!c.jump&&!c.bridgeTakeoff&&!c.bridgeFalling&&!c.bridgeMissActive&&!c.boxTransit&&!c.deskBridge&&!c.tableFalling){
@@ -137,8 +146,17 @@ function cpuTrafficPace(c,ctl,cars,layerOf){
     projectedSide=side+(otherSide-ownSide)*horizon;
    // A clear adjacent lane remains free for overtaking. Only the swept overlap matters.
    if(Math.abs(side)>halfW+3&&Math.abs(projectedSide)>halfW+3&&Math.sign(side)===Math.sign(projectedSide))continue;
+   if(offline){
+    // RC3: in a bend the car ahead is turned, so the straight-line test above also stops cars running side by side.
+    // Compare lanes along the track instead: two parallel lanes through the bend are not a conflict.
+    const own=cpuLane(c),his=cpuLane(o),lat=his.side-own.side,next=lat+(his.rate-own.rate)*horizon;
+    if(Math.abs(lat)>halfW+2&&Math.abs(next)>halfW+2&&Math.sign(lat)===Math.sign(next))continue;
+   }
    if(gap>Math.max(18,closing*.32+closing*closing/650+8))continue;
-   const desired=Math.max(0,Math.min(otherV+(gap-8)*2.1,Math.sqrt(Math.max(0,otherV*otherV+2*320*Math.max(0,gap-8)))));
+   let desired=Math.max(0,Math.min(otherV+(gap-8)*2.1,Math.sqrt(Math.max(0,otherV*otherV+2*320*Math.max(0,gap-8)))));
+   // RC3: door to door the car behind yields a little, it does not stop; and nobody queues below walking pace.
+   // Before, a tight pack reached zero speed with every car waiting for another one (coffee cup, first lap).
+   if(offline&&!(o.reverseRecovery>0)&&(o.speed||0)>-5)desired=Math.max(desired,gap<0?otherV*.90-6:0,70);
    cap=Math.min(cap,desired);
   }
  }

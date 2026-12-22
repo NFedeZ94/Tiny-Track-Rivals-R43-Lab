@@ -3,19 +3,37 @@
  */
 (()=>{'use strict';
 const COLORS=Object.freeze({shortcut:'#46f5e2',pickup:'#26d8f1',entry:'#ffd45b',exit:'#46f5e2'});
-function drawTrackPreview(canvas,{points,point,tangent,world,theme='plain',shortcuts=[],pickups=[],pockets=[],selection=false,thumbnail=false}){
+// RC3: Colazione Turbo C3 and Box di Biliardo B1 previews draw a reduced snapshot of the real static world
+// (same world coordinates), so cloth, felt, frame and props match the race. A preview drawn before its
+// image is ready is repainted once, if its canvas is still on screen and was not redrawn meanwhile.
+const ART=Object.freeze({breakfast:{src:'assets/track-previews/colazione-c3.webp?v=rc3',w:2200,h:1450},
+  billiard:{src:'assets/track-previews/box-b1.webp?v=rc3',w:2600,h:1600}});
+const artImages={},artWaiting=new Map();
+function artFor(theme){
+ const a=ART[theme];if(!a||typeof Image!=='function')return null;let img=artImages[theme];
+ if(!img){img=artImages[theme]=new Image();img.onload=()=>{for(const [canvas,job] of [...artWaiting])if(job.theme===theme){
+   artWaiting.delete(canvas);if(canvas.isConnected)drawTrackPreview(canvas,job.options);}};img.src=a.src;}
+ return img.complete&&img.naturalWidth?{img,w:a.w,h:a.h}:null;
+}
+for(const theme of Object.keys(ART))artFor(theme);
+function drawTrackPreview(canvas,options){
+ const {points,point,tangent,world,theme='plain',shortcuts=[],pickups=[],pockets=[],selection=false,thumbnail=false}=options||{};
  if(!canvas||!points?.length)return;
+ artWaiting.delete(canvas);const art=ART[theme]?artFor(theme):null;if(ART[theme]&&!art)artWaiting.set(canvas,{theme,options});
  const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
  const compact=selection&&thumbnail&&(theme==='breakfast'||theme==='billiard');
  const baseBounds=theme==='billiard'?[...points,...pockets.flatMap(p=>{const r=compact?(p.rimR??p.r):p.r+12;return [{x:p.x-r,y:p.y-r},{x:p.x+r,y:p.y+r}];})]:points;
  const bounds=selection?[...baseBounds,...shortcuts.flat(),...pickups]:baseBounds;
- const x0=Math.min(...bounds.map(p=>p.x)),x1=Math.max(...bounds.map(p=>p.x)),y0=Math.min(...bounds.map(p=>p.y)),y1=Math.max(...bounds.map(p=>p.y));
- const pad=compact?(theme==='breakfast'?7:3):selection&&theme!=='breakfast'?Math.max(8,Math.min(W,H)*.035):theme==='plain'?24:16;
+ let x0=Math.min(...bounds.map(p=>p.x)),x1=Math.max(...bounds.map(p=>p.x)),y0=Math.min(...bounds.map(p=>p.y)),y1=Math.max(...bounds.map(p=>p.y));
+ // With the real art, frame the whole lane (crumb or cushion edges included) inside the painted world.
+ if(art){const m=150;x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(art.w,x1+m);y1=Math.min(art.h,y1+m);}
+ const pad=art?0:compact?(theme==='breakfast'?7:3):selection&&theme!=='breakfast'?Math.max(8,Math.min(W,H)*.035):theme==='plain'?24:16;
  const k=Math.min((W-pad*2)/(x1-x0),(H-pad*2)/(y1-y0));
  const cx=(x0+x1)/2,cy=(y0+y1)/2;
  ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(W/2,H/2);ctx.scale(k,k);ctx.translate(-cx,-cy);
  const left=cx-W/(2*k),top=cy-H/(2*k),right=cx+W/(2*k),bottom=cy+H/(2*k);
- if(theme==='breakfast')window.TTRCircuitVisuals.paintClothPattern(ctx,left,top,right,bottom);
+ if(art){ctx.fillStyle=theme==='billiard'?'#241a2e':'#6b3a22';ctx.fillRect(left,top,right-left,bottom-top);ctx.drawImage(art.img,0,0,art.w,art.h);}
+ else if(theme==='breakfast')window.TTRCircuitVisuals.paintClothPattern(ctx,left,top,right,bottom);
  else {let bg=theme==='desk'?'#956749':theme==='bath'?'#b7dce4':theme==='garage'?'#777c80':theme==='garden'?'#527448':theme==='market'?'#ded8c9':theme==='sofa'?'#66847e':'#111d40';if(theme==='billiard'){bg=ctx.createLinearGradient(250,145,2300,1450);bg.addColorStop(0,'#226d50');bg.addColorStop(.5,'#175b45');bg.addColorStop(1,'#124839');}ctx.fillStyle=bg;ctx.fillRect(left,top,right-left,bottom-top);
   if(theme==='bath'||theme==='garage'||theme==='market'){
    const tile=(theme==='bath'?19:39)/k;ctx.beginPath();
@@ -26,6 +44,7 @@ function drawTrackPreview(canvas,{points,point,tangent,world,theme='plain',short
  }
  ctx.lineCap='round';ctx.lineJoin='round';
  function path(list,close=false){ctx.beginPath();list.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));if(close)ctx.closePath();}
+ if(art){ctx.restore();return;}
  path(points,true);ctx.strokeStyle=theme==='breakfast'?'#50382f':theme==='billiard'?'#11382d':theme==='bath'?'#31566a':theme==='garage'?'#292f35':'#274f86';ctx.lineWidth=8/k;ctx.stroke();
  ctx.strokeStyle=theme==='breakfast'?'#fff5dd':theme==='billiard'?'#dcefc7':theme==='bath'?'#fff4d5':theme==='garage'?'#f2dfae':'#f2d78e';ctx.lineWidth=3/k;ctx.stroke();
  if(['plain','desk','bath','garage','garden','market','sofa'].includes(theme)){

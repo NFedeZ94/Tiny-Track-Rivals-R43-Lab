@@ -64,7 +64,7 @@ async function openCircuitLoading(mode){
  }
  TTRDrawSelectedTrack($('loadingCircuitMap'),chosen,true);
  target=52;SND.music(mode==='career'&&window.TTRCareer?.getEvent()?.boss?'careerBossPrep':SND.modeTheme(mode));
- SND.preloadRace?.(circuitId,mode==='career'&&window.TTRCareer?.getEvent()?.boss?'careerBoss':mode);
+ SND.preloadRace?.(circuitId,mode==='career'&&window.TTRCareer?.getEvent()?.boss?'careerBoss':mode,profiles[selectedCar]?.id);
  await paint();if(token!==loadingToken){stop();return;}
  const planned=window.TTRRaceFlow.modeSettings(mode,r28Config(mode),selectedCar,onlineSession,mode==='career'?TTRCareerDifficulty():1);
  const indices=mode==='online'?Array.from({length:planned.num},(_,i)=>(onlineSession.grid??onlineSession.members)[i]?.car??i%7):[planned.pr,...r28Opponents(mode,planned.pr,planned.num)];

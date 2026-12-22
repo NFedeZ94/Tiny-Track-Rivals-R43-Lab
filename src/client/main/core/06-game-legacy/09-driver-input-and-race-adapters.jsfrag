@@ -30,7 +30,25 @@ function inputFor(c){
  const out=K.reverseOnlyControl(c.speed,{...ctl,brake:requested},c.profile.max,allowed);
  return out;
 }
-function inputForBase(c){if(race?.r39?.input&&c===race.player)return race.r39.input;const ctl=ttrRaceDrivers.inputFor(c);if(isBath()&&(race.mode==='online'?!onlineSession?.members[c.id]:c!==race.player)&&!c.onBridge){const p=c.routeStableP??c.p;if(p>D.brush.start-.065&&p<D.brush.end+.008)return ctl;}if(c===race.player||race.mode==='online'&&onlineSession?.members[c.id]||isBox()||isGarden()||isMarket()||isSeason()||c.onBridge)return ctl;const p=c.routeStableP??c.p,a=tangent(p+.008);return window.TTREnvironmentEvents.planSurface(c,race,ctl,a,q=>(isSofa()?DR.roadNear(q,p,.045).distance<DR.roadNear(q,p,.045).halfWidth-(c.width||36)*.5-8:nearestTrackWindow(q,points,p,.045).distance<LANE_HALF-(c.width||36)*.5-8)&&!props.some(o=>o.solid&&distance(q,o)<(o.r||20)+30)&&!race.cars.some(o=>o!==c&&!o.done&&!o.eliminated&&distance(q,o)<48)&&!race.oils.some(o=>o.owner!==c.id&&distance(q,o)<(o.r||34)+24)&&(!isBath()||!Bath.wet(q)));}
+// RC3 (offline): milk only drags in proportion to speed, so braking before it costs more than crossing it flat out.
+function cpuMilkInput(c,ctl,out){
+ const drag=race.mode!=='online'&&isBreakfast()&&out!==ctl&&c.inkPlan?.decision==='slow';
+ return drag?{...out,gas:ctl.gas,brake:ctl.brake}:out;
+}
+// RC3 (offline): from Desk Drift on, a lap counts only with the car on the road at the line. A fast car that opens the
+// throttle too early out of the last bend runs wide there: it lost every lap and never finished (Neon, Giardino, Hard).
+// Estimate where the car, slide included, will cross the line; lift, then brake, while that point is outside the lane.
+function cpuFinishGuard(c,ctl){
+ if(race.mode==='online'||c===race.player||isBreakfast()||isBox()||ctl.brake||!(c.p>.95)||!(c.speed>120)||c.jump>0||c.onBridge)return ctl;
+ const q=trackPoint(0),a=tangent(0),fx=Math.cos(a),fy=Math.sin(a),dx=c.x-q.x,dy=c.y-q.y,ahead=-(dx*fx+dy*fy);
+ if(ahead<0||ahead>460)return ctl;
+ const vx=Math.cos(c.a)*c.speed+(c.skidVX||0)+(c.hitVX||0),vy=Math.sin(c.a)*c.speed+(c.skidVY||0)+(c.hitVY||0);
+ const side=dy*fx-dx*fy,outward=(side<0?-1:1)*(vy*fx-vx*fy),time=Math.min(.5,ahead/Math.max(80,vx*fx+vy*fy));
+ const reach=Math.abs(side)+Math.max(0,outward)*time*.6,limit=LANE_HALF-(c.width||36)*.5;
+ if(reach<limit||outward<-40&&Math.abs(side)<LANE_HALF)return ctl;
+ return {...ctl,gas:false,brake:reach>limit+25&&c.speed>180};
+}
+function inputForBase(c){if(race?.r39?.input&&c===race.player)return race.r39.input;const ctl=cpuFinishGuard(c,ttrRaceDrivers.inputFor(c));if(isBath()&&(race.mode==='online'?!onlineSession?.members[c.id]:c!==race.player)&&!c.onBridge){const p=c.routeStableP??c.p;if(p>D.brush.start-.065&&p<D.brush.end+.008)return ctl;}if(c===race.player||race.mode==='online'&&onlineSession?.members[c.id]||isBox()||isGarden()||isMarket()||isSeason()||c.onBridge)return ctl;const p=c.routeStableP??c.p,a=tangent(p+.008);return cpuMilkInput(c,ctl,window.TTREnvironmentEvents.planSurface(c,race,ctl,a,q=>(isSofa()?DR.roadNear(q,p,.045).distance<DR.roadNear(q,p,.045).halfWidth-(c.width||36)*.5-8:nearestTrackWindow(q,points,p,.045).distance<LANE_HALF-(c.width||36)*.5-8)&&!props.some(o=>o.solid&&distance(q,o)<(o.r||20)+30)&&!race.cars.some(o=>o!==c&&!o.done&&!o.eliminated&&distance(q,o)<48)&&!race.oils.some(o=>o.owner!==c.id&&distance(q,o)<(o.r||34)+24)&&(!isBath()||!Bath.wet(q))));}
 function bridgeFall(c){const height=isBreakfast()?Base.breakfastHeight(c):0;const result=ttrRaceSafety.bridgeFall(c);if(result!==false&&isBreakfast())c.breakfastFallHeight=height;if(result!==false&&race.mode==='career'&&isBreakfast()&&c.bridgeFallAudit)c.careerBreakfastMisses=(c.careerBreakfastMisses||0)+1;return result;}
 function breakfastMissReturn(c,dt){
  const a=c.bridgeFallAudit;const main=nearestTrack(c,points);a.elapsed+=dt;a.travel=(a.travel||0)+Math.min(40,Math.hypot(c.x-(a.lastX??c.x),c.y-(a.lastY??c.y)));a.lastX=c.x;a.lastY=c.y;
@@ -71,6 +89,12 @@ const ttrRaceProgress=window.TTRRaceProgress.create({
 });
 // Commit a new-lap checkpoint immediately after the real finish-plane crossing.
 function updateCommittedProgress(c,dt,oldX,oldY){
+ // RC3 (offline): test the finish plane from the last position this function actually evaluated. A contact push
+ // applied after it, or a frame skipped by an early 'continue', could carry a car over the line unseen: that lap
+ // was lost. Respawns and new elimination rounds change the stamp, so a teleport never counts as a crossing.
+ const stamp=(c.shortcutRespawns||0)*64+(race.elim?.round||0),last=c.rc3Progress??={x:oldX,y:oldY,stamp};
+ if(race.mode!=='online'&&last.stamp===stamp&&Math.hypot(oldX-last.x,oldY-last.y)<48){oldX=last.x;oldY=last.y;}
+ last.x=c.x;last.y=c.y;last.stamp=stamp;
  const laps=c.lapsCompleted;ttrRaceProgress.updateCarProgress(c,dt,oldX,oldY);if(race.tutorial&&c===race.player&&c.lapsCompleted>laps)r24Emit({type:'lap',lap:c.lapsCompleted});if(c.lapsCompleted===laps+1){window.TTRRaceFlow.captureCareerLap(race,c);if(c===race.player&&race.mode==='trial'&&race.r28){const x=race.r28,n=race.time-x.lapAt,recovery=c.shortcutRespawns||0;if(laps>=0&&recovery===x.lapRecovery&&n>0&&n<86400&&x.laps.length<3)x.laps.push(n);x.lapAt=race.time;x.lapRecovery=recovery;}}
  // FIX75: bounded human junction telemetry also for successful and unpenalized cuts.
  if(perfEnabled&&isBreakfast()&&c===race.player&&perfCars[c.id]&&c.routeResolvedNear){

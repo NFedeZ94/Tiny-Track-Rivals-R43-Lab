@@ -64,7 +64,7 @@ async function openCircuitLoading(mode){
  }
  TTRDrawSelectedTrack($('loadingCircuitMap'),chosen,true);
  target=52;SND.music(mode==='career'&&window.TTRCareer?.getEvent()?.boss?'careerBossPrep':SND.modeTheme(mode));
- SND.preloadRace?.(circuitId,mode==='career'&&window.TTRCareer?.getEvent()?.boss?'careerBoss':mode);
+ SND.preloadRace?.(circuitId,mode==='career'&&window.TTRCareer?.getEvent()?.boss?'careerBoss':mode,profiles[selectedCar]?.id);
  await paint();if(token!==loadingToken){stop();return;}
  const planned=window.TTRRaceFlow.modeSettings(mode,TTRModeConfigs[mode]||null,selectedCar,onlineSession,mode==='career'?TTRCareerDifficulty():1);
  const indices=mode==='online'?Array.from({length:planned.num},(_,i)=>onlineSession.r35Event?.forcedCar??(onlineSession.grid??onlineSession.members)[i]?.car??(onlineSession.career?window.TTRRaceGrid.offlineOpponentsForTrack(profiles,onlineSession.members[0].car,planned.num-1,0,'career',circuitId,onlineSession.career.boss)[i-1]:i%7)):[planned.pr,...window.TTRRaceGrid.offlineOpponentsForTrack(profiles,planned.pr,planned.num-1,mode==='trial'?0:offlineGridCursor,mode,circuitId,mode==='career'?window.TTRCareer?.getEvent()?.boss:undefined)];

@@ -16217,6 +16217,188 @@
       "mode": "100644",
       "sha256": "721b22ca0452d0d2c9a9af9223349a1fb72cf6d168ce2f5cacc67cf96c5ad0f7",
       "bytes": 1817
+    },
+    {
+      "source": "assets/shared/main+r22d/track-previews/colazione-c3.webp",
+      "target": "site/assets/track-previews/colazione-c3.webp",
+      "mode": "100644",
+      "sha256": "64e22a22e64e17cd4fd6819431d37b61af8665974380e3b617aae53c0b183594",
+      "bytes": 92664
+    },
+    {
+      "source": "assets/shared/main+r22d/track-previews/colazione-c3.webp",
+      "target": "site/lab-r22d/assets/track-previews/colazione-c3.webp",
+      "mode": "100644",
+      "sha256": "64e22a22e64e17cd4fd6819431d37b61af8665974380e3b617aae53c0b183594",
+      "bytes": 92664
+    },
+    {
+      "source": "assets/shared/main+r22d/track-previews/box-b1.webp",
+      "target": "site/assets/track-previews/box-b1.webp",
+      "mode": "100644",
+      "sha256": "5c5ef89832507c83091a9ccb9904666c7040fcdabea03ac2329d2fd250e16059",
+      "bytes": 65552
+    },
+    {
+      "source": "assets/shared/main+r22d/track-previews/box-b1.webp",
+      "target": "site/lab-r22d/assets/track-previews/box-b1.webp",
+      "mode": "100644",
+      "sha256": "5c5ef89832507c83091a9ccb9904666c7040fcdabea03ac2329d2fd250e16059",
+      "bytes": 65552
+    },
+    {
+      "source": "src/shared/styles/main+r22d/rc3-polish.css",
+      "target": "site/css/rc3-polish.css",
+      "mode": "100644",
+      "sha256": "9c8ac5023ccb58fc38b675bd84f134b85dcff5008365a69645a17cfea035d5d2",
+      "bytes": 2682
+    },
+    {
+      "source": "src/shared/styles/main+r22d/rc3-polish.css",
+      "target": "site/lab-r22d/css/rc3-polish.css",
+      "mode": "100644",
+      "sha256": "9c8ac5023ccb58fc38b675bd84f134b85dcff5008365a69645a17cfea035d5d2",
+      "bytes": 2682
+    },
+    {
+      "source": "src/shared/audio/main+r22d/05b-race-audio.js",
+      "target": "site/js/05b-race-audio.js",
+      "mode": "100644",
+      "sha256": "84c6a560e0e91b6457385a20d6e8abb6a63290a5bbbb8fb7c6804cf9fb3f1df0",
+      "bytes": 10085
+    },
+    {
+      "source": "src/shared/audio/main+r22d/05b-race-audio.js",
+      "target": "site/lab-r22d/js/05b-race-audio.js",
+      "mode": "100644",
+      "sha256": "84c6a560e0e91b6457385a20d6e8abb6a63290a5bbbb8fb7c6804cf9fb3f1df0",
+      "bytes": 10085
+    },
+    {
+      "source": "assets/shared/main+r22d/audio-gara-r1/buggy_loop.wav",
+      "target": "site/assets/audio-gara-r1/buggy_loop.wav",
+      "mode": "100644",
+      "sha256": "1dbeaa424134318998577c2b7a2e210135c77e102add47ba745f52c1b89b5416",
+      "bytes": 131460
+    },
+    {
+      "source": "assets/shared/main+r22d/audio-gara-r1/buggy_loop.wav",
+      "target": "site/lab-r22d/assets/audio-gara-r1/buggy_loop.wav",
+      "mode": "100644",
+      "sha256": "1dbeaa424134318998577c2b7a2e210135c77e102add47ba745f52c1b89b5416",
+      "bytes": 131460
+    },
+    {
+      "source": "assets/shared/main+r22d/audio-gara-r1/compact_loop.wav",
+      "target": "site/assets/audio-gara-r1/compact_loop.wav",
+      "mode": "100644",
+      "sha256": "baf6701e2419cfaeb241ad9d15b7cc3aa2a2eddbb1c2bcadccdf97ec46019937",
+      "bytes": 337846
+    },
+    {
+      "source": "assets/shared/main+r22d/audio-gara-r1/compact_loop.wav",
+      "target": "site/lab-r22d/assets/audio-gara-r1/compact_loop.wav",
+      "mode": "100644",
+      "sha256": "baf6701e2419cfaeb241ad9d15b7cc3aa2a2eddbb1c2bcadccdf97ec46019937",
+      "bytes": 337846
+    },
+    {
+      "source": "assets/shared/main+r22d/audio-gara-r1/drift_loop.wav",
+      "target": "site/assets/audio-gara-r1/drift_loop.wav",
+      "mode": "100644",
+      "sha256": "e9ae1cfab337fe4e520e54a8025a95cc1d866ab36c65aca8c2f5eb9e2ac14e05",
+      "bytes": 118160
+    },
+    {
+      "source": "assets/shared/main+r22d/audio-gara-r1/drift_loop.wav",
+      "target": "site/lab-r22d/assets/audio-gara-r1/drift_loop.wav",
+      "mode": "100644",
+      "sha256": "e9ae1cfab337fe4e520e54a8025a95cc1d866ab36c65aca8c2f5eb9e2ac14e05",
+      "bytes": 118160
+    },
+    {
+      "source": "assets/shared/main+r22d/audio-gara-r1/drift_short.wav",
+      "target": "site/assets/audio-gara-r1/drift_short.wav",
+      "mode": "100644",
+      "sha256": "e6ec5c7ee92be12cfe774198e95adad5367cb1c32f0c45f2b549f089944bc6d3",
+      "bytes": 42744
+    },
+    {
+      "source": "assets/shared/main+r22d/audio-gara-r1/drift_short.wav",
+      "target": "site/lab-r22d/assets/audio-gara-r1/drift_short.wav",
+      "mode": "100644",
+      "sha256": "e6ec5c7ee92be12cfe774198e95adad5367cb1c32f0c45f2b549f089944bc6d3",
+      "bytes": 42744
+    },
+    {
+      "source": "assets/shared/main+r22d/audio-gara-r1/electric_loop.wav",
+      "target": "site/assets/audio-gara-r1/electric_loop.wav",
+      "mode": "100644",
+      "sha256": "21829385e21e2133995c83dfb330ac53aea5e84fd205b040b0f904c91cadfcc2",
+      "bytes": 95962
+    },
+    {
+      "source": "assets/shared/main+r22d/audio-gara-r1/electric_loop.wav",
+      "target": "site/lab-r22d/assets/audio-gara-r1/electric_loop.wav",
+      "mode": "100644",
+      "sha256": "21829385e21e2133995c83dfb330ac53aea5e84fd205b040b0f904c91cadfcc2",
+      "bytes": 95962
+    },
+    {
+      "source": "assets/shared/main+r22d/audio-gara-r1/heavy_loop.wav",
+      "target": "site/assets/audio-gara-r1/heavy_loop.wav",
+      "mode": "100644",
+      "sha256": "bb1250e885d40f74fd8384885ffce7eb61d1e8db53099a6bdbcd45d3a055fb6e",
+      "bytes": 344718
+    },
+    {
+      "source": "assets/shared/main+r22d/audio-gara-r1/heavy_loop.wav",
+      "target": "site/lab-r22d/assets/audio-gara-r1/heavy_loop.wav",
+      "mode": "100644",
+      "sha256": "bb1250e885d40f74fd8384885ffce7eb61d1e8db53099a6bdbcd45d3a055fb6e",
+      "bytes": 344718
+    },
+    {
+      "source": "assets/shared/main+r22d/audio-gara-r1/muscle_loop.wav",
+      "target": "site/assets/audio-gara-r1/muscle_loop.wav",
+      "mode": "100644",
+      "sha256": "22f20e6bd51f0060c6ee2ab03583de6014f8276388915f35dc5adae1003350d5",
+      "bytes": 335856
+    },
+    {
+      "source": "assets/shared/main+r22d/audio-gara-r1/muscle_loop.wav",
+      "target": "site/lab-r22d/assets/audio-gara-r1/muscle_loop.wav",
+      "mode": "100644",
+      "sha256": "22f20e6bd51f0060c6ee2ab03583de6014f8276388915f35dc5adae1003350d5",
+      "bytes": 335856
+    },
+    {
+      "source": "assets/shared/main+r22d/audio-gara-r1/rally_loop.wav",
+      "target": "site/assets/audio-gara-r1/rally_loop.wav",
+      "mode": "100644",
+      "sha256": "702a457ca83d107333ebe0cfd638258bbaa8ad0b3267bf21caf74f409ca25e52",
+      "bytes": 250084
+    },
+    {
+      "source": "assets/shared/main+r22d/audio-gara-r1/rally_loop.wav",
+      "target": "site/lab-r22d/assets/audio-gara-r1/rally_loop.wav",
+      "mode": "100644",
+      "sha256": "702a457ca83d107333ebe0cfd638258bbaa8ad0b3267bf21caf74f409ca25e52",
+      "bytes": 250084
+    },
+    {
+      "source": "assets/shared/main+r22d/audio-gara-r1/sport_loop.wav",
+      "target": "site/assets/audio-gara-r1/sport_loop.wav",
+      "mode": "100644",
+      "sha256": "3daecbd8bfb88615e4f6f4ca810bdca349279e28b018e45a7d376ec36150b708",
+      "bytes": 62282
+    },
+    {
+      "source": "assets/shared/main+r22d/audio-gara-r1/sport_loop.wav",
+      "target": "site/lab-r22d/assets/audio-gara-r1/sport_loop.wav",
+      "mode": "100644",
+      "sha256": "3daecbd8bfb88615e4f6f4ca810bdca349279e28b018e45a7d376ec36150b708",
+      "bytes": 62282
     }
   ],
   "baselineRevision": "FASE1-race-server-modules",
