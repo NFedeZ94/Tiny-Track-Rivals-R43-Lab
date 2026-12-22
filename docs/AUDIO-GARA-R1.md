@@ -6,7 +6,7 @@ Richiesta del proprietario del 22/12/2026, con il pacchetto `TTR-Audio-Gara-R1.z
 
 - **Modulo nuovo:** `src/shared/audio/main+r22d/05b-race-audio.js` (`window.TTRRaceAudio`), caricato prima di `05-audio.js` in `main` e `r22d`. Legge solo lo stato già osservato delle auto e non manda nulla al server.
 - **Motore del giocatore:** un ciclo registrato, scelto per tipo di auto. Il tono segue i giri con lo stesso filtro di prima; turbo e tunnel si sentono come prima. Cambiando auto c'è una dissolvenza di 120 ms.
-- **Avversari:** al massimo tre voci, le più vicine entro 340 px, la più vicina più chiara delle altre. In RC3 si sentivano solo online e molto piano; da RC4, per scelta del proprietario, anche nelle gare contro la CPU, con volumi ricalibrati (`docs/MUSICHE-R1.md`).
+- **Avversari:** al massimo tre voci, le più vicine entro 340 px, la più vicina più chiara delle altre. In RC3 si sentivano solo online e molto piano; da RC4, per scelta del proprietario, anche nelle gare contro la CPU, con volumi ricalibrati (`docs/MUSICHE-R2.md`).
 - **Derapata:** un attacco di 180 ms e poi un solo ciclo continuo. Il volume segue l'intensità del fumo delle gomme (soglia 28 px/s, massimo 115). Attacco 35 ms, rilascio 125 ms. Non suona su olio e sapone, in salto, in tunnel, in caduta, dopo un respawn, in pausa, a fine gara e in background.
 - **Riserva automatica:** il sintetizzatore resta sempre pronto. Suona finché la registrazione non è scaricata, e resta se il file manca, è rovinato o la rete cade. Il download si ritenta dopo 20 secondi, mai a ogni fotogramma.
 - **Caricamento:** solo i file dell'auto scelta (al massimo 345 KB) e i due della derapata (161 KB), dalla scelta del circuito in poi. Nei menu e nel garage non si scarica niente.
