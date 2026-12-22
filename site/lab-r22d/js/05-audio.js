@@ -4,6 +4,8 @@
   const settings={master:.76,music:.52,engine:.54,effects:.70,muted:false};
   try{const saved=JSON.parse(localStorage.getItem('ttr_audio_settings')||'{}');for(const k of Object.keys(settings))if(typeof saved[k]===typeof settings[k])settings[k]=saved[k];}catch(_){}
   let ctx=null,master=null,musicBus=null,engineBus=null,fxBus=null,engine=null,analyser=null,mode='silent',seqTimer=null,seqIndex=0,sequenceToken=0,lastError='',lastSound='',unlocked=false,vehicleId='';
+  // AUDIO GARA R1: recorded engines and tyre skid (05b-race-audio.js). Null means synthesizer only.
+  let raceAudio=null;
   const frequencies={C3:130.81,D3:146.83,E3:164.81,F3:174.61,G3:196,A3:220,B3:246.94,C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880,B5:987.77,C6:1046.5,D6:1174.66,E6:1318.51};
   const vehicleTones={
     scatto:{type:'triangle',sub:'sine',harm:'triangle',base:96,range:143,filter:720,cut:460,mix:.165,submix:.065,harmmix:.026,detune:1,flutter:.008,flutterHz:7.0,ratio:1.98},
@@ -37,7 +39,9 @@
       const mix=gainNode(.0,engineBus),filter=ctx.createBiquadFilter(),highpass=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=900;filter.Q.value=.55;highpass.type='highpass';highpass.frequency.value=54;filter.connect(highpass);highpass.connect(mix);
       const osc=ctx.createOscillator(),sub=ctx.createOscillator(),harm=ctx.createOscillator();osc.type='sawtooth';sub.type='sine';harm.type='triangle';osc.frequency.value=96;sub.frequency.value=48;harm.frequency.value=192;
       const mainGain=gainNode(.16,filter),subGain=gainNode(.06,filter),harmGain=gainNode(.02,filter);osc.connect(mainGain);sub.connect(subGain);harm.connect(harmGain);osc.start();sub.start();harm.start();
-      engine={osc,sub,harm,mix,filter,highpass,mainGain,subGain,harmGain,filteredRpm:0,lastSync:ctx.currentTime};return true;
+      engine={osc,sub,harm,mix,filter,highpass,mainGain,subGain,harmGain,filteredRpm:0,lastSync:ctx.currentTime};
+      try{raceAudio=root.TTRRaceAudio?.create({ctx,engineBus,fxBus})??null;}catch(_){raceAudio=null;}
+      return true;
     }catch(e){lastError=String(e);return false;}
   }
   let transitionGain=1;
@@ -56,7 +60,7 @@
     if(kind==='pickup'){tone(710,.13,.31,'sine',fxBus,at,1050);tone(1110,.19,.19,'triangle',fxBus,at+.06,1500);}
     else if(kind==='turbo'){tone(290,.31,.24,'triangle',fxBus,at,870);tone(660,.24,.16,'triangle',fxBus,at+.05,980);}
     else if(kind==='oil'){tone(180,.20,.25,'triangle',fxBus,at,75);}
-    else if(kind==='r45Skid'){tone(690,.12,.045,'sawtooth',fxBus,at,420);tone(950,.10,.018,'triangle',fxBus,at,610); }
+    else if(kind==='r45Skid'){if(raceAudio?.driftReady())return true;tone(690,.12,.045,'sawtooth',fxBus,at,420);tone(950,.10,.018,'triangle',fxBus,at,610); }
     else if(kind==='oilSkid'){tone(290,.28,.25,'sawtooth',fxBus,at,95);tone(430,.25,.10,'triangle',fxBus,at+.07,145);}
     else if(kind==='claw'){tone(410,.15,.24,'square',fxBus,at,280);tone(540,.16,.17,'triangle',fxBus,at+.11,710);}
     else if(kind==='clawFail'){tone(320,.18,.24,'square',fxBus,at,130);tone(220,.20,.18,'triangle',fxBus,at+.09,100);}
@@ -131,17 +135,20 @@
     const boost=car?.boost>0,inTunnel=car?.boxTransit>0,freq=inTunnel?88+18*Math.sin(at*2.1):profile.base+profile.range*Math.pow(rpm,.92)+(boost?22:0);
     engine.osc.frequency.setTargetAtTime(freq,at,.24);engine.sub.frequency.setTargetAtTime(freq*.5,at,.23);engine.harm.frequency.setTargetAtTime(freq*(profile.ratio||2),at,.24);engine.filter.frequency.setTargetAtTime(inTunnel?260:profile.filter+profile.cut*rpm,at,.17);
     const pulse=1+(profile.flutter||0)*Math.sin(at*Math.PI*2*(profile.flutterHz||7))*(.4+.6*rpm);engine.mainGain.gain.setTargetAtTime(profile.mix*pulse,at,.14);engine.subGain.gain.setTargetAtTime(profile.submix,at,.19);engine.harmGain.gain.setTargetAtTime(profile.harmmix,at,.18);
-    const tunnel=inTunnel?.32:1;engine.mix.gain.setTargetAtTime(playing&&!settings.muted?(.26+rpm*.105+(boost?.018:0))*tunnel:0,at,.12);
+    const tunnel=inTunnel?.32:1,live=!!playing&&!settings.muted;
+    // The recorded loop takes over once its buffer is ready; until then, or if it fails, the synthesizer plays.
+    const recorded=raceAudio?.engine(car,live,rpm,boost,inTunnel)===true;
+    engine.mix.gain.setTargetAtTime(live&&!recorded?(.26+rpm*.105+(boost?.018:0))*tunnel:0,at,.12);
   }
   // Three reusable remote engine voices; no per-frame oscillator allocation.
   const rivals=[];let activeRivals=0;
   function syncRivals(cars,player){if(!ctx||!engine)return;const at=ctx.currentTime;
     const nearest=player&&!settings.muted&&ctx.state==='running'?cars.map(c=>({c,d:Math.hypot(c.x-player.x,c.y-player.y)})).filter(x=>x.d<340).sort((a,b)=>a.d-b.d).slice(0,3):[];
-    activeRivals=nearest.length;
+    activeRivals=nearest.length;const recorded=raceAudio?.rivals(nearest);
     for(let i=0;i<Math.max(nearest.length,rivals.length);i++){let v=rivals[i],n=nearest[i];if(!v&&n){const osc=ctx.createOscillator(),sub=ctx.createOscillator(),filter=ctx.createBiquadFilter(),mix=gainNode(0,engineBus),subMix=gainNode(.35,filter);filter.type='lowpass';osc.connect(filter);sub.connect(subMix);filter.connect(mix);osc.start();sub.start();v=rivals[i]={osc,sub,filter,mix,id:null};}if(!v)continue;
       if(!n){v.mix.gain.setTargetAtTime(0,at,.08);continue;}const c=n.c,p=vehicleTones[c.profile?.id]||vehicleTones.scatto,rpm=Math.min(1,Math.abs(c.speed||0)/(c.profile?.max||250));
       if(v.id!==c.profile?.id){v.id=c.profile?.id;v.osc.type=p.type;v.sub.type=p.sub;}
-      const f=p.base+p.range*Math.pow(rpm,.92)+(c.boost>0?22:0);v.osc.frequency.setTargetAtTime(f,at,.12);v.sub.frequency.setTargetAtTime(f*.5,at,.12);v.filter.frequency.setTargetAtTime(p.filter+p.cut*rpm,at,.15);v.mix.gain.setTargetAtTime(.035*Math.pow(1-n.d/340,1.5)*(c.boxTransit>0?.3:1),at,.10);
+      const f=p.base+p.range*Math.pow(rpm,.92)+(c.boost>0?22:0);v.osc.frequency.setTargetAtTime(f,at,.12);v.sub.frequency.setTargetAtTime(f*.5,at,.12);v.filter.frequency.setTargetAtTime(p.filter+p.cut*rpm,at,.15);v.mix.gain.setTargetAtTime(recorded?.(n)?0:.035*Math.pow(1-n.d/340,1.5)*(c.boxTransit>0?.3:1),at,.10);
     }
   }
   const tunes={
@@ -371,9 +378,13 @@
     syncEngine(null,false);syncRivals([],null);
     return {scheduled:sampledSfx(kind)===true,reason:'scheduled',context};
   }
-  function suspend(){syncRivals([],null);stopMusic();if(engine&&ctx)engine.mix.gain.setTargetAtTime(0,ctx.currentTime,.03);}
+  function quietRace(){syncRivals([],null);raceAudio?.silence();if(engine&&ctx)engine.mix.gain.setTargetAtTime(0,ctx.currentTime,.03);}
+  function suspend(){quietRace();stopMusic();}
+  // In the background the race loop stops: silence engines and skid here, the next frame restores them.
+  root.document?.addEventListener?.('visibilitychange',()=>{if(root.document.hidden)quietRace();});
   function signalLevel(){if(!analyser)return 0;const values=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(values);let sum=0;for(const v of values)sum+=v*v;return Math.sqrt(sum/values.length);}
-  function status(){return {signalRms:Math.round(signalLevel()*10000)/10000,supported:!!AC,context:ctx?.state||'not-created',unlocked,muted:settings.muted,mode,vehicle:vehicleId,lastSound,activeRivals,error:lastError,settings:{...settings}};}
+  function status(){return {signalRms:Math.round(signalLevel()*10000)/10000,supported:!!AC,context:ctx?.state||'not-created',unlocked,muted:settings.muted,mode,vehicle:vehicleId,lastSound,activeRivals,error:lastError,settings:{...settings},
+    raceAudio:raceAudio?.status()??null};}
 
   // R20 sample soundtrack. The existing synthesizer remains an immediate, offline fallback.
   const sampledFiles=Object.freeze({"breakfast":"01-Colazione-Turbo","billiards":"02-Box-di-Biliardo","desk":"03-Desk-Drift","bath":"04-Bagno-Sprint","workshop":"05-Garage-Grid","garden":"06-Giardino-Mini-GP","market":"07-Market-Rush","sofa":"08-Sofa-Loop","playroom":"09-Playroom-Panic","laundry":"10-Laundry-Slide","terrace":"11-Terrazza-Veloce","lab":"12-Lab-Finale","menu":"M01-Menu-Principale","menuCalm":"M02-TTR-Soft","careerBossPrep":"N01-Neon-Pre-Challenge","careerBoss":"N02-Neon-Voltage-Overdrive","deep":"Deep-Start-APPROVATO"});
@@ -401,7 +412,7 @@
   async function preloadCues(){for(const key of cueKeys){if(settings.muted)return;await preloadTheme(key);}}
   function sampledKey(next){return next==='race'?raceTheme:identityTheme(next);}
   let racePreloadGeneration=0;
-  function preloadRace(track,kind){const request=++racePreloadGeneration,key=kind==='careerBoss'&&track==='lab-finale'?'careerBoss':circuitThemes[track]||'breakfast';void preloadTheme(key,()=>request===racePreloadGeneration);void preloadTheme('deep');}
+  function preloadRace(track,kind,car=''){raceAudio?.prepare(car);const request=++racePreloadGeneration,key=kind==='careerBoss'&&track==='lab-finale'?'careerBoss':circuitThemes[track]||'breakfast';void preloadTheme(key,()=>request===racePreloadGeneration);void preloadTheme('deep');}
   function stopSample(){sampleGeneration++;sampleIntent=null;if(!samplePlaying)return;const {source,gain}=samplePlaying;samplePlaying=null;
     try{gain.gain.setTargetAtTime(0,ctx.currentTime,.015);source.stop(ctx.currentTime+.09);}catch(_){try{source.disconnect();gain.disconnect();}catch(__){}}}
   function beginSample(key,next,buffer){if(!buffer||!sampleAvailable()||ctx.state!=='running'||settings.muted)return false;

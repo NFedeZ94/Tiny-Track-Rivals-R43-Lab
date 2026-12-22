@@ -3,3 +3,5 @@
 
 /* Keep longer objective text accessible on short landscape displays. */
 .c19-objectives{overflow-y:auto;justify-content:flex-start;padding:2px 3px}.c19-objective{flex-shrink:0}.c19-objective span{line-height:1.24}
+/* RC3: uppercase like the rest of the career screens (track name above the title, save status). */
+.c19-head>div:not(.c19-totals)>small,.c19-save{text-transform:uppercase;letter-spacing:.05em}

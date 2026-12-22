@@ -138,7 +138,11 @@ if(race?.mode==='online'&&onlineSession?.host&&c.id!==0){const net=onlineHostInp
    if(cupZone){c.aiPassUntil=0;c.aiPassCooldown=Math.max(c.aiPassCooldown||0,race.time+.5);}
    const a=K.tangent(phase),nx=-Math.sin(a),ny=Math.cos(a);
    if(c.onBridge){const b=K.shortcutNearest(c);target=K.shortcutPoint(Math.min(1,b.t+(c.bridgeTakeoff?.19:.14)));if(b.t>.88){const end=K.shortcutPoint(1),a=K.breakfastBridge.angle;target={x:end.x+Math.cos(a)*65,y:end.y+Math.sin(a)*65};}plannedBranch=true;}
-   else if(c.tryShortcut&&r&&inZone){const along=(c.x-r.x)*Math.cos(r.a)+(c.y-r.y)*Math.sin(r.a),lead=along< -105?-90:38,clearance=Math.max(2,K.breakfastBridge.toeHalf-(c.width||32)*.5-5),off=clamp(c.rampAimOffset||0,-clearance,clearance);target={x:r.x+Math.cos(r.a)*lead-Math.sin(r.a)*off,y:r.y+Math.sin(r.a)*lead+Math.cos(r.a)*off};plannedBranch=true;}
+   else if(c.tryShortcut&&r&&inZone){const along=(c.x-r.x)*Math.cos(r.a)+(c.y-r.y)*Math.sin(r.a),clearance=Math.max(2,K.breakfastBridge.toeHalf-(c.width||32)*.5-5),off=clamp(c.rampAimOffset||0,-clearance,clearance);
+     // RC3 (offline): pure pursuit along the ramp axis. The old two-point aim met the axis at a steep angle and
+     // overshot towards the table edge, where the edge check then cancelled most attempts.
+     const lead=race.mode!=='online'&&along<0?Math.min(38,along+clamp(Math.abs(c.speed)*.40,70,135)):along< -105?-90:38;
+     target={x:r.x+Math.cos(r.a)*lead-Math.sin(r.a)*off,y:r.y+Math.sin(r.a)*lead+Math.cos(r.a)*off};plannedBranch=true;}
    else if(r&&c.p>.54&&c.p<.67){const ref=trackPoint(K.shortcutFrom),ra=K.tangent(K.shortcutFrom),side=(ref.x-r.x)*-Math.sin(ra)+(ref.y-r.y)*Math.cos(ra)>=0?1:-1;const weight=clamp((phase-.55)/.03,0,1)*clamp((.675-phase)/.035,0,1);target={x:target.x+nx*side*82*weight,y:target.y+ny*side*82*weight};plannedBranch=true;}
    let obstacle=null,offset=0,blocked=false;
    if(!plannedBranch){
@@ -160,7 +164,9 @@ if(race?.mode==='online'&&onlineSession?.host&&c.id!==0){const net=onlineHostInp
      }
      if(c.aiPassUntil>race.time&&!obstacle&&!cupZone&&passSafe(c.aiPassSide))offset=c.aiPassSide*s.pass;
      else {if(c.aiPassUntil>race.time)c.aiPassUntil=0;if(front&&frontGap<58)blocked=true;}
-     target={x:target.x+nx*(cupZone?clamp(offset,-20,20):offset),y:target.y+ny*(cupZone?clamp(offset,-20,20):offset)};
+     // RC3 (offline): two cars fit abreast around the cup. Leave room to a rival alongside instead of sharing one line.
+     const cupRoom=cupZone&&race.mode!=='online'?36:20;if(cupRoom>20&&!obstacle)offset=cupSpace(c,race);
+     target={x:target.x+nx*(cupZone?clamp(offset,-cupRoom,cupRoom):offset),y:target.y+ny*(cupZone?clamp(offset,-cupRoom,cupRoom):offset)};
      if(!obstacle&&!cupZone&&window.TTRRacingIntelligence){const T={point:trackPoint,tangent:K.tangent,length:K.TRACK_LENGTH,laneHalf:K.LANE_HALF};target=window.TTRRacingIntelligence.plan(c,race,s,T,c.p,phase,target,{obstacles:props,allowOnlineCpu:true,protected:c.p>.49&&c.p<.83,valid:q=>K.nearestTrackWindow(q,points,phase,.035).distance<K.LANE_HALF-(c.width||36)*.5-12&&!props.some(o=>o.solid&&K.distance(q,o)<o.r+25)});}
    }
    const near=nearestTrack(c,points);
@@ -193,7 +199,20 @@ if(race?.mode==='online'&&onlineSession?.host&&c.id!==0){const net=onlineHostInp
    const margin=hard?18:12;const braking=c.rc39LineBrake===true;const brake=c.speed>85&&c.speed>desired+(braking?4:margin);c.rc39LineBrake=brake;
    return {steer,gas:!brake&&(desired>=cap*.96||c.speed<desired+(hard?8:3)),brake};
  }
- function frontSpeedFallback(c,race){let speed=c.speed;for(const other of race.cars){if(other!==c&&!other.done&&!other.eliminated&&Math.hypot(other.x-c.x,other.y-c.y)<90)speed=Math.min(speed,other.speed);}return speed;}
+ // Lateral room (px, + is right) asked by the rivals within a car length and a half: closer means a stronger push.
+ function cupSpace(c,race){let push=0;const fx=Math.cos(c.a),fy=Math.sin(c.a);
+  for(const o of race.cars){if(o===c||o.done||o.eliminated||o.onBridge||o.jump>0)continue;const dx=o.x-c.x,dy=o.y-c.y;
+   const f=dx*fx+dy*fy,l=-dx*fy+dy*fx,wide=((c.width||36)+(o.width||36))*.5+16;
+   if(Math.abs(f)<72&&Math.abs(l)<wide)push-=(l>=0?1:-1)*(wide-Math.abs(l))*(1-Math.abs(f)/110);}
+  return push;}
+ // RC3 (offline): match the speed of the cars ahead in our own lane only. A slow car alongside or behind
+ // no longer makes a following CPU brake. Online keeps the original rule.
+ function frontSpeedFallback(c,race){let speed=c.speed;const fx=Math.cos(c.a),fy=Math.sin(c.a),offline=race.mode!=='online';
+  for(const other of race.cars){if(other===c||other.done||other.eliminated)continue;const dx=other.x-c.x,dy=other.y-c.y;
+   if(Math.hypot(dx,dy)>=90)continue;
+   if(offline&&(dx*fx+dy*fy<=8||Math.abs(dy*fx-dx*fy)>((c.width||36)+(other.width||36))*.5+10))continue;
+   speed=Math.min(speed,other.speed);}
+  return speed;}
  return Object.freeze({inputFor,skillFor});
 
 }});

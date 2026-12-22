@@ -1,0 +1,39 @@
+/* RC3, rifiniture richieste dal proprietario il 20/12/2026. Questo foglio si carica per ultimo:
+   i fogli bloccati da CLEAN11 (00-core, rc25-ui-polish, 62-r44) restano identici byte per byte. */
+
+/* Collezione: il lucchetto a linee del gioco al posto dell'emoji, e la sagoma di un'auto bloccata
+   dentro un riquadro proprio, così il filtro scurisce l'auto e non tutto il riquadro. */
+html body #ttrRosterModal .ttr-roster-lock{width:1.1em;height:1.1em;margin:0 .34em .1em 0;vertical-align:middle;color:#ffd76a}
+html body #ttrRosterModal .ttr-roster-shot{flex:none;border-radius:7px;box-shadow:inset 0 0 22px #0008;
+  background:radial-gradient(ellipse at 50% 58%,#55439a,#2a2156 74%)}
+html body #ttrRosterModal .ttr-roster-shot .ttr-roster-img{background:transparent!important;box-shadow:none!important}
+
+/* Sulla riga selezionata lo sfondo è giallo: lucchetto scuro come la scritta. Statistiche: ogni valore resta
+   nella sua colonna (il 9/10 della velocità finiva sopra la parola Accelerazione). */
+html body #ttrRosterModal .ttr-roster-card.active .ttr-roster-lock{color:#2a1d0a}
+html body #ttrRosterModal .ttr-roster-design-row{grid-template-columns:minmax(0,68px) minmax(24px,1fr) 28px;gap:4px}
+
+/* Avatar e livree: lo stesso lucchetto. */
+.ttr-ui-lock{width:1.05em;height:1.05em;margin:0 .3em .1em 0;vertical-align:middle;color:#ffd76a}
+.r44-avatar-lock{display:grid;place-items:center;padding:2px;border-radius:50%;background:#1b1640d9;
+  box-shadow:0 0 0 1px #ffd76a66}
+.r44-avatar-lock .ttr-ui-lock{display:block;margin:0;width:clamp(11px,3vh,16px);height:clamp(11px,3vh,16px)}
+
+/* Freno in gara: pedale bianco con il contorno blu notte delle frecce. */
+html body #controls #brake::after{background:center / contain no-repeat
+  url("data:image/svg+xml,\
+%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg stroke-linecap='round' stroke-linejoin='round'%3E%3\
+Cpath d='M32 27 35 11 46 8' fill='none' stroke='%2314283c' stroke-width='11'/%3E%3Cpath d='M15 25h34q5 0 6 5l3 20q1 6-5 \
+6H11q-6 0-5-6l3-20q1-5 6-5Z' fill='%23fff' stroke='%2314283c' stroke-width='4'/%3E%3Cpath d='M32 27 35 11 46 8' fill='no\
+ne' stroke='%23fff' stroke-width='4.5'/%3E%3Cpath d='M15 34h34M13.5 41h37M12 48h40' stroke='%2314283c' stroke-width='4'/\
+%3E%3C/g%3E%3C/svg%3E")}
+
+/* Fine gara: DETTAGLI e TROFEI hanno lo stesso aspetto di RIGIOCA e MENU; il riquadro dei trofei
+   sta nella riga dei pulsanti, dentro la cornice (prima era fisso nell'angolo dello schermo). */
+html body #screen#screen .resultsPanel .menu-row :is(.r30-details,.r28-result-link){
+  background:var(--ttr-ui-tile,#392e58)!important;border:2px solid var(--ttr-ui-border,#e4bc62)!important;
+  border-radius:2px!important;color:var(--ttr-ui-text,#ffe7a4)!important;box-shadow:none!important;
+  font:900 clamp(10px,2.7vh,16px)/1.1 system-ui!important;text-transform:uppercase;
+  min-height:clamp(28px,6.8vh,40px)!important;padding:4px 12px!important}
+html body #screen#screen .resultsPanel .menu-row .r28-result-link{position:static!important;color:#ffdc42!important;
+  border-color:#ffdc42!important}

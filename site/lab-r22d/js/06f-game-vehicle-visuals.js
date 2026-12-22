@@ -58,10 +58,11 @@ function getTTRShowroomMetrics(key){
  const visibleW=Math.max(1,r[2]-r[0]),visibleH=Math.max(1,r[3]-r[1]);
  return TTRShowroomFrameMetrics[key]=Object.freeze({pivotX,pivotY,visibleW,visibleH});
 }
-// Adapt the garage drawing buffer to its displayed CSS dimensions on Retina screens.
-// Limit the pixel ratio to 2 for mobile performance; menu and race remain unchanged.
+// Adapt the garage and menu drawing buffers to their displayed CSS dimensions on Retina screens.
+// Limit the pixel ratio to 2 for mobile performance. RC3: the menu canvas (object-fit:fill) follows its box,
+// so the car is neither stretched nor upscaled by the browser. The race canvas remains unchanged.
 function ttrSyncGarageCanvasResolution(canvas){
- if(canvas.id!=='garageCanvas'||typeof canvas.getBoundingClientRect!=='function')return;
+ if(canvas.id!=='garageCanvas'&&canvas.id!=='menuCar'||typeof canvas.getBoundingClientRect!=='function')return;
  const rect=canvas.getBoundingClientRect();
  if(!(rect.width>0&&rect.height>0))return;
  const ratio=Math.max(1,Math.min(2,window.devicePixelRatio||1));
@@ -102,6 +103,26 @@ const ttrBaseAtlasPPU=Object.freeze({
   neon: 43.918812,
   behemoth: 29.979357
 });
+// RC3: the main menu shows the R6.2 presentation poster (480x260), not the 80x60 garage cell.
+// Same model, camera and angle as turntable frame 0; values are poster pixels per HD cell pixel
+// (ratio of the two renderer scales), so the car keeps the frame-0 centre and size.
+const ttrPosterScale=Object.freeze({scatto:1.7552,tuono:2.1116,polvere:1.7552,lampo:2.0513,aero:2.1928,
+  enduro:2.2170,brezza:2.0536,volt:2.0132,roccia:1.8517,martello:1.7904,turbovan:1.7552,titan:1.7552,
+  hotflash:1.8025,metrocab:1.7552,interceptor:1.9085,retrosprint:2.0147,apex:2.2443,tempesta:1.7552,
+  neon:2.0652,behemoth:1.7552});
+function drawMenuPoster(ctx,key,w,h,drive,hop){
+  const poster=window.TTRAssets?.images?.[key+'_presentation'],k=ttrPosterScale[key],ppm=ttrBaseAtlasPPU[key];
+  const metrics=window.TTRShowroomI.data[key];
+  if(!k||!ppm||!metrics||!poster?.complete||poster.naturalWidth!==480||poster.naturalHeight!==260)return false;
+  // Drive and hop were designed in pixels of the original 520 px menu canvas.
+  const unit=w/520,x=w*.5+drive*TTRShowroom60.drivePixels*unit,y=h*.585-hop*unit;
+  const size=window.TTRShowroomI.scale(key,w,h,'menu')*metrics.maxW*100/metrics.length;
+  const width=Math.min(size*192/(ppm*2.983),1.93*(w*.5-Math.abs(x-w*.5)),2.54*Math.min(y,h-y));
+  if(!(width>0))return false;
+  const s=width/192/k,count=key==='aero'?384:192;
+  window.TTRSizing.showroom(ctx,key,0,count,x,y,()=>ctx.drawImage(poster,x-240*s,y-130*s,480*s,260*s));
+  return true;
+}
 function drawBaseTurntable(ctx,key,sheet,w,h,clock,origin,menu,drive,hop,view){
   const cols=key==='aero'?24:12;
   const cw=sheet.naturalWidth/cols,ch=sheet.naturalHeight/16;
@@ -126,7 +147,7 @@ function drawBaseTurntable(ctx,key,sheet,w,h,clock,origin,menu,drive,hop,view){
 }
 function drawShowroom(canvas,index,view='menu',clock,garageRotationOrigin,profiles){
  if(!canvas)return;
- if(view==='garage')ttrSyncGarageCanvasResolution(canvas);
+ if(view==='garage'||view==='menu')ttrSyncGarageCanvasResolution(canvas);
  const ctx=canvas.getContext('2d',{alpha:false}); if(!ctx)return;
  const w=canvas.width,h=canvas.height;
  ctx.setTransform(1,0,0,1,0,0);
@@ -158,6 +179,7 @@ function drawShowroom(canvas,index,view='menu',clock,garageRotationOrigin,profil
    if(phase>=.56&&phase<1.30)hop=jumpHeight*Math.sin(Math.PI*(phase-.56)/.74);
  }
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ if(menu&&drawMenuPoster(ctx,key,w,h,drive,hop))return;
  if(valid&&!specialSheet&&drawBaseTurntable(ctx,key,sheet,w,h,clock,garageRotationOrigin,menu,drive,hop,view))return;
  if(menu&&window.TTRShowroomI.draw(ctx,key,sheet,w,h,clock,garageRotationOrigin,menu,drive,hop,TTRShowroom60.drivePixels))return;
  if(menu){const poster=assets?.[key+'_presentation'];if(poster?.complete&&poster.naturalWidth){const z=Math.min(w/480,h/260)*.85;ctx.drawImage(poster,w/2-240*z+drive*TTRShowroom60.drivePixels,h*.585-130*z-hop,480*z,260*z);return;}}

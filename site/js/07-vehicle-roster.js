@@ -61,8 +61,16 @@ function imageFor(id){
 }
 window.TTRVehicleThumbnail=imageFor;
 const locked=v=>v.index>4&&!window.TTRCareer?.isUnlocked(v.id);
+// RC3: the game's line padlock (career icon set) instead of the system emoji.
+function rosterLockIcon(){const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+ for(const [k,v] of Object.entries({class:'ttr-roster-lock',viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'2.1',
+  'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(k,v);
+ const rect=document.createElementNS(ns,'rect');for(const [k,v] of Object.entries({x:5,y:10,width:14,height:11,rx:1}))rect.setAttribute(k,v);
+ const path=document.createElementNS(ns,'path');path.setAttribute('d','M8 10V7a4 4 0 0 1 8 0v3m-4 4v3');svg.append(rect,path);return svg;}
 function status(v){if(v.status==='preview')return 'PROTOTIPO VISIVO · NON GIOCABILE';if(v.index<=4)return 'INIZIALE · GIOCABILE';const won=window.TTRCareer?.isUnlocked(v.id);return v.status==='playable'?(won?'SBLOCCATO · GIOCABILE':'SBLOCCABILE · CARRIERA'):(won?'MISSIONE COMPLETATA · MODELLO IN SVILUPPO':'SBLOCCABILE · MODELLO IN SVILUPPO');}
 function filtered(){return vehicles.filter(v=>filter==='all'||(filter==='initial'&&v.availability==='initial')||(filter==='unlockable'&&v.availability==='unlockable')||(filter==='playable'&&v.status==='playable'));}
+// RC3: a locked car is a silhouette inside its own box: the filter darkens the car, not the box.
+function rosterShot(img){const shot=document.createElement('div');shot.className='ttr-roster-shot';shot.appendChild(img);return shot;}
 function paint(){
  const listing=$('ttrRosterList');listing.replaceChildren();
  for(const v of filtered()){
@@ -71,7 +79,8 @@ function paint(){
    if(src){const img=document.createElement('img');img.src=src;img.alt='';btn.appendChild(img);}else{const icon=document.createElement('span');icon.className='ttr-roster-placeholder';icon.classList.add('ttr-v69-upcoming');icon.setAttribute('aria-hidden','true');btn.appendChild(icon);}
    const label=document.createElement('span');label.className='nameblock';
    const nm=document.createElement('b');nm.textContent=String(v.index).padStart(2,'0')+' · '+v.name;
-   const sub=document.createElement('small');sub.textContent=v.status==='playable'?(locked(v)?'🔒 '+window.TTRI18N.ui('BLOCCATA'):window.TTRI18N.ui('GIOCABILE')):v.status==='preview'?'PROTOTIPO':'DA MODELLARE';
+   const sub=document.createElement('small');sub.textContent=v.status==='playable'?(locked(v)?window.TTRI18N.ui('BLOCCATA'):window.TTRI18N.ui('GIOCABILE')):v.status==='preview'?'PROTOTIPO':'DA MODELLARE';
+   if(v.status==='playable'&&locked(v))sub.prepend(rosterLockIcon());
    label.appendChild(nm);label.appendChild(sub);btn.appendChild(label);
    btn.onclick=()=>{selected=v.id;paint();};listing.appendChild(btn);
  }
@@ -80,7 +89,7 @@ function paint(){
  const title=document.createElement('h3');title.textContent=v.name;det.appendChild(title);
  const st=document.createElement('div');st.className='ttr-roster-status';st.textContent=status(v);det.appendChild(st);
  const src=['playable','preview'].includes(v.status)?imageFor(v.id):'';
- if(src){const img=document.createElement('img');img.className='ttr-roster-img';img.src=src;img.alt='Modello 3D di '+v.name;if(v.id!=='neon'||locked(v))det.appendChild(img);if(v.id==='neon'&&!locked(v)){const c=document.createElement('canvas');c.width=480;c.height=260;c.setAttribute('aria-label','Rotazione Neon EV');c.style.cssText='width:100%;max-height:160px;object-fit:contain';det.appendChild(c);const start=performance.now();const tick=()=>{if(!c.isConnected||modal.hidden)return;window.TTRVehicleVisuals?.drawShowroom(c,0,'garage',(performance.now()-start)/1000,0,[{id:v.id}]);requestAnimationFrame(tick);};requestAnimationFrame(tick);}}
+ if(src){const img=document.createElement('img');img.className='ttr-roster-img';img.src=src;img.alt='Modello 3D di '+v.name;if(v.id!=='neon'||locked(v))det.appendChild(locked(v)?rosterShot(img):img);if(v.id==='neon'&&!locked(v)){const c=document.createElement('canvas');c.width=480;c.height=260;c.setAttribute('aria-label','Rotazione Neon EV');c.style.cssText='width:100%;max-height:160px;object-fit:contain';det.appendChild(c);const start=performance.now();const tick=()=>{if(!c.isConnected||modal.hidden)return;window.TTRVehicleVisuals?.drawShowroom(c,0,'garage',(performance.now()-start)/1000,0,[{id:v.id}]);requestAnimationFrame(tick);};requestAnimationFrame(tick);}}
  const desc=document.createElement('p');desc.textContent=v.identity;det.appendChild(desc);
  const engine=document.createElement('p');engine.className='ttr-roster-muted';engine.textContent='Motore: '+v.sound;det.appendChild(engine);
  const vals=window.TTRVehicleDesignStats?.[v.id];
