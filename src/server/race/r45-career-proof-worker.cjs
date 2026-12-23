@@ -5,6 +5,8 @@ const vm=require('node:vm'),path=require('node:path'),{parentPort,workerData}=re
 const {validTrace}=require('./r45-license-rules.cjs');
 const {traceReview}=require('./r45-automation-review.cjs');
 function verify(stage,{config,seed,trace}){
+ // The Career of today (version 2) is replayed with the files of the phone.
+ if(config?.careerVersion===2)return require('./r45-career-replay.cjs').verify({config,seed,trace});
  if(!config||config.ruleset!=='R45-DRIVING-C6'||config.laps!==3||![2,4,6,8].includes(config.racers)||!Number.isInteger(seed)||seed<0||seed>0xffffffff||!validTrace(trace))return {valid:false,reason:'invalid_input'};
  const {makeFactory,loadScripts,roster,TRACKS}=require(stage?path.join(stage,'server/race/engine.cjs'):'./engine.cjs');
  const car=roster().findIndex(x=>x.id===config.car);

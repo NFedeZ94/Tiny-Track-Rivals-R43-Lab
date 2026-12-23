@@ -5869,6 +5869,7 @@
         "src/client/main/core/06-game-legacy/05-prop-collisions-powerups.jsfrag",
         "src/client/main/core/06-game-legacy/06-elimination.jsfrag",
         "src/client/main/core/06-game-legacy/07-results-loading.jsfrag",
+        "src/client/main/core/06-game-legacy/07b-career-proof.jsfrag",
         "src/client/main/core/06-game-legacy/08-race-initialization-recovery-ai.jsfrag",
         "src/client/main/core/06-game-legacy/09-driver-input-and-race-adapters.jsfrag",
         "src/client/main/core/06-game-legacy/10-simulation-and-track-catalog.jsfrag",
@@ -16525,6 +16526,20 @@
       "mode": "100644",
       "sha256": "d7d6e1291c6b1ee75606d429f7514632af57a642cd2d5a62a06254048b8659a0",
       "bytes": 2202
+    },
+    {
+      "source": "src/server/race/r45-career-replay.cjs",
+      "target": "race/r45-career-replay.cjs",
+      "mode": "100644",
+      "sha256": "bbb7252677e59dd156b3d8dab0f9dc258da59d3cbd8693304db2e8a328951baa",
+      "bytes": 8678
+    },
+    {
+      "source": "src/client/main/core/steady-math.js",
+      "target": "site/js/steady-math.js",
+      "mode": "100644",
+      "sha256": "98fd5f2723cdffa5189145fb54e9bb8700135232645b176004c8d8d3c5ebbf50",
+      "bytes": 5900
     }
   ],
   "baselineRevision": "FASE1-race-server-modules",

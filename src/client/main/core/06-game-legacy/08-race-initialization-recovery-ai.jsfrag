@@ -1,4 +1,6 @@
 function initRace(mode){
+ const ticket=mode==='career'&&window.TTRR45CareerProofs?.ticket(window.TTRCareer?.getEvent(),profiles[selectedCar]?.id);
+ if(ticket&&proofStart(ticket))return;
  const pending=mode==='trial'&&r39Pending;
  if(!pending)return initRaceR39Base(mode);
  r39Pending=null;const C=window.TTRR39Input,rng=C.random(C.seed(pending.track,pending.car));
@@ -115,6 +117,7 @@ function refreshAudioUI(){const st=SND.status(),el=$('audioStatus');if(el)el.tex
  const mute=$('menuMute');if(mute){mute.textContent=t(st.muted?'audioOff':'audioOn').replace(/^\s*[♫♪]\s*/, '');mute.setAttribute('aria-pressed',String(!st.muted));}const pMute=$('pauseMute');if(pMute){pMute.textContent=t(st.muted?'audioOff':'audioOn');pMute.setAttribute('aria-pressed',String(!st.muted));}}
 function enableSound(){return SND.unlock().then(ok=>{refreshAudioUI();return ok;});}
 function useItem(c){
+ if(race?.proof&&c===race.player&&!race.proof.applying){if(!race.paused&&!race.finished&&race.countdown<=0)race.proof.queued=true;return;}
  if(race?.r39&&c===race.player&&!race.r39.applying){if(!race.paused&&!race.finished&&race.countdown<=0)race.r39.queued=true;return;}
  if(race?.mode==='online'&&c===race.player&&!onlineSession?.host){onlineRequestItem(c);return;}
  const desk=isDesk()&&!isBath(),bath=isBath(),count=(desk||bath)?race?.oils.length||0:0;

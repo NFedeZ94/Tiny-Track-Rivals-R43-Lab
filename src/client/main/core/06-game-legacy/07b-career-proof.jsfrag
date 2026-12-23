@@ -1,0 +1,61 @@
+// CARRIERA ONLINE R1. The phone keeps the commands of a Career race, sixty a second. The server loads these same files without a page
+// and plays them again: same start, same random numbers, same commands, same race. Driving, opponents and camera stay the usual ones.
+const PROOF_TICKS=54000,PROOF_RUNS=20000,PROOF_MARK=600;
+function raceZoom(w,h){return Math.min(.86,Math.max(.59,Math.min(w/1140,h/540)));}
+function proofStart(ticket){
+ const dice=window.TTRR39Input.random(ticket.seed),cursor=offlineGridCursor;
+ // Nothing left over from earlier races may weigh in: a fresh track, and opponents that depend on this race only.
+ r39InitId=window.TTRR28UI.uid();preparedCircuitId=null;offlineGridCursor=ticket.seed%profiles.length;race=null;
+ try{window.TTRR39Input.scoped(dice,()=>initRaceR39Base('career'));}finally{r39InitId=null;offlineGridCursor=cursor;}
+ if(race)race.proof={ticket,dice,runs:[],marks:[],ticks:0,full:false,queued:false,applying:false,input:null,round:0,camera:null,before:null,sent:false};
+ return !!race;
+}
+function proofKeep(x,steer,brake,item){
+ x.ticks++;if(x.full)return;
+ const last=x.runs.at(-1);
+ if(last&&!item&&!last[3]&&last[1]===steer&&last[2]===brake&&last[0]<PROOF_MARK)last[0]++;else x.runs.push([1,steer,brake,item]);
+ if(x.ticks>PROOF_TICKS||x.runs.length>PROOF_RUNS){x.full=true;x.runs=[];}
+}
+// One step of a kept race. Without a command it reads the thumb, in eighths of full lock; the item button waits for the next step.
+function proofTick(command=null){
+ const x=race.proof,waiting=race.countdown>0;let steer=0,brake=0,item=0;
+ if(command)[steer,brake,item]=command;
+ else if(!waiting){steer=Math.round(ttrSteerInput()*8)||0;brake=Number(!!(controls.brake||keyDown('brake')));item=Number(x.queued);}
+ x.queued=false;x.input={steer:steer/8,gas:true,brake:!!brake};proofKeep(x,steer,brake,item);
+ try{
+  window.TTRR39Input.scoped(x.dice,()=>{
+   if(item){x.applying=true;try{useItem(race.player);}finally{x.applying=false;}}
+   update(SIM_STEP,false);});
+ }finally{x.input=null;}
+ if(x.ticks%PROOF_MARK===0&&!x.full)x.marks.push([x.ticks,...race.cars.flatMap(c=>[c.x,c.y])]);
+}
+// Elimination judges who has left the screen. The usual camera follows the frames of the phone; this one follows the steps of the race,
+// with the same law, so the server sees the same screen. The drawing then shows exactly this camera.
+function proofCamera(dt){
+ const x=race.proof,e=race.elim,v=eliminationViewBounds();
+ const inside=(p,half,size,extra=0)=>half>=size/2?size/2:clamp(p,half-extra,size-half+extra);
+ if(x.round!==e.round){x.round=e.round;x.camera={x:inside(elimGridCamera.x,v.halfW,WORLD_W),y:inside(elimGridCamera.y,v.halfH,WORLD_H)};}
+ x.before=x.camera;if(e.state!=='race')return;
+ const lead=eliminationCameraLeader(),falling=lead.tableFalling>0,extra=falling?105:0,dx=lead.x-x.camera.x,dy=lead.y-x.camera.y;
+ const follow=falling?.23:1-Math.exp(-dt*Math.min(15,9+Math.hypot(dx,dy)/110));
+ x.camera={x:inside(x.camera.x+dx*follow,v.halfW,WORLD_W,extra),y:inside(x.camera.y+dy*follow,v.halfH,WORLD_H,extra)};
+}
+// Drawing never decides: it reads the leader already chosen by the last step.
+function proofLeader(){return race.cars.find(c=>c.id===elimCameraId)||ttrEliminationMode.eliminationRanking()[0]||race.player;}
+function proofView(){
+ const x=race?.proof;if(!x?.camera||race.mode!=='elimination'||race.elim.state!=='race'||race.countdown>0)return null;
+ const a=x.before,b=x.camera,u=renderFraction;return {x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u};
+}
+function proofDone(){
+ const x=race?.proof;if(!x||x.sent||!race.finished||race.runtimeFault||!race.careerRecord)return;x.sent=true;
+ window.TTRR45CareerProofs?.finished({ticket:x.ticket,runs:x.full?null:x.runs,ticks:x.ticks,marks:x.marks},race.careerRecord);
+}
+// Only the server's copy without a page may replay. A page somebody is playing on never exposes this.
+if(window.TTR_PAGELESS)window.TTRCareerReplay=Object.freeze({
+ start(ticket){selectedCar=profiles.findIndex(p=>p.id===ticket.car);selectedTrackId=ticket.event.trackId;return selectedCar>=0&&proofStart(ticket);},
+ run(runs){let ticks=0;
+  for(const [n,steer,brake,item] of runs)for(let i=0;i<n;i++){if(race.finished)return {ticks,over:true};proofTick([steer,brake,i?0:item]);ticks++;}
+  if(race.finished&&!race.careerRecord)showResults();
+  return {ticks,over:false};},
+ race:()=>race,runs:()=>race.proof.runs
+});

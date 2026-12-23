@@ -126,9 +126,11 @@ function eliminationProgressUpdate(c,pr,dt){return ttrEliminationMode.eliminatio
 // for a sustained interval. Progress alone and recoveries never knock a car out.
 function eliminationViewBounds(){
  // Use the ACTUAL camera and zoom used by the renderer, not a second prediction.
- const zoom=scale||.65;
- const yScale=window.TTRCameraLab?.factor||1,halfW=(sw||innerWidth)/(2*zoom),halfH=(sh||innerHeight)/(2*zoom*yScale);
- return {x:camX,y:camY,halfW,halfH,yScale,worldW:WORLD_W,worldH:WORLD_H};
+ // A kept Career race judges on the screen it started with and on its own camera: see proofCamera().
+ const kept=race?.proof,screen=kept?kept.ticket.view:{w:sw||innerWidth,h:sh||innerHeight},eye=kept?.camera||{x:camX,y:camY};
+ const zoom=kept?raceZoom(screen.w,screen.h):scale||.65;
+ const yScale=window.TTRCameraLab?.factor||1,halfW=screen.w/(2*zoom),halfH=screen.h/(2*zoom*yScale);
+ return {x:eye.x,y:eye.y,halfW,halfH,yScale,worldW:WORLD_W,worldH:WORLD_H};
 }
 // A shallow, legal corner cut may put a car physically ahead while nearest-track
 // phase stalls or momentarily regresses. Resolve *close* overtakes from geometry,
