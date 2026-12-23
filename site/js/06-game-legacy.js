@@ -66,7 +66,7 @@ function perfRecordLap(m){
 function perfShortcutSpeed(c,m,dt){if(!isDesk()||!D)return;const branches=isGarden()||isSeason()?D.shortcuts:[{id:race.trackId,entry:D.entry,exit:D.exit}];const p=c.routeStableP??c.p;const delta=(a,b)=>((a-b+1.5)%1)-.5;for(const b of branches){if(!Number.isFinite(b.entry)||!Number.isFinite(b.exit))continue;const before=delta(p,b.entry),after=delta(p,b.exit),active=isSeason()?c.seasonBranch?.s.id===b.id:isGarden()?c.gardenBranch===b.id:!!(c.onBridge||c.deskBridge);const aiming=isSeason()?c.seasonAim===b.id:isGarden()?c.gardenAim===b.id:!!(c.deskTry||c.tryShortcut);const zone=active?'deck':before>=-.025&&before<0?(aiming?'approachChosen':'approachMain'):after>=0&&after<.015?'exitZone':null;if(!zone)continue;const z=((m.shortcutSpeed??={})[b.id]??={})[zone]??={samples:0,sum:0,min:Infinity,max:0,slowSamples:0};const v=Math.abs(c.speed);z.samples++;z.sum+=v;z.min=Math.min(z.min,v);z.max=Math.max(z.max,v);if(v<c.profile.max*.8)z.slowSamples++;}}
 function perfPublicCar(m){const out=Object.fromEntries(Object.entries(m).filter(([k])=>!k.startsWith('_')));return {...out,...(m.shortcutSpeed?{shortcutSpeed:Object.fromEntries(Object.entries(m.shortcutSpeed).map(([id,zones])=>[id,Object.fromEntries(Object.entries(zones).map(([zone,z])=>[zone,{samples:z.samples,mean:+(z.sum/z.samples).toFixed(1),min:+z.min.toFixed(1),max:+z.max.toFixed(1),slowSamples:z.slowSamples}]))]))}:{}),...(m.gardenSurfaces?{gardenSurfaces:Object.fromEntries(Object.entries(m.gardenSurfaces).map(([k,v])=>[k,{seconds:+v.seconds.toFixed(2),average:+(v.sum/Math.max(v.seconds,.001)).toFixed(1),min:+v.min.toFixed(1),max:+v.max.toFixed(1)}]))}:{}),average:+(m.sum/Math.max(m.seconds,.001)).toFixed(1)};}
 function perfEnvironmentSnapshot(session){const e=session?.seasonEvents;if(e)return {activations:e.activations||0,contacts:(e.contacts||0)+(e.active?.contacts||0),events:e.log.slice(),active:e.active?{kind:e.active.kind,bounces:e.active.bounces||0}:null};return window.TTREnvironmentEvents.snapshot(session?.environmentEvents);}
-function perfSnapshot(session=race){if(session&&perfEnabled)for(const c of session.cars){const m=perfCars[c.id];if(m)perfSyncCounters(c,m,session);}const input=perfInputSamples.slice().sort((a,b)=>a-b);return {runtimeFault:session?session.runtimeFault??null:perfContext.runtimeFault??null,completed:session?.finished??perfContext.completed??false,diagnosticCoverage:(session?.mode??perfContext.mode)==='online'||perfContext.coverage===false?'partial':'full',playerId:session?.player?.id??perfContext.playerId??0,build:(document.querySelector('meta[name="ttr-build"]')?.content||"FIX24")+" · camera70",cameraAngle:window.TTRCameraLab?.angle??null,touchControls:typeof ttrTouchPrefs==='function'?ttrTouchPrefs():null,vehicleArt:session?(window.TTRArt70?.stats?.()??null):perfContext.vehicleArt??null,propArt:window.TTRPropArt?.stats?.()??null,collisionCount:session?.collisionCount??perfContext.collisionCount??null,collisionCountMeaning:"pair contacts per simulation step, not unique crashes",vehicleCollisionSummary:session?.vehicleCollisionSummary??perfContext.vehicleCollisionSummary??null,vehicleFootprints:session?.cars?.map(c=>({id:c.id,model:c.profile.id,width:c.width,length:c.length,mass:c.profile.mass,inertia:+Base.bodyInertia(c).toFixed(2),propImpulseCount:c.propImpulseCount||0,maxPropDeltaV:+(c.maxPropDeltaV||0).toFixed(2)}))??perfContext.vehicleFootprints??null,finalClassification:session?.finalClassification??null,htmlBuild:document.querySelector('meta[name="ttr-build"]')?.content??null,quality:perfContext.quality??qualityMode,metrics:perfReport,wholeRace:summarizePerf(perfTotal),inputLatency:{kind:(session?.mode??perfContext.mode)==='online'?'input-to-render-step':'input-to-local-simulation',samples:input.length,medianMs:input.length?+input[Math.floor(input.length/2)].toFixed(2):null,p95Ms:input.length?+input[Math.ceil(input.length*.95)-1].toFixed(2):null},environmentEvents:Season?.has(session?.trackId)?(session.seasonEvents?{activations:session.seasonEvents.activations,contacts:session.seasonEvents.contacts+(session.seasonEvents.active?.contacts||0),events:session.seasonEvents.log}:null):session?.trackId==='market-rush'?(session.marketEvents||[]).map(e=>({id:e.id,kind:e.kind,hits:e.hits||0,serial:e.serial,active:e.active,broken:e.broken})):session?perfEnvironmentSnapshot(session):perfContext.environmentEvents??null,pickupEvents:session?.pickupEvents??[],finishGateEvents:session?.finishGateEvents??[],recoveries:session?.recoveryHistory??perfRecoveries,recoveriesDropped:session?.recoveryHistoryDropped??perfRecoveryDropped,cars:Object.values(perfCars).map(perfPublicCar),trackId:session?.trackId??perfContext.trackId,raceMode:session?.mode??perfContext.mode,serverAuthority:session?.serverAuthority??perfContext.serverAuthority??null,serverTick:session?.serverTick??perfContext.serverTick??null,network:session?.mode==='online'?(session.networkFinal||onlineReport()):perfContext.mode==='online'?onlineLastReport:null,eliminationEvents:session?.elim?.events??perfContext.eliminationEvents??[],eliminationEventsDropped:session?.elim?.eventsDropped??perfContext.eliminationEventsDropped??0,bridgeEvents:session?.bridgeEvents??perfContext.bridgeEvents??[],bridgeEventsDropped:session?.bridgeEventsDropped??perfContext.bridgeEventsDropped??0,difficulty:session?.aiFactor??perfContext.difficulty,difficultyLabel:((session?.aiFactor??perfContext.difficulty)??1)<.95?'EASY':((session?.aiFactor??perfContext.difficulty)??1)<1.1?'MEDIUM':'HARD'};}
+function perfSnapshot(session=race){if(session&&perfEnabled)for(const c of session.cars){const m=perfCars[c.id];if(m)perfSyncCounters(c,m,session);}const input=perfInputSamples.slice().sort((a,b)=>a-b);return {runtimeFault:session?session.runtimeFault??null:perfContext.runtimeFault??null,completed:session?.finished??perfContext.completed??false,diagnosticCoverage:(session?.mode??perfContext.mode)==='online'||perfContext.coverage===false?'partial':'full',playerId:session?.player?.id??perfContext.playerId??0,build:(document.querySelector('meta[name="ttr-build"]')?.content||"FIX24")+" · camera70",cameraAngle:window.TTRCameraLab?.angle??null,touchControls:typeof ttrTouchPrefs==='function'?ttrTouchPrefs():null,steering:ttrSteerReport(session),vehicleArt:session?(window.TTRArt70?.stats?.()??null):perfContext.vehicleArt??null,propArt:window.TTRPropArt?.stats?.()??null,collisionCount:session?.collisionCount??perfContext.collisionCount??null,collisionCountMeaning:"pair contacts per simulation step, not unique crashes",vehicleCollisionSummary:session?.vehicleCollisionSummary??perfContext.vehicleCollisionSummary??null,vehicleFootprints:session?.cars?.map(c=>({id:c.id,model:c.profile.id,width:c.width,length:c.length,mass:c.profile.mass,inertia:+Base.bodyInertia(c).toFixed(2),propImpulseCount:c.propImpulseCount||0,maxPropDeltaV:+(c.maxPropDeltaV||0).toFixed(2)}))??perfContext.vehicleFootprints??null,finalClassification:session?.finalClassification??null,htmlBuild:document.querySelector('meta[name="ttr-build"]')?.content??null,quality:perfContext.quality??qualityMode,metrics:perfReport,wholeRace:summarizePerf(perfTotal),inputLatency:{kind:(session?.mode??perfContext.mode)==='online'?'input-to-render-step':'input-to-local-simulation',samples:input.length,medianMs:input.length?+input[Math.floor(input.length/2)].toFixed(2):null,p95Ms:input.length?+input[Math.ceil(input.length*.95)-1].toFixed(2):null},environmentEvents:Season?.has(session?.trackId)?(session.seasonEvents?{activations:session.seasonEvents.activations,contacts:session.seasonEvents.contacts+(session.seasonEvents.active?.contacts||0),events:session.seasonEvents.log}:null):session?.trackId==='market-rush'?(session.marketEvents||[]).map(e=>({id:e.id,kind:e.kind,hits:e.hits||0,serial:e.serial,active:e.active,broken:e.broken})):session?perfEnvironmentSnapshot(session):perfContext.environmentEvents??null,pickupEvents:session?.pickupEvents??[],finishGateEvents:session?.finishGateEvents??[],recoveries:session?.recoveryHistory??perfRecoveries,recoveriesDropped:session?.recoveryHistoryDropped??perfRecoveryDropped,cars:Object.values(perfCars).map(perfPublicCar),trackId:session?.trackId??perfContext.trackId,raceMode:session?.mode??perfContext.mode,serverAuthority:session?.serverAuthority??perfContext.serverAuthority??null,serverTick:session?.serverTick??perfContext.serverTick??null,network:session?.mode==='online'?(session.networkFinal||onlineReport()):perfContext.mode==='online'?onlineLastReport:null,eliminationEvents:session?.elim?.events??perfContext.eliminationEvents??[],eliminationEventsDropped:session?.elim?.eventsDropped??perfContext.eliminationEventsDropped??0,bridgeEvents:session?.bridgeEvents??perfContext.bridgeEvents??[],bridgeEventsDropped:session?.bridgeEventsDropped??perfContext.bridgeEventsDropped??0,difficulty:session?.aiFactor??perfContext.difficulty,difficultyLabel:((session?.aiFactor??perfContext.difficulty)??1)<.95?'EASY':((session?.aiFactor??perfContext.difficulty)??1)<1.1?'MEDIUM':'HARD'};}
 function perfAnomalies(snapshot){
  const {build,htmlBuild,trackId,raceMode,difficulty,wholeRace,inputLatency,recoveriesDropped}=snapshot;
  const events=snapshot.recoveries||[],counts={};for(const e of events)counts[e.reason]=(counts[e.reason]||0)+1;
@@ -307,10 +307,7 @@ function onlineResume(e){
  };sock.onclose=e=>{clearTimeout(timeout);if(onlineSocket===sock)onlineResume(e);};sock.onerror=()=>{};
  },650);
 }
-function onlineLocalInput(){
- const steer=(controls.right||keyDown('right')?1:0)-(controls.left||keyDown('left')?1:0);
- return {steer,gas:true,brake:!!(controls.brake||keyDown('brake'))};
-}
+function onlineLocalInput(){return {steer:ttrSteerInput(),gas:true,brake:!!(controls.brake||keyDown('brake'))};}
 function onlineHostInput(c){
  if(!onlineSession?.members[c.id])return null; // vacant slot => CPU
  const v=onlineRemoteInputs[c.id];
@@ -1216,6 +1213,8 @@ function initRaceR39Base(mode){
  const refLap=TRACK_LENGTH/155;const count=isBath()?Math.min(D.pickupPhases.length,Math.max(3,pickupCount(refLap))):isDesk()?3:pickupCount(refLap);for(let i=0;i<count;i++){const p=pickupSegments[i],pt=trackPoint(p);race.pickups.push({x:pt.x,y:pt.y,size:22,r:isSofa()?22:16.5,cool:0,phase:i*1.7,segment:p,lift:isSofa()?DR.magazinePose({p,a:tangent(p)}).z*.79:0});}
  for(const k of Object.keys(controls))controls[k]=false;
  $('loadingTrack').hidden=true;$('pauseOverlay').hidden=true;$('screen').hidden=true;$('screen').style.display='none';$('hud').style.display='block';$('controls').style.display='flex';$('hint').classList.remove('show');
+ // Real online races are competitive: D-pad only, like the school opened from the online rules. Certified local races follow the choice.
+ race.competitive=mode==='online'&&!onlineSocket?.localLicense||!!race.tutorial?.dpad;ttrRaceControls();
  if(mode==='elimination'){elimBanner.style.display='none';refreshEliminationBoard();}else hideEliminationUI();
  if(mode==='online'){$('pauseBtn').textContent='ESCI';$('pauseBtn').setAttribute('aria-label','Esci dalla gara online');}else{$('pauseBtn').textContent='Ⅱ';$('pauseBtn').setAttribute('aria-label','Pausa');}
  $('position').parentElement.querySelector('small').textContent=mode==='elimination'?'IN PISTA':t('position');
@@ -2210,6 +2209,11 @@ function boot(){
 }
 // iOS/Safari multitouch controller: no pointer capture, no button focus, release outside the button.
 const ttrTouchOwners=new Map(),ttrPointerOwners=new Map();
+// One steering value for the whole game. Keys and arrows ask for full lock; the D-pad for ttrAmount, in eighths.
+let ttrAmount=1;
+function ttrSteerInput(){const right=keyDown('right'),left=keyDown('left');
+ return ((controls.right||right?1:0)-(controls.left||left?1:0))*(right||left?1:ttrAmount);}
+Object.defineProperty(controls,'steer',{get:ttrSteerInput});
 function refreshControls(trackInput=true){let changed=false;for(const k of Object.keys(controls)){
  const next=[...ttrTouchOwners.values(),...ttrPointerOwners.values()].includes(k);changed ||= controls[k]!==next;controls[k]=next;
  const el=$(k);if(el)el.classList.toggle('active',controls[k]);
@@ -2224,48 +2228,60 @@ function bindControl(id,key){const b=$(id);if(!b)return;
  b.addEventListener('contextmenu',e=>e.preventDefault());
 }
 for(const [id,key] of [['left','left'],['right','right'],['brake','brake']])bindControl(id,key);
-// Touch steering R1: optional D-pad in place of #left/#right, chosen per device in PREFERENZE and kept outside the R28 profile.
-// It feeds the same 'left'/'right' owners as the arrows: commands, online input, replays and integrity checks are unchanged.
-const TTR_TOUCH_KEY='ttr_touch_controls_v1',ttrDpadTouches=new Map(),ttrDpadPointers=new Map();
-function ttrTouchPrefs(){let p=null;try{p=JSON.parse(localStorage.getItem(TTR_TOUCH_KEY)||'null');}catch(_){}p=p&&typeof p==='object'?p:{};
- return {steering:p.steering==='dpad'?'dpad':'arrows',size:[85,115].includes(p.size)?p.size:100,opacity:[55,75].includes(p.opacity)?p.opacity:100};}
-function ttrDpadKnob(dx,dy){const pad=$('dpad'),k=pad?.querySelector('.ttr-dpad-knob');if(!k)return;
- const max=pad.offsetWidth*.31,l=Math.hypot(dx,dy),s=l>max?max/l:1;k.style.transform=l?`translate(${dx*s}px,${dy*s}px)`:'';}
-function ttrDpadSide(){const pad=$('dpad');if(!pad)return;const keys=[...ttrDpadTouches.keys()].map(id=>ttrTouchOwners.get(id))
- .concat([...ttrDpadPointers.keys()].map(id=>ttrPointerOwners.get(id)));
- pad.classList.toggle('left',keys.includes('left'));pad.classList.toggle('right',keys.includes('right'));pad.classList.toggle('on',keys.length>0);}
-// Horizontal offset only, with hysteresis (16 px to engage, 10 px to release); 'dpad' is a neutral owner.
-function ttrDpadMove(owners,id,x,y,c){const dx=x-c.cx,old=owners.get(id);
- const key=(old==='right'?dx>10:dx>16)?'right':(old==='left'?dx<-10:dx<-16)?'left':'dpad';
- ttrDpadKnob(dx,y-c.cy);if(key!==old){owners.set(id,key);refreshControls();}ttrDpadSide();}
-function ttrDpadRelease(map,ids){for(const id of ids)map.delete(id);if(!ttrDpadTouches.size&&!ttrDpadPointers.size)ttrDpadKnob(0,0);ttrDpadSide();}
+// Touch steering R2: the D-pad is the standard control and steers in proportion to the thumb; the arrows are an offline choice.
+// It holds the same 'left'/'right' owners as the arrows, plus an amount. Rules and saved choice are in js/touch-steering.js.
+const ttrDpadTouches=new Map(),ttrDpadPointers=new Map();
+function ttrTouchPrefs(){let raw=null;try{raw=localStorage.getItem(TTRSteering.KEY);}catch(_){}
+ const p=TTRSteering.prefs(raw);return {...p,steering:TTRSteering.mode(p,!!race?.competitive)};}
+// c is the pad as it was when the thumb landed; without it the pad goes back to rest. The arrow turns yellow as much as the car steers.
+function ttrDpadShow(steer,dx=0,c=null){const pad=$('dpad');if(!pad)return;
+ pad.classList.toggle('left',steer<0);pad.classList.toggle('right',steer>0);pad.classList.toggle('on',!!c);
+ for(const [side,much] of [['.l',Math.max(0,-steer)],['.r',Math.max(0,steer)]])
+  pad.querySelector(side).style.fill=much?`rgb(255,${Math.round(255-35*much)},${Math.round(255-189*much)})`:'';
+ const end=TTRSteering.TRAVEL,at=c?Math.max(-end,Math.min(end,dx/c.width))*pad.offsetWidth:0;
+ pad.querySelector('.ttr-dpad-knob').style.transform=at?`translateX(${at}px)`:'';}
+// Only the horizontal offset counts; 'dpad' is a neutral owner.
+function ttrDpadMove(owners,id,x,c){const old=owners.get(id),now=old==='left'?-ttrAmount:old==='right'?ttrAmount:0;
+ const steer=TTRSteering.level(x-c.cx,c.width,now),key=steer>0?'right':steer<0?'left':'dpad';
+ if(steer!==now||key!==old){ttrAmount=Math.abs(steer)||1;owners.set(id,key);refreshControls();}
+ ttrDpadShow(steer,x-c.cx,c);}
+function ttrDpadRelease(map,ids){let mine=false;for(const id of ids)mine=map.delete(id)||mine;
+ if(mine&&!ttrDpadTouches.size&&!ttrDpadPointers.size){ttrAmount=1;ttrDpadShow(0);refreshControls();}}
 function bindDpad(){const b=$('dpad');if(!b)return;b.setAttribute('draggable','false');
- const centre=()=>{const r=b.getBoundingClientRect();return {cx:r.left+r.width/2,cy:r.top+r.height/2};};
- b.addEventListener('touchstart',e=>{e.preventDefault();const c=centre();for(const t of e.changedTouches){ttrDpadTouches.set(t.identifier,c);
-  ttrDpadMove(ttrTouchOwners,t.identifier,t.clientX,t.clientY,c);}},{passive:false});
+ const centre=()=>{const r=b.getBoundingClientRect();return {cx:r.left+r.width/2,width:r.width};};
+ // The latest finger on the pad drives: a second one never fights with the first.
+ b.addEventListener('touchstart',e=>{e.preventDefault();const c=centre();for(const t of e.changedTouches){
+  for(const id of ttrDpadTouches.keys())ttrTouchOwners.set(id,'dpad');ttrDpadTouches.clear();
+  ttrDpadTouches.set(t.identifier,c);ttrDpadMove(ttrTouchOwners,t.identifier,t.clientX,c);}},{passive:false});
  b.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){const c=ttrDpadTouches.get(t.identifier);
-  if(c)ttrDpadMove(ttrTouchOwners,t.identifier,t.clientX,t.clientY,c);}},{passive:false});
+  if(c)ttrDpadMove(ttrTouchOwners,t.identifier,t.clientX,c);}},{passive:false});
  const end=e=>ttrDpadRelease(ttrDpadTouches,[...e.changedTouches].map(t=>t.identifier));
  b.addEventListener('touchend',end);b.addEventListener('touchcancel',end);b.addEventListener('contextmenu',e=>e.preventDefault());
  b.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;e.preventDefault();const c=centre();ttrDpadPointers.set(e.pointerId,c);
-  ttrDpadMove(ttrPointerOwners,e.pointerId,e.clientX,e.clientY,c);});
- window.addEventListener('pointermove',e=>{const c=ttrDpadPointers.get(e.pointerId);if(c)ttrDpadMove(ttrPointerOwners,e.pointerId,e.clientX,e.clientY,c);});
- const up=e=>{if(ttrDpadPointers.has(e.pointerId))ttrDpadRelease(ttrDpadPointers,[e.pointerId]);};
+  ttrDpadMove(ttrPointerOwners,e.pointerId,e.clientX,c);});
+ window.addEventListener('pointermove',e=>{const c=ttrDpadPointers.get(e.pointerId);if(c)ttrDpadMove(ttrPointerOwners,e.pointerId,e.clientX,c);});
+ const up=e=>ttrDpadRelease(ttrDpadPointers,[e.pointerId]);
  window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
- window.addEventListener('blur',()=>{ttrDpadTouches.clear();ttrDpadPointers.clear();ttrDpadKnob(0,0);ttrDpadSide();});}
+ window.addEventListener('blur',()=>{ttrDpadRelease(ttrDpadTouches,[...ttrDpadTouches.keys()]);
+  ttrDpadRelease(ttrDpadPointers,[...ttrDpadPointers.keys()]);});}
 // D-pad styles live here, with its behaviour: the shared core CSS is byte-characterized by tests/style-structure.test.cjs (CLEAN11).
 const TTR_DPAD_CSS=['#controls #dpad{display:none}#controls[data-steer="dpad"] #dpad{display:block}',
  '#controls[data-steer="dpad"] #left,#controls[data-steer="dpad"] #right{display:none!important}',
  '#controls .ttr-dpad{position:relative;box-sizing:border-box;width:clamp(132px,19vw,168px);height:clamp(132px,19vw,168px);border-radius:50%;',
  'pointer-events:auto;touch-action:none;background:rgba(15,32,49,.1);border:1px solid rgba(255,255,255,.27)}',
+ // The thumb may land a little outside the ring.
+ '#controls .ttr-dpad::before{content:"";position:absolute;inset:-26px;border-radius:50%}',
  '#controls .ttr-dpad.on{background:rgba(235,245,255,.23);border-color:rgba(255,255,255,.72)}',
- '#controls .ttr-dpad-arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}',
+ // Above the knob, so the lit arrow shows at full lock too.
+ '#controls .ttr-dpad-arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}',
  '#controls .ttr-dpad-arrows path{fill:#fff;stroke:#14283c;stroke-width:3;stroke-linejoin:round}',
- '#controls .ttr-dpad.left .l,#controls .ttr-dpad.right .r{fill:#ffdc42}',
  '#controls .ttr-dpad-knob{position:absolute;left:31%;top:31%;width:38%;height:38%;box-sizing:border-box;border-radius:50%;pointer-events:none;',
  'background:radial-gradient(circle at 38% 32%,#fffdf4,#f3e6bf 60%,#d8c48e);border:3px solid #14283c;box-shadow:0 3px 6px rgba(0,0,0,.3)}',
  'html[data-r28-scale="yes"] #controls :is(#left,#right,#brake,#use,#dpad){scale:var(--r28-control-scale)}',
  'html[data-r28-opacity="yes"] #controls :is(#left,#right,#brake,#use,#dpad){opacity:var(--r28-control-opacity)}',
+ '#controls .ttr-dpad[data-hint]::after{content:attr(data-hint);position:absolute;left:calc(100% + 10px);bottom:4px;width:max-content;',
+ 'max-width:190px;padding:7px 11px;border:1px solid #6bc9e8;border-radius:10px;background:rgba(4,23,43,.86);color:#fff;pointer-events:none;',
+ 'font:800 13px/1.25 system-ui,-apple-system,sans-serif}',
  '@media (orientation:landscape) and (pointer:coarse) and (max-height:500px){',
  '#controls .ttr-dpad{width:clamp(128px,18vw,150px);height:clamp(128px,18vw,150px)}}'].join('');
 function ttrDpadStyle(){if($('ttrDpadStyle'))return;const s=document.createElement('style');s.id='ttrDpadStyle';s.textContent=TTR_DPAD_CSS;
@@ -2275,8 +2291,18 @@ function applyTouchPrefs(){const p=ttrTouchPrefs(),c=$('controls');
  if(c&&c.dataset.steer!==p.steering){c.dataset.steer=p.steering;releaseAllControls();ttrDpadRelease(ttrDpadTouches,[...ttrDpadTouches.keys()]);}
  if(window.TTRR28UI)return;const h=document.documentElement;h.style.setProperty('--r28-control-scale',String(p.size/100));
  h.style.setProperty('--r28-control-opacity',String(p.opacity/100));h.dataset.r28Scale=p.size===100?'no':'yes';h.dataset.r28Opacity=p.opacity===100?'no':'yes';}
+// Called when a race starts: a competitive race shows the D-pad whatever the offline choice. The first time a note beside it says how it works.
+function ttrRaceControls(){applyTouchPrefs();if(race.tutorial||$('controls').dataset.steer!=='dpad'||!matchMedia('(pointer:coarse)').matches)return;
+ try{if(localStorage.getItem('ttr_dpad_hint_v1'))return;localStorage.setItem('ttr_dpad_hint_v1','1');}catch(_){return;}
+ const pad=$('dpad'),how=I18N.ui("Più sposti il pollice, più l’auto sterza."),arrows=I18N.ui("Preferisci le frecce? Sono in PREFERENZE.");
+ pad.dataset.hint=race.competitive?how:how+' '+arrows;setTimeout(()=>{delete pad.dataset.hint;},7000);}
+// How the player steered, for the race reports: seconds at full lock, partial and straight, and changes of side.
+function ttrSteerUse(dt){const u=race.steerUse??={full:0,partial:0,straight:0,reversals:0,side:0},s=controls.steer,side=Math.sign(s);
+ u[Math.abs(s)===1?'full':s?'partial':'straight']+=dt;if(side&&side!==u.side){if(u.side)u.reversals++;u.side=side;}}
+function ttrSteerReport(session){const u=session?.steerUse,s=v=>+v.toFixed(1);
+ return u?{fullS:s(u.full),partialS:s(u.partial),straightS:s(u.straight),reversals:u.reversals}:null;}
 ttrDpadStyle();bindDpad();applyTouchPrefs();window.addEventListener('ttr-touch-controls',applyTouchPrefs);
-window.addEventListener('storage',e=>{if(e.key===null||String(e.key).endsWith(TTR_TOUCH_KEY))applyTouchPrefs();});
+window.addEventListener('storage',e=>{if(e.key===null||String(e.key).endsWith(TTRSteering.KEY))applyTouchPrefs();});
 const onTouchRelease=e=>{for(const t of e.changedTouches)ttrTouchOwners.delete(t.identifier);refreshControls();};
 window.addEventListener('touchend',onTouchRelease,{passive:true,capture:true});
 window.addEventListener('touchcancel',onTouchRelease,{passive:true,capture:true});
@@ -2474,7 +2500,7 @@ function frame(t){
     if(t-lastHudAt>=66||lastHudAt===-Infinity){hud();lastHudAt=t;}
    }
    const renderStart=performance.now();render();const renderEnd=performance.now();
-   if(activeFrame){recordPerf(perfStats,raw,renderStart-perfStart,renderEnd-renderStart,perfSteps);recordPerf(perfTotal,raw,renderStart-perfStart,renderEnd-renderStart,perfSteps,raw>.035?{raceTime:+race.time.toFixed(3),phase:+(race.player?.p||0).toFixed(5),oilCount:race.oils.length,dpr,focused:document.hasFocus(),visibility:document.visibilityState,lowGraphics:ttrLowGraphics}:null);
+   if(activeFrame){ttrSteerUse(raw);recordPerf(perfStats,raw,renderStart-perfStart,renderEnd-renderStart,perfSteps);recordPerf(perfTotal,raw,renderStart-perfStart,renderEnd-renderStart,perfSteps,raw>.035?{raceTime:+race.time.toFixed(3),phase:+(race.player?.p||0).toFixed(5),oilCount:race.oils.length,dpr,focused:document.hasFocus(),visibility:document.visibilityState,lowGraphics:ttrLowGraphics}:null);
     if(t-perfLast>=1000||race.finished){const n=perfStats.frames,latency=perfInputDelay==null?'—':perfInputDelay.toFixed(0)+' ms';perfReport=`${(n/Math.max(.001,perfStats.elapsed)).toFixed(0)} FPS | SIM ${(perfStats.physics/n).toFixed(1)} ms | GFX ${(perfStats.render/n).toFixed(1)} ms\nFrame >40ms: ${perfStats.slow}/${n} | input→sim ${latency} | debito ${Math.round(simDebt*1000)} ms | DPR ${dpr}`;perfStats=emptyPerf();perfLast=t;}}
    else if(race.paused||document.hidden||innerHeight>innerWidth||race.countdown>0){perfStats=emptyPerf();perfLast=t;perfTouchAt=0;}
    if(race.finished)perfArchiveCompleted(race);
@@ -2495,7 +2521,7 @@ let fix16LoanCar=null;window.addEventListener('ttr:career-start',e=>{const v=(wi
 window.addEventListener('ttr:career-close',()=>mainMenu());
 // R24 training adapter. A standard offline race with a transient curriculum; no changes to vehicle physics.
 function r24Restore(){if(!r24Training)return;window.TTRR24UI.resetHud();window.TTRR24UI.close();if(r24Saved){selectedCar=r24Saved.car;TTRModeConfigs.race=r24Saved.cfg;offlineGridCursor=r24Saved.grid;}r24Saved=null;r24Training=null;}
-function r24Start(){if(race||r24Training)return;const car=profiles.findIndex(p=>p.name==='Scatto GT');r24Saved={car:selectedCar,cfg:TTRModeConfigs.race,grid:offlineGridCursor};selectedCar=car>=0?car:0;selectedTrackId='colazione-turbo';TTRModeConfigs.race={...TTRModeDefaults.race,racers:'4',difficulty:'0.8'};r24Training=window.TTRR24Core.newTutorial();SND.unlock();openCircuitLoading('race');}
+function r24Start(dpad=false){if(race||r24Training)return;const car=profiles.findIndex(p=>p.name==='Scatto GT');r24Saved={car:selectedCar,cfg:TTRModeConfigs.race,grid:offlineGridCursor};selectedCar=car>=0?car:0;selectedTrackId='colazione-turbo';TTRModeConfigs.race={...TTRModeDefaults.race,racers:'4',difficulty:'0.8'};r24Training={...window.TTRR24Core.newTutorial(),dpad:dpad===true};SND.unlock();openCircuitLoading('race');}
 function r24Emit(e){if(!race?.tutorial||race.finished)return false;const changed=window.TTRR24Core.event(race.tutorial,e);if(changed)r24LessonChanged();return changed;}
 function r24LessonChanged(){if(!race?.tutorial)return;const item=window.TTRR24Core.forcedItem(race.tutorial);if(item&&race.player.item&&race.player.item!==item)race.player.item=null;if(!race.tutorial.complete)window.TTRR24UI.drawTutorial(race.tutorial);}
 function r24End(interrupted=false){if(!race?.tutorial||race.finished)return;race.finished=true;releaseAllControls();syncAudio();SND.stopMusic();if(!interrupted)SND.sfx('finish');window.TTRR24UI.finish(race.tutorial,interrupted);}
