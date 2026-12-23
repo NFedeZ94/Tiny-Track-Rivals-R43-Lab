@@ -1,0 +1,25 @@
+'use strict';
+// CARRIERA ONLINE R1. Who may race what, and what a replayed race is worth. The rules are the phone's own file; the medals are the certified ones.
+const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
+const {owned}=require('./r45-ownership.cjs');
+const RULES='site/js/08-career-core.js',box=vm.createContext({});
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../..',RULES),'utf8'),box,{filename:RULES});
+const C=box.TTRCareerCore,KINDS=['race','challenge','mastery'],plain=x=>JSON.parse(JSON.stringify(x));
+function configFor(state,{index,boss=false,car,view,grid}={}){
+ const e=typeof boss==='boolean'?C.event(state,index,boss):null;if(!e||boss&&car==='neon')return null;
+ return (e.forcedCar?car===e.forcedCar:owned(state).includes(car))?{...plain(e),car,view:{w:view.w,h:view.h},grid}:null;
+}
+// Nothing more to win in this event.
+function complete(state,{index,boss}){return boss?state.finalWon===true:KINDS.every(k=>state.medals[index+':'+k]);}
+// "record" is the server's own, out of the replay.
+function award(state,config,record){
+ const now=configFor(state,config);
+ if(!now||Object.keys(now).some(k=>JSON.stringify(now[k])!==JSON.stringify(config[k])))return {accepted:false,reason:'prerequisite'};
+ const same=record?.careerVersion===2&&record.trackIndex===config.index&&record.boss===config.boss&&record.carId===config.car;
+ const out=same?C.applyResult(state,record):null;if(!out?.accepted)return {accepted:false,reason:'invalid_record'};
+ const newMedals=[...out.newMedals],newUnlocks=[...out.newUnlocks],changed=newMedals.length+newUnlocks.length>0;
+ const next=changed?C.normalize(out.state):C.normalize(state);next.pendingUnlocks=[];next.lastEarned=[];
+ return {accepted:true,changed,state:plain(next),newMedals,newUnlocks};
+}
+const forced=index=>C.event({version:3,medals:Object.fromEntries(Array.from({length:36},(_,i)=>[Math.floor(i/3)+':'+KINDS[i%3],true]))},index)?.forcedCar||null;
+module.exports={configFor,complete,award,forced};

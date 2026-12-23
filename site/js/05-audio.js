@@ -1,6 +1,7 @@
 /* Tiny Track Rivals — original WebAudio soundtrack and arcade effects. */
 (function(root){'use strict';
   const AC=root.AudioContext||root.webkitAudioContext;
+  const chance=root.TTRSteadyMath?.random||Math.random; // Its own dice: a sound never moves the random numbers of a race.
   const settings={master:.76,music:.52,engine:.54,effects:.70,muted:false};
   try{const saved=JSON.parse(localStorage.getItem('ttr_audio_settings')||'{}');for(const k of Object.keys(settings))if(typeof saved[k]===typeof settings[k])settings[k]=saved[k];}catch(_){}
   let ctx=null,master=null,musicBus=null,engineBus=null,fxBus=null,engine=null,analyser=null,mode='silent',seqTimer=null,seqIndex=0,sequenceToken=0,lastError='',lastSound='',unlocked=false,vehicleId='';
@@ -120,7 +121,7 @@
       o.connect(f);harm.connect(f);f.connect(g);g.connect(engineBus);o.start(start);harm.start(start);o.stop(start+duration+.025);harm.stop(start+duration+.025);o.onended=()=>{o.disconnect();harm.disconnect();f.disconnect();g.disconnect();};
     }
     function starterNoise(start,duration,volume,filterHz){
-      const buffer=ctx.createBuffer(1,Math.max(128,Math.ceil(ctx.sampleRate*duration)),ctx.sampleRate),samples=buffer.getChannelData(0);for(let i=0;i<samples.length;i++)samples[i]=(Math.random()*2-1)*(.8+.2*Math.sin(i*.12));
+      const buffer=ctx.createBuffer(1,Math.max(128,Math.ceil(ctx.sampleRate*duration)),ctx.sampleRate),samples=buffer.getChannelData(0);for(let i=0;i<samples.length;i++)samples[i]=(chance()*2-1)*(.8+.2*Math.sin(i*.12));
       const src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=buffer;f.type='bandpass';f.frequency.value=filterHz;f.Q.value=.65;
       g.gain.setValueAtTime(.0001,start);g.gain.linearRampToValueAtTime(volume,start+.011);g.gain.exponentialRampToValueAtTime(.0001,start+duration);src.connect(f);f.connect(g);g.connect(fxBus);src.start(start);src.stop(start+duration+.009);src.onended=()=>{src.disconnect();f.disconnect();g.disconnect();};
     }

@@ -1,30 +1,131 @@
-/* One career: local canonical race, durable proof outbox, background-free network outside gameplay. */
+/* CARRIERA ONLINE R1. What you win in the Career becomes valid online, also when you race without network or before having a profile.
+ * The race is the usual one on this phone. Its commands wait here until the server has replayed them (06-game-legacy/07b-career-proof). */
 (()=>{'use strict';
- const C=window.TTRCareerCore,CACHE='ttr_r45_proof_identity_v1',DB='ttr_r45_career_proofs_v1',RULESET='R45-DRIVING-C6';
- let current=null,starting=false,working=false,timer=0,lastSync=0,certified=null,identity=null,message='';
+ const C=window.TTRCareerCore,Seed=window.TTRR45ProofSeed,DB='ttr_r45_career_proofs_v1',CACHE='ttr_r45_proof_identity_v1',DEVICE='ttr_r45_device_v1';
+ const STARTERS=['scatto','tuono','polvere','turbovan'],KINDS=['race','challenge','mastery'],SOON=5000,LATER=20000,REFUSED=3;
+ let identity=null,certified=C.fresh(),kept=[],current=null,working=false,again=false,timer=0,last=0,sentAt=0;
+ const session=()=>{try{return localStorage.getItem(window.TTRR31Cloud.KEY);}catch{return null;}};
  const api=()=>window.TTRR31Cloud.create({url:window.TTR_R31_CONFIG?.url,store:localStorage});
- const read=()=>{try{return JSON.parse(localStorage.getItem(CACHE)||'null');}catch{return null;}};
- const note=s=>{message=s;const el=document.querySelector('#careerScreen .c19-save');if(el)el.textContent=window.TTRR45Text.t(s);};
- async function fingerprint(){try{const raw=localStorage.getItem(window.TTRR31Cloud.KEY);if(!raw||!crypto.subtle)return null;return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw)))].map(x=>x.toString(16).padStart(2,'0')).join('');}catch{return null;}}
- async function profile(refresh=false){const a=api();if(!a.hasSession())return null;const fp=await fingerprint();if(!fp)return null;const cached=read();if(!refresh&&cached?.fingerprint===fp){identity=cached;certified=C.normalize(cached.certified);return cached;}if(!navigator.onLine)return null;const combined=await a.call('sync/state'),p=combined.profile,s=combined.certified;if(fp!==await fingerprint())return null;identity={id:p.id,name:p.name,avatar:p.cosmetic?.avatar??0,fingerprint:fp,certified:s.state};certified=C.normalize(s.state);try{localStorage.setItem(CACHE,JSON.stringify(identity));}catch{}return identity;}
- function db(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('outbox',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
- async function io(mode,fn){const d=await db();try{return await new Promise((resolve,reject)=>{const t=d.transaction('outbox',mode),r=fn(t.objectStore('outbox'));t.oncomplete=()=>resolve(r.result);t.onerror=()=>reject(t.error||r.error);t.onabort=()=>reject(t.error||Error('Outbox interrupted'));});}finally{d.close();}}
- const put=x=>io('readwrite',s=>s.put(x)),remove=id=>io('readwrite',s=>s.delete(id)),list=()=>io('readonly',s=>s.getAll());
- function cacheState(s){if(!identity||!s)return;certified=C.normalize(s);identity={...identity,certified};try{localStorage.setItem(CACHE,JSON.stringify(identity));}catch{}}
- function retry(){clearTimeout(timer);if(navigator.onLine&&!document.hidden)timer=setTimeout(()=>sync(),15000);}
- function legacy(e,v){window.dispatchEvent(new CustomEvent('ttr:career-start',{detail:{carId:v.id,vehicleIndex:window.TTRCore.profiles.findIndex(p=>p.id===v.id),trackIndex:e.index,boss:e.boss}}));}
- // Start uses the existing local headless motor, not an online lobby. No extra challenge or network wait when cached.
- function start(e,v){let a;try{a=api();}catch{return false;}if(!a.hasSession())return false;if(starting||current||window.TTRR44Online?.active())return true;starting=true;
-  (async()=>{let p;try{p=await profile(false);}catch{}if(!p){note('Profilo non disponibile: gara locale non certificabile.');legacy(e,v);return;}const cfg={...e,car:v.id,ruleset:RULESET},id=crypto.randomUUID(),ticket={id,config:cfg,seed:window.TTRR45ProofSeed.seed(p.id,cfg)};current={id,pilot:p.id,config:cfg,before:C.normalize(window.TTRCareer.getState()),received:false};window.TTRR44Online.open({name:p.name,avatar:p.avatar,car:window.TTRCore.profiles.findIndex(x=>x.id===v.id),kind:'private',mode:'race',lang:window.TTRI18N.getLang(),title:'CARRIERA',localLicense:ticket});})().catch(e=>{current=null;note('Avvio locale non disponibile. Riprova.');}).finally(()=>{starting=false;});return true;}
- async function receipt(d){const run=current;if(!run||run.received||d.id!==run.id)return;run.received=true;if(!d.record)return;const out=window.TTRCareer.recordResult(d.record);if(!out?.accepted)return;const server=C.normalize(certified),tryAgain=C.applyResult(server,d.record),needed=out.newMedals?.some(k=>!server.medals[k])||out.newUnlocks?.length||out.state.finalWon&&!server.finalWon||tryAgain.accepted&&(tryAgain.newMedals.length||tryAgain.newUnlocks.length);
-  if(!needed||!Array.isArray(d.trace)||!d.trace.length){note('Progressi salvati sul dispositivo.');return;}
-  try{await put({id:run.id,pilot:run.pilot,index:run.config.index,boss:run.config.boss,car:run.config.car,trace:d.trace,created:Date.now(),state:'pending'});note('Progressi salvati · verifica online in attesa.');sync(true);}catch(e){note('Progressi locali salvati, ma memoria delle prove non disponibile.');}}
- function returned(){const r=current;current=null;if(r?.received){window.TTRCareer?.render();window.TTRCareer?.showRewards();}if(message)note(message);sync();}
- async function sync(force=false){if(working||starting||!navigator.onLine||document.hidden&&!force||window.TTRR44Online?.active()&&!force)return;if(!force&&Date.now()-lastSync<3000)return;working=true;lastSync=Date.now();try{const p=await profile(false);if(!p)return;const entries=(await list()).filter(x=>x.pilot===p.id&&x.state==='pending').sort((a,b)=>a.created-b.created);if(!entries.length)return;const a=api();for(const x of entries.slice(0,8)){if((await fingerprint())!==p.fingerprint)break;let r=await a.call('career/proof/status',{id:x.id});if(r.status==='missing')r=await a.call('career/proof/submit',{id:x.id,index:x.index,boss:x.boss,car:x.car,trace:x.trace});if(r.state)cacheState(r.state);if(['verified','already_certified'].includes(r.status)){await remove(x.id);note('Progressi certificati · vetture aggiornate online.');continue;}if(['rejected','failed'].includes(r.status)){await put({...x,state:r.status});note('Una gara non è stata certificata: progressi locali conservati.');continue;}if(r.status==='prerequisite')continue;note('Verifica in corso · puoi continuare a giocare.');break;}retry();}catch(e){note('Sincronizzazione in attesa · puoi continuare a giocare.');retry();}finally{working=false;}}
- // Refresh identity on login (the profile API is authoritative); never fetch while a live race is underway.
- async function refresh(){if(working||starting||window.TTRR44Online?.active()||!navigator.onLine||document.hidden)return;try{await profile(true);await sync();}catch{}}
- window.addEventListener('online',()=>refresh());window.addEventListener('focus',()=>sync());document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});
- // The account UI emits no login event in older builds; refresh after its successful registration/recovery.
+ const signedIn=()=>!!identity&&identity.raw===session();
+ const announce=()=>window.dispatchEvent(new Event('ttr:career-online'));
+
+ // Who is racing. The last known profile also works without network; only a fingerprint of the session is stored with it.
+ async function fingerprint(raw){
+  try{const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
+   return [...new Uint8Array(bytes)].map(x=>x.toString(16).padStart(2,'0')).join('');}catch{return null;}
+ }
+ async function adopt(id,raw,state){
+  identity={id,raw};certified=C.normalize(state);const mark=await fingerprint(raw);
+  if(mark)try{localStorage.setItem(CACHE,JSON.stringify({id,fingerprint:mark,certified}));}catch{}
+ }
+ async function profile(refresh=false){
+  const raw=session();if(!raw||!api().hasSession()){identity=null;certified=C.fresh();return null;}
+  if(!refresh&&signedIn())return identity;
+  if(navigator.onLine)try{
+   const all=await api().call('sync/state');if(session()!==raw)return null;
+   await adopt(all.profile.id,raw,all.certified.state);return identity;
+  }catch{}
+  if(signedIn())return identity;
+  let cached=null;try{cached=JSON.parse(localStorage.getItem(CACHE)||'null');}catch{}
+  if(cached?.id&&cached.fingerprint&&cached.fingerprint===await fingerprint(raw)){identity={id:cached.id,raw};certified=C.normalize(cached.certified);}
+  return signedIn()?identity:null;
+ }
+ // Before a profile exists, races belong to this phone.
+ function phone(){
+  let id=null;try{id=localStorage.getItem(DEVICE);if(!id){id=crypto.randomUUID();localStorage.setItem(DEVICE,id);}}catch{}return id;
+ }
+ const mine=x=>signedIn()?x.pilot===identity.id||!x.pilot&&x.device===phone():!x.pilot;
+
+ function store(){return new Promise((ok,no)=>{const r=indexedDB.open(DB,1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('outbox',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});}
+ async function disk(mode,work){
+  const d=await store();
+  try{return await new Promise((ok,no)=>{const t=d.transaction('outbox',mode),r=work(t.objectStore('outbox'));
+   t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error||r.error);});}finally{d.close();}
+ }
+ // The page may lose its storage (private browsing): the race then still counts while the game stays open.
+ const write=x=>disk('readwrite',s=>s.put(x)).catch(()=>{}),erase=id=>disk('readwrite',s=>s.delete(id)).catch(()=>{});
+ const drop=x=>{kept=kept.filter(y=>y!==x);return erase(x.id);};
+ const loaded=disk('readonly',s=>s.getAll()).then(all=>{kept=[...all.filter(x=>x.version===2),...kept];},()=>{});
+
+ // The game asks for a ticket when a Career race starts: its number decides opponents and chance, the same way here and on the server.
+ // "grid" is where the rotation of the opponents has got to: they are announced, and their cars loaded, before the start.
+ function ticket(event,car,grid){
+  if(event?.careerVersion!==2||!car||typeof crypto.randomUUID!=='function')return null;
+  const id=crypto.randomUUID(),pilot=signedIn()?identity.id:null,device=pilot?null:phone();if(!pilot&&!device)return null;
+  const between=(x,a,b)=>Math.max(a,Math.min(b,Math.round(x))),h=between(Math.min(innerWidth,innerHeight),200,2400);
+  const view={w:between(Math.max(innerWidth,innerHeight),Math.max(400,h),Math.min(4000,h*4)),h};
+  return {id,seed:Seed.online(pilot||'device:'+device,{index:event.index,boss:event.boss,car},id),event,car,view,grid,pilot,device};
+ }
+ // Every medal this race is worth, whatever was already won.
+ function worth(event,record){
+  const others=C.fresh();for(let i=0;i<12;i++)if(i!==event.index)for(const k of KINDS)others.medals[i+':'+k]=true;
+  const out=C.applyResult(others,record);return out.accepted?{medals:[...out.newMedals],final:out.state.finalWon}:{medals:[],final:false};
+ }
+ async function finished({ticket:t,runs,ticks,marks},record){
+  const {medals,final}=worth(t.event,record),{index,boss}=t.event;
+  const fresh=medals.some(k=>!certified.medals[k])||final&&!certified.finalWon;
+  current=null;if(!fresh||!runs?.length){announce();return sync(true);}
+  const same=x=>x.state==='pending'&&x.pilot===t.pilot&&x.index===index&&x.boss===boss&&(x.car===t.car||STARTERS.includes(x.car));
+  current=kept.find(x=>same(x)&&medals.every(k=>x.medals.includes(k))&&(x.final||!final));
+  if(!current){
+   const entry=current={id:t.id,version:2,pilot:t.pilot,device:t.device,index,boss,car:t.car,view:t.view,grid:t.grid,medals,final,runs,ticks,marks,
+    state:'pending',created:Date.now()};
+   kept.push(entry);await write(entry);
+  }
+  announce();return sync(true);
+ }
+
+ const garage=()=>[...STARTERS,...C.earned(certified)];
+ // What the server would refuse for now stays here, without asking: earlier medals first, and only cars already valid online.
+ function ready(x){const e=C.event(certified,x.index,x.boss);return !!e&&(e.forcedCar?x.car===e.forcedCar:garage().includes(x.car));}
+ const next=tried=>kept.filter(x=>x.state==='pending'&&!tried.has(x)&&mine(x)&&ready(x))
+  .sort((a,b)=>a.boss-b.boss||Math.floor(a.index/4)-Math.floor(b.index/4)||a.created-b.created)[0];
+ async function sync(force=false){
+  if(working){again=again||force;return;}
+  if(!navigator.onLine||!force&&(document.hidden||window.TTRRacing?.()||Date.now()-last<3000)){plan();return;}
+  working=true;last=Date.now();
+  try{
+   await loaded;const p=await profile(),tried=new Set();
+   for(let x=p&&next(tried);x&&session()===p.raw;x=next(tried)){
+    tried.add(x);const cloud=api();let r=await cloud.call('career/proof/status',{id:x.id});
+    if(r.status==='missing'){sentAt=Date.now();r=await cloud.call('career/proof/submit',{version:2,id:x.id,index:x.index,boss:x.boss,car:x.car,
+     view:x.view,grid:x.grid,device:x.device,trace:x.runs});}
+    if(session()!==p.raw)break;
+    if(r.state)await adopt(p.id,p.raw,r.state);
+    if(['verified','already_certified'].includes(r.status)){x.state='online';await drop(x);}
+    else if(['rejected','failed','other_pilot'].includes(r.status))await refuse(x,r.status);
+    else if(r.status!=='prerequisite')break; // Waiting for its turn: ask again in a moment.
+   }
+  }catch{/* No connection now: the races stay here. */}
+  finally{working=false;announce();plan();if(again){again=false;sync(true);}}
+ }
+ function plan(){
+  clearTimeout(timer);if(!navigator.onLine||document.hidden||!signedIn()||!next(new Set()))return;
+  timer=setTimeout(()=>sync(),Date.now()-sentAt<60000?SOON:LATER);
+ }
+ // A refused race is worth nothing, but its data can explain why: the last ones travel with the exported reports.
+ async function refuse(x,state){
+  x.state=state;await write(x);const old=kept.filter(y=>y.state!=='pending').sort((a,b)=>b.created-a.created).slice(REFUSED);
+  for(const y of old)await drop(y);
+ }
+ async function refresh(){if(document.hidden||window.TTRRacing?.())return;await loaded;await profile(true);announce();await sync(true);}
+
+ const waiting=()=>kept.filter(x=>x.state==='pending'&&mine(x));
+ function medal(key){return certified.medals[key]?'online':waiting().some(x=>x.medals.includes(key))?'pending':null;}
+ function status(){
+  return {account:signedIn(),certified,cars:garage(),pending:waiting().length,refused:kept.filter(x=>x.state!=='pending'&&mine(x)).length};
+ }
+ // The race just finished: kept, online or refused; null when it had nothing new to bring.
+ const latest=()=>current&&{state:current.state==='pending'?'kept':current.state==='online'?'online':'refused',ready:ready(current)};
+ function report(){
+  const s=status(),brief=({id,index,boss,car,ticks,state,created,medals})=>({id,index,boss,car,ticks,state,created,medals});
+  return {account:s.account,medals:Object.keys(certified.medals).length,cars:s.cars.length,waiting:waiting().map(brief),
+   refused:kept.filter(x=>x.state!=='pending'&&mine(x)).map(({pilot,device,...x})=>x)};
+ }
+ window.addEventListener('online',()=>refresh());window.addEventListener('focus',()=>sync());
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});
  window.addEventListener('ttr:r45-account-ready',()=>refresh());
- window.TTRR45CareerProofs=Object.freeze({start,receipt,returned,sync,refresh});setTimeout(()=>refresh(),1200);
+ window.TTRR45CareerProofs=Object.freeze({ticket,finished,sync,refresh,returned:()=>refresh(),status,medal,latest,report});
+ refresh();
 })();

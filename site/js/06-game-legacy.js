@@ -78,7 +78,8 @@ function perfAnomalies(snapshot){
   note:'Sintesi compatta: ogni riga segue columns; traiettorie complete nel report JSON.'};
 }
 async function perfExportJSON(){
- if(race?.finished)perfArchiveCompleted(race);const button=$('ttrPerfExport'),snap=perfHistory.snapshot();if(!snap.races.length){button.textContent='Nessuna gara salvata';return;}return perfShareJSON(snap,'TTR_storico_'+new Date().toISOString().replace(/[:.]/g,'-')+'.json',button,'Esporta tutte le gare');
+ if(race?.finished)perfArchiveCompleted(race);const button=$('ttrPerfExport'),snap={...perfHistory.snapshot(),careerOnline:window.TTRR45CareerProofs?.report()};
+ if(!snap.races.length){button.textContent='Nessuna gara salvata';return;}return perfShareJSON(snap,'TTR_storico_'+new Date().toISOString().replace(/[:.]/g,'-')+'.json',button,'Esporta tutte le gare');
 }
 async function perfShareJSON(snap,name,button,label){
  const data=JSON.stringify(snap,null,2),blob=new Blob([data],{type:'application/json'});
@@ -956,9 +957,11 @@ function eliminationProgressUpdate(c,pr,dt){return ttrEliminationMode.eliminatio
 // for a sustained interval. Progress alone and recoveries never knock a car out.
 function eliminationViewBounds(){
  // Use the ACTUAL camera and zoom used by the renderer, not a second prediction.
- const zoom=scale||.65;
- const yScale=window.TTRCameraLab?.factor||1,halfW=(sw||innerWidth)/(2*zoom),halfH=(sh||innerHeight)/(2*zoom*yScale);
- return {x:camX,y:camY,halfW,halfH,yScale,worldW:WORLD_W,worldH:WORLD_H};
+ // A kept Career race judges on the screen it started with and on its own camera: see proofCamera().
+ const kept=race?.proof,screen=kept?kept.ticket.view:{w:sw||innerWidth,h:sh||innerHeight},eye=kept?.camera||{x:camX,y:camY};
+ const zoom=kept?raceZoom(screen.w,screen.h):scale||.65;
+ const yScale=window.TTRCameraLab?.factor||1,halfW=screen.w/(2*zoom),halfH=screen.h/(2*zoom*yScale);
+ return {x:eye.x,y:eye.y,halfW,halfH,yScale,worldW:WORLD_W,worldH:WORLD_H};
 }
 // A shallow, legal corner cut may put a car physically ahead while nearest-track
 // phase stalls or momentarily regresses. Resolve *close* overtakes from geometry,
@@ -1106,7 +1109,7 @@ async function openCircuitLoading(mode){
  frame=requestAnimationFrame(animate);
  try{
  await paint();if(token!==loadingToken){stop();return;}
- selectCircuit(selectedTrackId);target=52;
+ if(mode==='career'&&racedCircuit)preparedCircuitId=null;selectCircuit(selectedTrackId);target=52;
  $('loadingMode').textContent=mode==='online'?'ONLINE · R16B.6-balance1':t(mode==='career'?'career':mode==='trial'?'timeTrial':mode==='elimination'?'elimination':'quickRace');
  $('loadingTrackIndex').textContent='· '+copy[0]+' '+String(chosen?.index||1).padStart(2,'0')+' / '+TTRCircuitCatalog.length;
  $('loadingTrackName').textContent=chosen?.name.toUpperCase()||t('trackName');
@@ -1162,7 +1165,72 @@ window.TTRR39Start=function(track,car){return false;
  if(!TTRTrackAvailable(c,'trial')||pi<0||!v||v.status!=='playable'||(v.availability!=='initial'&&!window.TTRCareer?.isUnlocked(v.id)))return false;
  r39PreviousCar=selectedCar;r39Pending={track,car};selectedCar=pi;selectedTrackId=track;window.TTRModeTrial.setTrack(track);SND.unlock();$('r31Panel').hidden=true;$('r28Panel').hidden=true;$('r24Panel').hidden=true;openCircuitLoading('trial');return true;
 };
+// CARRIERA ONLINE R1. The phone keeps the commands of a Career race, sixty a second. The server loads these same files without a page
+// and plays them again: same start, same random numbers, same commands, same race. Driving, opponents and camera stay the usual ones.
+const PROOF_TICKS=54000,PROOF_RUNS=20000,PROOF_MARK=600;
+let racedCircuit=false; // Balls, boxes and puddles are no longer where the circuit put them.
+function raceZoom(w,h){return Math.min(.86,Math.max(.59,Math.min(w/1140,h/540)));}
+function proofStart(ticket){
+ const dice=window.TTRR39Input.random(ticket.seed);
+ // Nothing left over from earlier races may weigh in: a fresh circuit, and the opponents already announced while loading.
+ r39InitId=window.TTRR28UI.uid();if(racedCircuit)preparedCircuitId=null;offlineGridCursor=ticket.grid;race=null;
+ try{window.TTRR39Input.scoped(dice,()=>initRaceR39Base('career'));}finally{r39InitId=null;}
+ if(race)race.proof={ticket,dice,runs:[],marks:[],ticks:0,full:false,queued:false,applying:false,input:null,round:0,camera:null,before:null,sent:false};
+ return !!race;
+}
+function proofKeep(x,steer,brake,item){
+ x.ticks++;if(x.full)return;
+ const last=x.runs.at(-1);
+ if(last&&!item&&!last[3]&&last[1]===steer&&last[2]===brake&&last[0]<PROOF_MARK)last[0]++;else x.runs.push([1,steer,brake,item]);
+ if(x.ticks>PROOF_TICKS||x.runs.length>PROOF_RUNS){x.full=true;x.runs=[];}
+}
+// One step of a kept race. Without a command it reads the thumb, in eighths of full lock; the item button waits for the next step.
+function proofTick(command=null){
+ const x=race.proof,waiting=race.countdown>0;let steer=0,brake=0,item=0;
+ if(command)[steer,brake,item]=command;
+ else if(!waiting){steer=Math.round(ttrSteerInput()*8)||0;brake=Number(!!(controls.brake||keyDown('brake')));item=Number(x.queued);}
+ x.queued=false;x.input={steer:steer/8,gas:true,brake:!!brake};proofKeep(x,steer,brake,item);
+ try{
+  window.TTRR39Input.scoped(x.dice,()=>{
+   if(item){x.applying=true;try{useItem(race.player);}finally{x.applying=false;}}
+   update(SIM_STEP,false);});
+ }finally{x.input=null;}
+ if(x.ticks%PROOF_MARK===0&&!x.full)x.marks.push([x.ticks,...race.cars.flatMap(c=>[c.x,c.y])]);
+}
+// Elimination judges who has left the screen. The usual camera follows the frames of the phone; this one follows the steps of the race,
+// with the same law, so the server sees the same screen. The drawing then shows exactly this camera.
+function proofCamera(dt){
+ const x=race.proof,e=race.elim,v=eliminationViewBounds();
+ const inside=(p,half,size,extra=0)=>half>=size/2?size/2:clamp(p,half-extra,size-half+extra);
+ if(x.round!==e.round){x.round=e.round;x.camera={x:inside(elimGridCamera.x,v.halfW,WORLD_W),y:inside(elimGridCamera.y,v.halfH,WORLD_H)};}
+ x.before=x.camera;if(e.state!=='race')return;
+ const lead=eliminationCameraLeader(),falling=lead.tableFalling>0,extra=falling?105:0,dx=lead.x-x.camera.x,dy=lead.y-x.camera.y;
+ const follow=falling?.23:1-Math.exp(-dt*Math.min(15,9+Math.hypot(dx,dy)/110));
+ x.camera={x:inside(x.camera.x+dx*follow,v.halfW,WORLD_W,extra),y:inside(x.camera.y+dy*follow,v.halfH,WORLD_H,extra)};
+}
+// Drawing never decides: it reads the leader already chosen by the last step.
+function proofLeader(){return race.cars.find(c=>c.id===elimCameraId)||ttrEliminationMode.eliminationRanking()[0]||race.player;}
+function proofView(){
+ const x=race?.proof;if(!x?.camera||race.mode!=='elimination'||race.elim.state!=='race'||race.countdown>0)return null;
+ const a=x.before,b=x.camera,u=renderFraction;return {x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u};
+}
+function proofDone(){
+ const x=race?.proof;if(!x||x.sent||!race.finished||race.runtimeFault||!race.careerRecord)return;x.sent=true;
+ window.TTRR45CareerProofs?.finished({ticket:x.ticket,runs:x.full?null:x.runs,ticks:x.ticks,marks:x.marks},race.careerRecord);
+}
+window.TTRRacing=()=>!!race&&!race.finished; // The phone sends nothing in the middle of a race.
+// Only the server's copy without a page may replay. A page somebody is playing on never exposes this.
+if(window.TTR_PAGELESS)window.TTRCareerReplay=Object.freeze({
+ start(ticket){selectedCar=profiles.findIndex(p=>p.id===ticket.car);selectedTrackId=ticket.event.trackId;return selectedCar>=0&&proofStart(ticket);},
+ run(runs){let ticks=0;
+  for(const [n,steer,brake,item] of runs)for(let i=0;i<n;i++){if(race.finished)return {ticks,over:true};proofTick([steer,brake,i?0:item]);ticks++;}
+  if(race.finished&&!race.careerRecord)showResults();
+  return {ticks,over:false};},
+ race:()=>race,runs:()=>race.proof.runs
+});
 function initRace(mode){
+ const ticket=mode==='career'&&window.TTRR45CareerProofs?.ticket(window.TTRCareer?.getEvent(),profiles[selectedCar]?.id,offlineGridCursor);
+ if(ticket&&proofStart(ticket))return;
  const pending=mode==='trial'&&r39Pending;
  if(!pending)return initRaceR39Base(mode);
  r39Pending=null;const C=window.TTRR39Input,rng=C.random(C.seed(pending.track,pending.car));
@@ -1188,6 +1256,7 @@ function initRaceR39Base(mode){
  const modeSettings=window.TTRRaceFlow.modeSettings(mode,cfg,selectedCar,onlineSession,mode==='career'?TTRCareerDifficulty():1);
  const {num,pr,aiFactor,auto}=modeSettings;const careerV2=mode==='career'&&window.TTRCareer?.getEvent()?.careerVersion===2?window.TTRCareer.getEvent():null;if(careerV2?.eventMode==='elimination')mode='elimination';
  lastRaceSettings={num,pr,aiFactor,auto};
+ racedCircuit=true;
  onlineFinishDeadline=0;race={mode,trackId:circuitId,trackIndex:isSeason()?8+Season.ids.indexOf(circuitId):isSofa()?7:isMarket()?6:isGarden()?5:isGarage()?4:isBath()?3:isDesk()?2:isBox()?1:0,cars:[],player:null,pickups:[],oils:[],effects:[],time:0,countdown:3,paused:false,auto,aiFactor,finished:false,pauseOverlay:false,collisionCount:0,lastImpactSound:-10,careerStats:{pickups:0,turbos:0,oils:0,claws:0},careerRecorded:false,careerBoss:mode==='career'&&window.TTRCareer?.getEvent()?.boss===true};
  race.careerV2=careerV2;if(careerV2){race.careerBoss=careerV2.boss;race.careerV2Rounds=[];}SND.setRaceContext(circuitId,race.careerBoss?'careerBoss':mode);
  if(isBox())BR.resetBalls(props);race.environmentEvents=window.TTREnvironmentEvents.create(race,props);if(race.mode!=='online'&&race.mode!=='trial')window.GardenArt?.warmDynamic(race.trackId);if(isBox())race.boxBalls=props.filter(o=>o.movable);
@@ -1279,6 +1348,7 @@ function refreshAudioUI(){const st=SND.status(),el=$('audioStatus');if(el)el.tex
  const mute=$('menuMute');if(mute){mute.textContent=t(st.muted?'audioOff':'audioOn').replace(/^\s*[♫♪]\s*/, '');mute.setAttribute('aria-pressed',String(!st.muted));}const pMute=$('pauseMute');if(pMute){pMute.textContent=t(st.muted?'audioOff':'audioOn');pMute.setAttribute('aria-pressed',String(!st.muted));}}
 function enableSound(){return SND.unlock().then(ok=>{refreshAudioUI();return ok;});}
 function useItem(c){
+ if(race?.proof&&c===race.player&&!race.proof.applying){if(!race.paused&&!race.finished&&race.countdown<=0)race.proof.queued=true;return;}
  if(race?.r39&&c===race.player&&!race.r39.applying){if(!race.paused&&!race.finished&&race.countdown<=0)race.r39.queued=true;return;}
  if(race?.mode==='online'&&c===race.player&&!onlineSession?.host){onlineRequestItem(c);return;}
  const desk=isDesk()&&!isBath(),bath=isBath(),count=(desk||bath)?race?.oils.length||0:0;
@@ -1388,7 +1458,7 @@ function cpuFinishGuard(c,ctl){
  if(reach<limit||outward<-40&&Math.abs(side)<LANE_HALF)return ctl;
  return {...ctl,gas:false,brake:reach>limit+25&&c.speed>180};
 }
-function inputForBase(c){if(race?.r39?.input&&c===race.player)return race.r39.input;const ctl=cpuFinishGuard(c,ttrRaceDrivers.inputFor(c));if(isBath()&&(race.mode==='online'?!onlineSession?.members[c.id]:c!==race.player)&&!c.onBridge){const p=c.routeStableP??c.p;if(p>D.brush.start-.065&&p<D.brush.end+.008)return ctl;}if(c===race.player||race.mode==='online'&&onlineSession?.members[c.id]||isBox()||isGarden()||isMarket()||isSeason()||c.onBridge)return ctl;const p=c.routeStableP??c.p,a=tangent(p+.008);return cpuMilkInput(c,ctl,window.TTREnvironmentEvents.planSurface(c,race,ctl,a,q=>(isSofa()?DR.roadNear(q,p,.045).distance<DR.roadNear(q,p,.045).halfWidth-(c.width||36)*.5-8:nearestTrackWindow(q,points,p,.045).distance<LANE_HALF-(c.width||36)*.5-8)&&!props.some(o=>o.solid&&distance(q,o)<(o.r||20)+30)&&!race.cars.some(o=>o!==c&&!o.done&&!o.eliminated&&distance(q,o)<48)&&!race.oils.some(o=>o.owner!==c.id&&distance(q,o)<(o.r||34)+24)&&(!isBath()||!Bath.wet(q))));}
+function inputForBase(c){const kept=race?.r39?.input||race?.proof?.input;if(kept&&c===race.player)return kept;const ctl=cpuFinishGuard(c,ttrRaceDrivers.inputFor(c));if(isBath()&&(race.mode==='online'?!onlineSession?.members[c.id]:c!==race.player)&&!c.onBridge){const p=c.routeStableP??c.p;if(p>D.brush.start-.065&&p<D.brush.end+.008)return ctl;}if(c===race.player||race.mode==='online'&&onlineSession?.members[c.id]||isBox()||isGarden()||isMarket()||isSeason()||c.onBridge)return ctl;const p=c.routeStableP??c.p,a=tangent(p+.008);return cpuMilkInput(c,ctl,window.TTREnvironmentEvents.planSurface(c,race,ctl,a,q=>(isSofa()?DR.roadNear(q,p,.045).distance<DR.roadNear(q,p,.045).halfWidth-(c.width||36)*.5-8:nearestTrackWindow(q,points,p,.045).distance<LANE_HALF-(c.width||36)*.5-8)&&!props.some(o=>o.solid&&distance(q,o)<(o.r||20)+30)&&!race.cars.some(o=>o!==c&&!o.done&&!o.eliminated&&distance(q,o)<48)&&!race.oils.some(o=>o.owner!==c.id&&distance(q,o)<(o.r||34)+24)&&(!isBath()||!Bath.wet(q))));}
 function bridgeFall(c){const height=isBreakfast()?Base.breakfastHeight(c):0;const result=ttrRaceSafety.bridgeFall(c);if(result!==false&&isBreakfast())c.breakfastFallHeight=height;if(result!==false&&race.mode==='career'&&isBreakfast()&&c.bridgeFallAudit)c.careerBreakfastMisses=(c.careerBreakfastMisses||0)+1;return result;}
 function breakfastMissReturn(c,dt){
  const a=c.bridgeFallAudit;const main=nearestTrack(c,points);a.elapsed+=dt;a.travel=(a.travel||0)+Math.min(40,Math.hypot(c.x-(a.lastX??c.x),c.y-(a.lastY??c.y)));a.lastX=c.x;a.lastY=c.y;
@@ -1764,7 +1834,7 @@ function update(dt,refreshHud=true){clock+=dt;if(!race)return;if(race.mode==='on
  if(perfEnabled)for(const c of race.cars){const m=perfCars[c.id];if(m)perfSyncCounters(c,m);}
  if(race.trialSession)race.trialSession.sample(race.time,isDesk()&&!isBath()&&race.player.deskExitRamp?{...race.player,bridgeExitVisual:.1}:race.player,{discontinuity:race.trialRecovery!==(race.player.shortcutRespawns||0)});race.trialRecovery=race.player.shortcutRespawns||0;
  if(race.tutorial&&r24After()){if(refreshHud)hud();return;}
- if(race.mode==='elimination'){eliminationEvaluate(dt);syncAudio();}
+ if(race.mode==='elimination'){if(race.proof)proofCamera(dt);eliminationEvaluate(dt);syncAudio();}
  else if(race.mode==='online'&&onlineSession?.host){
   const members=onlineSession.members.filter(Boolean);const humans=members.map(m=>race.cars[m.slot]).filter(Boolean);
   if(humans.some(c=>c.done)&&!onlineFinishDeadline)onlineFinishDeadline=race.time+26;
@@ -1774,7 +1844,7 @@ function update(dt,refreshHud=true){clock+=dt;if(!race)return;if(race.mode==='on
  }else if(race.player.done){if(race.mode==='race'||race.mode==='career')window.TTRClassification.freeze(race);race.finished=true;syncAudio();SND.stopMusic();SND.sfx('finish');const completedRace=race;setTimeout(()=>{if(race===completedRace&&race.finished)showResults();},850);}else syncAudio();
  if(refreshHud)hud();
 }
-function showResults(){window.TTRR33Spectator?.hide();const out=ttrRaceResults.showResults();window.TTRR29?.result(race);r28Result();r39Result();if(race?.mode==='career'&&race.finished&&!race.runtimeFault&&!race.r34BackupAttempted){race.r34BackupAttempted=true;setTimeout(()=>{if(!window.TTRR42SyncUI?.enabled())window.TTRR34SyncUI?.run();},0);}return out;}
+function showResults(){window.TTRR33Spectator?.hide();const out=ttrRaceResults.showResults();window.TTRR29?.result(race);r28Result();r39Result();proofDone();if(race?.mode==='career'&&race.finished&&!race.runtimeFault&&!race.r34BackupAttempted){race.r34BackupAttempted=true;setTimeout(()=>{if(!window.TTRR42SyncUI?.enabled())window.TTRR34SyncUI?.run();},0);}return out;}
 const I18N=window.TTRI18N;
 const t=I18N.t;
 const ttrRaceResults=window.TTRRaceResults.create({
@@ -2345,7 +2415,7 @@ function selectCircuit(id){
  resizeTrackBacking();worldInit();
  miniBase=window.TTRMinimapVisuals.createRaceMiniBase(points,(isSofa()||isSeason())?[]:isGarden()?D.shortcuts.map(s=>s.s):shortcutSamples,WORLD_W,WORLD_H,(isGarden()||isMarket()||isSofa()||isSeason())?D.pickupPhases.map(D.point):[]);
  ttrRaceDrivers=window.TTRRaceDrivers.create({getRace:()=>race,getOnlineSession:()=>onlineSession,onlineHostInput,controls,keys,trackPoint,mod,angleDiff,clamp,nearestTrack,points,K,props});ttrEliminationMode=makeEliminationMode();
- camX=WORLD_W/2;camY=WORLD_H/2;preparedCircuitId=next;
+ camX=WORLD_W/2;camY=WORLD_H/2;preparedCircuitId=next;racedCircuit=false;
 }
 let ttrFrameMean=1/60,ttrLowGraphics=false,ttrQualityTimer=0;let perfQuality=1.65;
  const SIM_STEP=1/60;let simDebt=0,simRace=null,simPrevious=new Map(),renderFraction=1,lastHudAt=-Infinity;
@@ -2397,7 +2467,7 @@ function render(){const qualityCap=qualityMode==='low'?1.25:qualityMode==='balan
  // Real follow camera: the circuit extends beyond the mobile viewport.
  // Keep the player just behind centre, giving sight of the upcoming corner.
  const gridLocked=race?.mode==='elimination'&&race.elim.state==='race'&&race.countdown>0;
- const physicalPlayer=race?.mode==='elimination'?(gridLocked?race.player:race.elim.state==='celebration'?race.cars[race.elim.winner]:eliminationCameraLeader()):(window.TTRR33Spectator?.target(race)||race?.player),player=physicalPlayer?visualCar(physicalPlayer):null,playerFalling=!!(player&&player.tableFalling>0);
+ const physicalPlayer=race?.mode==='elimination'?(gridLocked?race.player:race.elim.state==='celebration'?race.cars[race.elim.winner]:race.proof?proofLeader():eliminationCameraLeader()):(window.TTRR33Spectator?.target(race)||race?.player),player=physicalPlayer?visualCar(physicalPlayer):null,playerFalling=!!(player&&player.tableFalling>0);
  const boxLook=isBox()&&physicalPlayer?.boxExitAssist>0?clamp((1.05-physicalPlayer.boxExitAssist)/.55,0,1):1;
  const look=player&&race.countdown<=0&&!playerFalling?(race?.mode==='elimination'?0:85*boxLook):0;
  const groupTarget=race?.mode==='elimination'&&race.elim.state==='race'&&!gridLocked?{x:player.x,y:player.y}:null;
@@ -2405,7 +2475,7 @@ function render(){const qualityCap=qualityMode==='low'?1.25:qualityMode==='balan
  const targetX=pocketCamera?pocketCamera.x:gridLocked?elimGridCamera.x:groupTarget?groupTarget.x:player?player.x+Math.cos(player.a)*look:WORLD_W/2;
  const targetY=pocketCamera?pocketCamera.y:gridLocked?elimGridCamera.y:groupTarget?groupTarget.y:player?player.y+Math.sin(player.a)*look:WORLD_H/2;
  scale=sw<sh?Math.min(.85,Math.max(.60,sh/620)):
-   Math.min(.86,Math.max(.59,Math.min(sw/1140,sh/540)));
+   raceZoom(sw,sh);
  const cameraYScale=window.TTRCameraLab?.factor||1;const halfW=sw/(2*scale),halfH=sh/(2*scale*cameraYScale);
   // Progressive catch-up replaces the old instantaneous follow=1 branch.
   const gapToTarget=Math.hypot(targetX-camX,targetY-camY);
@@ -2416,6 +2486,7 @@ function render(){const qualityCap=qualityMode==='low'?1.25:qualityMode==='balan
  const outerView=playerFalling?105:0;
  camX=halfW>=WORLD_W/2?WORLD_W/2:clamp(camX,halfW-outerView,WORLD_W-halfW+outerView);
  camY=halfH>=WORLD_H/2?WORLD_H/2:clamp(camY,halfH-outerView,WORLD_H-halfH+outerView);
+ const judged=proofView();if(judged){camX=judged.x;camY=judged.y;}
  g.setTransform(dpr*scale,0,0,dpr*scale*cameraYScale,dpr*(sw/2-camX*scale),dpr*(sh/2-camY*scale*cameraYScale));
  const viewLeft=Math.max(0,Math.floor(camX-halfW-60)),viewTop=Math.max(0,Math.floor(camY-halfH-60));
  const viewRight=Math.min(WORLD_W,Math.ceil(camX+halfW+60)),viewBottom=Math.min(WORLD_H,Math.ceil(camY+halfH+60));
@@ -2492,7 +2563,8 @@ function frame(t){
     // Bounded catch-up preserves normal 30/60 Hz timing and avoids runaway CPU load.
     while(simDebt+1e-9>=SIM_STEP&&count<12){
       simPrevious=new Map(race.cars.map(c=>[c.id,{x:c.x,y:c.y,a:c.a,round:race.elim?.round,recovery:c.shortcutRespawns||0,jump:c.jump||0,wheelPhase:c.wheelPhase||0,breakfastArc:isBreakfast()?Base.breakfastVisualArc(c):null,breakfastHeight:isBreakfast()?Base.breakfastRenderHeight(c):0,breakfastAbove:isBreakfast()&&Base.breakfastVisualAbove(c),onBridge:!!c.onBridge,rampEntryVisual:!!c.rampEntryVisual,elevated:!!(c.jump>0||c.bridgeExitVisual>0||c.onBridge||c.rampEntryVisual),falling:!!(c.tableFalling>0)}]));
-      if(race.r39)r39Tick(SIM_STEP);else update(SIM_STEP,false);perfSteps++;measurePerfInput();simDebt=Math.max(0,simDebt-SIM_STEP);count++;
+      if(race.r39)r39Tick(SIM_STEP);else if(race.proof)proofTick();else update(SIM_STEP,false);
+      perfSteps++;measurePerfInput();simDebt=Math.max(0,simDebt-SIM_STEP);count++;
       if(race.finished){resetSim();break;}
     }
     renderFraction=Math.min(1,simDebt/SIM_STEP);

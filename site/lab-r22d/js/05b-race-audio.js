@@ -3,6 +3,7 @@
  * The synthesizer of 05-audio.js stays as the immediate fallback: a voice moves to its recording when the buffer
  * is ready, and simply keeps the synthesizer when the file cannot be downloaded or decoded. */
 (function(root){'use strict';
+ const chance=root.TTRSteadyMath?.random||Math.random; // Its own dice: a sound never moves the random numbers of a race.
  const DIR='assets/audio-gara-r1/',VERSION='r1',FADE=.12,RIVAL_VOICES=3,RIVAL_RANGE=340;
  // Archetype and pitch offset in semitones, from the owner's map: 20 roster cars, then the 6 hidden reserve cars.
  const VOICES=Object.freeze({
@@ -100,7 +101,7 @@
    const at=ctx.currentTime,source=ctx.createBufferSource(),fade=ctx.createGain();stop(v);nodes++;
    source.buffer=buffer;source.loop=true;fade.gain.setValueAtTime(0,at);fade.gain.linearRampToValueAtTime(1,at+FADE);
    source.connect(fade);fade.connect(v.filter);source.onended=()=>{source.disconnect();fade.disconnect();};
-   source.start(at,Math.random()*buffer.duration);v.source=source;v.fade=fade;v.key=name;return true;
+   source.start(at,chance()*buffer.duration);v.source=source;v.fade=fade;v.key=name;return true;
   }
   function chirp(at,intensity){
    const buffer=load('drift_short');if(!buffer||at-chirpAt<SKID.cooldown)return;chirpAt=at;nodes++;
