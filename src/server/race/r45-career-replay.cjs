@@ -81,7 +81,8 @@ const NAMES='const '+['Math','Number','Object','Array','Map','Set','WeakMap','JS
 function scripts(){
  const all=[...read('index.html').matchAll(/<script src="(js\/[^"?]+)/g)].map(m=>m[1]),end=all.indexOf('js/06-game-legacy.js');
  if(all[0]!=='js/steady-math.js'||end<0)throw Error('Unexpected page');
- return [load(all[0]),new vm.Script(NAMES,{filename:'names'}),new vm.Script(CAMERA,{filename:'camera'}),...all.slice(1,end+1).map(load),load('js/08-career-core.js')];
+ const said=(code,filename)=>new vm.Script(code,{filename});
+ return [load(all[0]),said(NAMES,'names'),said(CAMERA,'camera'),...all.slice(1,end+1).map(load),load('js/08-career-core.js')];
 }
 const everyMedal=()=>({version:3,medals:Object.fromEntries(Array.from({length:36},(_,i)=>[
  Math.floor(i/3)+':'+['race','challenge','mastery'][i%3],true])),finishes:0,podiums:0,wins:0,finalWon:false,pendingUnlocks:[]});

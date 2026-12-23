@@ -50,6 +50,7 @@ function proofDone(){
  const x=race?.proof;if(!x||x.sent||!race.finished||race.runtimeFault||!race.careerRecord)return;x.sent=true;
  window.TTRR45CareerProofs?.finished({ticket:x.ticket,runs:x.full?null:x.runs,ticks:x.ticks,marks:x.marks},race.careerRecord);
 }
+window.TTRRacing=()=>!!race&&!race.finished; // The phone sends nothing in the middle of a race.
 // Only the server's copy without a page may replay. A page somebody is playing on never exposes this.
 if(window.TTR_PAGELESS)window.TTRCareerReplay=Object.freeze({
  start(ticket){selectedCar=profiles.findIndex(p=>p.id===ticket.car);selectedTrackId=ticket.event.trackId;return selectedCar>=0&&proofStart(ticket);},

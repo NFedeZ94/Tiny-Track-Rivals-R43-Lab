@@ -15,7 +15,8 @@ const division=r=>r<800?'bronze':r<1000?'silver':r<1200?'gold':r<1500?'platinum'
 const nickname=v=>{if(typeof v!=='string')return null;v=v.normalize('NFKC').trim();return /^[\p{L}\p{N}][\p{L}\p{N} _.-]{1,17}$/u.test(v)?v:null;};
 const fail=s=>{throw Error(s)};const TTL=30*24*60*60*1000;
 function challenge(now){const week=C.weekStart(now);const epoch=Date.parse('1970-01-05T00:00:00Z');const n=Math.floor((Date.parse(week+'T00:00:00Z')-epoch)/604800000);const reward=C.LIVERIES[((n%C.LIVERIES.length)+C.LIVERIES.length)%C.LIVERIES.length];return {week,reward:reward.id,goals:{races:5,podiums:3,clean:2}};}
-function open(filename,{clock=Date.now,verifyReplay=null,licenseBudget=()=>false,trialEnabled=process.env.TTR_R45_TRIAL_SUBMIT==='1',autoEvents=false,proofWorker}={}){
+function open(filename,{clock=Date.now,verifyReplay=null,licenseBudget=()=>false,proofWorker,
+ trialEnabled=process.env.TTR_R45_TRIAL_SUBMIT==='1',autoEvents=false}={}){
  const db=new DatabaseSync(filename);db.exec(`PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=1000;
  CREATE TABLE IF NOT EXISTS pilots(id TEXT PRIMARY KEY,name TEXT NOT NULL,name_key TEXT UNIQUE NOT NULL,recovery TEXT UNIQUE NOT NULL,cosmetic TEXT NOT NULL,save TEXT NOT NULL DEFAULT '{}',revision INTEGER NOT NULL DEFAULT 0,race_rating INTEGER NOT NULL DEFAULT 1000,elim_rating INTEGER NOT NULL DEFAULT 1000);
  CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY,pilot TEXT NOT NULL REFERENCES pilots(id),expires INTEGER NOT NULL);

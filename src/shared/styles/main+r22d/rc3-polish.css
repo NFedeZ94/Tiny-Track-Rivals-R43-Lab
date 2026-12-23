@@ -42,3 +42,13 @@ html body #screen#screen .resultsPanel .menu-row .r28-result-link{position:stati
 html body #retroSettings .rc39s-credits{grid-column:1/3;margin:6px 2px 0;color:#b9b0d8;font:500 10px/1.4 system-ui;
   text-align:left;text-transform:none}
 html body #retroSettings .rc39s-credits a{color:#ffe7a4;text-decoration:underline}
+
+/* CARRIERA ONLINE R1: il mondo segna quello che vale già online; a fine gara lo stato sta accanto ai progressi. */
+html body #careerScreen.c19 .c19-objective.online{border-color:#8fb6ff!important}
+html body #careerScreen.c19 .c19-objective.online b{color:#c3d6ff}
+#careerScreen.c19 .c19-icon[data-icon=globe]{color:#a9c6ff}
+.career-result{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;text-align:left}
+.career-result [data-career-race]{color:#c3d6ff}
+.career-result [data-career-race][data-state=online]{color:#ffe28a}
+/* Medaglie dei circuiti: la lettera senza ombra si legge anche da piccola. */
+#careerScreen.c19 .c19-medal.earned span{text-shadow:none!important}

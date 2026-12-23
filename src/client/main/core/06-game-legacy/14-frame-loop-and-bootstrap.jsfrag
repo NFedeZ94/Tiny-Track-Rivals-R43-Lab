@@ -18,7 +18,8 @@ function frame(t){
     // Bounded catch-up preserves normal 30/60 Hz timing and avoids runaway CPU load.
     while(simDebt+1e-9>=SIM_STEP&&count<12){
       simPrevious=new Map(race.cars.map(c=>[c.id,{x:c.x,y:c.y,a:c.a,round:race.elim?.round,recovery:c.shortcutRespawns||0,jump:c.jump||0,wheelPhase:c.wheelPhase||0,breakfastArc:isBreakfast()?Base.breakfastVisualArc(c):null,breakfastHeight:isBreakfast()?Base.breakfastRenderHeight(c):0,breakfastAbove:isBreakfast()&&Base.breakfastVisualAbove(c),onBridge:!!c.onBridge,rampEntryVisual:!!c.rampEntryVisual,elevated:!!(c.jump>0||c.bridgeExitVisual>0||c.onBridge||c.rampEntryVisual),falling:!!(c.tableFalling>0)}]));
-      if(race.r39)r39Tick(SIM_STEP);else if(race.proof)proofTick();else update(SIM_STEP,false);perfSteps++;measurePerfInput();simDebt=Math.max(0,simDebt-SIM_STEP);count++;
+      if(race.r39)r39Tick(SIM_STEP);else if(race.proof)proofTick();else update(SIM_STEP,false);
+      perfSteps++;measurePerfInput();simDebt=Math.max(0,simDebt-SIM_STEP);count++;
       if(race.finished){resetSim();break;}
     }
     renderFraction=Math.min(1,simDebt/SIM_STEP);
