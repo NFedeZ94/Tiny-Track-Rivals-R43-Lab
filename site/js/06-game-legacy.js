@@ -1199,19 +1199,22 @@ function proofTick(command=null){
 }
 // Elimination judges who has left the screen. The usual camera follows the frames of the phone; this one follows the steps of the race,
 // with the same law, so the server sees the same screen. The drawing then shows exactly this camera.
+const proofInside=(p,half,size,extra=0)=>half>=size/2?size/2:clamp(p,half-extra,size-half+extra);
+function proofGrid(v){return {x:proofInside(elimGridCamera.x,v.halfW,WORLD_W),y:proofInside(elimGridCamera.y,v.halfH,WORLD_H)};}
 function proofCamera(dt){
  const x=race.proof,e=race.elim,v=eliminationViewBounds();
- const inside=(p,half,size,extra=0)=>half>=size/2?size/2:clamp(p,half-extra,size-half+extra);
- if(x.round!==e.round){x.round=e.round;x.camera={x:inside(elimGridCamera.x,v.halfW,WORLD_W),y:inside(elimGridCamera.y,v.halfH,WORLD_H)};}
+ if(x.round!==e.round){x.round=e.round;x.camera=proofGrid(v);}
  x.before=x.camera;if(e.state!=='race')return;
- const lead=eliminationCameraLeader(),falling=lead.tableFalling>0,extra=falling?105:0,dx=lead.x-x.camera.x,dy=lead.y-x.camera.y;
+ const lead=eliminationCameraLeader(),falling=lead.tableFalling>0,extra=falling?105:0;
+ const at=isBox()&&BR.cameraPose(lead)||lead,dx=at.x-x.camera.x,dy=at.y-x.camera.y; // Under the billiard table it travels to the exit pocket.
  const follow=falling?.23:1-Math.exp(-dt*Math.min(15,9+Math.hypot(dx,dy)/110));
- x.camera={x:inside(x.camera.x+dx*follow,v.halfW,WORLD_W,extra),y:inside(x.camera.y+dy*follow,v.halfH,WORLD_H,extra)};
+ x.camera={x:proofInside(x.camera.x+dx*follow,v.halfW,WORLD_W,extra),y:proofInside(x.camera.y+dy*follow,v.halfH,WORLD_H,extra)};
 }
 // Drawing never decides: it reads the leader already chosen by the last step.
 function proofLeader(){return race.cars.find(c=>c.id===elimCameraId)||ttrEliminationMode.eliminationRanking()[0]||race.player;}
 function proofView(){
- const x=race?.proof;if(!x?.camera||race.mode!=='elimination'||race.elim.state!=='race'||race.countdown>0)return null;
+ const x=race?.proof;if(!x||race.mode!=='elimination'||race.elim.state!=='race'||race.countdown>0)return null;
+ if(x.round!==race.elim.round)return proofGrid(eliminationViewBounds()); // Green light: the first step of this round is still to come.
  const a=x.before,b=x.camera,u=renderFraction;return {x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u};
 }
 function proofDone(){
