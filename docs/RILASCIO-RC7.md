@@ -3,9 +3,10 @@
 Stato: **pronto, non pubblicato**. Lo pubblica il proprietario cambiando il ramo su Altare; Claude non ha accesso ad Altare.
 Contiene tutto RC3, RC4, RC5 e RC6: chi ha ancora RC2 può passare direttamente a RC7.
 
-- **Ramo sorgente:** `ttr-carriera-online-rc7`, sopra `ttr-dpad-rc6` (`1532d7d`).
-- **Ramo per Altare:** `deploy-r45-clean-rc7`, genitore `deploy-r45-clean-rc6` (`5b737e9`). Uguale a `build/runtime`.
-- **Rispetto a RC6:** cambiano il sito e il server dei profili. Protocollo online, motore delle gare online, account e formato dei dati: uguali.
+- **Ramo sorgente:** `ttr-carriera-online-rc7`, sopra `ttr-dpad-rc6` (`1532d7d`). CI GitHub run 51433922376 verde sul commit `8fcd23d`.
+- **Ramo per Altare:** `deploy-r45-clean-rc7`, genitore `deploy-r45-clean-rc6` (`5b737e9`). 2307 file, uguali a `build/runtime`.
+- **Rispetto a RC6:** 3 file nuovi e 23 modificati: 20 in `site/`, 4 in `cloud/`, 2 in `race/`. Protocollo online, motore delle gare online,
+  `start.cjs`, account e formato dei dati: uguali.
 
 ## Cosa cambia rispetto a RC6
 
@@ -55,6 +56,10 @@ telefono.
   (JavaScriptCore, qui dentro Bun): uguali bit per bit.
 - **Percorso del giocatore** con gateway locale e account sintetici: gara vinta con un dito simulato sul D-pad, valida online in 5,1 s, Aero R nel garage;
   eliminazione vinta senza rete, inviata al ritorno; gara vinta senza profilo, valida dopo la registrazione.
+- **Auto vinta usata online:** Enduro SP vinta in Carriera compare in sala, si sceglie e corre in una gara online con un secondo pilota
+  sintetico.
+- **Stessi dati fra RC6, RC7 e di nuovo RC6:** profilo e auto valide online conservati. Server spento a metà controllo: al riavvio il controllo
+  riparte e si conclude.
 - **Server con le variabili di Altare:** due gare convalidate in circa 6 s; memoria da 112 a 220 MB durante il controllo.
 - **Aggiornamento da RC6** con copia offline: medaglie conservate. Gara vinta con il server spento: ancora in attesa dopo aver chiuso e
   riaperto il gioco.
