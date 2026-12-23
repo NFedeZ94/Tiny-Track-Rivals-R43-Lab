@@ -1,8 +1,9 @@
 'use strict';
 // One replay worker. Ordinary career rules, not license groups. Client claims never award progress.
 const {createHash}=require('node:crypto'),{Worker}=require('node:worker_threads'),path=require('node:path');
-const {C,owned}=require('./r45-ownership.cjs'),P=require('./r45-career-proof-policy.cjs'),{validTrace}=require('./r45-license-rules.cjs'),{seed}=require('./r45-career-proof-seed.js');
-const LIMIT=360,PER_HOUR=12,MAX_BYTES=240000;
+const {C,owned}=require('./r45-ownership.cjs'),P=require('./r45-career-proof-policy.cjs'),{validTrace}=require('./r45-license-rules.cjs'),{seed,online}=require('./r45-career-proof-seed.js');
+const Online=require('./r45-career-online.cjs'),{validRuns,validView}=require('../../race/r45-career-replay.cjs');
+const LIMIT=360,PER_HOUR=12,MAX_BYTES=240000,TRIES=3,UUID=/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 function install({db,q,run,tx,clock,requireAuth,social,canRun=()=>false,moderation=null,trialEvents=null,trialEnabled=false,TRACKS=new Set(),CARS=new Set(),workerFile=path.resolve(__dirname,'../../race/r45-career-proof-worker.cjs')}){
  db.exec(`CREATE TABLE IF NOT EXISTS r45_career_proofs(id TEXT NOT NULL,pilot TEXT NOT NULL REFERENCES pilots(id),digest TEXT NOT NULL,config TEXT NOT NULL,seed INTEGER NOT NULL,created INTEGER NOT NULL,status TEXT NOT NULL,trace TEXT,result TEXT,PRIMARY KEY(pilot,id),UNIQUE(pilot,digest));CREATE INDEX IF NOT EXISTS r45_career_proofs_status ON r45_career_proofs(status,created);UPDATE r45_career_proofs SET status='pending' WHERE status='running';`);
  let active=null,closed=false;
@@ -10,7 +11,35 @@ function install({db,q,run,tx,clock,requireAuth,social,canRun=()=>false,moderati
  const view=(pilot,row)=>{const result=row.result?JSON.parse(row.result):null;if(result)delete result.automationReview;return {id:row.id,status:row.status,result,...state(pilot)};};
  const fail=()=>{throw Error('Richiesta non valida');};
  function status(t,{id}={}){const p=requireAuth(t);if(typeof id!=='string'||id.length>80)fail();const row=q('SELECT id,status,result FROM r45_career_proofs WHERE pilot=? AND id=?',p,id);return row?view(p,row):{id,status:'missing'};}
- function submit(t,{id,index,boss,car,trace}={}){const p=requireAuth(t);if(typeof id!=='string'||!/^[a-f0-9-]{36}$/i.test(id)||!Number.isInteger(index)||typeof boss!=='boolean'||typeof car!=='string'||!validTrace(trace))fail();const raw=JSON.stringify(trace);if(Buffer.byteLength(raw)>MAX_BYTES)fail();const digest=createHash('sha256').update(JSON.stringify([index,boss,car,trace])).digest('hex');return tx(()=>{
+ // The Career of today: the phone sends its commands only. Seed, rules, prerequisites and medals are all worked out here.
+ function submitOnline(t,{id,index,boss,car,view:screen,device=null,trace}={}){
+  const p=requireAuth(t);
+  if(typeof id!=='string'||!UUID.test(id)||!Number.isInteger(index)||typeof boss!=='boolean'||typeof car!=='string')fail();
+  if(!validView(screen)||!validRuns(trace)||device!==null&&!(typeof device==='string'&&UUID.test(device)))fail();
+  const raw=JSON.stringify(trace);if(Buffer.byteLength(raw)>MAX_BYTES)fail();
+  const digest=createHash('sha256').update(JSON.stringify([2,id,index,boss,car,screen.w,screen.h,device,trace])).digest('hex');
+  return tx(()=>{
+   const previous=q('SELECT id,digest,status,result FROM r45_career_proofs WHERE pilot=? AND id=?',p,id);
+   if(previous){if(previous.digest!==digest)fail();return view(p,previous);}
+   if(social.flags().maintenance)return {id,status:'busy'};
+   const prior=state(p).state,config=Online.configFor(prior,{index,boss,car,view:screen});
+   if(!config)return {id,status:'prerequisite',...state(p)};
+   if(Online.complete(prior,config))return {id,status:'already_certified',...state(p)};
+   // Races won before having a profile belong to the first profile that sends one from that phone.
+   const owner=device&&q("SELECT pilot FROM r45_career_proofs WHERE json_extract(config,'$.device')=? LIMIT 1",device);
+   if(owner&&owner.pilot!==p)return {id,status:'other_pilot'};
+   if(crowded(p))return {id,status:'busy'};
+   run("INSERT INTO r45_career_proofs VALUES(?,?,?,?,?,?,'pending',?,NULL)",id,p,digest,JSON.stringify(device?{...config,device}:config),
+    online(device?'device:'+device:p,config,id),clock(),raw);
+   return {id,status:'pending'};
+  });
+ }
+ function crowded(p){
+  const waiting=q("SELECT count(*) n FROM r45_career_proofs WHERE status IN ('pending','running')").n;
+  const mine=q("SELECT 1 FROM r45_career_proofs WHERE pilot=? AND status IN ('pending','running')",p);
+  return waiting>=LIMIT||!!mine||q('SELECT count(*) n FROM r45_career_proofs WHERE pilot=? AND created>?',p,clock()-3600000).n>=PER_HOUR;
+ }
+ function submit(t,body={}){if(body?.version===2)return submitOnline(t,body);const {id,index,boss,car,trace}=body;const p=requireAuth(t);if(typeof id!=='string'||!/^[a-f0-9-]{36}$/i.test(id)||!Number.isInteger(index)||typeof boss!=='boolean'||typeof car!=='string'||!validTrace(trace))fail();const raw=JSON.stringify(trace);if(Buffer.byteLength(raw)>MAX_BYTES)fail();const digest=createHash('sha256').update(JSON.stringify([index,boss,car,trace])).digest('hex');return tx(()=>{
   const previous=q('SELECT id,digest,status,result FROM r45_career_proofs WHERE pilot=? AND id=?',p,id);if(previous){if(previous.digest!==digest)fail();return view(p,previous);}
   const dup=q('SELECT id,status,result FROM r45_career_proofs WHERE pilot=? AND digest=?',p,digest);if(dup)return {...view(p,dup),id};
   if(social.flags().maintenance)return {id,status:'busy'};
@@ -28,12 +57,19 @@ function install({db,q,run,tx,clock,requireAuth,social,canRun=()=>false,moderati
  });}
  function settleTrial(live,result){const cfg=JSON.parse(live.config),ok=result?.valid===true&&result.version===cfg.version&&result.track===cfg.track&&result.car===cfg.car&&Number.isSafeInteger(result.ms)&&result.ms>0&&result.ms<=600000&&owned(state(live.pilot).state).includes(cfg.car)&&(cfg.event===null||result.event===cfg.event);const participationBefore=cfg.event!==null&&q('SELECT 1 FROM r45_chests WHERE pilot=? AND source=?',live.pilot,'trial:'+cfg.event+':participation');let updated=false;if(ok){if(cfg.event!==null)updated=trialEvents.recordInside(cfg.event,live.pilot,result,live.created);else updated=!!run('INSERT INTO ghosts VALUES(?,?,?,?,?,?,?) ON CONFLICT(pilot,track,car,version) DO UPDATE SET ms=excluded.ms,digest=excluded.digest,bytes=excluded.bytes WHERE excluded.ms<ghosts.ms',live.pilot,cfg.track,cfg.car,cfg.version,result.ms,live.digest,Buffer.alloc(0)).changes;if(result.automation?.mode==='review_only'&&moderation)try{moderation.record({pilot:live.pilot,source:'trial',race:live.id,track:cfg.track,review:result.automation});}catch(e){console.warn('[TTR] trial review storage failed');}}
  run('UPDATE r45_career_proofs SET status=?,trace=NULL,result=? WHERE pilot=? AND id=?',ok?'verified':'rejected',JSON.stringify({accepted:ok,record:updated,ms:ok?result.ms:null,participationQualified:!!(ok&&!participationBefore&&cfg.event!==null&&q('SELECT 1 FROM r45_chests WHERE pilot=? AND source=?',live.pilot,'trial:'+cfg.event+':participation')),reason:ok?null:result?.reason||'invalid_replay'}),live.pilot,live.id);}
- function settle(row,result){return tx(()=>{const live=q('SELECT * FROM r45_career_proofs WHERE pilot=? AND id=?',row.pilot,row.id);if(!live||live.status!=='running')return;if(JSON.parse(live.config).kind==='trial')return settleTrial(live,result);const prior=state(live.pilot),config=JSON.parse(live.config),out=result?.valid===true?P.award(C,prior.state,config,result.record):{accepted:false,reason:result?.reason||'invalid_replay'};let revision=prior.revision;
+ function settle(row,result){return tx(()=>{const live=q('SELECT * FROM r45_career_proofs WHERE pilot=? AND id=?',row.pilot,row.id);if(!live||live.status!=='running')return;if(JSON.parse(live.config).kind==='trial')return settleTrial(live,result);const prior=state(live.pilot),config=JSON.parse(live.config),award=config.careerVersion===2?Online.award:P.award.bind(null,C),out=result?.valid===true?award(prior.state,config,result.record):{accepted:false,reason:result?.reason||'invalid_replay'};let revision=prior.revision;
   if(out.accepted&&out.changed){revision++;run('INSERT INTO certified_career VALUES(?,?,?) ON CONFLICT(pilot) DO UPDATE SET state=excluded.state,revision=excluded.revision',live.pilot,JSON.stringify(out.state),revision);}
   if(out.accepted&&result?.automation?.mode==='review_only'&&moderation)try{moderation.record({pilot:live.pilot,source:'career',race:live.id,track:config.trackId,review:result.automation});}catch(e){console.warn('[TTR] career review storage failed');}
   run('UPDATE r45_career_proofs SET status=?,trace=NULL,result=? WHERE pilot=? AND id=?',out.accepted?'verified':'rejected',JSON.stringify({accepted:!!out.accepted,reason:out.reason||null,revision,newMedals:out.newMedals||[],newUnlocks:out.newUnlocks||[],unlockedCars:owned(out.state||prior.state),ticks:result?.ticks??null,automationReview:result?.automation?.mode==='review_only'?result.automation:null}),live.pilot,live.id);
  });}
- async function pump(){if(closed||active||!canRun())return false;const row=q("SELECT * FROM r45_career_proofs WHERE status='pending' ORDER BY created,id LIMIT 1");if(!row)return false;run("UPDATE r45_career_proofs SET status='running' WHERE pilot=? AND id=?",row.pilot,row.id);let w,timer,watch;try{w=new Worker(workerFile,{workerData:{job:{config:JSON.parse(row.config),seed:row.seed,trace:JSON.parse(row.trace)}},resourceLimits:{maxOldGenerationSizeMb:128}});active=w;const result=await new Promise((resolve,reject)=>{timer=setTimeout(()=>reject(Error('timeout')),60000);watch=setInterval(()=>{if(!canRun())reject(Error('deferred'));},500);w.once('message',resolve);w.once('error',reject);w.once('exit',c=>reject(Error('exit '+c)));});settle(row,result);}catch(e){if(!closed){if(e.message==='deferred')run("UPDATE r45_career_proofs SET status='pending' WHERE pilot=? AND id=?",row.pilot,row.id);else run("UPDATE r45_career_proofs SET status='failed',trace=NULL,result=? WHERE pilot=? AND id=?",JSON.stringify({accepted:false,reason:'worker_error'}),row.pilot,row.id);}}finally{clearTimeout(timer);clearInterval(watch);if(w)await w.terminate();active=null;}return true;}
+ async function pump(){if(closed||active||!canRun())return false;const row=q("SELECT * FROM r45_career_proofs WHERE status='pending' ORDER BY created,id LIMIT 1");if(!row)return false;run("UPDATE r45_career_proofs SET status='running' WHERE pilot=? AND id=?",row.pilot,row.id);let w,timer,watch;try{w=new Worker(workerFile,{workerData:{job:{config:JSON.parse(row.config),seed:row.seed,trace:JSON.parse(row.trace)}},resourceLimits:{maxOldGenerationSizeMb:128}});active=w;const result=await new Promise((resolve,reject)=>{timer=setTimeout(()=>reject(Error('timeout')),180000);watch=setInterval(()=>{if(!canRun())reject(Error('deferred'));},500);w.once('message',resolve);w.once('error',reject);w.once('exit',c=>reject(Error('exit '+c)));});settle(row,result);}catch(e){if(!closed){if(e.message==='deferred')run("UPDATE r45_career_proofs SET status='pending' WHERE pilot=? AND id=?",row.pilot,row.id);else retry(row);}}finally{clearTimeout(timer);clearInterval(watch);if(w)await w.terminate();active=null;}return true;}
+ // A slow or restarted server must not cost a won race: it is replayed again, three times at most.
+ function retry(row){
+  const tries=(row.result&&JSON.parse(row.result).tries||0)+1;
+  if(tries<TRIES)run("UPDATE r45_career_proofs SET status='pending',result=? WHERE pilot=? AND id=?",JSON.stringify({tries}),row.pilot,row.id);
+  else run("UPDATE r45_career_proofs SET status='failed',trace=NULL,result=? WHERE pilot=? AND id=?",
+   JSON.stringify({accepted:false,reason:'worker_error'}),row.pilot,row.id);
+ }
  async function close(){closed=true;if(active)await active.terminate();}
  return {submit,submitTrial,status,pump,close};
 }

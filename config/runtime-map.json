@@ -703,7 +703,7 @@
       "bytes": 1796
     },
     {
-      "source": "src/server/cloud/server-foundation/r45-career-proof-seed.js",
+      "source": "src/shared/modes/main+cloud/r45-career-proof-seed.js",
       "target": "cloud/server-foundation/r45-career-proof-seed.js",
       "mode": "100644",
       "sha256": "67a10658409a7e798736eaa90f2745bb2c5babe78107108ed91cafc3b354a027",
@@ -6642,7 +6642,7 @@
       "bytes": 6750
     },
     {
-      "source": "src/client/main/modes/r45-career-proof-seed.js",
+      "source": "src/shared/modes/main+cloud/r45-career-proof-seed.js",
       "target": "site/js/r45-career-proof-seed.js",
       "mode": "100644",
       "sha256": "67a10658409a7e798736eaa90f2745bb2c5babe78107108ed91cafc3b354a027",
@@ -16540,6 +16540,13 @@
       "mode": "100644",
       "sha256": "98fd5f2723cdffa5189145fb54e9bb8700135232645b176004c8d8d3c5ebbf50",
       "bytes": 5900
+    },
+    {
+      "source": "src/server/cloud/server-foundation/r45-career-online.cjs",
+      "target": "cloud/server-foundation/r45-career-online.cjs",
+      "mode": "100644",
+      "sha256": "c2757e639fbeb09f8ed3e5821c2586ed81fd35ad2e7f96fb4c70fda8fef6cf4a",
+      "bytes": 1990
     }
   ],
   "baselineRevision": "FASE1-race-server-modules",
