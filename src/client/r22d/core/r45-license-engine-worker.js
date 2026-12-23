@@ -6214,11 +6214,21 @@ function step(steer,brake,useItem){
  api.input(0,{steer,gas:true,brake});if(useItem)api.item(0);if(api.step(1)!==1)return false;
  const prev=trace.at(-1);if(prev&&prev[0]<120&&prev[1]===steer&&prev[2]===+brake&&!useItem&&!prev[3])prev[0]++;else trace.push([1,steer,+brake,+useItem]);ticks++;return true;
 }
-function snapshot(){const s=api.state();s.inputAcks=Array.from({length:cfg.racers},(_,i)=>i===0?seq:-1);nativeSend({type:'snapshot',state:s});return s;}
+// D-PAD R2. A proof holds only full commands (-1, 0, +1): partial steering becomes full pulses with the same average, 60 a second.
+// The proof stores the pulses really applied, so the server replays the same race with its unchanged rules.
+let rest=0;
+function pulse(steer){
+ if(trace.length>15000)steer=Math.abs(steer)<.5?0:Math.sign(steer); // Far from the 18000 entries a proof may hold.
+ if(Number.isInteger(steer)){rest=0;return steer;}
+ rest+=steer;const out=rest>=.5?1:rest<=-.5?-1:0;rest-=out;return out;
+}
+// The picture follows the steering asked for, not the single pulse.
+function snapshot(){const s=api.state();if(!done)s.cars[0].st=ctl.steer;
+ s.inputAcks=Array.from({length:cfg.racers},(_,i)=>i===0?seq:-1);nativeSend({type:'snapshot',state:s});return s;}
 function finish(){if(done)return;done=true;if(timer!==null)nativeClearInterval(timer);const s=snapshot(),record=trial?api.trialResult():api.careerResult();nativeSend({type:'finish',time:s.time,results:api.results()});nativeSend({type:'license_receipt',id:ticket.id,record,trace:record?trace:null,ticks});}
-function updateReal(){if(done)return;const now=nativeNow();debt=Math.min(250,debt+Math.max(0,now-last));last=now;let n=Math.min(8,Math.floor(debt/(1000/60)));while(n--&&ticks<54000){debt-=1000/60;if(!step(ctl.steer,ctl.brake,item)){finish();return;}item=false;if(ticks%3===0){const s=snapshot();if(s.finished){finish();return;}}}if(ticks>=54000){finish();}}
+function updateReal(){if(done)return;const now=nativeNow();debt=Math.min(250,debt+Math.max(0,now-last));last=now;let n=Math.min(8,Math.floor(debt/(1000/60)));while(n--&&ticks<54000){debt-=1000/60;if(!step(pulse(ctl.steer),ctl.brake,item)){finish();return;}item=false;if(ticks%3===0){const s=snapshot();if(s.finished){finish();return;}}}if(ticks>=54000){finish();}}
 nativeListen('message',e=>{const d=e.data;if(!d||done)return;
- if(d.type==='input'){ctl={steer:[-1,0,1].includes(d.steer)?d.steer:0,brake:!!d.brake};seq=d.seq;}
+ if(d.type==='input'){ctl={steer:Number.isFinite(d.steer)?Math.max(-1,Math.min(1,(Math.round(d.steer*8)||0)/8)):0,brake:!!d.brake};seq=d.seq;}
  if(d.type==='action'&&d.action==='item'){item=true;nativeSend({type:'action_ack',id:d.id,ok:true});}
  if(d.type==='ping')nativeSend({type:'pong',seq:d.seq});
  if(d.type==='snapshot_resync')snapshot();

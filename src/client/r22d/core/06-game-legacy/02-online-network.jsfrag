@@ -6,7 +6,7 @@ let onlineSocket=null,onlineSession=null,onlineRemoteInputs={},onlineLatest=null
 // v0.13.6.37: client-side VISUAL prediction and timestamped snapshot interpolation.
 // Authoritative results, collision, pickups, lap count and respawn are server-owned.
 // Requires the full-authoritative-153 capability on /ws-beta.
-const TTR_NET={inputIntervalMs:50,snapshotIntervalMs:50};
+const TTR_NET={inputIntervalMs:50,steerIntervalMs:40,snapshotIntervalMs:50};
 const Net=window.TTROnlineNet;
 let onlineTimeline=Net.timeline(),onlineInputHistory=[],onlineResumeTimer=null,onlineResumeUntil=0,onlineLastReport=null;
 let onlineLastInputSignature='',onlineNetStats={},onlineLastMessage=0,onlineResumeMs=45000,onlineLastServerRelease=null;
@@ -156,7 +156,7 @@ function onlineEnsureConnection(){
 window.TTRR45LocalLicenseStart=function(p){
  const ticket=p?.localLicense,cfg=ticket?.config;if(!cfg||!Number.isInteger(ticket.seed)||typeof ticket.id!=='string'||!(cfg.kind==='trial'?cfg.racers===1:[2,4,6,8].includes(cfg.racers))||!ONLINE_TRACKS.includes(cfg.trackId)||!profiles.some(x=>x.id===cfg.car))return false;
  onlineCloseConnection();$('onlineModal').hidden=false;onlineStatus('Preparazione prova licenza locale…');
- const worker=new Worker(new URL('js/r45-license-engine-worker.js?v=r45rc6',location.href));let closed=false;
+ const worker=new Worker(new URL('js/r45-license-engine-worker.js?v=r45crc6',location.href));let closed=false;
  const sock={localLicense:true,readyState:WebSocket.OPEN,bufferedAmount:0,send:raw=>{if(!closed)worker.postMessage(JSON.parse(raw));},close:()=>{closed=true;sock.readyState=WebSocket.CLOSED;worker.terminate();}};
  onlineSocket=sock;onlineEnvironmentSupported=true;onlinePingSupported=false;onlineLastMessage=Date.now();
  const fail=msg=>{if(onlineSocket!==sock)return;onlineCloseConnection();mainMenu();$('onlineModal').hidden=false;onlineStatus(msg);};
@@ -284,10 +284,7 @@ function onlineResume(e){
  };sock.onclose=e=>{clearTimeout(timeout);if(onlineSocket===sock)onlineResume(e);};sock.onerror=()=>{};
  },650);
 }
-function onlineLocalInput(){
- const steer=(controls.right||keyDown('right')?1:0)-(controls.left||keyDown('left')?1:0);
- return {steer,gas:true,brake:!!(controls.brake||keyDown('brake'))};
-}
+function onlineLocalInput(){return {steer:ttrSteerInput(),gas:true,brake:!!(controls.brake||keyDown('brake'))};}
 function onlineHostInput(c){
  if(!onlineSession?.members[c.id])return null; // vacant slot => CPU
  const v=onlineRemoteInputs[c.id];
@@ -295,12 +292,16 @@ function onlineHostInput(c){
 }
 // Send steering changes at the INPUT EVENT rather than waiting for a future frame.
 // Periodic refresh at 25Hz also recovers when a touch or packet is lost.
+// Small D-pad corrections leave at most 25 times a second (the server closes above 120 messages); reversals,
+// full lock, letting go and the brake never wait.
 function onlineGuestSendInput(change=false){
  if(onlineResumeUntil||!race||race.mode!=='online'||!onlineSession||!onlineSession.allLoaded||onlineSession.host||race.finished||!onlineSocket||onlineSocket.readyState!==WebSocket.OPEN)return;
  const now=performance.now(),input=onlineLocalInput();
- const sig=`${input.steer}|${+input.gas}|${+input.brake}`;
- if(change){if(sig===onlineLastInputSignature)return;}
- else if(sig===onlineLastInputSignature&&now-onlineLastSend<TTR_NET.inputIntervalMs)return;
+ const sig=`${input.steer}|${+input.gas}|${+input.brake}`,waited=now-onlineLastSend;
+ if(sig===onlineLastInputSignature){if(change||waited<TTR_NET.inputIntervalMs)return;}
+ else{const [steer,,brake]=onlineLastInputSignature.split('|').map(Number);
+  const small=steer*input.steer>0&&Math.abs(input.steer)<1&&Math.abs(input.steer-steer)<.5&&brake===+input.brake;
+  if(small&&waited<TTR_NET.steerIntervalMs)return;}
  if(onlineSocket.bufferedAmount>4096){onlineNetStats.inputBackpressure=(onlineNetStats.inputBackpressure||0)+1;return;}onlineLastSend=now;onlineLastInputSignature=sig;const seq=++onlineInputSeq;onlineInputHistory.push({seq,at:now,ctl:input});if(onlineInputHistory.length>180)onlineInputHistory.shift();onlineNetStats.inputs++;onlineSend({type:'input',seq,...input});
 }
 function onlineApplySnapshot(state){

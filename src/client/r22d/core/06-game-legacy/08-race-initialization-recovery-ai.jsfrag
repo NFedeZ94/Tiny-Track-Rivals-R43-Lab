@@ -31,6 +31,8 @@ function initRace(mode){
  if(mode==='online'&&onlineSession?.r35Event?.pure)race.pickups.length=0;
  for(const k of Object.keys(controls))controls[k]=false;
  $('loadingTrack').hidden=true;$('pauseOverlay').hidden=true;$('screen').hidden=true;$('screen').style.display='none';$('hud').style.display='block';$('controls').style.display='flex';$('hint').classList.remove('show');
+ // Real online races are competitive: D-pad only, like the school opened from the online rules. Certified local races follow the choice.
+ race.competitive=mode==='online'&&!onlineSocket?.localLicense||!!race.tutorial?.dpad;ttrRaceControls();
  if(mode==='elimination'){elimBanner.style.display='none';refreshEliminationBoard();}else hideEliminationUI();
  if(mode==='online'){$('pauseBtn').textContent='ESCI';$('pauseBtn').setAttribute('aria-label','Esci dalla gara online');}else{$('pauseBtn').textContent='Ⅱ';$('pauseBtn').setAttribute('aria-label','Pausa');}
  $('position').parentElement.querySelector('small').textContent=mode==='elimination'?'IN PISTA':t('position');

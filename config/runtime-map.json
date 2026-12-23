@@ -16511,6 +16511,20 @@
       "mode": "100644",
       "sha256": "d3d69df4db7bd93b568af9cbc901a9ac00bf17a8f98b9229787bd6023cc4d665",
       "bytes": 3394
+    },
+    {
+      "source": "src/shared/core/main+r22d/touch-steering.js",
+      "target": "site/js/touch-steering.js",
+      "mode": "100644",
+      "sha256": "d7d6e1291c6b1ee75606d429f7514632af57a642cd2d5a62a06254048b8659a0",
+      "bytes": 2202
+    },
+    {
+      "source": "src/shared/core/main+r22d/touch-steering.js",
+      "target": "site/lab-r22d/js/touch-steering.js",
+      "mode": "100644",
+      "sha256": "d7d6e1291c6b1ee75606d429f7514632af57a642cd2d5a62a06254048b8659a0",
+      "bytes": 2202
     }
   ],
   "baselineRevision": "FASE1-race-server-modules",

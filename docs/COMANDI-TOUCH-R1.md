@@ -1,6 +1,6 @@
 # Comandi touch R1: Frecce o D-pad
 
-Stato: **DA_DECIDERE**. È una proposta su un ramo dedicato: nessun merge, nessun deploy, Altare non toccato.
+Stato: **superato in parte da `DPAD-PROGRESSIVO-R2.md`** (RC6): ora il D-pad è di serie e progressivo, le frecce valgono solo offline. Questo documento resta per la storia della R1.
 
 Base: FASE 4B approvata, `ttr-clean-fase4b` (`afe74df9088fa6ae7071f111e4b83203e625da90`).
 

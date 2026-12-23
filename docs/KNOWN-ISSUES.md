@@ -62,6 +62,17 @@ F01 **prima di aprire le gare classificate al pubblico, e comunque prima di
 qualunque rilascio che le abiliti**. La presente documentazione non autorizza
 la correzione, una modifica ai TTL, la rimozione dell'outbox o un deploy.
 
+## F03 — Carriera con account: il server respinge le prove
+
+**NON CORRETTO, trovato il 23/12/2026 preparando RC6. DA DECIDERE dal proprietario.**
+
+- **Cosa succede.** Con un account, la Carriera gira nel motore locale `r45-license-engine-worker.js`. A fine gara il server rigioca i comandi con il proprio motore (`src/server/race/engine`). Nelle gare con avversari i due motori non danno la stessa gara: la prova risulta `unfinished` e viene respinta.
+- **Effetto per il giocatore.** Medaglie e vetture restano solo sul telefono. Online il server ammette solo le vetture certificate, quindi restano le quattro iniziali. Vale anche per le licenze online.
+- **Causa.** Il motore locale contiene versioni più vecchie di 9 moduli su 38 (`01-core`, `06-game-legacy`, `07c`, `07d`, `07e`, `09d`, `16b`, `27b`, `30b`): la CPU guida in modo diverso già al primo decimo di secondo.
+- **Da quando.** Prima di RC1: i file coinvolti sono identici dalla FASE 4A. Non dipende dal comando usato né dal D-pad.
+- **Prove.** Stessi comandi ai due motori: prova a tempo in solitaria identica su 12 circuiti su 12; Carriera diversa su 12 su 12. Percorso completo in Chromium con gateway locale e account sintetico, su RC5 con le frecce: gara vinta, prova inviata, verdetto `rejected`.
+- **Correzione proposta.** Rigenerare il motore locale dai moduli del server con uno script, e aggiungere un test che li confronti a ogni build. Le prove in sospeso oggi vengono comunque respinte: non c'è nulla da perdere. Gli avversari della Carriera diventano gli stessi delle gare online.
+
 ## Altri limiti e decisioni
 
 | Origine | Problema/limite | Stato |

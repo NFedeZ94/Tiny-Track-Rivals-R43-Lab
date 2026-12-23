@@ -12,6 +12,13 @@ const lessons=Object.freeze([
  ['limits','LIMITI DEL CIRCUITO','Non tagliare le curve. Il salto autorizzato è una scorciatoia; fuori percorso puoi perdere velocità o essere riposizionato.'],
  ['lap','GIRO FINALE','Completa un giro valido contro le CPU. Il giro inizia al prossimo passaggio sul traguardo.']
 ].map(([id,title,copy])=>Object.freeze({id,title,copy})));
+// The same lessons explained for the progressive D-pad.
+const dpadLessons=Object.freeze({
+ steer:{id:'steer-dpad',title:'COMANDI',
+  copy:'L’auto accelera da sola. Sposta il pollice sul D-pad: più lo sposti, più l’auto sterza. Prova entrambe le direzioni.'},
+ curve:{id:'curve-dpad',title:'TRAIETTORIA',
+  copy:'Anticipa la curva: sposta poco il pollice se è larga, di più se è stretta. Rimani tra i cordoli e percorri un tratto di pista.'}
+});
 function newTutorial(){return {index:0,passed:[],skipped:[],left:false,right:false,distance:0,phase:null,lapStart:null,complete:false};}
 function advance(s,passed=true){if(s.complete)return false;const id=lessons[s.index].id;(passed?s.passed:s.skipped).push(id);s.index++;s.left=s.right=false;s.distance=0;s.phase=null;s.lapStart=null;s.complete=s.index===lessons.length;return true;}
 function event(s,e){if(!s||s.complete)return false;const id=lessons[s.index].id;
@@ -30,4 +37,4 @@ function newRace(s){s.previousSpeed=null;s.phase=null;s.distance=0;s.lapStart=nu
 function nickname(v){const n=String(v??'').normalize('NFKC').trim();return /^[\p{L}\p{N}][\p{L}\p{N} _.-]{1,17}$/u.test(n)&&Array.from(n).length<=18?n:null;}
 function pickOptions(ids,previous,random=Math.random){const a=[...new Set(ids)].filter(x=>x!==previous);if(a.length<3)throw Error('At least three eligible tracks');for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,3);}
 function tally(options,eligible,votes,random=Math.random){if(options.length!==3||new Set(options).size!==3||!eligible.length||new Set(eligible).size!==eligible.length)throw Error('Invalid vote');const counts=[0,0,0];for(const id of eligible){const choice=votes instanceof Map?votes.get(id):undefined;let i=options.indexOf(choice);if(i<0)i=Math.floor(random()*3);counts[i]++;}const r=Math.floor(random()*eligible.length);let acc=0;const winner=options[counts.findIndex(n=>(acc+=n)>r)];return {counts,winner};}
-return Object.freeze({lessons,newTutorial,advance,event,forcedItem,newRace,nickname,pickOptions,tally});});
+return Object.freeze({lessons,dpadLessons,newTutorial,advance,event,forcedItem,newRace,nickname,pickOptions,tally});});

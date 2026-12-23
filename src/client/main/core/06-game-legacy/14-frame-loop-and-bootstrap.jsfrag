@@ -26,7 +26,7 @@ function frame(t){
     if(t-lastHudAt>=66||lastHudAt===-Infinity){hud();lastHudAt=t;}
    }
    const renderStart=performance.now();render();const renderEnd=performance.now();
-   if(activeFrame){recordPerf(perfStats,raw,renderStart-perfStart,renderEnd-renderStart,perfSteps);recordPerf(perfTotal,raw,renderStart-perfStart,renderEnd-renderStart,perfSteps,raw>.035?{raceTime:+race.time.toFixed(3),phase:+(race.player?.p||0).toFixed(5),oilCount:race.oils.length,dpr,focused:document.hasFocus(),visibility:document.visibilityState,lowGraphics:ttrLowGraphics}:null);
+   if(activeFrame){ttrSteerUse(raw);recordPerf(perfStats,raw,renderStart-perfStart,renderEnd-renderStart,perfSteps);recordPerf(perfTotal,raw,renderStart-perfStart,renderEnd-renderStart,perfSteps,raw>.035?{raceTime:+race.time.toFixed(3),phase:+(race.player?.p||0).toFixed(5),oilCount:race.oils.length,dpr,focused:document.hasFocus(),visibility:document.visibilityState,lowGraphics:ttrLowGraphics}:null);
     if(t-perfLast>=1000||race.finished){const n=perfStats.frames,latency=perfInputDelay==null?'—':perfInputDelay.toFixed(0)+' ms';perfReport=`${(n/Math.max(.001,perfStats.elapsed)).toFixed(0)} FPS | SIM ${(perfStats.physics/n).toFixed(1)} ms | GFX ${(perfStats.render/n).toFixed(1)} ms\nFrame >40ms: ${perfStats.slow}/${n} | input→sim ${latency} | debito ${Math.round(simDebt*1000)} ms | DPR ${dpr}`;perfStats=emptyPerf();perfLast=t;}}
    else if(race.paused||document.hidden||innerHeight>innerWidth||race.countdown>0){perfStats=emptyPerf();perfLast=t;perfTouchAt=0;}
    if(race.finished)perfArchiveCompleted(race);
@@ -47,7 +47,7 @@ let fix16LoanCar=null;window.addEventListener('ttr:career-start',e=>{const v=(wi
 window.addEventListener('ttr:career-close',()=>mainMenu());
 // R24 training adapter. A standard offline race with a transient curriculum; no changes to vehicle physics.
 function r24Restore(){if(!r24Training)return;window.TTRR24UI.resetHud();window.TTRR24UI.close();if(r24Saved){selectedCar=r24Saved.car;TTRModeConfigs.race=r24Saved.cfg;offlineGridCursor=r24Saved.grid;}r24Saved=null;r24Training=null;}
-function r24Start(){if(race||r24Training)return;const car=profiles.findIndex(p=>p.name==='Scatto GT');r24Saved={car:selectedCar,cfg:TTRModeConfigs.race,grid:offlineGridCursor};selectedCar=car>=0?car:0;selectedTrackId='colazione-turbo';TTRModeConfigs.race={...TTRModeDefaults.race,racers:'4',difficulty:'0.8'};r24Training=window.TTRR24Core.newTutorial();SND.unlock();openCircuitLoading('race');}
+function r24Start(dpad=false){if(race||r24Training)return;const car=profiles.findIndex(p=>p.name==='Scatto GT');r24Saved={car:selectedCar,cfg:TTRModeConfigs.race,grid:offlineGridCursor};selectedCar=car>=0?car:0;selectedTrackId='colazione-turbo';TTRModeConfigs.race={...TTRModeDefaults.race,racers:'4',difficulty:'0.8'};r24Training={...window.TTRR24Core.newTutorial(),dpad:dpad===true};SND.unlock();openCircuitLoading('race');}
 function r24Emit(e){if(!race?.tutorial||race.finished)return false;const changed=window.TTRR24Core.event(race.tutorial,e);if(changed)r24LessonChanged();return changed;}
 function r24LessonChanged(){if(!race?.tutorial)return;const item=window.TTRR24Core.forcedItem(race.tutorial);if(item&&race.player.item&&race.player.item!==item)race.player.item=null;if(!race.tutorial.complete)window.TTRR24UI.drawTutorial(race.tutorial);}
 function r24End(interrupted=false){if(!race?.tutorial||race.finished)return;race.finished=true;releaseAllControls();syncAudio();SND.stopMusic();if(!interrupted)SND.sfx('finish');window.TTRR24UI.finish(race.tutorial,interrupted);}

@@ -214,10 +214,7 @@ function onlineResume(e){
  };sock.onclose=e=>{clearTimeout(timeout);if(onlineSocket===sock)onlineResume(e);};sock.onerror=()=>{};
  },650);
 }
-function onlineLocalInput(){
- const steer=(controls.right||keyDown('right')?1:0)-(controls.left||keyDown('left')?1:0);
- return {steer,gas:true,brake:!!(controls.brake||keyDown('brake'))};
-}
+function onlineLocalInput(){return {steer:ttrSteerInput(),gas:true,brake:!!(controls.brake||keyDown('brake'))};}
 function onlineHostInput(c){
  if(!onlineSession?.members[c.id])return null; // vacant slot => CPU
  const v=onlineRemoteInputs[c.id];
