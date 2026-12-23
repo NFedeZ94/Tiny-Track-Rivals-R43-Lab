@@ -3,7 +3,7 @@
 Stato: **pronto, non pubblicato**. Lo pubblica il proprietario cambiando il ramo su Altare; Claude non ha accesso ad Altare.
 Contiene tutto RC3, RC4, RC5 e RC6: chi ha ancora RC2 può passare direttamente a RC7.
 
-- **Ramo sorgente:** `ttr-carriera-online-rc7`, sopra `ttr-dpad-rc6` (`1532d7d`). CI GitHub run 51433922376 verde sul commit `8fcd23d`.
+- **Ramo sorgente:** `ttr-carriera-online-rc7`, sopra `ttr-dpad-rc6` (`1532d7d`). CI GitHub verde: vedi il numero nella scheda del progetto.
 - **Ramo per Altare:** `deploy-r45-clean-rc7`, genitore `deploy-r45-clean-rc6` (`5b737e9`). 2307 file, uguali a `build/runtime`.
 - **Rispetto a RC6:** 3 file nuovi e 23 modificati: 20 in `site/`, 4 in `cloud/`, 2 in `race/`. Protocollo online, motore delle gare online,
   `start.cjs`, account e formato dei dati: uguali.
@@ -47,13 +47,15 @@ telefono.
 
 ## Test eseguiti
 
-- `npm run build`: PASS, 2307 file. Manifest offline `36c3ae9fe7b91cb58596`, uguale dopo due build.
-- `npm test`: 88 unitari, 105 server gara, 1 gateway, 3 online R45, 2 golden, 4 prove con D-pad, 6 repliche di Carriera, 56 cloud.
+- `npm run build`: PASS, 2307 file. Manifest offline `9617b2ffd3a751147b46`, uguale dopo due build.
+- `npm test`: 88 unitari, 105 server gara, 1 gateway, 3 online R45, 2 golden, 4 prove con D-pad, 7 repliche di Carriera, 56 cloud.
   Barriera righe: PASS. Test clock: 7/7.
-- Browser: 198 controlli, 8 di Carriera e 7 dal vivo, `PASS_FOR_MANUAL_REVIEW`.
+- Browser: 198 controlli, 8 di Carriera e 8 dal vivo, `PASS_FOR_MANUAL_REVIEW`.
 - **Tutti i 13 eventi della Carriera corsi nella pagina** con tocchi simulati e fotogrammi irregolari, più una rivincita: 14 gare,
   posizioni uguali a ogni controllo. Le stesse gare rigiocate con il motore JavaScript del server (V8) e con quello di Safari
   (JavaScriptCore, qui dentro Bun): uguali bit per bit.
+- **Telecamera delle eliminazioni:** il codice di RC6 e quello nuovo, sulla stessa gara e nello stesso fotogramma, in quattro circuiti:
+  differenza mediana 0 px, 99% dei fotogrammi entro 4 px. Il resto è un fotogramma di anticipo quando cambia il capofila.
 - **Percorso del giocatore** con gateway locale e account sintetici: gara vinta con un dito simulato sul D-pad, valida online in 5,1 s, Aero R nel garage;
   eliminazione vinta senza rete, inviata al ritorno; gara vinta senza profilo, valida dopo la registrazione.
 - **Auto vinta usata online:** Enduro SP vinta in Carriera compare in sala, si sceglie e corre in una gara online con un secondo pilota

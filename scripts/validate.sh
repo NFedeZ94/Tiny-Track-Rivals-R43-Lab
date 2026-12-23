@@ -14,7 +14,7 @@ python - "$report" <<'PY'
 import json,sys
 from pathlib import Path
 p=Path(sys.argv[1]);b=json.loads((p/'browser/browser-report.json').read_text());v=json.loads((p/'browser-v2/browser-report.json').read_text())
-live=json.loads((p/'career-live/browser-report.json').read_text());assert live['count']>=7,live['count']
+live=json.loads((p/'career-live/browser-report.json').read_text());assert live['count']>=8,live['count']
 assert len(b['checks'])>=188 and v['count']>=8, (len(b['checks']),v['count'])
 assert len([k for k in b['checks'] if k.startswith('FIX19 ')])>=11
 out={'status':'PASS_FOR_MANUAL_REVIEW','browserChecks':len(b['checks']),'careerChecks':v['count'],'liveCareerChecks':live['count'],'deployment':'not authorized'}

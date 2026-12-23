@@ -39,6 +39,16 @@ test('an elimination is judged on the screen of the phone, not on that of the se
   assert.notDeepEqual(other.record,phone.record,'a wider screen is another race');
 });
 
+test('when the last cars are all under the billiard table, the camera travels to the exit pocket with them',()=>{
+  const game=Replay.open({config:elimination,seed:7}),{entryPocket:entry,exitPocket:exit}=game.page.TTRBoxTrack;game.run([[400,0,0,0]]);
+  const race=game.race(),duel=race.cars.slice(0,2);for(const c of race.cars.slice(2))c.eliminated=true;
+  for(const c of duel)Object.assign(c,{x:entry.x,y:entry.y,boxEntryPose:null,boxTransit:2.6,boxEntryOrder:c.id+1});
+  let steps=0;while(duel[0].boxTransit>.8&&steps++<600)game.run([[1,0,0,0]]);
+  assert.ok(steps<600&&duel.every(c=>c.boxTransit>0),'still under the table');
+  assert.ok(race.proof.camera.x-exit.x<VIEW.w,`the picture is already at the exit when they come out: ${Math.round(race.proof.camera.x)}`);
+  game.run([[120,0,0,0]]);assert.ok(duel.every(c=>!c.eliminated),'nobody is out for having used the pocket');
+});
+
 test('a browser that rounds differently still races the same race',()=>{
   const phone=keep(),odd=Replay.open({config:race,seed:20261223,before:`for(const k of ['sin','cos','tan','atan','atan2','asin','acos','exp','log','pow',
     'hypot']){const own=Math[k];Math[k]=(...a)=>own(...a)*(1+2**-52);}`});

@@ -6,7 +6,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 runtime=Path(sys.argv[1]).resolve();out=Path(sys.argv[2]).resolve();out.mkdir(parents=True,exist_ok=True)
-events=(sys.argv[3] if len(sys.argv)>3 else '1,1,0').split(',')
+events=[e for e in (sys.argv[3] if len(sys.argv)>3 else '1,1,0').split(',') if e]
 lines=json.loads(Path(sys.argv[4]).read_text()) if len(sys.argv)>4 else {}
 
 # The page's own clock is moved by hand, so that frames can be fast, slow or skipped. Nothing else of the page is touched.
@@ -25,6 +25,14 @@ AIM="""track=>{const s=TTRDebug.getState();if(window.__done||!s)return null;cons
   q={x:L[k%n][0],y:L[k%n][1]};}
  else{const road=track===1?TTRBoxTrack:K,p=((s.position+.018)%1+1)%1;q=(road.point||road.trackPoint)(p);}
  return Math.max(-1,Math.min(1,K.angleDiff(Math.atan2(q.y-s.y,q.x-s.x),s.angle)*2.5));}"""
+# How far the picture moves in the very frame of the green light, for three rounds in a row.
+GREEN="""async()=>{const seen=()=>{const c=TTRDebug.getEliminationCamera();return {locked:c.gridLocked,x:c.camera.x,y:c.camera.y};};
+ const moves=[];let was=seen(),go=1e9;__frames([]);
+ for(let n=0;n<4000&&moves.length<3;n++){__frames([16.7]);const now=seen();
+  if(was.locked&&!now.locked){moves.push(+Math.hypot(now.x-was.x,now.y-was.y).toFixed(1));go=n;}
+  was=now;const e=TTREliminationDebug.state();if(n>=go+300&&e.state==='race'&&!now.locked){for(const id of e.active.slice(1))TTREliminationDebug.knockOut(id);go=1e9;}
+  if(n%60===0)await new Promise(r=>setTimeout(r,0));}
+ __letGo();return moves;}"""
 REPLAY="""const fs=require('fs'),R=require(process.argv[1]+'/race/r45-career-replay.cjs'),d=JSON.parse(fs.readFileSync(0,'utf8')),t=d.ticket;
  const config={...t.event,car:t.car,view:t.view,grid:t.grid},g=R.open({config,seed:t.seed}),run=g.run(d.runs);
  console.log(JSON.stringify({over:run.over,ticks:run.ticks,record:g.record(),marks:Array.from(g.race().proof.marks,m=>Array.from(m)),
@@ -83,6 +91,11 @@ with sync_playwright() as p:
         check(f'Career on the page equals its replay, step by step · {label}',done['marks']==replay['marks'] and len(done['marks'])>2 and partial)
         check(f'Same result, accepted by the server · {track}',done['record']==replay['record'] and replay['verdict'] and not replay['over'])
         page.evaluate("()=>{document.getElementById('toMenu')?.click();TTRCareer.close();}");page.wait_for_timeout(400)
+    page.evaluate("TTRCareer.open()")
+    for action in ['tier:0','track:1','start']: page.locator(f'#careerScreen [data-action="{action}"]').tap()
+    page.wait_for_function("(()=>{const b=document.getElementById('ttrLaunchRace');return b&&!b.disabled&&b.getClientRects().length;})()")
+    page.locator('#ttrLaunchRace').tap();page.wait_for_function('TTRDebug.getState()?.carCount>0');moves=page.evaluate(GREEN)
+    check(f'Elimination: the picture does not jump at the green light · {moves} px',len(moves)==3 and max(moves)<8)
     check('No uncaught exceptions while racing',not errors);browser.close()
 server.shutdown();(out/'browser-report.json').write_text(json.dumps({'count':len(checks),'checks':checks},indent=2,ensure_ascii=False)+'\n')
 print(json.dumps({'status':'PASS','count':len(checks)}))
