@@ -1,6 +1,6 @@
 # Rilascio CLEAN RC5 su Altare (versione di prova)
 
-Stato: **pronto, non pubblicato**. Lo pubblica il proprietario cambiando il ramo su Altare; Claude non ha accesso ad Altare. **Sostituisce RC4**, che usava il pacchetto musicale sbagliato. Contiene tutto RC3 e RC4: chi ha ancora RC2 può passare direttamente a RC5.
+Stato: **superato da RC6** (`RILASCIO-RC6.md`), che lo contiene per intero. Lo pubblica il proprietario cambiando il ramo su Altare; Claude non ha accesso ad Altare. **Sostituisce RC4**, che usava il pacchetto musicale sbagliato. Contiene tutto RC3 e RC4: chi ha ancora RC2 può passare direttamente a RC5.
 
 - **Ramo sorgente:** `ttr-musiche-rc5`, sopra `ttr-musiche-rc4` (`a7118c5`).
 - **Ramo per Altare:** `deploy-r45-clean-rc5`, genitore `deploy-r45-clean-rc4` (`3bd3ec8`). 2302 file, uguali a `build/runtime`.
