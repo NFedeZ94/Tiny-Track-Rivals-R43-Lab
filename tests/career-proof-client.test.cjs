@@ -35,7 +35,7 @@ function phone({pilot=null,online=true,certified=null}={}){
   // A race driven to the end: the medals it is worth are those of the record.
   P.race=async(index,{car='scatto',boss=false,place=1,best=true}={})=>{
     const all={version:3,medals:Object.fromEntries(Array.from({length:36},(_,i)=>[Math.floor(i/3)+':'+['race','challenge','mastery'][i%3],true]))};
-    const event=plain(P.core.event(all,index,boss)),ticket=P.proofs.ticket(event,car),n=best?1:0,round={winner:place===1?0:1};
+    const event=plain(P.core.event(all,index,boss)),ticket=P.proofs.ticket(event,car,7),n=best?1:0,round={winner:place===1?0:1};
     const zero=Object.fromEntries(['respawns','failed','ballHits','oilHits','coneHits','cableHits','environmentContacts'].map(k=>[k,0]));
     const order=Array.from({length:event.racers},(_,i)=>i).filter(i=>i!==round.winner).concat(round.winner),goal=event.goal;
     const record={mode:'career',finished:true,careerVersion:2,eventMode:event.eventMode,laps:event.laps,place,racerCount:event.racers,
@@ -53,8 +53,8 @@ const verified=P=>d=>{for(const k of ['race','challenge','mastery'])P.certified.
 test('a won race leaves at once, carries only commands, and becomes valid online',async()=>{
   const P=await phone({pilot:'anna'}),t=await P.race(0);
   assert.equal(t.seed,P.w.TTRR45ProofSeed.online('anna',{index:0,boss:false,car:'scatto'},t.id));
-  const [sent]=P.sent();assert.deepEqual(Object.keys(sent).sort(),['boss','car','device','id','index','trace','version','view']);
-  assert.equal(sent.version,2);assert.equal(sent.device,null);assert.deepEqual(sent.view,{w:852,h:393});assert.deepEqual(sent.trace,[[600,0,0,0]]);
+  const [sent]=P.sent();assert.deepEqual(Object.keys(sent).sort(),['boss','car','device','grid','id','index','trace','version','view']);
+  assert.equal(sent.version,2);assert.equal(sent.grid,7,'the opponents of that race');assert.equal(sent.device,null);assert.deepEqual(sent.view,{w:852,h:393});assert.deepEqual(sent.trace,[[600,0,0,0]]);
   assert.equal(P.proofs.status().pending,1);assert.equal(P.proofs.medal('0:race'),'pending');assert.deepEqual(plain(P.proofs.latest()),{state:'kept',ready:true});
   P.certified.medals['0:race']=true;P.answers[t.id]={id:t.id,status:'verified',state:P.certified};await P.proofs.sync(true);await P.settle();
   assert.equal(P.proofs.status().pending,0);assert.equal(P.proofs.medal('0:race'),'online');assert.equal(P.disk.size,0);

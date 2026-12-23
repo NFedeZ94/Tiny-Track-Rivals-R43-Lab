@@ -1,4 +1,4 @@
-# KNOWN ISSUES — stato alla FASE 4B
+# KNOWN ISSUES — stato alla FASE 4B, aggiornato con RC7
 
 Baseline: FASE 4A, commit `d6c3b59637a94b863bd09364a31a8bc3b67f7933`.
 Nessun intervento correttivo autorizzato in 4B.
@@ -62,16 +62,19 @@ F01 **prima di aprire le gare classificate al pubblico, e comunque prima di
 qualunque rilascio che le abiliti**. La presente documentazione non autorizza
 la correzione, una modifica ai TTL, la rimozione dell'outbox o un deploy.
 
-## F03 — Carriera con account: il server respinge le prove
+## F03 — Carriera: i progressi del telefono non arrivavano online
 
-**NON CORRETTO, trovato il 23/12/2026 preparando RC6. DA DECIDERE dal proprietario.**
+**CORRETTO in RC7 (23/12/2026), su richiesta del proprietario.** Vedi [CARRIERA-ONLINE-R1](CARRIERA-ONLINE-R1.md).
 
-- **Cosa succede.** Con un account, la Carriera gira nel motore locale `r45-license-engine-worker.js`. A fine gara il server rigioca i comandi con il proprio motore (`src/server/race/engine`). Nelle gare con avversari i due motori non danno la stessa gara: la prova risulta `unfinished` e viene respinta.
-- **Effetto per il giocatore.** Medaglie e vetture restano solo sul telefono. Online il server ammette solo le vetture certificate, quindi restano le quattro iniziali. Vale anche per le licenze online.
-- **Causa.** Il motore locale contiene versioni più vecchie di 9 moduli su 38 (`01-core`, `06-game-legacy`, `07c`, `07d`, `07e`, `09d`, `16b`, `27b`, `30b`): la CPU guida in modo diverso già al primo decimo di secondo.
-- **Da quando.** Prima di RC1: i file coinvolti sono identici dalla FASE 4A. Non dipende dal comando usato né dal D-pad.
-- **Prove.** Stessi comandi ai due motori: prova a tempo in solitaria identica su 12 circuiti su 12; Carriera diversa su 12 su 12. Percorso completo in Chromium con gateway locale e account sintetico, su RC5 con le frecce: gara vinta, prova inviata, verdetto `rejected`.
-- **Correzione proposta.** Rigenerare il motore locale dai moduli del server con uno script, e aggiungere un test che li confronti a ogni build. Le prove in sospeso oggi vengono comunque respinte: non c'è nulla da perdere. Gli avversari della Carriera diventano gli stessi delle gare online.
+- **Rettifica.** La scheda scritta con RC6 indicava una causa sbagliata: descriveva il motore locale della Carriera versione 1, provato
+  chiamandolo a mano. Il gioco non lo usa più.
+- **Causa vera.** L'interfaccia inviava al server solo le gare della versione 1. La Carriera di oggi è la versione 2: nessuna gara è mai
+  partita, con o senza account. Online restavano quindi le quattro vetture iniziali.
+- **Correzione.** Il telefono registra i comandi e il server rigioca la gara con gli stessi file del sito. Avversari, guida e telecamera
+  della Carriera non cambiano.
+- **Resta fuori.** Le medaglie vinte prima di RC7 non hanno una registrazione: valgono sul telefono e vanno rivinte per averle online.
+- **Attenzione.** Se una versione futura cambia la simulazione, le gare ancora in attesa sui telefoni vengono respinte: vedi la regola nella
+  scheda.
 
 ## Altri limiti e decisioni
 
@@ -86,7 +89,9 @@ la correzione, una modifica ai TTL, la rimozione dell'outbox o un deploy.
 | 1-BIS | Report network: scenari PASS ma tabella metriche separate N/D | DA VERIFICARE nei raw artifact se disponibili |
 | 3B | 70 ms variabile: stall e hold al cap; nessun candidato ottimizzato | CARATTERIZZATO, RINVIATO; nessuna modifica alla netcode policy |
 | 3B | Rebase/clock sintetici non misurano FPS/GPU, predizione browser, camera o contatti visivi | NON VERIFICATO su browser/device reali |
-| CLEAN12 / 2A | Carriera certificata, replay, migrazione e flag cloud opt-in | DA VERIFICARE prima di abilitazione/rilascio, nessuna migrazione automatica |
+| CLEAN12 / 2A | Carriera certificata, replay, migrazione e flag cloud opt-in | CHIUSO per la Carriera in RC7 (F03). La prova a tempo certificabile resta dietro il suo flag |
+| RC7 | Codice della Carriera versione 1 e delle licenze, client e server | NON USATO dal gioco; conservato, da togliere in una pulizia dedicata |
+| RC7 | In inglese, spagnolo, francese, tedesco e portoghese alcune scritte della Carriera restano in italiano ("3 giri", "Monomarca", "Richiede N medaglie") | GIÀ PRESENTE prima di RC7, non corretto |
 | 2A / 4A | Presenza, stato e dati della produzione Altare; FIX18 riferito dal proprietario | NON VERIFICATO dal revisore |
 | 4A / 4B | Gara classificata reale, test iOS/Android con questa build | NON VERIFICATO |
 | 4B | Dettagli documentali di FASE 3A non recuperati; fase indicata completata dal proprietario | NON VERIFICATO indipendentemente |

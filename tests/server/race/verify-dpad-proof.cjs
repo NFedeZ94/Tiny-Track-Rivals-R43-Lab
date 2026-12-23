@@ -43,8 +43,8 @@ test('a record set with the progressive D-pad is certified by the unchanged serv
   assert.equal(out.automation,null,'pulses are not mistaken for a machine');
 });
 
-// The server does not certify Career races yet, whatever the control: see F03 in docs/KNOWN-ISSUES.md. Here the proof of a D-pad race
-// with opponents is replayed by the engine that produced it.
+// The Career of today is certified by its own replay: see verify-career-replay.cjs. This sealed engine certifies time trials; here it
+// plays again a race with opponents that it drove itself.
 test('the proof of a race with opponents tells exactly the race that was driven with the D-pad',()=>{
   const config={index:0,trackId:'colazione-turbo',boss:false,car:'scatto',racers:4,ai:1.04,laps:3,ruleset:'R45-DRIVING-C6'};
   const ticket={id:crypto.randomUUID(),seed:20261223,config},run=race(ticket,dpad),again=race(ticket,null,run.trace);

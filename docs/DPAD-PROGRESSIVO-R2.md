@@ -28,7 +28,7 @@ Decisione del proprietario (23/12/2026): «Io lo renderei di default e darei com
   - Otto gradini per lato, 4 px di riposo al centro, isteresi di circa 2 px: un pollice che trema non fa tremare lo sterzo. Un ottavo passa esatto sulla rete.
 - **Un solo valore di sterzo:** `controls.steer`. Tasti, frecce e gamepad valgono sempre ±1.
 - **Online:** il server accetta già ogni valore fra −1 e +1, quindi non cambia. Le piccole correzioni partono al massimo 25 volte al secondo (il server chiude oltre 120 messaggi); inversioni, sterzo pieno, rilascio e freno partono subito.
-- **Gare certificate** (Carriera con account, licenze, prova a tempo certificabile): le prove accettano solo −1, 0, +1 e questo **non è cambiato**. Il motore locale trasforma lo sterzo parziale in impulsi pieni con la stessa media, 60 al secondo, e la prova registra gli impulsi davvero applicati: il server rigioca la stessa gara con le sue regole.
+- **Gare certificate** (licenze, prova a tempo certificabile): le prove accettano solo −1, 0, +1 e questo **non è cambiato**. Il motore locale trasforma lo sterzo parziale in impulsi pieni con la stessa media, 60 al secondo, e la prova registra gli impulsi davvero applicati: il server rigioca la stessa gara con le sue regole.
   - In `r45-license-engine-worker.js` cambia solo la coda locale. Il motore davanti alla coda è identico byte per byte (SHA-256 nel test).
   - Ruleset, formato delle prove, verificatori e server: invariati. Le prove in sospeso restano valide.
   - Una prova può contenere 18.000 righe: dopo 15.000 lo sterzo torna a tutto o niente. Una gara di 55 secondi ne usa circa 1.200.
@@ -52,7 +52,7 @@ Motore di gara vero, prova a tempo, Scatto GT, sei circuiti, 720 gare. Indicativ
 ## Limiti
 
 - Nessuna prova su iPhone o Android reali.
-- La Carriera con account non viene certificata dal server, con qualunque comando: è un problema precedente, vedi F03 in `KNOWN-ISSUES.md`.
+- La Carriera non arrivava online, con qualunque comando: corretto in RC7, vedi `CARRIERA-ONLINE-R1.md`. Le prove di Carriera ora registrano lo sterzo in ottavi, senza trasformarlo in impulsi.
 - Da decidere quando si apriranno i record online: oggi una prova a tempo certificabile si può fare anche con le frecce.
 
 ## Tornare indietro

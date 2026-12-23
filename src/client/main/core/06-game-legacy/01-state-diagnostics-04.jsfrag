@@ -11,7 +11,8 @@ function perfAnomalies(snapshot){
   note:'Sintesi compatta: ogni riga segue columns; traiettorie complete nel report JSON.'};
 }
 async function perfExportJSON(){
- if(race?.finished)perfArchiveCompleted(race);const button=$('ttrPerfExport'),snap=perfHistory.snapshot();if(!snap.races.length){button.textContent='Nessuna gara salvata';return;}return perfShareJSON(snap,'TTR_storico_'+new Date().toISOString().replace(/[:.]/g,'-')+'.json',button,'Esporta tutte le gare');
+ if(race?.finished)perfArchiveCompleted(race);const button=$('ttrPerfExport'),snap={...perfHistory.snapshot(),careerOnline:window.TTRR45CareerProofs?.report()};
+ if(!snap.races.length){button.textContent='Nessuna gara salvata';return;}return perfShareJSON(snap,'TTR_storico_'+new Date().toISOString().replace(/[:.]/g,'-')+'.json',button,'Esporta tutte le gare');
 }
 async function perfShareJSON(snap,name,button,label){
  const data=JSON.stringify(snap,null,2),blob=new Blob([data],{type:'application/json'});

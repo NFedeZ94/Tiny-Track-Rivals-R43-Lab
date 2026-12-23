@@ -1,5 +1,5 @@
 function initRace(mode){
- const ticket=mode==='career'&&window.TTRR45CareerProofs?.ticket(window.TTRCareer?.getEvent(),profiles[selectedCar]?.id);
+ const ticket=mode==='career'&&window.TTRR45CareerProofs?.ticket(window.TTRCareer?.getEvent(),profiles[selectedCar]?.id,offlineGridCursor);
  if(ticket&&proofStart(ticket))return;
  const pending=mode==='trial'&&r39Pending;
  if(!pending)return initRaceR39Base(mode);
@@ -26,6 +26,7 @@ function initRaceR39Base(mode){
  const modeSettings=window.TTRRaceFlow.modeSettings(mode,cfg,selectedCar,onlineSession,mode==='career'?TTRCareerDifficulty():1);
  const {num,pr,aiFactor,auto}=modeSettings;const careerV2=mode==='career'&&window.TTRCareer?.getEvent()?.careerVersion===2?window.TTRCareer.getEvent():null;if(careerV2?.eventMode==='elimination')mode='elimination';
  lastRaceSettings={num,pr,aiFactor,auto};
+ racedCircuit=true;
  onlineFinishDeadline=0;race={mode,trackId:circuitId,trackIndex:isSeason()?8+Season.ids.indexOf(circuitId):isSofa()?7:isMarket()?6:isGarden()?5:isGarage()?4:isBath()?3:isDesk()?2:isBox()?1:0,cars:[],player:null,pickups:[],oils:[],effects:[],time:0,countdown:3,paused:false,auto,aiFactor,finished:false,pauseOverlay:false,collisionCount:0,lastImpactSound:-10,careerStats:{pickups:0,turbos:0,oils:0,claws:0},careerRecorded:false,careerBoss:mode==='career'&&window.TTRCareer?.getEvent()?.boss===true};
  race.careerV2=careerV2;if(careerV2){race.careerBoss=careerV2.boss;race.careerV2Rounds=[];}SND.setRaceContext(circuitId,race.careerBoss?'careerBoss':mode);
  if(isBox())BR.resetBalls(props);race.environmentEvents=window.TTREnvironmentEvents.create(race,props);if(race.mode!=='online'&&race.mode!=='trial')window.GardenArt?.warmDynamic(race.trackId);if(isBox())race.boxBalls=props.filter(o=>o.movable);

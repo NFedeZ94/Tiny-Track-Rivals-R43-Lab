@@ -19,7 +19,7 @@ function garage(t,options={}){
   const core=P.open(path.join(dir,'pilots.db'),{clock:()=>now,licenseBudget:()=>free,proofWorker:STUB,...options});
   t.after(async()=>{await core.close();fs.rmSync(dir,{recursive:true,force:true});});
   let n=0;const pilot=()=>{const s=core.register('Pilota'+(++n),{avatar:0});return {session:s.session,id:s.profile.id};};
-  const send=(p,race)=>core.proofs.submit(p.session,{version:2,id:randomUUID(),index:0,boss:false,car:'scatto',view:VIEW,trace:WIN,...race});
+  const send=(p,race)=>core.proofs.submit(p.session,{version:2,id:randomUUID(),index:0,boss:false,car:'scatto',view:VIEW,grid:0,trace:WIN,...race});
   const ask=(p,id)=>core.proofs.status(p.session,{id});
   async function settle(p,race){const sent=send(p,race);if(sent.status!=='pending')return sent;await core.proofs.pump();return ask(p,sent.id);}
   return {core,pilot,send,ask,settle,later:ms=>{now+=ms;},busy:on=>{free=!on;}};
@@ -82,6 +82,12 @@ test('a tired server never loses a race',async t=>{
   a.equal(g.ask(p,slow).status,'pending','an online race goes first');a.equal(await g.core.proofs.pump(),false);
 });
 
+test('winning the whole Career again fits in one evening, an endless stream does not',async t=>{
+  const g=garage(t),p=g.pilot();
+  for(let i=0;i<30;i++)a.equal((await g.settle(p,{trace:SECOND})).status,'verified',`race ${i+1} of the same hour`);
+  a.equal(g.send(p,{}).status,'busy');g.later(3600001);a.equal(g.send(p,{}).status,'pending');
+});
+
 test('a race that does not add up gives nothing',async t=>{
   const g=garage(t),p=g.pilot(),out=await g.settle(p,{trace:INVALID});
   a.equal(out.status,'rejected');a.deepEqual(medals(out),[]);
@@ -89,7 +95,7 @@ test('a race that does not add up gives nothing',async t=>{
 
 test('nonsense is refused at the door',t=>{
   const g=garage(t),p=g.pilot();
-  for(const bad of [{id:'x'},{index:1.5},{boss:1},{car:7},{view:{w:1,h:1}},{trace:[[1,9,0,0]]},{trace:[]},{device:'me'}])
+  for(const bad of [{id:'x'},{index:1.5},{boss:1},{car:7},{view:{w:1,h:1}},{grid:20},{grid:'0'},{trace:[[1,9,0,0]]},{trace:[]},{device:'me'}])
     a.throws(()=>g.send(p,bad),/non valida/,JSON.stringify(bad));
   a.throws(()=>g.core.proofs.submit('nobody',{version:2}),Error);
   for(let i=0;i<12;i++){const r=g.send(p,{trace:[[1,i%8,0,0],[1,0,0,0]]});a.ok(['pending','busy'].includes(r.status));}
@@ -98,11 +104,11 @@ test('nonsense is refused at the door',t=>{
 test('from the thumb to the online garage, with the real replayer',async t=>{
   const g=garage(t,{proofWorker:undefined}),p=g.pilot(),pick={index:1,boss:false,car:'turbovan'};let won=null;
   for(let i=0;i<6&&!won;i++){
-    const id=randomUUID(),game=Replay.open({config:{...Replay.event(1),car:pick.car,view:VIEW},seed:PhoneSeed.online(p.id,pick,id)});
+    const id=randomUUID(),game=Replay.open({config:{...Replay.event(1),car:pick.car,view:VIEW,grid:i},seed:PhoneSeed.online(p.id,pick,id)});
     const K=game.page.TTRCore,road=game.page.TTRBoxTrack;
     for(let n=0;!game.race().finished&&n<30000;n++){const c=game.race().player,q=road.point((((c.p||0)+.018)%1+1)%1);
       const e=K.angleDiff(Math.atan2(q.y-c.y,q.x-c.x),c.a);game.run([[1,Math.max(-8,Math.min(8,Math.round(e*20)))||0,0,0]]);}
-    if(game.record()?.place===1)won={id,trace:JSON.parse(JSON.stringify(game.runs()))};
+    if(game.record()?.place===1)won={id,grid:i,trace:JSON.parse(JSON.stringify(game.runs()))};
   }
   a.ok(won,'the simple driver wins one of six');const out=await g.settle(p,{...pick,...won});
   a.equal(out.status,'verified');a.ok(medals(out).includes('1:race'));a.ok(g.core.certified.read(p.session).unlockedCars.includes('enduro'));

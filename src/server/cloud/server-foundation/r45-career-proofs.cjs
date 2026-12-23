@@ -2,7 +2,9 @@
 // One replay worker. Ordinary career rules, not license groups. Client claims never award progress.
 const {createHash}=require('node:crypto'),{Worker}=require('node:worker_threads'),path=require('node:path');
 const {C,owned}=require('./r45-ownership.cjs'),P=require('./r45-career-proof-policy.cjs'),{validTrace}=require('./r45-license-rules.cjs'),{seed,online}=require('./r45-career-proof-seed.js');
-const Online=require('./r45-career-online.cjs'),{validRuns,validView}=require('../../race/r45-career-replay.cjs');
+const Online=require('./r45-career-online.cjs'),{validRuns,validView,validGrid}=require('../../race/r45-career-replay.cjs');
+// More won races than anybody can drive in an hour: winning the whole Career again must not make the player wait.
+const ONLINE_PER_HOUR=30;
 const LIMIT=360,PER_HOUR=12,MAX_BYTES=240000,TRIES=3,UUID=/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 function install({db,q,run,tx,clock,requireAuth,social,canRun=()=>false,moderation=null,trialEvents=null,trialEnabled=false,TRACKS=new Set(),CARS=new Set(),workerFile=path.resolve(__dirname,'../../race/r45-career-proof-worker.cjs')}){
  db.exec(`CREATE TABLE IF NOT EXISTS r45_career_proofs(id TEXT NOT NULL,pilot TEXT NOT NULL REFERENCES pilots(id),digest TEXT NOT NULL,config TEXT NOT NULL,seed INTEGER NOT NULL,created INTEGER NOT NULL,status TEXT NOT NULL,trace TEXT,result TEXT,PRIMARY KEY(pilot,id),UNIQUE(pilot,digest));CREATE INDEX IF NOT EXISTS r45_career_proofs_status ON r45_career_proofs(status,created);UPDATE r45_career_proofs SET status='pending' WHERE status='running';`);
@@ -12,17 +14,17 @@ function install({db,q,run,tx,clock,requireAuth,social,canRun=()=>false,moderati
  const fail=()=>{throw Error('Richiesta non valida');};
  function status(t,{id}={}){const p=requireAuth(t);if(typeof id!=='string'||id.length>80)fail();const row=q('SELECT id,status,result FROM r45_career_proofs WHERE pilot=? AND id=?',p,id);return row?view(p,row):{id,status:'missing'};}
  // The Career of today: the phone sends its commands only. Seed, rules, prerequisites and medals are all worked out here.
- function submitOnline(t,{id,index,boss,car,view:screen,device=null,trace}={}){
+ function submitOnline(t,{id,index,boss,car,view:screen,grid,device=null,trace}={}){
   const p=requireAuth(t);
   if(typeof id!=='string'||!UUID.test(id)||!Number.isInteger(index)||typeof boss!=='boolean'||typeof car!=='string')fail();
-  if(!validView(screen)||!validRuns(trace)||device!==null&&!(typeof device==='string'&&UUID.test(device)))fail();
+  if(!validView(screen)||!validGrid(grid)||!validRuns(trace)||device!==null&&!(typeof device==='string'&&UUID.test(device)))fail();
   const raw=JSON.stringify(trace);if(Buffer.byteLength(raw)>MAX_BYTES)fail();
-  const digest=createHash('sha256').update(JSON.stringify([2,id,index,boss,car,screen.w,screen.h,device,trace])).digest('hex');
+  const digest=createHash('sha256').update(JSON.stringify([2,id,index,boss,car,screen.w,screen.h,grid,device,trace])).digest('hex');
   return tx(()=>{
    const previous=q('SELECT id,digest,status,result FROM r45_career_proofs WHERE pilot=? AND id=?',p,id);
    if(previous){if(previous.digest!==digest)fail();return view(p,previous);}
    if(social.flags().maintenance)return {id,status:'busy'};
-   const prior=state(p).state,config=Online.configFor(prior,{index,boss,car,view:screen});
+   const prior=state(p).state,config=Online.configFor(prior,{index,boss,car,view:screen,grid});
    if(!config)return {id,status:'prerequisite',...state(p)};
    if(Online.complete(prior,config))return {id,status:'already_certified',...state(p)};
    // Races won before having a profile belong to the first profile that sends one from that phone.
@@ -37,7 +39,7 @@ function install({db,q,run,tx,clock,requireAuth,social,canRun=()=>false,moderati
  function crowded(p){
   const waiting=q("SELECT count(*) n FROM r45_career_proofs WHERE status IN ('pending','running')").n;
   const mine=q("SELECT 1 FROM r45_career_proofs WHERE pilot=? AND status IN ('pending','running')",p);
-  return waiting>=LIMIT||!!mine||q('SELECT count(*) n FROM r45_career_proofs WHERE pilot=? AND created>?',p,clock()-3600000).n>=PER_HOUR;
+  return waiting>=LIMIT||!!mine||q('SELECT count(*) n FROM r45_career_proofs WHERE pilot=? AND created>?',p,clock()-3600000).n>=ONLINE_PER_HOUR;
  }
  function submit(t,body={}){if(body?.version===2)return submitOnline(t,body);const {id,index,boss,car,trace}=body;const p=requireAuth(t);if(typeof id!=='string'||!/^[a-f0-9-]{36}$/i.test(id)||!Number.isInteger(index)||typeof boss!=='boolean'||typeof car!=='string'||!validTrace(trace))fail();const raw=JSON.stringify(trace);if(Buffer.byteLength(raw)>MAX_BYTES)fail();const digest=createHash('sha256').update(JSON.stringify([index,boss,car,trace])).digest('hex');return tx(()=>{
   const previous=q('SELECT id,digest,status,result FROM r45_career_proofs WHERE pilot=? AND id=?',p,id);if(previous){if(previous.digest!==digest)fail();return view(p,previous);}

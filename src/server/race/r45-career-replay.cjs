@@ -24,6 +24,8 @@ function validRuns(runs){
 function validView(v){
  return !!v&&Number.isInteger(v.w)&&Number.isInteger(v.h)&&v.w>=400&&v.w<=4000&&v.h>=200&&v.h<=2400&&v.w>=v.h&&v.w<=v.h*4;
 }
+// Where the rotation of the opponents has got to, among the twenty cars.
+const validGrid=n=>Number.isInteger(n)&&n>=0&&n<20;
 
 // Just enough of a browser for the files to load. Nothing is drawn, heard, stored or sent.
 const nothing=()=>{},never=()=>new Promise(nothing);
@@ -97,7 +99,7 @@ function open({config,seed,before=''}){
  for(const s of scripts())s.runInContext(page,{timeout:20000});
  page.TTRCareer={getEvent:()=>config,getState:everyMedal,isUnlocked:()=>true,recordResult:()=>({accepted:true,newMedals:[],newUnlocks:[]})};
  const engine=page.TTRCareerReplay;
- if(!engine.start({seed,event:config,car:config.car,view:config.view}))return null;
+ if(!engine.start({seed,event:config,car:config.car,view:config.view,grid:config.grid}))return null;
  const plain=x=>JSON.parse(JSON.stringify(x??null));
  return {page,race:engine.race,runs:engine.runs,run:trace=>engine.run(trace),record:()=>plain(engine.race().careerRecord),
   state:()=>Array.from(engine.race().cars,c=>[c.x,c.y,c.a,c.speed,c.p,c.lapsCompleted,c.elimDistance||0])};
@@ -105,10 +107,10 @@ function open({config,seed,before=''}){
 function verify({config,seed,trace}={}){
  if(!validRuns(trace)||!validView(config?.view)||!Number.isInteger(seed)||seed<0||seed>0xffffffff)return {valid:false,reason:'invalid_input'};
  const e=typeof config.boss==='boolean'?event(config.index,config.boss):null;
- if(!e||Object.keys(e).some(k=>e[k]!==config[k]))return {valid:false,reason:'invalid_config'};
+ if(!e||!validGrid(config.grid)||Object.keys(e).some(k=>e[k]!==config[k]))return {valid:false,reason:'invalid_config'};
  const game=open({config,seed});if(!game)return {valid:false,reason:'invalid_config'};
  const {ticks,over}=game.run(trace),record=game.record();
  if(over||!record)return {valid:false,reason:over?'trailing_input':'unfinished',ticks};
  return {valid:true,record,ticks,automation:traceReview(trace.map(([n,steer,brake])=>[n,steer/8,brake]))};
 }
-module.exports={CAMERA,event,open,verify,validRuns,validView};
+module.exports={CAMERA,event,open,verify,validRuns,validView,validGrid};

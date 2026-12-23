@@ -49,12 +49,13 @@
  const loaded=disk('readonly',s=>s.getAll()).then(all=>{kept=[...all.filter(x=>x.version===2),...kept];},()=>{});
 
  // The game asks for a ticket when a Career race starts: its number decides opponents and chance, the same way here and on the server.
- function ticket(event,car){
+ // "grid" is where the rotation of the opponents has got to: they are announced, and their cars loaded, before the start.
+ function ticket(event,car,grid){
   if(event?.careerVersion!==2||!car||typeof crypto.randomUUID!=='function')return null;
   const id=crypto.randomUUID(),pilot=signedIn()?identity.id:null,device=pilot?null:phone();if(!pilot&&!device)return null;
   const between=(x,a,b)=>Math.max(a,Math.min(b,Math.round(x))),h=between(Math.min(innerWidth,innerHeight),200,2400);
   const view={w:between(Math.max(innerWidth,innerHeight),Math.max(400,h),Math.min(4000,h*4)),h};
-  return {id,seed:Seed.online(pilot||'device:'+device,{index:event.index,boss:event.boss,car},id),event,car,view,pilot,device};
+  return {id,seed:Seed.online(pilot||'device:'+device,{index:event.index,boss:event.boss,car},id),event,car,view,grid,pilot,device};
  }
  // Every medal this race is worth, whatever was already won.
  function worth(event,record){
@@ -68,7 +69,7 @@
   const same=x=>x.state==='pending'&&x.pilot===t.pilot&&x.index===index&&x.boss===boss&&(x.car===t.car||STARTERS.includes(x.car));
   current=kept.find(x=>same(x)&&medals.every(k=>x.medals.includes(k))&&(x.final||!final));
   if(!current){
-   const entry=current={id:t.id,version:2,pilot:t.pilot,device:t.device,index,boss,car:t.car,view:t.view,medals,final,runs,ticks,marks,
+   const entry=current={id:t.id,version:2,pilot:t.pilot,device:t.device,index,boss,car:t.car,view:t.view,grid:t.grid,medals,final,runs,ticks,marks,
     state:'pending',created:Date.now()};
    kept.push(entry);await write(entry);
   }
@@ -89,7 +90,7 @@
    for(let x=p&&next(tried);x&&session()===p.raw;x=next(tried)){
     tried.add(x);const cloud=api();let r=await cloud.call('career/proof/status',{id:x.id});
     if(r.status==='missing'){sentAt=Date.now();r=await cloud.call('career/proof/submit',{version:2,id:x.id,index:x.index,boss:x.boss,car:x.car,
-     view:x.view,device:x.device,trace:x.runs});}
+     view:x.view,grid:x.grid,device:x.device,trace:x.runs});}
     if(session()!==p.raw)break;
     if(r.state)await adopt(p.id,p.raw,r.state);
     if(['verified','already_certified'].includes(r.status)){x.state='online';await drop(x);}

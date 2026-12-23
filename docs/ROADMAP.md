@@ -13,7 +13,7 @@ The bootstrap carries out structural consolidation, separates the validation scr
 
 ## Pending work (not part of clean)
 - Manual FIX19 visual review and real-device races, including shortcuts and respawns; Terrazza time-trial recovery and certified records need careful versioning.
-- Career v2 online proof migration; verify account persistence and online behavior.
+- Career v2 online proofs: done in RC7, see `docs/CARRIERA-ONLINE-R1.md`. Still to do: verify account persistence on Altare and behavior on real devices.
 - Select vehicle models from the two volumes and document actual approved dimensions; leave track props and existing cars unchanged until explicit selection.
 - Balance 20 vehicle profiles only after approval, keeping identical physics for CPU/player with the same car.
 - Measure actual downloaded bytes, cache and frame-time before optimizing image assets. Sprite stacking remains a separate experiment, not a migration prerequisite.

@@ -5,9 +5,9 @@ const {owned}=require('./r45-ownership.cjs');
 const RULES='site/js/08-career-core.js',box=vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../..',RULES),'utf8'),box,{filename:RULES});
 const C=box.TTRCareerCore,KINDS=['race','challenge','mastery'],plain=x=>JSON.parse(JSON.stringify(x));
-function configFor(state,{index,boss=false,car,view}={}){
+function configFor(state,{index,boss=false,car,view,grid}={}){
  const e=typeof boss==='boolean'?C.event(state,index,boss):null;if(!e||boss&&car==='neon')return null;
- return (e.forcedCar?car===e.forcedCar:owned(state).includes(car))?{...plain(e),car,view:{w:view.w,h:view.h}}:null;
+ return (e.forcedCar?car===e.forcedCar:owned(state).includes(car))?{...plain(e),car,view:{w:view.w,h:view.h},grid}:null;
 }
 // Nothing more to win in this event.
 function complete(state,{index,boss}){return boss?state.finalWon===true:KINDS.every(k=>state.medals[index+':'+k]);}

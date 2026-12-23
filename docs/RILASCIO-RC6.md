@@ -1,6 +1,6 @@
 # Rilascio CLEAN RC6 su Altare (versione di prova)
 
-Stato: **pronto, non pubblicato**. Lo pubblica il proprietario cambiando il ramo su Altare; Claude non ha accesso ad Altare. Contiene tutto RC3, RC4 e RC5: chi ha ancora RC2 può passare direttamente a RC6.
+Stato: **superato da RC7** (`docs/RILASCIO-RC7.md`), che lo contiene per intero. Lo pubblica il proprietario cambiando il ramo su Altare; Claude non ha accesso ad Altare. Contiene tutto RC3, RC4 e RC5: chi ha ancora RC2 può passare direttamente a RC6.
 
 - **Ramo sorgente:** `ttr-dpad-rc6`, sopra `ttr-musiche-rc5` (`0e270a8`).
 - **Ramo per Altare:** `deploy-r45-clean-rc6`, genitore `deploy-r45-clean-rc5` (`5c5601a`). 2304 file, uguali a `build/runtime`.
@@ -38,7 +38,7 @@ Rimettere `deploy-r45-clean-rc5`, `deploy-r45-clean-rc3` oppure `deploy-r45-clea
 
 ## Problema già presente, non corretto qui
 
-Le medaglie della Carriera con account non vengono certificate dal server, quindi online restano solo le quattro auto iniziali. Succede con qualunque comando e da prima di RC1: vedi F03 in `docs/KNOWN-ISSUES.md`.
+Le medaglie della Carriera non arrivano online, quindi lì restano solo le quattro auto iniziali. Succede da prima di RC1 ed è corretto in RC7: vedi F03 in `docs/KNOWN-ISSUES.md`.
 
 ## Test eseguiti
 

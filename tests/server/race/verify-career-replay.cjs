@@ -18,7 +18,7 @@ function drive(game,wobble=0){
     game.run([[1,steer,0,Number(steps%240===239&&!!c.item)]]);steps++;}
   return {runs:JSON.parse(JSON.stringify(game.runs())),record:game.record(),state:game.state()};
 }
-const config=(index,car,boss=false)=>({...Replay.event(index,boss),car,view:VIEW});
+const config=(index,car,boss=false)=>({...Replay.event(index,boss),car,view:VIEW,grid:3});
 const race=config(0,'scatto'),elimination=config(1,'turbovan');
 let kept=null;const keep=()=>kept??=drive(Replay.open({config:race,seed:20261223}));
 
@@ -49,6 +49,7 @@ test('a proof is worth something only for its own race',()=>{
   const {runs}=keep(),bad=(change,trace=runs)=>Replay.verify({config:{...race,...change},seed:20261223,trace});
   assert.equal(Replay.verify({config:race,seed:20261224,trace:runs}).valid,false,'another start');
   assert.equal(bad({car:'tuono'}).valid,false,'another car');
+  assert.equal(bad({grid:9}).valid,false,'other opponents');
   assert.deepEqual(bad({},runs.slice(0,-1)).reason,'unfinished');
   assert.deepEqual(bad({},[...runs,[30,0,0,0]]).reason,'trailing_input');
 });
@@ -60,7 +61,8 @@ test('made-up commands never reach the engine',()=>{
   assert.equal(Replay.validView(VIEW),true);
   for(const v of [null,{},{w:852},{w:200,h:393},{w:9000,h:393},{w:852.5,h:393},{w:393,h:852}])assert.equal(Replay.validView(v),false,JSON.stringify(v));
   assert.equal(Replay.verify({config:{...race,car:'none'},seed:1,trace:ok}).valid,false);
-  assert.equal(Replay.verify({config:{...race,racers:2},seed:1,trace:ok}).reason,'invalid_config');
+  for(const wrong of [{racers:2},{grid:20},{grid:-1},{grid:undefined}])
+    assert.equal(Replay.verify({config:{...race,...wrong},seed:1,trace:ok}).reason,'invalid_config',JSON.stringify(wrong));
 });
 
 test('the copy without a page has the camera of the page',()=>{

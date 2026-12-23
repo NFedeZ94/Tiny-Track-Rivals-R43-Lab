@@ -1,12 +1,13 @@
 // CARRIERA ONLINE R1. The phone keeps the commands of a Career race, sixty a second. The server loads these same files without a page
 // and plays them again: same start, same random numbers, same commands, same race. Driving, opponents and camera stay the usual ones.
 const PROOF_TICKS=54000,PROOF_RUNS=20000,PROOF_MARK=600;
+let racedCircuit=false; // Balls, boxes and puddles are no longer where the circuit put them.
 function raceZoom(w,h){return Math.min(.86,Math.max(.59,Math.min(w/1140,h/540)));}
 function proofStart(ticket){
- const dice=window.TTRR39Input.random(ticket.seed),cursor=offlineGridCursor;
- // Nothing left over from earlier races may weigh in: a fresh track, and opponents that depend on this race only.
- r39InitId=window.TTRR28UI.uid();preparedCircuitId=null;offlineGridCursor=ticket.seed%profiles.length;race=null;
- try{window.TTRR39Input.scoped(dice,()=>initRaceR39Base('career'));}finally{r39InitId=null;offlineGridCursor=cursor;}
+ const dice=window.TTRR39Input.random(ticket.seed);
+ // Nothing left over from earlier races may weigh in: a fresh circuit, and the opponents already announced while loading.
+ r39InitId=window.TTRR28UI.uid();if(racedCircuit)preparedCircuitId=null;offlineGridCursor=ticket.grid;race=null;
+ try{window.TTRR39Input.scoped(dice,()=>initRaceR39Base('career'));}finally{r39InitId=null;}
  if(race)race.proof={ticket,dice,runs:[],marks:[],ticks:0,full:false,queued:false,applying:false,input:null,round:0,camera:null,before:null,sent:false};
  return !!race;
 }

@@ -443,7 +443,7 @@ function selectCircuit(id){
  resizeTrackBacking();worldInit();
  miniBase=window.TTRMinimapVisuals.createRaceMiniBase(points,(isSofa()||isSeason())?[]:isGarden()?D.shortcuts.map(s=>s.s):shortcutSamples,WORLD_W,WORLD_H,(isGarden()||isMarket()||isSofa()||isSeason())?D.pickupPhases.map(D.point):[]);
  ttrRaceDrivers=window.TTRRaceDrivers.create({getRace:()=>race,getOnlineSession:()=>onlineSession,onlineHostInput,controls,keys,trackPoint,mod,angleDiff,clamp,nearestTrack,points,K,props});ttrEliminationMode=makeEliminationMode();
- camX=WORLD_W/2;camY=WORLD_H/2;preparedCircuitId=next;
+ camX=WORLD_W/2;camY=WORLD_H/2;preparedCircuitId=next;racedCircuit=false;
 }
 let ttrFrameMean=1/60,ttrLowGraphics=false,ttrQualityTimer=0;let perfQuality=1.65;
  const SIM_STEP=1/60;let simDebt=0,simRace=null,simPrevious=new Map(),renderFraction=1,lastHudAt=-Infinity;

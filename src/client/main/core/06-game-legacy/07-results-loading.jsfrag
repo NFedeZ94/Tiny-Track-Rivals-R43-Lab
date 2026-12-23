@@ -41,7 +41,7 @@ async function openCircuitLoading(mode){
  frame=requestAnimationFrame(animate);
  try{
  await paint();if(token!==loadingToken){stop();return;}
- selectCircuit(selectedTrackId);target=52;
+ if(mode==='career'&&racedCircuit)preparedCircuitId=null;selectCircuit(selectedTrackId);target=52;
  $('loadingMode').textContent=mode==='online'?'ONLINE · R16B.6-balance1':t(mode==='career'?'career':mode==='trial'?'timeTrial':mode==='elimination'?'elimination':'quickRace');
  $('loadingTrackIndex').textContent='· '+copy[0]+' '+String(chosen?.index||1).padStart(2,'0')+' / '+TTRCircuitCatalog.length;
  $('loadingTrackName').textContent=chosen?.name.toUpperCase()||t('trackName');
