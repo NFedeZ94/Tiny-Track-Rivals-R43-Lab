@@ -1,7 +1,7 @@
 # Palco 3D R4 — Colazione Turbo, Box di Biliardo e Desk Drift in 3D dentro il gioco
 
 Stato: **in prova**, da RC8 (Colazione), RC9 (Biliardo) e RC11 (Desk Drift). Le gare veloci su questi tre circuiti sono in 3D, senza niente da scegliere.
-R4 è la versione di RC11.
+R4 è la versione di RC11: aggiunge Desk Drift sulla mappa S3.1 e la partenza con la telecamera già ferma sulle auto.
 
 ## La direzione, decisa dal proprietario il 24/12/2026
 
@@ -18,6 +18,12 @@ sempre, a 60 passi al secondo. Il palco legge la gara e la mostra. Per questo:
 - il server non fa niente in più, e la gara online non cambia;
 - se il telefono non regge o perde WebGL, la stessa gara prosegue in 2D senza interrompersi;
 - per portare in 3D un altro circuito serve il suo aspetto: regole, CPU e diagnostica ci sono già.
+
+## La partenza
+
+La telecamera guarda il circuito da lontano e scende sulle auto **prima** del conto alla rovescia: `race.intro3d` parte da 2,8 secondi e finché non è a
+zero la gara sta ferma, senza luci e senza segnale acustico. A 2,63 secondi la telecamera è al suo posto e non si muove più; la prima luce si accende a
+2,80. Con "riduci movimento" non c'è discesa. Le gare in 2D partono come sempre.
 
 ## Regole di gara in più
 
@@ -54,11 +60,11 @@ prova a tempo, eliminazione e online restano in 2D e sono identici passo per pas
 
 | | Colazione Turbo | Box di Biliardo | Desk Drift |
 |---|---|---|---|
-| Cordoli | 145 pezzi: 77% cereali, poi macaron, chicchi di caffè, frutti di bosco, fettine d'arancia | 159 pezzi: 80% fiches, poi tappi, noccioline, dadi | 222 pezzi: 80% graffette, poi puntine, mollette, gommine, trucioli di matita |
-| Scorciatoia chiusa da | Manca la fetta di pane: il cartone di succo è un muro e i cereali continuano davanti | La biglia 15 in bilico sulla buca d'oro | Un elastico teso: il righello è girato di lato e sotto c'è un lago d'inchiostro |
+| Cordoli | 145 pezzi: 77% cereali, poi macaron, chicchi di caffè, frutti di bosco, fettine d'arancia | 159 pezzi: 80% fiches, poi tappi, noccioline, dadi | 228 pezzi: 80% graffette, poi puntine, mollette, gommine, trucioli di matita |
+| Scorciatoia chiusa da | Manca la fetta di pane: il cartone di succo è un muro e i cereali continuano davanti | La biglia 15 in bilico sulla buca d'oro | Un elastico teso: il righello è girato di lato e fra le due rampe c'è un lago d'inchiostro |
 | Si apre | Primo a metà del secondo giro | Primo che comincia il secondo giro | Primo a un quinto del secondo giro, prima del bivio |
-| Come | Il pane salta dal tostapane, atterra e soffia via i cereali | La stecca colpisce la bianca, che salta la corsia, manda in buca la 15 e torna al suo posto | Salta la puntina, l'elastico tira, il righello sbatte al suo posto, si inarca sopra il lago e vibra |
-| Si sente | Molla e campanellino, tonfo e briciole | Colpo di stecca, biglia contro biglia, caduta in buca e rotolio | Schiocco della puntina, elastico, colpo secco e vibrazione che si stringe |
+| Come | Il pane salta dal tostapane, atterra e soffia via i cereali | La stecca colpisce la bianca, che salta la corsia, manda in buca la 15 e torna al suo posto | Salta la puntina, l'elastico tira e il righello batte sulle due rampe |
+| Si sente | Molla e campanellino, tonfo e briciole | Colpo di stecca, biglia contro biglia, caduta in buca e rotolio | Schiocco della puntina, elastico, colpo secco del legno sulla gomma |
 
 Prove sulla chiusura del biliardo: 228 tentativi di entrare nella buca d'oro da ogni lato dell'angolo, tirando dritto per tre secondi. Chiusa: nessuno
 entra, il più vicino resta a 89 pixel dal centro. Aperta: 221 entrano.
@@ -76,23 +82,28 @@ Tracciato, buche, stecche, triangolo, gessi, biglie e colpi di stecca sono letti
 
 ## Desk Drift
 
-Percorso, gomme, matite, evidenziatori, temperini, vuoto, sgabello e i due righelli sono letti dai file del gioco. Le regole che servono solo qui stanno in
-`src/client/main/tracks/70c-scrivania-3d.js`; per gli altri circuiti il gioco non le interroga (`TTRRegole3D.di`).
+**La mappa è la S3.1 del proprietario** (`TTR-Desk-Drift-S3.1-per-Claude.zip`), portata com'era in `16c-desk-drift-s31.js`: percorso, larghezze, ripiani,
+passerella, oggetti e contatti. La usano solo le gare in 3D. Le altre modalità restano sulla mappa di prima, che non è stata toccata:
+`TTRScrivania3D.mappa(si)` sceglie, una volta per gara. Le regole che servono solo qui stanno in `70c-scrivania-3d.js`; per gli altri circuiti il gioco non
+le interroga (`TTRRegole3D.di`).
 
-- **Il vuoto.** Dov'era il quadrato scuro la scrivania finisce davvero: righello, sgabello, righello, e sotto il pavimento. Si cade dove il gioco dice che
-  si cade, più dove finisce il legno: 1,4 secondi, tonfo compreso, poi si riparte da prima del vuoto. Sul panno e sulla tovaglia si riparte subito.
-- **La scorciatoia** è un righello d'acciaio flessibile che scavalca un lago d'inchiostro. Chi esce di lato dove è alto affonda (1,05 s) e riparte prima
-  del bivio; chi esce dove poggia sul legno non perde niente. L'arco che si vede è quello che regge le ruote, anche mentre vibra.
-- **L'elastico** che la chiude ributta indietro chi ci finisce contro.
-- **La CPU sul vuoto.** Il pilota del 2D segue il centro della strada, che taglia l'angolo dello sgabello, e non guarda chi ha davanti: nella calca del primo
-  giro qualcuno finiva di sotto, e chi scivolava sull'olio ci ricadeva fino a cinque volte. In 3D si passa in fila lungo una linea sola; dove si passa uno
-  alla volta una macchia d'olio la porta via il primo che ci scivola.
-- **Macchie d'inchiostro e palle di carta** le decide il gioco. Due avrebbero galleggiato sul vuoto: in 3D cadono sul legno. L'inchiostro lo versa una
-  stilografica, con due secondi di avviso; una delle palle finisce nel lago e affonda.
+- **Il vuoto.** Due righelli larghi portano a due ripiani uniti da una passerella; in mezzo si vede il pavimento, con tappeto e gatto. Si cade dove finisce il
+  legno che si vede: 1,4 secondi, tonfo compreso, poi si riparte da prima del vuoto.
+- **La scorciatoia** è un righello di legno dritto e rigido, come ha chiesto il proprietario: non si piega e non oscilla. Poggia su due rampe fatte di
+  gomme da cancellare, rossa e blu, che servono per salire e scendere. Sotto c'è un lago d'inchiostro, uscito da un calamaio di ceramica rovesciato. Chi
+  esce di lato affonda (1,05 s) e riparte prima del bivio. Di fianco e da dietro le rampe sono pareti.
+- **L'elastico** che la chiude ributta indietro chi ci finisce contro. Finché tira, il righello sta di lato fuori dalle rampe.
+- **Il cavo del mouse e l'anello elastico** fanno fare un saltello, con i contatti e le altezze della mappa. In volo l'auto non tocca niente, poi atterra con un
+  po' di polvere. Il rotolo di nastro scappa via, le gomme ferme ributtano indietro, il temperino ferma.
+- **La CPU** su righelli, ripiani e passerella passa in fila e frena prima delle due svolte. La guida della mappa (`desk.plan`) a Difficile prova dieci
+  manovre per volta, cinque millesimi di secondo per auto: troppo per un telefono con sette CPU. Una macchia d'olio dove si passa uno alla volta la porta
+  via il primo che ci scivola.
+- **Macchie d'inchiostro e palle di carta** le decide il gioco, dove cadono lo dice la mappa. L'inchiostro lo versa una stilografica, con due secondi di
+  avviso.
 - **Il portapenne** rovesciato resta coricato fuori dalla strada e continua a fermare chi ci va contro.
 - **La luce** va dal pomeriggio alla sera: alla fine sono accesi la lampada e la tastiera. La sveglia segna le quattro al via e le otto e mezza all'arrivo,
-  la calcolatrice conta i secondi, tre tasti fanno da semaforo. Niente parole sugli oggetti: i tasti sono senza lettere, i numeri su righelli, base da
-  taglio, sveglia e calcolatrice ci sono.
+  tre tasti fanno da semaforo. Niente parole sugli oggetti: i tasti sono senza lettere, i numeri su righelli, squadre e sveglia ci sono.
+- **Se il telefono perde WebGL** la gara prosegue in 2D sulla stessa mappa, con il disegno del pacchetto (`16d-desk-drift-s31-2d.js`).
 
 ## Se qualcosa copre l'auto
 
@@ -116,6 +127,7 @@ La biglia in buca è il più forte: 0,24 di livello contro 0,04 di un bonus racc
 | `palco3d/strumenti/auto/` | Dai modelli dello studio ai file `.bin`. I modelli non stanno nel repository |
 | `assets/main/palco3d/auto/*.bin` | Le 20 vetture dello studio, circa 3.000 triangoli l'una (Tuono 6.600) |
 | `src/client/main/tracks/70-regole-3d.js`, `70b-suoni-3d.js`, `70c-scrivania-3d.js` | Regole di tutti, suoni, regole della sola scrivania |
+| `src/client/main/tracks/16c-desk-drift-s31.js`, `16d-desk-drift-s31-2d.js` | La mappa S3.1 e il suo disegno in 2D, di riserva |
 
 Agganci nel gioco: caricamento (`07-results-loading`), avvio (`08`), bordo (`01`, `09`), passo di gara (`10`), disegno (`13`), fotogrammi (`14`),
 diagnostica (`01-…-04`), CPU (`07c`: non tenta una scorciatoia chiusa). Dopo ogni modifica in `palco3d`: `costruisci.sh`, `cordoli.mjs`, impronte in
@@ -130,15 +142,16 @@ ai cordoli, ripartenze, e la guida cinque volte al secondo (posizione, velocità
 
 ## Peso
 
-Codice 739 KB (227 compresso), vetture da 84 a 233 KB (circa 58 compresse). Il menu scarica codice e 20 auto, 1,4 MB, prima delle immagini del Garage;
-dopo, una gara 3D scarica solo i suoi suoni. Le auto in 2D si chiedono solo se il 3D non parte o si ferma. La copia offline è di 113 MB.
+Codice 744 KB (229 compresso), vetture da 84 a 233 KB (circa 58 compresse). Il menu scarica codice e 20 auto, 1,4 MB, prima delle immagini del Garage;
+dopo, una gara 3D scarica solo i suoi suoni. Le auto in 2D si chiedono solo se il 3D non parte o si ferma.
 
 | Con otto auto | Colazione Turbo | Box di Biliardo | Desk Drift |
 |---|---|---|---|
-| Chiamate | 237 | 176 | 105–163 |
-| Triangoli | 333 mila | 283 mila | 285–313 mila |
-| Forme e tele | 7,5–9,2 MB e 20–24 MB per i primi due | | 6,8 MB e 23,5 MB, più 3,6 MB di velo |
-| Codice compresso che aggiunge | | 14 KB | 27 KB, 7 oltre la misura qui sotto |
+| Chiamate | 237 | 182 | 60–131 in gara, 212 nella veduta di partenza |
+| Triangoli | 318 mila | 282 mila | 262–348 mila |
+| Forme | 7,5–9,2 MB | | 8,3 MB |
+| Tele | 20–24 MB | | 28,5 MB, 3,5 oltre la misura qui sotto |
+| Codice compresso che aggiunge | | 14 KB | 30 KB, 10 oltre la misura, più 17 di mappa e regole |
 
 **Memoria grafica.** Il grosso sono le immagini a schermo intero: circa 115 MB a qualità piena sull'iPhone del
 proprietario (1852 × 806 punti, quattro campioni; calcolato, non misurato), molti meno alle qualità inferiori. Restano le stesse per ogni circuito.
@@ -151,18 +164,22 @@ fra tutti i palchi. Ora `chiudi` libera ogni forma e il test dal vivo conta i co
 
 ## Prove di RC11
 
-- **Stessa gara fra RC10 e RC11**, stessi dadi e stessi comandi: identiche otto prove in 2D (Desk Drift gara, prova a tempo ed eliminazione, Colazione,
-  Biliardo gara ed eliminazione, Bagno, Garage Grid) e le due in 3D di Colazione e Biliardo. Le regole nuove toccano solo la scrivania.
-- **Scorciatoia chiusa:** 296 tentativi di passare da ogni punto intorno al bivio, tirando dritto verso l'uscita. Nessuno sale sul righello e nessuno passa;
-  il più vicino resta a 443 pixel. Aperta: in 182 salgono e 178 arrivano di là.
-- **CPU in 3D**, primo arrivato: Facile 116–117 s, Media 112–113, Difficile 91–96 (in 2D 90–91). Arrivano tutte. A Difficile ogni auto prende il righello una
-  o due volte: 25 passaggi in due gare, nessuno fallito e nessuno mentre è chiuso. Una caduta nel vuoto per gara, in 2D due o tre.
-- **Pilota sbadato**, sei gare con 22–26 errori voluti ciascuna (22–34 in 2D): ripartenze da 109 in 2D a 71 in 3D, mai più di due di fila (in 2D cinque), mai più di 5,1 s
-  senza avanzare (in 2D 45). Tutte finite; in 2D due gare perdono un giro.
-- **Ruote sotto il suolo:** zero fotogrammi su 92 mila in strada e su 2 mila sul righello, anche mentre vibra.
-- **Telecamera:** 48°, distanza 22, campo 31, sempre. Scatto massimo fra due passi 0,21 unità, alle ripartenze.
-- **Le 20 auto** guardate una per una su legno, tappetino azzurro, base da taglio e con la luce della sera: si vedono tutte.
-- **Un quarto d'ora di gare di fila** MEMORIA
+- **Stessa gara fra RC10 e RC11**, stessi dadi e stessi comandi, contata dal via: identiche dieci prove su dieci, otto in 2D (Desk Drift gara, prova a
+  tempo ed eliminazione comprese) e le due in 3D di Colazione e Biliardo.
+- **Partenza**, sui tre circuiti: telecamera ferma a 2,63 secondi, prima luce a 2,80, conto alla rovescia da 2,82.
+- **Scorciatoia chiusa:** 842 tentativi di passare da ogni punto intorno, dai due lati. Nessuno arriva di là; il più vicino resta a 410 pixel. Aperta: 192
+  salgono dal lato giusto e 192 arrivano di là.
+- **CPU in 3D**, sei auto: Difficile, primo arrivato fra 105 e 128 s; Media 138; Facile 143. Arrivano tutte. Cadute nel vuoto in tutto il campo, per gara:
+  Difficile 0, 2, 0; Media 0, 2, 1; Facile nessuna.
+- **Pilota sbadato**, sei gare con errori voluti: da 10 a 22 ripartenze, mai più di 11,1 s senza avanzare (chi cade due volte dalla passerella riparte dal
+  suo inizio). Tre gare finite in 132–153 s, tre ancora in corso a 170.
+- **Ruote sotto il suolo:** zero fotogrammi su 108 mila, in strada, in volo, agli atterraggi e sul righello.
+- **Telecamera:** 48°, distanza 22, campo 31, sempre. Scatto massimo fra due passi 0,29 unità, alle ripartenze.
+- **Disegno:** 5 millesimi di secondo per fotogramma sul computer di prova, come gli altri due circuiti.
+- **Nove gare di fila** senza ricaricare la pagina, i tre circuiti alternati (12,6 minuti di gara): forme, tele e programmi grafici uguali a ogni ritorno sullo
+  stesso circuito, memoria del codice fra 30 e 37 MB, nodi della pagina fermi.
+- **Dal vivo**, con tocchi veri sul client costruito: 22 controlli sul 3D, 198 sulle schermate, 8 sulla Carriera fino al verdetto del server, 31 gare di Carriera
+  registrate e rigiocate uguali.
 - **Non fatto:** telefoni veri con RC11, ascolto umano dei suoni nuovi.
 
 ## Prove di RC10

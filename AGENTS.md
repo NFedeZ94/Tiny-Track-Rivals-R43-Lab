@@ -42,6 +42,10 @@ act only when `race.regole3d` exists; 2D races must stay identical step by step.
 After any edit run `palco3d/strumenti/costruisci.sh` and `palco3d/strumenti/cordoli.mjs`, then refresh the hashes in `config/runtime-map.json` and the offline
 manifest: `tests/regole-3d.test.cjs` and `tests/scrivania-3d.test.cjs` check all of it. See `docs/PALCO-3D-R1.md`.
 
+Desk Drift has two maps. 3D races use the owner's S3.1 (`16c-desk-drift-s31.js`, his package: do not reshape it or add objects); 2D, Career, elimination,
+cups, time trial and online keep the first one, which stays untouched. `TTRScrivania3D.mappa(on)` picks the map before each race: read `window.TTRDeskTrack`
+when needed, never keep a reference. The start camera must be still on the cars before the first light (`race.intro3d`).
+
 What the player sees is what holds or stops the car: the rule reads widths and places from the scene through `cordoli.mjs`, never a second copy. Every face
 of a car model looks outwards (`palco3d/strumenti/auto`), otherwise the card skips it. Raise `?v=r4` in `ttrPalcoLoad` whenever the stage or a model changes.
 
