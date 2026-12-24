@@ -3,7 +3,7 @@ function update(dt,refreshHud=true){clock+=dt;if(!race)return;if(race.mode==='on
  if(race.mode==='online'&&onlineSession?.host&&!onlineSession.allLoaded){syncAudio();return;}
  if(race.countdown>0){ttrRaceTiming.advanceCountdown(dt);syncAudio();return;}
  ttrRaceTiming.advanceLiveFrame(dt);
- if(race.regole3d)window.TTRRegole3D.passo(race);
+ if(race.regole3d)window.TTRRegole3D.passo(race,SND);
  const events=window.TTREnvironmentEvents;events.step(race.environmentEvents,race,props,dt,SND);if(isSeason())DR.stepRace(race,props,dt,SND);if(isMarket())window.TTRMarketEvents.step(race,dt);if(isBox())BR.stepBalls(props,dt,o=>events.impact(race.environmentEvents,race,o,SND),(o,p)=>events.capture(race.environmentEvents,race,o,p,SND));
  if(isDesk()&&!isBath())DR.stepObjects(props,dt);
  for(const c of race.cars){if(c.done)continue;

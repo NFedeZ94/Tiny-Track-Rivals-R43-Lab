@@ -16552,22 +16552,22 @@
       "source": "src/client/main/tracks/70a-cordoli-colazione.js",
       "target": "site/js/70a-cordoli-colazione.js",
       "mode": "100644",
-      "sha256": "0e8ee943f78d6c47d77953de5df3f298a69a409bf0bad04bafc37b10fb92ab70",
-      "bytes": 6258
+      "sha256": "3e7d0af9a5767ae0ab38220c4f1057a4f840cf85221f6fc8db4b059cbd05960e",
+      "bytes": 3733
     },
     {
       "source": "src/client/main/tracks/70-regole-3d.js",
       "target": "site/js/70-regole-3d.js",
       "mode": "100644",
-      "sha256": "93f69ef63b268e9667cc4ffb87f7ee877c645c48ea076569860e385703b2164c",
-      "bytes": 6249
+      "sha256": "82ec5257a0215ec3aebb606421c9beecbcbe7366bd8774fcac61e8b75883944b",
+      "bytes": 9133
     },
     {
       "source": "assets/main/palco3d/palco3d.js",
       "target": "site/assets/palco3d/palco3d.js",
       "mode": "100644",
-      "sha256": "910807b17ffca9c96344ff14def9ca39e29f78265c43e3804d040111a20b34a8",
-      "bytes": 636245
+      "sha256": "e31d0e1abcc4b45ddbaf7f493e19caa5783375153ad917e7b607e14dc979d43b",
+      "bytes": 668931
     },
     {
       "source": "assets/main/palco3d/auto/aero.bin",
@@ -16715,6 +16715,20 @@
       "mode": "100644",
       "sha256": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454",
       "bytes": 1081
+    },
+    {
+      "source": "src/client/main/tracks/70a-cordoli-biliardo.js",
+      "target": "site/js/70a-cordoli-biliardo.js",
+      "mode": "100644",
+      "sha256": "24a41a22cec45ed255d6d3fa333f0ce1af681616ab62f0ffa08e72d0e22e3f16",
+      "bytes": 3330
+    },
+    {
+      "source": "src/client/main/tracks/70b-suoni-3d.js",
+      "target": "site/js/70b-suoni-3d.js",
+      "mode": "100644",
+      "sha256": "fff35a3ebc31eb0c9d08b60d1de44e2f8057d92dd965819a8b5c4ccac01d8b8e",
+      "bytes": 5600
     }
   ],
   "baselineRevision": "FASE1-race-server-modules",

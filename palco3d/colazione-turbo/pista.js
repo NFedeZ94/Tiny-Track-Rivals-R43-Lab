@@ -29,6 +29,9 @@ const A = { x: 29.672, z: 3.205 }, B = { x: 12.13, z: 5.26 }, L = Math.hypot(B.x
 export const PONTE = { a: A, b: B, lungo: L, dir: [(B.x - A.x) / L, (B.z - A.z) / L], alto: 1.33, mezza: 1.24, fetta: L * .15, da: L * .345, fino: L * .85 };
 export const RAMO = campiona([[33.6, 4.75, 1.9], [31.7, 3.75, 1.6], [A.x, A.z, 1.3], [lerp(A.x, B.x, .33), lerp(A.z, B.z, .33), 1.24], [lerp(A.x, B.x,
   .67), lerp(A.z, B.z, .67), 1.24], [B.x, B.z, 1.35], [10.3, 5.95, 1.8], [8.5, 7.2, 2.1]], { punti: 260, chiuso: false });
+// Il cartone visto da terra: finché manca la fetta di pane è un muro. Cerchi in fila, larghi quanto lui.
+export const MURO = (() => { const r = PONTE.mezza, da = PONTE.da + r * .92, a = PONTE.fino - r * .92, n = Math.ceil((a - da) / .9);
+  return Array.from({ length: n + 1 }, (_, i) => ({ x: A.x + PONTE.dir[0] * lerp(da, a, i / n), z: A.z + PONTE.dir[1] * lerp(da, a, i / n), r })); })();
 // Superficie del ponte lungo u: null dove c'è il vuoto fra fetta e cartone.
 export const altoPonte = u => u < PONTE.fetta ? PONTE.alto * u / PONTE.fetta : u < PONTE.da ? null : PONTE.alto * clamp((L - u) / (L - PONTE.fino), 0, 1);
 for (const p of RAMO.P) { const { u } = dentro(PONTE, p.x, p.z); p.h = u > 0 && u < L ? altoPonte(u) ?? PONTE.alto : 0;

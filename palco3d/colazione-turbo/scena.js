@@ -1,6 +1,6 @@
 // Come si vede Colazione Turbo: il sole che sale mentre si corre, il latte, le zollette, il coltello che lancia, il pane che salta, le mandorle che piovono.
 import * as T from 'three';
-import { costruisci, cordoliVivi, cordoliNuovi } from './mondo.js'; import { muovi, ombraVolo } from './mosse.js'; import {
+import { costruisci } from './mondo.js'; import { apriPorta } from '../motore/cordoli.js'; import { muovi, ombraVolo } from './mosse.js'; import {
   TOSTAPANE, MIELE, stoffa, inMarmellata } from './pista.js'; import { clamp, lerp, smooth } from '../motore/base.js';
 const M = new T.Matrix4(), Q = new T.Quaternion(), Q2 = new T.Quaternion(), E = new T.Euler(), V = new T.Vector3(), S1 = new T.Vector3(1, 1, 1),
   C = new T.Color();
@@ -27,21 +27,24 @@ export const scena = {
  // Le auto devono spiccare: carrozzeria piena, pochi riflessi bianchi, contorno deciso, un'ombra morbida sotto.
  prepara(app) { const [lucido] = app.W.matAuto; lucido.color.setScalar(.88); lucido.envMapIntensity = .55; lucido.roughness = .34;
    app.W.contorno.uniforms.s.value = .0021; app.W.contornoForte.uniforms.s.value = .0034; },
- nuova(app) { cordoliNuovi(app.W); },
+ nuova(app) { app.W.panePrima = app.W.apertaPrima = undefined; },
  anima(W, g, dt, t, app) {
   for (const v of W.vapore) { const f = (v.f + t * .11) % 1, a = v.f * 9;
     v.s.position.set(v.x + Math.sin(a + f * 4) * (.5 + f * .9) * v.k, v.y + f * 6.5 * v.k, v.z + Math.cos(a * 1.7 + f * 3) * .7 * v.k);
     v.s.scale.setScalar((1.6 + f * 3.4) * v.k); v.s.material.opacity = .26 * Math.sin(Math.PI * f); }
-  muovi(W, g, t, app); cordoliVivi(W, g, dt, app);
+  muovi(W, g, t, app);
   // pane: fermo nel tostapane, poi un volo ad arco con una capriola, poi rampa
-  const { volo, altra, inizio, fine } = W.pane, k = g.fetta == null ? 0 : g.fetta, e = smooth(k), b0 = TOSTAPANE.h - .45;
+  const { volo, altra, inizio, fine } = W.pane, k = g.mossa ?? 0, e = smooth(k), b0 = TOSTAPANE.h - .45;
   volo.position.lerpVectors(inizio.p, fine.p, e); volo.position.y += Math.sin(Math.PI * k) * 3.4;
     volo.quaternion.slerpQuaternions(inizio.q, fine.q, e); if (k > 0 && k < 1) volo.quaternion.multiply(Q2.setFromAxisAngle(V.set(1, 0, 0),
     -Math.PI * 2 * smooth(k)));
-  altra.position.y = b0 + (g.fetta == null ? 0 : Math.max(0, Math.sin(Math.min(1, k * 1.7) * Math.PI)) * 3);
-    W.leva.position.y = g.fetta == null ? 1.6 : lerp(1.6, 3.4, smooth(k * 6));
-  if (g.fetta != null && W.panePrima == null) app.schizzi(TOSTAPANE.x - 1, TOSTAPANE.h + .4, TOSTAPANE.z, 18, '#e8b063', 3, 6);
-    if (g.ponte && W.pontePrima === false) app.schizzi(fine.p.x, .3, fine.p.z, 26, '#fff3df', 6, 3); W.panePrima = g.fetta; W.pontePrima = g.ponte;
+  altra.position.y = b0 + (g.mossa == null ? 0 : Math.max(0, Math.sin(Math.min(1, k * 1.7) * Math.PI)) * 3);
+    W.leva.position.y = g.mossa == null ? 1.6 : lerp(1.6, 3.4, smooth(k * 6));
+  if (g.mossa != null && W.panePrima === null) app.schizzi(TOSTAPANE.x - 1, TOSTAPANE.h + .4, TOSTAPANE.z, 18, '#e8b063', 3, 6); W.panePrima = g.mossa;
+  // Atterra: briciole dappertutto e via i cereali che chiudevano il bordo.
+  if (g.aperta && W.apertaPrima === false) { app.schizzi(fine.p.x, .3, fine.p.z, 26, '#fff3df', 6, 3); for (let i = 0; i < 9; i++) { const a = i * .7;
+    app.nuvola(fine.p.x + Math.cos(a), .15, fine.p.z + Math.sin(a), Math.cos(a) * 3, Math.sin(a) * 3, .3, .7); } apriPorta(W, fine.p.x - 1, fine.p.z); }
+  W.apertaPrima = g.aperta;
   // Le tre uova fanno da semaforo: tuorli rossi uno alla volta, poi verdi, poi di nuovo uova.
   W.semafori.forEach((u, i) => u.material.color.set(g.via == null ? '#ffae2a' : g.via === 0 ? '#38e05c' : g.via <= 3 - i ? '#ff3a22' : '#6d2a1c'));
   // mirtilli e mandorle che si spostano

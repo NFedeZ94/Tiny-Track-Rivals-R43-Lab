@@ -1,7 +1,7 @@
 // Il palco: disegna in 3D una gara che qualcun altro sta correndo. Non decide niente: riceve posizioni e stati, restituisce un'immagine.
 import * as T from 'three';
 import { creaMondo } from './mondo.js'; import { automobile, scarica } from './auto.js'; import { creaEffetti } from './effetti.js'; import {
-  creaTelecamera } from './telecamera.js';
+  creaTelecamera } from './telecamera.js'; import { cordoliVivi, cordoliNuovi } from './cordoli.js';
 import { clamp, lerp, mod, smooth } from './base.js';
 
 export function creaPalco(C, tela, { radice = 'assets/palco3d/auto/', versione = '', calmo = false, qualita = 2 } = {}) {
@@ -96,9 +96,9 @@ export function creaPalco(C, tela, { radice = 'assets/palco3d/auto/', versione =
    c.bec = lerp(c.bec || 0, pend, 1 - Math.exp(-dt * 14)); c.rol = lerp(c.rol || 0, -c.sterzo * clamp(c.speed / 300, 0,
      1) * .085 - piega + (c.scuote || 0), 1 - Math.exp(-dt * 12));
    m.position.set(c.rx, c.rh + .005, c.rz); m.rotation.set(c.rol, -c.ra, c.bec, 'YXZ'); m.visible = !c.via && !(c.grazia > 0 && (t * 12 | 0) % 2);
-     m.userData.ombra.visible = c.aTerra && !c.cade;
+     m.userData.ombra.visible = c.aTerra && !c.cade; m.userData.sagoma.visible = n === g.io && !c.dentro && !c.cade && g.pano < .5;
   });
-  regia(g, dt, frazione); V.anima?.(W, g, dt, t, app); E.anima(g, dt, t);
+  regia(g, dt, frazione); V.anima?.(W, g, dt, t, app); if (W.sponde) cordoliVivi(W, g, dt, app); E.anima(g, dt, t);
   const c = g.cars[g.io]; if (c) { freccia.position.set(c.rx, c.rh + 1.55 + Math.sin(t * 5) * .08, c.rz); freccia.rotation.y = t * 2.4; }
     freccia.visible = !!c && g.pano < .6 && !c.via;
   R.info.reset(); R.shadowMap.needsUpdate = true; R.setRenderTarget(rt); R.render(S, cam);
@@ -109,9 +109,9 @@ export function creaPalco(C, tela, { radice = 'assets/palco3d/auto/', versione =
   mFine.uniforms.t.value = rt.texture; mFine.uniforms.a.value = ra.texture; mFine.uniforms.b.value = rd.texture; mFine.uniforms.k.value = k * .95;
     passata(mFine, null);
  }
- function nuovaGara(c) { E.azzera(); tele.posa(c); V.nuova?.(app); luceOra(0, -1); }
+ function nuovaGara(c) { E.azzera(); if (W.sponde) cordoliNuovi(W); tele.posa(c); V.nuova?.(app); luceOra(0, -1); }
  return { app, R, cam, tele, corpi, schiera, disegna, misura, nuovaGara, get qualita() { return qual; }, set qualita(v) { qual = clamp(v, 0, 2);
    }, get dpr() { return dp; },
   conto() { return { chiamate: R.info.render.calls, triangoli: R.info.render.triangles, geometrie: R.info.memory.geometries,
-    trame: R.info.memory.textures }; }, chiudi() { for (const x of [rt, ra, rb, rc, rd]) x?.dispose(); R.dispose(); } };
+    trame: R.info.memory.textures }; }, chiudi() { for (const x of [rt, ra, rb, rc, rd]) x?.dispose(); R.dispose(); R.forceContextLoss(); } };
 }

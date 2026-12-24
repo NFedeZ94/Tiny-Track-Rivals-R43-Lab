@@ -39,6 +39,11 @@ export function materialiAuto(W) {
    'n=normalize(normalMatrix*liscia);q.xyz+=n*s*-q.z;gl_Position=projectionMatrix*q;}',
    fragmentShader: 'void main(){gl_FragColor=vec4(.012,.008,.03,1.);}' });
  W.contornoForte ??= W.contorno.clone();
+ // Sagoma di chi gioca quando qualcosa la copre: si disegna dopo il mondo e prima delle auto, solo dove c'è davanti un oggetto. Conta solo ciò che
+ // sta almeno una lunghezza d'auto più vicino alla telecamera: una sponda bassa o un cordolo accanto non la accendono.
+ W.matSagoma ??= new T.ShaderMaterial({ uniforms: { c: { value: new T.Color(W.C.scena.freccia || '#5dffd0') } },
+   vertexShader: 'void main(){vec4 q=modelViewMatrix*vec4(position,1.);q.xyz*=1.-1./length(q.xyz);gl_Position=projectionMatrix*q;}',
+   fragmentShader: 'uniform vec3 c;void main(){gl_FragColor=vec4(c,.5);}', blending: T.CustomBlending, depthFunc: T.GreaterDepth, depthWrite: false });
  W.matOmbra ??= new T.MeshBasicMaterial({ map: ombraMorbida(), color: '#1a0c08', transparent: true, opacity: .62, depthWrite: false,
    polygonOffset: true, polygonOffsetFactor: -3 });
 }
@@ -62,8 +67,8 @@ export function stacco(g, strada) {
 export function automobile(W, g) {
  materialiAuto(W); const G = new T.Group(), m = new T.Mesh(g, W.matAuto), quanto = stacco(g, W.strada || '#808080');
  const h = new T.Mesh(g, quanto < POCO ? W.contornoForte : W.contorno); m.castShadow = true; m.receiveShadow = true;
-   G.add(m, h);
+   const s = new T.Mesh(g, W.matSagoma); m.renderOrder = h.renderOrder = 2; s.renderOrder = 1; s.visible = false; G.add(m, h, s);
  const b = g.boundingBox, o = new T.Mesh(new T.PlaneGeometry((b.max.x - b.min.x) * 1.5, (b.max.z - b.min.z) * 1.62).rotateX(-Math.PI / 2),
    W.matOmbra); o.position.y = .022; o.renderOrder = 3; G.add(o);
- G.userData = { ombra: o, stacco: quanto, corpo: m, lungo: b.max.x - b.min.x, largo: b.max.z - b.min.z, alto: b.max.y }; W.S.add(G); return G;
+ G.userData = { ombra: o, sagoma: s, stacco: quanto, corpo: m, lungo: b.max.x - b.min.x, largo: b.max.z - b.min.z, alto: b.max.y }; W.S.add(G); return G;
 }

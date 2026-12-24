@@ -87,7 +87,7 @@ function recoverCar(c,reason='edge'){c.gp1Finish=null;c.knifeRoute=null;if(isSea
    c.lastValidPosition=snapshot;c.lastCheckpoint=p;c.offtrackEntry=null;c.routePinch={phase:p,safe:snapshot};
   }
  }
- const result=ttrRaceSafety.recoverCar(c,reason);if(race?.regole3d)window.TTRRegole3D.ripartita(c);
+ const result=ttrRaceSafety.recoverCar(c,reason);if(race?.regole3d)window.TTRRegole3D.ripartita(c,race);
  if(isBath()&&(race.mode==='online'?!onlineSession?.members[c.id]:c!==race.player)){
   if(reason==='bath-shortcut-fall'||reason==='bath-shortcut-cut'||reason==='bath-water'){
    c.deskTry=false;c.bathChoicePending=false;c.deskChoiceVisit=(race.elim?.round||0)+':'+c.lapsCompleted;c.aiPassUntil=0;c.aiPassCooldown=race.time+4;

@@ -1,4 +1,4 @@
-"""3D view of Colazione Turbo on the real page: the option, the race drawn by the stage, the kerbs, the restart, and the way back to 2D.
+"""3D view of Colazione Turbo and Box di Biliardo on the real page: the race drawn by the stage, the kerbs, the restart, and the way back to 2D.
 The race is the game's own; here we check that the stage draws it and that, whatever happens to WebGL, the same race goes on.
 Usage: verify-palco3d-live.py build/runtime out"""
 import functools,io,json,re,sys,threading
@@ -12,7 +12,7 @@ CLOCK="""(()=>{const waiting=[],own=requestAnimationFrame.bind(window);let hand=
  window.requestAnimationFrame=f=>hand?waiting.push(f):own(f);
  window.__frames=list=>{if(!hand){hand=true;now=performance.now();return;}for(const ms of list){now+=ms;for(const f of waiting.splice(0))f(now);}};
  window.__letGo=()=>{hand=false;const all=waiting.splice(0);own(t=>all.forEach(f=>f(t)));};})();"""
-AIM="""()=>{const s=TTRDebug.getState();if(!s)return null;const K=TTRCore,q=K.trackPoint(((s.position+.02)%1+1)%1);
+AIM="""()=>{const s=TTRDebug.getState();if(!s)return null;const K=TTRCore,q=(window.__road||K.trackPoint)(((s.position+.02)%1+1)%1);
  return Math.max(-1,Math.min(1,K.angleDiff(Math.atan2(q.y-s.y,q.x-s.x),s.angle)*2.5));}"""
 VIEW="""()=>{const p=document.getElementById('palco3d'),d=TTRPerformance.snapshot().vista3D;
  return {stage:p?p.style.display:'none',game:getComputedStyle(document.getElementById('game')).visibility,on:!!window.TTRPalco3D?.attivo,
@@ -43,18 +43,16 @@ with sync_playwright() as p:
             if page.locator('#raceBtn').is_visible(): break
             page.mouse.click(426,196);page.wait_for_timeout(500)
         return context,page
-    def choose(page,card,view=None):
+    def choose(page,card):
         page.locator('#raceBtn').tap();page.locator('.ttr-track-card').nth(card).tap();page.locator('#trackSelectNext').tap()
         page.wait_for_function("document.getElementById('raceConfigStart').getClientRects().length>0")
-        offered=page.locator('#vista3dField').is_visible()
-        if view is not None: page.locator('#vistaArcadeChoices button').nth(view).tap()
-        page.locator('#raceConfigStart').tap()
+        choices=page.locator('#raceConfig .ttr-mode-choice-group:visible').count();page.locator('#raceConfigStart').tap()
         page.wait_for_function("(()=>{const b=document.getElementById('ttrLaunchRace');return b&&!b.disabled&&b.getClientRects().length;})()")
         label=page.locator('#loadingStateLabel').text_content()
-        page.locator('#ttrLaunchRace').tap();page.wait_for_function('TTRDebug.getState()?.carCount>0');return offered,label
+        page.locator('#ttrLaunchRace').tap();page.wait_for_function('TTRDebug.getState()?.carCount>0');return choices,label
     context,page=open_page();touch=context.new_cdp_session(page)
     def finger(kind,x=None,y=None): touch.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':[] if x is None else [{'x':x,'y':y,'id':0}]})
-    offered,label=choose(page,0,1);check('The 3D view is offered on Colazione Turbo and gets ready while loading',offered and label=='CIRCUITO PRONTO',label)
+    choices,label=choose(page,0);check('Colazione Turbo is in 3D with nothing to choose and gets ready while loading',choices==2 and label=='CIRCUITO PRONTO',[choices,label])
     page.evaluate('__frames([])');page.evaluate('__frames([16.7,16.7,16.7])');v=page.evaluate(VIEW)
     check('The stage draws, the 2D canvas is hidden, the starting lights are there',
         v['stage']=='block' and v['game']=='hidden' and v['on'] and v['lights'] and v['data']['palco']['errore'] is None,v)
@@ -81,10 +79,20 @@ with sync_playwright() as p:
     check('If the phone takes WebGL away the same race goes on in 2D',v['game']=='visible' and not v['on'] and v['t']>t+.8 and v['stage']!='block',v)
     finger('touchEnd');down=False;page.evaluate('__letGo()')
     page.evaluate("document.getElementById('pauseBtn').click()");page.evaluate("document.getElementById('exitRace').click()");page.wait_for_timeout(500)
-    offered,label=choose(page,1);page.wait_for_timeout(600);v=page.evaluate(VIEW)
-    check('The other circuits do not offer it and stay in 2D',not offered and v['game']=='visible' and v['stage']!='block' and v['data'] is None,[offered,v]);context.close()
+    # Second circuit: another stage on the same page, balls that roll, a pocket closed on lap 1, and again the way back to 2D.
+    choose(page,1);page.evaluate("window.__road=TTRBoxTrack.point");page.evaluate('__frames([])');page.evaluate('__frames([16.7,16.7,16.7])')
+    page.evaluate('__frames(Array(32).fill(100))');drive(20);v=page.evaluate(VIEW);(out/'billiards.png').write_bytes(page.screenshot(type='png',timeout=90000))
+    d=v['data'];check('Box di Biliardo is in 3D too, with the golden pocket still closed',v['stage']=='block' and v['on'] and d['palco']['circuito']=='box-di-biliardo' and
+        d['palco']['errore'] is None and d['scorciatoiaAperta'] is False and v['t']>1.5 and d['palco']['triangoli']>50000,v)
+    t=v['t'];page.evaluate("document.getElementById('palco3d').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()");page.wait_for_timeout(300)
+    drive(14);v=page.evaluate(VIEW);(out/'billiards-2d.png').write_bytes(page.screenshot(type='png'))
+    check('Without WebGL the billiard race goes on in 2D as well',v['game']=='visible' and not v['on'] and v['t']>t+.8 and v['stage']!='block',v)
+    finger('touchEnd');down=False;page.evaluate('window.__road=null');page.evaluate('__letGo()')
+    page.evaluate("document.getElementById('pauseBtn').click()");page.evaluate("document.getElementById('exitRace').click()");page.wait_for_timeout(500)
+    choices,label=choose(page,2);page.wait_for_timeout(600);v=page.evaluate(VIEW)
+    check('The other circuits stay in 2D',choices==2 and v['game']=='visible' and v['stage']!='block' and v['data'] is None,[choices,v]);context.close()
     context,page=open_page("const own=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...a){return k==='webgl2'?null:own.call(this,k,...a);};")
-    offered,label=choose(page,0,1);page.wait_for_timeout(600);v=page.evaluate(VIEW)
+    choices,label=choose(page,0);page.wait_for_timeout(600);v=page.evaluate(VIEW)
     check('Without WebGL2 the game says so and races in 2D',label=='Vista 3D non disponibile: si corre in 2D' and v['game']=='visible' and v['data'] is None,[label,v])
     context.close();check('No uncaught exceptions',not errors,errors);browser.close()
 server.shutdown();(out/'browser-report.json').write_text(json.dumps({'count':len(checks),'checks':checks},indent=2,ensure_ascii=False)+'\n')

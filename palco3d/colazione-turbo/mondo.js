@@ -1,7 +1,7 @@
 // La tavola della colazione sulla pianta originale. Regola di scena: cose alte a nord della corsia, cose basse a sud, così le auto si vedono sempre.
 import * as T from 'three';
 import { Fab, col, mat, caso, semina } from '../motore/fab.js'; import { lerp } from '../motore/base.js'; import * as Arte from './arte.js';
-  import * as Mosse from './mosse.js'; import { posaCordoli, TINTE } from './cordoli.js';
+  import * as Mosse from './mosse.js'; import { posaCordoli, TINTE } from './cordoli.js'; import { cordoli, appoggia } from '../motore/cordoli.js';
 import { P, N, stoffa, TAZZA, GRANDE, SCODELLA, PIATTO, VASO, TOSTAPANE, ZUCCHERIERA, ARANCIA, META, MIELE, BICCHIERE, FRITTELLE, SCATOLA,
   CAFFETTIERA, BOTTIGLIA, CARTONE, DOLCETTO, BISCOTTI, UOVA, FRUTTIERA, COLONNE, SPICCHIO, PONTE, COLTELLO, MARMELLATA, bordoMarmellata, inMarmellata,
   dentro, fuoriDa } from './pista.js';
@@ -13,17 +13,15 @@ const V = (x, y, z) => new T.Vector3(x, y, z), palla = (sx, sy, sz, a = 12, b = 
 // Piccole forme ripetute centinaia di volte: cordoli e cose da spostare
 export const FORME = {
  anello: () => new Fab().da(null, new T.TorusGeometry(.215, .105, 7, 14).rotateX(Math.PI / 2), (x, y) => [1, 1, 1].map(k => k * (.86 + y * 1.6))).geo(),
- anelli: () => { const f = new Fab, g = () => new T.TorusGeometry(.215, .105, 6, 13).rotateX(Math.PI / 2), c = (x, y) => [1, 1,
-   1].map(k => k * (.86 + y * 1.6)); f.da(null, g(), c); f.da(mat(.05, .2, -.03, .6, .12), g(), c); return f.geo(); },
  mirtillo: () => new Fab().da(null, palla(.32, .3, .32, 14, 10), (x, y, z) => y > .24 && Math.hypot(x, z) > .06 && Math.hypot(x, z) < .15 ? [.12, .1,
    .3] : [.26, .3, .72]).geo(),
- chicco: () => new Fab().da(null, palla(.34, .19, .24, 12, 8), (x, y, z) => Math.abs(z + Math.sin(x * 9) * .02) < .035 && y > 0 ? [.09, .035,
+ chicco: () => new Fab().da(null, palla(.29, .15, .2, 12, 8), (x, y, z) => Math.abs(z + Math.sin(x * 9) * .02) < .03 && y > 0 ? [.09, .035,
    .02] : [.36, .17, .08]).geo(),
  fettina: () => { const f = new Fab, spicchi = (x, y, z) => { const r = Math.hypot(x, z);
    return r > .3 || Math.abs(Math.sin(Math.atan2(z, x) * 4)) < .1 && r > .05 ? [1, .86, .6] : [1, .42, .03]; }, B = [1, .36, .02];
-   for (const g of [1, -1]) { f.da(null, new T.RingGeometry(.001, .37, 16, 2).rotateX(-g * Math.PI / 2).translate(0, g * .07, 0), spicchi);
-   f.da(null, new T.RingGeometry(.37, .44, 16, 1).rotateX(-g * Math.PI / 2).translate(0, g * .07, 0), B); }
-   return f.da(null, new T.CylinderGeometry(.44, .44, .14, 16, 1, true), B).geo(); },
+   for (const g of [1, -1]) { f.da(null, new T.RingGeometry(.001, .35, 16, 2).rotateX(-g * Math.PI / 2).translate(0, g * .07, 0), spicchi);
+   f.da(null, new T.RingGeometry(.35, .42, 16, 1).rotateX(-g * Math.PI / 2).translate(0, g * .07, 0), B); }
+   return f.da(null, new T.CylinderGeometry(.42, .42, .14, 16, 1, true), B).geo(); },
  // lampone: quattordici chicchi tondi attorno a un centro
  lampone: () => { const f = new Fab, n = 14; for (let i = 0; i < n; i++) {
    const y = 1 - 2 * (i + .5) / n, r = Math.sqrt(1 - y * y), a = i * 2.39996, g = new T.IcosahedronGeometry(.135, 0);
@@ -33,23 +31,22 @@ export const FORME = {
  // cereali: stellina al miele, tre palline al cacao, cuscinetto intrecciato
  stella: () => { const q = new T.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, r = i % 2 ? .165 : .33;
    q[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } q.closePath(); const g = new T.ExtrudeGeometry(q, {
-   depth: .12, bevelEnabled: true, bevelThickness: .05, bevelSize: .045, bevelSegments: 1, curveSegments: 1 }).rotateX(-Math.PI / 2), f = new Fab,
-   c = (x, y) => [1, 1, 1].map(k => k * (.78 + y * 1.5)); f.da(mat(0, -.06, 0), g, c); f.da(mat(.04, .15, .03, .7, .14), g, c); return f.geo(); },
- palline: () => { const f = new Fab, c = (x, y) => { const k = .72 + y * 1.3; return [.46 * k, .23 * k, .11 * k]; };
-   for (const [x, y, z] of [[-.19, 0, .1], [.2, 0, .08], [0, .02, -.2], [.01, .27, .01]]) { const g = new T.IcosahedronGeometry(.205, 1);
-   g.setAttribute('normal', g.attributes.position.clone()); f.da(mat(x, y, z, x * 9), g, c); } return f.geo(); },
- cuscino: () => new Fab().da(null, palla(.36, .2, .28, 12, 8), (x, y, z) => {
-   const a = Math.sin((x + z) * 26), b = Math.sin((x - z) * 26), k = a > .55 || b > .55 ? 1.12 : .8; return [.86 * k, .56 * k, .22 * k]; }).geo(),
- crostino: () => new Fab().box(null, .48, .4, .48, [.78, .47, .18], { ao: .6, su: 1.18, y0: -.2 }).geo(),
- macarone: () => new Fab().tornio(null, [[0, 0], [.26, 0], [.34, .05], [.34, .12], [.28, .14], [.29, .2], [.34, .22], [.34, .29], [.26, .34], [0,
-   .36]], 12, (x, y) => y > .13 && y < .21 ? [1.25, 1.2, 1.1] : [1, 1, 1], { ao: .86, su: 1.06 }).geo(),
+   depth: .1, bevelEnabled: true, bevelThickness: .05, bevelSize: .045, bevelSegments: 1, curveSegments: 1 }).rotateX(-Math.PI / 2);
+   return new Fab().da(mat(0, -.05, 0), g, (x, y) => [1, 1, 1].map(k => k * (.8 + y * 1.6))).geo(); },
+ palline: () => { const f = new Fab, c = (x, y) => { const k = .8 + y * 2; return [.46 * k, .23 * k, .11 * k]; };
+   for (const [x, z, r] of [[-.15, .08, .135], [.15, .07, .13], [.01, -.15, .125]]) { const g = new T.IcosahedronGeometry(r, 1);
+   g.setAttribute('normal', g.attributes.position.clone()); f.da(mat(x, r - .13, z, x * 9), g, c); } return f.geo(); },
+ cuscino: () => new Fab().da(null, palla(.32, .14, .25, 12, 8), (x, y, z) => {
+   const a = Math.sin((x + z) * 28), b = Math.sin((x - z) * 28), k = a > .55 || b > .55 ? 1.12 : .8; return [.86 * k, .56 * k, .22 * k]; }).geo(),
+ macarone: () => new Fab().tornio(null, [[0, 0], [.27, 0], [.33, .04], [.33, .08], [.28, .1], [.29, .14], [.33, .16], [.33, .2], [.26, .24], [0,
+   .25]], 12, (x, y) => y > .09 && y < .15 ? [1.25, 1.2, 1.1] : [1, 1, 1], { ao: .86, su: 1.06 }).geo(),
  briciola: () => new Fab().da(null, new T.IcosahedronGeometry(.1, 0), [1, 1, 1]).geo(),
 };
 
 export function costruisci(W) {
  W.mat.cromo.envMapIntensity = .85; W.mat.cromo.roughness = .2;
  const c = { W, S: W.S, FO: W.FO, FL: W.FL, FC: W.FC, metti: W.metti }; tovaglia(c); cucina(c); tazze(c); infield(c); ponte(c); marmellata(c);
-   posate(c); partenza(c); sfondo(c); Mosse.prepara(W); cordoli(c);
+   posate(c); partenza(c); sfondo(c); Mosse.prepara(W); bordi(c);
 }
 
 // --- tovaglia a quadri. La corsia è la parte più chiara della scena, come nel gioco: fuori il tessuto è un po' più scuro e carico
@@ -353,60 +350,20 @@ function sfondo({ W, S, FO, FL, metti }) {
    return w; }); S.add(a); W.ape = a;
 }
 
-const PM = new T.Matrix4(), PQ = new T.Quaternion(), PE = new T.Euler(), PV = new T.Vector3(), PS = new T.Vector3(), VIA = 6;
-const posaPezzo = (o, x = 0, y = 0, z = 0, a = 0, k = 1) => { PM.compose(PV.set(o.x + x, o.y + y, o.z + z), PQ.setFromEuler(PE.set(o.rx + a,
-  o.ry + a * .6, o.rz + a * .8, 'YXZ')), PS.setScalar(Math.max(1e-4, o.s * k))); o.m.setMatrixAt(o.i, PM); o.m.instanceMatrix.needsUpdate = true; };
-// Chi striscia fa saltellare un pezzo; chi scavalca lo fa volare via. Dopo sei secondi, gli stessi della regola di gara, il pezzo torna al suo posto.
-export function cordoliVivi(W, g, dt, app) {
- for (const e of g.cordoli) {
-  const o = W.sponde[e.pezzo]; if (!o) continue; W.mossi.add(o);
-  if (e.struscia) { if (o.volo == null) { o.t = 0; o.f = .5; } } else {
-   // schizza avanti e di lato, più svelto dell'auto: così non le resta mai sopra
-   const q = g.cars[e.auto], v = Math.hypot(e.vx, e.vz) || 1, ux = e.vx / v, uz = e.vz / v, d = (o.x - q.rx) * -uz + (o.z - q.rz) * ux,
-     l = (Math.abs(d) < .06 ? o.i % 2 - .5 : d) < 0 ? -1 : 1, s = 2.6 + o.i % 3 * .6, w = v * 1.15 + .8;
-   Object.assign(o, { volo: 0, dx: 0, dy: .05, dz: 0, vx: ux * w - uz * l * s, vz: uz * w + ux * l * s, vy: 2 + o.i * 7 % 5 * .3, g: 0 });
-     app.schizzi(o.x, o.y + .15, o.z, 3, '#e3b06a', 2.4, 2.6);
-  }
- }
- for (const o of W.mossi) {
-  if (o.volo != null) { // vola, rimbalza, sparisce, poi riappare al suo posto
-   o.volo += dt; if (o.volo > VIA) { const k = Math.min(1, (o.volo - VIA) * 4); posaPezzo(o, 0, .3 * (1 - k), 0, 0, k); if (k >= 1) { o.volo = null;
-     W.mossi.delete(o); } continue; }
-   if (o.dy > 0 || o.vy > 0) { o.vy -= 17 * dt; o.dy += o.vy * dt; if (o.dy <= 0) { o.dy = 0; o.vy = o.vy < -1.6 ? -o.vy * .36 : 0; o.vx *= .55;
-     o.vz *= .55; } } else { const a = Math.exp(-dt * 5); o.vx *= a; o.vz *= a; }
-   o.dx += o.vx * dt; o.dz += o.vz * dt; o.g += Math.hypot(o.vx, o.vz) * dt * 3;
-     posaPezzo(o, o.dx, o.dy, o.dz, o.g, Math.max(0, Math.min(1, (2.1 - o.volo) * 3))); continue; }
-  o.t += dt * 2.8; if (o.t >= 1) { o.t = -1; posaPezzo(o); W.mossi.delete(o); continue; } const k = Math.sin(Math.PI * o.t) * o.f;
-    posaPezzo(o, o.nx * .17 * k, .34 * k, o.nz * .17 * k, Math.sin(o.t * 13) * (1 - o.t) * o.f * .4);
- }
- const C = W.cancello; if (g.ponte && C.stato === 'chiuso') { C.stato = 'vola'; C.t = 0; for (const o of C.pezzi) {
-   const q = W.pane.fine.p, dx = o.x - q.x, dz = o.z - q.z, d = Math.hypot(dx, dz) || 1, v = 2.2 + (o.i * 7 % 5) * .5; o.vx = dx / d * v;
-   o.vz = dz / d * v + 1.2; o.vy = 5 + (o.i * 3 % 4) * .7; } }
- else if (!g.ponte && C.stato !== 'chiuso') { C.stato = 'chiuso'; for (const o of C.pezzi) posaPezzo(o); }
- if (C.stato === 'vola') { C.t += dt; const t = C.t; for (const o of C.pezzi) posaPezzo(o, o.vx * t, Math.max(-o.y, o.vy * t - 9 * t * t), o.vz * t,
-   t * 9, Math.min(1, (1.25 - t) * 3)); if (t > 1.25) C.stato = 'aperto'; }
-}
-export function cordoliNuovi(W) { for (const o of W.mossi) { o.t = -1; o.volo = null; posaPezzo(o); } W.mossi.clear(); }
-
-// --- cordoli di cibo posati sulle briciole del gioco: li sceglie `cordoli.js`, qui si costruiscono
-function cordoli({ W, S }) {
- W.mossi = new Set(); const M = new T.Matrix4(), materiale = new T.MeshStandardMaterial({ vertexColors: true, roughness: .5 }), {
-   pezzi, cancello, orlo } = posaCordoli();
- const poggia = (tipo, lista, ombra = true) => { const m = new T.InstancedMesh(FORME[tipo](), materiale, lista.length); m.castShadow = ombra;
-   m.receiveShadow = true; m.frustumCulled = false; const c = new T.Color(); lista.forEach((o, i) => { Object.assign(o, {
-   m, i, s: o.s || 1, rx: o.rx || 0, ry: o.ry || 0, rz: o.rz || 0, t: -1, volo: null }); posaPezzo(o);
-   m.setColorAt(i, c.set(o.c || '#ffffff').multiplyScalar(o.k || 1)); }); S.add(m); return lista; };
- W.sponde = pezzi; for (const tipo of new Set(pezzi.map(o => o.tipo))) poggia(tipo, pezzi.filter(o => o.tipo === tipo)); W.cancello = {
-   pezzi: poggia('crostino', cancello), stato: 'chiuso', t: 0 };
- // le briciole vere del gioco, sparse attorno ai cordoli, più qualcuna a caso
+// --- cordoli di cibo posati sulle briciole del gioco: li sceglie `cordoli.js`, li appoggia il motore
+function bordi({ W, S }) {
+ const M = new T.Matrix4(), materiale = new T.MeshStandardMaterial({ vertexColors: true, roughness: .5 }), { pezzi, orlo } = posaCordoli();
+ cordoli(W, pezzi, FORME, materiale, '#e3b06a');
+ // le briciole vere del gioco, lungo il bordo: sono piccole e non si sentono, ma fanno vedere dove finisce la strada; più qualcuna a caso
  const BR = ['#d79a4e', '#f0c98a', '#b9702c'], b = [], g = [], Y = Arte.TOVAGLIA, gira = () => caso() * 6.3; semina(61); orlo.forEach((q, i) => {
-   if (i % 3) return; const x = q.x + (caso() - .5) * .7, z = q.z + (caso() - .5) * .7; b.push({
-   x, z, y: stoffa(x, z) + .05, rx: caso() * 3, ry: gira(), s: .5 + caso() * .8, c: BR[caso() * 3 | 0] }); });
+   if (i % 2) return; const x = q.x + (caso() - .5) * .5, z = q.z + (caso() - .5) * .5; b.push({
+   x, z, y: stoffa(x, z) + .05, rx: caso() * 3, ry: gira(), s: .55 + caso() * .8, c: BR[caso() * 3 | 0] }); });
  for (let i = 0; i < 240; i++) { const x = Y.x0 + 1 + caso() * (Y.x1 - Y.x0 - 2), z = Y.z0 + 1 + caso() * (Y.z1 - Y.z0 - 2); b.push({
-   x, z, y: stoffa(x, z) + .05, rx: caso() * 3, ry: gira(), s: .5 + caso(), c: BR[caso() * 3 | 0] }); } poggia('briciola', b, false);
+   x, z, y: stoffa(x, z) + .05, rx: caso() * 3, ry: gira(), s: .5 + caso(), c: BR[caso() * 3 | 0] }); }
+   appoggia(W, FORME.briciola(), materiale, b, false);
  const k = SCODELLA.r / 3.5; for (let i = 0; i < 40; i++) { const a = caso() * TAU, r = Math.sqrt(caso()) * 2.7 * k; g.push({
    x: SCODELLA.x + Math.cos(a) * r, z: SCODELLA.z + Math.sin(a) * r, y: 2.47 * k, rx: caso() * .5, ry: gira(), c: TINTE[i % 4], s: .95 }); }
-   poggia('anello', g);
+   appoggia(W, FORME.anello(), materiale, g);
  // cose che si spostano, riposizionate a ogni quadro
  W.mobili = { mirtillo: 7, mandorla: 38 }; for (const t in W.mobili) { const m = new T.InstancedMesh(FORME[t](), materiale, W.mobili[t]);
    m.castShadow = m.receiveShadow = true; m.frustumCulled = false; for (let i = 0; i < m.count; i++) { m.setMatrixAt(i, M.makeScale(0, 0, 0));

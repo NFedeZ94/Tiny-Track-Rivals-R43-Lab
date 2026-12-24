@@ -7,12 +7,13 @@ export function creaTelecamera({ gradi = 48, distanza = 20, campo = 31, avanti =
  // Subito al suo posto: alla partenza e quando si guarda un altro punto.
  t.posa = c => { t.dx = Math.cos(c.a); t.dz = Math.sin(c.a); t.x = t.px = c.x / PX + t.dx * avanti; t.z = t.pz = c.y / PX + t.dz * avanti; t.vx = t.vz = 0; };
  // Un passo di gara: molla smorzata al punto giusto, senza rimbalzi. Il verso si gira con calma, così una botta non la fa scattare.
- // La velocità ha un tetto: quando si riparte dopo una caduta scorre fino all'auto, non salta.
+ // La velocità ha un tetto: quando si riparte dopo una caduta scorre fino all'auto, non salta. `svelta` = passaggio veloce (canali, lanci).
  t.passo = c => {
   t.px = t.x; t.pz = t.z; t.dx += (Math.cos(c.a) - t.dx) * k; t.dz += (Math.sin(c.a) - t.dz) * k;
   t.vx += (molla * molla * (c.x / PX + t.dx * avanti - t.x) - 2 * molla * t.vx) * DT;
     t.vz += (molla * molla * (c.y / PX + t.dz * avanti - t.z) - 2 * molla * t.vz) * DT;
-  const m = Math.hypot(t.vx, t.vz); if (m > massima) { t.vx *= massima / m; t.vz *= massima / m; } t.x += t.vx * DT; t.z += t.vz * DT;
+  const m = Math.hypot(t.vx, t.vz), tetto = c.svelta ? 40 : massima; if (m > tetto) { t.vx *= tetto / m; t.vz *= tetto / m; } t.x += t.vx * DT;
+    t.z += t.vz * DT;
  };
  t.dove = u => [lerp(t.px, t.x, u), lerp(t.pz, t.z, u)];
  return t;
