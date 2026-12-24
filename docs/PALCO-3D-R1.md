@@ -178,7 +178,7 @@ fra tutti i palchi. Ora `chiudi` libera ogni forma e il test dal vivo conta i co
 - **Disegno:** 5 millesimi di secondo per fotogramma sul computer di prova, come gli altri due circuiti.
 - **Nove gare di fila** senza ricaricare la pagina, i tre circuiti alternati (12,6 minuti di gara): forme, tele e programmi grafici uguali a ogni ritorno sullo
   stesso circuito, memoria del codice fra 30 e 37 MB, nodi della pagina fermi.
-- **Dal vivo**, con tocchi veri sul client costruito: 22 controlli sul 3D, 198 sulle schermate, 8 sulla Carriera fino al verdetto del server, 31 gare di Carriera
+- **Dal vivo**, con tocchi veri sul client costruito: 23 controlli sul 3D, 198 sulle schermate, 8 sulla Carriera fino al verdetto del server, 31 gare di Carriera
   registrate e rigiocate uguali.
 - **Non fatto:** telefoni veri con RC11, ascolto umano dei suoni nuovi.
 
