@@ -104,6 +104,8 @@ if(race?.mode==='online'&&onlineSession?.host&&c.id!==0){const net=onlineHostInp
  function inputFor(c){
    const race=getRace();if(c===race.player||race.mode==='online'&&getOnlineSession()?.members[c.id])return legacyInputFor(c);
    const s=skillFor(race),hardLevel=s.curveSpeed>=.999;window.TTRRacingIntelligence?.personality(c,race);
+   // 3D view: while a ball still covers the golden pocket nobody tries it. The decision of this lap counts as already taken.
+   if(race.trackId==='box-di-biliardo'&&race.regole3d&&!race.regole3d.aperto){c.boxDecision=(race.elim?.round||0)+':'+c.lapsCompleted;c.boxTryPocket=false;}
    if(race.trackId==='box-di-biliardo')return window.TTRBoxRules.drive(c,race,s);
    if(race.trackId==='bagno-sprint')return window.TTRBathRules.drive(c,race,s);
    if(race.trackId==='desk-drift')return window.TTRDeskRules.drive(c,race,s);

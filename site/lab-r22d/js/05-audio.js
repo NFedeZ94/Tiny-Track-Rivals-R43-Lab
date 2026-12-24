@@ -58,6 +58,7 @@
     o.connect(g);g.connect(destination);o.start(start);o.stop(start+duration+.02);o.onended=()=>{o.disconnect();g.disconnect();};
   }
   function sfx(kind){if(!ctx||ctx.state!=='running'||settings.muted)return false;lastSound=kind;const at=ctx.currentTime;
+    if(root.TTRSuoni3D?.ha(kind))return root.TTRSuoni3D.suona(kind,ctx,fxBus,at); // 3D tracks: 70b-suoni-3d.js
     if(kind==='pickup'){tone(710,.13,.31,'sine',fxBus,at,1050);tone(1110,.19,.19,'triangle',fxBus,at+.06,1500);}
     else if(kind==='turbo'){tone(290,.31,.24,'triangle',fxBus,at,870);tone(660,.24,.16,'triangle',fxBus,at+.05,980);}
     else if(kind==='oil'){tone(180,.20,.25,'triangle',fxBus,at,75);}

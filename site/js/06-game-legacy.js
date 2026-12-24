@@ -11,7 +11,7 @@ const trackPoint=p=>isDesk()?D.point(p):isBox()?B.point(p):Base.trackPoint(p),ta
 const nearestTrack=(p,unused)=>Base.nearestTrack(p,isDesk()?D.points:isBox()?B.points:breakfastPoints),nearestTrackWindow=(p,unused,a,w)=>Base.nearestTrackWindow(p,isDesk()?D.points:isBox()?B.points:breakfastPoints,a,w);
 const nearestCourse=(p,unused)=>!isBreakfast()?{...nearestTrack(p),shortcut:false}:Base.nearestCourse(p,breakfastPoints);
 const shortcutPoint=t=>isDesk()?D.shortcutPoint(t):isBox()?B.point(B.entry+(B.exit-B.entry)*t):Base.shortcutPoint(t),shortcutNearest=p=>isDesk()?D.shortcutNearest(p):isBox()?{...nearestTrack(p),distance:Infinity,t:0}:Base.shortcutNearest(p);
-const edgeOfTable=c=>race?.regole3d?window.TTRRegole3D.oltre(c):
+const edgeOfTable=c=>race?.regole3d?window.TTRRegole3D.oltre(c,race):
  Base.edgeOfTable(c,WORLD_W,WORLD_H)||(circuitId==='desk-drift'&&!c.onBridge&&!(c.jump>0)&&!window.TTRR45Desk.fits(c)),bridgeLaneViolation=(...a)=>isBreakfast()&&Base.bridgeLaneViolation(...a);
 const K={...Base,trackPoint,tangent,nearestTrack,nearestTrackWindow,nearestCourse,shortcutPoint,shortcutNearest,edgeOfTable,bridgeLaneViolation};
 for(const k of ['WORLD_W','WORLD_H','TRACK_LENGTH','LANE_HALF','shortcutFrom','shortcutTo'])Object.defineProperty(K,k,{get:()=>({WORLD_W,WORLD_H,TRACK_LENGTH,LANE_HALF,shortcutFrom,shortcutTo})[k]});
@@ -1083,20 +1083,15 @@ function createCar(index,p,t=0,slot=index){return ttrRaceGrid.createCar(index,p,
 function assignDuplicateAccents(){return ttrRaceGrid.assignDuplicateAccents();}
 const TTRLoadingCopy={"it":["CIRCUITO","MAPPA DEL CIRCUITO","PARTENZA","SCORCIATOIA","SCORCIATOIE E OSTACOLI","CIRCUITO PRONTO","AVVIA GARA","TURBO","Aumenta la velocità","OLIO","Fa sbandare chi segue","PINZA","Ti avvicina a chi precede","Non disponibile in Prova a tempo","Rampa sul toast","Allinea la vettura per sfruttare il salto.","Latte e marmellata","Controlla la traiettoria sulle superfici scivolose o appiccicose.","Buca A → C","Entra nel verso corretto; evita le altre buche.","Stecche e biglie","La punta della stecca permette un saltello; evita gli ostacoli.","Record personale"],"en":["TRACK","TRACK MAP","START","SHORTCUT","SHORTCUTS & OBSTACLES","TRACK READY","START RACE","TURBO","Boost your speed","OIL","Makes following cars skid","CLAW","Pulls you toward the car ahead","Unavailable in Time Trial","Toast ramp","Line up the car for the jump.","Milk and jam","Control your line on slippery or sticky surfaces.","Pocket A → C","Enter in the correct direction; avoid other pockets.","Cues and balls","Jump over the cue tip; avoid obstacles.","Personal best"],"es":["CIRCUITO","MAPA DEL CIRCUITO","SALIDA","ATAJO","ATAJOS Y OBSTÁCULOS","CIRCUITO LISTO","INICIAR CARRERA","TURBO","Aumenta la velocidad","ACEITE","Hace derrapar a quien sigue","PINZA","Te acerca al coche de delante","No disponible en contrarreloj","Rampa de tostada","Alinea el coche para saltar.","Leche y mermelada","Controla la trayectoria en superficies resbaladizas o pegajosas.","Tronera A → C","Entra en el sentido correcto; evita las demás.","Tacos y bolas","Salta por la punta del taco; evita obstáculos.","Récord personal"],"de":["STRECKE","STRECKENKARTE","START","ABKÜRZUNG","ABKÜRZUNGEN & HINDERNISSE","STRECKE BEREIT","RENNEN STARTEN","TURBO","Erhöht das Tempo","ÖL","Lässt Verfolger rutschen","GREIFER","Zieht dich zum Vordermann","Im Zeitfahren nicht verfügbar","Toastrampe","Richte das Auto für den Sprung aus.","Milch und Marmelade","Vorsicht auf rutschigen und klebrigen Flächen.","Tasche A → C","Fahre richtig hinein; meide die anderen Taschen.","Queues und Kugeln","Springe über die Queue-Spitze; meide Hindernisse.","Persönliche Bestzeit"],"fr":["CIRCUIT","CARTE DU CIRCUIT","DÉPART","RACCOURCI","RACCOURCIS ET OBSTACLES","CIRCUIT PRÊT","LANCER LA COURSE","TURBO","Augmente la vitesse","HUILE","Fait déraper les poursuivants","PINCE","Te rapproche de la voiture devant","Indisponible en contre-la-montre","Rampe de pain grillé","Aligne la voiture pour sauter.","Lait et confiture","Contrôle la trajectoire sur les surfaces glissantes ou collantes.","Poche A → C","Entre dans le bon sens ; évite les autres poches.","Queues et billes","Saute sur la pointe de la queue ; évite les obstacles.","Record personnel"],"pt":["PISTA","MAPA DA PISTA","PARTIDA","ATALHO","ATALHOS E OBSTÁCULOS","PISTA PRONTA","INICIAR CORRIDA","TURBO","Aumenta a velocidade","ÓLEO","Faz os seguidores derraparem","GARRA","Aproxima-te do carro à frente","Indisponível no contrarrelógio","Rampa de torrada","Alinha o carro para saltar.","Leite e geleia","Controla a trajetória em superfícies escorregadias ou pegajosas.","Caçapa A → C","Entra no sentido correto; evita as outras.","Tacos e bolas","Salta sobre a ponta do taco; evita os obstáculos.","Recorde pessoal"]};
 const TTRLoadText=()=>TTRLoadingCopy[I18N.getLang()]||TTRLoadingCopy.it;
-// 3D view (test): the stage only draws, the race is this one. Quick races on the tracks listed by TTRRegole3D; if it cannot start, 2D as always.
-const TTRVista3DCopy={it:['Vista','2D classica','3D · prova','Vista 3D non disponibile: si corre in 2D'],
- en:['View','Classic 2D','3D · test','3D view unavailable: racing in 2D'],es:['Vista','2D clásica','3D · prueba','Vista 3D no disponible: se corre en 2D'],
- de:['Ansicht','2D klassisch','3D · Test','3D-Ansicht nicht verfügbar: Rennen in 2D'],
- fr:['Vue','2D classique','3D · test','Vue 3D indisponible : course en 2D'],
- pt:['Vista','2D clássica','3D · teste','Vista 3D indisponível: corrida em 2D']};
+// 3D view: the stage only draws, the race is this one. Quick races on the tracks listed by TTRRegole3D; if the phone cannot start it, 2D as always.
+// There is no choice on screen: `vista:'2d'` in the race configuration is set by tests only.
+const TTRVista3DCopy={it:'Vista 3D non disponibile: si corre in 2D',en:'3D view unavailable: racing in 2D',es:'Vista 3D no disponible: se corre en 2D',
+ de:'3D-Ansicht nicht verfügbar: Rennen in 2D',fr:'Vue 3D indisponible : course en 2D',pt:'Vista 3D indisponível: corrida em 2D'};
 const ttrVista3DText=()=>TTRVista3DCopy[I18N.getLang()]||TTRVista3DCopy.it;
 let ttrPalcoScript=null,ttrPalcoReady=false,ttrPalcoLights=null;
-function ttrVista3DField(mode,id){const field=$('vista3dField');if(!field)return;field.hidden=!(mode==='race'&&window.TTRRegole3D?.supportato(id));
- const copy=ttrVista3DText();field.querySelector('span').textContent=copy[0];
- [...$('vista').options].forEach((o,i)=>{o.textContent=copy[i+1];});TTRSyncRaceChoices();}
-const ttrVista3DWanted=mode=>mode==='race'&&TTRModeConfigs.race.vista==='3d'&&!r28Cup&&!r24Training&&!!window.TTRRegole3D?.supportato(selectedTrackId);
+const ttrVista3DWanted=mode=>mode==='race'&&TTRModeConfigs.race.vista!=='2d'&&!r28Cup&&!r24Training&&!!window.TTRRegole3D?.supportato(selectedTrackId);
 function ttrPalcoLoad(){return ttrPalcoScript??=new Promise((resolve,reject)=>{const s=document.createElement('script');
- s.src='assets/palco3d/palco3d.js?v='+(document.querySelector('meta[name="ttr-palco3d"]')?.content||'r1');
+ s.src='assets/palco3d/palco3d.js?v='+(document.querySelector('meta[name="ttr-palco3d"]')?.content||'r2');
  // A connection that hangs must not hold the race back: after twenty seconds it starts in 2D, and the next time it tries again.
  const no=why=>{clearTimeout(limit);s.remove();ttrPalcoScript=null;reject(Error('palco3d.js: '+why));},limit=setTimeout(no,20000,'timeout');
  s.onload=()=>{clearTimeout(limit);resolve(window.TTRPalco3D);};s.onerror=()=>no('error');document.head.append(s);});}
@@ -1175,7 +1170,7 @@ async function openCircuitLoading(mode){
   if(token!==loadingToken){stop();return;}
   if(!vehiclesReady||!deskReady||!propsReady){stop();loadingAssetFailure(mode,token,startButton);return;}
   target=100;if(!await finished||token!==loadingToken)return;
-  $('loadingStateLabel').textContent=ttrVista3DWanted(mode)&&!palcoOk?ttrVista3DText()[3]:copy[5];
+  $('loadingStateLabel').textContent=ttrVista3DWanted(mode)&&!palcoOk?ttrVista3DText():copy[5];
   startButton.hidden=false;startButton.disabled=false;if(mode==='online'){if(onlineSession?.started&&token===loadingToken){startButton.disabled=true;wrap.hidden=true;initRace(mode);}}
  }catch(err){stop();if(token===loadingToken){console.warn('Track loading failed',selectedTrackId,mode,err);preparedCircuitId=null;loadingAssetFailure(mode,token,startButton);}}
 }
@@ -1351,7 +1346,7 @@ function recoverCar(c,reason='edge'){c.gp1Finish=null;c.knifeRoute=null;if(isSea
    c.lastValidPosition=snapshot;c.lastCheckpoint=p;c.offtrackEntry=null;c.routePinch={phase:p,safe:snapshot};
   }
  }
- const result=ttrRaceSafety.recoverCar(c,reason);if(race?.regole3d)window.TTRRegole3D.ripartita(c);
+ const result=ttrRaceSafety.recoverCar(c,reason);if(race?.regole3d)window.TTRRegole3D.ripartita(c,race);
  if(isBath()&&(race.mode==='online'?!onlineSession?.members[c.id]:c!==race.player)){
   if(reason==='bath-shortcut-fall'||reason==='bath-shortcut-cut'||reason==='bath-water'){
    c.deskTry=false;c.bathChoicePending=false;c.deskChoiceVisit=(race.elim?.round||0)+':'+c.lapsCompleted;c.aiPassUntil=0;c.aiPassCooldown=race.time+4;
@@ -1604,7 +1599,7 @@ function update(dt,refreshHud=true){clock+=dt;if(!race)return;if(race.mode==='on
  if(race.mode==='online'&&onlineSession?.host&&!onlineSession.allLoaded){syncAudio();return;}
  if(race.countdown>0){ttrRaceTiming.advanceCountdown(dt);syncAudio();return;}
  ttrRaceTiming.advanceLiveFrame(dt);
- if(race.regole3d)window.TTRRegole3D.passo(race);
+ if(race.regole3d)window.TTRRegole3D.passo(race,SND);
  const events=window.TTREnvironmentEvents;events.step(race.environmentEvents,race,props,dt,SND);if(isSeason())DR.stepRace(race,props,dt,SND);if(isMarket())window.TTRMarketEvents.step(race,dt);if(isBox())BR.stepBalls(props,dt,o=>events.impact(race.environmentEvents,race,o,SND),(o,p)=>events.capture(race.environmentEvents,race,o,p,SND));
  if(isDesk()&&!isBath())DR.stepObjects(props,dt);
  for(const c of race.cars){if(c.done)continue;
@@ -1975,24 +1970,23 @@ function TTRAdvanceTrackSelect(){const c=TTRCircuitCatalog.find(t=>t.id===select
  TTROpenRaceConfig(mode);
 }
 // v67: separate persistent race configurations; never mix with global language/audio settings.
-const TTRModeDefaults=Object.freeze({race:Object.freeze({racers:'4',difficulty:'1',elimGoal:'5',vista:'2d'}),
+const TTRModeDefaults=Object.freeze({race:Object.freeze({racers:'4',difficulty:'1',elimGoal:'5'}),
  elimination:Object.freeze({racers:'4',difficulty:'1',elimGoal:'5'})});
 let TTRModeConfigs={race:{...TTRModeDefaults.race},elimination:{...TTRModeDefaults.elimination}},activeConfigMode=null;
-try{const saved=JSON.parse(localStorage.getItem('ttr_mode_config_v67')||'null');if(saved&&typeof saved==='object')for(const m of ['race','elimination'])if(saved[m])for(const k of Object.keys(TTRModeDefaults[m])){const old=String(saved[m][k]),val=k==='difficulty'&&old==='0.8'?'0.9':old;if(({racers:['4','6','8'],difficulty:['0.9','1','1.13'],elimGoal:['3','5','7'],vista:['2d','3d']})[k].includes(val))TTRModeConfigs[m][k]=val;}}catch(_){}
+try{const saved=JSON.parse(localStorage.getItem('ttr_mode_config_v67')||'null');if(saved&&typeof saved==='object')for(const m of ['race','elimination'])if(saved[m])for(const k of Object.keys(TTRModeDefaults[m])){const old=String(saved[m][k]),val=k==='difficulty'&&old==='0.8'?'0.9':old;if(({racers:['4','6','8'],difficulty:['0.9','1','1.13'],elimGoal:['3','5','7']})[k].includes(val))TTRModeConfigs[m][k]=val;}}catch(_){}
 function TTRCareerDifficulty(){const state=window.TTRCareer?.getState?.()||{};return window.TTRRaceFlow.careerDifficulty(state,window.TTRCareerCore?.medalCount);}
-function TTRSyncRaceChoices(){for(const id of ['racers','difficulty','elimGoal','vista']){const sel=$(id);if(!sel)continue;let group=$(id+'ArcadeChoices');if(!group){group=document.createElement('div');group.id=id+'ArcadeChoices';group.className='ttr-mode-choice-group';group.setAttribute('role','group');sel.after(group);sel.hidden=true;sel.tabIndex=-1;}group.setAttribute('aria-label',sel.parentElement.querySelector('span')?.textContent||id);group.replaceChildren(...Array.from(sel.options,opt=>{const b=document.createElement('button');b.type='button';b.textContent=opt.textContent.toLocaleUpperCase(I18N.getLang());b.dataset.value=opt.value;b.setAttribute('aria-pressed',String(opt.value===sel.value));b.onclick=()=>{sel.value=opt.value;sel.dispatchEvent(new Event('change',{bubbles:true}));for(const choice of group.children)choice.setAttribute('aria-pressed',String(choice.dataset.value===sel.value));SND.sfx('select');};return b;}));}}
+function TTRSyncRaceChoices(){for(const id of ['racers','difficulty','elimGoal']){const sel=$(id);if(!sel)continue;let group=$(id+'ArcadeChoices');if(!group){group=document.createElement('div');group.id=id+'ArcadeChoices';group.className='ttr-mode-choice-group';group.setAttribute('role','group');sel.after(group);sel.hidden=true;sel.tabIndex=-1;}group.setAttribute('aria-label',sel.parentElement.querySelector('span')?.textContent||id);group.replaceChildren(...Array.from(sel.options,opt=>{const b=document.createElement('button');b.type='button';b.textContent=opt.textContent.toLocaleUpperCase(I18N.getLang());b.dataset.value=opt.value;b.setAttribute('aria-pressed',String(opt.value===sel.value));b.onclick=()=>{sel.value=opt.value;sel.dispatchEvent(new Event('change',{bubbles:true}));for(const choice of group.children)choice.setAttribute('aria-pressed',String(choice.dataset.value===sel.value));SND.sfx('select');};return b;}));}}
 function TTRCloseRaceConfig(returnToTracks=false){const mode=activeConfigMode;const panel=$('raceConfig');if(panel)panel.hidden=true;activeConfigMode=null;if(returnToTracks&&mode)TTROpenTrackSelect(mode);}
 function TTROpenRaceConfig(mode){if(!TTRModeConfigs[mode])return;const chosen=TTRCircuitCatalog.find(c=>c.id===selectedTrackId);if(!TTRTrackAvailable(chosen,mode)||!chosen.scene)return;
  activeConfigMode=mode;const panel=$('raceConfig'),cfg=TTRModeConfigs[mode];if(!panel)return;
- for(const name of ['racers','difficulty','elimGoal','vista'])if(cfg[name]!==undefined)$(name).value=cfg[name];
+ for(const name of ['racers','difficulty','elimGoal'])$(name).value=cfg[name];
  $('eliminationGoalField').hidden=mode!=='elimination';
- ttrVista3DField(mode,chosen.id);
  const title=$('raceConfigTitle');title.dataset.i18n=mode==='race'?'quickRace':'elimination';I18N.apply();TTRSyncRaceChoices();
  $('raceSelectedTrack').textContent=String(chosen.index).padStart(2,'0')+' · '+chosen.name.toUpperCase();
  const copy=TTRTrackCopy[I18N.getLang()]||TTRTrackCopy.it;const start=$('raceConfigStart');start.removeAttribute('data-i18n');start.textContent=copy.launch;
  panel.hidden=false;SND.music(SND.modeTheme(mode));start.focus();SND.sfx('select');}
 function TTRStartConfiguredRace(){const mode=activeConfigMode;const track=TTRCircuitCatalog.find(c=>c.id===selectedTrackId);if(!TTRModeConfigs[mode]||!TTRTrackAvailable(track,mode)||!track.scene)return;
- const cfg={};for(const name of ['racers','difficulty','elimGoal','vista'])if(name in TTRModeDefaults[mode])cfg[name]=$(name).value;
+ const cfg={};for(const name of ['racers','difficulty','elimGoal'])cfg[name]=$(name).value;
  TTRModeConfigs[mode]=cfg;
  try{localStorage.setItem('ttr_mode_config_v67',JSON.stringify(TTRModeConfigs));}catch(_){}
  TTRCloseRaceConfig(false);SND.unlock();openCircuitLoading(mode);}
@@ -2510,7 +2504,12 @@ function drawStartingLights(ctx,r,w,h,ratio){
 // Drawn by the 3D stage: only the starting lights stay here, on their own small canvas. If the stage stops, the same race goes on in 2D.
 function renderPalco3D(){
  const P=window.TTRPalco3D,fail=!P?.disegna(race,visualCar,renderFraction);
- if(fail){race.palco3d=false;race.regole3d=null;leavePalco3D();worldInit();return false;}
+ if(fail){race.palco3d=false;race.regole3d=null;leavePalco3D();worldInit();
+  // On the billiard table the balls already rolling are the ones the race goes on with.
+  if(isBox()){const keep=(race.boxBalls||[]).filter(o=>!o.finta);race.boxBalls=keep;
+   for(let i=props.length-1;i>=0;i--)if(props[i].movable)props.splice(i,1);
+   props.push(...keep);}
+  return false;}
  sw=innerWidth;sh=innerHeight;canvas.style.visibility='hidden';
  const lights=race.countdown>0||performance.now()<(race.startGreenUntil||0);
  if(lights){
