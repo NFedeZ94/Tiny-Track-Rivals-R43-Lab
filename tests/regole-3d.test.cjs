@@ -279,6 +279,9 @@ test('no wheel is ever below the ground you see: slopes, steps, landings with th
         for(const {a,b} of W){const u=a*Math.cos(bec),w=a*Math.sin(bec)*Math.sin(rol)+b*Math.cos(rol),g=terreno(x+Math.cos(ra)*u-Math.sin(ra)*w,z+Math.sin(ra)*u+Math.cos(ra)*w);
           assert.ok(y+up+a*Math.sin(bec)*Math.cos(rol)-b*Math.sin(rol)>=g-1e-6||g-y>=.42,`${q.id} at ${x.toFixed(1)},${z.toFixed(1)}`);}}}}
   assert.ok(lifted>500,'the nose-down poses do need it');
+  const {stato}=await import('../palco3d/colazione-turbo/stato.js'),{PONTE,fuoriDa}=await import('../palco3d/colazione-turbo/pista.js'),under=(u,v,o,g)=>{const q=fuoriDa(PONTE,u,v);return stato.suolo(q.x,q.z,{c:o},g);};
+  for(const v of [0,PONTE.mezza-.03,.03-PONTE.mezza]){const low=PONTE.lungo-.6;assert.ok(under(low,v,{},{aperta:false})>.25,'the edge of the bread carries a wheel like its middle');
+    assert.ok(under(.5,v,{},{aperta:true})>.2);assert.ok(under(.5,v,{},{aperta:false})<.1,'no bread, no height');assert.ok(under(PONTE.lungo/2,v,{onBridge:true},{aperta:true})>1.3);assert.ok(under(PONTE.lungo/2,v,{},{aperta:true})<.1);}
   const W=[{a:.3,b:.2},{a:.3,b:-.2},{a:-.3,b:.2},{a:-.3,b:-.2}];assert.deepEqual(terra(W,0,0,0,x=>x>.1?2:0),[0,0,0,0],'a wall is not a step to stand on');
   const up=pendenza(W,terra(W,0,0,0,x=>x*.3));assert.ok(Math.abs(up.bec-Math.atan(.3))<1e-9&&Math.abs(up.rol)<1e-9,'uphill the nose goes up');
   const side=pendenza(W,terra(W,0,0,0,(x,z)=>z*.3));assert.ok(side.rol<0&&Math.abs(side.bec)<1e-9);

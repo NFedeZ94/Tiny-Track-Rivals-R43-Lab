@@ -49,8 +49,9 @@ export const stato = {
  },
  // Il suolo che si vede sotto una ruota: tovaglia, coltello, spicchio e, per chi ci sta sopra, le due fette e il cartone.
  suolo(x, z, q, g) {
-  const t = terreno(x, z); if (!q.c.onBridge) return t + suFetta(x, z, g); const b = dentro(PONTE, x, z);
-  return Math.abs(b.v) > PONTE.mezza || b.u < 0 || b.u > PONTE.lungo ? t : altoPonte(b.u) ?? t;
+  const t = terreno(x, z), b = dentro(PONTE, x, z); if (Math.abs(b.v) > PONTE.mezza || b.u < 0 || b.u > PONTE.lungo) return t;
+  // chi sta sulla tavola tocca solo i due piedi bassi delle fette; quella all'imbocco, da quando c'è
+  if (!q.c.onBridge && (b.u < PONTE.fetta ? !g.aperta : b.u < PONTE.fino)) return t; return altoPonte(b.u) ?? t;
  },
  mobili(g, dt) {
   for (const o of g.mobili) {
