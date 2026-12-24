@@ -144,10 +144,22 @@ test('the pencils roll across the road, come to rest on the desk without piling 
   const {creaMatite,muoviMatite,CADE,QUANTE,GROSSA}=await scene('matite'),{terreno,PORTAPENNE}=await scene('pista');let s=9;const dice=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;},l=creaMatite(dice);
   for(let i=0;i<30;i++)muoviMatite(l,null,1/60,[]);assert.ok(l.every(o=>o.fase==='dentro'&&Math.hypot(o.x-PORTAPENNE.x,o.z-PORTAPENNE.z)<PORTAPENNE.r+.6&&o.p>1.2),'standing in the holder');
   let peak=0;for(let i=0;i<60*9;i++){muoviMatite(l,i/60,1/60,[]);if(i/60>CADE.crolla)for(const o of l)peak=Math.max(peak,o.y);}
-  assert.ok(l.every(o=>o.fase==='ferma'),l.map(o=>o.fase).join());assert.ok(l.every(o=>Math.abs(o.y-terreno(o.x,o.z)-GROSSA)<.02),'flat on the desk');assert.ok(peak<4);
+  assert.ok(l.every(o=>o.fase==='ferma'),l.map(o=>o.fase).join());assert.ok(l.every(o=>o.y>=terreno(o.x,o.z)+GROSSA-.001&&o.y<terreno(o.x,o.z)+GROSSA+.27&&Math.abs(o.p)<.13),'flat on the desk, or on a clip');assert.ok(peak<4);
   const z=l.map(o=>o.z).sort((a,b)=>a-b);assert.ok(z.at(-1)-z[0]>4,'spread over the road: '+z.map(v=>v.toFixed(1)));assert.ok(z.filter(v=>v>40.6&&v<46).length>=QUANTE/2,'most of them on the road');
   // a car drives through: the pencils in front of it move, and it is never slowed down (the scene does not know how)
   const q=l.find(o=>o.z>41.5&&o.z<45.5),c={rx:q.x-3,rz:q.z,ra:0,vxu:6,vzu:0},x=q.x;for(let i=0;i<60;i++){c.rx+=.1;muoviMatite(l,20,1/60,[c]);}assert.ok(q.x>x+.8,`pushed by ${q.x-x}`);
+});
+test('pushed about by eight cars, the pencils never end up inside something: they stop against it and lie on top of the paper clips',async()=>{
+  const {creaMatite,muoviMatite,MEZZA,GROSSA,SOSTEGNI,FERMI}=await scene('matite'),P=await scene('pista'),{posaCordoli}=await scene('cordoli');
+  const near=posaCordoli().pezzi.filter(o=>o.x>30&&o.x<60&&o.z>38&&o.z<49);assert.ok(near.length>30&&near.every(o=>SOSTEGNI.some(q=>Math.hypot(q.x-o.x,q.z-o.z)<.01)),'every kerb piece of the straight can hold a pencil up');
+  assert.ok(P.OGGETTI.filter(o=>Math.hypot(o.x-P.CUCITRICE.x,o.z-P.CUCITRICE.z)<4).every(o=>FERMI.includes(o)),'the stapler stops them');
+  const gap=(o,q)=>{const c=Math.cos(o.a),s=Math.sin(o.a),u=Math.max(-MEZZA,Math.min(MEZZA,(q.x-o.x)*c+(q.z-o.z)*s));return{d:Math.hypot(o.x+c*u-q.x,o.z+s*u-q.z),u};};
+  for(let seed=1;seed<=12;seed++){let s=seed;const dice=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;},l=creaMatite(dice);
+    const cars=Array.from({length:8},(_,i)=>({rx:14-i*4,rz:41+dice()*4.4,ra:0,vxu:7+dice()*4,vzu:0,lungo:1}));let deep=0,who='';
+    for(let i=0;i<60*14;i++){for(const c of cars){c.rx+=c.vxu/60;if(c.rx>70){c.rx=10;c.rz=41+dice()*4.4;}}muoviMatite(l,i/60,1/60,i<60*11?cars:[]);
+      for(const o of l)if(o.fase!=='dentro')for(const q of FERMI){const g=q.r+GROSSA-gap(o,q).d;if(g>deep){deep=g;who=`seed ${seed} t ${(i/60).toFixed(1)} pencil ${o.i} in ${q.x.toFixed(1)},${q.z.toFixed(1)}`;}}}
+    assert.ok(deep<.08,`a pencil went ${deep.toFixed(2)} into something: ${who}`);
+    for(const o of l)for(const q of SOSTEGNI){const {d,u}=gap(o,q);if(d>.1)continue;const under=o.y+Math.tan(o.p)*u-GROSSA;assert.ok(under>q.h-.03,`seed ${seed}: a clip pokes through pencil ${o.i} by ${(q.h-under).toFixed(2)}`);}}
 });
 test('no wheel is ever below what you see of the desk: rulers, stool, notebook, pads',async()=>{
   const {terra,pendenza,alza}=await import('../palco3d/motore/appoggio.js'),P=await scene('pista'),{ruote}=await import('../palco3d/motore/appoggio.js');

@@ -36,14 +36,14 @@ The active clients share ordered core and RC25 style fragments and an identical 
 ## RC9 — 3D stage
 
 The owner decided on 24 December 2026 that the whole game goes to 3D: no 2D/3D option, no new 2D art, one track at a time. `palco3d/` holds the sources of
-the 3D view (Colazione Turbo and Box di Biliardo, quick races only). The stage only draws: the race is the game's own, so never put physics, timing or CPU
-decisions there. The few extra rules live in `src/client/main/tracks/70-regole-3d.js` and act only when `race.regole3d` exists; 2D races must stay identical
-step by step. Kerbs are low single pieces with room between them; the shortcut starts closed and opens with something seen and heard; no words on objects.
+the 3D view (Colazione Turbo, Box di Biliardo and Desk Drift, quick races only). The stage only draws: the race is the game's own, so never put physics,
+timing or CPU decisions there. The few extra rules live in `src/client/main/tracks/70-regole-3d.js` (what only the desk needs in `70c-scrivania-3d.js`) and
+act only when `race.regole3d` exists; 2D races must stay identical step by step. Kerbs are low single pieces with room between them; the shortcut starts closed and opens with something seen and heard; no words on objects.
 After any edit run `palco3d/strumenti/costruisci.sh` and `palco3d/strumenti/cordoli.mjs`, then refresh the hashes in `config/runtime-map.json` and the offline
-manifest: `tests/regole-3d.test.cjs` checks all of it. See `docs/PALCO-3D-R1.md`.
+manifest: `tests/regole-3d.test.cjs` and `tests/scrivania-3d.test.cjs` check all of it. See `docs/PALCO-3D-R1.md`.
 
 What the player sees is what holds or stops the car: the rule reads widths and places from the scene through `cordoli.mjs`, never a second copy. Every face
-of a car model looks outwards (`palco3d/strumenti/auto`), otherwise the card skips it. Raise `?v=r3` in `ttrPalcoLoad` whenever the stage or a model changes.
+of a car model looks outwards (`palco3d/strumenti/auto`), otherwise the card skips it. Raise `?v=r4` in `ttrPalcoLoad` whenever the stage or a model changes.
 
 ## CLEAN12 handoff
 

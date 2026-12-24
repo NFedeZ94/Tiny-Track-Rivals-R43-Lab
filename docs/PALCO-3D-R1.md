@@ -130,10 +130,17 @@ ai cordoli, ripartenze, e la guida cinque volte al secondo (posizione, velocità
 
 ## Peso
 
-Codice 659 KB (200 compresso), vetture da 84 a 233 KB (circa 58 compresse). Il menu scarica codice e 20 auto, 1,4 MB, prima delle immagini del Garage; dopo,
-una gara 3D scarica solo i suoi suoni. Le auto in 2D si chiedono solo se il 3D non parte o si ferma. La copia offline è di 113 MB. Con otto auto: Colazione 237 chiamate e 333 mila triangoli, Biliardo 176 e 283 mila. Un circuito in più aggiunge circa 33 KB di codice, 14 compressi.
+Codice 739 KB (227 compresso), vetture da 84 a 233 KB (circa 58 compresse). Il menu scarica codice e 20 auto, 1,4 MB, prima delle immagini del Garage;
+dopo, una gara 3D scarica solo i suoi suoni. Le auto in 2D si chiedono solo se il 3D non parte o si ferma. La copia offline è di 113 MB.
 
-**Memoria grafica.** Forme 7,5–9,2 MB, tele 20–24 MB. Il grosso sono le immagini a schermo intero: circa 115 MB a qualità piena sull'iPhone del
+| Con otto auto | Colazione Turbo | Box di Biliardo | Desk Drift |
+|---|---|---|---|
+| Chiamate | 237 | 176 | 105–163 |
+| Triangoli | 333 mila | 283 mila | 285–313 mila |
+| Forme e tele | 7,5–9,2 MB e 20–24 MB per i primi due | | 6,8 MB e 23,5 MB, più 3,6 MB di velo |
+| Codice compresso che aggiunge | | 14 KB | 27 KB, 7 oltre la misura qui sotto |
+
+**Memoria grafica.** Il grosso sono le immagini a schermo intero: circa 115 MB a qualità piena sull'iPhone del
 proprietario (1852 × 806 punti, quattro campioni; calcolato, non misurato), molti meno alle qualità inferiori. Restano le stesse per ogni circuito.
 C'è un palco solo alla volta: cambiando circuito il precedente si libera subito, e dopo ogni gara escono dalla memoria grafica le auto che non corrono
 più. Fino a RC9 non era vero: ogni cambio di circuito lasciava in memoria il palco di prima, tela compresa, perché three.js tiene una forma in comune
@@ -141,6 +148,22 @@ fra tutti i palchi. Ora `chiudi` libera ogni forma e il test dal vivo conta i co
 
 **Misura per i prossimi circuiti**, dai due già provati a 59 fotogrammi sull'iPhone: fino a 240 chiamate, 350 mila triangoli, 10 MB di forme, 25 MB di tele,
 2 ms di lavoro per fotogramma (oggi 0,9–1,5), 20 KB compressi di codice.
+
+## Prove di RC11
+
+- **Stessa gara fra RC10 e RC11**, stessi dadi e stessi comandi: identiche otto prove in 2D (Desk Drift gara, prova a tempo ed eliminazione, Colazione,
+  Biliardo gara ed eliminazione, Bagno, Garage Grid) e le due in 3D di Colazione e Biliardo. Le regole nuove toccano solo la scrivania.
+- **Scorciatoia chiusa:** 296 tentativi di passare da ogni punto intorno al bivio, tirando dritto verso l'uscita. Nessuno sale sul righello e nessuno passa;
+  il più vicino resta a 443 pixel. Aperta: in 182 salgono e 178 arrivano di là.
+- **CPU in 3D**, primo arrivato: Facile 116–117 s, Media 112–113, Difficile 91–96 (in 2D 90–91). Arrivano tutte. A Difficile ogni auto prende il righello una
+  o due volte: 25 passaggi in due gare, nessuno fallito e nessuno mentre è chiuso. Una caduta nel vuoto per gara, in 2D due o tre.
+- **Pilota sbadato**, sei gare con 22–26 errori voluti ciascuna (22–34 in 2D): ripartenze da 109 in 2D a 71 in 3D, mai più di due di fila (in 2D cinque), mai più di 5,1 s
+  senza avanzare (in 2D 45). Tutte finite; in 2D due gare perdono un giro.
+- **Ruote sotto il suolo:** zero fotogrammi su 92 mila in strada e su 2 mila sul righello, anche mentre vibra.
+- **Telecamera:** 48°, distanza 22, campo 31, sempre. Scatto massimo fra due passi 0,21 unità, alle ripartenze.
+- **Le 20 auto** guardate una per una su legno, tappetino azzurro, base da taglio e con la luce della sera: si vedono tutte.
+- **Un quarto d'ora di gare di fila** MEMORIA
+- **Non fatto:** telefoni veri con RC11, ascolto umano dei suoni nuovi.
 
 ## Prove di RC10
 
@@ -181,6 +204,6 @@ fra tutti i palchi. Ora `chiudi` libera ogni forma e il test dal vivo conta i co
 
 ## Limiti
 
-- Solo due circuiti, solo gare veloci. Le livree speciali non si vedono: l'auto ha i colori di serie.
+- Solo tre circuiti, solo gare veloci. Le livree speciali non si vedono: l'auto ha i colori di serie.
 - Oltre i 160 caratteri restano due righe di programma grafico in `colazione-turbo/mondo.js`: spezzarle cambierebbe il testo.
 - three.js r170 è MIT: la licenza è in `assets/palco3d/LICENZA-three.txt` e in testa al file costruito. Vanno lasciate.
