@@ -1,6 +1,6 @@
 // Come si vede Desk Drift: un pomeriggio che diventa sera mentre si corre. Il sole entra basso dalla finestra a sinistra, tramonta, e si accende la lampada.
 import { costruisci } from './mondo.js'; import { muovi, nuova, onda } from './mosse.js'; import { apriPorta } from '../motore/cordoli.js'; import {
-  clamp, lerp, smooth } from '../motore/base.js';
+  clamp, lerp } from '../motore/base.js';
 import { SUOLO, SCATTO, PONTE } from './pista.js';
 const NERO = '#000000', TASTO = '#f6eddc';
 export const scena = {

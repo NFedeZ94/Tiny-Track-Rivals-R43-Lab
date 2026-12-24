@@ -1,11 +1,11 @@
-# Palco 3D R3 — Colazione Turbo e Box di Biliardo in 3D dentro il gioco
+# Palco 3D R4 — Colazione Turbo, Box di Biliardo e Desk Drift in 3D dentro il gioco
 
-Stato: **in prova**, da RC8 (Colazione) e RC9 (Biliardo). Da RC9 le gare veloci su questi due circuiti sono in 3D, senza niente da scegliere. R3 è la
-versione di RC10.
+Stato: **in prova**, da RC8 (Colazione), RC9 (Biliardo) e RC11 (Desk Drift). Le gare veloci su questi tre circuiti sono in 3D, senza niente da scegliere.
+R4 è la versione di RC11.
 
 ## La direzione, decisa dal proprietario il 24/12/2026
 
-Il gioco va **tutto in 3D**, senza un'opzione 2D/3D. Non si fa più grafica 2D nuova. Si portano in 3D gli altri dieci circuiti, uno alla volta, sui
+Il gioco va **tutto in 3D**, senza un'opzione 2D/3D. Non si fa più grafica 2D nuova. Si portano in 3D gli altri nove circuiti, uno alla volta, sui
 tracciati di oggi; poi Carriera, coppe, online e livree speciali passano al 3D insieme e il 2D si toglie. Fino ad allora il 2D resta per quello che non
 è ancora pronto e come ripiego automatico sui telefoni senza WebGL2. I circuiti Legends vengono dopo, direttamente in 3D. L'unica cosa che poteva
 cambiare la direzione era una gara a otto auto non fluida sull'iPhone del proprietario: provata con RC9, 59,3–59,6 fotogrammi al secondo in sei gare.
@@ -29,13 +29,14 @@ prova a tempo, eliminazione e online restano in 2D e sono identici passo per pas
    il gioco, come sempre.
 2. **La scorciatoia all'inizio è chiusa** e si apre con un evento che si vede e si sente. La CPU lo sa.
 3. **Fuori pista (Colazione):** tre secondi per rientrare, uno se si è lontani, poi si riparte dalla strada (`fuori-3d`). Oltre l'orlo della tovaglia si
-   riparte subito (`bordo-3d`). Sul biliardo ci pensano le regole del gioco: sponde, buche, `box-route-cut`.
+   riparte subito (`bordo-3d`). Sul biliardo e sulla scrivania ci pensano le regole del gioco: sponde, buche, `box-route-cut`, `desk-route-cut`.
 4. **Ripartenza vicino al traguardo:** almeno 340 pixel prima della linea. Vedi "Trovato provando".
 5. **Oggetti solidi:** quelli che si vedono in 3D, ponte della colazione compreso. Vedi "Quello che si vede è quello che vale".
 6. **Appoggiati a un oggetto fermo:** da ferma un'auto sterza pochissimo. Dopo 0,2 s gira da sola verso il lato libero, o verso quello scelto da chi guida
    (`libera`). Vale anche per la CPU.
-7. **All'ultimo giro cade qualcosa** (`pioggia`): sette mandorle sono già in strada e ne cadono undici; sul biliardo crolla una pila di dodici fiches. La
-   regola decide quando e fa il rumore, che sente solo chi è vicino. È scena: le auto le spostano e non rallentano.
+7. **All'ultimo giro cade qualcosa** (`pioggia`): sette mandorle sono già in strada e ne cadono undici; sul biliardo crolla una pila di dodici fiches; sulla
+   scrivania si rovescia il portapenne e nove matite rotolano attraverso il rettilineo. La regola decide quando e fa il rumore, che sente solo chi è
+   vicino. È scena: le auto le spostano e non rallentano.
 8. **L'olio e la CPU** (`schiva`). Il gioco cerca una via libera lungo una linea dritta: in curva esce di strada, non ne trova, rallenta e ci finisce dentro.
    In 3D la CPU media e difficile cerca il varco lungo la strada. Cambia dove mira, non la macchina.
 9. **Tempi stimati nei risultati:** chi è nel canale del biliardo quando la gara finisce riceve il tempo che farebbe davvero. Prima 12–14 s di troppo.
@@ -51,13 +52,13 @@ prova a tempo, eliminazione e online restano in 2D e sono identici passo per pas
   un test guarda ogni auto da otto lati.
 - **Contorno.** Ogni auto lascia il suo numero nella maschera (stencil) e il contorno si disegna solo fuori dalla propria sagoma.
 
-| | Colazione Turbo | Box di Biliardo |
-|---|---|---|
-| Cordoli | 145 pezzi: 77% cereali, poi macaron, chicchi di caffè, frutti di bosco, fettine d'arancia | 159 pezzi: 80% fiches, poi tappi, noccioline, dadi |
-| Scorciatoia chiusa da | Manca la fetta di pane: il cartone di succo è un muro e i cereali continuano davanti | La biglia 15 in bilico sulla buca d'oro |
-| Si apre | Primo a metà del secondo giro | Primo che comincia il secondo giro |
-| Come | Il pane salta dal tostapane, atterra e soffia via i cereali | La stecca colpisce la bianca, che salta la corsia, manda in buca la 15 e torna al suo posto |
-| Si sente | Molla e campanellino, tonfo e briciole | Colpo di stecca, biglia contro biglia, caduta in buca e rotolio |
+| | Colazione Turbo | Box di Biliardo | Desk Drift |
+|---|---|---|---|
+| Cordoli | 145 pezzi: 77% cereali, poi macaron, chicchi di caffè, frutti di bosco, fettine d'arancia | 159 pezzi: 80% fiches, poi tappi, noccioline, dadi | 222 pezzi: 80% graffette, poi puntine, mollette, gommine, trucioli di matita |
+| Scorciatoia chiusa da | Manca la fetta di pane: il cartone di succo è un muro e i cereali continuano davanti | La biglia 15 in bilico sulla buca d'oro | Un elastico teso: il righello è girato di lato e sotto c'è un lago d'inchiostro |
+| Si apre | Primo a metà del secondo giro | Primo che comincia il secondo giro | Primo a un quinto del secondo giro, prima del bivio |
+| Come | Il pane salta dal tostapane, atterra e soffia via i cereali | La stecca colpisce la bianca, che salta la corsia, manda in buca la 15 e torna al suo posto | Salta la puntina, l'elastico tira, il righello sbatte al suo posto, si inarca sopra il lago e vibra |
+| Si sente | Molla e campanellino, tonfo e briciole | Colpo di stecca, biglia contro biglia, caduta in buca e rotolio | Schiocco della puntina, elastico, colpo secco e vibrazione che si stringe |
 
 Prove sulla chiusura del biliardo: 228 tentativi di entrare nella buca d'oro da ogni lato dell'angolo, tirando dritto per tre secondi. Chiusa: nessuno
 entra, il più vicino resta a 89 pixel dal centro. Aperta: 221 entrano.
@@ -72,6 +73,26 @@ Tracciato, buche, stecche, triangolo, gessi, biglie e colpi di stecca sono letti
   risale.
 - **Le buche sbagliate:** per 0,4 s si vede l'auto cadere, poi riparte dalla strada come prima.
 - **Frecce** d'oro e azzurre alle buche della scorciatoia: spente finché è chiusa, poi accese. Niente parole e niente marchi; i numeri sulle biglie sì.
+
+## Desk Drift
+
+Percorso, gomme, matite, evidenziatori, temperini, vuoto, sgabello e i due righelli sono letti dai file del gioco. Le regole che servono solo qui stanno in
+`src/client/main/tracks/70c-scrivania-3d.js`; per gli altri circuiti il gioco non le interroga (`TTRRegole3D.di`).
+
+- **Il vuoto.** Dov'era il quadrato scuro la scrivania finisce davvero: righello, sgabello, righello, e sotto il pavimento. Si cade dove il gioco dice che
+  si cade, più dove finisce il legno: 1,4 secondi, tonfo compreso, poi si riparte da prima del vuoto. Sul panno e sulla tovaglia si riparte subito.
+- **La scorciatoia** è un righello d'acciaio flessibile che scavalca un lago d'inchiostro. Chi esce di lato dove è alto affonda (1,05 s) e riparte prima
+  del bivio; chi esce dove poggia sul legno non perde niente. L'arco che si vede è quello che regge le ruote, anche mentre vibra.
+- **L'elastico** che la chiude ributta indietro chi ci finisce contro.
+- **La CPU sul vuoto.** Il pilota del 2D segue il centro della strada, che taglia l'angolo dello sgabello, e non guarda chi ha davanti: nella calca del primo
+  giro qualcuno finiva di sotto, e chi scivolava sull'olio ci ricadeva fino a cinque volte. In 3D si passa in fila lungo una linea sola; dove si passa uno
+  alla volta una macchia d'olio la porta via il primo che ci scivola.
+- **Macchie d'inchiostro e palle di carta** le decide il gioco. Due avrebbero galleggiato sul vuoto: in 3D cadono sul legno. L'inchiostro lo versa una
+  stilografica, con due secondi di avviso; una delle palle finisce nel lago e affonda.
+- **Il portapenne** rovesciato resta coricato fuori dalla strada e continua a fermare chi ci va contro.
+- **La luce** va dal pomeriggio alla sera: alla fine sono accesi la lampada e la tastiera. La sveglia segna le quattro al via e le otto e mezza all'arrivo,
+  la calcolatrice conta i secondi, tre tasti fanno da semaforo. Niente parole sugli oggetti: i tasti sono senza lettere, i numeri su righelli, base da
+  taglio, sveglia e calcolatrice ci sono.
 
 ## Se qualcosa copre l'auto
 
@@ -89,12 +110,12 @@ La biglia in buca è il più forte: 0,24 di livello contro 0,04 di un bonus racc
 |---|---|
 | `palco3d/gioco.js` | La porta: `window.TTRPalco3D` (prepara, passo, disegna, esci, smonta, diagnosi) ed elenco dei circuiti |
 | `palco3d/motore/` | Vale per ogni circuito: disegno, luci, telecamera, auto, effetti, cordoli, traduzione della gara (`stato.js`) |
-| `palco3d/colazione-turbo/`, `palco3d/box-di-biliardo/` | Un circuito: `pista` misure, `cordoli` bordo, `arte` tele, `mondo` forme, `mosse` animazioni, `scena` luci, `stato` eventi, `circuito` indice |
+| `palco3d/colazione-turbo/`, `palco3d/box-di-biliardo/`, `palco3d/desk-drift/` | Un circuito: `pista` misure, `cordoli` bordo, `arte` tele, `mondo` forme, `mosse` animazioni, `scena` luci, `stato` eventi, `circuito` indice |
 | `palco3d/strumenti/costruisci.sh` | Fa `assets/main/palco3d/palco3d.js` (serve esbuild e three.js r170) |
 | `palco3d/strumenti/cordoli.mjs` | Fa `70a-cordoli-*.js`: gli stessi cordoli, larghezze e posti per il disegno e per la regola |
 | `palco3d/strumenti/auto/` | Dai modelli dello studio ai file `.bin`. I modelli non stanno nel repository |
 | `assets/main/palco3d/auto/*.bin` | Le 20 vetture dello studio, circa 3.000 triangoli l'una (Tuono 6.600) |
-| `src/client/main/tracks/70-regole-3d.js`, `70b-suoni-3d.js` | Regole e suoni |
+| `src/client/main/tracks/70-regole-3d.js`, `70b-suoni-3d.js`, `70c-scrivania-3d.js` | Regole di tutti, suoni, regole della sola scrivania |
 
 Agganci nel gioco: caricamento (`07-results-loading`), avvio (`08`), bordo (`01`, `09`), passo di gara (`10`), disegno (`13`), fotogrammi (`14`),
 diagnostica (`01-…-04`), CPU (`07c`: non tenta una scorciatoia chiusa). Dopo ogni modifica in `palco3d`: `costruisci.sh`, `cordoli.mjs`, impronte in

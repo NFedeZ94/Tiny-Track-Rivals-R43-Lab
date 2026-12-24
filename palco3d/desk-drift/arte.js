@@ -2,6 +2,8 @@
 import { tela, caso, semina } from '../motore/fab.js';
 import { P, N, LARGA, PIANO, LAGO, rivaLago, CARTOLERIA, FOGLI, OGGETTI, PORTAPENNE, QUADERNO, BLOCCHETTI, TAPPETO, TAGLIO } from './pista.js';
 const TAU = Math.PI * 2;
+// Una tela disegnata con le misure `w` per `h` ma tenuta in memoria più piccola di `k`: per quello che da vicino non si vede mai.
+const ridotta = (w, h, k, f, o) => tela(Math.round(w * k), Math.round(h * k), x => { x.scale(k, k); f(x, w, h); }, o);
 
 // Rovere chiaro a tavole larghe, con la venatura nel verso lungo della scrivania. Si ripete senza stacchi ogni 14 unità.
 export const legno = () => tela(1024, 1024, x => {
@@ -23,7 +25,7 @@ export const legno = () => tela(1024, 1024, x => {
 // Il velo steso sopra il legno: la strada, che è la parte più chiara, le ombre dove le cose poggiano, i segni delle gomme, il cerchio di una tazza.
 export const VELO = { x0: -3.4, x1: 85, z0: -4.4, z1: 57 };
 // I colori restano premoltiplicati fino al programma grafico, così i bordi sfumati non diventano scuri.
-export const velo = () => { const t = tela(1408, 978, (x, W, H) => {
+export const velo = () => { const t = ridotta(1408, 978, .72, (x, W, H) => {
  const K = VELO, s = W / (K.x1 - K.x0), X = v => (v - K.x0) * s, Z = v => (v - K.z0) * s; semina(9); x.clearRect(0, 0, W, H);
  x.lineJoin = x.lineCap = 'round'; const strada = w => { x.lineWidth = w * s; x.beginPath(); P.forEach((p, i) => i ? x.lineTo(X(p.x), Z(p.z)) : x.moveTo(X(p.x),
    Z(p.z))); x.closePath(); x.stroke(); };
@@ -61,7 +63,7 @@ export const velo = () => { const t = tela(1408, 978, (x, W, H) => {
 }, { srgb: false }); t.premultiplyAlpha = true; return t; };
 
 // Tappetino di stoffa sotto tastiera e mouse: fasce larghe da corsa, bordo cucito.
-export const tappetino = (l, w) => tela(1536, Math.round(1536 * w / l), (x, W, H) => {
+export const tappetino = (l, w) => ridotta(1536, Math.round(1536 * w / l), .75, (x, W, H) => {
  const s = W / l; semina(77); x.fillStyle = '#7d93b4'; x.fillRect(0, 0, W, H);
  // un sole che tramonta dietro le fasce, spostato verso la tastiera: sotto la strada il disegno resta calmo
  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(255,255,255,.12)'); g.addColorStop(.42, 'rgba(255,255,255,0)');
@@ -80,7 +82,7 @@ export const tappetino = (l, w) => tela(1536, Math.round(1536 * w / l), (x, W, H
 });
 
 // Base da taglio: quadretti, diagonali e numeri lungo il bordo, tagli di lama.
-export const taglio = (l, w) => tela(768, Math.round(768 * w / l), (x, W, H) => {
+export const taglio = (l, w) => ridotta(768, Math.round(768 * w / l), .78, (x, W, H) => {
  const s = W / l; semina(21); x.fillStyle = '#4fa38f'; x.fillRect(0, 0, W, H);
    const m = 1, nx = Math.floor(l - 2 * m), nz = Math.floor(w - 2 * m), X = m * s, Z = m *
    s; for (let i = 0; i <= nx * 2; i++) { x.strokeStyle = i % 2 ? 'rgba(224,255,240,.16)' : 'rgba(224,255,240,.4)'; x.lineWidth = i % 2 ? 1 : 2; x.beginPath();
@@ -97,18 +99,19 @@ export const taglio = (l, w) => tela(768, Math.round(768 * w / l), (x, W, H) => 
    x.lineWidth = 1 + caso(); x.beginPath(); x.moveTo(a, b); x.lineTo(a + Math.cos(r) * q, b + Math.sin(r) * q); x.stroke(); }
 });
 
-// Scala di un righello: tacche e numeri. `n` = quanti centimetri, `c` = [fondo, inchiostro].
-export const scala = (n, c, w = 1024, h = 256) => tela(w, h, x => {
+// Scala di un righello: tacche e numeri. `n` = quanti centimetri, `c` = [fondo, inchiostro, fondo in basso]. `frecce` = da quale centimetro in poi ci sono le
+// punte di freccia stampate, rivolte verso lo zero: dicono che da lì si passa.
+export const scala = (n, c, w = 768, h = 192, frecce = n) => tela(w, h, x => {
  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, c[0]); g.addColorStop(1, c[2] || c[0]); x.fillStyle = g; x.fillRect(0, 0, w, h);
-   x.fillStyle = c[1];
- const m = w * .03, p = (w - 2 * m) / (n * 10); for (let i = 0; i <= n * 10; i++) { const l = i % 10 ? i % 5 ? .1 : .16 : .24, a = m + i * p;
-   x.fillRect(a - (i % 10 ? 1 : 1.6), 0, i % 10 ? 2 : 3.2, h * l); if (i % 10 === 0) { x.font = `800 ${h * .2 | 0}px system-ui,sans-serif`;
-     x.textAlign = 'center';
-   x.textBaseline = 'top'; x.fillText(i / 10, a, h * .28); } }
+ x.fillStyle = c[1]; const m = w * .03, p = (w - 2 * m) / (n * 10); for (let i = 0; i <= n * 10; i++) { const l = i % 10 ? i % 5 ? .1 : .16 : .24,
+   a = m + i * p; x.fillRect(a - (i % 10 ? 1 : 1.6), 0, i % 10 ? 2 : 3.2, h * l); if (i % 10 === 0) { x.font = `800 ${h * .2 | 0}px system-ui,sans-serif`;
+   x.textAlign = 'center'; x.textBaseline = 'top'; x.fillText(i / 10, a, h * .28); } }
+ for (let k = n - 1.1; k > frecce; k -= 1.7) { const a = m + k * 10 * p, d = p * 7, y = h * .74, r = h * .15; x.fillStyle = '#ff6a2b'; x.beginPath();
+   for (const [u, v] of [[d, -1], [d * .4, -1], [-d * .5, 0], [d * .4, 1], [d, 1], [d * .1, 0]]) x.lineTo(a + u, y + v * r); x.fill(); }
 });
 
 // Pagina di quaderno: righe, margine e disegni di chi si annoiava: una pista, una macchinina, stelle.
-export const pagina = () => tela(640, 816, (x, W, H) => {
+export const pagina = () => ridotta(640, 816, .8, (x, W, H) => {
  semina(3); x.fillStyle = '#fbf6e6'; x.fillRect(0, 0, W, H); x.strokeStyle = 'rgba(92,140,190,.55)'; x.lineWidth = 1.6; for (let i = 1; i < 21; i++) {
    x.beginPath();
    x.moveTo(40, i * 38); x.lineTo(W - 14, i * 38); x.stroke(); } x.strokeStyle = 'rgba(226,90,90,.6)'; x.lineWidth = 2.4; x.beginPath(); x.moveTo(104, 0);
@@ -130,12 +133,13 @@ export const pagina = () => tela(640, 816, (x, W, H) => {
 });
 
 // Pavimento della stanza: doghe scure, viste da lontano e in ombra. E il tappeto.
-export const doghe = () => tela(512, 512, x => { semina(12); for (let k = 0; k < 8; k++) for (let j = 0; j < 2; j++) {
+export const doghe = () => ridotta(512, 512, .75, x => { semina(12); for (let k = 0; k < 8; k++) for (let j = 0; j < 2; j++) {
   const v = .82 + caso() * .3, X = j * 256 + (k %
   2) * 128; for (const o of [0, -512]) { x.fillStyle = `rgb(${112 * v | 0},${74 * v | 0},${52 * v | 0})`; x.fillRect(X + o, k * 64, 256, 64); x.fillStyle =
   'rgba(30,14,8,.6)'; x.fillRect(X + o, k * 64, 256, 2); x.fillRect(X + o, k * 64, 2, 64); } } for (let i = 0; i < 1400; i++) { x.fillStyle =
   `rgba(30,14,6,${.05 + caso() * .1})`; x.fillRect(caso() * 512, caso() * 512, 10 + caso() * 40, 1.4); } }, { rep: true });
-export const tappeto = () => tela(512, 512, x => { x.fillStyle = '#d9633f'; x.fillRect(0, 0, 512, 512); const C = ['#f2c14e', '#2f7f86', '#f6ead2', '#b83b46',
+export const tappeto = () => ridotta(512, 512, .75, x => { x.fillStyle = '#d9633f'; x.fillRect(0, 0, 512, 512);
+  const C = ['#f2c14e', '#2f7f86', '#f6ead2', '#b83b46',
   '#2f7f86', '#f2c14e']; C.forEach((c, i) => { x.fillStyle = c; x.beginPath(); x.arc(256, 256, 236 - i * 38, 0, TAU); x.fill(); }); semina(4);
     for (let i = 0; i <
   5000; i++) { x.fillStyle = caso() > .5 ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.1)'; x.fillRect(caso() * 512, caso() * 512, 3, 2); } });
@@ -176,8 +180,3 @@ export const sfondo = (W, H) => tela(W, H, x => { const g = x.createLinearGradie
    x.quadraticCurveTo(cx - W * .02, H * .9, cx, H * .76); x.quadraticCurveTo(cx + W * .06, H * .9, W * .86, H); x.fill();
  x.strokeStyle = '#ffd58a'; x.lineWidth = Math.max(2, W * .006); x.setLineDash([H * .03, H * .03]); x.beginPath(); x.moveTo(W * .53, H);
    x.quadraticCurveTo(cx + W * .01, H * .9, cx, H * .77); x.stroke(); x.setLineDash([]); });
-export const trama = () => tela(256, 256, x => { semina(19); const d = x.createImageData(256, 256); for (let i = 0; i < 65536; i++) {
-  const a = i % 256, b = i >> 8,
-  v = 128 + ((a + b) % 4 ? 0 : 26) - ((a - b + 512) % 6 ? 0 : 22) + (caso() + caso() - 1) * 60; d.data.set([v, v, v, 255], i * 4); }
-    x.putImageData(d, 0, 0); }, {
-  rep: true, srgb: false });

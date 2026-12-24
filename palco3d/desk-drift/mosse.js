@@ -65,7 +65,7 @@ export function prepara(W) {
    S.add(q); return q; };
  // il righello d'acciaio, con il gancio dell'elastico: gira attorno al perno
  const gira = new T.Group(), rg = righello(PONTE.lungo, PONTE.mezza * 2, PONTE.spesso, () => PONTE.spesso, 44), rm = new T.Mesh(rg,
-   new T.MeshStandardMaterial({ map: Arte.scala(24, ['#e9eef4', '#20283a', '#cfd7e2'], 2048, 256),
+   new T.MeshStandardMaterial({ map: Arte.scala(24, ['#e9eef4', '#20283a', '#cfd7e2'], 1536, 192, 13),
    roughness: .38, metalness: .36, envMapIntensity: .9 })); rm.castShadow = rm.receiveShadow = true; rm.position.x = PONTE.lungo / 2 - PONTE.perno;
      rm.frustumCulled = false; const f = new Fab; f.cil(null, .16, .16, .3, 14, OTTONE); f.cil(null, .24, .2, .08, 14,
    OTTONE, { y0: .3 }); const gancio = new T.Mesh(f.geo(), L); gancio.castShadow = true; gira.add(rm, gancio); const pe = new Fab;
@@ -115,7 +115,8 @@ function ponte(W, g, t, app) {
    D = Math.hypot(B.x - A.x, B.z - A.z), teso = clamp(D / 11, 0, 1), r = lerp(.1, .062, teso),
    vibra = g.pizzico ? .3 * Math.exp(-g.pizzico.eta * 5) : k != null ? .05 : 0, via = k >= SCATTO.colpo;
  for (const s of [0, 1]) { m.fili[s].m.visible = !via; if (!via) m.fili[s].tendi(A, B, s ? -.17 : .17, r, vibra, t + s * .4); }
-   m.anello.visible = via; if (via) { const u = clamp((k - SCATTO.colpo) / .75, 0, 1), q = m.anello;
+   m.anello.visible = via; m.gancio.visible = !via; // il gancio salta via con lui: sul righello non resta niente in mezzo
+  if (via) { const u = clamp((k - SCATTO.colpo) / .75, 0, 1), q = m.anello;
   q.position.set(lerp(PUNTINA_A.x, CADUTO.x, u), .3 * (1 - u) + .06 + 9 * u * (1 - u), lerp(PUNTINA_A.z, CADUTO.z, u));
     q.rotation.set((1 - u) * 11, .6 + u * 4, (1 - u) * 5); }
  // la puntina che lo tratteneva salta via girando

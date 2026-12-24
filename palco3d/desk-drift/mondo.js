@@ -1,12 +1,12 @@
 // La scrivania sulla pianta originale: il piano di legno con il suo vuoto, sgabello e righelli, il lago d'inchiostro, tastiera, cancelleria e la stanza sotto.
 import * as T from 'three';
-import { Fab, col, mat, caso, semina } from '../motore/fab.js'; import { lerp, smooth } from '../motore/base.js'; import { cordoli }
+import { Fab, col, mat, semina } from '../motore/fab.js'; import { lerp, smooth } from '../motore/base.js'; import { cordoli }
   from '../motore/cordoli.js';
 import { TAU, palla, tubo, tondo, solido, mattone, rientra } from '../motore/forme.js'; import * as Arte from './arte.js'; import * as Mosse from './mosse.js';
 import { CROMO, OTTONE, GRAFITE, ROSA, bianco, su, righello, matita, gomma, temperino, puntina, carta } from './pezzi.js'; import { posaCordoli }
   from './cordoli.js'; import { PIANO, SUOLO, SGABELLO, RIGHELLI, SPESSO, altoRighello, LAGO, rivaLago, CARTOLERIA, FOGLI, TAPPETO, TAGLIO,
   QUADERNO, BLOCCHETTI, TASTIERA, MOUSE, CUCITRICE, NASTRO, CALCOLATRICE, BOCCETTA, LIBRI, PIANTA, SVEGLIA, LAMPADA, TAZZA, CASSA, MONITOR, FORBICI, SQUADRA,
-  ROTOLI, TELEFONO, PUNTINA_A, PARTENZA, locale } from './pista.js';
+  ROTOLI, TELEFONO, PUNTINA_A, PARTENZA } from './pista.js';
 const LEGNO = col('#a8703d'), SCURO = col('#5b3520'), NERO = col('#1c1c26'), CARTA = col('#fffaf0'), qui = (o, y = 0) => mat(o.x, y, o.z, -(o.a || 0));
 
 // --- pezzi del bordo. Bassi: il più alto non arriva a un terzo di un'auto
@@ -334,13 +334,13 @@ function attrezzi({ W, S, FO, FL, FC, metti }) {
    '#e9d3a4') : y > o.h - .02 || Math.sin(Math.atan2(z, x) * 14 + y * 9) > .1 ? c : c.map(v => Math.min(1, v * 1.5 + .12)); }, { ao: .7 }); }
  // telefono a faccia in su: l'ora della gara no, solo uno sfondo
  m = qui(TELEFONO); FL.da(m, mattone(TELEFONO.l, TELEFONO.w, TELEFONO.h, .5, .1, 5), col('#23263a'));
-   const q = metti(steso(TELEFONO.l - .3, TELEFONO.w - .3, .36), W.schermo2 = new T.MeshStandardMaterial({ map: Arte.sfondo(256,
+   const q = metti(steso(TELEFONO.l - .3, TELEFONO.w - .3, .36), W.schermo2 = new T.MeshStandardMaterial({ map: Arte.sfondo(192,
    512), roughness: .08, emissive: '#ffffff', emissiveIntensity: .25 }), { ombra: false }); W.schermo2.emissiveMap = W.schermo2.map;
      q.position.set(TELEFONO.x, TELEFONO.h + .005, TELEFONO.z); q.rotation.y = -TELEFONO.a;
 }
 
 // --- le cose alte, tutte a nord: libri, pianta, sveglia, lampada, monitor, cassa, tazza. Dalla gara se ne vede la base, dall'alto l'insieme
-function nord({ W, S, FO, FL, FC, FN, metti }) {
+function nord({ W, S, FO, FL, FC, metti }) {
  // tre libri e sopra una barchetta di carta
  let m = qui(LIBRI), y = 0; const V = new T.Vector3(); [[8.4, 6.2, 1.1, '#24406e', 0], [7.7, 5.6, .9, '#c93f38', .09], [6.9, 5, 1, '#e6a92f',
    -.12]].forEach(([l, w, h, c, a]) => { const q = su(m, 0, y, 0, a), C = col(c);
@@ -390,7 +390,7 @@ function nord({ W, S, FO, FL, FC, FN, metti }) {
      color: '#7a6a55', side: T.DoubleSide }); const pi = new T.Mesh(int, W.paralume); pi.applyMatrix4(Te); S.add(pi);
    W.lampadina = new T.MeshBasicMaterial({ color: '#d8cbb4' }); const la = new T.Mesh(palla(.72, .8, .72, 18, 12), W.lampadina);
      la.applyMatrix4(Te.clone().multiply(mat(0, -1.7, 0))); S.add(la);
-   const cg = new T.CylinderGeometry(2.3, 9.5, 14.5, 44, 1, true).translate(0, -7.25 - 2.6, 0), cu = cg.attributes.uv;
+   const cg = new T.CylinderGeometry(2.3, 9.5, 14.5, 44, 1, true).translate(0, -7.25 - 2.6, 0);
      W.cono = W.alone('#ffd9a0', 0, Arte.fascio()); const co = new T.Mesh(cg, W.cono); co.applyMatrix4(Te); co.renderOrder = 6; S.add(co);
    W.pozza = W.alone('#ffc987', 0, W.sfTondo); const po = new T.Mesh(new T.PlaneGeometry(46, 38).rotateX(-Math.PI / 2), W.pozza);
      po.position.set(47, .035, 16); po.renderOrder = 1; S.add(po);
@@ -399,7 +399,7 @@ function nord({ W, S, FO, FL, FC, FN, metti }) {
  const mo = new Fab; m = mat(MONITOR.x, 0, MONITOR.z); FL.da(m, mattone(MONITOR.l, MONITOR.w, .3, 1.2, .1, 6), col('#d9dce6'), { ao: .7 });
    FC.box(su(m, 0, .2, -.6, 0, -.05), 1.6, 5.4, .5, CROMO); const Mo = su(m, 0, 4.2, .1, 0, -.06); mo.da(su(Mo, 0, 0, 0, 0, Math.PI /
    2), mattone(26, 14.6, .7, .7, .12, 5).translate(0, 0, -7.3), col('#e6e8f0'), { ao: .8 }); metti(mo.geo(), W.mat.lucido, { ombra: false });
-     W.schermo = new T.MeshBasicMaterial({ map: Arte.sfondo(1024, 560) }); const sc = new T.Mesh(new T.PlaneGeometry(25, 13.6), W.schermo);
+     W.schermo = new T.MeshBasicMaterial({ map: Arte.sfondo(640, 350) }); const sc = new T.Mesh(new T.PlaneGeometry(25, 13.6), W.schermo);
    sc.applyMatrix4(su(Mo, 0, 7.3, .72)); S.add(sc);
  // cassa e tazza
  m = qui(CASSA); FL.da(m, mattone(CASSA.l, CASSA.w, CASSA.h, .5, .12, 5), col('#3a3f63'), { ao: .55 });

@@ -31,7 +31,7 @@ export const altoRighello = (r, u) => { const s = r.l / 2 - r.alto * u, h = SPES
   return h - (1 - capo) * SPESSO; }; // i capi sono smussati: si sale senza gradino
 
 // --- scorciatoia: un lago d'inchiostro e un righello flessibile che, quando scatta al suo posto, lo scavalca ad arco.
-const asse = px(D.shortcutPoint(0).y), PE = px(D.shortcutPoint(0).x), PO = px(D.shortcutPoint(1).x);
+const asse = px(D.shortcutPoint(0).y);
 export const PONTE = { z: asse, x0: 55.1, x1: 66.9, mezza: px(62), alto: 1.15, spesso: .08, perno: .45, girato: 1.12 };
 PONTE.lungo = PONTE.x1 - PONTE.x0; PONTE.x = (PONTE.x0 + PONTE.x1) / 2;
 export const altoPonte = (s, arco = PONTE.alto) => PONTE.spesso * clamp(Math.min(s, PONTE.lungo - s) / .3, 0, 1) + arco * Math.sin(Math.PI * clamp(s /
