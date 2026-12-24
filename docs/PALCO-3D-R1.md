@@ -130,9 +130,10 @@ fra tutti i palchi. Ora `chiudi` libera ogni forma e il test dal vivo conta i co
 - **Pilota sbadato**, sette gare per circuito: ripartenze da 52 a 35 su Colazione e da 23 a 18 sul biliardo; `stuck` da 12 a 4; la sosta più lunga da 32 a 4 s.
 - **CPU a otto, Difficile:** biliardo, primo 65,7–68 s e media 70,3 (RC9 73,6); secondi persi nell'olio da 2,7 a 1,1 per auto. Colazione, primo 54–58 s, media
   59–60, come prima. Scorciatoia chiusa: nessuno passa.
-- **Un quarto d'ora di gare di fila** senza ricaricare la pagina (LUNGO), otto auto, i due circuiti alternati: forme, tele e programmi grafici
-  uguali dalla prima all'ultima gara; nodi della pagina fermi. Sul computer di prova: la temperatura e la batteria di un telefono vero restano da provare.
-- **Caricamento** con il server vero: prima gara 3D da 3,2 a 1,4 MB; seconda visita da 3 a 0,45 MB nel menu e niente per la gara.
+- **Un quarto d'ora di gare di fila** senza ricaricare la pagina: tredici, a otto auto, i due circuiti alternati. Forme, tele, programmi grafici e nodi
+  della pagina uguali dalla prima all'ultima; memoria del codice ferma a 35 MB, prima cresceva a ogni gara. È il computer di prova: calore e batteria di un
+  telefono vero restano da provare.
+- **Caricamento** con il server vero: prima gara 3D da 3,2 a 1,4 MB. Chi torna dopo più di un'ora scarica 0,45 MB fra menu e gara invece di 16.
 - **Non fatto:** telefoni veri con RC10, ascolto umano dei suoni nuovi.
 
 ## Prove di RC8 e RC9

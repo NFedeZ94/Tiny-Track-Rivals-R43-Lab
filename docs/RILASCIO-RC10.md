@@ -24,7 +24,8 @@ Viene dalla prova del proprietario sull'iPhone (sei gare, otto auto, Difficile: 
 7. **CPU:** nelle curve non finisce più quasi sempre nell'olio che ha davanti. Nei risultati, chi era nel canale del biliardo aveva 12–14 secondi di troppo.
 8. **Garage:** sfondo chiaro "Fiamma" con pedana e ombra per tutte le 20 auto e le livree. Le immagini delle auto sono le stesse.
 9. **Caricamento.** Il menu scarica il 3D e le sue auto prima delle immagini del Garage, così la prima gara non le aspetta. Una gara 3D non scarica più le
-   auto in 2D. Alla visita dopo, i file non cambiati non si riscaricano (da 16 MB a meno di mezzo) e il codice viaggia compresso (da 3 MB a 1).
+   auto in 2D. I file non cambiati non si riscaricano: chi torna dopo più di un'ora passa da 16 MB a meno di mezzo. Il codice viaggia compresso, da 3 MB a 1.
+10. **Memoria.** Ogni cambio di circuito in 3D lasciava in memoria quello di prima. Ora no: dopo tredici gare di fila è uguale a dopo la prima.
 
 Dettagli in `docs/PALCO-3D-R1.md`.
 
@@ -42,6 +43,19 @@ Dettagli in `docs/PALCO-3D-R1.md`.
 - **Colazione Turbo, gara veloce:** saltare dal pane, anche prendendolo di lato; cadere apposta una volta. Le auto si distinguono? Le ruote restano sopra?
 - **Box di Biliardo, gara veloce:** la pila di fiches all'inizio del terzo giro si vede e si sente?
 - Poi Impostazioni → Diagnostica → **Esporta tutte le gare**. Ora dentro c'è anche quanto ci mette ogni parte del caricamento 3D.
+
+## Test eseguiti
+
+- `npm run build`: PASS, 2333 file. Manifest offline `eb0a010f5ef408391568`, uguale dopo due build.
+- `npm test`: 140 unitari, più server gara, gateway, online R45, golden, D-pad, repliche di Carriera e cloud. Barriera righe: PASS.
+- Browser: 198 controlli, 8 di Carriera, 8 dal vivo e 17 del palco 3D. CI GitHub: vedi la scheda del progetto.
+- **2D invariato:** stessa gara, stessi dadi e stessi comandi in RC9 e RC10: posizioni identiche in sette prove.
+- **Carriera:** 31 gare registrate con le versioni precedenti e rigiocate con i file di RC10: posizioni uguali e valide. Chi ha gare in attesa non le perde.
+- **Guasti messi apposta** nelle regole nuove: scoperti dai test, tranne uno che dà lo stesso risultato.
+- **Garage:** cambio rapido, rete lenta, livree, giro completo, dal 568 × 320 al tablet. Le immagini delle auto sono le stesse, byte per byte.
+- Palco 3D, CPU, ruote, memoria e caricamenti: numeri in `docs/PALCO-3D-R1.md`.
+- **Non fatto:** iPhone e Android reali con RC10, un quarto d'ora di gioco su un telefono (calore, batteria), gare online con persone vere, ascolto umano dei
+  suoni nuovi.
 
 ## Se qualcosa non va
 
