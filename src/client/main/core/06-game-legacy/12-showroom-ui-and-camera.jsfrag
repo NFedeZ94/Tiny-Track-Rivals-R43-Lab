@@ -121,7 +121,7 @@ function refreshGarage(){window.TTRR37Livery.prepareGarage(profiles[garagePrevie
  drawShowroom($('garageCanvas'),garagePreview,'garage');
 }
 function wireMenu(){
- const full=$('ttrFullscreen'),root=document.documentElement;if(full&&document.fullscreenEnabled&&typeof root.requestFullscreen==='function'){full.hidden=false;const syncFull=()=>{full.setAttribute('aria-pressed',String(!!document.fullscreenElement));};document.addEventListener('fullscreenchange',syncFull);full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await root.requestFullscreen();}catch(e){console.warn('Fullscreen unavailable',e);}syncFull();};}
+ const full=$('ttrFullscreen'),root=document.documentElement;if(full&&document.fullscreenEnabled&&typeof root.requestFullscreen==='function'){full.hidden=false;const syncFull=()=>{full.setAttribute('aria-pressed',String(!!document.fullscreenElement));};document.onfullscreenchange=syncFull;full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await root.requestFullscreen();}catch(e){console.warn('Fullscreen unavailable',e);}syncFull();};}
  // 14.15: tolerate a cached pre-14.14 HTML shell; manual acceleration is no longer supported.
  const obsoleteAuto=$('auto');if(obsoleteAuto){const label=obsoleteAuto.closest('label');if(label)label.remove();else obsoleteAuto.remove();}
  document.documentElement.dataset.ttrJsBuild='R44-UI-POLISH-2-camera70';

@@ -16566,8 +16566,8 @@
       "source": "assets/main/palco3d/palco3d.js",
       "target": "site/assets/palco3d/palco3d.js",
       "mode": "100644",
-      "sha256": "f21a0f47a3b579c564b31a9045987a3eee16f1835ca854f77905c3f1b147a8ae",
-      "bytes": 674891
+      "sha256": "7551c670455189cfb61c7e82b0702a2b5d434c8431e08de17bbe51b96145f2fa",
+      "bytes": 675052
     },
     {
       "source": "assets/main/palco3d/auto/aero.bin",

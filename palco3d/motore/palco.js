@@ -49,8 +49,10 @@ export function creaPalco(C, tela, { radice = 'assets/palco3d/auto/', versione =
 
  // --- auto e freccia su chi gioca
  const corpi = [], E = creaEffetti(W, { quota: C.terreno, tracce: V.tracce });
- async function schiera(auto) { const G = await Promise.all(auto.map(id => scarica(id, radice, versione))); for (const c of corpi) S.remove(c);
-   corpi.length = 0; G.forEach((g, n) => corpi.push(automobile(W, g, n + 1))); V.prepara?.(app); return true; }
+ // Le auto della gara prima lasciano la memoria grafica; i modelli restano scaricati e, se servono ancora, ci tornano da soli.
+ const sgombera = () => { for (const c of corpi) c.userData.libera(); corpi.length = 0; };
+ async function schiera(auto) { const G = await Promise.all(auto.map(id => scarica(id, radice, versione))); sgombera();
+   G.forEach((g, n) => corpi.push(automobile(W, g, n + 1))); V.prepara?.(app); return true; }
  const freccia = new T.Mesh(new T.ConeGeometry(.17, .34, 4), new T.MeshBasicMaterial({
    color: new T.Color(V.freccia || '#5dffd0').multiplyScalar(1.5) })); freccia.rotation.x = Math.PI; S.add(freccia);
 
@@ -115,5 +117,8 @@ export function creaPalco(C, tela, { radice = 'assets/palco3d/auto/', versione =
  return { app, R, cam, tele, corpi, schiera, disegna, misura, nuovaGara, get qualita() { return qual; }, set qualita(v) { qual = clamp(v, 0, 2);
    }, get dpr() { return dp; },
   conto() { return { chiamate: R.info.render.calls, triangoli: R.info.render.triangles, geometrie: R.info.memory.geometries,
-    trame: R.info.memory.textures }; }, chiudi() { for (const x of [rt, ra, rb, rc, rd]) x?.dispose(); R.dispose(); R.forceContextLoss(); } };
+    trame: R.info.memory.textures }; },
+  // Ogni forma va liberata una per una: three.js ne tiene una in comune fra tutti i palchi (quella delle nuvolette), e da lì il palco vecchio resterebbe
+  // in memoria a ogni cambio di circuito, con la sua tela a schermo intero.
+  chiudi() { sgombera(); S.traverse(o => o.geometry?.dispose()); for (const x of [rt, ra, rb, rc, rd]) x?.dispose(); R.dispose(); R.forceContextLoss(); } };
 }

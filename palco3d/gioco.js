@@ -81,8 +81,9 @@ function diagnosi() {
    versione: 'R3', circuito: qui, errore: M.errore, perdite: M.perdite, caricamentoMs: M.caricamentoMs, tappe: M.tappe, scorta: M.scorta, fotogrammi: S.quadri,
    secondi: +S.secondi.toFixed(1), fps: S.secondi ? +(S.quadri / S.secondi).toFixed(1) : null, oltre34ms: S.lenti, oltre50ms: S.lentissimi,
    distribuzione8ms: S.scala.slice(), disegnoMs: S.quadri ? +(S.disegnoMs / S.quadri).toFixed(2) : null, qualita: palco?.qualita ?? null,
-   cambiQualita: S.cambi.slice(0, 12), chiamate: S.chiamate, triangoli: S.triangoli, dpr: palco?.dpr ?? null, schermo: [innerWidth, innerHeight,
-   devicePixelRatio], gpu: x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl ? gl.getParameter(gl.RENDERER) : null };
+   cambiQualita: S.cambi.slice(0, 12), chiamate: S.chiamate, triangoli: S.triangoli, geometrie: palco?.conto().geometrie ?? null,
+   dpr: palco?.dpr ?? null, schermo: [innerWidth, innerHeight, devicePixelRatio],
+   gpu: x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl ? gl.getParameter(gl.RENDERER) : null };
 }
 window.TTRPalco3D = Object.freeze({ versione: 'R3', circuiti: Object.keys(CIRCUITI), supportato, prepara, scorta, pronto, passo, disegna, esci, smonta,
   diagnosi, get attivo() { return !!gara; }, get _palco() { return palco; }, get _stato() { return stato; } });

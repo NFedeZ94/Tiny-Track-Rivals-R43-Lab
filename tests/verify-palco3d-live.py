@@ -89,6 +89,14 @@ with sync_playwright() as p:
     page.evaluate('__frames(Array(32).fill(100))');drive(20);v=page.evaluate(VIEW);(out/'billiards.png').write_bytes(page.screenshot(type='png',timeout=90000))
     d=v['data'];check('Box di Biliardo is in 3D too, with the golden pocket still closed',v['stage']=='block' and v['on'] and d['palco']['circuito']=='box-di-biliardo' and
         d['palco']['errore'] is None and d['scorciatoiaAperta'] is False and v['t']>1.5 and d['palco']['triangoli']>50000,v)
+    first=d['palco']['geometrie'];finger('touchEnd');down=False;page.evaluate('__letGo()')
+    page.evaluate("document.getElementById('pauseBtn').click()");page.evaluate("document.getElementById('exitRace').click()");page.wait_for_timeout(500)
+    choose(page,1);by_hand(page);page.evaluate('__frames(Array(32).fill(100))');drive(6);v=page.evaluate(VIEW);second=v['data']['palco']['geometrie']
+    check('The cars of the last race leave the graphics memory',v['on'] and first>40 and second<=first+1,[first,second])
+    kind=touch.send('Runtime.evaluate',{'expression':'WebGL2RenderingContext.prototype'})['result']['objectId'] # queryObjects collects the rubbish first
+    alive=touch.send('Runtime.queryObjects',{'prototypeObjectId':kind})['objects']['objectId']
+    alive=touch.send('Runtime.callFunctionOn',{'objectId':alive,'functionDeclaration':'function(){return this.length;}','returnByValue':True})['result']['value']
+    check('Changing circuit leaves only one graphics context alive',alive==1,alive)
     t=v['t'];page.evaluate("document.getElementById('palco3d').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()");page.wait_for_timeout(300)
     drive(14);v=page.evaluate(VIEW);(out/'billiards-2d.png').write_bytes(page.screenshot(type='png'))
     check('Without WebGL the billiard race goes on in 2D as well',v['game']=='visible' and not v['on'] and v['t']>t+.8 and v['stage']!='block',v)
@@ -99,6 +107,14 @@ with sync_playwright() as p:
     context,page=open_page("const own=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...a){return k==='webgl2'?null:own.call(this,k,...a);};")
     choices,label=choose(page,0);page.wait_for_timeout(600);v=page.evaluate(VIEW)
     check('Without WebGL2 the game says so and races in 2D',label=='Vista 3D non disponibile: si corre in 2D' and v['game']=='visible' and v['data'] is None,[label,v])
+    page.evaluate("document.getElementById('pauseBtn').click()");page.evaluate("document.getElementById('exitRace').click()");page.wait_for_timeout(500)
+    memory=context.new_cdp_session(page);memory.send('Performance.enable');memory.send('HeapProfiler.enable')
+    def held(trips): # What is still alive after opening the menu again that many times.
+        for _ in range(trips): page.evaluate("window.dispatchEvent(new Event('ttr:career-close'))");page.wait_for_timeout(120)
+        page.wait_for_timeout(600)
+        for _ in range(3): memory.send('HeapProfiler.collectGarbage')
+        now={m['name']:m['value'] for m in memory.send('Performance.getMetrics')['metrics']};return now['Nodes'],now['JSEventListeners']
+    before,after=held(2),held(8);check('Going back to the menu leaves no old menu behind',after[0]-before[0]<100 and after[1]-before[1]<20,[before,after])
     context.close();check('No uncaught exceptions',not errors,errors);browser.close()
 server.shutdown();(out/'browser-report.json').write_text(json.dumps({'count':len(checks),'checks':checks},indent=2,ensure_ascii=False)+'\n')
 print(json.dumps({'status':'PASS','count':len(checks)}))

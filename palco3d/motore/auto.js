@@ -75,5 +75,5 @@ export function automobile(W, g, numero = 1) {
  const b = g.boundingBox, o = new T.Mesh(new T.PlaneGeometry((b.max.x - b.min.x) * 1.5, (b.max.z - b.min.z) * 1.62).rotateX(-Math.PI / 2),
    W.matOmbra); o.position.y = .022; o.renderOrder = 3; G.add(o);
  G.userData = { ombra: o, sagoma: s, stacco: quanto, corpo: m, lungo: b.max.x - b.min.x, largo: b.max.z - b.min.z, alto: b.max.y,
-   ruote: g.userData.ruote ??= ruote(g.attributes.position.array) }; W.S.add(G); return G;
+   ruote: g.userData.ruote ??= ruote(g.attributes.position.array), libera() { W.S.remove(G); g.dispose(); o.geometry.dispose(); } }; W.S.add(G); return G;
 }

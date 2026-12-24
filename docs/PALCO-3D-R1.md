@@ -110,18 +110,28 @@ ai cordoli, ripartenze, e la guida cinque volte al secondo (posizione, velocità
 ## Peso
 
 Codice 659 KB (200 compresso), vetture da 84 a 233 KB (circa 58 compresse). Il menu scarica codice e 20 auto, 1,4 MB, prima delle immagini del Garage; dopo,
-una gara 3D scarica solo i suoi suoni. Le auto in 2D si chiedono solo se il 3D non parte o si ferma. La copia offline è di 113 MB. Con otto auto: Colazione 237 chiamate e 333 mila triangoli, Biliardo 176 e 283 mila. Cambiando circuito la memoria grafica del precedente si libera
-subito.
+una gara 3D scarica solo i suoi suoni. Le auto in 2D si chiedono solo se il 3D non parte o si ferma. La copia offline è di 113 MB. Con otto auto: Colazione 237 chiamate e 333 mila triangoli, Biliardo 176 e 283 mila. Un circuito in più aggiunge circa 33 KB di codice, 14 compressi.
+
+**Memoria grafica.** Forme 7,5–9,2 MB, tele 20–24 MB. Il grosso sono le immagini a schermo intero: circa 115 MB a qualità piena sull'iPhone del
+proprietario (1852 × 806 punti, quattro campioni; calcolato, non misurato), molti meno alle qualità inferiori. Restano le stesse per ogni circuito.
+C'è un palco solo alla volta: cambiando circuito il precedente si libera subito, e dopo ogni gara escono dalla memoria grafica le auto che non corrono
+più. Fino a RC9 non era vero: ogni cambio di circuito lasciava in memoria il palco di prima, tela compresa, perché three.js tiene una forma in comune
+fra tutti i palchi. Ora `chiudi` libera ogni forma e il test dal vivo conta i contesti grafici: deve restarne uno.
+
+**Misura per i prossimi circuiti**, dai due già provati a 59 fotogrammi sull'iPhone: fino a 240 chiamate, 350 mila triangoli, 10 MB di forme, 25 MB di tele,
+2 ms di lavoro per fotogramma (oggi 0,9–1,5), 20 KB compressi di codice.
 
 ## Prove di RC10
 
 - **Stessa gara in 2D fra RC9 e RC10**, stessi dadi e stessi comandi: identiche in sette prove. **Carriera:** diciannove gare registrate, tutte uguali e valide.
-- **Ruote sotto il suolo di oltre 3 centesimi d'auto**, una gara a otto: dopo un salto dal 25–30% dei fotogrammi a zero; sul ponte dal 15% a zero.
+- **Ruote sotto il suolo di oltre 3 centesimi d'auto**, gare a otto: dopo un salto dal 25–30% dei fotogrammi a zero; sul ponte dal 15% a zero; in strada zero.
 - **Facce al rovescio** su ciò che si vede: da 3–57% a meno dell'1% per tutte le auto.
 - **Ponte:** a 35, 50 e −50 pixel dall'asse prima si veniva respinti, ora si passa; a 60 si viene accompagnati; a 72 si resta fuori.
 - **Pilota sbadato**, sette gare per circuito: ripartenze da 52 a 35 su Colazione e da 23 a 18 sul biliardo; `stuck` da 12 a 4; la sosta più lunga da 32 a 4 s.
 - **CPU a otto, Difficile:** biliardo, primo 65,7–68 s e media 70,3 (RC9 73,6); secondi persi nell'olio da 2,7 a 1,1 per auto. Colazione, primo 54–58 s, media
   59–60, come prima. Scorciatoia chiusa: nessuno passa.
+- **Un quarto d'ora di gare di fila** senza ricaricare la pagina (LUNGO), otto auto, i due circuiti alternati: forme, tele e programmi grafici
+  uguali dalla prima all'ultima gara; nodi della pagina fermi. Sul computer di prova: la temperatura e la batteria di un telefono vero restano da provare.
 - **Caricamento** con il server vero: prima gara 3D da 3,2 a 1,4 MB; seconda visita da 3 a 0,45 MB nel menu e niente per la gara.
 - **Non fatto:** telefoni veri con RC10, ascolto umano dei suoni nuovi.
 
