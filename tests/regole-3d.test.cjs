@@ -189,6 +189,38 @@ test('every sound the rules ask for exists, is made of numbers and never touches
 });
 // A straight piece of kerb: the car is put next to it, along or against its normal.
 const piece=30,[px,py,nx,ny]=D.pezzi[piece],along=Math.atan2(nx,-ny),out=Math.atan2(ny,nx);
+// Online the server decides when things happen; the phone gets the time and plays the same scene from there.
+test('online: the phone opens the shortcut and drops the last-lap objects at the times of the server, with the same sounds',()=>{
+  for(const trackId of ['colazione-turbo','box-di-biliardo','desk-drift']){
+    const near={'colazione-turbo':[1589,819],'box-di-biliardo':[900,1250],'desk-drift':[2190,1850]}[trackId]; // where things fall: they are heard
+    const lead=car({id:1,x:near[0],y:near[1],lapsCompleted:1,p:.6}),mine=race([lead],[],trackId),theirs=race([car({id:1,x:near[0],y:near[1]})],[],trackId);
+    const heard={mine:[],theirs:[]},ear=k=>({sfx:n=>heard[k].push([n,+mine.time.toFixed(2)])});let opened=null,moved=null,rain=null;
+    for(let i=0;i<60*14;i++){
+      mine.time=theirs.time=10+i/60;if(i===60*6){lead.lapsCompleted=2;lead.p=.97;}
+      R.passo(mine,ear('mine'));moved=mine.regole3d.mossa;rain=mine.regole3d.pioggia;
+      R.segui(theirs,moved,rain,ear('theirs'));
+      if(mine.regole3d.aperto&&opened===null)opened=mine.time;
+      assert.equal(theirs.regole3d.aperto,mine.regole3d.aperto,`${trackId} ${mine.time}`);
+    }
+    assert.ok(opened&&moved&&rain,`${trackId} ${opened} ${moved} ${rain}`);assert.deepEqual(heard.theirs,heard.mine,trackId);
+    assert.ok(heard.mine.length>5,`${trackId} ${heard.mine}`);
+  }
+});
+test('online: who comes back in the middle of a race finds the shortcut as it is and does not hear the past',()=>{
+  const r=race([car({x:2190,y:1850})],[],'desk-drift',{time:90}),heard=[];
+  R.segui(r,40,88,{sfx:n=>heard.push(n)});
+  assert.equal(r.regole3d.aperto,true);assert.deepEqual(plain(heard),['matita'],'only what falls now, not the jar and the pencils of two seconds ago');
+  const early=race([car()],[],'desk-drift',{time:20});for(let i=0;i<300;i++){early.time+=1/60;R.segui(early,null,null,null);}
+  assert.equal(early.regole3d.aperto,false,'nothing opens before the server says so');assert.equal(early.regole3d.pioggia,null);
+});
+test('online: the car of the player feels the same kerbs as on the server, without being moved by them',()=>{
+  const q=D.pezzi[20],n=[q[2]/100,q[3]/100],a=Math.atan2(n[1],n[0]),from={x:q[0]-n[0]*60,y:q[1]-n[1]*60,a,speed:280};
+  const real=car(from),r=race([real]),seen=car(from),o=race([seen]);let hits=0;const told=[];
+  for(let i=0;i<30;i++){for(const c of [real,seen]){c.x+=Math.cos(a)*280/60;c.y+=Math.sin(a)*280/60;}
+    const before=r.regole3d.colpi.length;R.cordolo(real,r,null);hits+=r.regole3d.colpi.length-before;
+    const was={...seen};told.push(...R.sfiora(seen,o));for(const k of ['x','y','a','speed','hitVX','hitVY','hitYaw'])assert.equal(seen[k],was[k],k);}
+  assert.ok(hits>=1);const which=l=>plain(l.map(e=>[e.pezzo,e.lato,e.struscia]));assert.deepEqual(which(told),which(r.regole3d.colpi));assert.ok(o.regole3d.via.every(v=>v===-1));
+});
 test('grazing a kerb leads back and slows a little; the piece stays',()=>{
   const c=car({x:px,y:py,a:along+.1*Math.sign(Math.cos(along+Math.PI/2-out)),speed:300}),r=race([c]);
   R.cordolo(c,r,null);assert.equal(c.speed,300);assert.ok(c.dynamicSlowFactor===.94&&c.dynamicSlowTime>0);

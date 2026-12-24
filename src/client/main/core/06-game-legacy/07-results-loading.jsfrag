@@ -15,7 +15,7 @@ const ttrVista3DText=()=>TTRVista3DCopy[I18N.getLang()]||TTRVista3DCopy.it;
 let ttrPalcoScript=null,ttrPalcoReady=false,ttrPalcoLights=null;
 const ttrVista3DWanted=(mode,id=selectedTrackId)=>mode==='race'&&TTRModeConfigs.race.vista!=='2d'&&!r28Cup&&!r24Training&&!!window.TTRRegole3D?.supportato(id);
 function ttrPalcoLoad(){return ttrPalcoScript??=new Promise((resolve,reject)=>{const s=document.createElement('script');
- s.src='assets/palco3d/palco3d.js?v='+(document.querySelector('meta[name="ttr-palco3d"]')?.content||'r4');
+ s.src='assets/palco3d/palco3d.js?v='+(document.querySelector('meta[name="ttr-palco3d"]')?.content||'r5');
  // A connection that hangs must not hold the race back: after twenty seconds it starts in 2D, and the next time it tries again.
  const no=why=>{clearTimeout(limit);s.remove();ttrPalcoScript=null;reject(Error('palco3d.js: '+why));},limit=setTimeout(no,20000,'timeout');
  s.onload=()=>{clearTimeout(limit);resolve(window.TTRPalco3D);};s.onerror=()=>no('error');document.head.append(s);});}

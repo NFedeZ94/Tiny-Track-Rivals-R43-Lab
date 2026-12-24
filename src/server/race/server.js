@@ -82,6 +82,7 @@ const createMessages = require('./service/messages.cjs');
 const createSnapshotsAndNetwork = require('./service/snapshots-and-network.cjs');
 const createScheduler = require('./service/scheduler.cjs');
 const createHttpEndpoints = require('./service/http-endpoints.cjs');
+const createPalco = require('./service/palco.cjs');
 
 function createService({
   factory = makeFactory(),
@@ -98,7 +99,11 @@ function createService({
   eventClock = Date.now,
   eventRewardsEnabled = false,
   eliminationEnabled = false,
-  requireRegistered = false
+  requireRegistered = false,
+  palco = createPalco({
+    enabled: boundedEnv('TTR_PALCO_ONLINE', 1, 0, 1) === 1,
+    engine: require('./r45-palco-engine.cjs')
+  })
 } = {}) {
   if (requireRegistered && !rankedHost) throw Error('Registered online requires cloud bridge');
   if (!Number.isInteger(maxActive) || maxActive < 1 || maxActive > MAX_ROOMS)
@@ -362,6 +367,9 @@ function createService({
     },
     get path() {
       return path;
+    },
+    get palco() {
+      return palco;
     },
     get peers() {
       return peers;

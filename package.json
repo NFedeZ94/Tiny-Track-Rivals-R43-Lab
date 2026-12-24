@@ -15,7 +15,7 @@
     "benchmark:clean": "node scripts/benchmark-clean.cjs",
     "test:unit": "node --test tests/race-gate-probe.test.cjs tests/perf-metrics.test.cjs tests/reward-catalog.test.cjs tests/localization.test.cjs tests/track-structure.test.cjs tests/style-structure.test.cjs tests/source-map.test.cjs tests/race-audio.test.cjs tests/finish-line.test.cjs tests/soundtrack.test.cjs tests/touch-steering.test.cjs tests/steady-math.test.cjs tests/career-proof-client.test.cjs tests/regole-3d.test.cjs tests/scrivania-3d.test.cjs tests/garage-studio.test.cjs tests/static-files.test.cjs",
     "test:server": "node scripts/test-server.cjs",
-    "test:cloud": "node --test --test-concurrency=1 tests/cloud/cloud-safety.test.cjs tests/cloud/career-online.test.cjs",
+    "test:cloud": "node --test --test-concurrency=1 tests/cloud/cloud-safety.test.cjs tests/cloud/career-online.test.cjs tests/online/palco-online.test.cjs",
     "check:lines": "node scripts/check-line-length.cjs"
   }
 }

@@ -84,12 +84,25 @@ function passo(race, SND) {
   const R = race.regole3d, C = CIRCUITI[race.trackId];
   C.ogni?.(race, R, SND);
   if (R.pizzico?.mio) { R.pizzico.mio = false; SND?.sfx('elastico'); }
-  cade(race, R, C.pioggia, SND);
-  if (R.mossa === null) {
-    if (!C.quando(race)) return;
-    R.mossa = race.time;
-    R.suoni = C.suoni.slice();
-  }
+  if (R.pioggia === null && Math.max(...race.cars.map(c => (c.lapsCompleted || 0) + (c.p || 0))) >= C.pioggia.da) piove(R, C, race.time);
+  if (R.pioggia !== null) cade(race, R, C.pioggia, SND);
+  if (R.mossa === null && C.quando(race)) muove(R, C, race.time);
+  if (R.mossa !== null) apre(race, R, C, SND);
+}
+/* Online decide il server: chi gioca riceve l'ora in cui la scorciatoia ha cominciato ad aprirsi (`mossa`) e quella dell'ultimo giro (`pioggia`), e da lì
+ * tutto si svolge come sopra. Chi arriva a gara iniziata non sente i suoni già passati. */
+function segui(race, mossa, pioggia, SND) {
+  const R = race.regole3d, C = CIRCUITI[race.trackId];
+  C.ogni?.(race, R, SND);
+  if (R.pioggia === null && pioggia !== null) piove(R, C, pioggia, race.time);
+  if (R.pioggia !== null) cade(race, R, C.pioggia, SND);
+  if (R.mossa === null && mossa !== null) muove(R, C, mossa, race.time);
+  if (R.mossa !== null) apre(race, R, C, SND);
+}
+const ancora = (suoni, da, ora) => suoni.filter(([t]) => da + t > ora - .5);
+function piove(R, C, da, ora = da) { R.pioggia = da; R.tonfi = ancora(C.pioggia.suoni, da, ora); }
+function muove(R, C, da, ora = da) { R.mossa = da; R.suoni = ancora(C.suoni, da, ora); }
+function apre(race, R, C, SND) {
   const t = race.time - R.mossa + 1e-6;
   while (R.suoni.length && t >= R.suoni[0][0]) { const [, nome] = R.suoni.shift(); SND?.sfx(nome); }
   // Quello che resta in campo dopo l'evento (la bianca) non si tocca solo mentre è in volo.
@@ -103,11 +116,6 @@ function passo(race, SND) {
 /* Quando il primo arriva al punto stabilito comincia a cadere qualcosa. La scena legge `pioggia`; qui restano l'ora e il rumore, che sente solo
  * chi è vicino. */
 function cade(race, R, P, SND) {
-  if (R.pioggia === null) {
-    if (Math.max(...race.cars.map(c => (c.lapsCompleted || 0) + (c.p || 0))) < P.da) return;
-    R.pioggia = race.time;
-    R.tonfi = P.suoni.slice();
-  }
   const t = race.time - R.pioggia + 1e-6, io = race.player;
   // quello che si rovescia sparisce dalla strada (le fiches) oppure resta coricato lì accanto (il portapenne)
   if (R.pila && !R.crollata && t >= P.crolla) { R.crollata = true; Object.assign(R.pila, P.resta?.() ?? { solid: false, pocketed: true }); }
@@ -249,7 +257,7 @@ const segna = (c, o, race) => {
   const dx = c.x - o.x, dy = c.y - o.y, d = Math.hypot(dx, dy) || 1;
   c.hitVX = (c.hitVX || 0) + dx / d * 95;
   c.hitVY = (c.hitVY || 0) + dy / d * 95;
-  R.pizzico = { t: race.time, x: o.x, y: o.y, mio: c === race.player };
+  R.pizzico = { t: race.time, x: o.x, y: o.y, auto: c.id, mio: c === race.player };
 };
 function libera(c, dt, race) {
   if (c.onBridge) return race.trackId === 'colazione-turbo' && ponte.accompagna(c, dt);
@@ -265,15 +273,7 @@ function libera(c, dt, race) {
 function cordolo(c, race, SND) {
   const R = race.regole3d;
   if (c.jump > 0 || c.onBridge || c.bridgeFalling > 0 || c.tableFalling > 0 || c.respawnGrace > 0 || c.done) { c.tocca3d = null; return; }
-  const prima = c.tocca3d, ora = [], K = window.TTRCore, gx = Math.floor(c.x / CELLA), gy = Math.floor(c.y / CELLA);
-  for (let i = gx - 1; i <= gx + 1; i++) for (let j = gy - 1; j <= gy + 1; j++) for (const n of R.celle[i + ':' + j] || []) {
-    const q = R.pezzi[n];
-    if (R.via[n] > race.time || !K.circleRotatedRect({ x: q[0], y: q[1] }, c, RAGGIO)) continue;
-    ora.push(n);
-    if (prima?.includes(n)) continue;
-    const nx = q[2] / 100, ny = q[3] / 100, vx = Math.cos(c.a) * c.speed + (c.hitVX || 0) + (c.skidVX || 0);
-    const vy = Math.sin(c.a) * c.speed + (c.hitVY || 0) + (c.skidVY || 0), vn = vx * nx + vy * ny, forza = Math.abs(vn);
-    const lato = Math.sign(-Math.sin(c.a) * nx + Math.cos(c.a) * ny) || 1, struscia = forza < SOGLIA;
+  tocchi(c, race, (n, nx, ny, vx, vy, vn, forza, lato, struscia) => {
     if (struscia) { // di striscio: accompagna verso l'interno e frena un poco
       c.hitVX = (c.hitVX || 0) - nx * vn * 1.1;
       c.hitVY = (c.hitVY || 0) - ny * vn * 1.1;
@@ -288,7 +288,28 @@ function cordolo(c, race, SND) {
     }
     if (c === race.player) race.cordoliMiei = (race.cordoliMiei || 0) + 1;
     if (R.colpi.length < 64) R.colpi.push({ auto: race.cars.indexOf(c), pezzo: n, forza, lato, struscia, vx: vx / 45, vz: vy / 45 });
-    if (c === race.player && race.time - (R.suono ?? -1) > .11) { R.suono = race.time; SND?.sfx(CIRCUITI[race.trackId].cordolo[struscia ? 0 : 1]); }
+    if (c === race.player && race.time - (R.suono ?? -1) > .11) { R.suono = race.time; SND?.sfx(rumore(race.trackId, struscia)); }
+  });
+}
+const rumore = (id, struscia) => CIRCUITI[id].cordolo[struscia ? 0 : 1];
+/* Gli stessi contatti senza conseguenze: online la propria auto li fa vedere e sentire subito, mentre velocità e direzione le dice il server. */
+function sfiora(c, race) {
+  const l = [];
+  tocchi(c, race, (pezzo, nx, ny, vx, vy, vn, forza, lato, struscia) => l.push({ pezzo, forza, lato, struscia, vx: vx / 45, vz: vy / 45 }));
+  return l;
+}
+// I pezzi che l'auto tocca adesso e prima no.
+function tocchi(c, race, fatto) {
+  const R = race.regole3d, prima = c.tocca3d, ora = [], K = window.TTRCore, gx = Math.floor(c.x / CELLA), gy = Math.floor(c.y / CELLA);
+  for (let i = gx - 1; i <= gx + 1; i++) for (let j = gy - 1; j <= gy + 1; j++) for (const n of R.celle[i + ':' + j] || []) {
+    const q = R.pezzi[n];
+    if (R.via[n] > race.time || !K.circleRotatedRect({ x: q[0], y: q[1] }, c, RAGGIO)) continue;
+    ora.push(n);
+    if (prima?.includes(n)) continue;
+    const nx = q[2] / 100, ny = q[3] / 100, vx = Math.cos(c.a) * c.speed + (c.hitVX || 0) + (c.skidVX || 0);
+    const vy = Math.sin(c.a) * c.speed + (c.hitVY || 0) + (c.skidVY || 0), vn = vx * nx + vy * ny, forza = Math.abs(vn);
+    const lato = Math.sign(-Math.sin(c.a) * nx + Math.cos(c.a) * ny) || 1, struscia = forza < SOGLIA;
+    fatto(n, nx, ny, vx, vy, vn, forza, lato, struscia);
   }
   c.tocca3d = ora.length ? ora : null;
 }
@@ -324,6 +345,7 @@ const oltre = (c, race) => CIRCUITI[race.trackId].oltre(c);
  * è sul righello, su quale piano sta una macchia d'olio. Per gli altri circuiti risponde il gioco. */
 const di = (race, nome) => CIRCUITI[race.trackId]?.[nome];
 
-window.TTRRegole3D = Object.freeze({ VIA, RINCORSA, supportato, crea, passo, cordolo, fuori, ripartita, oltre, di, ponte, tocca: segna, libera, schiva,
+window.TTRRegole3D = Object.freeze({ VIA, RINCORSA, supportato, crea, passo, segui, cordolo, sfiora, rumore, fuori, ripartita, oltre, di, ponte,
+  tocca: segna, libera, schiva,
   pioggia: id => CIRCUITI[id].pioggia });
 })();

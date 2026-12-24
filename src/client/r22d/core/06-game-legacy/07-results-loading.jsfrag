@@ -41,7 +41,7 @@ async function openCircuitLoading(mode){
  frame=requestAnimationFrame(animate);
  try{
  await paint();if(token!==loadingToken){stop();return;}
- selectCircuit(selectedTrackId);target=52;
+ selectCircuit(selectedTrackId,palcoWanted(mode));target=52;
  $('loadingMode').textContent=mode==='online'?'ONLINE · R22C.1-candidate':t(mode==='career'?'career':mode==='trial'?'timeTrial':mode==='elimination'?'elimination':'quickRace');
  $('loadingTrackIndex').textContent='· '+copy[0]+' '+String(chosen?.index||1).padStart(2,'0')+' / '+TTRCircuitCatalog.length;
  $('loadingTrackName').textContent=chosen?.name.toUpperCase()||t('trackName');
@@ -71,13 +71,16 @@ async function openCircuitLoading(mode){
  const models=indices.map(i=>profiles[i].id);
  const artKeys=mode==='online'?window.TTRRaceGrid.duplicateArtPlan(models):models;
  const r37Load=window.TTRR37Livery.prepareRace(mode,indices,profiles,mode==='online'?(onlineSession.grid??onlineSession.members):null);
- const [vehiclesReady,deskReady,propsReady]=await Promise.all([window.TTRAssets.ensureRaceReady(artKeys,(done,total)=>{if(token===loadingToken)target=52+38*done/Math.max(1,total);}),isDesk()&&!isBath()?(isSeason()?window.TTRSeasonVisuals.ensureReady(circuitId):isSofa()?window.TTRSofaVisuals.ensureReady():isMarket()?window.TTRMarketVisuals.ready:isGarden()?window.TTRGardenVisuals.ready:isGarage()?window.TTRGarageVisuals.ready:window.TTRDeskVisuals.ready):isBath()?window.TTRBathVisuals.ready:true,Promise.all([window.TTRPropArt?.ready??true,isBreakfast()?window.TTRCircuitVisuals?.toastReady??true:true]).then(([props])=>props)]);
-  await r37Load;
+ const art=()=>window.TTRAssets.ensureRaceReady(artKeys,(done,total)=>{if(token===loadingToken)target=52+38*done/Math.max(1,total);});
+ // A race seen in 3D shows none of the 2D cars: their pictures are fetched only if the stage cannot start, or stops.
+ const vista3D=palcoPrepare(mode,models,k=>{if(token===loadingToken)target=Math.max(target,52+38*k);}),cars2D=palcoWanted(mode)?vista3D.then(ok=>ok||art()):art();
+ const [vehiclesReady,deskReady,propsReady]=await Promise.all([cars2D,isDesk()&&!isBath()?(isSeason()?window.TTRSeasonVisuals.ensureReady(circuitId):isSofa()?window.TTRSofaVisuals.ensureReady():isMarket()?window.TTRMarketVisuals.ready:isGarden()?window.TTRGardenVisuals.ready:isGarage()?window.TTRGarageVisuals.ready:window.TTRDeskVisuals.ready):isBath()?window.TTRBathVisuals.ready:true,Promise.all([window.TTRPropArt?.ready??true,isBreakfast()?window.TTRCircuitVisuals?.toastReady??true:true]).then(([props])=>props)]);
+  await r37Load;const palcoOk=await vista3D;
   if(!race&&token===loadingToken)worldInit();
   if(token!==loadingToken){stop();return;}
   if(!vehiclesReady||!deskReady||!propsReady){stop();loadingAssetFailure(mode,token,startButton);return;}
   target=100;if(!await finished||token!==loadingToken)return;
-  $('loadingStateLabel').textContent=copy[5];startButton.hidden=false;startButton.disabled=false;if(mode==='online'){if(onlineSession?.started&&token===loadingToken){startButton.disabled=true;wrap.hidden=true;initRace(mode);}}
+  $('loadingStateLabel').textContent=palcoWanted(mode)&&!palcoOk?PALCO_WORDS[I18N.getLang()]||PALCO_WORDS.it:copy[5];startButton.hidden=false;startButton.disabled=false;if(mode==='online'){if(onlineSession?.started&&token===loadingToken){startButton.disabled=true;wrap.hidden=true;initRace(mode);}}
  }catch(err){stop();if(token===loadingToken){console.warn('Track loading failed',selectedTrackId,mode,err);preparedCircuitId=null;loadingAssetFailure(mode,token,startButton);}}
 }
 let offlineGridCursor=0;

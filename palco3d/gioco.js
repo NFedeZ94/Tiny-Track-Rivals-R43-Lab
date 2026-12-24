@@ -9,7 +9,9 @@ let palco = null, stato = null, tela = null, gara = null, qui = null, perso = fa
 const M = { avvii: 0, caricamentoMs: 0, tappe: null, scorta: 0, errore: null, perdite: 0 }, vuote = () => ({
   quadri: 0, secondi: 0, lenti: 0, lentissimi: 0, scala: new Array(12).fill(0), cambi: [], chiamate: 0, triangoli: 0, disegnoMs: 0 });
   let S = vuote(), medie = [], partenza = null, ferma = false;
-const RADICE = 'assets/palco3d/auto/', versione = () => { const s = document.querySelector('script[src*="palco3d.js"]')?.src || '';
+// I modelli stanno accanto a questo file, da qualunque pagina lo si chiami: quella del gioco o quella delle gare online.
+const RADICE = new URL('auto/', document.currentScript?.src || new URL('assets/palco3d/palco3d.js', document.baseURI)).href;
+const versione = () => { const s = document.querySelector('script[src*="palco3d.js"]')?.src || '';
   return s.split('?v=')[1] || ''; };
 const attesa = (p, ms, dove) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(Error('tempo scaduto: ' + dove)), ms))]);
 
@@ -58,7 +60,8 @@ async function riscalda(n) {
 function entra(race) { gara = race; S = vuote(); medie = []; ultimo = 0; ferma = false; partenza = null; stato.nuova(race);
   palco.nuovaGara(race.player); tela.style.display = 'block'; }
 const pronto = race => !!palco && !perso && !!race && race.trackId === qui;
-function passo(race) { if (gara === race && palco) palco.tele.passo(CIRCUITI[qui].mira?.(race.player) ?? race.player); }
+// `dt` serve solo online, dove si avanza una volta per immagine invece che a passi di gara.
+function passo(race, dt) { if (gara === race && palco) palco.tele.passo(CIRCUITI[qui].mira?.(race.player) ?? race.player, dt); }
 // Se il telefono fatica si alleggerisce l'immagine; se non serve a niente (risparmio energetico: 30 fissi) si torna alla qualità piena.
 function adatta(race) { const m = medie.sort((a, b) => a - b)[60]; medie = []; if (ferma || m <= .0215) return;
   const q = palco.qualita, segna = n => { palco.qualita = n; S.cambi.push({ t: +race.time.toFixed(1), da: q, a: n, ms: +(m * 1000).toFixed(1) }); };
@@ -79,12 +82,12 @@ function esci() { if (tela) tela.style.display = 'none'; gara = null; }
 // Per la diagnostica da allegare: solo numeri del telefono e della gara, niente che riguardi la persona.
 function diagnosi() {
  const gl = palco?.R.getContext(), x = gl?.getExtension('WEBGL_debug_renderer_info'); return {
-   versione: 'R4', circuito: qui, errore: M.errore, perdite: M.perdite, caricamentoMs: M.caricamentoMs, tappe: M.tappe, scorta: M.scorta, fotogrammi: S.quadri,
+   versione: 'R5', circuito: qui, errore: M.errore, perdite: M.perdite, caricamentoMs: M.caricamentoMs, tappe: M.tappe, scorta: M.scorta, fotogrammi: S.quadri,
    secondi: +S.secondi.toFixed(1), fps: S.secondi ? +(S.quadri / S.secondi).toFixed(1) : null, oltre34ms: S.lenti, oltre50ms: S.lentissimi,
    distribuzione8ms: S.scala.slice(), disegnoMs: S.quadri ? +(S.disegnoMs / S.quadri).toFixed(2) : null, qualita: palco?.qualita ?? null,
    cambiQualita: S.cambi.slice(0, 12), chiamate: S.chiamate, triangoli: S.triangoli, geometrie: palco?.conto().geometrie ?? null,
    dpr: palco?.dpr ?? null, schermo: [innerWidth, innerHeight, devicePixelRatio],
    gpu: x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl ? gl.getParameter(gl.RENDERER) : null };
 }
-window.TTRPalco3D = Object.freeze({ versione: 'R4', circuiti: Object.keys(CIRCUITI), supportato, prepara, scorta, pronto, passo, disegna, esci, smonta,
+window.TTRPalco3D = Object.freeze({ versione: 'R5', circuiti: Object.keys(CIRCUITI), supportato, prepara, scorta, pronto, passo, disegna, esci, smonta,
   diagnosi, get attivo() { return !!gara; }, get _palco() { return palco; }, get _stato() { return stato; } });

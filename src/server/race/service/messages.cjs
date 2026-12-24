@@ -34,6 +34,7 @@ module.exports = function createMessages(serviceContext) {
         p.binaryVersion = d.mode === 'binary-v2' ? 2 : d.mode === 'binary-v1' ? 1 : 0;
         p.binarySnapshots = !!p.binaryVersion;
         p.deltaSnapshots = p.binarySnapshots || d.mode === 'delta-v1';
+        p.palco3d = serviceContext.palco.asked(d);
         p.lastWireTick = null;
       }
       return;

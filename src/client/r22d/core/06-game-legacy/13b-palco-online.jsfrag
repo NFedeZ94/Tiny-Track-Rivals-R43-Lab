@@ -1,0 +1,127 @@
+// ONLINE IN 3D. On Colazione Turbo, Box di Biliardo and Desk Drift the server races with the rules of the 3D view (race/r45-palco-engine.cjs) when every
+// phone in the room can draw it, and says so with `palco3d` in its start message. The stage is the one of the main page. This side decides nothing: it
+// draws the cars where the network code puts them and learns the rest (shortcut, kerbs hit, last lap) from `r3` in every state.
+const PALCO_V=1,PALCO_INTRO=2.8,PALCO_WORDS={it:'Vista 3D non disponibile: si corre in 2D',en:'3D view unavailable: racing in 2D',
+ es:'Vista 3D no disponible: se corre en 2D',de:'3D-Ansicht nicht verfügbar: Rennen in 2D',fr:'Vue 3D indisponible : course en 2D',
+ pt:'Vista 3D indisponível: corrida em 2D'};
+let palcoScript=null,palcoReady=false,palcoLights=null,palcoDesk2D=null,palcoAble=null;
+const palcoWanted=mode=>mode==='online'&&!!onlineSession?.palco3d&&!!window.TTRRegole3D?.supportato(onlineSession.trackId);
+// Asked once, before entering a room: whoever cannot draw it keeps the room on the usual race.
+function palcoCan(){
+ if(palcoAble===null)try{const g=document.createElement('canvas').getContext('webgl2');
+  palcoAble=!!g&&g.getParameter(g.MAX_TEXTURE_SIZE)>=4096&&!!window.TTRRegole3D&&!!window.TTRScrivania3D;g?.getExtension('WEBGL_lose_context')?.loseContext();
+ }catch(_){palcoAble=false;}
+ return palcoAble;
+}
+const palcoAsk=d=>d.features?.includes('palco3d_v'+PALCO_V)&&palcoCan()?{palco3d:PALCO_V}:{};
+function palcoFetch(src,ready){return new Promise((resolve,reject)=>{const s=document.createElement('script'),limit=setTimeout(()=>no('timeout'),20000);
+ const no=why=>{clearTimeout(limit);s.remove();reject(Error(src+': '+why));};s.src=src;s.onload=()=>{clearTimeout(limit);resolve(ready());};
+ s.onerror=()=>no('error');document.head.append(s);});}
+const palcoLoad=()=>palcoScript??=palcoFetch('../assets/palco3d/palco3d.js?v=r5',()=>window.TTRPalco3D).catch(e=>{palcoScript=null;throw e;});
+// Everything the race needs before the start. False: this phone draws the same race in 2D, on the same map.
+async function palcoPrepare(mode,models,step){
+ palcoReady=false;if(!palcoWanted(mode)){window.TTRPalco3D?.smonta();return false;}
+ // Only one stage at a time in the memory of the phone: the one of the page behind goes away.
+ try{parent!==window&&parent.TTRPalco3D?.smonta();}catch(_){}
+ if(onlineSession.trackId==='desk-drift')palcoDesk2D??=palcoFetch('../js/16d-desk-drift-s31-2d.js?v=r45crc11',()=>true).catch(()=>{palcoDesk2D=null;});
+ try{palcoReady=await (await palcoLoad()).prepara(onlineSession.trackId,models,step);}catch(e){console.warn('3D view skipped:',e);}
+ return palcoReady;
+}
+// The race as the stage must see it: rivals are drawn a moment in the past, so what surrounds them (falls, bridges, shortcut) is shown at that same moment.
+function palcoView(r){
+ const shown=['onBridge','jump','jumpTotal','boost','boxTransit','boxEntryPose','tableFalling','bridgeFalling','oilSpin'],cars=new Map();
+ for(const c of r.cars){const o={};for(const k of shown)o[k]={get:()=>c.netRender?.[k]??c[k]};
+  o.clawTarget={get:()=>c.clawTarget?cars.get(c.clawTarget):null};o.d4={get:()=>palcoHop(c)};cars.set(c,Object.create(c,o));}
+ return Object.create(r,{cars:{value:[...cars.values()]},player:{get:()=>cars.get(r.palco.watched||r.player)},time:{get:()=>r.palco.time??r.time}});
+}
+function palcoAttach(r,mode){
+ if(!palcoWanted(mode))return;
+ r.regole3d=window.TTRRegole3D.crea(r,props);if(!r.regole3d)return;
+ r.palco={time:null,offset:null,start:null,seq:0,waiting:[],near:null,last:{},debt:0};r.intro3d=PALCO_INTRO;
+ r.calmo3d=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ if(palcoReady&&window.TTRPalco3D?.pronto(r)){r.palco3d=true;r.traccia3d=[];milkCerealSpills.length=0;}else if(isDesk())void palcoDesk2D?.then(palcoIn2D);
+}
+// Without the stage the same race goes on in 2D. The new desk has a 2D drawing of its own.
+function palcoIn2D(){if(!race?.regole3d||race.palco3d)return;if(race.trackId==='desk-drift')window.TTRScrivania3D.veste(true);palcoRepaint();}
+function palcoRepaint(){const keep=props.slice();worldInit();props.length=0;props.push(...keep);}
+
+// The hop over the mouse cable. One state with the car in the air is enough to know the whole arc; the car of the player hops at once, by itself.
+function palcoHop(c){
+ const own=c===race?.player&&race.palco?.near;if(own)return own.d4;const h=c.netHop;if(!h)return null;
+ const t=((c===race?.player?c.netPoseMs??c.netSpecialTarget:c.netRemoteTarget)-h.ms)/1000,z=h.z+h.w*t-1240*t*t;
+ return Number.isFinite(z)&&z>0&&Math.abs(t)<.4?{z,vz:h.w-2480*t}:null;
+}
+// What each car tells beyond the usual, in every state.
+function palcoCar(c,r,prior,ms){
+ if(!race.regole3d)return;
+ c.wasInJam=r.jm>0;c.boxExitAssist=r.ex||0;c.respawnGrace=r.rg||0;c.environmentContact=r.es===1?'milk':r.es===2?'ink':null;c.sugarResidueContact=r.es===3;
+ if(r.tu!==undefined)c.tuffo3d=r.tu;if(r.hz>0)c.netHop={ms,z:r.hz,w:r.hw||0};
+ if(c!==race.player||!prior||race.countdown>0)return;
+ const was=prior.d4||[],now=r.d4||[];['nastro','gomma','temperino'].forEach((name,i)=>{if((now[i+2]||0)>(was[i+2]||0))SND.sfx(name);});
+ if(r.tu!==undefined&&prior.tu===undefined)SND.sfx('tuffo');
+ if(race.trackId==='desk-drift'){if((r.se||0)>(prior.se||0))SND.sfx('righelloSu');if((r.sc||0)>(prior.sc||0))SND.sfx('landing');}
+}
+// What the race tells: the start, the shortcut, the last lap, the kerbs. Kerbs hit by a rival wait until the rival is drawn there.
+function palcoFollow(state){
+ const s=state.r3,q=race.palco,now=performance.now();if(!q||!s||s.v!==PALCO_V)return;
+ const end=now+(s.i||0)*1000;q.start=q.start===null?end:Math.min(q.start,end);if(!(state.countdown>0))q.offset=state.time-state.tick/60;
+ q.opened=s.m??null;q.rain=s.p??null;const ms=state.tick*1000/60,me=race.player.id;
+ for(const row of s.k||[]){if(row[0]<=q.seq)continue;q.seq=row[0];if(row[1]===me)palcoKerb(row,true);else q.waiting.push({ms,row});}
+ if(s.z&&s.z[0]!==race.regole3d.pizzico?.t){race.regole3d.pizzico={t:s.z[0],x:s.z[1],y:s.z[2]};if(s.z[3]===me)SND.sfx('elastico');}
+ // the oil keeps the moment it was dropped, or it would open again at every state
+ for(const o of race.oils){const old=q.oils?.find(p=>p.x===o.x&&p.y===o.y&&p.owner===o.owner);if(old)o.nata3d=old.nata3d;}q.oils=race.oils;
+}
+function palcoKerb([,car,piece,force,side,brush,vx,vz],mine){
+ const R=race.regole3d,q=race.palco;if(mine&&performance.now()-(q.last[piece]??-1e9)<1200)return; // already felt, a moment before the server said it
+ if(mine){q.last[piece]=performance.now();race.cordoliMiei=(race.cordoliMiei||0)+1;SND.sfx(window.TTRRegole3D.rumore(race.trackId,!!brush));}
+ if(!brush)R.via[piece]=race.time+window.TTRRegole3D.VIA;
+ if(R.colpi.length<64)R.colpi.push({auto:car,pezzo:piece,forza:force,lato:side,struscia:!!brush,vx,vz});
+}
+// The player's own car does not wait for the network to feel a kerb or the cable: the same rules look at the predicted car. Only sight and sound:
+// speed and direction stay those of the server.
+function palcoFeel(c,dt){
+ const q=race.palco,p=c.netRender||c,ghost=q.near??={d4:null,width:c.width,length:c.length,profile:c.profile};
+ if(race.countdown>0||c.done||c.tableFalling>0||c.onBridge||c.jump>0||c.boxTransit>0||c.respawnGrace>0){
+  Object.assign(ghost,{d4:null,x:undefined,tocca3d:null});return;}
+ const old={x:ghost.x??p.x,y:ghost.y??p.y},far=Math.hypot(p.x-old.x,p.y-old.y)>45;
+ Object.assign(ghost,{x:p.x,y:p.y,a:p.a,speed:p.speed??c.speed,hitVX:0,hitVY:0,skidVX:c.skidVX||0,skidVY:c.skidVY||0});
+ if(far){ghost.d4=null;return;}
+ const felt=window.TTRRegole3D.sfiora(ghost,race);for(const e of felt)palcoKerb([0,c.id,e.pezzo,e.forza,e.lato,e.struscia?1:0,e.vx,e.vz],true);
+ if(race.trackId!=='desk-drift')return;const cable=ghost.d4?.cable||0,band=ghost.d4?.band||0;window.TTRDeskPlay?.step(ghost,old.x,old.y,dt);
+ if((ghost.d4?.cable||0)>cable)SND.sfx('cavo');else if((ghost.d4?.band||0)>band)SND.sfx('anello');
+}
+// Once per frame, after the network code has placed the cars.
+function palcoFrame(dt){
+ const r=race,q=r?.palco;if(!q)return;const now=performance.now(),play=onlineTimeline.play;
+ r.intro3d=q.start===null?PALCO_INTRO:Math.max(0,(q.start-now)/1000);
+ if(q.start!==null&&!(r.intro3d>0)&&!q.begun){q.begun=true;if(r.countdown>0)SND.sfx('count');}
+ if(q.offset!==null&&play!==null)q.time=Math.max(q.time??0,play/1000+q.offset);
+ q.watched=window.TTRR33Spectator?.target(r)||null; // whoever has finished can follow the others
+ q.view??=palcoView(r);window.TTRRegole3D.segui(q.view,q.opened??null,q.rain??null,SND);
+ while(q.waiting.length&&(play===null||q.waiting[0].ms<=play))palcoKerb(q.waiting.shift().row,false);
+ if(dt>0)palcoFeel(r.player,Math.min(dt,.05));if(!r.palco3d)return;
+ for(let left=Math.min(dt,.1);left>1e-6;left-=1/60)window.TTRPalco3D.passo(q.view,Math.min(left,1/60));
+ const c=r.player,log=r.traccia3d;if(!log||c.done||r.countdown>0||log.length>=900||r.time-(r.tracciaAt??-1)<.2)return;r.tracciaAt=r.time;
+ const slip=Math.atan2((c.skidVX||0)*-Math.sin(c.a)+(c.skidVY||0)*Math.cos(c.a),Math.max(40,Math.abs(c.speed)));
+ log.push([+r.time.toFixed(2),Math.round(c.x),Math.round(c.y),Math.round(c.speed),+(c.steer||0).toFixed(2),Math.round(slip*57.3),c.lapsCompleted]);
+}
+// Drawn by the stage: only the starting lights stay here, on a small canvas of their own.
+function palcoRender(){
+ const P=window.TTRPalco3D,q=race.palco;q.view??=palcoView(race);
+ if(!P?.disegna(q.view,c=>c.netRender||c,1)){race.palco3d=false;leavePalco();palcoIn2D();
+  void window.TTRAssets.ensureRaceReady(race.cars.map(c=>c.profile.id));return false;}
+ sw=innerWidth;sh=innerHeight;canvas.style.visibility='hidden';const waiting=!onlineSession?.allLoaded;
+ if(waiting||!(race.intro3d>0)&&(race.countdown>0||performance.now()<(race.startGreenUntil||0))){
+  const h=Math.min(sh,170),ratio=Math.min(2,devicePixelRatio||1),w=Math.ceil(sw*ratio),hh=Math.ceil(h*ratio);
+  if(!palcoLights){palcoLights=document.createElement('canvas');palcoLights.id='palcoLuci';canvas.after(palcoLights);
+   palcoLights.style.cssText='position:fixed;left:0;top:0;pointer-events:none';}
+  if(palcoLights.width!==w||palcoLights.height!==hh){palcoLights.width=w;palcoLights.height=hh;palcoLights.style.width=sw+'px';palcoLights.style.height=h+'px';}
+  const ctx=palcoLights.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,w,hh);drawStartingLights(ctx,race,sw,sh,ratio);
+ }else if(palcoLights){palcoLights.remove();palcoLights=null;}
+ const c=race.player,slip=Math.abs((c.skidVX||0)*-Math.sin(c.a)+(c.skidVY||0)*Math.cos(c.a));
+ if(!race.finished&&race.countdown<=0&&slip>=28&&Math.abs(c.speed)>=90&&!(c.jump>0)&&performance.now()-(race.r45SkidCue||0)>135){
+  race.r45SkidCue=performance.now();SND.sfx('r45Skid');}
+ if(clock>lastHint&&lastHint!==0){$('hint').classList.remove('show');lastHint=0;}
+ return true;
+}
+function leavePalco(){window.TTRPalco3D?.esci();canvas.style.visibility='';palcoLights?.remove();palcoLights=null;}
