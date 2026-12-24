@@ -7,8 +7,9 @@
  *  4. chi riparte a ridosso del traguardo riparte un po' prima, così il giro conta;
  *  5. gli oggetti solidi sono quelli che si vedono in 3D, ponte della colazione compreso: ci si sta sopra finché c'è, di fianco ci si sbatte;
  *  6. chi resta appoggiato a un oggetto fermo viene girato verso il lato libero, invece di restare lì;
- *  7. all'ultimo giro cade qualcosa: mandorle a colazione, una pila di fiches sul biliardo. È solo scena: non rallenta nessuno.
- * Le differenze fra un circuito e l'altro stanno in CIRCUITI; pezzi, cancelli e oggetti in `70a-cordoli-*.js`, scritti dagli strumenti del palco. */
+ *  7. all'ultimo giro cade qualcosa: mandorle a colazione, una pila di fiches sul biliardo, le matite sulla scrivania. È solo scena: non rallenta nessuno.
+ * Le differenze fra un circuito e l'altro stanno in CIRCUITI (la scrivania ha un file suo, `70c-scrivania-3d.js`); pezzi, cancelli e oggetti in
+ * `70a-cordoli-*.js`, scritti dagli strumenti del palco. */
 (() => {
 'use strict';
 const VIA = 6, CELLA = 64, RAGGIO = 11, SOGLIA = 50, RINCORSA = 340, SEMPRE = 1e9;
@@ -50,6 +51,7 @@ const CIRCUITI = {
     oltre: () => false, // le sponde fermano le auto: dal tavolo non si cade
     giro: (B = window.TTRBoxTrack) => ({ lungo: B.length, punto: B.point, verso: B.tangent, mezza: B.laneHalf }),
   },
+  'desk-drift': window.TTRScrivania3D?.circuito,
 };
 // Per trovare in fretta i pezzi vicini a un'auto: una griglia di caselle da 64 pixel, costruita una volta sola.
 function griglia(id, pezzi) {
@@ -69,7 +71,7 @@ function crea(race, props) {
   props.length = 0;
   props.push(...restano, ...cancello);
   const R = {
-    versione: 'R3', aperto: false, pioggia: null, tonfi: [], pila: props.find(o => o.type === 'palco-pila'),
+    versione: 'R4', aperto: false, pioggia: null, tonfi: [], pila: props.find(o => o.type === 'palco-pila'),
     mossa: null, durata: C.durata, suoni: [], cancello, colpi: [], via: new Array(D.pezzi.length).fill(-1),
     pezzi: D.pezzi, porta: D.porta, celle: griglia(race.trackId, D.pezzi), conti: { strusciate: 0, scavalcate: 0, fuori: 0, bordo: 0 },
   };
@@ -81,6 +83,7 @@ function crea(race, props) {
 function passo(race, SND) {
   const R = race.regole3d, C = CIRCUITI[race.trackId];
   C.ogni?.(race, R, SND);
+  if (R.pizzico?.mio) { R.pizzico.mio = false; SND?.sfx('elastico'); }
   cade(race, R, C.pioggia, SND);
   if (R.mossa === null) {
     if (!C.quando(race)) return;
@@ -106,7 +109,8 @@ function cade(race, R, P, SND) {
     R.tonfi = P.suoni.slice();
   }
   const t = race.time - R.pioggia + 1e-6, io = race.player;
-  if (R.pila?.solid && t >= P.crolla) Object.assign(R.pila, { solid: false, pocketed: true });
+  // quello che si rovescia sparisce dalla strada (le fiches) oppure resta coricato lì accanto (il portapenne)
+  if (R.pila && !R.crollata && t >= P.crolla) { R.crollata = true; Object.assign(R.pila, P.resta?.() ?? { solid: false, pocketed: true }); }
   while (R.tonfi.length && t >= R.tonfi[0][0]) {
     const [, nome] = R.tonfi.shift();
     if (Math.hypot(io.x - P.x, io.y - P.y) < 900) SND?.sfx(nome);
@@ -237,9 +241,18 @@ function schiva(c, race, s, target, ostacoli = []) {
 
 /* Un'auto che spinge contro un oggetto fermo ci resterebbe appoggiata: da ferma sterza pochissimo. Dopo un attimo gira da sola verso il lato libero,
  * o verso quello scelto da chi guida. Vale per tutti, CPU compresa. */
-const segna = (c, o, race) => { c.tocco3d = { x: o.x, y: o.y, t: race.time }; };
+const segna = (c, o, race) => {
+  c.tocco3d = { x: o.x, y: o.y, t: race.time };
+  // Un elastico teso ributta indietro chi ci finisce contro e resta lì a vibrare.
+  const R = race.regole3d;
+  if (o.type !== 'palco-cancello' || race.trackId !== 'desk-drift' || race.time - (R.pizzico?.t ?? -1) < .15) return;
+  const dx = c.x - o.x, dy = c.y - o.y, d = Math.hypot(dx, dy) || 1;
+  c.hitVX = (c.hitVX || 0) + dx / d * 95;
+  c.hitVY = (c.hitVY || 0) + dy / d * 95;
+  R.pizzico = { t: race.time, x: o.x, y: o.y, mio: c === race.player };
+};
 function libera(c, dt, race) {
-  if (c.onBridge) return ponte.accompagna(c, dt);
+  if (c.onBridge) return race.trackId === 'colazione-turbo' && ponte.accompagna(c, dt);
   const o = c.tocco3d;
   if (!o || race.time - o.t > .1 || c.jump > 0 || c.onBridge || c.reverseRecovery > 0 || c.done || c.speed < -5 || c.speed > 55) { c.fermo3d = 0; return; }
   c.fermo3d = (c.fermo3d || 0) + dt;
@@ -307,7 +320,10 @@ function ripartita(c, race) {
   return true;
 }
 const oltre = (c, race) => CIRCUITI[race.trackId].oltre(c);
+/* Quello che sulla scrivania il gioco deve chiedere al 3D: chi giudica la strada, chi guida la CPU, se oltre il bordo c'è il vuoto, a che altezza sta chi
+ * è sul righello, su quale piano sta una macchia d'olio. Per gli altri circuiti risponde il gioco. */
+const di = (race, nome) => CIRCUITI[race.trackId]?.[nome];
 
-window.TTRRegole3D = Object.freeze({ VIA, RINCORSA, supportato, crea, passo, cordolo, fuori, ripartita, oltre, ponte, tocca: segna, libera, schiva,
+window.TTRRegole3D = Object.freeze({ VIA, RINCORSA, supportato, crea, passo, cordolo, fuori, ripartita, oltre, di, ponte, tocca: segna, libera, schiva,
   pioggia: id => CIRCUITI[id].pioggia });
 })();

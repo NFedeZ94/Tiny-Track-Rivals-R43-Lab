@@ -725,8 +725,12 @@ function knifeRouteStep(c,old,near){
 }
 function contactWithProp(c,o,previous=null){
  if(!race?.regole3d)return contactWithSolid(c,o,previous);
- if(o.type==='palco-ponte')return window.TTRRegole3D.ponte.fianco(c,previous,race,resolveCarObstacle);
- const hit=contactWithSolid(c,o,previous);if(hit&&o.type!=='knife')window.TTRRegole3D.tocca(c,o,race);return hit;
+ const R=window.TTRRegole3D;if(o.type==='palco-ponte')return R.ponte.fianco(c,previous,race,resolveCarObstacle);
+ // The rubber ramps of the desk are walls from the side and from behind; the rubber band stops who climbs them as well.
+ if(o.type==='palco-rampa'){const wall=R.di(race,'fianco')(c,resolveCarObstacle);if(wall)R.tocca(c,wall,race);return !!wall;}
+ const hit=o.type==='palco-cancello'&&c.onBridge?!!o.solid&&resolveCarObstacle(c,o)
+  :R.di(race,'urto')?.(c,o,race,SND)??contactWithSolid(c,o,previous);
+ if(hit&&o.type!=='knife')R.tocca(c,o,race);return hit;
 }
 function contactWithSolid(c,o,previous=null){
  if(isSeason())return DR.contact(c,o,resolveCarObstacle);
@@ -1094,9 +1098,9 @@ const TTRVista3DCopy={it:'Vista 3D non disponibile: si corre in 2D',en:'3D view 
  de:'3D-Ansicht nicht verfügbar: Rennen in 2D',fr:'Vue 3D indisponible : course en 2D',pt:'Vista 3D indisponível: corrida em 2D'};
 const ttrVista3DText=()=>TTRVista3DCopy[I18N.getLang()]||TTRVista3DCopy.it;
 let ttrPalcoScript=null,ttrPalcoReady=false,ttrPalcoLights=null;
-const ttrVista3DWanted=mode=>mode==='race'&&TTRModeConfigs.race.vista!=='2d'&&!r28Cup&&!r24Training&&!!window.TTRRegole3D?.supportato(selectedTrackId);
+const ttrVista3DWanted=(mode,id=selectedTrackId)=>mode==='race'&&TTRModeConfigs.race.vista!=='2d'&&!r28Cup&&!r24Training&&!!window.TTRRegole3D?.supportato(id);
 function ttrPalcoLoad(){return ttrPalcoScript??=new Promise((resolve,reject)=>{const s=document.createElement('script');
- s.src='assets/palco3d/palco3d.js?v='+(document.querySelector('meta[name="ttr-palco3d"]')?.content||'r3');
+ s.src='assets/palco3d/palco3d.js?v='+(document.querySelector('meta[name="ttr-palco3d"]')?.content||'r4');
  // A connection that hangs must not hold the race back: after twenty seconds it starts in 2D, and the next time it tries again.
  const no=why=>{clearTimeout(limit);s.remove();ttrPalcoScript=null;reject(Error('palco3d.js: '+why));},limit=setTimeout(no,20000,'timeout');
  s.onload=()=>{clearTimeout(limit);resolve(window.TTRPalco3D);};s.onerror=()=>no('error');document.head.append(s);});}
@@ -1105,10 +1109,17 @@ function ttrPalcoLoad(){return ttrPalcoScript??=new Promise((resolve,reject)=>{c
 let ttrPalcoStock=null;
 function ttrPalcoWarm(){if(!window.TTRRegole3D||navigator.connection?.saveData)return Promise.resolve();
  return ttrPalcoStock??=ttrPalcoLoad().then(P=>P.scorta([...new Set([profiles[selectedCar]?.id,...profiles.map(p=>p.id)])])).catch(()=>{ttrPalcoStock=null;});}
-async function ttrPalcoPrepare(mode,models,step){ttrPalcoReady=false;if(!ttrVista3DWanted(mode)){window.TTRPalco3D?.smonta();return false;}
+// Should the phone take WebGL away halfway, the race on the new desk goes on in 2D: its drawing is fetched along with the stage, and nobody waits for it.
+let ttrDesk2D=null;
+function ttrDesk2DLoad(){if(ttrDesk2D||selectedTrackId!=='desk-drift')return;const s=ttrDesk2D=document.createElement('script');
+ s.src='js/16d-desk-drift-s31-2d.js?v=r45crc11';s.onerror=()=>{ttrDesk2D=null;s.remove();};document.head.append(s);}
+async function ttrPalcoPrepare(mode,models,step){ttrPalcoReady=false;if(!ttrVista3DWanted(mode)){window.TTRPalco3D?.smonta();return false;}ttrDesk2DLoad();
  try{return ttrPalcoReady=await (await ttrPalcoLoad()).prepara(selectedTrackId,models,step);}catch(e){console.warn('3D view skipped:',e);return false;}}
+// Seconds of the view from above at the start: lights and countdown wait until the camera has come down to the cars.
+const PALCO_INTRO=2.8;
 function ttrPalcoAttach(r,mode){if(!ttrPalcoReady||!ttrVista3DWanted(mode)||!window.TTRPalco3D?.pronto(r))return;r.regole3d=window.TTRRegole3D.crea(r,props);
- if(r.regole3d){r.palco3d=true;r.traccia3d=[];milkCerealSpills.length=0;}}
+ if(r.regole3d){r.palco3d=true;r.traccia3d=[];milkCerealSpills.length=0;
+  r.intro3d=matchMedia('(prefers-reduced-motion:reduce)').matches?0:PALCO_INTRO;}}
 let loadingToken=0;
 function loadingAssetFailure(mode,token,button){if(token!==loadingToken)return;$('loadingStateLabel').textContent=assetCopy()[1];button.hidden=false;button.disabled=false;button.textContent=assetCopy()[2];button.onclick=()=>openCircuitLoading(mode);}
 
@@ -1143,7 +1154,7 @@ async function openCircuitLoading(mode){
  frame=requestAnimationFrame(animate);
  try{
  await paint();if(token!==loadingToken){stop();return;}
- if(mode==='career'&&racedCircuit)preparedCircuitId=null;selectCircuit(selectedTrackId);target=52;
+ if(mode==='career'&&racedCircuit)preparedCircuitId=null;selectCircuit(selectedTrackId,ttrVista3DWanted(mode));target=52;
  $('loadingMode').textContent=mode==='online'?'ONLINE · R16B.6-balance1':t(mode==='career'?'career':mode==='trial'?'timeTrial':mode==='elimination'?'elimination':'quickRace');
  $('loadingTrackIndex').textContent='· '+copy[0]+' '+String(chosen?.index||1).padStart(2,'0')+' / '+TTRCircuitCatalog.length;
  $('loadingTrackName').textContent=chosen?.name.toUpperCase()||t('trackName');
@@ -1292,7 +1303,7 @@ function r39Result(){const r=race,x=r?.r39;if(!x||x.bad||!r.finished||r.runtimeF
 function initRaceR39Base(mode){
  if(mode==='career'){const e=window.TTRCareer?.getEvent();if(!e||e.trackId!==selectedTrackId||!window.TTRCareerCore.event(window.TTRCareer.getState(),e.index,e.boss)||e.boss&&profiles[selectedCar]?.id==='neon')return;}
  if(mode==='online'&&(!onlineSession?.started||!ONLINE_TRACKS.includes(onlineSession.trackId)))return;
- if(mode==='online')selectedTrackId=onlineSession?.trackId||'colazione-turbo';selectCircuit(selectedTrackId);
+ if(mode==='online')selectedTrackId=onlineSession?.trackId||'colazione-turbo';selectCircuit(selectedTrackId,ttrPalcoReady&&ttrVista3DWanted(mode));
  releaseAllControls();
  const cfg=r28Config(mode);
  const modeSettings=window.TTRRaceFlow.modeSettings(mode,cfg,selectedCar,onlineSession,mode==='career'?TTRCareerDifficulty():1);
@@ -1332,7 +1343,7 @@ function initRaceR39Base(mode){
  $('position').parentElement.querySelector('small').textContent=mode==='elimination'?'IN PISTA':t('position');
  $('lap').parentElement.querySelector('small').textContent=mode==='elimination'?'MANCHE':t('lap');
  $('hud').classList.toggle('hud-elimination',mode==='elimination');
- {const startingRace=race;if((mode!=='online'||onlineSession?.allLoaded)&&!SND.sfx('count'))SND.unlock().then(ok=>{if(ok&&race===startingRace&&race.countdown>2)SND.sfx('count');});}SND.preloadEngines?.(race.cars.map(c=>c.profile.id));SND.stopMusic();frameTime=performance.now();camX=race.player.x;camY=race.player.y;
+ {const startingRace=race;if((mode!=='online'||onlineSession?.allLoaded)&&!race.intro3d&&!SND.sfx('count'))SND.unlock().then(ok=>{if(ok&&race===startingRace&&race.countdown>2)SND.sfx('count');});}SND.preloadEngines?.(race.cars.map(c=>c.profile.id));SND.stopMusic();frameTime=performance.now();camX=race.player.x;camY=race.player.y;
  elimGridCamera=mode==='elimination'?eliminationGridCameraPosition(race.cars):{x:camX,y:camY};
  if(mode==='elimination'){camX=elimGridCamera.x;camY=elimGridCamera.y;}
  elimCameraId=null;elimFocusWeight=0;elimCandidateId=null;elimCandidateSince=0;hud();
@@ -1397,7 +1408,10 @@ function useItem(c){
  const desk=isDesk()&&!isBath(),bath=isBath(),count=(desk||bath)?race?.oils.length||0:0;
  const item=c?.item;const result=ttrRacePowerups.useItem(c);
  if(item&&!c.item&&['turbo','oil','claw'].includes(item)){const k='items_'+item;c[k]=(c[k]||0)+1;if(race?.r28&&c===race.player&&!race.tutorial){race.r28.items[item]++;if(window.TTRR28UI.settings().vibration)try{navigator.vibrate?.(25);}catch(_){}}if(race?.tutorial&&c===race.player)r24Emit({type:'item',item,success:item!=='claw'||c.claw>0||c.clawTarget!=null});}
- if((desk||bath)&&c&&race?.oils.length>count){for(let i=count;i<race.oils.length;i++)DR.markOil(c,race.oils[i]);}
+ if((desk||bath)&&c&&race?.oils.length>count){
+  const mark=race.regole3d&&window.TTRRegole3D.di(race,'olio')?.segna||DR.markOil;
+  for(let i=count;i<race.oils.length;i++)mark(c,race.oils[i]);
+ }
  return result;
 }
 // RC3 (offline): signed lane position of a car (offset from the centre line) and its drift, once per simulation step.
@@ -1460,7 +1474,10 @@ function inputFor(c){
  if(c.reverseRecovery>0){const recovery=K.reverseOnlyControl(c.speed,{...ctl,brake:true},c.profile.max,allowed);return {...recovery,pedal:!recovery.reverseActive,gas:false};}
  if(c.aiArcadeRecovery?.stage==='brake'&&allowed)return {...ctl,gas:false,brake:false,pedal:true,reverseActive:false,reverseDenied:false};
  const factor=race.aiFactor||1,skill=factor>=1.1?1.08:factor>=.95?.94:((race.mode==='race'||race.mode==='elimination')&&!race.tutorial&&factor>=.9?.89:.81);
- if(circuitId==='desk-drift'){const technical=window.TTRR45Desk.plan(c,D,factor);if(technical)return technical;}
+ if(circuitId==='desk-drift'){
+  const technical=race.regole3d?window.TTRRegole3D.di(race,'pilota')(c,race,factor):window.TTRR45Desk.plan(c,D,factor);
+  if(technical)return technical;
+ }
  const protectedPath=c.onBridge||c.jump>0||c.bridgeTakeoff||c.deskTry||c.tryShortcut||c.boxTryPocket||c.boxTransit>0||c.gardenCandidate||c.gardenAim||c.gardenBranch||c.seasonCandidate||c.seasonAim||c.seasonBranch||c.sofaTry||c.sofaBranch||c.bridgeMissActive;
  const surface=isBath()?Bath.wetGrip(c):isSeason()||isSofa()||isGarden()?DR.surface(c).grip??1:1;
  const cap=protectedPath?Infinity:K.r45CurveCap(trackPoint,tangent,c.routeStableP??c.p,Math.max(0,c.speed),c.profile,skill,TRACK_LENGTH,surface);
@@ -1519,8 +1536,11 @@ function breakfastMissReturn(c,dt){
  return 'pending';
 }
 function startTableFall(c){
- if(race?.regole3d){race.regole3d.conti.bordo++;recoverCar(c,'bordo-3d');return true;}
- if(circuitId==='desk-drift'&&window.TTRR45Desk.inRegion(c.x,c.y)&&c.r45DeskEntry){c.lastValidPosition=c.r45DeskEntry;c.lastCheckpoint=c.r45DeskEntry.p;c.offtrackEntry=null;c.routePinch=null;}return ttrRaceSafety.startTableFall(c);}
+ // In 3D the edge of the desk is a real drop; on the other tables the car starts again at once.
+ const drop=race?.regole3d&&window.TTRRegole3D.di(race,'vuoto');
+ if(race?.regole3d){race.regole3d.conti.bordo++;if(!drop){recoverCar(c,'bordo-3d');return true;}}
+ if(circuitId==='desk-drift'&&window.TTRR45Desk.inRegion(c.x,c.y)&&c.r45DeskEntry){c.lastValidPosition=c.r45DeskEntry;c.lastCheckpoint=c.r45DeskEntry.p;c.offtrackEntry=null;c.routePinch=null;}
+ const fell=ttrRaceSafety.startTableFall(c);if(fell&&drop)c.tableFalling=1.4;return fell;}
 
  // v0.13.6.71 — A short, controlled crossing just beyond the crumb border is legal.
  // Outside the respawn/safety corridor, the old checkpoint and shortcut rules remain.
@@ -1577,7 +1597,12 @@ const ttrRaceCPU=window.TTRRaceCPU.create({
  getRace:()=>race,getOnlineSession:()=>onlineSession,distance,recoverCar,clawTarget:raceClawTarget,props,useItem
 });
 const ttrRaceOil=window.TTRRaceOil.create({
- getRace:()=>race,milkCerealSpills,oilHit:(c,x,y,o)=>{const hit=(!isDesk()||isBath()||DR.sameOilSurface(c,o))&&oilHit(c,x,y,o);if(hit&&race.oils.includes(o))c.oilHits=(c.oilHits||0)+1;return hit;},SND
+ getRace:()=>race,milkCerealSpills,oilHit:(c,x,y,o)=>{
+  const deck=race.regole3d&&window.TTRRegole3D.di(race,'olio');
+  const hit=(!isDesk()||isBath()||(deck?.stesso||DR.sameOilSurface)(c,o))&&oilHit(c,x,y,o);
+  if(hit&&race.oils.includes(o)){c.oilHits=(c.oilHits||0)+1;deck?.preso(c,o);}
+  return hit;
+ },SND
 });
 const ttrRacePickups=window.TTRRacePickups.create({
  getRace:()=>race,circleRotatedRect,pickupType,K,SND
@@ -1585,6 +1610,7 @@ const ttrRacePickups=window.TTRRacePickups.create({
 // FIS05 physical support height: do not infer layers from bridgeExitVisual.
 function collisionSurface(c){
  if(c.done||c.eliminated||c.tableFalling>0||c.boxTransit>0)return 0;
+ const high=race?.regole3d&&window.TTRRegole3D.di(race,'quota');if(high)return high(c);
  if(isSeason()){const b=c.seasonBranch;return b&&!b.s.tunnel&&!b.s.groundPass?Math.max(0,b.s.at(b.t).z||0):0;}
  if(isSofa()){const b=c.sofaBranch;return b?Math.max(0,DR.shortcutPoint(b.t).z||0):Math.max(0,DR.magazinePose(c).z||0);}
  if(isGarden())return Math.max(0,DR.renderRampPose(c).hop/Math.cos(70*Math.PI/180));
@@ -1615,6 +1641,7 @@ function makeEliminationMode(){return window.TTRModeElimination.create({
 function update(dt,refreshHud=true){clock+=dt;if(!race)return;if(race.mode==='online')return;if(race.paused||race.finished||innerHeight>innerWidth){syncAudio();return;}
  if(race.mode==='elimination'&&eliminationEndPoint(dt)){syncAudio();return;}
  if(race.mode==='online'&&onlineSession?.host&&!onlineSession.allLoaded){syncAudio();return;}
+ if(race.intro3d>0){race.intro3d=Math.max(0,race.intro3d-dt);if(!race.intro3d)SND.sfx('count');syncAudio();return;}
  if(race.countdown>0){ttrRaceTiming.advanceCountdown(dt);syncAudio();return;}
  ttrRaceTiming.advanceLiveFrame(dt);
  if(race.regole3d)window.TTRRegole3D.passo(race,SND);
@@ -1769,7 +1796,7 @@ function update(dt,refreshHud=true){clock+=dt;if(!race)return;if(race.mode==='on
  const beforeCPURecovery=c.shortcutRespawns||0;ttrRaceCPU.updateRecovery(c,dt);if(!isBreakfast()&&(c.shortcutRespawns||0)!==beforeCPURecovery)continue;
  // On-road snapshots are only written after complete frame of verified lane contact.
  // No penalty for a normal outside detour at the finish-line seam (p=1 -> p=0).
- if(isDesk()){if(DR.enter(c,{x:oldX,y:oldY},race,SND)){updateCommittedProgress(c,dt,oldX,oldY);continue;}const deskWasOnBridge=c.onBridge;if(!DR.environment(c,{x:oldX,y:oldY},dt,race,recoverCar,SND)){continue;}if(isSofa()){DR.cableContact(c,{x:oldX,y:oldY},race,SND);DR.magazineStep(c,race,SND);DR.hazardStep(c,dt,race,SND);}if(deskWasOnBridge&&!c.onBridge&&perfEnabled&&perfCars[c.id])perfCars[c.id].ramps++;if(edgeOfTable(c)){startTableFall(c);continue;}}else if(isBox()){if(!BR.environment(c,{x:oldX,y:oldY},dt,race,recoverCar,SND)){continue;}}else{
+ if(isDesk()){if(DR.enter(c,{x:oldX,y:oldY},race,SND)){updateCommittedProgress(c,dt,oldX,oldY);continue;}const deskWasOnBridge=c.onBridge,ground=race.regole3d&&window.TTRRegole3D.di(race,'ambiente')||DR.environment;if(!ground(c,{x:oldX,y:oldY},dt,race,recoverCar,SND)){continue;}if(isSofa()){DR.cableContact(c,{x:oldX,y:oldY},race,SND);DR.magazineStep(c,race,SND);DR.hazardStep(c,dt,race,SND);}if(deskWasOnBridge&&!c.onBridge&&perfEnabled&&perfCars[c.id])perfCars[c.id].ramps++;if(edgeOfTable(c)){startTableFall(c);continue;}}else if(isBox()){if(!BR.environment(c,{x:oldX,y:oldY},dt,race,recoverCar,SND)){continue;}}else{
  const bridgeGuard=c.bridgeFallAudit?(c.bridgeFallAudit.breakfastJumpMiss?breakfastMissReturn(c,dt):ttrRaceSafety.bridgeFallGuard(c,nearestTrack(c,points),dt,shortcutFrom)):'none';
  if(bridgeGuard==='recover')continue;
  if(bridgeGuard==='pending'){c.routeResolvedNear=null;continue;}
@@ -1942,7 +1969,9 @@ function TTRDrawSelectedTrack(canvas,c,loading=false,thumbnail=false){
  if(c?.id==='market-rush'){const T=Market;window.TTRMinimapVisuals.drawTrackPreview(canvas,{points:T.points,point:T.point,tangent:T.tangent,theme:loading?'plain':'market',shortcuts:[T.shortcutSamples],pickups:T.pickupPhases.map(T.point),selection:!loading,thumbnail:!loading&&thumbnail});return;}
  if(c?.id==='giardino-mini-gp'){const T=GardenTrack;window.TTRMinimapVisuals.drawTrackPreview(canvas,{points:T.points,point:T.point,tangent:T.tangent,theme:loading?'plain':'garden',shortcuts:T.shortcuts.map(s=>s.s),pickups:T.pickupPhases.map(T.point),selection:!loading,thumbnail:!loading&&thumbnail});return;}
  const bath=c?.id==='bagno-sprint',desk=c?.id==='desk-drift'||c?.id==='garage-grid';
- const T=bath?Bath:c?.id==='garage-grid'?Garage:Desk;
+ // The card shows the map that will be raced: quick races are seen in 3D, on the new one.
+ const seen3D=ttrVista3DWanted(activeTrackMode,c?.id);
+ const T=bath?Bath:c?.id==='garage-grid'?Garage:loading?window.TTRDeskTrack:window.TTRScrivania3D?.pista(seen3D)||Desk;
  const opts=(desk||bath)?{points:T.points,point:T.point,tangent:T.tangent,theme:loading?'plain':bath?'bath':c?.id==='garage-grid'?'garage':'desk',shortcuts:[T.shortcutSamples],pickups:loading||bath?T.pickupPhases.slice(0,bath?Math.min(T.pickupPhases.length,Math.max(3,pickupCount(T.length/155))):3).map(T.point):[]}:box?{points:B.points,point:B.point,tangent:B.tangent,theme:loading?'plain':'billiard',pickups:loading?B.pickupPhases.map(B.point):[],pockets:loading?[B.entryPocket,B.exitPocket]:B.pockets}:{points:breakfastPoints,point:Base.trackPoint,tangent:Base.tangent,theme:loading?'plain':'breakfast',pickups:loading?Base.pickupSegments.slice(0,2).map(Base.trackPoint):[],shortcuts:loading?[Base.shortcutSamples]:[]};
  window.TTRMinimapVisuals.drawTrackPreview(canvas,{...opts,selection:!loading,thumbnail:!loading&&thumbnail});
 }
@@ -2469,9 +2498,12 @@ function togglePause(){if(!race||race.finished)return;if(race.tutorial)window.TT
  if(race.paused){$('pauseAudio').open=false;document.querySelector('.pause-card').classList.remove('audio-open');syncPauseAudioControls();SND.stopMusic();SND.sfx('select');}
  else SND.music('race');syncAudio();}
 let miniBase=window.TTRMinimapVisuals.createRaceMiniBase(points,shortcutSamples,WORLD_W,WORLD_H);
-function selectCircuit(id){
- const next=Season?.has(id)?id:id==='sofa-loop'&&Sofa?'sofa-loop':id==='market-rush'&&Market?'market-rush':id==='giardino-mini-gp'&&GardenTrack?'giardino-mini-gp':id==='garage-grid'&&Garage?'garage-grid':id==='bagno-sprint'&&Bath?'bagno-sprint':id==='desk-drift'&&Desk?'desk-drift':id==='box-di-biliardo'&&B?'box-di-biliardo':'colazione-turbo';window.TTRModeTrial.setTrack(next);if(next===circuitId&&preparedCircuitId===next)return;preparedCircuitId=null;
- circuitId=next;D=isSeason()?Season.get(next).track:isSofa()?Sofa:isMarket()?Market:isGarden()?GardenTrack:isBath()?Bath:isGarage()?Garage:Desk;DR=isSeason()?Season.get(next).rules:isSofa()?window.TTRSofaRules:isMarket()?window.TTRMarketRules:isGarden()?window.TTRGardenRules:isBath()?window.TTRBathRules:isGarage()?window.TTRGarageRules:window.TTRDeskRules;WORLD_W=isDesk()?D.world.w:isBox()?B.world.w:Base.WORLD_W;WORLD_H=isDesk()?D.world.h:isBox()?B.world.h:Base.WORLD_H;TRACK_LENGTH=isDesk()?D.length:isBox()?B.length:Base.TRACK_LENGTH;LANE_HALF=isDesk()?D.laneHalf:isBox()?B.laneHalf:Base.LANE_HALF;
+// Desk Drift has two maps: races seen in 3D use the owner's S3.1, everything else keeps the first one until it moves to 3D too.
+const deskMap=on=>window.TTRScrivania3D?window.TTRScrivania3D.mappa(on):Desk;
+function selectCircuit(id,seen3D=false){
+ const next=Season?.has(id)?id:id==='sofa-loop'&&Sofa?'sofa-loop':id==='market-rush'&&Market?'market-rush':id==='giardino-mini-gp'&&GardenTrack?'giardino-mini-gp':id==='garage-grid'&&Garage?'garage-grid':id==='bagno-sprint'&&Bath?'bagno-sprint':id==='desk-drift'&&Desk?'desk-drift':id==='box-di-biliardo'&&B?'box-di-biliardo':'colazione-turbo';window.TTRModeTrial.setTrack(next);
+ const desk=deskMap(seen3D&&next==='desk-drift');if(next===circuitId&&preparedCircuitId===next&&(next!=='desk-drift'||desk===D))return;preparedCircuitId=null;
+ circuitId=next;D=isSeason()?Season.get(next).track:isSofa()?Sofa:isMarket()?Market:isGarden()?GardenTrack:isBath()?Bath:isGarage()?Garage:desk;DR=isSeason()?Season.get(next).rules:isSofa()?window.TTRSofaRules:isMarket()?window.TTRMarketRules:isGarden()?window.TTRGardenRules:isBath()?window.TTRBathRules:isGarage()?window.TTRGarageRules:window.TTRDeskRules;WORLD_W=isDesk()?D.world.w:isBox()?B.world.w:Base.WORLD_W;WORLD_H=isDesk()?D.world.h:isBox()?B.world.h:Base.WORLD_H;TRACK_LENGTH=isDesk()?D.length:isBox()?B.length:Base.TRACK_LENGTH;LANE_HALF=isDesk()?D.laneHalf:isBox()?B.laneHalf:Base.LANE_HALF;
  shortcutFrom=isDesk()?D.entry:isBox()?B.entry:Base.shortcutFrom;shortcutTo=isDesk()?D.exit:isBox()?B.exit:Base.shortcutTo;shortcutSamples=isDesk()?D.shortcutSamples:isBox()?[]:Base.shortcutSamples;pickupSegments=isDesk()?D.pickupPhases:isBox()?B.pickupPhases:Base.pickupSegments;
  points.splice(0,points.length,...(isDesk()?D.points:isBox()?B.points:breakfastPoints));
  resizeTrackBacking();worldInit();
@@ -2528,14 +2560,16 @@ function drawStartingLights(ctx,r,w,h,ratio){
 // Drawn by the 3D stage: only the starting lights stay here, on their own small canvas. If the stage stops, the same race goes on in 2D.
 function renderPalco3D(){
  const P=window.TTRPalco3D,fail=!P?.disegna(race,visualCar,renderFraction);
- if(fail){race.palco3d=false;race.regole3d=null;leavePalco3D();worldInit();void window.TTRAssets.ensureRaceReady(race.cars.map(c=>c.profile.id));
+ if(fail){race.palco3d=false;race.regole3d=null;leavePalco3D();
+  if(race.trackId==='desk-drift')window.TTRScrivania3D.veste(true);
+  worldInit();void window.TTRAssets.ensureRaceReady(race.cars.map(c=>c.profile.id));
   // On the billiard table the balls already rolling are the ones the race goes on with.
   if(isBox()){const keep=(race.boxBalls||[]).filter(o=>!o.finta);race.boxBalls=keep;
    for(let i=props.length-1;i>=0;i--)if(props[i].movable)props.splice(i,1);
    props.push(...keep);}
   return false;}
  sw=innerWidth;sh=innerHeight;canvas.style.visibility='hidden';
- const lights=race.countdown>0||performance.now()<(race.startGreenUntil||0);
+ const lights=!(race.intro3d>0)&&(race.countdown>0||performance.now()<(race.startGreenUntil||0));
  if(lights){
   const h=Math.min(sh,170),ratio=Math.min(2,devicePixelRatio||1);
   if(!ttrPalcoLights){ttrPalcoLights=document.createElement('canvas');ttrPalcoLights.id='palcoLuci';canvas.after(ttrPalcoLights);
