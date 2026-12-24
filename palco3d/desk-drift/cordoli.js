@@ -26,7 +26,7 @@ export function posaCordoli() {
   else if (tipo === 'puntina') Object.assign(o, { ry: u * 6.3, rx: v * .16 - .08 });
   else if (tipo === 'molletta') Object.assign(o, { c: ['#1d2430', '#e0353a', '#2f6fe0', '#ffc531'][k % 4] });
   else if (tipo === 'gommina') Object.assign(o, { c: ['#ff8fa6', '#7fd0c0', '#ffd36b'][k % 3], ry: u * 6.3 });
-  else if (tipo === 'truciolo') Object.assign(o, { c: PLASTICA[k % 4], ry: u * 6.3, rx: v * .3 - .15, alza: .02 });
+  else if (tipo === 'truciolo') Object.assign(o, { tipo: k % 2 ? 'trucioloRosso' : 'trucioloBlu', c: '#ffffff', ry: u * 6.3, rx: v * .2 - .1, alza: .02 });
   return o; });
  for (const o of pezzi) o.y = o.alza;
  return { pezzi };

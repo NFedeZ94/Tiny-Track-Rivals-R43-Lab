@@ -52,7 +52,8 @@ const RICETTE = {
   // Il portapenne di latta che si rovescia, le matite di legno che rotolano via.
   barattolo: { v: .95, colpi: [0, .17, .27].flatMap((t, i) => [campana(t, 98, .06, .9 - i * .35, .8), campana(t, 610, .12, .5 - i * .17), campana(t, 1430, .07,
     .3 - i * .1), soffio(t, .018, .7 - i * .25, 300, 5200)]) },
-  matite: { v: .6, colpi: [soffio(0, .5, .5, 220, 1300, 19, .95), ...[0, .06, .1, .17, .26, .33, .45, .56, .7].flatMap((t, i) => legnetto(t, .8 - i * .07, i))] },
+  matite: { v: .6, colpi: [soffio(0, .5, .5, 220, 1300, 19, .95),
+    ...[0, .06, .1, .17, .26, .33, .45, .56, .7].flatMap((t, i) => legnetto(t, .8 - i * .07, i))] },
   matita: { v: .36, colpi: [soffio(0, .3, .4, 220, 1200, 15, .6), ...[0, .09, .2, .34].flatMap((t, i) => legnetto(t, .8 - i * .16, i + 2))] },
 };
 // Un caso tutto suo: un suono non deve mai spostare i numeri casuali della gara.

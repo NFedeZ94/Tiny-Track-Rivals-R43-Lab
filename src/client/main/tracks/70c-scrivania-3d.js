@@ -125,7 +125,10 @@ function linea() {
     su(A, 0), su(A, A.l / 2 - 14), q(2831, 1477), q(2873, 1436), su(B, -B.l / 2 + 4), su(B, 0), su(B, B.l / 2), q(3180, 1343), q(3255, 1335), q(3330, 1325),
     q(3398, 1292), D.point(.207), D.point(.216), D.point(.225), D.point(.234)];
   const cr = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t), fini = [];
-  for (let i = 1; i < N.length - 2; i++) for (let k = 0; k < 24; k++) fini.push(['x', 'y'].map(q => cr(N[i - 1][q], N[i][q], N[i + 1][q], N[i + 2][q], k / 24)));
+  for (let i = 1; i < N.length - 2; i++) for (let k = 0; k < 24; k++) {
+    const [a, b, c, d] = N.slice(i - 1, i + 3);
+    fini.push([cr(a.x, b.x, c.x, d.x, k / 24), cr(a.y, b.y, c.y, d.y, k / 24)]);
+  }
   const P = [fini[0]];
   for (const q of fini) while (Math.hypot(q[0] - P.at(-1)[0], q[1] - P.at(-1)[1]) >= PASSO_LINEA) {
     const u = P.at(-1), d = Math.hypot(q[0] - u[0], q[1] - u[1]);
@@ -170,19 +173,35 @@ function pilota(c, race, factor) {
   return { steer: limita(sterzo, -1, 1), pedal: frena, brake: false, gas: !frena };
 }
 
+/* Macchie d'inchiostro e palle di carta le decide il gioco. Due cadrebbero sul vuoto, dove qui non c'è niente su cui stare: si spostano sul legno.
+ * La palla che partirebbe dal lago fa la strada al contrario, e ci finisce dentro. */
+function eventi(race) {
+  const s = race.environmentEvents, D = window.TTRDeskTrack, G = window.TTRR45Desk;
+  if (!s?.defs) return false;
+  const sta = (p, lato) => { const q = D.point(p), a = D.tangent(p); return { p, a, x: q.x - Math.sin(a) * lato, y: q.y + Math.cos(a) * lato }; };
+  for (const d of s.defs) {
+    if (G.inRegion(d.x, d.y) || !regge(d.x, d.y)) Object.assign(d, d.kind === 'ink' ? sta(.335, 57) : sta(.475, 0));
+    if (d.kind === 'paper' && nelLago(d.x + Math.sin(d.a) * d.travel * .9, d.y - Math.cos(d.a) * d.travel * .9)) d.side = -1;
+  }
+  return true;
+}
+
 const solido = { solid: true, scenery: false, interactive: true };
 const circuito = {
   // Quando il primo è a un quinto del secondo giro salta la puntina che tratteneva il righello: l'elastico lo tira e il righello scatta sopra il lago.
   // Gli stessi tempi stanno in `palco3d/desk-drift/pista.js` (SCATTO).
   durata: .95, suoni: [[0, 'puntina'], [.12, 'elastico'], [.5, 'righello']], cordolo: ['graffetta', 'graffette'],
+  ogni: (race, R) => { R.eventi ||= eventi(race); },
   quando: race => race.cars.some(c => c.lapsCompleted >= 2 || (c.lapsCompleted === 1 && c.p > .19 && c.p < .9)),
   // Gomme, matite, evidenziatori e temperini del gioco restano dove sono; le graffette dipinte lasciano il posto ai cordoli.
-  oggetti: (props, D) => [...props.filter(o => o.type !== 'desk-clip'), ...D.oggetti.map(([x, y, r]) => ({ type: 'palco-3d', x, y, r, tall: r > 30, ...solido })),
+  oggetti: (props, D) => [...props.filter(o => o.type !== 'desk-clip'),
+    ...D.oggetti.map(([x, y, r]) => ({ type: 'palco-3d', x, y, r, tall: r > 30, ...solido })),
     { type: 'palco-pila', x: D.pila[0], y: D.pila[1], r: D.pila[2], tall: true, ...solido }],
   chiuso: ([x, y, r]) => ({ type: 'palco-cancello', x, y, r, tall: true, ...solido }),
   // All'ultimo giro si rovescia il portapenne, che resta coricato fuori dalla strada, e le matite ci rotolano attraverso.
-  pioggia: { resta: () => { const [x, y, r] = misure().resta; return { x, y, r }; }, da: 1.93, x: 1740, y: 1850, crolla: .55, suoni: [[0, 'graffetta'], [.22, 'graffetta'], [.62, 'barattolo'], [.8, 'matite'], [1.02, 'matite'],
-    [1.3, 'matite'], [1.75, 'matita'], [2.2, 'matita']] },
+  pioggia: { da: 1.93, x: 1740, y: 1850, crolla: .55, resta: () => { const [x, y, r] = misure().resta; return { x, y, r }; },
+    suoni: [[0, 'graffetta'], [.22, 'graffetta'], [.62, 'barattolo'], [.8, 'matite'], [1.02, 'matite'], [1.3, 'matite'], [1.75, 'matita'],
+      [2.2, 'matita']] },
   oltre: precipita, vuoto: true, ambiente, guida, pilota, quota,
   // Una macchia d'olio vale per chi sta sullo stesso piano: sul righello o sotto. Dove si passa uno alla volta la porta via il primo che ci scivola:
   // altrimenti chi cade riparte da lì davanti e ci ricasca finché non si asciuga.
@@ -190,5 +209,5 @@ const circuito = {
     preso: (c, o) => { if (o.deskDeck || window.TTRR45Desk.inRegion(o.x, o.y)) o.t = Math.min(o.t, .35); } },
   giro: (D = window.TTRDeskTrack) => ({ lungo: D.length, punto: D.point, verso: D.tangent, mezza: D.laneHalf }),
 };
-window.TTRScrivania3D = Object.freeze({ circuito, ambiente, precipita, altezza, nelLago, regge, fasi, pilota, linea });
+window.TTRScrivania3D = Object.freeze({ circuito, ambiente, precipita, altezza, nelLago, regge, fasi, pilota, linea, eventi });
 })();

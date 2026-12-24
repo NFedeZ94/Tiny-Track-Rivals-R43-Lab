@@ -159,6 +159,17 @@ test('no wheel is ever below what you see of the desk: rulers, stool, notebook, 
     for(const {a:f,b:g} of W){const cs=Math.cos(a),sn=Math.sin(a),u=f*Math.cos(bec),w=f*Math.sin(bec)*Math.sin(rol)+g*Math.cos(rol),X=x+cs*u-sn*w,Z=z+sn*u+cs*w,y=h+up+f*Math.sin(bec)*Math.cos(rol)-g*Math.sin(rol),d=drawn(X,Z)-y;if(d<.42)worst=Math.max(worst,d);}}
   assert.ok(worst<.03,'a wheel sinks by '+worst);
 });
+test('ink blots and paper balls of the game always have wood under them; a ball may only end up in the lake',()=>{
+  const at=(p,s)=>{const q=D.point(p),a=D.tangent(p);return {p,a,x:q.x-Math.sin(a)*s,y:q.y+Math.cos(a)*s};},travel=D.laneHalf+38;
+  const defs=[...[[.16,-57],[.21,57],[.46,-57],[.585,57],[.685,-57],[.785,57],[.885,57]].map(([p,s])=>({kind:'ink',rx:90,ry:49,...at(p,s)})),
+    ...[.12,.27,.39,.55,.67,.82,.91].map(p=>({kind:'paper',travel,r:28,...at(p,0)}))],r={environmentEvents:{defs}};
+  assert.ok(defs.some(d=>!S.regge(d.x,d.y)),'in the game two of them hang over the gap');const ids=defs.slice();assert.equal(S.eventi(r),true);
+  assert.deepEqual(r.environmentEvents.defs,ids,'same list, same order: the dice of the game do not notice');
+  for(const d of defs)if(d.kind==='ink')for(let i=0;i<24;i++){const b=i/24*6.283,u=Math.cos(b)*90,v=Math.sin(b)*49,x=d.x+u*Math.cos(d.a)-v*Math.sin(d.a),y=d.y+u*Math.sin(d.a)+v*Math.cos(d.a);
+    assert.ok(S.regge(x,y)&&!S.nelLago(x,y),`ink at ${d.p}`);}
+  else for(let k=-1;k<=1.001;k+=.1){const s=k*travel*(d.side||1),x=d.x-Math.sin(d.a)*s,y=d.y+Math.cos(d.a)*s;assert.ok(S.regge(x,y),`ball at ${d.p}, ${k.toFixed(1)}`);if(k<.5)assert.equal(S.nelLago(x,y),false,`ball at ${d.p} comes out of the ink`);}
+  assert.equal(new Set(defs.map(d=>d.kind+d.p)).size,defs.length,'no two in the same place');assert.equal(S.eventi({}),false,'not before the events exist');
+});
 test('every sound of the desk exists',()=>{
   const asked=[...read(T3+'70c-scrivania-3d.js').matchAll(/(?:suoni: \[(.*?)\]\]|cordolo: \[(.*?)\]|sfx\('(\w+)'\))/gs)].flatMap(m=>[...m[0].matchAll(/'(\w+)'/g)].map(q=>q[1])).concat('elastico');
   assert.ok(asked.length>=12,asked.join());for(const n of asked)assert.ok(SU.ha(n)||n==='landing',n);

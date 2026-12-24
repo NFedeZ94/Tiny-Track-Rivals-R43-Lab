@@ -1,6 +1,7 @@
 // Tutto ciò che nasce e sparisce durante la gara: schizzi, fumo di derapata, segni a terra, fiammate, olio, pinza, scatole dei power-up.
 import * as T from 'three';
 import { Fab, col, mat, tela } from './fab.js'; import { lerp, smooth, clamp } from './base.js';
+const QI = new T.Quaternion(), ASSE = new T.Vector3(0, 0, 1);
 const M = new T.Matrix4(), Q = new T.Quaternion(), V = new T.Vector3(), V2 = new T.Vector3(), E = new T.Euler(0, 0, 0, 'YXZ'), UNO = new T.Vector3(1,
   1, 1), C = new T.Color(), X = new T.Vector3(1, 0, 0), ZERO = new T.Matrix4().makeScale(0, 0, 0);
 const vuota = (m, n = m.count) => { for (let i = 0; i < n; i++) m.setMatrixAt(i, ZERO); m.instanceMatrix.needsUpdate = true; return m; };
@@ -100,7 +101,8 @@ export function creaEffetti(W, { quota, tracce = null } = {}) {
     i++) m.setMatrixAt(i, ZERO); m.instanceMatrix.needsUpdate = true; } m.usati = n; m.visible = n > 0; }
   const no = Math.min(NO, s.olio.length); if (no || ol.usati) { for (let i = 0; i < NO; i++) { const o = s.olio[i]; if (i < no) {
     const k = Math.min(smooth(o.eta / .22), smooth(o.resta / .8)) * o.r;
-    ol.setMatrixAt(i, k > .01 ? M.compose(V.set(o.x, quota(o.x, o.z) + .018, o.z), Q.setFromEuler(E.set(0, o.fase, 0)), V2.set(k, 1, k)) : ZERO); }
+    Q.setFromEuler(E.set(0, o.fase, 0)); if (o.pende) Q.premultiply(QI.setFromAxisAngle(ASSE, o.pende)); // su un ponte inarcato la macchia segue la pendenza
+    ol.setMatrixAt(i, k > .01 ? M.compose(V.set(o.x, (o.y ?? quota(o.x, o.z)) + .018, o.z), Q, V2.set(k, 1, k)) : ZERO); }
     else ol.setMatrixAt(i, ZERO); } ol.instanceMatrix.needsUpdate = true; } ol.usati = no; ol.visible = no > 0;
   scatole.forEach((g, i) => { const p = s.scatole[i], u = g.userData; g.visible = !!p; if (!p) return; const su = p.pronta; if (su && !u.su) u.k = 0;
     if (!su && u.su && dt > 0) { schizzi(p.x, .55, p.z, 14, '#58d6f4', 3.4, 4, 1.2); schizzi(p.x, .55, p.z, 8, '#ffe27a', 3, 4, 1.2); } u.su = su;

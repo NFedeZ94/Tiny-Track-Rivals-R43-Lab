@@ -1,4 +1,4 @@
-"""3D view of Colazione Turbo and Box di Biliardo on the real page: the race drawn by the stage, the kerbs, the restart, and the way back to 2D.
+"""3D view of Colazione Turbo, Box di Biliardo and Desk Drift on the real page: the race drawn by the stage, the kerbs, the restart, and the way back to 2D.
 The race is the game's own; here we check that the stage draws it and that, whatever happens to WebGL, the same race goes on.
 Usage: verify-palco3d-live.py build/runtime out"""
 import functools,io,json,re,sys,threading
@@ -100,9 +100,16 @@ with sync_playwright() as p:
     t=v['t'];page.evaluate("document.getElementById('palco3d').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()");page.wait_for_timeout(300)
     drive(14);v=page.evaluate(VIEW);(out/'billiards-2d.png').write_bytes(page.screenshot(type='png'))
     check('Without WebGL the billiard race goes on in 2D as well',v['game']=='visible' and not v['on'] and v['t']>t+.8 and v['stage']!='block',v)
+    finger('touchEnd');down=False;page.evaluate('__letGo()')
+    page.evaluate("document.getElementById('pauseBtn').click()");page.evaluate("document.getElementById('exitRace').click()");page.wait_for_timeout(500)
+    # Third circuit: the desk, with the rubber band still stretched across the shortcut.
+    choices,label=choose(page,2);page.evaluate("window.__road=TTRDeskTrack.point");by_hand(page)
+    page.evaluate('__frames(Array(32).fill(100))');drive(20);v=page.evaluate(VIEW);(out/'desk.png').write_bytes(page.screenshot(type='png',timeout=90000))
+    d=v['data'];check('Desk Drift is in 3D as well, with the shortcut still closed',label=='CIRCUITO PRONTO' and v['stage']=='block' and v['on'] and
+        d['palco']['circuito']=='desk-drift' and d['palco']['errore'] is None and d['scorciatoiaAperta'] is False and v['t']>1.5 and d['palco']['triangoli']>50000,[label,v])
     finger('touchEnd');down=False;page.evaluate('window.__road=null');page.evaluate('__letGo()')
     page.evaluate("document.getElementById('pauseBtn').click()");page.evaluate("document.getElementById('exitRace').click()");page.wait_for_timeout(500)
-    choices,label=choose(page,2);page.wait_for_timeout(600);v=page.evaluate(VIEW)
+    choices,label=choose(page,3);page.wait_for_timeout(600);v=page.evaluate(VIEW)
     check('The other circuits stay in 2D',choices==2 and v['game']=='visible' and v['stage']!='block' and v['data'] is None,[choices,v]);context.close()
     context,page=open_page("const own=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...a){return k==='webgl2'?null:own.call(this,k,...a);};")
     choices,label=choose(page,0);page.wait_for_timeout(600);v=page.evaluate(VIEW)

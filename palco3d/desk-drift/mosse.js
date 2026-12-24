@@ -1,70 +1,105 @@
 // Le cose che si muovono sulla scrivania: il righello che scatta, l'elastico, la stilografica che perde inchiostro, la palla di carta, il portapenne.
 // Qui solo aspetto: quando e dove succedono lo decide la gara (`stato.js` legge, questo disegna).
 import * as T from 'three';
-import { Fab, col, mat } from '../motore/fab.js'; import { clamp, lerp, smooth } from '../motore/base.js'; import { TAU } from '../motore/forme.js';
-import { Macchia } from '../motore/liquidi.js'; import * as Arte from './arte.js'; import { PONTE, PUNTINA_A, PUNTINA_B, GANCIO, LAGO, SCATTO, PORTAPENNE, terreno, sulPiano,
+import { Fab, col, mat } from '../motore/fab.js'; import { clamp, lerp, smooth } from '../motore/base.js'; import { TAU, tubo } from '../motore/forme.js';
+import { Macchia } from '../motore/liquidi.js'; import * as Arte from './arte.js'; import {
+  PONTE, PUNTINA_A, PUNTINA_B, GANCIO, LAGO, SCATTO, PORTAPENNE, terreno,
   sulRighello, perno, altoPonte, inLago } from './pista.js';
-import { QUANTE, MEZZA, GROSSA, CADE, barattolo, daBarattolo } from './matite.js'; import { OTTONE, bianco, righello, matita, gomma, puntina, carta } from './pezzi.js';
-const V = new T.Vector3(), W3 = new T.Vector3(), M = new T.Matrix4(), M2 = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(0, 0, 0, 'YXZ'), UNO = new T.Vector3(1, 1, 1), VIA = 9;
+import { QUANTE, MEZZA, GROSSA, CADE, barattolo, daBarattolo } from './matite.js'; import { OTTONE, bianco, righello, matita, gomma, puntina, carta }
+  from './pezzi.js';
+const CADUTO = { x: 64.6, z: 21.8 }; // dove si posa l'elastico
+const V = new T.Vector3(), W3 = new T.Vector3(), M = new T.Matrix4(), M2 = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(0, 0, 0, 'YXZ'),
+  UNO = new T.Vector3(1, 1, 1), VIA = 9;
 
 // Come sta il righello `t` secondi dopo che è saltata la puntina: `gira` = di quanto è ancora di lato, `arco` = quanto è inarcato.
 export function scatto(t) {
- const { tira, colpo } = SCATTO, A = PONTE.alto; if (t == null) return { gira: PONTE.girato, arco: 0 }; if (t < tira) return { gira: PONTE.girato + Math.sin(t * 160) * .006, arco: 0 };
+ const { tira, colpo } = SCATTO, A = PONTE.alto; if (t == null) return { gira: PONTE.girato, arco: 0 }; if (t < tira) return {
+   gira: PONTE.girato + Math.sin(t * 160) * .006, arco: 0 };
  if (t < colpo) { const u = (t - tira) / (colpo - tira); return { gira: PONTE.girato * (1 - u * u * (1.6 - .6 * u)), arco: .25 * Math.sin(u * Math.PI) }; }
- const e = t - colpo; return { gira: -.035 * Math.sin(e * 34) * Math.exp(-e * 9), arco: A * (smooth(e / .07) + .85 * Math.sin(e * 52) * Math.exp(-e * 4.2) * smooth(e / .04)) };
+ const e = t - colpo; return { gira: -.035 * Math.sin(e * 34) * Math.exp(-e * 9),
+   arco: A * (smooth(e / .07) + .85 * Math.sin(e * 52) * Math.exp(-e * 4.2) * smooth(e / .04)) };
 }
 
 // Un filo teso fra due punti, come un tubo sottile: l'elastico. `scossa` = quanto oscilla di traverso.
 class Filo {
  constructor(S, materiale, n = 20, l = 7) {
-  const ix = []; Object.assign(this, { n, l, p: new Float32Array((n + 1) * l * 3), q: new Float32Array((n + 1) * l * 3) }); for (let k = 0; k < n; k++) for (let i = 0; i < l; i++) { const a = k * l + i,
+  const ix = []; Object.assign(this, { n, l, p: new Float32Array((n + 1) * l * 3), q: new Float32Array((n + 1) * l * 3) }); for (let k = 0; k < n;
+    k++) for (let i = 0; i < l; i++) { const a = k * l + i,
     b = k * l + (i + 1) % l; ix.push(a, a + l, b, b, a + l, b + l); }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(this.p, 3)); g.setAttribute('normal', new T.BufferAttribute(this.q, 3)); g.setIndex(ix); this.m = new T.Mesh(g, materiale);
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(this.p, 3));
+    g.setAttribute('normal', new T.BufferAttribute(this.q, 3)); g.setIndex(ix); this.m = new T.Mesh(g, materiale);
   Object.assign(this.m, { frustumCulled: false, castShadow: true, receiveShadow: true }); S.add(this.m);
  }
- tendi(P, R, lato, r, scossa, t, molle) {
+ tendi(P, R, lato, r, scossa, t) {
   const { n, l, p, q } = this, dx = R.x - P.x, dz = R.z - P.z, D = Math.hypot(dx, dz) || 1, nx = -dz / D, nz = dx / D; let o = 0;
-  for (let k = 0; k <= n; k++) { const u = k / n, a = Math.sin(Math.PI * u), s = lato * lerp(1, .2 + 1.1 * a, molle) + scossa * a * Math.sin(t * 95), x = P.x + dx * u + nx * s, z = P.z + dz * u + nz * s, y = lerp(P.y, R.y, u) + scossa * .5 * a *
-    Math.cos(t * 83); for (let i = 0; i < l; i++) { const b = i / l * TAU, c = Math.cos(b), h = Math.sin(b); p[o] = x + nx * c * r; q[o++] = nx * c; p[o] = y + h * r; q[o++] = h; p[o] = z + nz * c * r; q[o++] = nz * c; } }
+  for (let k = 0; k <= n; k++) { const u = k / n, a = Math.sin(Math.PI * u), s = lato * (1 - .35 * a) + scossa * a * Math.sin(t * 95),
+    x = P.x + dx * u + nx * s, z = P.z + dz * u + nz * s, y = lerp(P.y, R.y, u) + scossa * .5 * a *
+    Math.cos(t * 83); for (let i = 0; i < l; i++) { const b = i / l * TAU, c = Math.cos(b), h = Math.sin(b); p[o] = x + nx * c * r; q[o++] = nx * c;
+      p[o] = y + h * r; q[o++] = h; p[o] = z + nz * c * r; q[o++] = nz * c; } }
   this.m.geometry.attributes.position.needsUpdate = this.m.geometry.attributes.normal.needsUpdate = true;
  }
 }
 
 // Stilografica in piedi sulla punta: pennino d'oro, impugnatura, fusto marmorizzato.
 function stilografica() {
- const f = new Fab, oro = col('#ffcf5e'), blu = col('#20407f'); f.da(mat(0, 0, 0), new T.LatheGeometry([[.01, 0], [.08, .3], [.27, .95], [.22, 1.35]].map(q => new T.Vector2(...q)), 18).scale(1, 1, .5), oro, { ao: .75, su: 1.1 });
- f.da(mat(0, .72, .135), new T.CircleGeometry(.05, 10), [.05, .04, .06]); f.tornio(null, [[.2, 1.25], [.26, 1.3], [.36, 2.5], [.4, 2.55]], 24, col('#1c1c2a')); f.tornio(null, [[.42, 2.55], [.45, 2.6], [.45, 2.74], [.42, 2.8]], 24, oro);
- f.tornio(null, [[.42, 2.8], [.5, 3.4], [.52, 5], [.47, 6.6], [.3, 7.05], [0, 7.1]], 26, (x, y, z) => { const k = .8 + .5 * Math.abs(Math.sin(y * 3.1 + Math.atan2(z, x) * 2 + Math.sin(y * 7) * .7)); return blu.map(v => v * k); });
+ const f = new Fab, oro = col('#ffcf5e'), blu = col('#20407f'); f.da(mat(0, 0, 0), new T.LatheGeometry([[.01, 0], [.08, .3], [.27, .95], [.22,
+   1.35]].map(q => new T.Vector2(...q)), 18).scale(1, 1, .5), oro, { ao: .75, su: 1.1 });
+ f.da(mat(0, .72, .135), new T.CircleGeometry(.05, 10), [.05, .04, .06]);
+   f.tornio(null, [[.2, 1.25], [.26, 1.3], [.36, 2.5], [.4, 2.55]], 24, col('#1c1c2a'));
+   f.tornio(null, [[.42, 2.55], [.45, 2.6], [.45, 2.74], [.42, 2.8]], 24, oro);
+ f.tornio(null, [[.42, 2.8], [.5, 3.4], [.52, 5], [.47, 6.6], [.3, 7.05], [0, 7.1]], 26, (x, y, z) => {
+   const k = .8 + .5 * Math.abs(Math.sin(y * 3.1 + Math.atan2(z, x) * 2 + Math.sin(y * 7) * .7)); return blu.map(v => v * k); });
  f.tornio(null, [[.525, 4.7], [.545, 4.74], [.545, 4.9], [.525, 4.94]], 26, oro); return f.geo();
 }
 // Barattolo smaltato, visto anche da dentro.
 function vaso() {
- const f = new Fab, { r, h } = PORTAPENNE, A = col('#2bb3a6'), B = col('#fff4dc'); f.tornio(null, [[0, .01], [r - .08, .01], [r, .1], [r, .3], [r, .31], [r, h * .56], [r, h * .56 + .01], [r, h * .7], [r, h * .7 + .01], [r, h - .22], [r, h - .21], [r, h - .06], [r - .03, h],
-   [r - .1, h - .04], [r - .1, .2], [0, .2]], 34, (x, y, z) => Math.hypot(x, z) < r - .06 ? A.map(v => v * .5) : y < .305 || y > h - .215 || y > h * .56 + .005 && y < h * .7 + .005 ? B : A, { ao: .75 }); return f.geo();
+ const f = new Fab, { r, h } = PORTAPENNE, A = col('#2bb3a6'), B = col('#fff4dc');
+   f.tornio(null, [[0, .01], [r - .08, .01], [r, .1], [r, .3], [r, .31], [r, h * .56], [r, h * .56 + .01], [r, h * .7], [r, h * .7 + .01], [r,
+   h - .22], [r, h - .21], [r, h - .06], [r - .03, h],
+   [r - .1, h - .04], [r - .1, .2], [0, .2]], 34, (x, y, z) => Math.hypot(x,
+     z) < r - .06 ? A.map(v => v * .5) : y < .305 || y > h - .215 || y > h * .56 + .005 && y < h * .7 + .005 ? B : A, { ao: .75 }); return f.geo();
 }
 
 export function prepara(W) {
- const { S } = W, L = W.mat.lucido, metti = (g, m = L, ombra = true) => { const q = new T.Mesh(g, m); q.castShadow = ombra; q.receiveShadow = true; S.add(q); return q; };
+ const { S } = W, L = W.mat.lucido, metti = (g, m = L, ombra = true) => { const q = new T.Mesh(g, m); q.castShadow = ombra; q.receiveShadow = true;
+   S.add(q); return q; };
  // il righello d'acciaio, con il gancio dell'elastico: gira attorno al perno
- const gira = new T.Group(), rg = righello(PONTE.lungo, PONTE.mezza * 2, PONTE.spesso, () => PONTE.spesso, 44), rm = new T.Mesh(rg, new T.MeshStandardMaterial({ map: Arte.scala(24, ['#e9eef4', '#20283a', '#cfd7e2'], 2048, 256),
-   roughness: .38, metalness: .36, envMapIntensity: .9 })); rm.castShadow = rm.receiveShadow = true; rm.position.x = PONTE.lungo / 2 - PONTE.perno; rm.frustumCulled = false; const f = new Fab; f.cil(null, .16, .16, .3, 14, OTTONE); f.cil(null, .24, .2, .08, 14,
-   OTTONE, { y0: .3 }); const gancio = new T.Mesh(f.geo(), L); gancio.castShadow = true; gira.add(rm, gancio); const pe = new Fab; pe.cil(null, .3, .26, .12, 20, bianco(.6)); pe.cil(null, .13, .13, .16, 12, OTTONE); const pm = new T.Mesh(pe.geo(), W.mat.cromo);
+ const gira = new T.Group(), rg = righello(PONTE.lungo, PONTE.mezza * 2, PONTE.spesso, () => PONTE.spesso, 44), rm = new T.Mesh(rg,
+   new T.MeshStandardMaterial({ map: Arte.scala(24, ['#e9eef4', '#20283a', '#cfd7e2'], 2048, 256),
+   roughness: .38, metalness: .36, envMapIntensity: .9 })); rm.castShadow = rm.receiveShadow = true; rm.position.x = PONTE.lungo / 2 - PONTE.perno;
+     rm.frustumCulled = false; const f = new Fab; f.cil(null, .16, .16, .3, 14, OTTONE); f.cil(null, .24, .2, .08, 14,
+   OTTONE, { y0: .3 }); const gancio = new T.Mesh(f.geo(), L); gancio.castShadow = true; gira.add(rm, gancio); const pe = new Fab;
+     pe.cil(null, .3, .26, .12, 20, bianco(.6)); pe.cil(null, .13, .13, .16, 12, OTTONE); const pm = new T.Mesh(pe.geo(), W.mat.cromo);
    pm.position.y = PONTE.spesso; gira.add(pm); gira.position.set(perno.x, 0, perno.z); S.add(gira);
- const gommaR = new T.MeshStandardMaterial({ color: '#e5342f', roughness: .5 }), fili = [new Filo(S, gommaR), new Filo(S, gommaR)], pf = new Fab, pc = new Fab; puntina(pf, pc, null, col('#ff5a4d')); const pB = new T.Group();
+ const gommaR = new T.MeshStandardMaterial({ color: '#e5342f', roughness: .5 }), fili = [new Filo(S, gommaR), new Filo(S, gommaR)],
+   anello = metti(tubo(Array.from({ length: 12 }, (_, i) => { const a = i / 12 * TAU, r = .5 + .1 * Math.sin(a * 2 + 1) + .05 * Math.sin(a * 3);
+   return [Math.cos(a) * r * 1.25,
+   .03 * Math.sin(a * 2), Math.sin(a) * r]; }), .07, 40, 7, true), gommaR), pf = new Fab, pc = new Fab; puntina(pf, pc, null, col('#ff5a4d'));
+     const pB = new T.Group();
    for (const [g, m] of [[pf.geo(), L], [pc.geo(), W.mat.cromo]]) { const q = new T.Mesh(g, m); q.castShadow = true; pB.add(q); } S.add(pB);
  // inchiostro versato dalla stilografica e onda sul lago
- const orlo = new Macchia(S, new T.MeshBasicMaterial({ color: '#0c1458', transparent: true, opacity: 0, depthWrite: false }), { spesso: 0, alza: .03, giri: 3, quota: posa }), macchia = new Macchia(S, W.mInchiostro, { spesso: .05, alza: .035, quota: posa }),
-   avviso = new Macchia(S, new T.MeshBasicMaterial({ color: '#2743c8', transparent: true, opacity: 0, depthWrite: false }), { onde: 0, spesso: .01, foro: .88, giri: 1, alza: .04, ordine: 2, quota: posa });
- const penna = metti(stilografica()); penna.visible = false; const gocce = [0, 1, 2].map(() => { const m = metti(new T.SphereGeometry(.17, 12, 9).scale(1, 1.25, 1), W.mInchiostro); m.visible = false; return m; });
- const onde = [0, 1, 2].map(() => { const m = new T.Mesh(new T.RingGeometry(.86, 1, 48).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#8fb0ff', transparent: true, opacity: 0, depthWrite: false })); m.renderOrder = 3; S.add(m); return { m, t: 9 }; });
+ const orlo = new Macchia(S, new T.MeshBasicMaterial({ color: '#0c1458', transparent: true, opacity: 0, depthWrite: false }), {
+   spesso: 0, alza: .03, giri: 3, quota: posa }), macchia = new Macchia(S, W.mInchiostro, { spesso: .05, alza: .035, quota: posa }),
+   avviso = new Macchia(S, new T.MeshBasicMaterial({ color: '#2743c8', transparent: true, opacity: 0, depthWrite: false }), {
+     onde: 0, spesso: .01, foro: .88, giri: 1, alza: .04, ordine: 2, quota: posa });
+ const penna = metti(stilografica()); penna.visible = false; const gocce = [0, 1, 2].map(() => {
+   const m = metti(new T.SphereGeometry(.17, 12, 9).scale(1, 1.25, 1), W.mInchiostro); m.visible = false; return m; });
+ const onde = [0, 1, 2].map(() => { const m = new T.Mesh(new T.RingGeometry(.86, 1, 48).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({
+   color: '#8fb0ff', transparent: true, opacity: 0, depthWrite: false })); m.renderOrder = 3; S.add(m); return { m, t: 9 }; });
  // palla di carta e gomme che si spostano
- const fc = new Fab; carta(fc, null, .62, 3); const palla = metti(fc.geo(), new T.MeshStandardMaterial({ vertexColors: true, roughness: .95 })); palla.visible = false; const go = new Fab; gomma(go, null, 1, .86, .5, col('#fff8f0'), [col('#7a4dd8'), col('#fffaf0'),
-   col('#ffd23f')]); const gomme = new T.InstancedMesh(go.geo(), W.mat.opaco, 4); Object.assign(gomme, { castShadow: true, receiveShadow: true, frustumCulled: false }); S.add(gomme);
+ const fc = new Fab; carta(fc, null, .62, 3); const palla = metti(fc.geo(), new T.MeshStandardMaterial({ vertexColors: true, roughness: .95 }));
+   palla.visible = false; Object.assign(palla.userData, { x: null, bagna: 0 }); const go = new Fab;
+   gomma(go, null, 1, .86, .5, col('#fff8f0'), [col('#7a4dd8'), col('#fffaf0'),
+   col('#ffd23f')]); const gomme = new T.InstancedMesh(go.geo(), W.mat.opaco, 4); Object.assign(gomme, {
+     castShadow: true, receiveShadow: true, frustumCulled: false }); S.add(gomme);
  // portapenne e matite: un corpo per il colore, una punta di legno uguale per tutte
- const vs = new T.Mesh(vaso(), new T.MeshStandardMaterial({ vertexColors: true, roughness: .28, side: T.DoubleSide })); vs.castShadow = vs.receiveShadow = true; vs.matrixAutoUpdate = false; S.add(vs); const f1 = new Fab, f2 = new Fab; matita(f1, null, MEZZA * 2, GROSSA,
-   [1, 1, 1], false, f2); const corpi = new T.InstancedMesh(f1.geo(), L, QUANTE), punte = new T.InstancedMesh(f2.geo(), W.mat.opaco, QUANTE); ['#e5342f', '#2f6fe0', '#ffc531', '#2fae66', '#ff7a2f', '#8a4fd8', '#22b8cf', '#ff6fa3', '#f3efe6'].forEach((c, i) =>
+ const vs = new T.Mesh(vaso(), new T.MeshStandardMaterial({ vertexColors: true, roughness: .28, side: T.DoubleSide }));
+   vs.castShadow = vs.receiveShadow = true; vs.matrixAutoUpdate = false; S.add(vs); const f1 = new Fab, f2 = new Fab;
+   matita(f1, null, MEZZA * 2, GROSSA,
+   [1, 1, 1], false, f2); const corpi = new T.InstancedMesh(f1.geo(), L, QUANTE), punte = new T.InstancedMesh(f2.geo(), W.mat.opaco, QUANTE);
+     ['#e5342f', '#2f6fe0', '#ffc531', '#2fae66', '#ff7a2f', '#8a4fd8', '#22b8cf', '#ff6fa3', '#f3efe6'].forEach((c, i) =>
    corpi.setColorAt(i, new T.Color(c))); for (const m of [corpi, punte]) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; S.add(m); }
- W.mosse = { gira, rg, gancio, fili, pB, orlo, macchia, avviso, penna, gocce, onde, palla, gomme, vaso: vs, corpi, punte, arco: null };
+ W.mosse = { gira, rg, gancio, fili, anello, pB, orlo, macchia, avviso, penna, gocce, onde, palla, gomme, vaso: vs, corpi, punte, arco: null };
 }
 // Le macchie stanno sul legno; dove il legno finisce restano al suo livello invece di precipitare.
 function posa(x, z) { return Math.max(-.36, terreno(x, z)); }
@@ -72,47 +107,75 @@ function posa(x, z) { return Math.max(-.36, terreno(x, z)); }
 export function onda(W, x, z, forza = 1) { const o = W.mosse.onde.reduce((a, b) => b.t > a.t ? b : a); Object.assign(o, { t: 0, x, z, forza }); }
 
 function ponte(W, g, t, app) {
- const m = W.mosse, k = g.scatto, s = scatto(k), giu = k == null; if (m.arco !== s.arco || giu !== m.giu) { m.rg.userData.piega(u => altoPonte(u + PONTE.lungo / 2, s.arco)); m.arco = s.arco; m.giu = giu; }
+ const m = W.mosse, k = g.scatto, s = scatto(k), giu = k == null; if (m.arco !== s.arco || giu !== m.giu) {
+   m.rg.userData.piega(u => altoPonte(u + PONTE.lungo / 2, s.arco)); m.arco = s.arco; m.giu = giu; }
  m.gira.rotation.y = -s.gira; const hg = altoPonte(GANCIO.d + PONTE.perno, s.arco); m.gancio.position.set(GANCIO.d, hg, GANCIO.v);
- // l'elastico: due fili fra la puntina e il gancio, più sottili quanto più sono tesi; quando il righello è al suo posto resta un anello molle
- const p = sulRighello(GANCIO.d, GANCIO.v, s.gira), A = V.set(PUNTINA_A.x, .24, PUNTINA_A.z), B = W3.set(p.x, hg + .18, p.z), D = Math.hypot(B.x - A.x, B.z - A.z), teso = clamp(D / 11, 0, 1), r = lerp(.1, .062, teso),
-   vibra = g.pizzico ? .3 * Math.exp(-g.pizzico.eta * 5) : k != null && k < SCATTO.colpo ? .05 : 0, molle = 1 - smooth(teso * 5), lato = lerp(.17, .34, molle);
- for (const s of [0, 1]) m.fili[s].tendi(A, B, s ? -lato : lato, r, vibra, t + s * .4, molle);
+ // l'elastico: due fili fra la puntina e il gancio, più sottili quanto più sono tesi. Quando il righello arriva si sfila e resta sul legno, un anello molle
+ const p = sulRighello(GANCIO.d, GANCIO.v, s.gira), A = V.set(PUNTINA_A.x, .24, PUNTINA_A.z), B = W3.set(p.x, hg + .18, p.z),
+   D = Math.hypot(B.x - A.x, B.z - A.z), teso = clamp(D / 11, 0, 1), r = lerp(.1, .062, teso),
+   vibra = g.pizzico ? .3 * Math.exp(-g.pizzico.eta * 5) : k != null ? .05 : 0, via = k >= SCATTO.colpo;
+ for (const s of [0, 1]) { m.fili[s].m.visible = !via; if (!via) m.fili[s].tendi(A, B, s ? -.17 : .17, r, vibra, t + s * .4); }
+   m.anello.visible = via; if (via) { const u = clamp((k - SCATTO.colpo) / .75, 0, 1), q = m.anello;
+  q.position.set(lerp(PUNTINA_A.x, CADUTO.x, u), .3 * (1 - u) + .06 + 9 * u * (1 - u), lerp(PUNTINA_A.z, CADUTO.z, u));
+    q.rotation.set((1 - u) * 11, .6 + u * 4, (1 - u) * 5); }
  // la puntina che lo tratteneva salta via girando
- const f = clamp((k ?? 0) / .58, 0, 1); m.pB.position.set(PUNTINA_B.x - 2.1 * f, 4.2 * f * (1 - f) + .2 * f, PUNTINA_B.z + 2.5 * f); m.pB.rotation.set(f * (TAU + 1.35), 0, f * (TAU + .4));
+ const f = clamp((k ?? 0) / .58, 0, 1); m.pB.position.set(PUNTINA_B.x - 2.1 * f, 4.2 * f * (1 - f) + .2 * f, PUNTINA_B.z + 2.5 * f);
+   m.pB.rotation.set(f * (TAU + 1.35), 0, f * (TAU + .4));
  if (k != null && k < 1 && !(m.fatto >= 1)) { m.fatto = 1; app.schizzi(PUNTINA_B.x, .3, PUNTINA_B.z, 10, '#ffe9c4', 3, 4); }
- if (k >= SCATTO.colpo && !(m.fatto >= 2)) { m.fatto = 2; if (k < 1.5) { app.schizzi(PUNTINA_A.x, .4, PUNTINA_A.z + .3, 20, '#dff0ff', 4, 4, 1.3); for (let i = 0; i < 3; i++) onda(W, LAGO.x - 1.5 + i * 1.4, LAGO.z + (i % 2 ? -.6 : .5), 1 + i * .15);
-   for (let i = 0; i < 8; i++) app.nuvola(PONTE.x1 - .5 + Math.cos(i * .8) * .4, .1, PONTE.z + Math.sin(i * .8) * 1.2, Math.cos(i * .8) * 2, Math.sin(i * .8) * 2, .2, .6); } }
+ if (k >= SCATTO.colpo && !(m.fatto >= 2)) { m.fatto = 2; if (k < 1.5) { app.schizzi(PUNTINA_A.x, .4, PUNTINA_A.z + .3, 20, '#dff0ff', 4, 4, 1.3);
+   for (let i = 0; i < 3; i++) onda(W, LAGO.x - 1.5 + i * 1.4, LAGO.z + (i % 2 ? -.6 : .5), 1 + i * .15);
+   for (let i = 0; i < 8; i++) app.nuvola(PONTE.x1 - .5 + Math.cos(i * .8) * .4, .1, PONTE.z + Math.sin(i * .8) * 1.2, Math.cos(i * .8) * 2,
+     Math.sin(i * .8) * 2, .2, .6); } }
  // passando sul lago la punta del righello solleva qualche goccia
- if (k > .25 && k < SCATTO.colpo && Math.random() < .8) { const q = sulRighello(8 + Math.random() * 2, PONTE.mezza, s.gira); if (inLago(q.x, q.z, -.2)) app.schizzi(q.x, .2, q.z, 3, '#2f4fe0', 3, 3.4); }
+ if (k > .25 && k < SCATTO.colpo && Math.random() < .8) { const q = sulRighello(8 + Math.random() * 2, PONTE.mezza, s.gira);
+   if (inLago(q.x, q.z, -.2)) app.schizzi(q.x, .2, q.z, 3, '#2f4fe0', 3, 3.4); }
 }
 
 // Inchiostro: due secondi di avviso, con la stilografica che scende, trema e gonfia una goccia; poi la macchia si allarga e lei se ne va.
 function inchiostro(W, g, t, app) {
- const m = W.mosse, L = g.inchiostro; if (!L) { m.penna.visible = m.gocce[0].visible = m.gocce[1].visible = m.gocce[2].visible = false; m.orlo.via(); m.macchia.via(); m.avviso.via(); return; }
- const e = L.eta, y0 = terreno(L.x, L.z), entra = smooth(e / .6), esce = smooth((e - 2.7) / .7), cade = [1.35, 1.7, 2.1]; m.penna.visible = e < 3.5; if (m.penna.visible) { const trema = e > .6 && e < 2.5 ? Math.sin(t * 31) * .025 : 0, h = 1.15 + 8 * (1 - entra) +
-   10 * esce + trema; m.penna.position.set(L.x + (1 - entra) * 3 + esce * 4, y0 + h, L.z - (1 - entra) * 5 - esce * 6); m.penna.rotation.set(-.72, 0, -.42 + trema); }
- m.gocce.forEach((q, i) => { const k = (e - cade[i] + .4) / .4, giu = clamp((e - cade[i]) / .22, 0, 1); q.visible = k > 0 && giu < 1; if (!q.visible) return; q.position.set(L.x + (i - 1) * .22 * giu, y0 + lerp(1.02, .1, giu * giu), L.z + (i % 2) * .16 * giu);
-   q.scale.setScalar(smooth(clamp(k, 0, 1)) * (.8 + i * .16)); }); for (let i = 0; i < 3; i++) if (e > cade[i] + .22 && !(L.viste > i)) { L.viste = i + 1; if (e < cade[i] + .6) app.schizzi(L.x, y0 + .1, L.z, 8, '#2f4fe0', 3, 2.6); } g.viste = L.viste;
- const rx = L.rx * (.35 + .65 * L.livello) * (L.livello > .01 ? 1 : 0), rz = (L.rz + .1) * L.livello; m.macchia.stendi(L, rx, rz, .5 + .5 * L.livello); m.orlo.stendi(L, rx ? rx + .1 : 0, rz + .1); m.orlo.m.material.opacity = .55 * smooth(L.livello * 3);
- if (e < 2) { const k = .9 + .1 * Math.sin(t * 11); m.avviso.stendi(L, L.rx * k, (L.rz + .1) * k); m.avviso.m.material.opacity = .8 * smooth(e / .25); } else m.avviso.via();
+ const m = W.mosse, L = g.inchiostro; if (!L) { m.penna.visible = m.gocce[0].visible = m.gocce[1].visible = m.gocce[2].visible = false; m.orlo.via();
+   m.macchia.via(); m.avviso.via(); return; }
+ const e = L.eta, y0 = terreno(L.x, L.z), entra = smooth(e / .6), esce = smooth((e - 2.7) / .7), cade = [1.35, 1.7, 2.1]; m.penna.visible = e < 3.5;
+   if (m.penna.visible) { const trema = e > .6 && e < 2.5 ? Math.sin(t * 31) * .025 : 0, h = 1.15 + 8 * (1 - entra) +
+   10 * esce + trema; m.penna.position.set(L.x + (1 - entra) * 3 + esce * 4, y0 + h, L.z - (1 - entra) * 5 - esce * 6);
+     m.penna.rotation.set(-.72, 0, -.42 + trema); }
+ m.gocce.forEach((q, i) => { const k = (e - cade[i] + .4) / .4, giu = clamp((e - cade[i]) / .22, 0, 1); q.visible = k > 0 && giu < 1;
+   if (!q.visible) return; q.position.set(L.x + (i - 1) * .22 * giu, y0 + lerp(1.02, .1, giu * giu), L.z + (i % 2) * .16 * giu);
+   q.scale.setScalar(smooth(clamp(k, 0, 1)) * (.8 + i * .16)); }); for (let i = 0; i < 3; i++) if (e > cade[i] + .22 && !(L.viste > i)) {
+     L.viste = i + 1; if (e < cade[i] + .6) app.schizzi(L.x, y0 + .1, L.z, 8, '#2f4fe0', 3, 2.6); } g.viste = L.viste;
+ const rx = L.rx * (.35 + .65 * L.livello) * (L.livello > .01 ? 1 : 0), rz = (L.rz + .1) * L.livello;
+   m.macchia.stendi(L, rx, rz, .5 + .5 * L.livello); m.orlo.stendi(L, rx ? rx + .1 : 0, rz + .1);
+   m.orlo.m.material.opacity = .55 * smooth(L.livello * 3);
+ if (e < 2) { const k = .9 + .1 * Math.sin(t * 11); m.avviso.stendi(L, L.rx * k, (L.rz + .1) * k); m.avviso.m.material.opacity = .8 * smooth(e / .25);
+   } else m.avviso.via();
 }
 
-// La palla di carta: qualcuno la lancia da un lato, rotola attraverso la strada e finisce fuori. Dove c'è il vuoto rimbalza sul righello e precipita.
-function palla(W, g) {
- const m = W.mosse.palla, P = g.palla; m.visible = !!P && P.eta > P.avviso - .75; if (!m.visible) { m.userData.x = null; return; } const pre = clamp((P.avviso - P.eta) / .75, 0, 1), r = .6;
- const x = P.x + P.dx * -pre * 2.6, z = P.z + P.dz * -pre * 2.6, suolo = sulPiano(x, z) || Math.abs(P.s) < 1.2 && terreno(x, z) > -1 ? terreno(x, z) : null, y = suolo != null ? suolo + r + P.salto + 4.4 * pre * (2 - pre) * .8 : P.s < 0 ? r + (Math.abs(P.s) - 1) ** 2 *
-   .9 + 3 * pre : r - (P.s - 1) ** 2 * 2.4 + .4 * (P.s - 1); const u = m.userData; if (u.x != null) { const dx = x - u.x, dz = z - u.z, d = Math.hypot(dx, dz); if (d > 1e-4 && d < 1.5) m.quaternion.premultiply(Q.setFromAxisAngle(V.set(dz / d, 0, -dx / d), d / r)); }
- u.x = x; u.z = z; m.position.set(x, y, z); m.scale.setScalar(1 - smooth(P.fuori));
+// La palla di carta: qualcuno la lancia da un lato, rotola attraverso la strada e finisce fuori. Una, ogni tanto, finisce nel lago e affonda.
+function palla(W, g, app) {
+ const m = W.mosse.palla, u = m.userData, P = g.palla; m.visible = !!P && P.eta > P.avviso - .75;
+ if (!m.visible) { Object.assign(u, { x: null, bagna: 0, tuffa: false }); return; }
+ const prima = clamp((P.avviso - P.eta) / .75, 0, 1), r = .6, x = P.x - P.dx * prima * 2.6, z = P.z - P.dz * prima * 2.6, dx = x - u.x, dz = z - u.z,
+   d = u.x == null ? 0 : Math.hypot(dx, dz);
+ if (d > 1e-4 && d < 1.5) m.quaternion.premultiply(Q.setFromAxisAngle(V.set(dz / d, 0, -dx / d), d / r)); u.x = x; u.z = z;
+ const lago = inLago(x, z, -.3); u.bagna = clamp(u.bagna + (lago ? .06 : -.2), 0, 1); if (lago && !u.tuffa) { u.tuffa = true; onda(W, x, z, .8);
+   app.schizzi(x, .2, z, 16, '#2f4fe0', 3, 5); }
+ m.position.set(x, terreno(x, z) + r + P.salto + 3.5 * prima * (2 - prima) - 1.1 * u.bagna, z); m.scale.setScalar(1 - smooth(P.fuori));
 }
 
 export function muovi(W, g, dt, t, app) {
- const m = W.mosse; ponte(W, g, t, app); inchiostro(W, g, t, app); palla(W, g);
- for (const o of m.onde) { o.t += dt; const k = o.t / 1.1; o.m.visible = k < 1; if (!o.m.visible) continue; const r = (.3 + 1.9 * Math.sqrt(k)) * o.forza; o.m.position.set(o.x, .11, o.z); o.m.scale.set(r, 1, r); o.m.material.opacity = .6 * (1 - k) ** 1.5; }
- g.gomme.forEach((o, i) => { if (i < 4) m.gomme.setMatrixAt(i, M.compose(V.set(o.x, terreno(o.x, o.z), o.z), Q.setFromEuler(E.set(0, -o.a, 0)), UNO)); }); m.gomme.count = Math.min(4, g.gomme.length); m.gomme.instanceMatrix.needsUpdate = true;
+ const m = W.mosse; ponte(W, g, t, app); inchiostro(W, g, t, app); palla(W, g, app);
+ for (const o of m.onde) { o.t += dt; const k = o.t / 1.1; o.m.visible = k < 1; if (!o.m.visible) continue;
+   const r = (.3 + 1.9 * Math.sqrt(k)) * o.forza; o.m.position.set(o.x, .11, o.z); o.m.scale.set(r, 1, r); o.m.material.opacity = .6 * (1 - k) ** 1.5;
+   }
+ g.gomme.forEach((o, i) => { if (i < 4) m.gomme.setMatrixAt(i, M.compose(V.set(o.x, terreno(o.x, o.z), o.z), Q.setFromEuler(E.set(0, -o.a, 0)), UNO));
+   }); m.gomme.count = Math.min(4, g.gomme.length); m.gomme.instanceMatrix.needsUpdate = true;
  // il barattolo: base e asse calcolati come le matite, così restano insieme
- const B = barattolo(g.crollo), o = daBarattolo(B, 0, 0, 0), c = CADE.verso; m.vaso.matrix.makeRotationY(-c).multiply(M.makeRotationZ(-B.piega)).multiply(M2.makeRotationY(c + B.rotola * .87)); m.vaso.matrix.setPosition(o.x, o.y, o.z);
- for (const q of g.matite) { Q.setFromEuler(E.set(0, -q.a, q.p)); M.compose(V.set(q.x, q.y, q.z), Q, UNO).multiply(M2.makeRotationX(q.giro)); m.corpi.setMatrixAt(q.i, M); m.punte.setMatrixAt(q.i, M); } m.corpi.instanceMatrix.needsUpdate = m.punte.instanceMatrix.needsUpdate =
+ const B = barattolo(g.crollo), o = daBarattolo(B, 0, 0, 0), c = CADE.verso;
+   m.vaso.matrix.makeRotationY(-c).multiply(M.makeRotationZ(-B.piega)).multiply(M2.makeRotationY(c + B.rotola * .87));
+   m.vaso.matrix.setPosition(o.x, o.y, o.z);
+ for (const q of g.matite) { Q.setFromEuler(E.set(0, -q.a, q.p)); M.compose(V.set(q.x, q.y, q.z), Q, UNO).multiply(M2.makeRotationX(q.giro));
+   m.corpi.setMatrixAt(q.i, M); m.punte.setMatrixAt(q.i, M); } m.corpi.instanceMatrix.needsUpdate = m.punte.instanceMatrix.needsUpdate =
    true; if (g.crollo >= CADE.crolla && !m.crollato) { m.crollato = true; if (g.crollo < 1.4) app.schizzi(o.x + 2, .3, o.z + .8, 14, '#fff4dc', 3, 3); }
 }
-export function nuova(W) { const m = W.mosse; Object.assign(m, { fatto: 0, crollato: false, arco: null }); for (const o of m.onde) o.t = VIA; m.palla.userData.x = null; }
+export function nuova(W) { const m = W.mosse; Object.assign(m, { fatto: 0, crollato: false, arco: null }); for (const o of m.onde) o.t = VIA;
+  m.palla.userData.x = null; }

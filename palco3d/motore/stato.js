@@ -29,7 +29,7 @@ export function creaStato(C) {
     q.preda = b ? g.cars[race.cars.indexOf(b)] : null; }
   if (dt > 0) S.mobili?.(g, Math.min(dt, .05));
   g.olio = race.oils.filter(o => o.owner !== -1).slice(-14).map(o => { o.nata3d ??= race.time; return {
-    x: o.x / PX, z: o.y / PX, r: o.r / PX, fase: o.phase || 0, resta: Math.max(0, o.t), eta: race.time - o.nata3d + .02 }; });
+    x: o.x / PX, z: o.y / PX, r: o.r / PX, fase: o.phase || 0, resta: Math.max(0, o.t), eta: race.time - o.nata3d + .02, ...S.olio?.(o, g) }; });
   g.scatole = race.pickups.map(p => ({ x: p.x / PX, z: p.y / PX, fase: p.phase || 0, pronta: !(p.cool > 0) }));
   // I colpi ai cordoli li registra la regola di gara: qui si leggono una volta sola.
   g.cordoli = R ? R.colpi.splice(0) : [];

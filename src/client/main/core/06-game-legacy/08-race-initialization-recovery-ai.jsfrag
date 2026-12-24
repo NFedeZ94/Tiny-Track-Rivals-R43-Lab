@@ -125,7 +125,10 @@ function useItem(c){
  const desk=isDesk()&&!isBath(),bath=isBath(),count=(desk||bath)?race?.oils.length||0:0;
  const item=c?.item;const result=ttrRacePowerups.useItem(c);
  if(item&&!c.item&&['turbo','oil','claw'].includes(item)){const k='items_'+item;c[k]=(c[k]||0)+1;if(race?.r28&&c===race.player&&!race.tutorial){race.r28.items[item]++;if(window.TTRR28UI.settings().vibration)try{navigator.vibrate?.(25);}catch(_){}}if(race?.tutorial&&c===race.player)r24Emit({type:'item',item,success:item!=='claw'||c.claw>0||c.clawTarget!=null});}
- if((desk||bath)&&c&&race?.oils.length>count){{const mark=race.regole3d&&window.TTRRegole3D.di(race,'olio')?.segna||DR.markOil;for(let i=count;i<race.oils.length;i++)mark(c,race.oils[i]);}}
+ if((desk||bath)&&c&&race?.oils.length>count){
+  const mark=race.regole3d&&window.TTRRegole3D.di(race,'olio')?.segna||DR.markOil;
+  for(let i=count;i<race.oils.length;i++)mark(c,race.oils[i]);
+ }
  return result;
 }
 // RC3 (offline): signed lane position of a car (offset from the centre line) and its drift, once per simulation step.
