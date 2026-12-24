@@ -3,8 +3,8 @@
 // Se qualcosa va storto il gioco torna da solo al disegno di sempre: la gara è la stessa, cambia solo chi la disegna.
 import { creaPalco } from './motore/palco.js'; import { scarica } from './motore/auto.js'; import { creaStato } from './motore/stato.js'; import {
   colazione } from './colazione-turbo/circuito.js';
-  import { biliardo } from './box-di-biliardo/circuito.js';
-const CIRCUITI = { 'colazione-turbo': colazione, 'box-di-biliardo': biliardo };
+  import { biliardo } from './box-di-biliardo/circuito.js'; import { scrivania } from './desk-drift/circuito.js';
+const CIRCUITI = { 'colazione-turbo': colazione, 'box-di-biliardo': biliardo, 'desk-drift': scrivania };
 let palco = null, stato = null, tela = null, gara = null, qui = null, perso = false, ultimo = 0;
 const M = { avvii: 0, caricamentoMs: 0, tappe: null, scorta: 0, errore: null, perdite: 0 }, vuote = () => ({
   quadri: 0, secondi: 0, lenti: 0, lentissimi: 0, scala: new Array(12).fill(0), cambi: [], chiamate: 0, triangoli: 0, disegnoMs: 0 });
@@ -78,12 +78,12 @@ function esci() { if (tela) tela.style.display = 'none'; gara = null; }
 // Per la diagnostica da allegare: solo numeri del telefono e della gara, niente che riguardi la persona.
 function diagnosi() {
  const gl = palco?.R.getContext(), x = gl?.getExtension('WEBGL_debug_renderer_info'); return {
-   versione: 'R3', circuito: qui, errore: M.errore, perdite: M.perdite, caricamentoMs: M.caricamentoMs, tappe: M.tappe, scorta: M.scorta, fotogrammi: S.quadri,
+   versione: 'R4', circuito: qui, errore: M.errore, perdite: M.perdite, caricamentoMs: M.caricamentoMs, tappe: M.tappe, scorta: M.scorta, fotogrammi: S.quadri,
    secondi: +S.secondi.toFixed(1), fps: S.secondi ? +(S.quadri / S.secondi).toFixed(1) : null, oltre34ms: S.lenti, oltre50ms: S.lentissimi,
    distribuzione8ms: S.scala.slice(), disegnoMs: S.quadri ? +(S.disegnoMs / S.quadri).toFixed(2) : null, qualita: palco?.qualita ?? null,
    cambiQualita: S.cambi.slice(0, 12), chiamate: S.chiamate, triangoli: S.triangoli, geometrie: palco?.conto().geometrie ?? null,
    dpr: palco?.dpr ?? null, schermo: [innerWidth, innerHeight, devicePixelRatio],
    gpu: x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl ? gl.getParameter(gl.RENDERER) : null };
 }
-window.TTRPalco3D = Object.freeze({ versione: 'R3', circuiti: Object.keys(CIRCUITI), supportato, prepara, scorta, pronto, passo, disegna, esci, smonta,
+window.TTRPalco3D = Object.freeze({ versione: 'R4', circuiti: Object.keys(CIRCUITI), supportato, prepara, scorta, pronto, passo, disegna, esci, smonta,
   diagnosi, get attivo() { return !!gara; }, get _palco() { return palco; }, get _stato() { return stato; } });

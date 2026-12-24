@@ -7,7 +7,7 @@ function inputFor(c){
  if(c.reverseRecovery>0){const recovery=K.reverseOnlyControl(c.speed,{...ctl,brake:true},c.profile.max,allowed);return {...recovery,pedal:!recovery.reverseActive,gas:false};}
  if(c.aiArcadeRecovery?.stage==='brake'&&allowed)return {...ctl,gas:false,brake:false,pedal:true,reverseActive:false,reverseDenied:false};
  const factor=race.aiFactor||1,skill=factor>=1.1?1.08:factor>=.95?.94:((race.mode==='race'||race.mode==='elimination')&&!race.tutorial&&factor>=.9?.89:.81);
- if(circuitId==='desk-drift'){const technical=window.TTRR45Desk.plan(c,D,factor);if(technical)return technical;}
+ if(circuitId==='desk-drift'){const technical=race.regole3d?window.TTRRegole3D.di(race,'pilota')(c,race,factor):window.TTRR45Desk.plan(c,D,factor);if(technical)return technical;}
  const protectedPath=c.onBridge||c.jump>0||c.bridgeTakeoff||c.deskTry||c.tryShortcut||c.boxTryPocket||c.boxTransit>0||c.gardenCandidate||c.gardenAim||c.gardenBranch||c.seasonCandidate||c.seasonAim||c.seasonBranch||c.sofaTry||c.sofaBranch||c.bridgeMissActive;
  const surface=isBath()?Bath.wetGrip(c):isSeason()||isSofa()||isGarden()?DR.surface(c).grip??1:1;
  const cap=protectedPath?Infinity:K.r45CurveCap(trackPoint,tangent,c.routeStableP??c.p,Math.max(0,c.speed),c.profile,skill,TRACK_LENGTH,surface);
@@ -66,8 +66,10 @@ function breakfastMissReturn(c,dt){
  return 'pending';
 }
 function startTableFall(c){
- if(race?.regole3d){race.regole3d.conti.bordo++;recoverCar(c,'bordo-3d');return true;}
- if(circuitId==='desk-drift'&&window.TTRR45Desk.inRegion(c.x,c.y)&&c.r45DeskEntry){c.lastValidPosition=c.r45DeskEntry;c.lastCheckpoint=c.r45DeskEntry.p;c.offtrackEntry=null;c.routePinch=null;}return ttrRaceSafety.startTableFall(c);}
+ // In 3D the edge of the desk is a real drop; on the other tables the car starts again at once.
+ const drop=race?.regole3d&&window.TTRRegole3D.di(race,'vuoto');if(race?.regole3d){race.regole3d.conti.bordo++;if(!drop){recoverCar(c,'bordo-3d');return true;}}
+ if(circuitId==='desk-drift'&&window.TTRR45Desk.inRegion(c.x,c.y)&&c.r45DeskEntry){c.lastValidPosition=c.r45DeskEntry;c.lastCheckpoint=c.r45DeskEntry.p;c.offtrackEntry=null;c.routePinch=null;}
+ const fell=ttrRaceSafety.startTableFall(c);if(fell&&drop)c.tableFalling=1.4;return fell;}
 
  // v0.13.6.71 — A short, controlled crossing just beyond the crumb border is legal.
  // Outside the respawn/safety corridor, the old checkpoint and shortcut rules remain.
@@ -124,7 +126,7 @@ const ttrRaceCPU=window.TTRRaceCPU.create({
  getRace:()=>race,getOnlineSession:()=>onlineSession,distance,recoverCar,clawTarget:raceClawTarget,props,useItem
 });
 const ttrRaceOil=window.TTRRaceOil.create({
- getRace:()=>race,milkCerealSpills,oilHit:(c,x,y,o)=>{const hit=(!isDesk()||isBath()||DR.sameOilSurface(c,o))&&oilHit(c,x,y,o);if(hit&&race.oils.includes(o))c.oilHits=(c.oilHits||0)+1;return hit;},SND
+ getRace:()=>race,milkCerealSpills,oilHit:(c,x,y,o)=>{const deck=race.regole3d&&window.TTRRegole3D.di(race,'olio'),hit=(!isDesk()||isBath()||(deck?.stesso||DR.sameOilSurface)(c,o))&&oilHit(c,x,y,o);if(hit&&race.oils.includes(o)){c.oilHits=(c.oilHits||0)+1;deck?.preso(c,o);}return hit;},SND
 });
 const ttrRacePickups=window.TTRRacePickups.create({
  getRace:()=>race,circleRotatedRect,pickupType,K,SND
@@ -132,6 +134,7 @@ const ttrRacePickups=window.TTRRacePickups.create({
 // FIS05 physical support height: do not infer layers from bridgeExitVisual.
 function collisionSurface(c){
  if(c.done||c.eliminated||c.tableFalling>0||c.boxTransit>0)return 0;
+ const high=race?.regole3d&&window.TTRRegole3D.di(race,'quota');if(high)return high(c);
  if(isSeason()){const b=c.seasonBranch;return b&&!b.s.tunnel&&!b.s.groundPass?Math.max(0,b.s.at(b.t).z||0):0;}
  if(isSofa()){const b=c.sofaBranch;return b?Math.max(0,DR.shortcutPoint(b.t).z||0):Math.max(0,DR.magazinePose(c).z||0);}
  if(isGarden())return Math.max(0,DR.renderRampPose(c).hop/Math.cos(70*Math.PI/180));

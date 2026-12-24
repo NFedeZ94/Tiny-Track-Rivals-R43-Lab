@@ -16559,15 +16559,15 @@
       "source": "src/client/main/tracks/70-regole-3d.js",
       "target": "site/js/70-regole-3d.js",
       "mode": "100644",
-      "sha256": "0b77174f53598397d55a41450f009814cfaa97a0b73d16f87ca27492c6913b55",
-      "bytes": 21002
+      "sha256": "5eefe53a0c4dd1652359b6ec3ced4a9e356dd63ac4a0658c98e90314be4092f4",
+      "bytes": 22180
     },
     {
       "source": "assets/main/palco3d/palco3d.js",
       "target": "site/assets/palco3d/palco3d.js",
       "mode": "100644",
-      "sha256": "7551c670455189cfb61c7e82b0702a2b5d434c8431e08de17bbe51b96145f2fa",
-      "bytes": 675052
+      "sha256": "69f80011d193d7d563b3d42723ba11aef52ff95572497df92c161c21d3286be9",
+      "bytes": 737201
     },
     {
       "source": "assets/main/palco3d/auto/aero.bin",
@@ -16727,8 +16727,22 @@
       "source": "src/client/main/tracks/70b-suoni-3d.js",
       "target": "site/js/70b-suoni-3d.js",
       "mode": "100644",
-      "sha256": "fff35a3ebc31eb0c9d08b60d1de44e2f8057d92dd965819a8b5c4ccac01d8b8e",
-      "bytes": 5600
+      "sha256": "5c272d56205202f5a64f0cc7dfecc4296af6fa82bb45869ac49e78ea0578f1d1",
+      "bytes": 8083
+    },
+    {
+      "source": "src/client/main/tracks/70a-cordoli-scrivania.js",
+      "target": "site/js/70a-cordoli-scrivania.js",
+      "mode": "100644",
+      "sha256": "c8888ec29c5b04b59533e4f83cdd4abc973b9f653bee8e8d7ec9d4179847a22a",
+      "bytes": 6546
+    },
+    {
+      "source": "src/client/main/tracks/70c-scrivania-3d.js",
+      "target": "site/js/70c-scrivania-3d.js",
+      "mode": "100644",
+      "sha256": "75ae9291f9960abb110ecf8deffff0704e5bc41a3e68260e78404b329afedb03",
+      "bytes": 13818
     }
   ],
   "baselineRevision": "FASE1-race-server-modules",

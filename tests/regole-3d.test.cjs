@@ -6,10 +6,12 @@ const crypto=require('node:crypto'),fs=require('node:fs'),path=require('node:pat
 const {execFileSync}=require('node:child_process');
 const {root,shipped}=require('./shipped.cjs');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
-const CORE='src/shared/core/engine+main+r22d/01-core.js',BOX='src/shared/tracks/engine+main+r22d/15-box-biliardo-track.js',T3='src/client/main/tracks/';
+const CORE='src/shared/core/engine+main+r22d/01-core.js',BOX='src/shared/tracks/engine+main+r22d/15-box-biliardo-track.js',
+  DESK='src/shared/tracks/engine+main+r22d/16-desk-drift-track.js',T3='src/client/main/tracks/';
 function world(){
   const w=vm.createContext({console});w.window=w;
-  for(const f of [CORE,BOX,T3+'70a-cordoli-colazione.js',T3+'70a-cordoli-biliardo.js',T3+'70b-suoni-3d.js',T3+'70-regole-3d.js'])vm.runInContext(read(f),w,{filename:f});
+  for(const f of [CORE,BOX,DESK,T3+'70a-cordoli-colazione.js',T3+'70a-cordoli-biliardo.js',T3+'70a-cordoli-scrivania.js',T3+'70b-suoni-3d.js',T3+'70c-scrivania-3d.js',
+    T3+'70-regole-3d.js'])vm.runInContext(read(f),w,{filename:f});
   return {K:w.TTRCore,B:w.TTRBoxTrack,R:w.TTRRegole3D,S:w.TTRSuoni3D,D:w.TTRCordoli3D['colazione-turbo'],F:w.TTRCordoli3D['box-di-biliardo']};
 }
 const {K,B,R,S,D,F}=world();
@@ -20,14 +22,15 @@ const plain=x=>JSON.parse(JSON.stringify(x));
 // Runs the rules step by step and writes down what is heard and when.
 function open(r,seconds){const heard=[],from=r.time;for(let i=0;i<=seconds*60;i++){r.time=from+i/60;R.passo(r,{sfx:n=>heard.push([n,+(r.time-from).toFixed(2)])});}return heard;}
 
-test('two tracks have the 3D rules, the others are left alone',()=>{
-  assert.equal(R.supportato('colazione-turbo'),true);assert.equal(R.supportato('box-di-biliardo'),true);
-  for(const id of ['desk-drift','bagno-sprint','lab-finale'])assert.equal(R.supportato(id),false,id);
-  assert.equal(R.crea({trackId:'desk-drift'},[]),null);
+test('three tracks have the 3D rules, the others are left alone',()=>{
+  for(const id of ['colazione-turbo','box-di-biliardo','desk-drift'])assert.equal(R.supportato(id),true,id);
+  for(const id of ['bagno-sprint','garage-grid','lab-finale'])assert.equal(R.supportato(id),false,id);
+  assert.equal(R.crea({trackId:'bagno-sprint'},[]),null);
 });
 test('the kerbs of the rule are the ones the scene draws, and the shipped scene comes from these sources',()=>{
   const out=execFileSync(process.execPath,[path.join(root,'palco3d/strumenti/cordoli.mjs'),'--controlla'],{encoding:'utf8'});
   assert.match(out,/cordoli allineati: Colazione Turbo, .* (7[6-9]|8[0-4]) cereali su cento/);assert.match(out,/cordoli allineati: Box di Biliardo, .* (7[8-9]|8[0-2]) fiches su cento/);
+  assert.match(out,/cordoli allineati: Desk Drift, .* (7[8-9]|8[0-2]) graffette su cento/);
   const stamp=execFileSync(process.execPath,[path.join(root,'palco3d/strumenti/impronta.mjs')],{encoding:'utf8'}).trim();
   assert.match(stamp,/^[0-9a-f]{64}$/);
   assert.ok(read('assets/main/palco3d/palco3d.js').slice(0,200).includes(stamp),'rebuild: palco3d/strumenti/costruisci.sh');
@@ -245,14 +248,14 @@ test('quick races on the tracks that have it are in 3D, with nothing to choose; 
     return vm.runInNewContext('('+text.slice(a,text.indexOf(';\n',a))+')',s);};
   assert.equal(wanted({})('race'),true);for(const m of ['career','trial','elimination','online'])assert.equal(wanted({})(m),false,m);
   assert.equal(wanted({r28Cup:{}})('race'),false);assert.equal(wanted({r24Training:{}})('race'),false);
-  assert.equal(wanted({selectedTrackId:'box-di-biliardo'})('race'),true);assert.equal(wanted({selectedTrackId:'desk-drift'})('race'),false);
+  for(const id of ['box-di-biliardo','desk-drift'])assert.equal(wanted({selectedTrackId:id})('race'),true,id);assert.equal(wanted({selectedTrackId:'bagno-sprint'})('race'),false);
   assert.equal(wanted({TTRModeConfigs:{race:{vista:'2d'}}})('race'),false,'only tests ask for 2D');
 });
 test('the real server hands out every file of the 3D stage, and the offline copy has them too',async()=>{
   // The first build was refused by the server: it answers 404 to every file type it does not know, and .bin was one of them.
   const http=require('node:http'),{staticHandler}=require('../src/runtime-root/r45-real-play-static.cjs');
   const map=JSON.parse(read('config/runtime-map.json')).files,mine=map.filter(e=>/^site\/(assets\/palco3d\/|js\/70)/.test(e.target));
-  assert.equal(mine.length,26);assert.ok(mine.some(e=>e.target.endsWith('LICENZA-three.txt')),'three.js is MIT: its notice travels with it');assert.equal(mine.filter(e=>e.target.endsWith('.bin')).length,20);
+  assert.equal(mine.length,28);assert.ok(mine.some(e=>e.target.endsWith('LICENZA-three.txt')),'three.js is MIT: its notice travels with it');assert.equal(mine.filter(e=>e.target.endsWith('.bin')).length,20);
   const serve=staticHandler(path.join(root,'assets/main')),server=http.createServer((q,r)=>{if(!serve(q,r)){r.writeHead(404);r.end();}});
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
   try{
@@ -343,10 +346,15 @@ test('a 3D race asks for the 2D cars only if the stage cannot start or stops',()
 });
 test('without the 3D rules the race code takes the old path',()=>{
   const sim=read('src/client/main/core/06-game-legacy/10-simulation-and-track-catalog.jsfrag');
-  for(const line of sim.split('\n').filter(l=>l.includes('TTRRegole3D')))assert.match(line,/if\(race\.regole3d|race\.regole3d\?window\.TTRRegole3D\.ponte:Base;/,line.slice(0,80));
+  for(const line of sim.split('\n').filter(l=>l.includes('TTRRegole3D')))
+    assert.match(line,/if\(race\.regole3d|race\.regole3d\?window\.TTRRegole3D\.ponte:Base;|=race\.regole3d&&window\.TTRRegole3D\.di\(race,'ambiente'\)\|\|DR\.environment;/,line.slice(0,80));
   assert.match(shipped('main','09-driver-input-and-race-adapters','startTableFall'),/if\(race\?\.regole3d\)/);assert.match(read('src/client/main/core/06-game-legacy/13-race-rendering.jsfrag'),/filter\(o=>!o\.finta\)/);
   assert.match(shipped('main','05-prop-collisions-powerups','contactWithProp'),/^function contactWithProp\(c,o,previous=null\)\{\s*if\(!race\?\.regole3d\)return contactWithSolid\(c,o,previous\);/);
   assert.match(shipped('main','09-driver-input-and-race-adapters','breakfastMissReturn'),/^function breakfastMissReturn\(c,dt\)\{\s*if\(race\.regole3d\)\{/);
-  const ai=read('src/client/main/ai/07c-race-driver-logic.js');assert.equal((ai.match(/race\.regole3d&&!race\.regole3d\.aperto/g)||[]).length,2);assert.equal((ai.match(/regole3d/g)||[]).length,5,'only the closed shortcuts and the way around the oil');
+  const ai=read('src/client/main/ai/07c-race-driver-logic.js');assert.equal((ai.match(/race\.regole3d&&!race\.regole3d\.aperto/g)||[]).length,2);assert.equal((ai.match(/regole3d/g)||[]).length,6,'only the closed shortcuts, the desk and the way around the oil');
+  assert.match(ai,/race\.regole3d\?window\.TTRRegole3D\.di\(race,'guida'\)\(c,race,s\):window\.TTRDeskRules\.drive\(c,race,s\);/);
+  const input=read('src/client/main/core/06-game-legacy/09-driver-input-and-race-adapters.jsfrag');
+  assert.match(input,/race\.regole3d\?window\.TTRRegole3D\.di\(race,'pilota'\)\(c,race,factor\):window\.TTRR45Desk\.plan\(c,D,factor\);/);
+  assert.match(input,/\(deck\?\.stesso\|\|DR\.sameOilSurface\)/);
   assert.match(ai,/if\(race\.regole3d&&race\.oils\?\.length\)\{const plan=window\.TTRRegole3D\.schiva\(/);
 });

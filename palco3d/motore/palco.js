@@ -58,7 +58,7 @@ export function creaPalco(C, tela, { radice = 'assets/palco3d/auto/', versione =
 
  // --- telecamera ad angolo fisso e luci che scorrono con la gara
  const tele = creaTelecamera(C.telecamera), cv = { x: P[0].x, z: P[0].z }, lx = {
-   ...V.luci[0], da: [...V.luci[0].da] }, tinta = new T.Color(V.luci[0].colore), T1 = new T.Color(), T2 = new T.Color(), AX = new T.Vector3(),
+   ...V.luci[0], da: [...V.luci[0].da] }, tinta = new T.Color(V.luci[0].colore), T1 = new T.Color(), T2 = new T.Color(), C0 = new T.Color(V.cielo[0]), C1 = V.cieloSera && new T.Color(V.cieloSera), AX = new T.Vector3(),
    AY = new T.Vector3(), AZ = new T.Vector3(); let pano = 1, t0 = 0;
  function luceOra(avanzata, dt) { const n = V.luci.length - 1, giro = clamp(avanzata, 0, 1) * n, i = Math.min(n, Math.floor(giro)), A = V.luci[i],
    B = V.luci[Math.min(n, i + 1)], k = giro - i, m = dt < 0 ? 1 : 1 - Math.exp(-dt * 1.6);
@@ -82,7 +82,7 @@ export function creaPalco(C, tela, { radice = 'assets/palco3d/auto/', versione =
     const tp = sole.target.position, m = 2 * OM.lato * am / 2048; tp.addScaledVector(AX, -mod(tp.dot(AX), m)).addScaledVector(AY, -mod(tp.dot(AY),
     m));
   sole.position.copy(tp); sole.position.x += lx.da[0]; sole.position.y += lx.da[1]; sole.position.z += 2 + lx.da[2];
-  emi.intensity = lx.cielo; sole.intensity = lx.sole; sole.color.copy(tinta); S.environmentIntensity = lx.ambiente; V.accendi?.(W, lx);
+  emi.intensity = lx.cielo; if (C1) emi.color.copy(C0).lerp(C1, lx.sera); sole.intensity = lx.sole; sole.color.copy(tinta); S.environmentIntensity = lx.ambiente; V.accendi?.(W, lx);
  }
 
  const app = { R, S, W, cam, cv, C, corpi, freccia, E, schizzi: E.schizzi, nuvola: E.nuvola, tele, vicinoA(x, z) {

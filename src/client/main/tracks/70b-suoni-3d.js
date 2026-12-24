@@ -8,6 +8,11 @@ const campana = (...q) => ['campana', ...q], soffio = (...q) => ['soffio', ...q]
 // Biglia contro biglia: note altissime, tutte finite in due centesimi di secondo.
 const clac = (t, v) => [campana(t, 2480, .011, .8 * v), campana(t, 4120, .006, .5 * v), campana(t, 6350, .004, .3 * v), campana(t, 1230, .009, .3 * v),
   soffio(t, .004, .7 * v, 2000, 12000)];
+// Metallo sottile che tintinna; legno piccolo che picchia sul legno.
+const tin = (t, v, k = 1) => [campana(t, 3380 * k, .022, .55 * v), campana(t, 5640 * k, .013, .35 * v), campana(t, 7920 * k, .006, .2 * v),
+  soffio(t, .002, .45 * v, 3000, 12000)];
+const legnetto = (t, v, i) => [campana(t, 1180 + i * 7 % 5 * 95, .012, .6 * v), campana(t, 2260 + i * 3 % 4 * 130, .006, .3 * v),
+  soffio(t, .003, .4 * v, 1500, 9000)];
 const RICETTE = {
   // Cordoli: cereali che scricchiolano, fiches che ticchettano. Piano, perché tornano spesso.
   cric: { v: .3, colpi: [soffio(0, .006, .7, 1500, 8000), soffio(.018, .004, .4, 2200, 9000)] },
@@ -30,6 +35,25 @@ const RICETTE = {
   buca: { v: 1, colpi: [campana(0, 104, .085, 1, .7), soffio(0, .06, .7, 140, 950), campana(.095, 236, .05, .55), campana(.095, 524, .028, .3),
     soffio(.095, .025, .35, 300, 2600), soffio(.15, 1.2, 1.15, 130, 700, 13, .8),
     ...Array.from({ length: 9 }, (_, i) => campana(.19 + i * .082, 318 + i % 3 * 24, .024, .34 - i * .02)), ...clac(.97, .7), ...clac(1.055, .32)] },
+  // Scrivania: graffette che tintinnano, la puntina che salta, l'elastico, il righello che sbatte e vibra sempre più fitto.
+  graffetta: { v: .24, colpi: tin(0, 1) },
+  graffette: { v: .44, colpi: [0, .05, .115, .2].flatMap((t, i) => tin(t, 1 - i * .19, 1 + i * .07)) },
+  puntina: { v: .8, colpi: [campana(0, 470, .022, .9, 1.4), soffio(0, .006, .7, 1400, 9000), ...tin(.012, .5, .8), ...[.36, .47, .54].flatMap((t, i) => [
+    campana(t, 1350 + i * 160, .01, .4 - i * .1), ...tin(t, .35 - i * .1)])] },
+  elastico: { v: .8, colpi: [soffio(0, .012, .6, 300, 2600), campana(0, 168, .17, .9, .35), campana(0, 177, .15, .6, .35), campana(0, 338, .09, .45, .3),
+    campana(0, 512, .05, .25, .3)] },
+  righello: { v: 1, colpi: [campana(0, 112, .07, 1, .8), soffio(0, .022, .9, 300, 5200), campana(0, 760, .04, .4), ...Array.from({ length: 30 }, (_, i) => {
+    const t = .045 + .72 * (1 - (1 - i / 30) ** 1.7), k = 1 - i / 31; // i colpi si stringono mentre la vibrazione si spegne
+    return [campana(t, 190 + i * 5, .014, .62 * k), soffio(t, .004, .4 * k, 700, 6000)]; }).flat()] },
+  righelloSu: { v: .42, colpi: [campana(0, 318, .08, .6), campana(0, 871, .05, .3), soffio(0, .018, .4, 300, 3200)] },
+  // Chi cade nell'inchiostro: tonfo, schizzo, bolle.
+  tuffo: { v: .95, colpi: [campana(0, 92, .08, .8, .9), soffio(0, .1, 1, 260, 3400), ...[.15, .25, .34, .48, .63].map((t, i) => campana(t, 390 + i % 3 * 85,
+    .035, .5 - i * .07, -.55))] },
+  // Il portapenne di latta che si rovescia, le matite di legno che rotolano via.
+  barattolo: { v: .95, colpi: [0, .17, .27].flatMap((t, i) => [campana(t, 98, .06, .9 - i * .35, .8), campana(t, 610, .12, .5 - i * .17), campana(t, 1430, .07,
+    .3 - i * .1), soffio(t, .018, .7 - i * .25, 300, 5200)]) },
+  matite: { v: .6, colpi: [soffio(0, .5, .5, 220, 1300, 19, .95), ...[0, .06, .1, .17, .26, .33, .45, .56, .7].flatMap((t, i) => legnetto(t, .8 - i * .07, i))] },
+  matita: { v: .36, colpi: [soffio(0, .3, .4, 220, 1200, 15, .6), ...[0, .09, .2, .34].flatMap((t, i) => legnetto(t, .8 - i * .16, i + 2))] },
 };
 // Un caso tutto suo: un suono non deve mai spostare i numeri casuali della gara.
 const dado = seme => () => { seme = (Math.imul(seme, 1664525) + 1013904223) >>> 0; return seme / 2147483648 - 1; };

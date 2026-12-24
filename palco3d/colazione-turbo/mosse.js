@@ -2,28 +2,11 @@
 // Qui solo aspetto: quando e dove succedono lo decide il gioco.
 import * as T from 'three';
 import { Fab, col, mat, tela } from '../motore/fab.js'; import { clamp, lerp, smooth } from '../motore/base.js';
-import { stoffa, LATTIERA, COLTELLO } from './pista.js';
+import { stoffa, LATTIERA, COLTELLO } from './pista.js'; import { Macchia } from '../motore/liquidi.js';
 const TAU = Math.PI * 2, V = new T.Vector3(), V2 = new T.Vector3(), M4 = new T.Matrix4(), Q4 = new T.Quaternion(), E4 = new T.Euler();
 
-// Macchia liquida stesa sulla tovaglia: segue le pieghe, si allarga e si ritira. Con `foro` diventa un anello.
-export class Chiazza {
- constructor(S, materiale, { onde = .08, spesso = .07, foro = 0, giri = 6, alza = .02, ordine = 1 } = {}) {
-  const n = 72, ix = []; Object.assign(this, { n, giri, onde, spesso, foro, alza, p: new Float32Array((giri + 1) * n * 3) });
-  for (let k = 0; k < giri; k++) for (let i = 0; i < n; i++) { const a = k * n + i, b = k * n + (i + 1) % n; ix.push(a, b, a + n, b, b + n, a + n); }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(this.p, 3));
-    g.setAttribute('normal', new T.BufferAttribute(new Float32Array(this.p.length), 3)); g.setIndex(ix);
-  this.m = new T.Mesh(g, materiale); Object.assign(this.m, { frustumCulled: false, receiveShadow: true, visible: false, renderOrder: ordine }); S.add(this.m);
- }
- stendi(e, rx, rz, gonfia = 1) {
-  const { n, giri, p } = this, c = Math.cos(e.a), s = Math.sin(e.a), seme = e.i; let o = 0; this.m.visible = rx > .02; if (!this.m.visible) return;
-  for (let k = 0; k <= giri; k++) { const t = this.foro + (1 - this.foro) * k / giri; for (let i = 0; i < n; i++) {
-    const b = i / n * TAU, r = t * (1 + this.onde * (Math.sin(b * 3 + seme) + .6 * Math.sin(b * 5 + seme * 2))), u = Math.cos(b) * r * rx,
-    v = Math.sin(b) * r * rz, x = e.x + u * c - v * s, z = e.z + u * s + v * c; p[o++] = x;
-    p[o++] = stoffa(x, z) + this.alza + this.spesso * gonfia * Math.sqrt(Math.max(0, 1 - t ** 6)); p[o++] = z; } }
-  const g = this.m.geometry; g.attributes.position.needsUpdate = true; g.computeVertexNormals();
- }
- via() { this.m.visible = false; }
-}
+// Macchia liquida stesa sulla tovaglia: segue le pieghe.
+class Chiazza extends Macchia { constructor(S, materiale, o) { super(S, materiale, { quota: stoffa, ...o }); } }
 
 // Filo di latte: una parabola dal becco al punto d'arrivo. `da` e `a` (0-1) dicono quale tratto esiste già o ancora.
 export class Getto {
