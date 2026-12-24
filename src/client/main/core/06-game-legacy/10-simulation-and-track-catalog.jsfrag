@@ -3,6 +3,7 @@ function update(dt,refreshHud=true){clock+=dt;if(!race)return;if(race.mode==='on
  if(race.mode==='online'&&onlineSession?.host&&!onlineSession.allLoaded){syncAudio();return;}
  if(race.countdown>0){ttrRaceTiming.advanceCountdown(dt);syncAudio();return;}
  ttrRaceTiming.advanceLiveFrame(dt);
+ if(race.regole3d)window.TTRRegole3D.passo(race);
  const events=window.TTREnvironmentEvents;events.step(race.environmentEvents,race,props,dt,SND);if(isSeason())DR.stepRace(race,props,dt,SND);if(isMarket())window.TTRMarketEvents.step(race,dt);if(isBox())BR.stepBalls(props,dt,o=>events.impact(race.environmentEvents,race,o,SND),(o,p)=>events.capture(race.environmentEvents,race,o,p,SND));
  if(isDesk()&&!isBath())DR.stepObjects(props,dt);
  for(const c of race.cars){if(c.done)continue;
@@ -128,7 +129,7 @@ function update(dt,refreshHud=true){clock+=dt;if(!race)return;if(race.mode==='on
  c.wheelPhase=(c.wheelPhase||0)+Math.abs(c.speed)*dt/11.5;
  // FIX65: rolling ascent, launch from the actual lip, and land only on the carton.
  c.rampEntryVisual=false;
- if(isBreakfast()&&!c.onBridge&&c.jump<=0&&!c.bridgeFallAudit&&!c.bridgeMissActive&&!(c.bridgeMissGrace>0)&&!(c.respawnGrace>0)&&Base.breakfastEntry(c,{x:oldX,y:oldY})){
+ if(isBreakfast()&&!c.onBridge&&c.jump<=0&&!c.bridgeFallAudit&&!c.bridgeMissActive&&!(c.bridgeMissGrace>0)&&!(c.respawnGrace>0)&&(!race.regole3d||race.regole3d.aperto)&&Base.breakfastEntry(c,{x:oldX,y:oldY})){
    c.bridgeEntrySafe=c.lastValidPosition?{...c.lastValidPosition,flags:c.lastValidPosition.flags.slice()}:null;
    c.onBridge=true;c.breakfastRampStage='ascent';c.bridgeTakeoff=false;c.bridgeOffSeconds=0;c.offtrack=false;c.offtrackEntry=null;c.offtrackSeconds=0;c.routePinch=null;
    ttrRaceSafety.bridgeLog(c,'ramp-entry',{anchor:c.bridgeEntrySafe?.p??c.p});if(c===race.player)SND.sfx('boxWood');
@@ -163,6 +164,7 @@ function update(dt,refreshHud=true){clock+=dt;if(!race)return;if(race.mode==='on
  const routeCheck=junctionContinuity(c,near,oldX,oldY,dt);
  if(routeCheck.penalty){recoverCar(c,'junction-cut');continue;}
  near=routeCheck.near;c.routeResolvedNear=near;
+ if(race.regole3d&&window.TTRRegole3D.fuori(c,near,dt,race)){recoverCar(c,'fuori-3d');continue;}
  let surface=offTrackDynamics(near.distance);
  if(c.onBridge)surface={...surface,outside:false};
  // In the first two bends, the cloth is visually continuous but nearest-track
@@ -255,6 +257,7 @@ function update(dt,refreshHud=true){clock+=dt;if(!race)return;if(race.mode==='on
  }
  if(c.bridgeFallAudit)continue;
  const recoveryBefore=c.shortcutRespawns||0;
+ if(race.regole3d)window.TTRRegole3D.cordolo(c,race,SND);
  ttrRaceCollisions.handleObstacles(c,oldX,oldY,dt);
  if((c.shortcutRespawns||0)!==recoveryBefore)continue;
  const priorOilSpin=c.oilSpin||0;ttrRaceOil.handleOilContact(c,oldX,oldY);if(isBath()&&priorOilSpin<=0&&c.oilSpin>0)DR.beginBrushSpin(c);

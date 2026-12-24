@@ -1,0 +1,91 @@
+"""3D view of Colazione Turbo on the real page: the option, the race drawn by the stage, the kerbs, the restart, and the way back to 2D.
+The race is the game's own; here we check that the stage draws it and that, whatever happens to WebGL, the same race goes on.
+Usage: verify-palco3d-live.py build/runtime out"""
+import functools,io,json,re,sys,threading
+from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+runtime=Path(sys.argv[1]).resolve();out=Path(sys.argv[2]).resolve();out.mkdir(parents=True,exist_ok=True)
+# The page's own clock is moved by hand: a software renderer is slow, the race must not notice.
+CLOCK="""(()=>{const waiting=[],own=requestAnimationFrame.bind(window);let hand=false,now=0;
+ window.requestAnimationFrame=f=>hand?waiting.push(f):own(f);
+ window.__frames=list=>{if(!hand){hand=true;now=performance.now();return;}for(const ms of list){now+=ms;for(const f of waiting.splice(0))f(now);}};
+ window.__letGo=()=>{hand=false;const all=waiting.splice(0);own(t=>all.forEach(f=>f(t)));};})();"""
+AIM="""()=>{const s=TTRDebug.getState();if(!s)return null;const K=TTRCore,q=K.trackPoint(((s.position+.02)%1+1)%1);
+ return Math.max(-1,Math.min(1,K.angleDiff(Math.atan2(q.y-s.y,q.x-s.x),s.angle)*2.5));}"""
+VIEW="""()=>{const p=document.getElementById('palco3d'),d=TTRPerformance.snapshot().vista3D;
+ return {stage:p?p.style.display:'none',game:getComputedStyle(document.getElementById('game')).visibility,on:!!window.TTRPalco3D?.attivo,
+ lights:!!document.getElementById('palcoLuci'),t:(([m,s])=>+m*60+ +s)((document.getElementById('time')?.textContent||'0:0').split(':')),x:TTRDebug.getState()?.x,data:d};}"""
+
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self,*a): pass
+server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=str(runtime/'site')))
+threading.Thread(target=server.serve_forever,daemon=True).start();url=f'http://127.0.0.1:{server.server_port}/'
+checks=[]
+def check(name,ok,seen=None):
+    checks.append(name);print(('PASS ' if ok else 'FAIL ')+name+('' if ok or seen is None else ' · '+json.dumps(seen)[:600]),flush=True)
+    if not ok: raise AssertionError(name)
+
+with sync_playwright() as p:
+    browser=p.chromium.launch(headless=True,args=['--no-sandbox','--disable-dev-shm-usage','--autoplay-policy=no-user-gesture-required',
+        '--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
+    errors=[]
+    def open_page(extra=''):
+        context=browser.new_context(viewport={'width':852,'height':393},is_mobile=True,has_touch=True,service_workers='block',
+            reduced_motion='reduce')
+        context.route(re.compile(r'^https?://(?!'+re.escape(f'127.0.0.1:{server.server_port}')+'/)'),lambda r:r.abort())
+        context.add_init_script(CLOCK+extra+"""const keep=(k,v)=>localStorage.setItem('TTR_NEXT_R15H::'+k,v);keep('ttr_lang','it');
+         for(const k of ['ttr_r45_tutorial_v1','ttr_r24_tutorial_v1'])keep(k,'skipped');""")
+        page=context.new_page();page.on('pageerror',lambda e:errors.append(str(e)));page.set_default_timeout(90000)
+        page.goto(url,wait_until='domcontentloaded');page.wait_for_function('window.TTRDebug&&window.TTRRegole3D&&window.TTRPerformance')
+        for _ in range(40): # The opening animation goes away at the first tap it accepts.
+            if page.locator('#raceBtn').is_visible(): break
+            page.mouse.click(426,196);page.wait_for_timeout(500)
+        return context,page
+    def choose(page,card,view=None):
+        page.locator('#raceBtn').tap();page.locator('.ttr-track-card').nth(card).tap();page.locator('#trackSelectNext').tap()
+        page.wait_for_function("document.getElementById('raceConfigStart').getClientRects().length>0")
+        offered=page.locator('#vista3dField').is_visible()
+        if view is not None: page.locator('#vistaArcadeChoices button').nth(view).tap()
+        page.locator('#raceConfigStart').tap()
+        page.wait_for_function("(()=>{const b=document.getElementById('ttrLaunchRace');return b&&!b.disabled&&b.getClientRects().length;})()")
+        label=page.locator('#loadingStateLabel').text_content()
+        page.locator('#ttrLaunchRace').tap();page.wait_for_function('TTRDebug.getState()?.carCount>0');return offered,label
+    context,page=open_page();touch=context.new_cdp_session(page)
+    def finger(kind,x=None,y=None): touch.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':[] if x is None else [{'x':x,'y':y,'id':0}]})
+    offered,label=choose(page,0,1);check('The 3D view is offered on Colazione Turbo and gets ready while loading',offered and label=='CIRCUITO PRONTO',label)
+    page.evaluate('__frames([])');page.evaluate('__frames([16.7,16.7,16.7])');v=page.evaluate(VIEW)
+    check('The stage draws, the 2D canvas is hidden, the starting lights are there',
+        v['stage']=='block' and v['game']=='hidden' and v['on'] and v['lights'] and v['data']['palco']['errore'] is None,v)
+    box=page.locator('#dpad').bounding_box();x=box['x']+box['width']/2;y=box['y']+box['height']/2;down=False
+    def drive(turns,steer=None,stop=None):
+        global down
+        for _ in range(turns):
+            u=page.evaluate(AIM) if steer is None else steer;dx=0 if abs(u)<.05 else (1 if u>0 else -1)*(4+abs(u)*(box['width']*.25-4))
+            finger('touchMove' if down else 'touchStart',x+dx,y);down=True;page.evaluate('__frames([100])')
+            if stop and stop(page.evaluate(VIEW)): return True
+        return False
+    page.evaluate('__frames(Array(32).fill(100))');drive(24);v=page.evaluate(VIEW);shot=page.screenshot(type='png',timeout=90000);(out/'race.png').write_bytes(shot)
+    trace=v['data']['traccia'];check('The race runs and its drive is in the diagnostics',v['t']>1.5 and len(trace)>8 and trace[-1][3]>200 and
+        v['data']['palco']['triangoli']>50000 and not v['lights'],{'t':v['t'],'rows':len(trace),'stage':v['data']['palco']})
+    pixels=page.evaluate("""async b=>{const i=new Image();i.src='data:image/png;base64,'+b;await i.decode();const c=document.createElement('canvas');c.width=213;c.height=98;
+     const g=c.getContext('2d');g.drawImage(i,0,0,213,98);const d=g.getImageData(0,0,213,98).data,s=new Set();for(let k=0;k<d.length;k+=4)s.add(d[k]>>3<<10|d[k+1]>>3<<5|d[k+2]>>3);
+     return s.size;}""",__import__('base64').b64encode(shot).decode())
+    check(f'There is a picture, not a flat colour · {pixels} shades',pixels>500)
+    hit=drive(60,1,lambda v:v['data']['cordoli']['delGiocatore']>0);check('Steering off the road the car feels the kerb',hit,page.evaluate(VIEW)['data']['cordoli'])
+    back=drive(80,.35,lambda v:v['data']['ripartenzeGiocatore']>0);check('Whoever stays off the road starts again from the road',back,page.evaluate('TTRDebug.getState()'))
+    finger('touchEnd');down=False;t=page.evaluate(VIEW)['t']
+    page.evaluate("document.getElementById('palco3d').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()");page.wait_for_timeout(300)
+    drive(12);v=page.evaluate(VIEW);(out/'back-to-2d.png').write_bytes(page.screenshot(type='png'))
+    check('If the phone takes WebGL away the same race goes on in 2D',v['game']=='visible' and not v['on'] and v['t']>t+.8 and v['stage']!='block',v)
+    finger('touchEnd');down=False;page.evaluate('__letGo()')
+    page.evaluate("document.getElementById('pauseBtn').click()");page.evaluate("document.getElementById('exitRace').click()");page.wait_for_timeout(500)
+    offered,label=choose(page,1);page.wait_for_timeout(600);v=page.evaluate(VIEW)
+    check('The other circuits do not offer it and stay in 2D',not offered and v['game']=='visible' and v['stage']!='block' and v['data'] is None,[offered,v]);context.close()
+    context,page=open_page("const own=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...a){return k==='webgl2'?null:own.call(this,k,...a);};")
+    offered,label=choose(page,0,1);page.wait_for_timeout(600);v=page.evaluate(VIEW)
+    check('Without WebGL2 the game says so and races in 2D',label=='Vista 3D non disponibile: si corre in 2D' and v['game']=='visible' and v['data'] is None,[label,v])
+    context.close();check('No uncaught exceptions',not errors,errors);browser.close()
+server.shutdown();(out/'browser-report.json').write_text(json.dumps({'count':len(checks),'checks':checks},indent=2,ensure_ascii=False)+'\n')
+print(json.dumps({'status':'PASS','count':len(checks)}))

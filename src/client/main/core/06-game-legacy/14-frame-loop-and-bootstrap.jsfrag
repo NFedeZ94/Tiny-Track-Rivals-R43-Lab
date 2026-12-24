@@ -1,3 +1,10 @@
+// 3D view: the camera advances with the race step; five times a second one row of the drive goes into the diagnostics.
+function palco3DStep(){
+ window.TTRPalco3D.passo(race);const c=race.player,log=race.traccia3d;
+ if(!log||c.done||log.length>=900||race.time-(race.tracciaAt??-1)<.2)return;race.tracciaAt=race.time;
+ const slip=Math.atan2((c.skidVX||0)*-Math.sin(c.a)+(c.skidVY||0)*Math.cos(c.a),Math.max(40,Math.abs(c.speed)));
+ log.push([+race.time.toFixed(2),Math.round(c.x),Math.round(c.y),Math.round(c.speed),+(c.steer||0).toFixed(2),Math.round(slip*57.3),c.lapsCompleted]);
+}
 function frame(t){
  try{
   if(window.TTRR44Online?.active()){frameTime=t;return;}
@@ -19,6 +26,7 @@ function frame(t){
     while(simDebt+1e-9>=SIM_STEP&&count<12){
       simPrevious=new Map(race.cars.map(c=>[c.id,{x:c.x,y:c.y,a:c.a,round:race.elim?.round,recovery:c.shortcutRespawns||0,jump:c.jump||0,wheelPhase:c.wheelPhase||0,breakfastArc:isBreakfast()?Base.breakfastVisualArc(c):null,breakfastHeight:isBreakfast()?Base.breakfastRenderHeight(c):0,breakfastAbove:isBreakfast()&&Base.breakfastVisualAbove(c),onBridge:!!c.onBridge,rampEntryVisual:!!c.rampEntryVisual,elevated:!!(c.jump>0||c.bridgeExitVisual>0||c.onBridge||c.rampEntryVisual),falling:!!(c.tableFalling>0)}]));
       if(race.r39)r39Tick(SIM_STEP);else if(race.proof)proofTick();else update(SIM_STEP,false);
+      if(race?.palco3d)palco3DStep();
       perfSteps++;measurePerfInput();simDebt=Math.max(0,simDebt-SIM_STEP);count++;
       if(race.finished){resetSim();break;}
     }

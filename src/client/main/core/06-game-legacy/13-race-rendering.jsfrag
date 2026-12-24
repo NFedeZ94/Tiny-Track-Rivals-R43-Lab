@@ -15,7 +15,29 @@ function drawStartingLights(ctx,r,w,h,ratio){
  if(waiting){ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillStyle='#fff';ctx.fillText('ATTESA GIOCATORI',w/2,y+2*rad+4);}
  ctx.restore();
 }
-function render(){const qualityCap=qualityMode==='low'?1.25:qualityMode==='balanced'?1.45:qualityMode==='high'?1.65:perfQuality;const ratio=Math.min(qualityCap,race?.mode==='online'&&onlineSession&&!onlineSession.host?1.38:1.65,devicePixelRatio||1);if(sw!==innerWidth||sh!==innerHeight||dpr!==ratio){sw=innerWidth;sh=innerHeight;dpr=ratio;canvas.width=Math.ceil(sw*dpr);canvas.height=Math.ceil(sh*dpr);}g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#6e4a37';g.fillRect(0,0,sw,sh);
+// Drawn by the 3D stage: only the starting lights stay here, on their own small canvas. If the stage stops, the same race goes on in 2D.
+function renderPalco3D(){
+ const P=window.TTRPalco3D,fail=!P?.disegna(race,visualCar,renderFraction);
+ if(fail){race.palco3d=false;race.regole3d=null;leavePalco3D();worldInit();return false;}
+ sw=innerWidth;sh=innerHeight;canvas.style.visibility='hidden';
+ const lights=race.countdown>0||performance.now()<(race.startGreenUntil||0);
+ if(lights){
+  const h=Math.min(sh,170),ratio=Math.min(2,devicePixelRatio||1);
+  if(!ttrPalcoLights){ttrPalcoLights=document.createElement('canvas');ttrPalcoLights.id='palcoLuci';canvas.after(ttrPalcoLights);
+   ttrPalcoLights.style.cssText='position:fixed;left:0;top:0;pointer-events:none';}
+  const w=Math.ceil(sw*ratio),hh=Math.ceil(h*ratio);if(ttrPalcoLights.width!==w||ttrPalcoLights.height!==hh){ttrPalcoLights.width=w;ttrPalcoLights.height=hh;
+   ttrPalcoLights.style.width=sw+'px';ttrPalcoLights.style.height=h+'px';}
+  const ctx=ttrPalcoLights.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,w,hh);drawStartingLights(ctx,race,sw,sh,ratio);
+ }else if(ttrPalcoLights){ttrPalcoLights.remove();ttrPalcoLights=null;}
+ const c=race.player,slip=Math.abs((c.skidVX||0)*-Math.sin(c.a)+(c.skidVY||0)*Math.cos(c.a));
+ if(!race.paused&&!race.finished&&race.countdown<=0&&slip>=28&&Math.abs(c.speed)>=90&&!(c.jump>0)&&performance.now()-(race.r45SkidCue||0)>135){
+  race.r45SkidCue=performance.now();SND.sfx('r45Skid');}
+ if(clock>lastHint&&lastHint!==0){$('hint').classList.remove('show');lastHint=0;}
+ return true;
+}
+function leavePalco3D(){window.TTRPalco3D?.esci();canvas.style.visibility='';ttrPalcoLights?.remove();ttrPalcoLights=null;}
+function render(){if(race?.palco3d){if(renderPalco3D())return;}else if(canvas.style.visibility==='hidden')leavePalco3D();
+ const qualityCap=qualityMode==='low'?1.25:qualityMode==='balanced'?1.45:qualityMode==='high'?1.65:perfQuality;const ratio=Math.min(qualityCap,race?.mode==='online'&&onlineSession&&!onlineSession.host?1.38:1.65,devicePixelRatio||1);if(sw!==innerWidth||sh!==innerHeight||dpr!==ratio){sw=innerWidth;sh=innerHeight;dpr=ratio;canvas.width=Math.ceil(sw*dpr);canvas.height=Math.ceil(sh*dpr);}g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#6e4a37';g.fillRect(0,0,sw,sh);
  // Real follow camera: the circuit extends beyond the mobile viewport.
  // Keep the player just behind centre, giving sight of the upcoming corner.
  const gridLocked=race?.mode==='elimination'&&race.elim.state==='race'&&race.countdown>0;

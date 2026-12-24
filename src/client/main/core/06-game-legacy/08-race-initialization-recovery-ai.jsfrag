@@ -28,6 +28,7 @@ function initRaceR39Base(mode){
  lastRaceSettings={num,pr,aiFactor,auto};
  racedCircuit=true;
  onlineFinishDeadline=0;race={mode,trackId:circuitId,trackIndex:isSeason()?8+Season.ids.indexOf(circuitId):isSofa()?7:isMarket()?6:isGarden()?5:isGarage()?4:isBath()?3:isDesk()?2:isBox()?1:0,cars:[],player:null,pickups:[],oils:[],effects:[],time:0,countdown:3,paused:false,auto,aiFactor,finished:false,pauseOverlay:false,collisionCount:0,lastImpactSound:-10,careerStats:{pickups:0,turbos:0,oils:0,claws:0},careerRecorded:false,careerBoss:mode==='career'&&window.TTRCareer?.getEvent()?.boss===true};
+ ttrPalcoAttach(race,mode);
  race.careerV2=careerV2;if(careerV2){race.careerBoss=careerV2.boss;race.careerV2Rounds=[];}SND.setRaceContext(circuitId,race.careerBoss?'careerBoss':mode);
  if(isBox())BR.resetBalls(props);race.environmentEvents=window.TTREnvironmentEvents.create(race,props);if(race.mode!=='online'&&race.mode!=='trial')window.GardenArt?.warmDynamic(race.trackId);if(isBox())race.boxBalls=props.filter(o=>o.movable);
  if(isDesk()&&!isBath()){DR.resetObjects(props);race.deskProps=props;}
@@ -86,7 +87,7 @@ function recoverCar(c,reason='edge'){c.gp1Finish=null;c.knifeRoute=null;if(isSea
    c.lastValidPosition=snapshot;c.lastCheckpoint=p;c.offtrackEntry=null;c.routePinch={phase:p,safe:snapshot};
   }
  }
- const result=ttrRaceSafety.recoverCar(c,reason);
+ const result=ttrRaceSafety.recoverCar(c,reason);if(race?.regole3d)window.TTRRegole3D.ripartita(c);
  if(isBath()&&(race.mode==='online'?!onlineSession?.members[c.id]:c!==race.player)){
   if(reason==='bath-shortcut-fall'||reason==='bath-shortcut-cut'||reason==='bath-water'){
    c.deskTry=false;c.bathChoicePending=false;c.deskChoiceVisit=(race.elim?.round||0)+':'+c.lapsCompleted;c.aiPassUntil=0;c.aiPassCooldown=race.time+4;

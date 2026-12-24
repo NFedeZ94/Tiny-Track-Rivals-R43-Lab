@@ -1,4 +1,4 @@
-# KNOWN ISSUES — stato alla FASE 4B, aggiornato con RC7
+# KNOWN ISSUES — stato alla FASE 4B, aggiornato con RC8
 
 Baseline: FASE 4A, commit `d6c3b59637a94b863bd09364a31a8bc3b67f7933`.
 Nessun intervento correttivo autorizzato in 4B.
@@ -92,6 +92,9 @@ la correzione, una modifica ai TTL, la rimozione dell'outbox o un deploy.
 | CLEAN12 / 2A | Carriera certificata, replay, migrazione e flag cloud opt-in | CHIUSO per la Carriera in RC7 (F03). La prova a tempo certificabile resta dietro il suo flag |
 | RC7 | Codice della Carriera versione 1 e delle licenze, client e server | NON USATO dal gioco; conservato, da togliere in una pulizia dedicata |
 | RC7 | In inglese, spagnolo, francese, tedesco e portoghese alcune scritte della Carriera restano in italiano ("3 giri", "Monomarca", "Richiede N medaglie") | GIÀ PRESENTE prima di RC7, non corretto |
+| RC8 | **Giro perso:** chi riparte (caduta, taglio) a meno di circa 260 pixel dal traguardo lo attraversa durante la protezione di 1,1 s e il giro non viene contato. `08a-race-progress-logic.js`, `clearLane` | GIÀ PRESENTE da sempre, in ogni modalità. Corretto solo nella vista 3D (`TTRRegole3D.ripartita`). Nel resto cambierebbe le regole con cui si convalidano le gare di Carriera: DA DECIDERE, con avviso ai giocatori |
+| RC8 | Al via due auto affiancate che puntano allo stesso centro strada possono restare appoggiate per oltre dieci secondi a 70–110 px/s invece di 300. Visto con pilota automatico, 2 partenze su 3 con la stessa griglia, uguale in RC7 | GIÀ PRESENTE, non corretto: è la fisica dei contatti, condivisa con Carriera e online |
+| RC8 | Il server dà pagina, codice e JSON con `no-cache` ma senza `ETag`: a ogni visita il telefono riscarica 2,4 MB di codice anche se non è cambiato | GIÀ PRESENTE. Proposta: `ETag` calcolato sul contenuto (non su data e dimensione: cambiando solo il numero di versione la dimensione resta uguale) |
 | 2A / 4A | Presenza, stato e dati della produzione Altare; FIX18 riferito dal proprietario | NON VERIFICATO dal revisore |
 | 4A / 4B | Gara classificata reale, test iOS/Android con questa build | NON VERIFICATO |
 | 4B | Dettagli documentali di FASE 3A non recuperati; fase indicata completata dal proprietario | NON VERIFICATO indipendentemente |

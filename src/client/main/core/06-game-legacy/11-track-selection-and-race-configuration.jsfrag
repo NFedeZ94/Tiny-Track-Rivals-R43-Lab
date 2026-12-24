@@ -53,21 +53,25 @@ function TTRAdvanceTrackSelect(){const c=TTRCircuitCatalog.find(t=>t.id===select
  TTROpenRaceConfig(mode);
 }
 // v67: separate persistent race configurations; never mix with global language/audio settings.
-const TTRModeDefaults=Object.freeze({race:Object.freeze({racers:'4',difficulty:'1',elimGoal:'5'}),elimination:Object.freeze({racers:'4',difficulty:'1',elimGoal:'5'})});
+const TTRModeDefaults=Object.freeze({race:Object.freeze({racers:'4',difficulty:'1',elimGoal:'5',vista:'2d'}),
+ elimination:Object.freeze({racers:'4',difficulty:'1',elimGoal:'5'})});
 let TTRModeConfigs={race:{...TTRModeDefaults.race},elimination:{...TTRModeDefaults.elimination}},activeConfigMode=null;
-try{const saved=JSON.parse(localStorage.getItem('ttr_mode_config_v67')||'null');if(saved&&typeof saved==='object')for(const m of ['race','elimination'])if(saved[m])for(const k of Object.keys(TTRModeDefaults[m])){const old=String(saved[m][k]),val=k==='difficulty'&&old==='0.8'?'0.9':old;if(({racers:['4','6','8'],difficulty:['0.9','1','1.13'],elimGoal:['3','5','7']})[k].includes(val))TTRModeConfigs[m][k]=val;}}catch(_){}
+try{const saved=JSON.parse(localStorage.getItem('ttr_mode_config_v67')||'null');if(saved&&typeof saved==='object')for(const m of ['race','elimination'])if(saved[m])for(const k of Object.keys(TTRModeDefaults[m])){const old=String(saved[m][k]),val=k==='difficulty'&&old==='0.8'?'0.9':old;if(({racers:['4','6','8'],difficulty:['0.9','1','1.13'],elimGoal:['3','5','7'],vista:['2d','3d']})[k].includes(val))TTRModeConfigs[m][k]=val;}}catch(_){}
 function TTRCareerDifficulty(){const state=window.TTRCareer?.getState?.()||{};return window.TTRRaceFlow.careerDifficulty(state,window.TTRCareerCore?.medalCount);}
-function TTRSyncRaceChoices(){for(const id of ['racers','difficulty','elimGoal']){const sel=$(id);if(!sel)continue;let group=$(id+'ArcadeChoices');if(!group){group=document.createElement('div');group.id=id+'ArcadeChoices';group.className='ttr-mode-choice-group';group.setAttribute('role','group');sel.after(group);sel.hidden=true;sel.tabIndex=-1;}group.setAttribute('aria-label',sel.parentElement.querySelector('span')?.textContent||id);group.replaceChildren(...Array.from(sel.options,opt=>{const b=document.createElement('button');b.type='button';b.textContent=opt.textContent.toLocaleUpperCase(I18N.getLang());b.dataset.value=opt.value;b.setAttribute('aria-pressed',String(opt.value===sel.value));b.onclick=()=>{sel.value=opt.value;sel.dispatchEvent(new Event('change',{bubbles:true}));for(const choice of group.children)choice.setAttribute('aria-pressed',String(choice.dataset.value===sel.value));SND.sfx('select');};return b;}));}}
+function TTRSyncRaceChoices(){for(const id of ['racers','difficulty','elimGoal','vista']){const sel=$(id);if(!sel)continue;let group=$(id+'ArcadeChoices');if(!group){group=document.createElement('div');group.id=id+'ArcadeChoices';group.className='ttr-mode-choice-group';group.setAttribute('role','group');sel.after(group);sel.hidden=true;sel.tabIndex=-1;}group.setAttribute('aria-label',sel.parentElement.querySelector('span')?.textContent||id);group.replaceChildren(...Array.from(sel.options,opt=>{const b=document.createElement('button');b.type='button';b.textContent=opt.textContent.toLocaleUpperCase(I18N.getLang());b.dataset.value=opt.value;b.setAttribute('aria-pressed',String(opt.value===sel.value));b.onclick=()=>{sel.value=opt.value;sel.dispatchEvent(new Event('change',{bubbles:true}));for(const choice of group.children)choice.setAttribute('aria-pressed',String(choice.dataset.value===sel.value));SND.sfx('select');};return b;}));}}
 function TTRCloseRaceConfig(returnToTracks=false){const mode=activeConfigMode;const panel=$('raceConfig');if(panel)panel.hidden=true;activeConfigMode=null;if(returnToTracks&&mode)TTROpenTrackSelect(mode);}
 function TTROpenRaceConfig(mode){if(!TTRModeConfigs[mode])return;const chosen=TTRCircuitCatalog.find(c=>c.id===selectedTrackId);if(!TTRTrackAvailable(chosen,mode)||!chosen.scene)return;
  activeConfigMode=mode;const panel=$('raceConfig'),cfg=TTRModeConfigs[mode];if(!panel)return;
- for(const name of ['racers','difficulty','elimGoal'])$(name).value=cfg[name];$('eliminationGoalField').hidden=mode!=='elimination';
+ for(const name of ['racers','difficulty','elimGoal','vista'])if(cfg[name]!==undefined)$(name).value=cfg[name];
+ $('eliminationGoalField').hidden=mode!=='elimination';
+ ttrVista3DField(mode,chosen.id);
  const title=$('raceConfigTitle');title.dataset.i18n=mode==='race'?'quickRace':'elimination';I18N.apply();TTRSyncRaceChoices();
  $('raceSelectedTrack').textContent=String(chosen.index).padStart(2,'0')+' · '+chosen.name.toUpperCase();
  const copy=TTRTrackCopy[I18N.getLang()]||TTRTrackCopy.it;const start=$('raceConfigStart');start.removeAttribute('data-i18n');start.textContent=copy.launch;
  panel.hidden=false;SND.music(SND.modeTheme(mode));start.focus();SND.sfx('select');}
 function TTRStartConfiguredRace(){const mode=activeConfigMode;const track=TTRCircuitCatalog.find(c=>c.id===selectedTrackId);if(!TTRModeConfigs[mode]||!TTRTrackAvailable(track,mode)||!track.scene)return;
- const cfg={};for(const name of ['racers','difficulty','elimGoal'])cfg[name]=$(name).value;TTRModeConfigs[mode]=cfg;
+ const cfg={};for(const name of ['racers','difficulty','elimGoal','vista'])if(name in TTRModeDefaults[mode])cfg[name]=$(name).value;
+ TTRModeConfigs[mode]=cfg;
  try{localStorage.setItem('ttr_mode_config_v67',JSON.stringify(TTRModeConfigs));}catch(_){}
  TTRCloseRaceConfig(false);SND.unlock();openCircuitLoading(mode);}
 
@@ -77,7 +81,7 @@ function mainMenu(){if(fix16LoanCar!==null){selectedCar=fix16LoanCar;fix16LoanCa
  r28Cup=null;window.TTRR28UI.close();
  r24Restore();
  if(race){perfArchiveCompleted(race);const snap=perfSnapshot(race);Object.assign(perfContext,{collisionCount:snap.collisionCount,vehicleFootprints:snap.vehicleFootprints,vehicleCollisionSummary:snap.vehicleCollisionSummary,vehicleArt:snap.vehicleArt});}
- window.TTRArt70.leaveRace();
+ window.TTRArt70.leaveRace();leavePalco3D();
  cancelGarageLoad();
  selectedTrackId='colazione-turbo';selectCircuit(selectedTrackId);
  if(onlineSession)onlineQuit();

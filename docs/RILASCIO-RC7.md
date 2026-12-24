@@ -1,6 +1,7 @@
 # Rilascio CLEAN RC7 su Altare (versione di prova)
 
-Stato: **pronto, non pubblicato**. Lo pubblica il proprietario cambiando il ramo su Altare; Claude non ha accesso ad Altare.
+Stato: **superato da RC8** (`docs/RILASCIO-RC8.md`), che lo contiene per intero. Lo pubblica il proprietario cambiando il ramo su Altare; Claude non
+ha accesso ad Altare.
 Contiene tutto RC3, RC4, RC5 e RC6: chi ha ancora RC2 può passare direttamente a RC7.
 
 - **Ramo sorgente:** `ttr-carriera-online-rc7`, sopra `ttr-dpad-rc6` (`1532d7d`). CI GitHub verde: vedi il numero nella scheda del progetto.

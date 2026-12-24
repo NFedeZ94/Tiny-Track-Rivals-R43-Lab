@@ -11,7 +11,7 @@ con scopi diversi. Percorsi sorgente canonici → percorsi in `build/runtime/`.
 | `0.44.2` | `src/runtime-root/package.json` → `package.json` | Pacchetto gateway R44 online | Non è il protocollo; non deve coincidere con il tooling |
 | `0.22.1` | `src/server/race/package.json` → `race/package.json` | Pacchetto race candidato | Storico/identificativo; non uniformare per cosmetica |
 | `R39-RECORDER-QA` | `src/client/main/public/version.txt` → `site/version.txt` | Identificativo del client principale | Storico/diagnostico, non negoziazione WS |
-| `R45-RC7` | `src/client/{main,r22d}/public/index.html`, `<meta name="ttr-build">` e scritta in basso nel menu | Versione mostrata al giocatore e scritta nei report diagnostici | Si aggiorna a ogni rilascio; nessun controllo dipende da questo valore |
+| `R45-RC8` | `src/client/{main,r22d}/public/index.html`, `<meta name="ttr-build">` e scritta in basso nel menu | Versione mostrata al giocatore e scritta nei report diagnostici | Si aggiorna a ogni rilascio; nessun controllo dipende da questo valore |
 | `R22E-E3-ALTARE-COLLAUDO` | `src/client/r22d/public/version.txt` → `site/lab-r22d/version.txt` | Identificativo client embedded | Storico/diagnostico |
 | `R16D.1-market-FIX4A` | `src/client/legacy-online/public/version.txt` → `site/lab-online/version.txt` | Client storico conservato | Storico; non prova compatibilità col server attuale |
 | `R22C.1-engine-candidate` | `src/server/race/engine.cjs` (`BUILD`), `engine/manifest.json` (`build`), `engine/version.txt` → `race/engine*` | Motore autorevole e verifica hash moduli | Devono coincidere esattamente tra loader, manifest e version.txt; compatibilità con replay da verificare a ogni cambio |
@@ -26,6 +26,7 @@ con scopi diversi. Percorsi sorgente canonici → percorsi in `build/runtime/`.
 | `R44-FINAL-1` | stesso file, `X-TTR-Polish` | Identificativo polish | Storico/diagnostico |
 | `registered-only-v1` | stesso file, `X-TTR-Account-Policy` | Politica account | Contratto operativo, non numero di release |
 | `R45-RC25-REAL-PLAY-TEST`, `R45-RC25-SINGLE-SLOT-TEST`, `R44-ONLINE-RECONNECT` | stesso file, `X-TTR-Deployment` | Profilo di avvio selezionato | Dipende dalla configurazione, non dal commit live |
+| `R1` (`TTRPalco3D.versione`, `TTRRegole3D`), `?v=r1` | `palco3d/gioco.js`, `ttrPalcoLoad` in `07-results-loading` | Palco 3D e sua cache: il numero dopo `?v=` va cambiato quando cambia il file costruito | Solo client; nessun legame con protocollo e ruleset |
 | `b0537ba4e91b42510465` | `src/client/main/public/r33-offline-manifest.json`, campo `build` | Identificativo contenuto offline | Conservare coerenza con cache/manifest e hash; non è il protocollo |
 | FIX19 `0457f6859faee8706bb4eb9c43401ad42a24c90b` | `config/runtime-map.json`, `baselineCommit` | Provenienza storica della pulizia | Non è più l'identità byte per byte dell'intero candidato dopo FASE 1 e F02 |
 | FASE 4A `d6c3b59637a94b863bd09364a31a8bc3b67f7933` | Git, `docs/FASE4A.md` e manifest runtime corrente | Identità esatta del candidato base per 4B | Riferimento immutabile per confronto byte; nessuna promozione live |

@@ -16547,6 +16547,174 @@
       "mode": "100644",
       "sha256": "c2757e639fbeb09f8ed3e5821c2586ed81fd35ad2e7f96fb4c70fda8fef6cf4a",
       "bytes": 1990
+    },
+    {
+      "source": "src/client/main/tracks/70a-cordoli-colazione.js",
+      "target": "site/js/70a-cordoli-colazione.js",
+      "mode": "100644",
+      "sha256": "0e8ee943f78d6c47d77953de5df3f298a69a409bf0bad04bafc37b10fb92ab70",
+      "bytes": 6258
+    },
+    {
+      "source": "src/client/main/tracks/70-regole-3d.js",
+      "target": "site/js/70-regole-3d.js",
+      "mode": "100644",
+      "sha256": "93f69ef63b268e9667cc4ffb87f7ee877c645c48ea076569860e385703b2164c",
+      "bytes": 6249
+    },
+    {
+      "source": "assets/main/palco3d/palco3d.js",
+      "target": "site/assets/palco3d/palco3d.js",
+      "mode": "100644",
+      "sha256": "910807b17ffca9c96344ff14def9ca39e29f78265c43e3804d040111a20b34a8",
+      "bytes": 636245
+    },
+    {
+      "source": "assets/main/palco3d/auto/aero.bin",
+      "target": "site/assets/palco3d/auto/aero.bin",
+      "mode": "100644",
+      "sha256": "a77380d6d89b6ff34f887ea18dbafd064e7be5acbab4cf07af7c5d1afb1ee5cd",
+      "bytes": 92686
+    },
+    {
+      "source": "assets/main/palco3d/auto/apex.bin",
+      "target": "site/assets/palco3d/auto/apex.bin",
+      "mode": "100644",
+      "sha256": "bd7356a1345a59084d436b69b3d4a468c6204140b775b3e629d90fd983923168",
+      "bytes": 87502
+    },
+    {
+      "source": "assets/main/palco3d/auto/behemoth.bin",
+      "target": "site/assets/palco3d/auto/behemoth.bin",
+      "mode": "100644",
+      "sha256": "8d015a5b3ff5beeb985cf9ade162536fc13522a57b551a845ae1d85bf4464f3b",
+      "bytes": 111924
+    },
+    {
+      "source": "assets/main/palco3d/auto/brezza.bin",
+      "target": "site/assets/palco3d/auto/brezza.bin",
+      "mode": "100644",
+      "sha256": "7c6eb5661906ce9821b273821a6cf777ce7a59200742c7221677c28e39eb72e6",
+      "bytes": 104772
+    },
+    {
+      "source": "assets/main/palco3d/auto/enduro.bin",
+      "target": "site/assets/palco3d/auto/enduro.bin",
+      "mode": "100644",
+      "sha256": "d9ae573d3231a6511fc6bf6ade996417a91e04f43b171282e1f6615cb6d07a1e",
+      "bytes": 92580
+    },
+    {
+      "source": "assets/main/palco3d/auto/hotflash.bin",
+      "target": "site/assets/palco3d/auto/hotflash.bin",
+      "mode": "100644",
+      "sha256": "dccc3d5181a8e6de8a77f0dd971997d82edaf58ab1463e5b6468cadaa684804d",
+      "bytes": 98068
+    },
+    {
+      "source": "assets/main/palco3d/auto/interceptor.bin",
+      "target": "site/assets/palco3d/auto/interceptor.bin",
+      "mode": "100644",
+      "sha256": "68699bebde5a3c66f95931bcfb749695dc3a88e455de817a6c70de5cf9efc281",
+      "bytes": 96014
+    },
+    {
+      "source": "assets/main/palco3d/auto/lampo.bin",
+      "target": "site/assets/palco3d/auto/lampo.bin",
+      "mode": "100644",
+      "sha256": "9842ebe3d37d2b6ae46d42d558bc5076a45d0b5b4d27e64da39f393ca2e0775f",
+      "bytes": 93406
+    },
+    {
+      "source": "assets/main/palco3d/auto/martello.bin",
+      "target": "site/assets/palco3d/auto/martello.bin",
+      "mode": "100644",
+      "sha256": "4fe5cc1df86c38a32a731673cf7f4f312848a49e5e49ebc4e9982e7f7dc2c88f",
+      "bytes": 102708
+    },
+    {
+      "source": "assets/main/palco3d/auto/metrocab.bin",
+      "target": "site/assets/palco3d/auto/metrocab.bin",
+      "mode": "100644",
+      "sha256": "3d6c4ccd86b513fbcfc15ab4187d7bf9eeafc33b98f42919b4c5e8b8a8a17205",
+      "bytes": 98094
+    },
+    {
+      "source": "assets/main/palco3d/auto/neon.bin",
+      "target": "site/assets/palco3d/auto/neon.bin",
+      "mode": "100644",
+      "sha256": "ac385035252027238aba190cfb8e875a7ba67d5f0c7ec50f3dc6009b4902947b",
+      "bytes": 92676
+    },
+    {
+      "source": "assets/main/palco3d/auto/polvere.bin",
+      "target": "site/assets/palco3d/auto/polvere.bin",
+      "mode": "100644",
+      "sha256": "7c9abd15e3e2e706e16fe3cd34daf7baeab3cdc6444b981c2663248a5d9f598e",
+      "bytes": 117668
+    },
+    {
+      "source": "assets/main/palco3d/auto/retrosprint.bin",
+      "target": "site/assets/palco3d/auto/retrosprint.bin",
+      "mode": "100644",
+      "sha256": "16665ddd7fcefa1a10538aadba0b49be24219cc52f20b71eff242bf2d633f2bf",
+      "bytes": 95342
+    },
+    {
+      "source": "assets/main/palco3d/auto/roccia.bin",
+      "target": "site/assets/palco3d/auto/roccia.bin",
+      "mode": "100644",
+      "sha256": "305ce6752acb702925ef67a2e59e7142258975b43276f20fbea591861449ba91",
+      "bytes": 94916
+    },
+    {
+      "source": "assets/main/palco3d/auto/scatto.bin",
+      "target": "site/assets/palco3d/auto/scatto.bin",
+      "mode": "100644",
+      "sha256": "683ebd241a3563deea10a45e1fa9b755920815846605e1894426758d4fc10057",
+      "bytes": 90468
+    },
+    {
+      "source": "assets/main/palco3d/auto/tempesta.bin",
+      "target": "site/assets/palco3d/auto/tempesta.bin",
+      "mode": "100644",
+      "sha256": "b9c71999f7cbfcd023d7810ec2534ab5eb4c45ed8f2dd8882d3176edec2bf01c",
+      "bytes": 100366
+    },
+    {
+      "source": "assets/main/palco3d/auto/titan.bin",
+      "target": "site/assets/palco3d/auto/titan.bin",
+      "mode": "100644",
+      "sha256": "a7d4205e1d2ad273b64f0ec5e8f9b9b3ce18c65c7cb11ec71567ee5bd0610658",
+      "bytes": 105188
+    },
+    {
+      "source": "assets/main/palco3d/auto/tuono.bin",
+      "target": "site/assets/palco3d/auto/tuono.bin",
+      "mode": "100644",
+      "sha256": "f11756e369caeabbf79d162cdae9b74806883ecce27be9896e7f58b3254a0ff9",
+      "bytes": 229728
+    },
+    {
+      "source": "assets/main/palco3d/auto/turbovan.bin",
+      "target": "site/assets/palco3d/auto/turbovan.bin",
+      "mode": "100644",
+      "sha256": "70e08193b5f450416c5f4ab511811d8edd47522962d028a78950513d7472dfe8",
+      "bytes": 96622
+    },
+    {
+      "source": "assets/main/palco3d/auto/volt.bin",
+      "target": "site/assets/palco3d/auto/volt.bin",
+      "mode": "100644",
+      "sha256": "ea07351a2ca29a0eb59cc8fde38ef8dc6f6ca9d30724587a1fe255ff34933865",
+      "bytes": 91108
+    },
+    {
+      "source": "assets/main/palco3d/LICENZA-three.txt",
+      "target": "site/assets/palco3d/LICENZA-three.txt",
+      "mode": "100644",
+      "sha256": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454",
+      "bytes": 1081
     }
   ],
   "baselineRevision": "FASE1-race-server-modules",

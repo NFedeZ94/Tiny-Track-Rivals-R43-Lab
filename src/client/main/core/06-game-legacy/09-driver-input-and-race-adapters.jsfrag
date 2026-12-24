@@ -60,7 +60,9 @@ function breakfastMissReturn(c,dt){
  const improving=main.distance<(a.bestRoadDistance??Infinity)-.05;if(improving){a.bestRoadDistance=main.distance;a.lastImprove=a.elapsed;}const grace=main.distance<155&&a.elapsed-(a.lastImprove??0)<.35&&Math.abs(K.phaseGap(a.safe.p,main.p))<.10;const farWrong=!race.certifiedCareer&&race.mode!=='trial'&&a.elapsed>.8&&!(c.bridgeFalling>0)&&main.distance<60&&main.p>shortcutFrom+.11&&Math.abs(main.p-a.safe.p)>.12;a.fix16Wrong=farWrong?(a.fix16Wrong||0)+dt:0;if(a.elapsed>(grace?4.7:3.5)||a.fix16Wrong>.55){c.routeDecision={kind:'breakfast-bridge-illegal-return',mainP:main.p,roadDistance:main.distance,anchor:a.safe.p,elapsed:a.elapsed,travel:a.travel};ttrRaceSafety.bridgeLog(c,'illegal-return',{mainP:main.p,anchor:a.safe.p,elapsed:+a.elapsed.toFixed(3)});c.routePinch=null;c.offtrackEntry=a.safe;c.lastValidPosition=a.safe;recoverCar(c,'bridge-cut');return 'recover';}
  return 'pending';
 }
-function startTableFall(c){if(circuitId==='desk-drift'&&window.TTRR45Desk.inRegion(c.x,c.y)&&c.r45DeskEntry){c.lastValidPosition=c.r45DeskEntry;c.lastCheckpoint=c.r45DeskEntry.p;c.offtrackEntry=null;c.routePinch=null;}return ttrRaceSafety.startTableFall(c);}
+function startTableFall(c){
+ if(race?.regole3d){race.regole3d.conti.bordo++;recoverCar(c,'bordo-3d');return true;}
+ if(circuitId==='desk-drift'&&window.TTRR45Desk.inRegion(c.x,c.y)&&c.r45DeskEntry){c.lastValidPosition=c.r45DeskEntry;c.lastCheckpoint=c.r45DeskEntry.p;c.offtrackEntry=null;c.routePinch=null;}return ttrRaceSafety.startTableFall(c);}
 
  // v0.13.6.71 — A short, controlled crossing just beyond the crumb border is legal.
  // Outside the respawn/safety corridor, the old checkpoint and shortcut rules remain.
