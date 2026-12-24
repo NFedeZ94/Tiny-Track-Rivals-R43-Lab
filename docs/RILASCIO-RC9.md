@@ -1,6 +1,7 @@
 # Rilascio CLEAN RC9 su Altare (versione di prova)
 
-Stato: **pronto, non pubblicato**. Lo pubblica il proprietario cambiando il ramo su Altare; Claude non ha accesso ad Altare.
+Stato: **superato da RC10** (`docs/RILASCIO-RC10.md`), che lo contiene per intero. Pubblicato dal proprietario il 24/12/2026 e provato sul suo iPhone:
+sei gare a otto auto, Difficile, 59,3–59,6 fotogrammi al secondo.
 Contiene tutto da RC3 a RC8: chi ha ancora una versione precedente può passare direttamente a RC9.
 
 - **Ramo sorgente:** `ttr-palco-3d-rc9`, sopra `ttr-palco-3d-rc8` (`cd46575`). CI GitHub: vedi il numero nella scheda del progetto.

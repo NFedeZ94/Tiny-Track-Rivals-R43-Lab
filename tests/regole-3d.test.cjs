@@ -268,6 +268,34 @@ test('every car of the garage has its 3D model',()=>{
   const have=new Set(fs.readdirSync(path.join(root,'assets/main/palco3d/auto')).map(f=>f.replace('.bin','')));
   for(const q of K.profiles)assert.ok(have.has(q.id),q.id);
 });
+test('no wheel is ever below the ground you see: slopes, steps, landings with the nose down, every car',async()=>{
+  const {ruote,terra,pendenza,alza}=await import('../palco3d/motore/appoggio.js'),{terreno,SPICCHIO,COLTELLO,P}=await import('../palco3d/colazione-turbo/pista.js');
+  let lifted=0;for(const q of K.profiles){
+    const b=fs.readFileSync(path.join(root,'assets/main/palco3d/auto',q.id+'.bin')),n=b.readUInt32LE(4),p=new Float32Array(n*3);for(let i=0;i<n;i++)for(let j=0;j<3;j++)p[i*3+j]=b.readInt16LE(20+i*16+j*2)/8192;
+    const W=ruote(p);assert.equal(W.length,4,q.id);for(const w of W)assert.ok(Math.abs(w.a)>.25&&Math.abs(w.a)<.6&&Math.abs(w.b)>.18&&Math.abs(w.b)<.55,`${q.id} ${JSON.stringify(w)}`);
+    const spots=[[SPICCHIO.x+.3,SPICCHIO.z],[SPICCHIO.x-.6,SPICCHIO.z+.2],[COLTELLO.a.x,COLTELLO.a.z],...P.filter((_,i)=>i%90===0).map(o=>[o.x,o.z])];
+    for(const [x,z] of spots)for(let k=0;k<6;k++){const ra=k*1.05,h=terra(W,x,z,ra,terreno),lie=pendenza(W,h);
+      for(const [bec,rol] of [[lie.bec,lie.rol],[-.36,.06],[.3,-.08]]){const y=terreno(x,z),up=alza(W,x,y,z,ra,rol,bec,terreno);assert.ok(up>=0&&up<.5);if(up>.05)lifted++;
+        for(const {a,b} of W){const u=a*Math.cos(bec),w=a*Math.sin(bec)*Math.sin(rol)+b*Math.cos(rol),g=terreno(x+Math.cos(ra)*u-Math.sin(ra)*w,z+Math.sin(ra)*u+Math.cos(ra)*w);
+          assert.ok(y+up+a*Math.sin(bec)*Math.cos(rol)-b*Math.sin(rol)>=g-1e-6||g-y>=.42,`${q.id} at ${x.toFixed(1)},${z.toFixed(1)}`);}}}}
+  assert.ok(lifted>500,'the nose-down poses do need it');
+  const W=[{a:.3,b:.2},{a:.3,b:-.2},{a:-.3,b:.2},{a:-.3,b:-.2}];assert.deepEqual(terra(W,0,0,0,x=>x>.1?2:0),[0,0,0,0],'a wall is not a step to stand on');
+  const up=pendenza(W,terra(W,0,0,0,x=>x*.3));assert.ok(Math.abs(up.bec-Math.atan(.3))<1e-9&&Math.abs(up.rol)<1e-9,'uphill the nose goes up');
+  const side=pendenza(W,terra(W,0,0,0,(x,z)=>z*.3));assert.ok(side.rol<0&&Math.abs(side.bec)<1e-9);
+  assert.match(read('palco3d/motore/palco.js'),/alza\(R4, c\.rx, c\.rh, c\.rz, c\.ra, c\.rol, c\.bec, suolo\)/);
+});
+test('the tower of chips falls onto the road, comes to rest on the table and moves out of the way of the cars',async()=>{
+  const {creaPila,muoviPila}=await import('../palco3d/box-di-biliardo/pila.js'),{PILA,NASO,terreno}=await import('../palco3d/box-di-biliardo/pista.js');
+  const run=(seed,cars=[],seconds=9)=>{let s=seed;const caso=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;},l=creaPila(caso);muoviPila(l,null,1/60,cars);
+    assert.ok(l.every((o,i)=>Math.abs(o.y-PILA.spessa*(i+.5))<1e-9&&Math.hypot(o.x-PILA.x,o.z-PILA.z)<.08),'it stands still before');for(let t=0;t<seconds;t+=1/60)muoviPila(l,t,1/60,cars);return l;};
+  let road=0;for(let seed=1;seed<13;seed++){const l=run(seed*977);assert.ok(l.every(o=>o.fase==='ferma'),seed+': '+l.map(o=>o.fase));
+    for(const o of l){assert.ok(o.y>=terreno(o.x,o.z)+PILA.spessa/2-1e-6);assert.ok(o.x>NASO.x0&&o.x<NASO.x1&&o.z>NASO.z0&&o.z<NASO.z1);if(B.nearest({x:o.x*45,y:o.z*45}).distance<B.laneHalf)road++;}}
+  assert.ok(road/12>=4,'chips on the road: '+road/12);assert.deepEqual(run(5),run(5),'the same dice, the same fall');
+  for(const [k,v,edge] of [['x','vx',NASO.x0],['x','vx',NASO.x1],['z','vz',NASO.z0],['z','vz',NASO.z1]]){const t=run(3),q=t[0],way=edge>10?1:-1;Object.assign(q,{fase:'trottola',tilt:.3,[k]:edge-way,[v]:9*way});
+    for(let i=0;i<120;i++)muoviPila(t,20,1/60,[]);assert.ok(way*(edge-q[k])>.3,'the cushion sends it back: '+k+' '+q[k]);}
+  const l=run(977),o=l.find(q=>B.nearest({x:q.x*45,y:q.z*45}).distance<B.laneHalf),x0=o.x,c={rx:o.x-1.5,rz:o.z,ra:0,vxu:6.5,vzu:0};
+  for(let i=0;i<60;i++){c.rx+=6.5/60;muoviPila(l,20,1/60,[c]);assert.ok(Math.hypot(o.x-c.rx-.3,o.z-c.rz)>.55||o.y>.5,'not inside the car');}assert.ok(o.x-x0>1,'pushed along: '+(o.x-x0));
+});
 test('the race looks at the outside of every car: no face of a body is turned inside out',()=>{
   // Graphics cards skip a face seen from its back. The first models had from 3 to 57 per cent of what you see turned the wrong way: roofs and
   // windscreens were missing, the inside showed through and the outline ran over the bodywork. Drawn here from the race angle, on eight sides.

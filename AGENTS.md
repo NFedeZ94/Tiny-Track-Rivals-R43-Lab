@@ -42,6 +42,9 @@ step by step. Kerbs are low single pieces with room between them; the shortcut s
 After any edit run `palco3d/strumenti/costruisci.sh` and `palco3d/strumenti/cordoli.mjs`, then refresh the hashes in `config/runtime-map.json` and the offline
 manifest: `tests/regole-3d.test.cjs` checks all of it. See `docs/PALCO-3D-R1.md`.
 
+What the player sees is what holds or stops the car: the rule reads widths and places from the scene through `cordoli.mjs`, never a second copy. Every face
+of a car model looks outwards (`palco3d/strumenti/auto`), otherwise the card skips it. Raise `?v=r3` in `ttrPalcoLoad` whenever the stage or a model changes.
+
 ## CLEAN12 handoff
 
 Use the canonical development branch `ttr-clean-development` after its verified fast-forward. Read `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT.md`, `docs/MANUAL-TESTS.md`, and `docs/CLEAN12.md` before feature work. Resolve runtime files using `npm run locate -- <exact-path>` and test all consumers. `npm run audit:sources` verifies mapping coverage; it is not a JS import/call graph. Use a single-purpose feature PR, no direct deploy or secrets, and record intentional runtime differences. The 42 inherited unit tests plus source-map tests and browser gates do not replace device testing or proof migration review.

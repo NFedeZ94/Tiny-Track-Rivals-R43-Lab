@@ -1,4 +1,4 @@
-# KNOWN ISSUES — stato alla FASE 4B, aggiornato con RC9
+# KNOWN ISSUES — stato alla FASE 4B, aggiornato con RC10
 
 Baseline: FASE 4A, commit `d6c3b59637a94b863bd09364a31a8bc3b67f7933`.
 Nessun intervento correttivo autorizzato in 4B.
@@ -94,8 +94,10 @@ la correzione, una modifica ai TTL, la rimozione dell'outbox o un deploy.
 | RC7 | In inglese, spagnolo, francese, tedesco e portoghese alcune scritte della Carriera restano in italiano ("3 giri", "Monomarca", "Richiede N medaglie") | GIÀ PRESENTE prima di RC7, non corretto |
 | RC8 | **Giro perso:** chi riparte (caduta, taglio) a meno di circa 260 pixel dal traguardo lo attraversa durante la protezione di 1,1 s e il giro non viene contato. `08a-race-progress-logic.js`, `clearLane` | GIÀ PRESENTE da sempre, in ogni modalità. Corretto solo nella vista 3D (`TTRRegole3D.ripartita`). Nel resto cambierebbe le regole con cui si convalidano le gare di Carriera: DA DECIDERE, con avviso ai giocatori |
 | RC8 | Al via due auto affiancate che puntano allo stesso centro strada possono restare appoggiate per oltre dieci secondi a 70–110 px/s invece di 300. Visto con un pilota automatico che punta il centro esatto; con linee più naturali 2 partenze su 48, da 2 a 5 secondi. Uguale in RC7 | GIÀ PRESENTE, non corretto: è la fisica dei contatti, condivisa con Carriera e online |
-| RC8 | Il server dà pagina, codice e JSON con `no-cache` ma senza `ETag`: a ogni visita il telefono riscarica 2,4 MB di codice anche se non è cambiato | GIÀ PRESENTE. Proposta: `ETag` calcolato sul contenuto (non su data e dimensione: cambiando solo il numero di versione la dimensione resta uguale) |
-| RC9 | Box di Biliardo: la biglia 7 sta in mezzo alla strada, dopo la buca d'oro all'andata. Chi ci spinge contro resta fermo circa cinque secondi, poi il gioco lo rimette in pista (`stuck`) | GIÀ PRESENTE e uguale in 2D: con un pilota sbadato 5 volte in 7 gare in 3D, 4 in 2D. È un ostacolo del circuito: DA DECIDERE se spostarla |
+| RC8 | Il server dà pagina, codice e JSON con `no-cache` ma senza `ETag`: a ogni visita il telefono riscarica 2,4 MB di codice anche se non è cambiato | CORRETTO in RC10: `ETag` calcolato sul contenuto, risposta 304, testo compresso. `tests/static-files.test.cjs` |
+| RC9 | Box di Biliardo: la biglia 7 sta in mezzo alla strada, dopo la buca d'oro all'andata. Chi ci spinge contro resta fermo circa cinque secondi, poi il gioco lo rimette in pista (`stuck`) | In 3D CORRETTO in RC10: dopo 0,2 s l'auto gira da sola verso il lato libero. In 2D resta com'era |
+| RC10 | Il menu tiene pronte in memoria le immagini leggere di tutte e 20 le auto del Garage: 11 MB da scaricare e circa 74 MB di memoria | GIÀ PRESENTE. Sparisce se il Garage passa al 3D dal vivo: DA DECIDERE |
+| RC10 | Con uno schermo di 568 × 320 le barre delle statistiche nel Garage si schiacciano | GIÀ PRESENTE prima di RC10, non corretto |
 | 2A / 4A | Presenza, stato e dati della produzione Altare; FIX18 riferito dal proprietario | NON VERIFICATO dal revisore |
 | 4A / 4B | Gara classificata reale, test iOS/Android con questa build | NON VERIFICATO |
 | 4B | Dettagli documentali di FASE 3A non recuperati; fase indicata completata dal proprietario | NON VERIFICATO indipendentemente |

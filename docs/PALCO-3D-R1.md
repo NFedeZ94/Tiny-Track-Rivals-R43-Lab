@@ -1,13 +1,14 @@
-# Palco 3D R2 — Colazione Turbo e Box di Biliardo in 3D dentro il gioco
+# Palco 3D R3 — Colazione Turbo e Box di Biliardo in 3D dentro il gioco
 
-Stato: **in prova**, da RC8 (Colazione) e RC9 (Biliardo). Da RC9 le gare veloci su questi due circuiti sono in 3D, senza niente da scegliere.
+Stato: **in prova**, da RC8 (Colazione) e RC9 (Biliardo). Da RC9 le gare veloci su questi due circuiti sono in 3D, senza niente da scegliere. R3 è la
+versione di RC10.
 
 ## La direzione, decisa dal proprietario il 24/12/2026
 
 Il gioco va **tutto in 3D**, senza un'opzione 2D/3D. Non si fa più grafica 2D nuova. Si portano in 3D gli altri dieci circuiti, uno alla volta, sui
 tracciati di oggi; poi Carriera, coppe, online e livree speciali passano al 3D insieme e il 2D si toglie. Fino ad allora il 2D resta per quello che non
-è ancora pronto e come ripiego automatico sui telefoni senza WebGL2. I circuiti Legends vengono dopo, direttamente in 3D. L'unica cosa che può
-cambiare la direzione è una gara a otto auto che sull'iPhone del proprietario non sia fluida nemmeno alleggerita.
+è ancora pronto e come ripiego automatico sui telefoni senza WebGL2. I circuiti Legends vengono dopo, direttamente in 3D. L'unica cosa che poteva
+cambiare la direzione era una gara a otto auto non fluida sull'iPhone del proprietario: provata con RC9, 59,3–59,6 fotogrammi al secondo in sei gare.
 
 ## Come è fatto
 
@@ -30,7 +31,25 @@ prova a tempo, eliminazione e online restano in 2D e sono identici passo per pas
 3. **Fuori pista (Colazione):** tre secondi per rientrare, uno se si è lontani, poi si riparte dalla strada (`fuori-3d`). Oltre l'orlo della tovaglia si
    riparte subito (`bordo-3d`). Sul biliardo ci pensano le regole del gioco: sponde, buche, `box-route-cut`.
 4. **Ripartenza vicino al traguardo:** almeno 340 pixel prima della linea. Vedi "Trovato provando".
-5. **Oggetti solidi:** quelli che si vedono in 3D.
+5. **Oggetti solidi:** quelli che si vedono in 3D, ponte della colazione compreso. Vedi "Quello che si vede è quello che vale".
+6. **Appoggiati a un oggetto fermo:** da ferma un'auto sterza pochissimo. Dopo 0,2 s gira da sola verso il lato libero, o verso quello scelto da chi guida
+   (`libera`). Vale anche per la CPU.
+7. **All'ultimo giro cade qualcosa** (`pioggia`): sette mandorle sono già in strada e ne cadono undici; sul biliardo crolla una pila di dodici fiches. La
+   regola decide quando e fa il rumore, che sente solo chi è vicino. È scena: le auto le spostano e non rallentano.
+8. **L'olio e la CPU** (`schiva`). Il gioco cerca una via libera lungo una linea dritta: in curva esce di strada, non ne trova, rallenta e ci finisce dentro.
+   In 3D la CPU media e difficile cerca il varco lungo la strada. Cambia dove mira, non la macchina.
+9. **Tempi stimati nei risultati:** chi è nel canale del biliardo quando la gara finisce riceve il tempo che farebbe davvero. Prima 12–14 s di troppo.
+
+## Quello che si vede è quello che vale
+
+- **Ponte della colazione.** In 2D si sale solo con tutta l'auto entro 35 pixel dall'asse, e si cade a 44 dal cartone. In 3D pane e cartone si vedono larghi
+  56 per parte: chi stava fra 22 e 56 passava dentro. Ora si sale, si salta, si atterra e si cade secondo `PONTE.mezza` di `pista.js`. Chi prende il pane o il
+  cartone con mezza auto viene accompagnato su. Di fianco sono pareti. Chi cade scivola accanto e dopo un secondo riparte dal bivio (`ponte-3d`).
+- **Quattro ruote.** `appoggio.js` legge dal modello dove tocca terra. A terra il corpo segue il suolo sotto le ruote; in volo segue la traiettoria e si
+  raddrizza prima di toccare. Poi si alza quanto basta: nessuna ruota sta mai sotto ciò che si vede.
+- **Facce.** I modelli dello studio non hanno un verso e la scheda grafica salta le facce girate al rovescio. `strumenti/auto` le gira tutte verso l'esterno;
+  un test guarda ogni auto da otto lati.
+- **Contorno.** Ogni auto lascia il suo numero nella maschera (stencil) e il contorno si disegna solo fuori dalla propria sagoma.
 
 | | Colazione Turbo | Box di Biliardo |
 |---|---|---|
@@ -72,7 +91,8 @@ La biglia in buca è il più forte: 0,24 di livello contro 0,04 di un bonus racc
 | `palco3d/motore/` | Vale per ogni circuito: disegno, luci, telecamera, auto, effetti, cordoli, traduzione della gara (`stato.js`) |
 | `palco3d/colazione-turbo/`, `palco3d/box-di-biliardo/` | Un circuito: `pista` misure, `cordoli` bordo, `arte` tele, `mondo` forme, `mosse` animazioni, `scena` luci, `stato` eventi, `circuito` indice |
 | `palco3d/strumenti/costruisci.sh` | Fa `assets/main/palco3d/palco3d.js` (serve esbuild e three.js r170) |
-| `palco3d/strumenti/cordoli.mjs` | Fa `70a-cordoli-*.js`: gli stessi cordoli per il disegno e per la regola |
+| `palco3d/strumenti/cordoli.mjs` | Fa `70a-cordoli-*.js`: gli stessi cordoli, larghezze e posti per il disegno e per la regola |
+| `palco3d/strumenti/auto/` | Dai modelli dello studio ai file `.bin`. I modelli non stanno nel repository |
 | `assets/main/palco3d/auto/*.bin` | Le 20 vetture dello studio, circa 3.000 triangoli l'una (Tuono 6.600) |
 | `src/client/main/tracks/70-regole-3d.js`, `70b-suoni-3d.js` | Regole e suoni |
 
@@ -89,11 +109,23 @@ ai cordoli, ripartenze, e la guida cinque volte al secondo (posizione, velocità
 
 ## Peso
 
-Codice 653 KB, vetture da 88 a 230 KB. Una gara a quattro scarica circa 1,2 MB in più, a otto 1,7 MB; una gara in 2D ne scarica 27,5. La copia offline è di
-113 MB. Con otto auto: Colazione 237 chiamate e 333 mila triangoli, Biliardo 176 e 283 mila. Cambiando circuito la memoria grafica del precedente si libera
+Codice 659 KB (200 compresso), vetture da 84 a 233 KB (circa 58 compresse). Il menu scarica codice e 20 auto, 1,4 MB, prima delle immagini del Garage; dopo,
+una gara 3D scarica solo i suoi suoni. Le auto in 2D si chiedono solo se il 3D non parte o si ferma. La copia offline è di 113 MB. Con otto auto: Colazione 237 chiamate e 333 mila triangoli, Biliardo 176 e 283 mila. Cambiando circuito la memoria grafica del precedente si libera
 subito.
 
-## Prove
+## Prove di RC10
+
+- **Stessa gara in 2D fra RC9 e RC10**, stessi dadi e stessi comandi: identiche in sette prove. **Carriera:** diciannove gare registrate, tutte uguali e valide.
+- **Ruote sotto il suolo di oltre 3 centesimi d'auto**, una gara a otto: dopo un salto dal 25–30% dei fotogrammi a zero; sul ponte dal 15% a zero.
+- **Facce al rovescio** su ciò che si vede: da 3–57% a meno dell'1% per tutte le auto.
+- **Ponte:** a 35, 50 e −50 pixel dall'asse prima si veniva respinti, ora si passa; a 60 si viene accompagnati; a 72 si resta fuori.
+- **Pilota sbadato**, sette gare per circuito: ripartenze da 52 a 35 su Colazione e da 23 a 18 sul biliardo; `stuck` da 12 a 4; la sosta più lunga da 32 a 4 s.
+- **CPU a otto, Difficile:** biliardo, primo 65,7–68 s e media 70,3 (RC9 73,6); secondi persi nell'olio da 2,7 a 1,1 per auto. Colazione, primo 54–58 s, media
+  59–60, come prima. Scorciatoia chiusa: nessuno passa.
+- **Caricamento** con il server vero: prima gara 3D da 3,2 a 1,4 MB; seconda visita da 3 a 0,45 MB nel menu e niente per la gara.
+- **Non fatto:** telefoni veri con RC10, ascolto umano dei suoni nuovi.
+
+## Prove di RC8 e RC9
 
 - **Stessa gara in 2D fra RC7 e RC9**, stessi dadi e stessi comandi: posizioni identiche in sette prove (Colazione gara ed eliminazione, Box gara, prova a
   tempo ed eliminazione, Desk, Bagno).
@@ -104,7 +136,8 @@ subito.
 - **Le auto si vedono:** sul panno stacco medio 55–91 per 19 vetture su 20, Retrosprint 48. Sulla tovaglia 50–73 per 17, Volt, Titan e Metrocab 45–46 con un
   contorno più spesso.
 - **WebGL tolto a metà gara:** la stessa gara continua in 2D, con le biglie dove stavano. Senza WebGL2 il gioco lo scrive e corre in 2D.
-- **Non fatto:** telefoni veri con RC8 e RC9, ascolto umano dei suoni. Il prototipo teneva 59 fotogrammi al secondo sull'iPhone del proprietario.
+- **iPhone del proprietario con RC9**, otto auto: 59,3–59,6 fotogrammi al secondo, mai più di due oltre 40 ms per gara, qualità mai abbassata. La prima gara
+  3D ha aspettato 8 secondi, quasi tutti di rete: da qui l'ordine nuovo del caricamento.
 
 ## Trovato provando
 

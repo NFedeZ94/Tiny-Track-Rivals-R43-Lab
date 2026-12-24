@@ -53,9 +53,10 @@ with sync_playwright() as p:
         page.locator('#ttrLaunchRace').tap();page.wait_for_function('TTRDebug.getState()?.carCount>0');return choices,label
     def by_hand(page): # The browser still owes one frame: on a slow machine it comes late, and time moved before it would be lost.
         page.evaluate('__frames([])');page.wait_for_function('__queued()>0',polling=20);page.evaluate('__frames([16.7,16.7,16.7])')
-    context,page=open_page();touch=context.new_cdp_session(page)
+    context,page=open_page();touch=context.new_cdp_session(page);asked=[];page.on('request',lambda r:asked.append(r.url))
     def finger(kind,x=None,y=None): touch.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':[] if x is None else [{'x':x,'y':y,'id':0}]})
     choices,label=choose(page,0);check('Colazione Turbo is in 3D with nothing to choose and gets ready while loading',choices==2 and label=='CIRCUITO PRONTO',[choices,label])
+    flat=[u for u in asked if re.search(r'vehicles-r15/\w+_70\.webp',u)];check('A 3D race does not load the 2D cars',not flat,flat[:4])
     by_hand(page);v=page.evaluate(VIEW)
     check('The stage draws, the 2D canvas is hidden, the starting lights are there',
         v['stage']=='block' and v['game']=='hidden' and v['on'] and v['lights'] and v['data']['palco']['errore'] is None,v)
@@ -79,6 +80,7 @@ with sync_playwright() as p:
     finger('touchEnd');down=False;t=page.evaluate(VIEW)['t']
     page.evaluate("document.getElementById('palco3d').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()");page.wait_for_timeout(300)
     drive(12);v=page.evaluate(VIEW);(out/'back-to-2d.png').write_bytes(page.screenshot(type='png'))
+    check('The 2D cars are fetched only now that the stage has stopped',any(re.search(r'vehicles-r15/\w+_70\.webp',u) for u in asked))
     check('If the phone takes WebGL away the same race goes on in 2D',v['game']=='visible' and not v['on'] and v['t']>t+.8 and v['stage']!='block',v)
     finger('touchEnd');down=False;page.evaluate('__letGo()')
     page.evaluate("document.getElementById('pauseBtn').click()");page.evaluate("document.getElementById('exitRace').click()");page.wait_for_timeout(500)
