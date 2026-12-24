@@ -8,8 +8,8 @@ const C = PORTAPENNE, ux = Math.cos(CADE.verso), uz = Math.sin(CADE.verso), LIMI
 // Dove resta il barattolo una volta coricato: un cerchio che ferma le auto, come faceva quando era in piedi.
 export const CORICATO = { x: C.x + ux * (C.r + C.h / 2), z: C.z + uz * (C.r + C.h / 2), r: 1.4 };
 
-const vicino = (o, m = 0) => o.x > 28 - m && o.x < 62 + m && o.z > 34 && o.z < 52; // fin dove può finire una matita
-// Contro queste si fermano: cucitrice, nastro, tastiera, mouse. Su questi si appoggiano: i pezzi di cordolo del rettilineo, tre punti l'uno.
+const vicino = (o, m = 0) => Math.abs(o.x - C.x) < 15 + m && o.z > 34 && o.z < 52; // fin dove può finire una matita
+// Contro la tastiera si fermano. Su questi si appoggiano: i pezzi di cordolo del rettilineo, tre punti l'uno.
 export const FERMI = OGGETTI.filter(o => vicino(o));
 export const SOSTEGNI = posaCordoli().pezzi.filter(o => vicino(o, 2)).flatMap(o => [0, -.36, .36].map(d => ({ x: o.x + Math.cos(o.ry) * d,
   z: o.z - Math.sin(o.ry) * d, h: .25 })));

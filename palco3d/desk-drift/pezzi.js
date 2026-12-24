@@ -39,8 +39,9 @@ export function gomma(F, m, l, w, h, c, fascia) {
    F.da(su(m, x, -.004, 0), mattone(a, w + .035, h + .03, .1, .02, 2), fascia[0], { ao: .7 });
  fascia.slice(1).forEach((q, i) => F.da(su(m, x - a * .22 + i * a * .24, -.002, 0), mattone(a * .12, w + .05, h + .04, .03, .01, 1), q, { ao: .75 }));
 }
-export function temperino(FC, FO, m, l, w) {
- const h = w * .62, a = l / 2; FC.prisma(m, [[-a, 0], [a, 0], [a, h * .78], [a * .7, h * .82], [-a * .7, h], [-a, h]], w, bianco(.86), { ao: .55 });
+// Un temperino: acciaio, o plastica se gli si dà un colore.
+export function temperino(FC, FO, m, l, w, c = bianco(.86)) {
+ const h = w * .62, a = l / 2; FC.prisma(m, [[-a, 0], [a, 0], [a, h * .78], [a * .7, h * .82], [-a * .7, h], [-a, h]], w, c, { ao: .55 });
    FO.da(su(m, a + .003, h * .4, 0, 0, 0, -Math.PI / 2),
    new T.CircleGeometry(h * .28, 14).rotateX(-Math.PI / 2), [.03, .03, .04]);
      FC.da(su(m, 0, h * .9, 0, .16, 0, -.13), new T.BoxGeometry(l * .74, .03, w * .42), bianco(1.25)); FC.da(su(m, .02, h * .96,

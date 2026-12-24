@@ -1,7 +1,11 @@
 function contactWithProp(c,o,previous=null){
  if(!race?.regole3d)return contactWithSolid(c,o,previous);
- if(o.type==='palco-ponte')return window.TTRRegole3D.ponte.fianco(c,previous,race,resolveCarObstacle);
- const hit=contactWithSolid(c,o,previous);if(hit&&o.type!=='knife')window.TTRRegole3D.tocca(c,o,race);return hit;
+ const R=window.TTRRegole3D;if(o.type==='palco-ponte')return R.ponte.fianco(c,previous,race,resolveCarObstacle);
+ // The rubber ramps of the desk are walls from the side and from behind; the rubber band stops who climbs them as well.
+ if(o.type==='palco-rampa'){const wall=R.di(race,'fianco')(c,resolveCarObstacle);if(wall)R.tocca(c,wall,race);return !!wall;}
+ const hit=o.type==='palco-cancello'&&c.onBridge?!!o.solid&&resolveCarObstacle(c,o)
+  :R.di(race,'urto')?.(c,o,race,SND)??contactWithSolid(c,o,previous);
+ if(hit&&o.type!=='knife')R.tocca(c,o,race);return hit;
 }
 function contactWithSolid(c,o,previous=null){
  if(isSeason())return DR.contact(c,o,resolveCarObstacle);

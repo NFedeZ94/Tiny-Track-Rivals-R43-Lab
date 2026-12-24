@@ -2,8 +2,8 @@
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { fileURLToPath } from 'node:url';
 const radice = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'); globalThis.window = globalThis;
 const gioco = f => vm.runInThisContext(fs.readFileSync(path.join(radice, f), 'utf8'), { filename: f });
-gioco('src/shared/core/engine+main+r22d/01-core.js'); for (const f of ['15-box-biliardo-track', '16-desk-drift-track']) gioco(
-  `src/shared/tracks/engine+main+r22d/${f}.js`);
+gioco('src/shared/core/engine+main+r22d/01-core.js'); gioco('src/shared/tracks/engine+main+r22d/15-box-biliardo-track.js');
+gioco('src/client/main/tracks/16c-desk-drift-s31.js');
 const px = v => Math.round(v * 45), n2 = v => Math.round(v * 100), tondi = l => l.map(o => [px(o.x), px(o.z), px(o.r)]);
 const righe = l => { const o = []; let r = ''; for (const q of l) { const s = `[${q.join(',')}],`; if ((r + s).length > 150) { o.push(r); r = ''; } r += s; }
   o.push(r.replace(/,$/, '')); return o.join('\n  '); };
@@ -17,11 +17,14 @@ const CIRCUITI = [{ id: 'colazione-turbo', file: '70a-cordoli-colazione.js', nom
   nota: q => `${cento(q, 'cereale')} cereali su cento` },
  { id: 'box-di-biliardo', file: '70a-cordoli-biliardo.js', nome: 'Box di Biliardo', pezzi: biliardo.posaCordoli().pezzi, cancello: [{ ...COLPO.biglia, r },
   { ...COLPO.bianca, r }], oggetti: [], altro: { pila: `[${px(PILA.x)},${px(PILA.z)},${px(PILA.r)}]` }, nota: q => `${cento(q, 'fiche')} fiches su cento` },
- // La scrivania: dove finisce il legno, dove comincia l'inchiostro, il righello [x0, x1, y, mezza larghezza, altezza dell'arco, spessore].
+ // La scrivania: dove finisce il legno, dove comincia l'inchiostro, il righello con le sue rampe [piede ovest, piede est, y, mezza larghezza, altezza, quanto
+ // è lunga la salita] e le rampe [mezza larghezza, quanto sono lunghe in tutto].
  { id: 'desk-drift', file: '70a-cordoli-scrivania.js', nome: 'Desk Drift', pezzi: scrivania.posaCordoli().pezzi, cancello: S.ELASTICO, oggetti: S.OGGETTI,
-  altro: { pila: `[${px(S.PORTAPENNE.x)},${px(S.PORTAPENNE.z)},${px(S.PORTAPENNE.r)}]`, resta: `[${px(CORICATO.x)},${px(CORICATO.z)},${px(CORICATO.r)}]`, bordo: punti(S.PIANO), lago: punti(giro(48, a => {
-    const q = S.rivaLago(a); return [S.LAGO.x + Math.cos(a) * q, S.LAGO.z + Math.sin(a) * q]; })), righello: `[${[S.PONTE.x0, S.PONTE.x1, S.PONTE.z,
-      S.PONTE.mezza, S.PONTE.alto, S.PONTE.spesso].map(v => +(v * 45).toFixed(1)).join(',')}]` }, nota: q => `${cento(q, 'graffetta')} graffette su cento` }];
+  altro: { pila: `[${px(S.PORTAPENNE.x)},${px(S.PORTAPENNE.z)},${px(S.PORTAPENNE.r)}]`, resta: `[${px(CORICATO.x)},${px(CORICATO.z)},${px(CORICATO.r)}]`,
+    bordo: punti(S.PIANO), lago: punti(giro(48, a => { const q = S.rivaLago(a); return [S.LAGO.x + Math.cos(a) * q, S.LAGO.z + Math.sin(a) * q]; })),
+    righello: `[${['x0', 'x1', 'z', 'mezza', 'alto', 'salita'].map(k => +(S.PONTE[k] * 45).toFixed(1)).join(',')}]`,
+    rampa: `[${[S.PONTE.largo, S.PONTE.salita + S.PONTE.sede].map(v => +(v * 45).toFixed(1)).join(',')}]` },
+  nota: q => `${cento(q, 'graffetta')} graffette su cento` }];
 let storto = false;
 for (const { id, file, nome, pezzi, cancello, oggetti, altro, nota } of CIRCUITI) {
  const porta = pezzi.flatMap((o, i) => o.porta ? [i] : []), testo = `/* Generato da palco3d/strumenti/cordoli.mjs: non modificare a mano.

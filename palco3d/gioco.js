@@ -43,7 +43,8 @@ async function scorta(auto) {
  const l = auto.slice(), uno = async () => { while (l.length) { await scarica(l.shift(), RADICE, versione()); M.scorta++; } };
    await Promise.all([uno(), uno()]);
 }
-// Due immagini vere, una dall'alto e una in gara, con tutti gli effetti accesi: il primo giro di compilazione si paga qui e non al via.
+// Tre immagini vere, due dall'alto e una in gara, con tutti gli effetti accesi: la compilazione si paga qui e non al via. La prima si ripete perché
+// i programmi delle ombre dipendono dalle luci, che three.js conta solo alla fine della prima immagine.
 async function riscalda(n) {
  const { app, tele } = palco, { da, stato: suo } = CIRCUITI[qui].prova, x = da.x / 45, z = da.y / 45;
  const finto = { cars: Array.from({ length: n }, (_, id) => ({ id, c: {}, rx: x + id, rz: z, ra: 0, rh: 0, sh: 0, speed: 0, sterzo: 0, deriva: 0,
@@ -51,7 +52,7 @@ async function riscalda(n) {
    olio: [{ x: x + 3, z, r: .7, fase: 0, eta: 1, resta: 5 }], scatole: [{ x: x + 5, z, fase: 0, pronta: true }], ...suo };
  finto.cars[0].preda = finto.cars[n - 1]; tele.posa(da); app.schizzi(x + 1, .5, z, 4, '#ffffff'); app.nuvola(x + 1, .2, z, 0, 0);
  tela.style.display = 'block'; tela.style.visibility = 'hidden';
- for (const pano of [1, 0]) { finto.pano = pano; palco.disegna(finto, .016, 1); await new Promise(f => setTimeout(f, 0)); }
+ for (const pano of [1, 1, 0]) { finto.pano = pano; palco.disegna(finto, .016, 1); await new Promise(f => setTimeout(f, 0)); }
  const gl = palco.R.getContext(); gl.finish?.(); tela.style.visibility = ''; tela.style.display = 'none'; app.E.azzera();
 }
 function entra(race) { gara = race; S = vuote(); medie = []; ultimo = 0; ferma = false; partenza = null; stato.nuova(race);

@@ -24,7 +24,11 @@ function ttrPalcoLoad(){return ttrPalcoScript??=new Promise((resolve,reject)=>{c
 let ttrPalcoStock=null;
 function ttrPalcoWarm(){if(!window.TTRRegole3D||navigator.connection?.saveData)return Promise.resolve();
  return ttrPalcoStock??=ttrPalcoLoad().then(P=>P.scorta([...new Set([profiles[selectedCar]?.id,...profiles.map(p=>p.id)])])).catch(()=>{ttrPalcoStock=null;});}
-async function ttrPalcoPrepare(mode,models,step){ttrPalcoReady=false;if(!ttrVista3DWanted(mode)){window.TTRPalco3D?.smonta();return false;}
+// Should the phone take WebGL away halfway, the race on the new desk goes on in 2D: its drawing is fetched along with the stage, and nobody waits for it.
+let ttrDesk2D=null;
+function ttrDesk2DLoad(){if(ttrDesk2D||selectedTrackId!=='desk-drift')return;const s=ttrDesk2D=document.createElement('script');
+ s.src='js/16d-desk-drift-s31-2d.js?v=r45crc11';s.onerror=()=>{ttrDesk2D=null;s.remove();};document.head.append(s);}
+async function ttrPalcoPrepare(mode,models,step){ttrPalcoReady=false;if(!ttrVista3DWanted(mode)){window.TTRPalco3D?.smonta();return false;}ttrDesk2DLoad();
  try{return ttrPalcoReady=await (await ttrPalcoLoad()).prepara(selectedTrackId,models,step);}catch(e){console.warn('3D view skipped:',e);return false;}}
 function ttrPalcoAttach(r,mode){if(!ttrPalcoReady||!ttrVista3DWanted(mode)||!window.TTRPalco3D?.pronto(r))return;r.regole3d=window.TTRRegole3D.crea(r,props);
  if(r.regole3d){r.palco3d=true;r.traccia3d=[];milkCerealSpills.length=0;}}
@@ -62,7 +66,7 @@ async function openCircuitLoading(mode){
  frame=requestAnimationFrame(animate);
  try{
  await paint();if(token!==loadingToken){stop();return;}
- if(mode==='career'&&racedCircuit)preparedCircuitId=null;selectCircuit(selectedTrackId);target=52;
+ if(mode==='career'&&racedCircuit)preparedCircuitId=null;selectCircuit(selectedTrackId,ttrVista3DWanted(mode));target=52;
  $('loadingMode').textContent=mode==='online'?'ONLINE · R16B.6-balance1':t(mode==='career'?'career':mode==='trial'?'timeTrial':mode==='elimination'?'elimination':'quickRace');
  $('loadingTrackIndex').textContent='· '+copy[0]+' '+String(chosen?.index||1).padStart(2,'0')+' / '+TTRCircuitCatalog.length;
  $('loadingTrackName').textContent=chosen?.name.toUpperCase()||t('trackName');

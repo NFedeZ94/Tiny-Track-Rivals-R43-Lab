@@ -16566,8 +16566,8 @@
       "source": "assets/main/palco3d/palco3d.js",
       "target": "site/assets/palco3d/palco3d.js",
       "mode": "100644",
-      "sha256": "5a0178e18c09682019f8831ba21dbc3250f651c000ec2929311d8db6634edb21",
-      "bytes": 738784
+      "sha256": "2bdd13d4a02780b2c58c232e4bea958f12e9bf6e8ca466b2bbfb11072ee4b38a",
+      "bytes": 744029
     },
     {
       "source": "assets/main/palco3d/auto/aero.bin",
@@ -16727,22 +16727,36 @@
       "source": "src/client/main/tracks/70b-suoni-3d.js",
       "target": "site/js/70b-suoni-3d.js",
       "mode": "100644",
-      "sha256": "3b016d9c1366193bb3653deabcee03b76fd6f70561d4d712af979b6c3948d696",
-      "bytes": 8087
+      "sha256": "6c9f2377354d26ef63f5746f25adb6fe48556681c3d4407b3602c7996f6c1a9c",
+      "bytes": 9134
     },
     {
       "source": "src/client/main/tracks/70a-cordoli-scrivania.js",
       "target": "site/js/70a-cordoli-scrivania.js",
       "mode": "100644",
-      "sha256": "c8888ec29c5b04b59533e4f83cdd4abc973b9f653bee8e8d7ec9d4179847a22a",
-      "bytes": 6546
+      "sha256": "1052a7174de28f7a1de930f0c91ed8fa13d108cb578bfc7faaef7d0039116c51",
+      "bytes": 6376
     },
     {
       "source": "src/client/main/tracks/70c-scrivania-3d.js",
       "target": "site/js/70c-scrivania-3d.js",
       "mode": "100644",
-      "sha256": "866260f122a8e4bb5c39a37824f0fc7bafa867f4f8a6715c9fe5c5e3233e0235",
-      "bytes": 14746
+      "sha256": "5bb49fa8a8e75a8ffd2038a9b293789c3869a310be017e3a4ef35eea494afcaa",
+      "bytes": 17057
+    },
+    {
+      "source": "src/client/main/tracks/16c-desk-drift-s31.js",
+      "target": "site/js/16c-desk-drift-s31.js",
+      "mode": "100644",
+      "sha256": "1276380e50483fbc8d3c7b1c4fb3a31af8ac7e5d94ddf8e78c7d4de59e4fb169",
+      "bytes": 19843
+    },
+    {
+      "source": "src/client/main/tracks/16d-desk-drift-s31-2d.js",
+      "target": "site/js/16d-desk-drift-s31-2d.js",
+      "mode": "100644",
+      "sha256": "a1a0323fa833be2f54e79de455527fbe09060dd5972d7e38e51e3eeebdc75632",
+      "bytes": 35440
     }
   ],
   "baselineRevision": "FASE1-race-server-modules",
