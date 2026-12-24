@@ -1,78 +1,110 @@
-# Palco 3D R1 — Colazione Turbo in 3D dentro il gioco
+# Palco 3D R2 — Colazione Turbo e Box di Biliardo in 3D dentro il gioco
 
-Stato: **in prova**, da RC8. Si sceglie in Gara veloce → Colazione Turbo → Vista. Di partenza resta la 2D.
+Stato: **in prova**, da RC8 (Colazione) e RC9 (Biliardo). Da RC9 le gare veloci su questi due circuiti sono in 3D, senza niente da scegliere.
 
-## La decisione
+## La direzione, decisa dal proprietario il 24/12/2026
 
-Il 3D **disegna la gara del gioco**, non ne corre una sua. Fisica, CPU, power-up, giri, tagli di curva, ripartenze, latte, zucchero e
-marmellata sono quelli di sempre, a 60 passi al secondo. Il palco legge la gara e la mostra. Per questo:
+Il gioco va **tutto in 3D**, senza un'opzione 2D/3D. Non si fa più grafica 2D nuova. Si portano in 3D gli altri dieci circuiti, uno alla volta, sui
+tracciati di oggi; poi Carriera, coppe, online e livree speciali passano al 3D insieme e il 2D si toglie. Fino ad allora il 2D resta per quello che non
+è ancora pronto e come ripiego automatico sui telefoni senza WebGL2. I circuiti Legends vengono dopo, direttamente in 3D. L'unica cosa che può
+cambiare la direzione è una gara a otto auto che sull'iPhone del proprietario non sia fluida nemmeno alleggerita.
+
+## Come è fatto
+
+Il 3D **disegna la gara del gioco**, non ne corre una sua. Fisica, CPU, power-up, giri, tagli di curva, ripartenze ed eventi del circuito sono quelli di
+sempre, a 60 passi al secondo. Il palco legge la gara e la mostra. Per questo:
 
 - il server non fa niente in più, e la gara online non cambia;
 - se il telefono non regge o perde WebGL, la stessa gara prosegue in 2D senza interrompersi;
-- per portare in 3D un altro circuito basta il suo aspetto: regole, CPU e diagnostica ci sono già.
+- per portare in 3D un altro circuito serve il suo aspetto: regole, CPU e diagnostica ci sono già.
 
-La prima prova (la pagina fuori dal gioco) aveva un motore proprio. Da lì venivano quattro dei cinque difetti segnalati il 24/12: valori di
-guida non calibrati, muri invisibili, strada chiusa dopo l'arancia, nessun limite di tempo fuori pista.
+## Regole di gara in più
 
-## Che cosa cambia nella gara con la vista 3D
+`src/client/main/tracks/70-regole-3d.js`. Valgono solo se esiste `race.regole3d`: gara veloce su un circuito che ha il 3D. Coppe, allenamento, Carriera,
+prova a tempo, eliminazione e online restano in 2D e sono identici passo per passo. Le differenze fra circuiti stanno nella tabella `CIRCUITI`.
 
-`src/client/main/tracks/70-regole-3d.js`. Vale solo se esiste `race.regole3d`: gara veloce, circuito supportato, vista 3D. Coppe, allenamento,
-Carriera, prova a tempo, eliminazione e online restano in 2D.
-
-1. **I cordoli si sentono.** Di striscio respingono e frenano un poco. Di petto si scavalcano: si perde velocità e il pezzo vola via per sei
-   secondi. Il taglio lo giudica il gioco, come sempre (`junction-cut`, `wide-corner`, …).
-2. **La scorciatoia si apre al secondo giro**, quando il pane atterra. Prima ci sono i crostini, e la CPU lo sa.
-3. **Fuori pista:** tre secondi per rientrare, uno se si è lontani, poi si riparte dalla strada (`fuori-3d`). Oltre l'orlo della tovaglia si
-   riparte subito (`bordo-3d`).
+1. **Cordoli bassi e radi.** Pezzi singoli, uno ogni 1,25–1,75 lunghezze d'auto, alti meno di mezza auto. Di striscio (sotto i 50 px/s verso il pezzo)
+   accompagnano e frenano appena; oltre, si scavalcano perdendo il 2,5% di velocità e il pezzo vola via per sei secondi. Il taglio di curva lo giudica
+   il gioco, come sempre.
+2. **La scorciatoia all'inizio è chiusa** e si apre con un evento che si vede e si sente. La CPU lo sa.
+3. **Fuori pista (Colazione):** tre secondi per rientrare, uno se si è lontani, poi si riparte dalla strada (`fuori-3d`). Oltre l'orlo della tovaglia si
+   riparte subito (`bordo-3d`). Sul biliardo ci pensano le regole del gioco: sponde, buche, `box-route-cut`.
 4. **Ripartenza vicino al traguardo:** almeno 340 pixel prima della linea. Vedi "Trovato provando".
 5. **Oggetti solidi:** quelli che si vedono in 3D.
+
+| | Colazione Turbo | Box di Biliardo |
+|---|---|---|
+| Cordoli | 145 pezzi: 77% cereali, poi macaron, chicchi di caffè, frutti di bosco, fettine d'arancia | 159 pezzi: 80% fiches, poi tappi, noccioline, dadi |
+| Scorciatoia chiusa da | Manca la fetta di pane: il cartone di succo è un muro e i cereali continuano davanti | La biglia 15 in bilico sulla buca d'oro |
+| Si apre | Primo a metà del secondo giro | Primo che comincia il secondo giro |
+| Come | Il pane salta dal tostapane, atterra e soffia via i cereali | La stecca colpisce la bianca, che salta la corsia, manda in buca la 15 e torna al suo posto |
+| Si sente | Molla e campanellino, tonfo e briciole | Colpo di stecca, biglia contro biglia, caduta in buca e rotolio |
+
+Prove sulla chiusura del biliardo: 228 tentativi di entrare nella buca d'oro da ogni lato dell'angolo, tirando dritto per tre secondi. Chiusa: nessuno
+entra, il più vicino resta a 89 pixel dal centro. Aperta: 221 entrano.
+
+## Box di Biliardo
+
+Tracciato, buche, stecche, triangolo, gessi, biglie e colpi di stecca sono letti dai file del gioco. In più, solo da vedere:
+
+- **Il canale.** Chi cade nella buca d'oro corre dentro la sponda nord, in un canale aperto come quello del ritorno delle biglie, e salta fuori dalla buca
+  azzurra. Dura quanto il passaggio di sempre (3,9 s). Con più auto dentro si vedono correre in fila. La telecamera le segue senza scatti.
+- **I colpi del gioco:** la stecca arriva dall'alto, prende la mira per 1,25 s e colpisce la bianca. Se passa un'auto il gioco annulla il tiro e la stecca
+  risale.
+- **Le buche sbagliate:** per 0,4 s si vede l'auto cadere, poi riparte dalla strada come prima.
+- **Frecce** d'oro e azzurre alle buche della scorciatoia: spente finché è chiusa, poi accese. Niente parole e niente marchi; i numeri sulle biglie sì.
+
+## Se qualcosa copre l'auto
+
+Chi gioca si vede anche dietro una biglia o una tazza: compare la sua sagoma nel colore della freccia. Conta solo ciò che sta almeno una lunghezza d'auto
+più vicino alla telecamera, così una sponda bassa non la accende.
+
+## Suoni
+
+`70b-suoni-3d.js`: suoni calcolati con le formule la prima volta che servono, nessun file e nessun campione di altri. `05-audio.js` li cerca lì per nome.
+La biglia in buca è il più forte: 0,24 di livello contro 0,04 di un bonus raccolto.
 
 ## File
 
 | File | Compito |
 |---|---|
-| `palco3d/gioco.js` | La porta: `window.TTRPalco3D` (prepara, passo, disegna, esci, smonta, diagnosi) |
-| `palco3d/motore/` | Disegno, luci, telecamera ad angolo fisso, auto, effetti. Vale per ogni circuito |
-| `palco3d/colazione-turbo/` | Aspetto del circuito. `stato.js` traduce la gara, sola lettura |
+| `palco3d/gioco.js` | La porta: `window.TTRPalco3D` (prepara, passo, disegna, esci, smonta, diagnosi) ed elenco dei circuiti |
+| `palco3d/motore/` | Vale per ogni circuito: disegno, luci, telecamera, auto, effetti, cordoli, traduzione della gara (`stato.js`) |
+| `palco3d/colazione-turbo/`, `palco3d/box-di-biliardo/` | Un circuito: `pista` misure, `cordoli` bordo, `arte` tele, `mondo` forme, `mosse` animazioni, `scena` luci, `stato` eventi, `circuito` indice |
 | `palco3d/strumenti/costruisci.sh` | Fa `assets/main/palco3d/palco3d.js` (serve esbuild e three.js r170) |
-| `palco3d/strumenti/cordoli.mjs` | Fa `70a-cordoli-colazione.js`: gli stessi cordoli per il disegno e per la regola |
+| `palco3d/strumenti/cordoli.mjs` | Fa `70a-cordoli-*.js`: gli stessi cordoli per il disegno e per la regola |
 | `assets/main/palco3d/auto/*.bin` | Le 20 vetture dello studio, circa 3.000 triangoli l'una (Tuono 6.600) |
-| `src/client/main/tracks/70-regole-3d.js` | Le regole qui sopra |
+| `src/client/main/tracks/70-regole-3d.js`, `70b-suoni-3d.js` | Regole e suoni |
 
-Agganci nel gioco: caricamento (`07-results-loading`), avvio (`08`), bordo (`09`), passo di gara (`10`), opzione (`11`), disegno (`13`),
-fotogrammi (`14`), diagnostica (`01-…-04`). Dopo ogni modifica in `palco3d`: `costruisci.sh`, `cordoli.mjs`, impronte in
+Agganci nel gioco: caricamento (`07-results-loading`), avvio (`08`), bordo (`01`, `09`), passo di gara (`10`), disegno (`13`), fotogrammi (`14`),
+diagnostica (`01-…-04`), CPU (`07c`: non tenta una scorciatoia chiusa). Dopo ogni modifica in `palco3d`: `costruisci.sh`, `cordoli.mjs`, impronte in
 `config/runtime-map.json`, manifesto offline. Un test se ne accorge se manca un passaggio.
 
-## Cordoli di Colazione
-
-288 pezzi sulle briciole del gioco: 80% cereali (anelli, stelle, palline di cacao, cuscinetti). Il resto: macaron alla partenza, chicchi di
-caffè nel curvone della tazza, lamponi e mirtilli alla marmellata, fette d'arancia all'arancia. Al terzo giro cadono mandorle. Mandorle e mirtilli
-sparsi sulla strada si spostano ma non rallentano: **i cereali sono cordoli, tutto il resto è scena**.
+**Per aggiungere un circuito:** una cartella in `palco3d/`, una riga in `gioco.js`, una in `cordoli.mjs`, un blocco in `CIRCUITI`.
 
 ## Diagnostica
 
-"Esporta tutte le gare" contiene `vista3D`: fotogrammi al secondo e distribuzione dei tempi, cambi di qualità, scheda grafica, chiamate e
-triangoli, colpi ai cordoli, ripartenze, e la guida cinque volte al secondo (posizione, velocità, sterzo, deriva). Niente dati personali.
+"Esporta tutte le gare" contiene `vista3D`: fotogrammi al secondo e distribuzione dei tempi, cambi di qualità, scheda grafica, chiamate e triangoli, colpi
+ai cordoli, ripartenze, e la guida cinque volte al secondo (posizione, velocità, sterzo, deriva). Niente dati personali.
 
 ## Peso
 
-Codice 621 KB, vetture da 88 a 230 KB. Una gara a quattro scarica circa 1,2 MB in più, a otto 1,6 MB; una gara in 2D ne scarica 27,5. Si
-scaricano solo se si sceglie il 3D. La copia offline passa da 110 a 113 MB.
+Codice 653 KB, vetture da 88 a 230 KB. Una gara a quattro scarica circa 1,2 MB in più, a otto 1,7 MB; una gara in 2D ne scarica 27,5. La copia offline è di
+113 MB. Con otto auto: Colazione 237 chiamate e 333 mila triangoli, Biliardo 176 e 283 mila. Cambiando circuito la memoria grafica del precedente si libera
+subito.
 
 ## Prove
 
-- **Stessa gara in 2D fra RC7 e RC8**, stessi dadi e stessi comandi: posizioni identiche in Colazione (gara, eliminazione, prova a tempo), Box,
-  Bagno, Desk. Carriera dal vivo uguale alla replica.
-- **Linea interna dell'arancia:** 2,7–3,2 s in 2D e in 3D, nessun urto.
-- **CPU in 3D:** 47 gare a 4, 6 e 8 auto, tutte le difficoltà: arrivano tutte. Tempi come in 2D a Facile e Media; a Difficile 60,1 s di media contro
-  58,2, perché al primo giro la scorciatoia è chiusa.
-- **Pilota sbadato:** 28 gare con 484 errori voluti: sempre all'arrivo, mai più di 3,1 s fuori, mai tre ripartenze di fila.
-- **Derapata:** pilota inesperto oltre 8° per il 45% del tempo, esperto per il 5–8%: come in 2D.
-- **Telecamera:** angolo fisso (48°, campo 31); in 90 s di guida sporca lo scatto massimo fra due passi è 0,16 unità, dopo una ripartenza.
-- **Le auto si vedono:** stacco medio dalla strada 50–73 per 17 vetture su 20. Volt, Titan e Metrocab, chiare come la tovaglia, 45–46 con un
+- **Stessa gara in 2D fra RC7 e RC9**, stessi dadi e stessi comandi: posizioni identiche in sette prove (Colazione gara ed eliminazione, Box gara, prova a
+  tempo ed eliminazione, Desk, Bagno).
+- **CPU sul biliardo in 3D:** tutte arrivano, nessuna ripartenza, nessuna entra al primo giro. Otto auto a Difficile: il primo arriva fra 65 e 67 s, in 2D fra
+  61 e 66. **Su Colazione:** 53–60 s a Media e Difficile, nessuna ripartenza.
+- **Pilota sbadato sul biliardo:** 7 gare e 139 errori voluti, 23 ripartenze (in 2D 29 con 134 errori); mai più di 1,7 s fuori, mai tre di fila.
+- **Telecamera:** angolo fisso (48°, campo 31). Scatto massimo fra due passi 0,18 unità dopo una ripartenza, 0,02 nel canale.
+- **Le auto si vedono:** sul panno stacco medio 55–91 per 19 vetture su 20, Retrosprint 48. Sulla tovaglia 50–73 per 17, Volt, Titan e Metrocab 45–46 con un
   contorno più spesso.
-- **WebGL tolto a metà gara:** la stessa gara continua in 2D. Senza WebGL2 il gioco lo scrive e corre in 2D.
-- **Non fatto:** telefoni veri con questa versione. Il prototipo teneva 59 fotogrammi al secondo sull'iPhone del proprietario.
+- **WebGL tolto a metà gara:** la stessa gara continua in 2D, con le biglie dove stavano. Senza WebGL2 il gioco lo scrive e corre in 2D.
+- **Non fatto:** telefoni veri con RC8 e RC9, ascolto umano dei suoni. Il prototipo teneva 59 fotogrammi al secondo sull'iPhone del proprietario.
 
 ## Trovato provando
 
@@ -80,9 +112,10 @@ scaricano solo se si sceglie il 3D. La copia offline passa da 110 a 113 MB.
   Altare no. Aggiunto, con un test che usa il vero gestore del server.
 - **Giro perso, difetto del gioco di sempre.** Dopo una ripartenza l'auto è protetta per 1,1 s e in quel tempo il traguardo non conta. A gas pieno sono
   260 pixel: chi riparte più vicino alla linea perde il giro. In 3D è corretto. In 2D no: vedi `KNOWN-ISSUES.md`.
+- **Le stesse frecce, ma sotto una biglia:** la 7 sta in mezzo alla strada e chi ci passa dietro spariva. Da qui la sagoma.
 
 ## Limiti
 
-- Solo Colazione Turbo. Le livree speciali non si vedono: l'auto ha i colori di serie.
-- Oltre i 160 caratteri restano due righe di programma grafico in `mondo.js`: spezzarle cambierebbe il testo.
+- Solo due circuiti, solo gare veloci. Le livree speciali non si vedono: l'auto ha i colori di serie.
+- Oltre i 160 caratteri restano due righe di programma grafico in `colazione-turbo/mondo.js`: spezzarle cambierebbe il testo.
 - three.js r170 è MIT: la licenza è in `assets/palco3d/LICENZA-three.txt` e in testa al file costruito. Vanno lasciate.

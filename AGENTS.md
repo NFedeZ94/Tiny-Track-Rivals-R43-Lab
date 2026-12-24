@@ -33,12 +33,14 @@ The four season track definitions are separated by track and by metadata, geomet
 
 The active clients share ordered core and RC25 style fragments and an identical R44 suffix; client-specific R44 prefixes remain separate. The build concatenates original bytes into the original CSS paths. CSS cascade, specificity, media queries, relative asset URLs, selector order, HTML links, offline manifests and the historical online client are unchanged. Fragments are not separate browser stylesheets. Never load them directly or sort rules by subject. Some sections contain historical overrides; do not remove them without visual regression testing. See `docs/CLEAN11.md`.
 
-## RC8 — 3D stage
+## RC9 — 3D stage
 
-`palco3d/` holds the sources of the 3D view (Colazione Turbo, quick races, off by default). The stage only draws: the race is the game's own, so never put
-physics, timing or CPU decisions there. The few extra rules live in `src/client/main/tracks/70-regole-3d.js` and act only when `race.regole3d` exists; 2D
-races must stay identical step by step. After any edit run `palco3d/strumenti/costruisci.sh` and `palco3d/strumenti/cordoli.mjs`, then refresh the hashes in
-`config/runtime-map.json` and the offline manifest: `tests/regole-3d.test.cjs` checks all of it. See `docs/PALCO-3D-R1.md`.
+The owner decided on 24 December 2026 that the whole game goes to 3D: no 2D/3D option, no new 2D art, one track at a time. `palco3d/` holds the sources of
+the 3D view (Colazione Turbo and Box di Biliardo, quick races only). The stage only draws: the race is the game's own, so never put physics, timing or CPU
+decisions there. The few extra rules live in `src/client/main/tracks/70-regole-3d.js` and act only when `race.regole3d` exists; 2D races must stay identical
+step by step. Kerbs are low single pieces with room between them; the shortcut starts closed and opens with something seen and heard; no words on objects.
+After any edit run `palco3d/strumenti/costruisci.sh` and `palco3d/strumenti/cordoli.mjs`, then refresh the hashes in `config/runtime-map.json` and the offline
+manifest: `tests/regole-3d.test.cjs` checks all of it. See `docs/PALCO-3D-R1.md`.
 
 ## CLEAN12 handoff
 

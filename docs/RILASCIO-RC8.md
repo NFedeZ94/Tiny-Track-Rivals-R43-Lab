@@ -1,6 +1,7 @@
 # Rilascio CLEAN RC8 su Altare (versione di prova)
 
-Stato: **pronto, non pubblicato**. Lo pubblica il proprietario cambiando il ramo su Altare; Claude non ha accesso ad Altare.
+Stato: **superato da RC9** (`docs/RILASCIO-RC9.md`), che lo contiene per intero. Lo pubblica il proprietario cambiando il ramo su Altare; Claude non ha
+accesso ad Altare.
 Contiene tutto da RC3 a RC7: chi ha ancora una versione precedente può passare direttamente a RC8.
 
 - **Ramo sorgente:** `ttr-palco-3d-rc8`, sopra `ttr-carriera-online-rc7` (`3ca7acd`). CI GitHub: vedi il numero nella scheda del progetto.
