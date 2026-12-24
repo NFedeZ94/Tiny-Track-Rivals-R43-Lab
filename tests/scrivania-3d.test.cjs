@@ -7,7 +7,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {root}=require('./shipped.cjs');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8'),T3='src/client/main/tracks/';
 function world(){
-  const w=vm.createContext({console});w.window=w;
+  const w=vm.createContext({console,TTRDeskVisuals:{drawn:0,render(){this.drawn++;},stationery:()=>'first map'}});w.window=w;
   for(const f of ['src/shared/core/engine+main+r22d/01-core.js','src/shared/tracks/engine+main+r22d/15-box-biliardo-track.js',
     'src/shared/tracks/engine+main+r22d/16-desk-drift-track.js','src/shared/tracks/main+r22d/16b-desk-drift-rules.js','src/client/main/ai/07c-race-driver-logic.js',
     ...['16c-desk-drift-s31','70a-cordoli-colazione','70a-cordoli-biliardo','70a-cordoli-scrivania','70b-suoni-3d','70c-scrivania-3d','70-regole-3d'].map(n=>T3+n+'.js')])
@@ -41,10 +41,12 @@ test('Desk Drift has two maps: the new one is the owner\'s, coordinate by coordi
   assert.match(load,/selectCircuit\(selectedTrackId,ttrVista3DWanted\(mode\)\)/);assert.match(init,/selectCircuit\(selectedTrackId,ttrPalcoReady&&ttrVista3DWanted\(mode\)\)/);
   assert.match(read(F+'12-showroom-ui-and-camera.jsfrag'),/function selectCircuit\(id,seen3D=false\)/);assert.match(init,/selectCircuit\(pending\.track\)/,'recorded races: old map');
 });
-test('should WebGL go away halfway, the 2D drawing is the one of the new map, and it goes away with the race',()=>{
-  const {w,S}=world(),old={TTRDeskVisuals:{a:1},TTRCircuitVisuals:{b:1},TTREnvironmentEvents:{c:1}},dress={TTRDeskVisuals:{},TTRCircuitVisuals:{},TTREnvironmentEvents:{}};
-  Object.assign(w,old);S.mappa(true);S.veste(true);assert.equal(w.TTRDeskVisuals,old.TTRDeskVisuals,'not there yet: nothing changes');
-  w.TTRDeskS31Veste=dress;S.veste(true);S.veste(true);for(const k in dress)assert.equal(w[k],dress[k]);S.mappa(false);for(const k in old)assert.equal(w[k],old[k]);
+test('a 3D race does not draw the first map under the new objects; should WebGL go away halfway, the 2D drawing is the one of the new map',()=>{
+  const {w,S}=world(),first=w.TTRDeskVisuals,old={TTRCircuitVisuals:{b:1},TTREnvironmentEvents:{c:1}},dress={TTRDeskVisuals:{},TTRCircuitVisuals:{},TTREnvironmentEvents:{}};
+  Object.assign(w,old);S.mappa(true);const quiet=w.TTRDeskVisuals;quiet.render();assert.equal(first.drawn,0);assert.equal(quiet.stationery(),'first map');
+  S.veste(true);assert.equal(w.TTRDeskVisuals,quiet,'not there yet: nothing changes');
+  w.TTRDeskS31Veste=dress;S.veste(true);S.veste(true);for(const k in dress)assert.equal(w[k],dress[k]);
+  S.mappa(false);assert.equal(w.TTRDeskVisuals,first);for(const k in old)assert.equal(w[k],old[k]);
 });
 test('the desk has the 3D rules; the pen caps, erasers and pencils of the game stay where they are, the painted clips go',()=>{
   assert.equal(R.supportato('desk-drift'),true);

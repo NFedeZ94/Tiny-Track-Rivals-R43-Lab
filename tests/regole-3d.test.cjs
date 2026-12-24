@@ -4,14 +4,14 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const crypto=require('node:crypto'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {execFileSync}=require('node:child_process');
-const {root,shipped}=require('./shipped.cjs');
+const {root,run,shipped}=require('./shipped.cjs');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const CORE='src/shared/core/engine+main+r22d/01-core.js',BOX='src/shared/tracks/engine+main+r22d/15-box-biliardo-track.js',
   DESK='src/shared/tracks/engine+main+r22d/16-desk-drift-track.js',T3='src/client/main/tracks/';
 function world(){
   const w=vm.createContext({console});w.window=w;
-  for(const f of [CORE,BOX,DESK,T3+'70a-cordoli-colazione.js',T3+'70a-cordoli-biliardo.js',T3+'70a-cordoli-scrivania.js',T3+'70b-suoni-3d.js',T3+'70c-scrivania-3d.js',
-    T3+'70-regole-3d.js'])vm.runInContext(read(f),w,{filename:f});
+  for(const f of [CORE,BOX,DESK,'src/shared/tracks/main+r22d/16b-desk-drift-rules.js',...['16c-desk-drift-s31','70a-cordoli-colazione','70a-cordoli-biliardo',
+    '70a-cordoli-scrivania','70b-suoni-3d','70c-scrivania-3d','70-regole-3d'].map(n=>T3+n+'.js')])vm.runInContext(read(f),w,{filename:f});
   return {K:w.TTRCore,B:w.TTRBoxTrack,R:w.TTRRegole3D,S:w.TTRSuoni3D,D:w.TTRCordoli3D['colazione-turbo'],F:w.TTRCordoli3D['box-di-biliardo']};
 }
 const {K,B,R,S,D,F}=world();
@@ -251,6 +251,20 @@ test('quick races on the tracks that have it are in 3D, with nothing to choose; 
   for(const id of ['box-di-biliardo','desk-drift'])assert.equal(wanted({selectedTrackId:id})('race'),true,id);assert.equal(wanted({selectedTrackId:'bagno-sprint'})('race'),false);
   assert.equal(wanted({TTRModeConfigs:{race:{vista:'2d'}}})('race'),false,'only tests ask for 2D');
 });
+test('the camera comes all the way down to the cars first; only then the lights and the countdown start',async()=>{
+  const {creaStato}=await import('../palco3d/motore/stato.js'),me=car({done:false,speed:0}),heard=[];
+  const race={mode:'race',trackId:'colazione-turbo',time:0,countdown:3,intro3d:2.8,paused:false,finished:false,cars:[me],player:me,pickups:[],oils:[],startGreenUntil:0};
+  const step=run(shipped('main','10-simulation-and-track-catalog','update'),{race,clock:0,innerWidth:900,innerHeight:400,onlineSession:null,syncAudio(){},
+    SND:{sfx:n=>heard.push(n)},ttrRaceTiming:{advanceCountdown(dt){race.countdown-=dt;}}});
+  const view=creaStato({terreno:()=>0,stato:{nuova(){},quadro(){},quota:()=>0}}),pan=[];let waited=0;
+  assert.equal(view.quadro(race,c=>c,0).pano,1,'the whole track is seen first');
+  while(race.countdown===3&&waited<600){const g=view.quadro(race,c=>c,1/60);pan.push(g.pano);if(race.intro3d>0){assert.equal(g.via,null,'no light yet');assert.deepEqual(heard,[]);}step(1/60);waited++;}
+  assert.ok(waited>150&&waited<200,`${waited} steps`);for(let i=1;i<pan.length;i++)assert.ok(pan[i]<=pan[i-1]);assert.equal(pan.at(-1),0);assert.equal(pan.at(-8),0,'it is already still');
+  assert.deepEqual(heard,['count'],'the first beep is the one of the first light');assert.equal(view.quadro(race,c=>c,1/60).pano,0);assert.ok(view.quadro(race,c=>c,1/60).via>2.9);
+  // without the stage nothing waits, and who asked the phone for less motion starts next to the cars
+  const attach=shipped('main','07-results-loading','ttrPalcoAttach');assert.match(attach,/prefers-reduced-motion:reduce\)'\)\.matches\?0:PALCO_INTRO/);
+  assert.match(shipped('main','13-race-rendering','renderPalco3D'),/const lights=!\(race\.intro3d>0\)&&/);
+});
 test('the real server hands out every file of the 3D stage, and the offline copy has them too',async()=>{
   // The first build was refused by the server: it answers 404 to every file type it does not know, and .bin was one of them.
   const http=require('node:http'),{staticHandler}=require('../src/runtime-root/r45-real-play-static.cjs');
@@ -342,7 +356,7 @@ test('the opening screen gets its own pictures before anything is fetched for la
 });
 test('a 3D race asks for the 2D cars only if the stage cannot start or stops',()=>{
   const text=read('src/client/main/core/06-game-legacy/07-results-loading.jsfrag'),load=text.slice(text.indexOf('async function openCircuitLoading('),text.indexOf('let offlineGridCursor'));assert.match(load,/cars2D=ttrVista3DWanted\(mode\)\?vista3D\.then\(ok=>ok\|\|art\(\)\):art\(\)/);assert.match(load,/Promise\.all\(\[cars2D,/);
-  assert.equal((load.match(/ensureRaceReady/g)||[]).length,1);assert.match(shipped('main','13-race-rendering','renderPalco3D'),/if\(fail\)\{[^\n]*ensureRaceReady\(race\.cars\.map\(c=>c\.profile\.id\)\)/);
+  assert.equal((load.match(/ensureRaceReady/g)||[]).length,1);assert.match(shipped('main','13-race-rendering','renderPalco3D'),/if\(fail\)\{[\s\S]{0,240}?ensureRaceReady\(race\.cars\.map\(c=>c\.profile\.id\)\)/);
 });
 test('without the 3D rules the race code takes the old path',()=>{
   const sim=read('src/client/main/core/06-game-legacy/10-simulation-and-track-catalog.jsfrag');

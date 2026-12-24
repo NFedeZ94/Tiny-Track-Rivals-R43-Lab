@@ -1,6 +1,7 @@
 function update(dt,refreshHud=true){clock+=dt;if(!race)return;if(race.mode==='online')return;if(race.paused||race.finished||innerHeight>innerWidth){syncAudio();return;}
  if(race.mode==='elimination'&&eliminationEndPoint(dt)){syncAudio();return;}
  if(race.mode==='online'&&onlineSession?.host&&!onlineSession.allLoaded){syncAudio();return;}
+ if(race.intro3d>0){race.intro3d=Math.max(0,race.intro3d-dt);if(!race.intro3d)SND.sfx('count');syncAudio();return;}
  if(race.countdown>0){ttrRaceTiming.advanceCountdown(dt);syncAudio();return;}
  ttrRaceTiming.advanceLiveFrame(dt);
  if(race.regole3d)window.TTRRegole3D.passo(race,SND);

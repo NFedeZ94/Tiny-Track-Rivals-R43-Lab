@@ -1,4 +1,4 @@
-/* Palco 3D di Tiny Track Rivals. Contiene three.js r170 (MIT). Sorgenti: 9f4531ee43882b5b064d142bac1e050e759476fe9a5e6870fab955fec624034b */
+/* Palco 3D di Tiny Track Rivals. Contiene three.js r170 (MIT). Sorgenti: fc811ff763eb4bbc57dab4cd0eb856af02b724bea95d08bc248bc3d833b7d812 */
 (()=>{/**
  * @license
  * Copyright 2010-2024 Three.js Authors
@@ -6579,22 +6579,22 @@ I,N,B,D,F])_e?.dispose();c.dispose(),c.forceContextLoss()}}}var Um=globalThis.TT
 i=null;function r(o){i=o;let l=yr(1+Math.floor((o.time||0)*997)+o.cars.length*13);Object.assign(t,{aperta:!0,mossa:1,avanzata:0,pano:1,partita:!1,t:0}),
 t.io=Math.max(0,o.cars.indexOf(o.player)),t.cordoli.length=0,t.cars=o.cars.map((c,h)=>({id:h,modello:c.profile.id,c,rx:c.x/45,rz:c.y/45,ra:c.a,rh:0,vz:0,
 sh:0,sv:0,prima:{},lungo:(c.length||45)/45,deriva:0,speed:0,sterzo:0})),e.nuova(t,o,l)}function a(o,l,c){o!==i&&r(o),t.t+=c,t.partita=o.countdown<=0;let h=o.
-regole3d,u=o.player;t.primo=Math.max(...o.cars.map(p=>Um.racePosition(p))),t.avanzata=Re((u.done?3:Um.racePosition(u))/3,0,1),t.via=o.countdown>0?o.countdown:
-performance.now()<(o.startGreenUntil||0)?0:null;let d=o.finished||u.done?null:o.countdown>0?me((o.countdown-.55)/2.45):0;d!=null?(t.pano=d,t.fineDa=0):
-(t.fineDa=(t.fineDa||0)+c,t.pano=me((t.fineDa-.5)/3.2)),t.aperta=h?h.aperto:!0,t.mossa=h?h.mossa==null?null:Re((o.time-h.mossa)/h.durata,0,1):1,e.quadro(
-t,o,c),o.cars.forEach((p,m)=>s(t.cars[m],p,l(p),c));for(let p of t.cars){let m=p.c.claw>0&&p.c.clawTarget;p.preda=m?t.cars[o.cars.indexOf(m)]:null}c>0&&
-e.mobili?.(t,Math.min(c,.05)),t.olio=o.oils.filter(p=>p.owner!==-1).slice(-14).map(p=>(p.nata3d??(p.nata3d=o.time),{x:p.x/45,z:p.y/45,r:p.r/45,fase:p.
-phase||0,resta:Math.max(0,p.t),eta:o.time-p.nata3d+.02,...e.olio?.(p,t)})),t.scatole=o.pickups.map(p=>({x:p.x/45,z:p.y/45,fase:p.phase||0,pronta:!(p.cool>
-0)})),t.cordoli=h?h.colpi.splice(0):[];for(let p of t.cordoli){let m=t.cars[p.auto];m&&!p.struscia&&(m.sv=Math.max(m.sv,1.2+1.1*Re(p.forza/260,0,1)),m.
-scossa=.22,m.latoScossa=p.lato)}return t}function s(o,l,c,h){let u=c.x/45,d=c.y/45,p=o.prima,m=l.jumpTotal||1.13,g=c.jump>0;Object.assign(o,{rx:u,rz:d,
-ra:c.a,speed:l.speed,sterzo:l.steer||0,grazia:l.respawnGrace||0,turbo:l.boost||0,via:!!l.eliminated,aria:g,inAlto:g,cade:!1,dentro:!1,sotto:!1,appoggiata:!1,
-lama:!1,pend:null,piega:0});let f=-Math.sin(l.a)*(l.skidVX||0)+Math.cos(l.a)*(l.skidVY||0);o.vxu=(Math.cos(l.a)*l.speed+(l.hitVX||0)+(l.skidVX||0))/45,
-o.vzu=(Math.sin(l.a)*l.speed+(l.hitVY||0)+(l.skidVY||0))/45,o.deriva=Math.abs(Math.atan2(f,Math.max(60,Math.abs(l.speed))));let v=n.terreno(u,d),x={vola:g,
-tot:m,u:g?Re(1-c.jump/m,0,1):0,terra:v};o.volo=x.u,o.durataVolo=m;let y=e.quota(o,l,c,x,t),_=!g&&!o.inAlto&&!o.cade&&!o.dentro,b=Math.hypot(u-(p.x??u),
-d-(p.z??d))>1.5;p.x=u,p.z=d,_&&p.libera&&!b&&y<o.rh-o.sh-.001?(o.giu=(o.giu||0)+xr*h,y=Math.max(y,o.rh-o.sh-o.giu*h)):o.giu=0,p.libera=_,o.sv-=20*h,o.
-sh=Math.max(0,o.sh+o.sv*h),o.sh<=0&&(o.sv=Math.max(0,o.sv)),_&&(y+=o.sh),o.scossa=Math.max(0,(o.scossa||0)-h),o.scuote=o.scossa>0?Math.sin(t.t*46)*.13*
-o.scossa/.22:0;let M=h>0?Re((y-o.rh)/h,-9,9):0;o.vz=fe(o.vz,M,.4),o.aTerra=_,o.pend??(o.pend=g?o.vz>0?Math.min(.34,o.vz*.05):Math.max(-.24,o.vz*.045)*
-me((y-v-.12)/.9):0),o.atterra=p.aria&&!o.aria,o.rh=y,p.lama=o.lama,p.aria=o.aria}return{g:t,nuova:r,quadro:a}}function $r(n,{punti:e=1400,chiuso:t=!0}={}){let i=n.length,r=t?i:i-1,a=(_,b)=>n[t?hi(_,i):Re(_,0,i-1)][b],s=(_,b,M,S,T)=>.5*(2*b+(M-_)*T+(2*_-5*b+4*M-
+regole3d,u=o.player;t.primo=Math.max(...o.cars.map(p=>Um.racePosition(p))),t.avanzata=Re((u.done?3:Um.racePosition(u))/3,0,1),t.via=o.intro3d>0?null:o.
+countdown>0?o.countdown:performance.now()<(o.startGreenUntil||0)?0:null;let d=o.finished||u.done?null:o.intro3d>0?me((o.intro3d-.15)/2.45):0;d!=null?(t.
+pano=d,t.fineDa=0):(t.fineDa=(t.fineDa||0)+c,t.pano=me((t.fineDa-.5)/3.2)),t.aperta=h?h.aperto:!0,t.mossa=h?h.mossa==null?null:Re((o.time-h.mossa)/h.durata,
+0,1):1,e.quadro(t,o,c),o.cars.forEach((p,m)=>s(t.cars[m],p,l(p),c));for(let p of t.cars){let m=p.c.claw>0&&p.c.clawTarget;p.preda=m?t.cars[o.cars.indexOf(
+m)]:null}c>0&&e.mobili?.(t,Math.min(c,.05)),t.olio=o.oils.filter(p=>p.owner!==-1).slice(-14).map(p=>(p.nata3d??(p.nata3d=o.time),{x:p.x/45,z:p.y/45,r:p.
+r/45,fase:p.phase||0,resta:Math.max(0,p.t),eta:o.time-p.nata3d+.02,...e.olio?.(p,t)})),t.scatole=o.pickups.map(p=>({x:p.x/45,z:p.y/45,fase:p.phase||0,
+pronta:!(p.cool>0)})),t.cordoli=h?h.colpi.splice(0):[];for(let p of t.cordoli){let m=t.cars[p.auto];m&&!p.struscia&&(m.sv=Math.max(m.sv,1.2+1.1*Re(p.forza/
+260,0,1)),m.scossa=.22,m.latoScossa=p.lato)}return t}function s(o,l,c,h){let u=c.x/45,d=c.y/45,p=o.prima,m=l.jumpTotal||1.13,g=c.jump>0;Object.assign(
+o,{rx:u,rz:d,ra:c.a,speed:l.speed,sterzo:l.steer||0,grazia:l.respawnGrace||0,turbo:l.boost||0,via:!!l.eliminated,aria:g,inAlto:g,cade:!1,dentro:!1,sotto:!1,
+appoggiata:!1,lama:!1,pend:null,piega:0});let f=-Math.sin(l.a)*(l.skidVX||0)+Math.cos(l.a)*(l.skidVY||0);o.vxu=(Math.cos(l.a)*l.speed+(l.hitVX||0)+(l.
+skidVX||0))/45,o.vzu=(Math.sin(l.a)*l.speed+(l.hitVY||0)+(l.skidVY||0))/45,o.deriva=Math.abs(Math.atan2(f,Math.max(60,Math.abs(l.speed))));let v=n.terreno(
+u,d),x={vola:g,tot:m,u:g?Re(1-c.jump/m,0,1):0,terra:v};o.volo=x.u,o.durataVolo=m;let y=e.quota(o,l,c,x,t),_=!g&&!o.inAlto&&!o.cade&&!o.dentro,b=Math.hypot(
+u-(p.x??u),d-(p.z??d))>1.5;p.x=u,p.z=d,_&&p.libera&&!b&&y<o.rh-o.sh-.001?(o.giu=(o.giu||0)+xr*h,y=Math.max(y,o.rh-o.sh-o.giu*h)):o.giu=0,p.libera=_,o.
+sv-=20*h,o.sh=Math.max(0,o.sh+o.sv*h),o.sh<=0&&(o.sv=Math.max(0,o.sv)),_&&(y+=o.sh),o.scossa=Math.max(0,(o.scossa||0)-h),o.scuote=o.scossa>0?Math.sin(
+t.t*46)*.13*o.scossa/.22:0;let M=h>0?Re((y-o.rh)/h,-9,9):0;o.vz=fe(o.vz,M,.4),o.aTerra=_,o.pend??(o.pend=g?o.vz>0?Math.min(.34,o.vz*.05):Math.max(-.24,
+o.vz*.045)*me((y-v-.12)/.9):0),o.atterra=p.aria&&!o.aria,o.rh=y,p.lama=o.lama,p.aria=o.aria}return{g:t,nuova:r,quadro:a}}function $r(n,{punti:e=1400,chiuso:t=!0}={}){let i=n.length,r=t?i:i-1,a=(_,b)=>n[t?hi(_,i):Re(_,0,i-1)][b],s=(_,b,M,S,T)=>.5*(2*b+(M-_)*T+(2*_-5*b+4*M-
 S)*T*T+(3*b-_-3*M+S)*T*T*T),o=(_,b)=>{let M=Math.floor(_),S=_-M;return s(a(M-1,b),a(M,b),a(M+1,b),a(M+2,b),S)},l=[];for(let _=0;_<r;_++)for(let b=0;b<
 12;b++){let M=_+b/12;l.push({f:M,x:o(M,0),z:o(M,1),w:o(M,2)})}t||l.push({f:r,x:n[i-1][0],z:n[i-1][1],w:n[i-1][2]});let c=l.length,h=[0],u=t?c:c-1;for(let _=1;_<=
 u;_++){let b=l[_-1],M=l[_%c];h.push(h[_-1]+Math.hypot(M.x-b.x,M.z-b.z))}let d=h.at(-1),p=e,m=[],g=0;for(let _=0;_<p;_++){let b=t?d*_/p:d*_/(p-1);for(;g<

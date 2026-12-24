@@ -7,7 +7,7 @@ function TTRDrawSelectedTrack(canvas,c,loading=false,thumbnail=false){
  if(c?.id==='giardino-mini-gp'){const T=GardenTrack;window.TTRMinimapVisuals.drawTrackPreview(canvas,{points:T.points,point:T.point,tangent:T.tangent,theme:loading?'plain':'garden',shortcuts:T.shortcuts.map(s=>s.s),pickups:T.pickupPhases.map(T.point),selection:!loading,thumbnail:!loading&&thumbnail});return;}
  const bath=c?.id==='bagno-sprint',desk=c?.id==='desk-drift'||c?.id==='garage-grid';
  // The card shows the map that will be raced: quick races are seen in 3D, on the new one.
- const seen3D=activeTrackMode==='race'&&TTRModeConfigs.race.vista!=='2d'&&!r28Cup&&!r24Training;
+ const seen3D=ttrVista3DWanted(activeTrackMode,c?.id);
  const T=bath?Bath:c?.id==='garage-grid'?Garage:loading?window.TTRDeskTrack:window.TTRScrivania3D?.pista(seen3D)||Desk;
  const opts=(desk||bath)?{points:T.points,point:T.point,tangent:T.tangent,theme:loading?'plain':bath?'bath':c?.id==='garage-grid'?'garage':'desk',shortcuts:[T.shortcutSamples],pickups:loading||bath?T.pickupPhases.slice(0,bath?Math.min(T.pickupPhases.length,Math.max(3,pickupCount(T.length/155))):3).map(T.point):[]}:box?{points:B.points,point:B.point,tangent:B.tangent,theme:loading?'plain':'billiard',pickups:loading?B.pickupPhases.map(B.point):[],pockets:loading?[B.entryPocket,B.exitPocket]:B.pockets}:{points:breakfastPoints,point:Base.trackPoint,tangent:Base.tangent,theme:loading?'plain':'breakfast',pickups:loading?Base.pickupSegments.slice(0,2).map(Base.trackPoint):[],shortcuts:loading?[Base.shortcutSamples]:[]};
  window.TTRMinimapVisuals.drawTrackPreview(canvas,{...opts,selection:!loading,thumbnail:!loading&&thumbnail});

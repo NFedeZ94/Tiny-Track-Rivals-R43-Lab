@@ -27,7 +27,7 @@ function renderPalco3D(){
    props.push(...keep);}
   return false;}
  sw=innerWidth;sh=innerHeight;canvas.style.visibility='hidden';
- const lights=race.countdown>0||performance.now()<(race.startGreenUntil||0);
+ const lights=!(race.intro3d>0)&&(race.countdown>0||performance.now()<(race.startGreenUntil||0));
  if(lights){
   const h=Math.min(sh,170),ratio=Math.min(2,devicePixelRatio||1);
   if(!ttrPalcoLights){ttrPalcoLights=document.createElement('canvas');ttrPalcoLights.id='palcoLuci';canvas.after(ttrPalcoLights);

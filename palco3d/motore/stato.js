@@ -19,8 +19,9 @@ export function creaStato(C) {
  function quadro(race, visto, dt) {
   if (race !== gara) nuova(race); g.t += dt; g.partita = race.countdown <= 0; const R = race.regole3d, io = race.player;
   g.primo = Math.max(...race.cars.map(c => K.racePosition(c))); g.avanzata = clamp((io.done ? 3 : K.racePosition(io)) / 3, 0, 1);
-    g.via = race.countdown > 0 ? race.countdown : performance.now() < (race.startGreenUntil || 0) ? 0 : null;
-  const pano = race.finished || io.done ? null : race.countdown > 0 ? smooth((race.countdown - .55) / 2.45) : 0; if (pano != null) { g.pano = pano;
+    g.via = race.intro3d > 0 ? null : race.countdown > 0 ? race.countdown : performance.now() < (race.startGreenUntil || 0) ? 0 : null;
+  // Al via si parte dall'alto e si scende sulle auto mentre la gara aspetta (`intro3d`, in secondi): quando si accende la prima luce la telecamera è ferma.
+  const pano = race.finished || io.done ? null : race.intro3d > 0 ? smooth((race.intro3d - .15) / 2.45) : 0; if (pano != null) { g.pano = pano;
     g.fineDa = 0; } else { g.fineDa = (g.fineDa || 0) + dt; g.pano = smooth((g.fineDa - .5) / 3.2); }
   // La scorciatoia: `aperta` lo dice la regola di gara, `mossa` va da 0 a 1 mentre si apre (null finché non comincia).
   g.aperta = R ? R.aperto : true; g.mossa = !R ? 1 : R.mossa == null ? null : clamp((race.time - R.mossa) / R.durata, 0, 1);
