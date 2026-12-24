@@ -69,7 +69,7 @@ function render(){if(race?.palco3d){if(palcoRender())return;}else if(canvas.styl
  const celebrationWinner=celebrating?visualRaceCars.find(c=>c.id===race.elim.winner):null;
  const elevated=c=>(isBreakfast()&&race.mode!=='online'&&(c.breakfastAbove||Base.breakfastVisualAbove(c)))||(c.onBridge&&!(circuitId==='playroom-panic'))||c.jump>0||c.rampEntryVisual||c.bridgeExitVisual>0||(isDesk()&&!isBath()&&DR.renderRampPose(c).above);
  const drawGhost=()=>{if(!ghostCar||!visibleProp(ghostCar))return;g.save();g.globalAlpha=.35;carSprite(g,ghostCar);g.restore();};
- props.filter(o=>(o.type==='orange_bump'||o.type==='orange')&&visibleProp(o)).forEach(o=>drawRaceProp(g,o));
+ props.filter(o=>(o.type==='orange_bump'||o.type==='orange')&&visibleProp(o)).forEach(o=>drawRaceProp(g,o));if(race.palco)palcoDiscs(g,visibleProp);
  // FIX72: breakfast has no traversable underpass. Draw its baked ramp before ALL cars, including failed approaches.
  if((isBreakfast()||isGarden()||isMarket()||isSeason()&&circuitId!=='playroom-panic')&&viewRight>viewLeft&&viewBottom>viewTop)drawTrackBacking(g,bridgeLayer,viewLeft,viewTop,viewRight-viewLeft,viewBottom-viewTop);
  if(isGarden()){window.TTREnvironmentEvents.draw(g,race.environmentEvents);props.filter(o=>['shard','pebble','leaf'].includes(o.gardenObject)&&visibleProp(o)).forEach(o=>drawRaceProp(g,o));}

@@ -29,7 +29,7 @@ async function palcoPrepare(mode,models,step){
 }
 // The race as the stage must see it: rivals are drawn a moment in the past, so what surrounds them (falls, bridges, shortcut) is shown at that same moment.
 function palcoView(r){
- const shown=['onBridge','jump','jumpTotal','boost','boxTransit','boxEntryPose','tableFalling','bridgeFalling','oilSpin'],cars=new Map();
+ const shown=['x','y','a','speed','onBridge','jump','jumpTotal','boost','boxTransit','boxEntryPose','tableFalling','bridgeFalling','oilSpin'],cars=new Map();
  for(const c of r.cars){const o={};for(const k of shown)o[k]={get:()=>c.netRender?.[k]??c[k]};
   o.clawTarget={get:()=>c.clawTarget?cars.get(c.clawTarget):null};o.d4={get:()=>palcoHop(c)};cars.set(c,Object.create(c,o));}
  return Object.create(r,{cars:{value:[...cars.values()]},player:{get:()=>cars.get(r.palco.watched||r.player)},time:{get:()=>r.palco.time??r.time}});
@@ -37,12 +37,20 @@ function palcoView(r){
 function palcoAttach(r,mode){
  if(!palcoWanted(mode))return;
  r.regole3d=window.TTRRegole3D.crea(r,props);if(!r.regole3d)return;
- r.palco={time:null,offset:null,start:null,seq:0,waiting:[],near:null,last:{},debt:0};r.intro3d=PALCO_INTRO;
+ r.palco={time:null,offset:null,start:null,seq:0,waiting:[],near:null,last:{},ahead:[],told:0};r.intro3d=PALCO_INTRO;
  r.calmo3d=matchMedia('(prefers-reduced-motion:reduce)').matches;
  if(palcoReady&&window.TTRPalco3D?.pronto(r)){r.palco3d=true;r.traccia3d=[];milkCerealSpills.length=0;}else if(isDesk())void palcoDesk2D?.then(palcoIn2D);
 }
 // Without the stage the same race goes on in 2D. The new desk has a 2D drawing of its own.
 function palcoIn2D(){if(!race?.regole3d||race.palco3d)return;if(race.trackId==='desk-drift')window.TTRScrivania3D.veste(true);palcoRepaint();}
+// What the server holds solid and the 2D pictures do not have is shown as a plain disc: better a rough shape than a wall nobody sees.
+// The pictures of the desk have every object of the map already.
+function palcoDiscs(ctx,seen){
+ for(const o of props){if(!o.solid||!/^palco-(3d|cancello|pila)$/.test(o.type)||race.trackId==='desk-drift'&&o.type==='palco-3d'||!seen(o))continue;
+  ctx.save();ctx.translate(o.x,o.y);ctx.fillStyle='rgba(19,26,51,.28)';ctx.beginPath();ctx.ellipse(o.r*.1,o.r*.2,o.r,o.r*.95,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=o.type==='palco-cancello'?'#f2b33d':'#efe3cd';ctx.strokeStyle='#131a33';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,o.r,0,Math.PI*2);
+  ctx.fill();ctx.stroke();ctx.restore();}
+}
 function palcoRepaint(){const keep=props.slice();worldInit();props.length=0;props.push(...keep);}
 
 // The hop over the mouse cable. One state with the car in the air is enough to know the whole arc; the car of the player hops at once, by itself.
@@ -71,9 +79,11 @@ function palcoFollow(state){
  // the oil keeps the moment it was dropped, or it would open again at every state
  for(const o of race.oils){const old=q.oils?.find(p=>p.x===o.x&&p.y===o.y&&p.owner===o.owner);if(old)o.nata3d=old.nata3d;}q.oils=race.oils;
 }
-function palcoKerb([,car,piece,force,side,brush,vx,vz],mine){
- const R=race.regole3d,q=race.palco;if(mine&&performance.now()-(q.last[piece]??-1e9)<1200)return; // already felt, a moment before the server said it
- if(mine){q.last[piece]=performance.now();race.cordoliMiei=(race.cordoliMiei||0)+1;SND.sfx(window.TTRRegole3D.rumore(race.trackId,!!brush));}
+function palcoKerb([seq,car,piece,force,side,brush,vx,vz],mine){
+ const R=race.regole3d,q=race.palco,now=performance.now();
+ // Already felt a moment before the server said it: how long before is what the report calls `anticipoMs`.
+ if(mine&&now-(q.last[piece]??-1e9)<1200){if(seq&&q.ahead.length<400)q.ahead.push(now-q.last[piece]);return;}
+ if(mine){q.last[piece]=now;if(seq)q.told++;race.cordoliMiei=(race.cordoliMiei||0)+1;SND.sfx(window.TTRRegole3D.rumore(race.trackId,!!brush));}
  if(!brush)R.via[piece]=race.time+window.TTRRegole3D.VIA;
  if(R.colpi.length<64)R.colpi.push({auto:car,pezzo:piece,forza:force,lato:side,struscia:!!brush,vx,vz});
 }
@@ -123,5 +133,14 @@ function palcoRender(){
   race.r45SkidCue=performance.now();SND.sfx('r45Skid');}
  if(clock>lastHint&&lastHint!==0){$('hint').classList.remove('show');lastHint=0;}
  return true;
+}
+// In the report of the race: what the stage has measured, and how the kerbs of one's own car arrived.
+function palcoReport(session){
+ if(!session?.palco)return session?.vista3D??null;
+ const q=session.palco,a=q.ahead.slice().sort((x,y)=>x-y),at=k=>a.length?Math.round(a[Math.floor((a.length-1)*k)]):null;
+ return session.vista3D={inVista:!!session.palco3d,palco:window.TTRPalco3D?.diagnosi()??null,
+  cordoli:{delGiocatore:session.cordoliMiei||0,primaIlTelefono:a.length,anticipoMs:{mediana:at(.5),p95:at(.95)},primaIlServer:q.told},
+  scorciatoiaAperta:session.regole3d?.aperto??null,ripartenzeGiocatore:session.player?.shortcutRespawns||0,
+  tracciaColonne:['t','x','y','velocita','sterzo','derivaGradi','giro'],traccia:session.traccia3d||[]};
 }
 function leavePalco(){window.TTRPalco3D?.esci();canvas.style.visibility='';palcoLights?.remove();palcoLights=null;}

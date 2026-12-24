@@ -30,7 +30,7 @@ function frame(t){
    else if(race.paused||document.hidden||innerHeight>innerWidth||race.countdown>0){perfStats=emptyPerf();perfLast=t;perfTouchAt=0;}
    if(race.finished)perfArchiveCompleted(race);
   }
- else {clock+=dt;
+ else {clock+=dt;if(canvas.style.visibility==='hidden')leavePalco();
    // Lightweight canvas-only 60fps turntable: the rest of the game stays paused while in the garage.
    if(t-lastShowroomDraw>8){lastShowroomDraw=t;
      if(!$('screen').hidden && $('menuCar'))drawShowroom($('menuCar'),selectedCar,'menu');
