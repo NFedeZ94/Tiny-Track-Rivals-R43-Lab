@@ -97,7 +97,7 @@ module.exports = function createRaceLifecycle(serviceContext) {
           r.capacity,
           (0, serviceContext.eventClock)()
         );
-      r.sim = (0, serviceContext.factory)({
+      const config = {
         track: r.track,
         capacity: r.capacity,
         members: (0, serviceContext.members)(r),
@@ -106,7 +106,8 @@ module.exports = function createRaceLifecycle(serviceContext) {
         cpuDifficulty: r.cpuDifficulty,
         elimination: !!r.elimination,
         ...(r.event ? { event: serviceContext.Events.config(r.event) } : {})
-      });
+      };
+      r.sim = serviceContext.palco.start(r, config, serviceContext.factory);
       serviceContext.hostMetrics.raceInitMs += serviceContext.performance.now() - initBegan;
       r.grid = (0, serviceContext.members)(r);
       r.lastWireState = null;
@@ -160,6 +161,7 @@ module.exports = function createRaceLifecycle(serviceContext) {
         career: r.career?.config,
         engine: serviceContext.BUILD,
         elimination: !!r.elimination,
+        ...serviceContext.palco.told(r),
         ...(r.rankMatch ? { rankMatch: r.rankMatch } : {}),
         ...(r.event ? { event: serviceContext.Events.view(r.event) } : {})
       });

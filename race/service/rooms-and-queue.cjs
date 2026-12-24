@@ -5,7 +5,7 @@
 // Dependencies: ALPHABET, Automation, BUILD, Events, MAX_ACTIVE, MAX_QUEUE, MAX_ROOMS, Ranked,
 //   TRACKS, allowedCar, broadcast, chooseCandidates, counters, crypto, engineFail, error,
 //   eventClock, peers, queue, readyToRun, requireRegistered, resumeMs, rooms, send,
-//   sendDiagnostics, sessions, startQueue, voteMs.
+//   sendDiagnostics, sessions, soloPrivate, startQueue, voteMs, palco.
 module.exports = function createRoomsAndQueue(serviceContext) {
   const active = () =>
     [...serviceContext.rooms.values()].filter((r) => r.sim && !r.finished).length;
@@ -95,9 +95,13 @@ module.exports = function createRoomsAndQueue(serviceContext) {
     );
   }
 
+  // One pilot alone against the CPU, to try the connection: only in a plain private room, where nothing is won, and only if the server allows it.
+  const alone = (r) =>
+    serviceContext.soloPrivate && !r.public && !r.ranked && !r.event && !r.elimination;
+
   function allReady(r) {
     return (
-      r.players.size >= (r.career ? 1 : 2) &&
+      r.players.size >= (r.career || alone(r) ? 1 : 2) &&
       [...r.players.values()].every(
         (p) => p.ready && p.ws && (0, serviceContext.allowedCar)(p.identity, p.car)
       )
@@ -569,6 +573,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
     old.deltaSnapshots = !!p.deltaSnapshots;
     old.binarySnapshots = !!p.binarySnapshots;
     old.binaryVersion = p.binaryVersion;
+    old.palco3d = p.palco3d;
     old.lastWireTick = null;
     old.lastResyncAt = 0;
     old.windowAt = p.windowAt;
@@ -590,6 +595,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
         host: r.host === old,
         event: serviceContext.Events.view(r.event),
         elimination: !!r.elimination,
+        ...serviceContext.palco.told(r),
         ...(r.rankMatch ? { rankMatch: r.rankMatch } : {}),
         lastSeq: old.seq,
         running: !!r.running,
@@ -611,6 +617,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
             gridSlots: r.gridSlots,
             engine: serviceContext.BUILD,
             elimination: !!r.elimination,
+            ...serviceContext.palco.told(r),
             ...(r.rankMatch ? { rankMatch: r.rankMatch } : {}),
             ...(r.event ? { event: serviceContext.Events.view(r.event) } : {})
           });

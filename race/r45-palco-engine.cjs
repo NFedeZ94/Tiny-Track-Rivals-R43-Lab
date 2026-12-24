@@ -1,0 +1,137 @@
+'use strict';
+// GARE ONLINE IN 3D. Colazione Turbo, Box di Biliardo and Desk Drift, raced online with the rules of the 3D view.
+// The server runs the very files it sends to the phone (../site), without a page, as it already does to certify Career races: rules, maps and drivers
+// online are therefore those of the race on the phone, from one source. The other circuits, eliminations, events and careers keep `engine.cjs`.
+// Same interface as `engine.cjs`. The state it sends is the usual one plus `r3` (what the stage needs to know) and a few fields on the rows of the cars.
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const {browser}=require('./r45-pageless.cjs');
+const quicker=require('./r45-rc12-engine-patch.cjs');
+const SITE=path.join(__dirname,'../site'),TRACKS=['colazione-turbo','box-di-biliardo','desk-drift'],VERSION=1,INTRO=2.8;
+const CORE='06-game-legacy.js',VIEW={w:926,h:428};
+
+// Every change to a file of the site is exact: if the text is not there once and only once, the server says so and races in the usual way.
+function patcher(name,text){
+ const change=(a,b)=>{if(text.split(a).length!==2)throw Error('Palco adapter mismatch in '+name+': '+a.slice(0,90));text=text.replace(a,()=>b);};
+ return {change,text:()=>text};
+}
+const EDITS={
+ '08a-race-progress-logic.js':[['c.lapsCompleted++;c.flags=','c.lapsCompleted++;(c.r16LapCrossings??=[])[c.lapsCompleted-1]=race.time;c.flags=']],
+ '07d-race-safety-logic.js':[['c.lapsCompleted=safe.laps??c.lapsCompleted;',
+  'c.lapsCompleted=safe.laps??c.lapsCompleted;if(c.r16LapCrossings)c.r16LapCrossings.length=Math.min(c.r16LapCrossings.length,c.lapsCompleted);']],
+ [CORE]:[
+  // the race with the 3D rules, on the 3D map, whatever this machine could draw
+  ['selectCircuit(selectedTrackId,ttrPalcoReady&&ttrVista3DWanted(mode));','selectCircuit(selectedTrackId,true);'],
+  [' ttrPalcoAttach(race,mode);',` race.regole3d=window.TTRRegole3D.crea(race,props);race.intro3d=${INTRO};`],
+  // the server is the host: it moves the race on, reads the commands of the phones and never draws or sends anything by itself
+  ["if(race.mode==='online')return;if(race.paused","if(race.paused"],
+  ['function inputForBase(c){const kept=','function inputForBase(c){if(onlineSession?.members[c.id])return onlineHostInput(c);const kept='],
+  ["function onlineSend(obj){obj.ruleset='R45-DRIVING-C6';if(onlineSocket?.readyState===WebSocket.OPEN)onlineSocket.send(JSON.stringify(obj));}",
+   'function onlineSend(){}'],
+  ['const members=onlineSession.members.filter(Boolean);const humans=','const members=onlineSession.r16Reserved.filter(Boolean);const humans='],
+  ['function showResults(){','function showResults(){return;'],
+  ['paintWorld();paintBridgeDeck();',''],['for(const o of props)prepareRaceProp(o);','']]
+};
+// What the server asks the race. It takes the place of the start of the page, at the end of the core.
+const START='onlineWire();worldInit();window.TTRCircuitVisuals?.toastReady.then';
+const HOST=`
+let palcoLog=[],palcoSeq=0,palcoTwang=0;
+const palcoRound=(v,k=100)=>Math.round(v*k)/k;
+// Kerbs hit in the last seconds, numbered: two states in a row may tell the same hit, the phone counts it once.
+function palcoState(){
+ const R=race.regole3d;
+ for(const e of R.colpi.splice(0))
+  palcoLog.push({t:race.time,row:[++palcoSeq,e.auto,e.pezzo,Math.round(e.forza),e.lato,e.struscia?1:0,palcoRound(e.vx),palcoRound(e.vz)]});
+ palcoLog=palcoLog.filter(e=>race.time-e.t<.8).slice(-24);
+ if(R.pizzico&&R.pizzico.t!==palcoTwang)palcoTwang=R.pizzico.t;
+ const s={v:${VERSION},a:R.aperto?1:0};
+ if(race.intro3d>0)s.i=palcoRound(race.intro3d);
+ if(R.mossa!==null)s.m=R.mossa;
+ if(R.pioggia!==null)s.p=R.pioggia;
+ if(palcoLog.length)s.k=palcoLog.map(e=>e.row);
+ if(R.pizzico&&race.time-R.pizzico.t<1.2)s.z=[R.pizzico.t,Math.round(R.pizzico.x),Math.round(R.pizzico.y),R.pizzico.auto??-1];
+ return s;
+}
+// Only what is not zero travels: most cars, most of the time, add nothing.
+function palcoRow(row,c){
+ if(c.respawnGrace>0)row.rg=palcoRound(c.respawnGrace);
+ const on=c.environmentContact==='milk'?1:c.environmentContact==='ink'?2:c.sugarResidueContact?3:0;if(on)row.es=on;
+ const d=c.d4;if(d){row.d4=[d.cable,d.band,d.tape,d.rubber,d.metal];if(d.z>0)row.hz=palcoRound(d.z,10);if(d.z>0)row.hw=Math.round(d.vz);}
+ if(c.tableFalling>0&&c.tuffo3d!=null&&race.time-c.tuffo3d<1.3)row.tu=palcoRound(c.tuffo3d,1000);
+}
+window.__TTRServer=Object.freeze({
+ start(config){
+  if(config.trial||config.career||config.event||config.elimination)throw Error('Only plain races are raced in 3D online');
+  onlineSession={host:true,started:true,trackId:config.track,slot:config.members[0].slot,capacity:config.capacity,members:Array(config.capacity).fill(null),
+   allLoaded:false};
+  for(const m of config.members)onlineSession.members[m.slot]=m;
+  onlineSession.r16Reserved=onlineSession.members.slice();onlineSession.grid=onlineSession.members.slice();onlineSession.gridSlots=config.gridSlots;
+  onlineRemoteInputs={};selectedTrackId=config.track;initRaceR39Base('online');
+  if(!race?.regole3d)throw Error('No 3D rules for '+config.track);
+  race.seasonAuthoritative=true;race.aiFactor=({easy:.8,medium:1,hard:1.2})[config.cpuDifficulty]??1.2;
+  if(config.members.some(m=>!profiles[m.car]||race.cars[m.slot]?.profile.id!==profiles[m.car].id))throw Error('Invalid profile');
+  return {track:race.trackId,carCount:race.cars.length};},
+ loaded(){if(onlineSession)onlineSession.allLoaded=true;},
+ input(slot,ctl){if(onlineSession.members[slot])onlineRemoteInputs[slot]={...ctl,at:performance.now()};},
+ item(slot,expected){const c=race.cars[slot];
+  if(!onlineSession.allLoaded||!onlineSession.members[slot]||!c||c.done||race.finished||race.countdown>0)return {ok:false,reason:'not_running'};
+  const item=c.item;if(!item)return {ok:false,reason:'no_item'};if(expected&&expected!==item)return {ok:false,reason:'item_changed',item};
+  useItem(c);return {ok:!c.item,item,reason:item==='claw'&&!c.claw?'no_target':c.item?'not_used':'used'};},
+ suspend(slot){onlineSession.members[slot]=null;delete onlineRemoteInputs[slot];
+  if(race.player.id===slot){const next=onlineSession.members.find(Boolean);if(next)race.player=race.cars[next.slot];}},
+ resume(slot){const member=onlineSession.r16Reserved[slot];if(!member)throw Error('Unknown reserved slot');onlineSession.members[slot]=member;
+  delete onlineRemoteInputs[slot];if(!onlineSession.members[race.player.id])race.player=race.cars[slot];},
+ leave(slot){this.suspend(slot);onlineSession.r16Reserved[slot]=null;},
+ step(n){let i=0;for(;i<n&&!race.finished;i++){globalThis.__clock+=1000/60;update(1/60,false);globalThis.__tick++;}return i;},
+ state(){const s=onlineAuthoritativeState();s.tick=globalThis.__tick;s.collisionCount=race.collisionCount??0;s.r3=palcoState();
+  const ct=race.onlineContacts||{seq:0,impulses:0,layerRejected:0,maxDeltaV:0,events:[]};
+  s.contacts={seq:ct.seq,impulses:ct.impulses,layerRejected:ct.layerRejected,maxDeltaV:ct.maxDeltaV,events:ct.events.slice(-24)};
+  const env=s.environment?window.TTREnvironmentEvents.snapshot(race.environmentEvents):null;
+  if(env){s.environment.log=env.events;s.environment.logDropped=Math.max(0,(race.environmentEvents?.serial||0)-env.events.length);
+   s.environment.contactsByKind=env.contactsByKind;s.environment.contactSeconds=env.contactSeconds;}
+  for(const row of s.cars){const c=race.cars[row.i];row.model=c.profile.id;row.pc=c.pickupsCollected||0;row.height=collisionSurface(c);
+   row.flags=c.flags.slice();row.lapGateBlocked=!!c.lapGateBlocked;row.progress=K.racePosition(c);row.se=c.shortcutEntered||0;row.sc=c.shortcutCompleted||0;
+   row.sf=c.shortcutFailed||0;row.oh=c.oilHits||0;row.lt=(c.r16LapCrossings||[]).slice(0,c.lapsCompleted);palcoRow(row,c);}
+  return s;},
+ diagnostics(){return {palco3d:{versione:${VERSION},conti:race.regole3d.conti,mossa:race.regole3d.mossa},recoveries:race.recoveryHistory||[],
+  recoveriesDropped:race.recoveryHistoryDropped||0,bridgeEvents:race.bridgeEvents||[],bridgeEventsDropped:race.bridgeEventsDropped||0,
+  pickupEvents:race.pickupEvents||[],finishGateEvents:race.finishGateEvents||[]};},
+ footprints(){return race.cars.map(c=>({id:c.id,model:c.profile.id,width:c.width,length:c.length}));},
+ results(){return race.cars.map(c=>({id:c.id,done:c.done,finishTime:c.finishTime??null,laps:c.lapsCompleted,p:c.p,flags:c.flags.slice(),
+  lt:(c.r16LapCrossings||[]).slice(0,c.lapsCompleted)}));}
+});
+`;
+const NAMES='const '+['Math','Number','Object','Array','Map','Set','WeakMap','JSON','performance'].map(n=>n+'=globalThis.'+n).join()+';';
+const CAMERA='const angle=70;window.TTRCameraLab=Object.freeze({angle,tilted:true,factor:Math.sin(angle*Math.PI/180),'
+ +'heightFactor:Math.cos(angle*Math.PI/180),offline:true});';
+// No sound and no drawing: they would only cost time.
+const QUIET=`{const no=()=>{},mute={sfx:()=>true,music:no,stopMusic:no,syncEngine:no,setRaceContext:no,preloadEngines:no,unlock:()=>new Promise(no),
+ status:()=>({muted:true}),getSettings:()=>({muted:true})};
+ window.TTRSound=new Proxy(mute,{get:(o,k)=>k in o?o[k]:no});window.TTRBoxVisuals={render:no};}`;
+
+function edited(file){
+ const name=path.basename(file),p=patcher(name,quicker(name,fs.readFileSync(path.join(SITE,file),'utf8')));
+ for(const [a,b] of EDITS[name]||[])p.change(a,b);
+ let text=p.text();
+ if(name===CORE){const at=text.split(START);if(at.length!==2)throw Error('Palco adapter: the core does not end as expected');text=at[0]+HOST+'})();';}
+ return new vm.Script(text,{filename:file});
+}
+// Every script of the page up to the race, in the order of the page. What follows is menus and accounts.
+function loadScripts(){
+ const page=fs.readFileSync(path.join(SITE,'index.html'),'utf8'),all=[...page.matchAll(/<script src="(js\/[^"?]+)/g)].map(m=>m[1]),end=all.indexOf('js/'+CORE);
+ if(all[0]!=='js/steady-math.js'||end<0)throw Error('Unexpected page');
+ const said=(code,filename)=>new vm.Script(code,{filename});
+ return [edited(all[0]),said(NAMES,'names'),said(CAMERA,'camera'),...all.slice(1,end).map(edited),said(QUIET,'quiet'),edited(all[end])];
+}
+function makeFactory(scripts=loadScripts()){
+ return config=>{
+  const page=browser(VIEW);page.TTR_PAGELESS=true;page.__clock=0;page.__tick=0;page.performance={now:()=>page.__clock,mark(){},measure(){}};
+  for(const s of scripts)s.runInContext(page,{timeout:20000});
+  const api=page.__TTRServer,first=api.start(JSON.parse(JSON.stringify(config))),plain=x=>JSON.parse(JSON.stringify(x));
+  if(first.track!==config.track||first.carCount!==config.capacity)throw Error('Wrong grid');
+  return {palco3d:VERSION,loaded:()=>api.loaded(),input:(s,c)=>api.input(s,c),item:(s,e)=>api.item(s,e),leave:s=>api.leave(s),suspend:s=>api.suspend(s),
+   resume:s=>api.resume(s),step:n=>{if(!Number.isInteger(n)||n<0||n>10000)throw Error('Invalid step count');return api.step(n);},
+   snapshotState:()=>api.state(),state:()=>plain(api.state()),diagnostics:()=>plain(api.diagnostics()),footprints:()=>plain(api.footprints()),
+   results:()=>plain(api.results()),careerResult:()=>null,trialResult:()=>null,trialState:()=>{throw Error('Not a trial');}};
+ };
+}
+module.exports={TRACKS,VERSION,INTRO,loadScripts,makeFactory};
