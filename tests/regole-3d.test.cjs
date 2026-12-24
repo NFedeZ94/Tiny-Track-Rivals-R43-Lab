@@ -358,6 +358,11 @@ test('a 3D race asks for the 2D cars only if the stage cannot start or stops',()
   const text=read('src/client/main/core/06-game-legacy/07-results-loading.jsfrag'),load=text.slice(text.indexOf('async function openCircuitLoading('),text.indexOf('let offlineGridCursor'));assert.match(load,/cars2D=ttrVista3DWanted\(mode\)\?vista3D\.then\(ok=>ok\|\|art\(\)\):art\(\)/);assert.match(load,/Promise\.all\(\[cars2D,/);
   assert.equal((load.match(/ensureRaceReady/g)||[]).length,1);assert.match(shipped('main','13-race-rendering','renderPalco3D'),/if\(fail\)\{[\s\S]{0,240}?ensureRaceReady\(race\.cars\.map\(c=>c\.profile\.id\)\)/);
 });
+test('the menu, the reports and the online page all say the same release',()=>{
+  const main=read('src/client/main/public/index.html'),online=read('src/client/r22d/public/index.html'),build=s=>s.match(/<meta name="ttr-build" content="([^"]+)"/)[1];
+  assert.match(build(main),/^R45-RC\d+$/);assert.equal(build(online),build(main));
+  assert.deepEqual([...new Set(main.match(/R45[- ·]+RC\d+/g).map(t=>t.replace(/\W+/g,'-')))],[build(main)]);
+});
 test('without the 3D rules the race code takes the old path',()=>{
   const sim=read('src/client/main/core/06-game-legacy/10-simulation-and-track-catalog.jsfrag');
   for(const line of sim.split('\n').filter(l=>l.includes('TTRRegole3D')))
