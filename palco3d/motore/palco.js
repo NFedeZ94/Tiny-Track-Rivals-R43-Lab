@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { creaMondo } from './mondo.js'; import { automobile, scarica } from './auto.js'; import { creaEffetti } from './effetti.js'; import {
   creaTelecamera } from './telecamera.js'; import { cordoliVivi, cordoliNuovi } from './cordoli.js';
-import { clamp, lerp, mod, smooth } from './base.js';
+import { clamp, lerp, mod, smooth } from './base.js'; import { terra, pendenza, alza } from './appoggio.js';
 
 export function creaPalco(C, tela, { radice = 'assets/palco3d/auto/', versione = '', calmo = false, qualita = 2 } = {}) {
  const V = C.scena, { P, N } = C.T;
@@ -39,10 +39,10 @@ export function creaPalco(C, tela, { radice = 'assets/palco3d/auto/', versione =
  function misura(w = innerWidth, h = innerHeight) {
   if (w === mw && h === mh && qual === mq || w < 2 || h < 2) return; mw = w; mh = h; mq = qual;
   dp = Math.min(devicePixelRatio || 1, [1, 1.35, 2][qual]); const a = Math.round(w * dp), b = Math.round(h * dp); R.setPixelRatio(1); R.setSize(a, b, false);
-  for (const x of [rt, ra, rb, rc, rd]) x?.dispose(); rt = new T.WebGLRenderTarget(a, b, { type: HF.type, samples: qual ? 4 : 0 });
+  for (const x of [rt, ra, rb, rc, rd]) x?.dispose(); rt = new T.WebGLRenderTarget(a, b, { type: HF.type, samples: qual ? 4 : 0, stencilBuffer: true });
     R.setRenderTarget(rt); const gl = R.getContext();
   if (HF.type === T.HalfFloatType && gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) { HF.type = T.UnsignedByteType;
-    rt.dispose(); rt = new T.WebGLRenderTarget(a, b, { samples: qual ? 4 : 0 }); }
+    rt.dispose(); rt = new T.WebGLRenderTarget(a, b, { samples: qual ? 4 : 0, stencilBuffer: true }); }
   const f = k => new T.WebGLRenderTarget(Math.max(8, a / k | 0), Math.max(8, b / k | 0), HF); ra = f(4); rb = f(4); rc = f(10); rd = f(10); cam.aspect = w / h;
  }
  const passata = (m, dst) => { quadro.material = m; R.setRenderTarget(dst); R.render(quadro, occhio); };
@@ -50,7 +50,7 @@ export function creaPalco(C, tela, { radice = 'assets/palco3d/auto/', versione =
  // --- auto e freccia su chi gioca
  const corpi = [], E = creaEffetti(W, { quota: C.terreno, tracce: V.tracce });
  async function schiera(auto) { const G = await Promise.all(auto.map(id => scarica(id, radice, versione))); for (const c of corpi) S.remove(c);
-   corpi.length = 0; for (const g of G) corpi.push(automobile(W, g)); V.prepara?.(app); return true; }
+   corpi.length = 0; G.forEach((g, n) => corpi.push(automobile(W, g, n + 1))); V.prepara?.(app); return true; }
  const freccia = new T.Mesh(new T.ConeGeometry(.17, .34, 4), new T.MeshBasicMaterial({
    color: new T.Color(V.freccia || '#5dffd0').multiplyScalar(1.5) })); freccia.rotation.x = Math.PI; S.add(freccia);
 
@@ -89,13 +89,15 @@ export function creaPalco(C, tela, { radice = 'assets/palco3d/auto/', versione =
  function disegna(g, dt, frazione = 1) {
   t0 += dt; misura(); const t = t0;
   g.cars.forEach((c, n) => {
-   const m = corpi[n]; if (!m) return; c.lungo = m.userData.lungo; const h = (a, b) => C.terreno(c.rx + Math.cos(c.ra) * a - Math.sin(c.ra) * b,
-     c.rz + Math.sin(c.ra) * a + Math.cos(c.ra) * b);
-   let pend = c.pend || 0, piega = 0; if (c.aTerra) { pend = clamp(Math.atan2(h(.36, 0) - h(-.36, 0), .72), -.7, .7);
-     piega = clamp(Math.atan2(h(0, .24) - h(0, -.24), .48), -.5, .5); }
-   c.bec = lerp(c.bec || 0, pend, 1 - Math.exp(-dt * 14)); c.rol = lerp(c.rol || 0, -c.sterzo * clamp(c.speed / 300, 0,
-     1) * .085 - piega + (c.scuote || 0), 1 - Math.exp(-dt * 12));
-   m.position.set(c.rx, c.rh + .005, c.rz); m.rotation.set(c.rol, -c.ra, c.bec, 'YXZ'); m.visible = !c.via && !(c.grazia > 0 && (t * 12 | 0) % 2);
+   const m = corpi[n]; if (!m) return; c.lungo = m.userData.lungo; const R4 = m.userData.ruote,
+     suolo = C.stato.suolo ? (x, z) => C.stato.suolo(x, z, c, g) : C.terreno;
+   // A terra il corpo segue il suolo sotto le quattro ruote; in volo segue la traiettoria. Poi si alza quanto basta: nessuna ruota sta mai sotto.
+   const sta = c.aTerra || c.appoggiata, giace = sta ? pendenza(R4, terra(R4, c.rx, c.rz, c.ra, suolo)) : { bec: c.pend || 0, rol: c.piega || 0 };
+   c.bec = lerp(c.bec || 0, giace.bec, 1 - Math.exp(-dt * 14)); c.rol = lerp(c.rol || 0, giace.rol - c.sterzo * clamp(c.speed / 300, 0,
+     1) * .07 + (c.scuote || 0), 1 - Math.exp(-dt * 12));
+   const su = c.sotto || c.via ? 0 : alza(R4, c.rx, c.rh, c.rz, c.ra, c.rol, c.bec, suolo), era = c.su || 0; c.su = dt > 0 ? su > era ? Math.min(su,
+     era + 9 * dt) : Math.max(su, era - 2.4 * dt) : su;
+   m.position.set(c.rx, c.rh + c.su + .014, c.rz); m.rotation.set(c.rol, -c.ra, c.bec, 'YXZ'); m.visible = !c.via && !(c.grazia > 0 && (t * 12 | 0) % 2);
      m.userData.ombra.visible = c.aTerra && !c.cade; m.userData.sagoma.visible = n === g.io && !c.dentro && !c.cade && g.pano < .5;
   });
   regia(g, dt, frazione); V.anima?.(W, g, dt, t, app); if (W.sponde) cordoliVivi(W, g, dt, app); E.anima(g, dt, t);

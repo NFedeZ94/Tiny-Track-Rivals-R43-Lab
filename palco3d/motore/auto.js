@@ -1,6 +1,6 @@
 // Le auto: i modelli 3D dello studio, alleggeriti a tremila triangoli senza toccare vetri e colori. Un file per auto, scaricato solo quando serve.
 import * as T from 'three';
-import { tela } from './fab.js';
+import { tela } from './fab.js'; import { ruote } from './appoggio.js';
 const magazzino = new Map(), POCO = 52;
 
 // Formato: 'TTR3', quattro numeri (vertici, indici di carrozzeria, gomma e luci), poi 16 byte per vertice e gli indici a 16 bit.
@@ -33,11 +33,14 @@ const ombraMorbida = () => tela(64, 64, x => { const g = x.createRadialGradient(
 export function materialiAuto(W) {
  W.matAuto ??= [new T.MeshStandardMaterial({ vertexColors: true, roughness: .22, metalness: .18, envMap: W.S.environment, envMapIntensity: 1.15 }),
    new T.MeshStandardMaterial({ vertexColors: true, roughness: .75 }), new T.MeshBasicMaterial({ vertexColors: true })];
- // Contorno nero: la stessa forma un po' più grande, vista da dentro. Lo spessore resta uguale a ogni distanza.
- W.contorno ??= new T.ShaderMaterial({ side: T.BackSide, uniforms: { s: { value: .0016 }
+ // Contorno blu notte: la stessa forma un po' più grande, disegnata dopo le auto e solo fuori dalla sagoma della propria. Ogni auto lascia il suo
+ // numero nella maschera (stencil): così il contorno resta un bordo netto e non macchia portiere, cofani e vetri. Lo spessore è uguale a ogni distanza;
+ // la forma sta un soffio più vicina alla telecamera, altrimenti il bordo sotto le ruote finirebbe dentro la strada.
+ for (const m of W.matAuto) Object.assign(m, { stencilWrite: true, stencilFunc: T.AlwaysStencilFunc, stencilZPass: T.ReplaceStencilOp });
+ W.contorno ??= new T.ShaderMaterial({ side: T.DoubleSide, stencilWrite: true, stencilFunc: T.NotEqualStencilFunc, uniforms: { s: { value: .0016 }
    }, vertexShader: 'attribute vec3 liscia;uniform float s;void main(){vec4 q=modelViewMatrix*vec4(position,1.);vec3 ' +
-   'n=normalize(normalMatrix*liscia);q.xyz+=n*s*-q.z;gl_Position=projectionMatrix*q;}',
-   fragmentShader: 'void main(){gl_FragColor=vec4(.012,.008,.03,1.);}' });
+   'n=normalize(normalMatrix*liscia);q.xyz+=n*s*-q.z;q.xyz*=1.-.1/length(q.xyz);gl_Position=projectionMatrix*q;}',
+   fragmentShader: 'void main(){gl_FragColor=vec4(.009,.011,.03,1.);}' });
  W.contornoForte ??= W.contorno.clone();
  // Sagoma di chi gioca quando qualcosa la copre: si disegna dopo il mondo e prima delle auto, solo dove c'è davanti un oggetto. Conta solo ciò che
  // sta almeno una lunghezza d'auto più vicino alla telecamera: una sponda bassa o un cordolo accanto non la accendono.
@@ -64,11 +67,13 @@ export function stacco(g, strada) {
  }
  return s / (a || 1);
 }
-export function automobile(W, g) {
+export function automobile(W, g, numero = 1) {
  materialiAuto(W); const G = new T.Group(), m = new T.Mesh(g, W.matAuto), quanto = stacco(g, W.strada || '#808080');
  const h = new T.Mesh(g, quanto < POCO ? W.contornoForte : W.contorno); m.castShadow = true; m.receiveShadow = true;
-   const s = new T.Mesh(g, W.matSagoma); m.renderOrder = h.renderOrder = 2; s.renderOrder = 1; s.visible = false; G.add(m, h, s);
+   const s = new T.Mesh(g, W.matSagoma); m.renderOrder = 2; h.renderOrder = 2.5; s.renderOrder = 1; s.visible = false; G.add(m, h, s);
+   m.onBeforeRender = h.onBeforeRender = (R, S, c, q, mat) => { mat.stencilRef = numero; };
  const b = g.boundingBox, o = new T.Mesh(new T.PlaneGeometry((b.max.x - b.min.x) * 1.5, (b.max.z - b.min.z) * 1.62).rotateX(-Math.PI / 2),
    W.matOmbra); o.position.y = .022; o.renderOrder = 3; G.add(o);
- G.userData = { ombra: o, sagoma: s, stacco: quanto, corpo: m, lungo: b.max.x - b.min.x, largo: b.max.z - b.min.z, alto: b.max.y }; W.S.add(G); return G;
+ G.userData = { ombra: o, sagoma: s, stacco: quanto, corpo: m, lungo: b.max.x - b.min.x, largo: b.max.z - b.min.z, alto: b.max.y,
+   ruote: g.userData.ruote ??= ruote(g.attributes.position.array) }; W.S.add(G); return G;
 }

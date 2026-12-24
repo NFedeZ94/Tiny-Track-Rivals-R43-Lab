@@ -57,9 +57,11 @@ export function bordoMarmellata(ang) {
 }
 export const inMarmellata = (x, z, bordo = 0) => Math.hypot(x - MC.x, z - MC.z) < bordoMarmellata(Math.atan2(z - MC.z, x - MC.x)) + bordo;
 
-// --- spicchio d'arancia in corsia, come `orange_bump`: una gobbetta. Subito dopo si può tagliare all'interno, sulla linea che il gioco
-// riconosce (`orangePoints` in 07d-race-safety-logic.js): lì il cordolo non c'è. Chi non se la sente fa la curva larga attorno all'isola.
-export const SPICCHIO = { ...lungo(.502, px(-32)), r: .74, alto: .27 };
+// --- spicchio d'arancia in corsia, come `orange_bump`: una gobbetta. In 2D sta a ridosso del bivio (.502) e in 3D finiva addosso alla mezza arancia:
+// qui sta da solo sul rettilineo prima, e la regola di gara lo sente dove lo si vede (`spicchio` in 70a-cordoli-colazione.js).
+export const SPICCHIO = { ...lungo(.437, .55), r: .74, alto: .27 };
+// Dopo il rettilineo si può tagliare all'interno, sulla linea che il gioco riconosce (`orangePoints` in 07d-race-safety-logic.js): lì il cordolo non
+// c'è. Chi non se la sente fa la curva larga attorno all'isola.
 const q46 = K.trackPoint(.46), q64 = K.trackPoint(.64);
 export const TAGLIO = [[q46.x, q46.y], [1440, 505], [1410, 426], [1370, 362], [1330, 335], [1290, 320], [1225, 315], [q64.x, q64.y]].map(([x,
   y]) => [px(x), px(y)]);

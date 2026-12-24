@@ -51,6 +51,11 @@ function cpuFinishGuard(c,ctl){
 function inputForBase(c){const kept=race?.r39?.input||race?.proof?.input;if(kept&&c===race.player)return kept;const ctl=cpuFinishGuard(c,ttrRaceDrivers.inputFor(c));if(isBath()&&(race.mode==='online'?!onlineSession?.members[c.id]:c!==race.player)&&!c.onBridge){const p=c.routeStableP??c.p;if(p>D.brush.start-.065&&p<D.brush.end+.008)return ctl;}if(c===race.player||race.mode==='online'&&onlineSession?.members[c.id]||isBox()||isGarden()||isMarket()||isSeason()||c.onBridge)return ctl;const p=c.routeStableP??c.p,a=tangent(p+.008);return cpuMilkInput(c,ctl,window.TTREnvironmentEvents.planSurface(c,race,ctl,a,q=>(isSofa()?DR.roadNear(q,p,.045).distance<DR.roadNear(q,p,.045).halfWidth-(c.width||36)*.5-8:nearestTrackWindow(q,points,p,.045).distance<LANE_HALF-(c.width||36)*.5-8)&&!props.some(o=>o.solid&&distance(q,o)<(o.r||20)+30)&&!race.cars.some(o=>o!==c&&!o.done&&!o.eliminated&&distance(q,o)<48)&&!race.oils.some(o=>o.owner!==c.id&&distance(q,o)<(o.r||34)+24)&&(!isBath()||!Bath.wet(q))));}
 function bridgeFall(c){const height=isBreakfast()?Base.breakfastHeight(c):0;const result=ttrRaceSafety.bridgeFall(c);if(result!==false&&isBreakfast())c.breakfastFallHeight=height;if(result!==false&&race.mode==='career'&&isBreakfast()&&c.bridgeFallAudit)c.careerBreakfastMisses=(c.careerBreakfastMisses||0)+1;return result;}
 function breakfastMissReturn(c,dt){
+ if(race.regole3d){ // in 3D whoever falls lands beside the juice box and starts again from the fork a second later
+  const a=c.bridgeFallAudit;if(!window.TTRRegole3D.ponte.caduto(c,a,dt))return 'pending';
+  ttrRaceSafety.bridgeLog(c,'riparte',{anchor:a.safe.p,elapsed:+a.elapsed.toFixed(3)});
+  c.routePinch=null;c.offtrackEntry=a.safe;c.lastValidPosition=a.safe;recoverCar(c,'ponte-3d');return 'recover';
+ }
  const a=c.bridgeFallAudit;const main=nearestTrack(c,points);a.elapsed+=dt;a.travel=(a.travel||0)+Math.min(40,Math.hypot(c.x-(a.lastX??c.x),c.y-(a.lastY??c.y)));a.lastX=c.x;a.lastY=c.y;
  if(Base.breakfastLegalReturn(a.safe.p,main,shortcutFrom)&&!(c.bridgeFalling>0)){
    ttrRaceSafety.bridgeLog(c,'return',{mainP:main.p,anchor:a.safe.p,elapsed:+a.elapsed.toFixed(3)});

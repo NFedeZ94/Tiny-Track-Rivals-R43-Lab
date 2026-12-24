@@ -18,7 +18,7 @@ function drawStartingLights(ctx,r,w,h,ratio){
 // Drawn by the 3D stage: only the starting lights stay here, on their own small canvas. If the stage stops, the same race goes on in 2D.
 function renderPalco3D(){
  const P=window.TTRPalco3D,fail=!P?.disegna(race,visualCar,renderFraction);
- if(fail){race.palco3d=false;race.regole3d=null;leavePalco3D();worldInit();
+ if(fail){race.palco3d=false;race.regole3d=null;leavePalco3D();worldInit();void window.TTRAssets.ensureRaceReady(race.cars.map(c=>c.profile.id));
   // On the billiard table the balls already rolling are the ones the race goes on with.
   if(isBox()){const keep=(race.boxBalls||[]).filter(o=>!o.finta);race.boxBalls=keep;
    for(let i=props.length-1;i>=0;i--)if(props[i].movable)props.splice(i,1);

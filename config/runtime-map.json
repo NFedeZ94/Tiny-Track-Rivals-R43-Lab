@@ -16552,162 +16552,162 @@
       "source": "src/client/main/tracks/70a-cordoli-colazione.js",
       "target": "site/js/70a-cordoli-colazione.js",
       "mode": "100644",
-      "sha256": "3e7d0af9a5767ae0ab38220c4f1057a4f840cf85221f6fc8db4b059cbd05960e",
-      "bytes": 3733
+      "sha256": "7efc0f79c3ec99ba337d1fbf41734cb0f38642590e75ede057b5029454c05fce",
+      "bytes": 3802
     },
     {
       "source": "src/client/main/tracks/70-regole-3d.js",
       "target": "site/js/70-regole-3d.js",
       "mode": "100644",
-      "sha256": "82ec5257a0215ec3aebb606421c9beecbcbe7366bd8774fcac61e8b75883944b",
-      "bytes": 9133
+      "sha256": "0b77174f53598397d55a41450f009814cfaa97a0b73d16f87ca27492c6913b55",
+      "bytes": 21002
     },
     {
       "source": "assets/main/palco3d/palco3d.js",
       "target": "site/assets/palco3d/palco3d.js",
       "mode": "100644",
-      "sha256": "e31d0e1abcc4b45ddbaf7f493e19caa5783375153ad917e7b607e14dc979d43b",
-      "bytes": 668931
+      "sha256": "5373aa1773bec12ee5f1be07979d05167e321d4007bd8045d9b2c42fdc01c413",
+      "bytes": 674878
     },
     {
       "source": "assets/main/palco3d/auto/aero.bin",
       "target": "site/assets/palco3d/auto/aero.bin",
       "mode": "100644",
-      "sha256": "a77380d6d89b6ff34f887ea18dbafd064e7be5acbab4cf07af7c5d1afb1ee5cd",
-      "bytes": 92686
+      "sha256": "f699e90c75a5e5c4da5bc53f465874692297e894ceecf698db9cadb1614b7733",
+      "bytes": 91738
     },
     {
       "source": "assets/main/palco3d/auto/apex.bin",
       "target": "site/assets/palco3d/auto/apex.bin",
       "mode": "100644",
-      "sha256": "bd7356a1345a59084d436b69b3d4a468c6204140b775b3e629d90fd983923168",
-      "bytes": 87502
+      "sha256": "92c7864b0bdeebc4874655a1d6f1396a62320edbbe3ccec3233b85be5088dbbb",
+      "bytes": 86380
     },
     {
       "source": "assets/main/palco3d/auto/behemoth.bin",
       "target": "site/assets/palco3d/auto/behemoth.bin",
       "mode": "100644",
-      "sha256": "8d015a5b3ff5beeb985cf9ade162536fc13522a57b551a845ae1d85bf4464f3b",
-      "bytes": 111924
+      "sha256": "35cc8a817ad3b1135766c6b1347b47f521d354110a5b839ce594a4a89771725a",
+      "bytes": 112898
     },
     {
       "source": "assets/main/palco3d/auto/brezza.bin",
       "target": "site/assets/palco3d/auto/brezza.bin",
       "mode": "100644",
-      "sha256": "7c6eb5661906ce9821b273821a6cf777ce7a59200742c7221677c28e39eb72e6",
-      "bytes": 104772
+      "sha256": "654c0ef4e7d1d5f5e108901a99f5acc8f5fc5f982ff813ee39ce3f0181e31c8e",
+      "bytes": 107600
     },
     {
       "source": "assets/main/palco3d/auto/enduro.bin",
       "target": "site/assets/palco3d/auto/enduro.bin",
       "mode": "100644",
-      "sha256": "d9ae573d3231a6511fc6bf6ade996417a91e04f43b171282e1f6615cb6d07a1e",
-      "bytes": 92580
+      "sha256": "a8c5859f66c3d094fb9e98e152222220f276719bdeab38d642e5f981e0343e05",
+      "bytes": 91462
     },
     {
       "source": "assets/main/palco3d/auto/hotflash.bin",
       "target": "site/assets/palco3d/auto/hotflash.bin",
       "mode": "100644",
-      "sha256": "dccc3d5181a8e6de8a77f0dd971997d82edaf58ab1463e5b6468cadaa684804d",
-      "bytes": 98068
+      "sha256": "27d3a33b8eb005f32d2000fa8518fcf3c8251f465b8abab22da0c41d755bb77e",
+      "bytes": 97862
     },
     {
       "source": "assets/main/palco3d/auto/interceptor.bin",
       "target": "site/assets/palco3d/auto/interceptor.bin",
       "mode": "100644",
-      "sha256": "68699bebde5a3c66f95931bcfb749695dc3a88e455de817a6c70de5cf9efc281",
-      "bytes": 96014
+      "sha256": "de175ce52cb9c6efee005001bb8dea1eeedd9d523caf3dfa494436f4ab555208",
+      "bytes": 95332
     },
     {
       "source": "assets/main/palco3d/auto/lampo.bin",
       "target": "site/assets/palco3d/auto/lampo.bin",
       "mode": "100644",
-      "sha256": "9842ebe3d37d2b6ae46d42d558bc5076a45d0b5b4d27e64da39f393ca2e0775f",
-      "bytes": 93406
+      "sha256": "d19f5ad86a8f1a257e5d68c38ca2e3da1885df4655551abf7edb6d1bca95da9e",
+      "bytes": 91410
     },
     {
       "source": "assets/main/palco3d/auto/martello.bin",
       "target": "site/assets/palco3d/auto/martello.bin",
       "mode": "100644",
-      "sha256": "4fe5cc1df86c38a32a731673cf7f4f312848a49e5e49ebc4e9982e7f7dc2c88f",
-      "bytes": 102708
+      "sha256": "007a03d8425a4e214b7711babc84e1f7ebf36d8373fb7007d7a606d7b8b0fc56",
+      "bytes": 102358
     },
     {
       "source": "assets/main/palco3d/auto/metrocab.bin",
       "target": "site/assets/palco3d/auto/metrocab.bin",
       "mode": "100644",
-      "sha256": "3d6c4ccd86b513fbcfc15ab4187d7bf9eeafc33b98f42919b4c5e8b8a8a17205",
-      "bytes": 98094
+      "sha256": "666669f6bdba71abf2f1f761c086141ce5ad48a4271de815c6056d2d2cc7ee66",
+      "bytes": 96742
     },
     {
       "source": "assets/main/palco3d/auto/neon.bin",
       "target": "site/assets/palco3d/auto/neon.bin",
       "mode": "100644",
-      "sha256": "ac385035252027238aba190cfb8e875a7ba67d5f0c7ec50f3dc6009b4902947b",
-      "bytes": 92676
+      "sha256": "74f12945ed89f4cddf4309bc19a8032692240d852f15defe381a4f69af764190",
+      "bytes": 92660
     },
     {
       "source": "assets/main/palco3d/auto/polvere.bin",
       "target": "site/assets/palco3d/auto/polvere.bin",
       "mode": "100644",
-      "sha256": "7c9abd15e3e2e706e16fe3cd34daf7baeab3cdc6444b981c2663248a5d9f598e",
-      "bytes": 117668
+      "sha256": "bbd22e14294fc0c57acc018bb654b28a812a38c409c4c7f5dbed4bba30516c49",
+      "bytes": 118794
     },
     {
       "source": "assets/main/palco3d/auto/retrosprint.bin",
       "target": "site/assets/palco3d/auto/retrosprint.bin",
       "mode": "100644",
-      "sha256": "16665ddd7fcefa1a10538aadba0b49be24219cc52f20b71eff242bf2d633f2bf",
-      "bytes": 95342
+      "sha256": "6c273a3e0600d89fc0c400a50636061f386b94b3bed23d27d89c1f579c7c1560",
+      "bytes": 94742
     },
     {
       "source": "assets/main/palco3d/auto/roccia.bin",
       "target": "site/assets/palco3d/auto/roccia.bin",
       "mode": "100644",
-      "sha256": "305ce6752acb702925ef67a2e59e7142258975b43276f20fbea591861449ba91",
-      "bytes": 94916
+      "sha256": "0e78941f6ad84c73530c826b6ec2eeccf1deb4cb57f1ed5ece959e80cfd4793f",
+      "bytes": 95116
     },
     {
       "source": "assets/main/palco3d/auto/scatto.bin",
       "target": "site/assets/palco3d/auto/scatto.bin",
       "mode": "100644",
-      "sha256": "683ebd241a3563deea10a45e1fa9b755920815846605e1894426758d4fc10057",
-      "bytes": 90468
+      "sha256": "827bf87edcc3d2c5f633575680415ad6e22171046a4c6601d41b08d3668af3af",
+      "bytes": 89350
     },
     {
       "source": "assets/main/palco3d/auto/tempesta.bin",
       "target": "site/assets/palco3d/auto/tempesta.bin",
       "mode": "100644",
-      "sha256": "b9c71999f7cbfcd023d7810ec2534ab5eb4c45ed8f2dd8882d3176edec2bf01c",
-      "bytes": 100366
+      "sha256": "4d3be64a2e8695a3f7ad94e08450d288f84e33244b4239f5ff12766d6b38c37b",
+      "bytes": 104046
     },
     {
       "source": "assets/main/palco3d/auto/titan.bin",
       "target": "site/assets/palco3d/auto/titan.bin",
       "mode": "100644",
-      "sha256": "a7d4205e1d2ad273b64f0ec5e8f9b9b3ce18c65c7cb11ec71567ee5bd0610658",
-      "bytes": 105188
+      "sha256": "605fe220c9a46bec506715f742ce6129c9aa3e56e3a1106af30321ed537955a2",
+      "bytes": 104158
     },
     {
       "source": "assets/main/palco3d/auto/tuono.bin",
       "target": "site/assets/palco3d/auto/tuono.bin",
       "mode": "100644",
-      "sha256": "f11756e369caeabbf79d162cdae9b74806883ecce27be9896e7f58b3254a0ff9",
-      "bytes": 229728
+      "sha256": "90dd45cb073109eeb165be1037fca45c6de3c94b8ae727dbcd5b9c79196b96d9",
+      "bytes": 239422
     },
     {
       "source": "assets/main/palco3d/auto/turbovan.bin",
       "target": "site/assets/palco3d/auto/turbovan.bin",
       "mode": "100644",
-      "sha256": "70e08193b5f450416c5f4ab511811d8edd47522962d028a78950513d7472dfe8",
-      "bytes": 96622
+      "sha256": "57d79234494e45ecc7b576c380818a40facdb14dfab852ff65767c86021d431c",
+      "bytes": 96548
     },
     {
       "source": "assets/main/palco3d/auto/volt.bin",
       "target": "site/assets/palco3d/auto/volt.bin",
       "mode": "100644",
-      "sha256": "ea07351a2ca29a0eb59cc8fde38ef8dc6f6ca9d30724587a1fe255ff34933865",
-      "bytes": 91108
+      "sha256": "ea61b29dac5d41e0b40a7378fe91c46f8cab16dd9f963456bff4b59dcc632ceb",
+      "bytes": 89950
     },
     {
       "source": "assets/main/palco3d/LICENZA-three.txt",
@@ -16720,8 +16720,8 @@
       "source": "src/client/main/tracks/70a-cordoli-biliardo.js",
       "target": "site/js/70a-cordoli-biliardo.js",
       "mode": "100644",
-      "sha256": "24a41a22cec45ed255d6d3fa333f0ce1af681616ab62f0ffa08e72d0e22e3f16",
-      "bytes": 3330
+      "sha256": "9025857eb87462f24b7fd4088cdcf30d9d3b264aa666c1d1042a5ee0901b4f37",
+      "bytes": 3385
     },
     {
       "source": "src/client/main/tracks/70b-suoni-3d.js",

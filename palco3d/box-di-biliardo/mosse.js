@@ -2,7 +2,7 @@
 // Qui solo aspetto: quando e dove succedono lo decide la gara (`stato.js` legge, questo disegna).
 import * as T from 'three';
 import { Fab, col, mat } from '../motore/fab.js'; import { clamp, lerp, smooth } from '../motore/base.js';
-import * as Arte from './arte.js'; import { BIGLIE, ENTRA, ESCE, COLPO } from './pista.js';
+import * as Arte from './arte.js'; import { BIGLIE, ENTRA, ESCE, COLPO, PILA } from './pista.js';
 export const OTTONE = col('#d9a441');
 const R = 40 / 45, V = new T.Vector3(), Q = new T.Quaternion(), GIU = -.84, TAU = Math.PI * 2;
 
@@ -39,6 +39,14 @@ function unisci(l) {
 const gallone = () => { const f = new T.Shape([[-.3, .62], [.02, .62], [.44, 0], [.02, -.62], [-.3, -.62], [.12, 0]].map(q => new T.Vector2(...q)));
   return new T.ShapeGeometry(f).rotateX(-Math.PI / 2); };
 
+// Una fiche intera, bella da tutti e due i lati: bordo a spicchi, anello e centro.
+const fiche = (a, b) => {
+ const f = new Fab, A = col(a), B = col(b), n = 28, h = PILA.spessa / 2, q = PILA.r, P = (r, i, y) => [Math.cos(i / n * TAU) * r, y, Math.sin(i / n * TAU) * r];
+ for (let i = 0; i < n; i++) { const s = i % 4 < 2 ? A : B; f.quad(P(q, i + 1, -h), P(q, i, -h), P(q, i, h), P(q, i + 1, h), s.map(v => v * .82), s);
+  for (const [r0, r1, c] of [[1, .68, s], [.68, .55, B], [.55, 0, A]]) { f.quad(P(r0 * q, i + 1, h), P(r0 * q, i, h), P(r1 * q, i, h), P(r1 * q, i + 1, h), c);
+   f.quad(P(r0 * q, i, -h), P(r0 * q, i + 1, -h), P(r1 * q, i + 1, -h), P(r1 * q, i, -h), c); } }
+ return f.geo();
+};
 export function prepara(W) {
  const { S } = W, mt = new T.MeshStandardMaterial({ map: Arte.biglie(), roughness: .1, metalness: .02, envMapIntensity: .75 }), M = new T.Matrix4(),
    uno = new T.Vector3(1, 1, 1);
@@ -53,7 +61,10 @@ export function prepara(W) {
    depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); m.position.set(b.x + dx * k, .03, b.z + dz * k); m.rotation.y = -verso;
      m.renderOrder = 2;
    S.add(m); return m; }), D = Math.SQRT1_2, u = [.497, .868];
- W.mosse = { biglie: new Map, nuova: biglia, stecca: st, porta: biglia(COLPO.n), bianca: biglia(0), chiama: biglia(0), tiro: null,
+ const mf = new T.MeshStandardMaterial({ vertexColors: true, roughness: .66 }), fiches = [['#d92b2b', '#fff7ea'], ['#2a63d6', '#fff7ea'], ['#fff7ea',
+   '#d92b2b']].map(c => { const m = new T.InstancedMesh(fiche(...c), mf, Math.ceil(PILA.quante / 3)); m.castShadow = m.receiveShadow = true;
+     m.frustumCulled = false; S.add(m); return m; });
+ W.mosse = { fiches, biglie: new Map, nuova: biglia, stecca: st, porta: biglia(COLPO.n), bianca: biglia(0), chiama: biglia(0), tiro: null,
    oro: fr(ENTRA, -D, D, -Math.PI / 4, '#ffd257', [2.45, 1.72]), azzurro: fr(ESCE, ...u, Math.atan2(u[1], u[0]), '#5fe0ff', [1.72, 2.45]) };
 }
 
@@ -75,7 +86,7 @@ function mira(st, x, y, z, a, e, t, prima) {
 }
 
 export function muovi(W, g, dt, t, app) {
- const M = W.mosse, { stecca: st } = M; st.visible = false;
+ const M = W.mosse, { stecca: st } = M; st.visible = false; pila(W, g, app);
  // biglie mobili: posizione dalla gara, rotolamento dallo spostamento; se cadono in buca scendono nel pozzo
  for (const b of g.biglie) { let m = M.biglie.get(b.n); if (!m) M.biglie.set(b.n, m = M.nuova(b.n)); if (b.via) nascondi(m);
    else rotola(m, b.x, R + b.y, b.z); }
@@ -119,6 +130,14 @@ export function muovi(W, g, dt, t, app) {
      W.anelli.C.emissiveIntensity = lerp(.12, 1.05 + .3 * Math.sin(t * 5 -
    2), l); W.scia.opacity = .75 * l; W.scia.map.offset.x = t * 1.1 % 1;
 }
-export function nuova(W) { const M = W.mosse; M.tiro = null; M.fatto = 0; M.acceso = null;
+// Le fiches della pila: ferme, in volo, che rotolano o che girano come una moneta. Dove stanno lo dice `pila.js`.
+const M4 = new T.Matrix4(), Q1 = new T.Quaternion(), UNO = new T.Vector3(1, 1, 1), SU = new T.Vector3(0, 1, 0), AX = new T.Vector3();
+function pila(W, g, app) {
+ const l = W.mosse.fiches; for (const o of g.fiches) { const m = l[o.i % 3]; m.setMatrixAt(o.i / 3 | 0, M4.compose(V.set(o.x, o.y, o.z),
+   Q.setFromAxisAngle(AX.set(Math.cos(o.asse), 0, Math.sin(o.asse)), o.tilt).multiply(Q1.setFromAxisAngle(SU, o.giro)), UNO)); }
+ for (const m of l) { m.visible = g.fiches.length > 0; m.instanceMatrix.needsUpdate = true; }
+ if (g.crollo >= PILA.crolla && !W.mosse.crollata) { W.mosse.crollata = true; app.schizzi(PILA.x, 1, PILA.z, 14, '#fff7ea', 3, 3); }
+}
+export function nuova(W) { const M = W.mosse; M.tiro = null; M.fatto = 0; M.acceso = null; M.crollata = false;
   for (const b of [...M.biglie.values(), M.porta, M.bianca, M.chiama]) { nascondi(b);
   b.m.quaternion.copy(verso(b.n)); } }

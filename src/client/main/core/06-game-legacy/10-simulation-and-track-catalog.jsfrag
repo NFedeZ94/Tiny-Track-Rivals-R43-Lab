@@ -128,15 +128,16 @@ function update(dt,refreshHud=true){clock+=dt;if(!race)return;if(race.mode==='on
  c.hitVX=(c.hitVX||0)*Math.exp(-hitDrag*dt);c.hitVY=(c.hitVY||0)*Math.exp(-hitDrag*dt);
  c.wheelPhase=(c.wheelPhase||0)+Math.abs(c.speed)*dt/11.5;
  // FIX65: rolling ascent, launch from the actual lip, and land only on the carton.
- c.rampEntryVisual=false;
- if(isBreakfast()&&!c.onBridge&&c.jump<=0&&!c.bridgeFallAudit&&!c.bridgeMissActive&&!(c.bridgeMissGrace>0)&&!(c.respawnGrace>0)&&(!race.regole3d||race.regole3d.aperto)&&Base.breakfastEntry(c,{x:oldX,y:oldY})){
+ c.rampEntryVisual=false;const ponte=race.regole3d?window.TTRRegole3D.ponte:Base; // in 3D the bridge is as wide as it is drawn
+ if(isBreakfast()&&!c.onBridge&&c.jump<=0&&!c.bridgeFallAudit&&!c.bridgeMissActive&&!(c.bridgeMissGrace>0)&&!(c.respawnGrace>0)&&(!race.regole3d||race.regole3d.aperto)&&ponte.breakfastEntry(c,{x:oldX,y:oldY})){
    c.bridgeEntrySafe=c.lastValidPosition?{...c.lastValidPosition,flags:c.lastValidPosition.flags.slice()}:null;
    c.onBridge=true;c.breakfastRampStage='ascent';c.bridgeTakeoff=false;c.bridgeOffSeconds=0;c.offtrack=false;c.offtrackEntry=null;c.offtrackSeconds=0;c.routePinch=null;
    ttrRaceSafety.bridgeLog(c,'ramp-entry',{anchor:c.bridgeEntrySafe?.p??c.p});if(c===race.player)SND.sfx('boxWood');
  }
  if(isBreakfast()&&c.onBridge){
-   const event=Base.breakfastBridgeEvent(c,{x:oldX,y:oldY});const q=Base.breakfastProjection(c),prev=Base.breakfastProjection({x:oldX,y:oldY});if(c.breakfastRampStage==='deck'&&prev.t<Base.breakfastBridge.deckEnd&&q.t>=Base.breakfastBridge.deckEnd&&c===race.player)SND.sfx('boxWood');
-   if(event==='launch'){
+   const event=ponte.breakfastBridgeEvent(c,{x:oldX,y:oldY});const q=Base.breakfastProjection(c),prev=Base.breakfastProjection({x:oldX,y:oldY});if(c.breakfastRampStage==='deck'&&prev.t<Base.breakfastBridge.deckEnd&&q.t>=Base.breakfastBridge.deckEnd&&c===race.player)SND.sfx('boxWood');
+   if(event==='scende'){c.onBridge=false;c.breakfastRampStage=null;c.bridgeEntrySafe=null;}
+   else if(event==='launch'){
      c.breakfastRampStage='flight';c.bridgeTakeoff=true;c.jump=Base.breakfastBridge.flight;c.jumpTotal=c.jump;c.jumpCd=1.1;c.speed=Math.min(vmax*1.17,c.speed*1.10);c.rampBoosts=(c.rampBoosts||0)+1;
      ttrRaceSafety.bridgeLog(c,'launch',{anchor:c.bridgeEntrySafe?.p??c.p,speed:+c.speed.toFixed(1),headingError:+angleDiff(c.a,Base.breakfastBridge.angle).toFixed(3),lateral:+q.lateral.toFixed(1),height:Base.breakfastBridge.height});
      if(perfEnabled&&perfCars[c.id]){perfCars[c.id].ramps++;if(c!==race.player&&!c.tryShortcut)perfCars[c.id].unplannedRamps=(perfCars[c.id].unplannedRamps||0)+1;}
@@ -258,7 +259,7 @@ function update(dt,refreshHud=true){clock+=dt;if(!race)return;if(race.mode==='on
  if(c.bridgeFallAudit)continue;
  const recoveryBefore=c.shortcutRespawns||0;
  if(race.regole3d)window.TTRRegole3D.cordolo(c,race,SND);
- ttrRaceCollisions.handleObstacles(c,oldX,oldY,dt);
+ ttrRaceCollisions.handleObstacles(c,oldX,oldY,dt);if(race.regole3d)window.TTRRegole3D.libera(c,dt,race);
  if((c.shortcutRespawns||0)!==recoveryBefore)continue;
  const priorOilSpin=c.oilSpin||0;ttrRaceOil.handleOilContact(c,oldX,oldY);if(isBath()&&priorOilSpin<=0&&c.oilSpin>0)DR.beginBrushSpin(c);
  ttrRacePickups.collect(c,{x:oldX,y:oldY});

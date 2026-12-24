@@ -40,7 +40,7 @@ export function creaStato(C) {
  function auto(q, c, v, dt) {
   const x = v.x / PX, z = v.y / PX, prima = q.prima, tot = c.jumpTotal || 1.13, vola = v.jump > 0; Object.assign(q, {
     rx: x, rz: z, ra: v.a, speed: c.speed, sterzo: c.steer || 0, grazia: c.respawnGrace || 0, turbo: c.boost || 0, via: !!c.eliminated,
-    aria: vola, inAlto: vola, cade: false, dentro: false, lama: false, pend: null });
+    aria: vola, inAlto: vola, cade: false, dentro: false, sotto: false, appoggiata: false, lama: false, pend: null, piega: 0 });
   const lat = -Math.sin(c.a) * (c.skidVX || 0) + Math.cos(c.a) * (c.skidVY || 0);
     q.vxu = (Math.cos(c.a) * c.speed + (c.hitVX || 0) + (c.skidVX || 0)) / PX;
     q.vzu = (Math.sin(c.a) * c.speed + (c.hitVY || 0) + (c.skidVY || 0)) / PX; q.deriva = Math.abs(Math.atan2(lat, Math.max(60, Math.abs(c.speed))));
@@ -53,7 +53,9 @@ export function creaStato(C) {
   // il sobbalzo dei cordoli
   q.sv -= 20 * dt; q.sh = Math.max(0, q.sh + q.sv * dt); if (q.sh <= 0) q.sv = Math.max(0, q.sv); if (libera) h += q.sh;
     q.scossa = Math.max(0, (q.scossa || 0) - dt); q.scuote = q.scossa > 0 ? Math.sin(g.t * 46) * .13 * q.scossa / .22 : 0;
-  const vz = dt > 0 ? clamp((h - q.rh) / dt, -9, 9) : 0; q.vz = lerp(q.vz, vz, .4); q.aTerra = libera; q.pend ??= vola ? clamp(q.vz * .06, -.38, .38) : 0;
+  const vz = dt > 0 ? clamp((h - q.rh) / dt, -9, 9) : 0; q.vz = lerp(q.vz, vz, .4); q.aTerra = libera;
+  // In volo il muso segue la traiettoria, ma si raddrizza prima di toccare: si atterra sulle ruote, non di muso.
+  q.pend ??= vola ? q.vz > 0 ? Math.min(.34, q.vz * .05) : Math.max(-.24, q.vz * .045) * smooth((h - terra - .12) / .9) : 0;
   q.atterra = prima.aria && !q.aria; q.rh = h; prima.lama = q.lama; prima.aria = q.aria;
  }
  return { g, nuova, quadro };

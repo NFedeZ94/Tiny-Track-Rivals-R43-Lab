@@ -242,8 +242,9 @@
   if(orientation.addEventListener)orientation.addEventListener('change',syncOrientation);else orientation.addListener?.(syncOrientation);
   root.addEventListener('resize',syncOrientation);root.addEventListener('orientationchange',syncOrientation);root.visualViewport?.addEventListener('resize',syncOrientation);syncOrientation();
   assetLoad.then(()=>{assetsReady=true;splash.dataset.introAssets=images.every(fullSheet)?'ready':images.every(usable)?'fallback':'degraded';maybeArrival();updateButton();});
-  // Non-visual asset preparation only; never start animation/audio in portrait.
-  try{Promise.resolve(preload()).catch(()=>{});}catch(_){}
+  // Non-visual asset preparation only; never start animation/audio in portrait. It waits for the two cars of this screen: twenty megabytes asked
+  // together with them kept the start button away for ten seconds on a phone.
+  assetLoad.then(()=>{try{Promise.resolve(preload()).catch(()=>{});}catch(_){}});
  }
  root.TTRIntroR17=Object.freeze({init,pose,arrivalPose,layout,bodyRect,rearNozzles,wakeDirection,launchEffects,paintEffectsCanvas,createEffectsNode,paintEffectsNode,createLaunchClock,logoDuration,logoReduced,arrivalDuration,duration,fade,watchdogSlack});
  if(typeof module!=='undefined')module.exports=root.TTRIntroR17;

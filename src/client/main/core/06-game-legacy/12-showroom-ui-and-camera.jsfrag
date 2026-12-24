@@ -82,7 +82,8 @@ function warmGarageFromMenu(startup=false){
  if(!id||!a||race||(!startup&&$('screen').hidden)||!$('garageScreen').hidden||!$('loadingTrack').hidden)return;
  SND.preloadStartup?.();
  const pack=garagePackOf(selectedCar),ids=[id,...garagePackIds(pack).filter(m=>m!==id)];
- void a.warmAllShowroom?.(id);
+ // The 3D engine and its cars first, one megabyte; then the eleven of the Garage, if nobody has gone racing meanwhile.
+ void ttrPalcoWarm().finally(()=>{if(!race&&$('garageScreen').hidden&&$('loadingTrack').hidden)void a.warmAllShowroom?.(profiles[selectedCar]?.id);});
  if(a.isGarageReady(ids)){a.trimGarageAtlases(garageKeep(pack));warmGarageMusic();return;}
  // Do not wait for the whole legacy asset queue. Reuse existing pending loads.
  const key=ids.join(',');if(r17GarageWarm?.key===key)return r17GarageWarm.promise;

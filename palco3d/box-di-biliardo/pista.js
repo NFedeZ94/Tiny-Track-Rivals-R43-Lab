@@ -35,6 +35,9 @@ export const COLPO = { stecca: .7, tocco: 1.25, cade: 1.42, fine: 1.5, torna: 2.
   biglia: { x: ENTRA.x - D * orlo, z: ENTRA.z + D * orlo }, bianca: { x: px(2050), z: px(400) } };
 COLPO.arrivo = { x: COLPO.biglia.x - D * px(80), z: COLPO.biglia.z + D * px(80) };
 
+// --- all'ultimo giro crolla una pila di fiches: sta in piedi appena fuori dalla corsia, dietro, così non copre mai le auto, e cade verso la strada.
+export const PILA = { x: 20, z: px(1160), r: .53, quante: 12, spessa: .17, crolla: .6 };
+
 // Quota del panno sotto un punto: piatto, con un dosso dove la punta della stecca attraversa la strada (chi va piano ci passa sopra).
 export function terreno(x, z) {
  const s = STECCHE[1], { u, v } = lungoStecca(s, x, z), da = s.lungo / 2 - px(175); if (u < da || u > s.lungo / 2 || Math.abs(v) > .55) return 0;

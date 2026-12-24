@@ -1,14 +1,16 @@
 // La porta fra il gioco e il palco 3D: `window.TTRPalco3D`. Il gioco lo chiama tre volte: prepara (nel caricamento), passo (60 volte al secondo),
 // disegna (a ogni immagine).
 // Se qualcosa va storto il gioco torna da solo al disegno di sempre: la gara è la stessa, cambia solo chi la disegna.
-import { creaPalco } from './motore/palco.js'; import { creaStato } from './motore/stato.js'; import { colazione } from './colazione-turbo/circuito.js';
+import { creaPalco } from './motore/palco.js'; import { scarica } from './motore/auto.js'; import { creaStato } from './motore/stato.js'; import {
+  colazione } from './colazione-turbo/circuito.js';
   import { biliardo } from './box-di-biliardo/circuito.js';
 const CIRCUITI = { 'colazione-turbo': colazione, 'box-di-biliardo': biliardo };
 let palco = null, stato = null, tela = null, gara = null, qui = null, perso = false, ultimo = 0;
-const M = { avvii: 0, caricamentoMs: 0, errore: null, perdite: 0 }, vuote = () => ({
+const M = { avvii: 0, caricamentoMs: 0, tappe: null, scorta: 0, errore: null, perdite: 0 }, vuote = () => ({
   quadri: 0, secondi: 0, lenti: 0, lentissimi: 0, scala: new Array(12).fill(0), cambi: [], chiamate: 0, triangoli: 0, disegnoMs: 0 });
   let S = vuote(), medie = [], partenza = null, ferma = false;
-const versione = () => { const s = document.querySelector('script[src*="palco3d.js"]')?.src || ''; return s.split('?v=')[1] || ''; };
+const RADICE = 'assets/palco3d/auto/', versione = () => { const s = document.querySelector('script[src*="palco3d.js"]')?.src || '';
+  return s.split('?v=')[1] || ''; };
 const attesa = (p, ms, dove) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(Error('tempo scaduto: ' + dove)), ms))]);
 
 function supportato() { try { const c = document.createElement('canvas'), g = c.getContext('webgl2'); if (!g) return false;
@@ -26,13 +28,20 @@ function monta(id) {
 // Chiudere il palco libera subito la memoria grafica: su iPhone conta, quando si passa da un circuito all'altro.
 function smonta() { const p = palco; tela?.remove(); palco = stato = tela = qui = gara = null; try { p?.chiudi(); } catch (_) { } }
 // Tutto pronto prima del via: modelli scaricati, forme costruite, programmi grafici già compilati. Restituisce false se il telefono non ce la fa.
-async function prepara(id, auto) {
- const t0 = performance.now(); M.errore = null; if (!CIRCUITI[id]) return false;
+async function prepara(id, auto, avanti = () => { }) {
+ const t0 = performance.now(), ms = () => Math.round(performance.now() - t0); M.errore = null; if (!CIRCUITI[id]) return false;
  try {
-  if (!palco || qui !== id || perso) { if (!supportato()) throw Error('WebGL2 assente'); monta(id); }
-  await attesa(palco.schiera(auto), 20000, 'auto'); palco.misura(); await riscalda(auto.length); M.avvii++;
-    M.caricamentoMs = Math.round(performance.now() - t0); return true;
+  // I modelli si chiedono subito: mentre arrivano si costruisce la scena.
+  const modelli = Promise.all(auto.map(a => scarica(a, RADICE, versione()))); modelli.catch(() => { });
+  if (!palco || qui !== id || perso) { if (!supportato()) throw Error('WebGL2 assente'); monta(id); } const scena = ms(); avanti(.4);
+  await attesa(modelli, 20000, 'auto'); const arrivate = ms(); await palco.schiera(auto); avanti(.6); palco.misura(); await riscalda(auto.length); avanti(1);
+    M.avvii++; M.caricamentoMs = ms(); M.tappe = { scena, auto: arrivate - scena, immagini: M.caricamentoMs - arrivate }; return true;
  } catch (e) { M.errore = String(e?.message || e).slice(0, 160); console.warn('Palco 3D non disponibile:', M.errore); smonta(); return false; }
+}
+// Scorta: i modelli delle auto, chiesti dal menu due alla volta. La prima gara non deve aspettarli.
+async function scorta(auto) {
+ const l = auto.slice(), uno = async () => { while (l.length) { await scarica(l.shift(), RADICE, versione()); M.scorta++; } };
+   await Promise.all([uno(), uno()]);
 }
 // Due immagini vere, una dall'alto e una in gara, con tutti gli effetti accesi: il primo giro di compilazione si paga qui e non al via.
 async function riscalda(n) {
@@ -69,11 +78,11 @@ function esci() { if (tela) tela.style.display = 'none'; gara = null; }
 // Per la diagnostica da allegare: solo numeri del telefono e della gara, niente che riguardi la persona.
 function diagnosi() {
  const gl = palco?.R.getContext(), x = gl?.getExtension('WEBGL_debug_renderer_info'); return {
-   versione: 'R2', circuito: qui, errore: M.errore, perdite: M.perdite, caricamentoMs: M.caricamentoMs, fotogrammi: S.quadri,
+   versione: 'R3', circuito: qui, errore: M.errore, perdite: M.perdite, caricamentoMs: M.caricamentoMs, tappe: M.tappe, scorta: M.scorta, fotogrammi: S.quadri,
    secondi: +S.secondi.toFixed(1), fps: S.secondi ? +(S.quadri / S.secondi).toFixed(1) : null, oltre34ms: S.lenti, oltre50ms: S.lentissimi,
    distribuzione8ms: S.scala.slice(), disegnoMs: S.quadri ? +(S.disegnoMs / S.quadri).toFixed(2) : null, qualita: palco?.qualita ?? null,
    cambiQualita: S.cambi.slice(0, 12), chiamate: S.chiamate, triangoli: S.triangoli, dpr: palco?.dpr ?? null, schermo: [innerWidth, innerHeight,
    devicePixelRatio], gpu: x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl ? gl.getParameter(gl.RENDERER) : null };
 }
-window.TTRPalco3D = Object.freeze({ versione: 'R2', circuiti: Object.keys(CIRCUITI), supportato, prepara, pronto, passo, disegna, esci, smonta,
+window.TTRPalco3D = Object.freeze({ versione: 'R3', circuiti: Object.keys(CIRCUITI), supportato, prepara, scorta, pronto, passo, disegna, esci, smonta,
   diagnosi, get attivo() { return !!gara; }, get _palco() { return palco; }, get _stato() { return stato; } });

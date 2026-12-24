@@ -13,6 +13,7 @@ function world(){
   return {K:w.TTRCore,B:w.TTRBoxTrack,R:w.TTRRegole3D,S:w.TTRSuoni3D,D:w.TTRCordoli3D['colazione-turbo'],F:w.TTRCordoli3D['box-di-biliardo']};
 }
 const {K,B,R,S,D,F}=world();
+Object.assign(globalThis,{TTRCore:K,TTRBoxTrack:B}); // the scene files read the track from the game
 const car=o=>({id:0,x:0,y:0,a:0,speed:300,jump:0,lapsCompleted:0,p:.1,flags:[false,false,false],width:27,length:41,profile:{id:'scatto'},...o});
 function race(cars,props=[],trackId='colazione-turbo',more={}){const r={trackId,time:10,cars,player:cars[0],recoveryHistory:[],...more};r.regole3d=R.crea(r,props);return r;}
 const plain=x=>JSON.parse(JSON.stringify(x));
@@ -47,7 +48,8 @@ test('no kerb stands on the road or on the line inside the orange',()=>{
 test('breakfast: the solid objects are the ones of the scene; ramp, knife and orange slice stay',()=>{
   const props=[{type:'knife'},{type:'cereal'},{type:'ramp'},{type:'orange_bump'},{type:'mug'}],r=race([car()],props);
   assert.deepEqual(props.slice(0,3).map(o=>o.type),['knife','ramp','orange_bump']);
-  assert.equal(props.filter(o=>o.type==='palco-3d').length,D.oggetti.length);assert.equal(props.length,3+D.oggetti.length+D.cancello.length);
+  assert.equal(props.filter(o=>o.type==='palco-3d').length,D.oggetti.length);assert.equal(props.length,3+D.oggetti.length+D.cancello.length+1);
+  const bridge=props.find(o=>o.type==='palco-ponte');assert.ok(bridge&&!bridge.solid,'one object for the whole bridge; the drivers of the CPU do not steer around it');
   assert.ok(r.regole3d.cancello.every(o=>o.solid));
 });
 test('breakfast: the shortcut opens when the toast lands, half way through lap 2, and it can be heard',()=>{
@@ -60,9 +62,94 @@ test('breakfast: the shortcut opens when the toast lands, half way through lap 2
   r.time=10+r.regole3d.durata+.01;R.passo(r,{sfx:n=>heard.push([n])});assert.deepEqual(heard[1],['fetta']);
   assert.equal(r.regole3d.aperto,true);assert.ok(r.regole3d.cancello.every(o=>!o.solid));assert.ok(D.porta.every(n=>r.regole3d.via[n]>1e6),'blown away for good');
 });
+// --- the bread bridge, as wide as it is drawn. A point of the bridge: `t` along it, `v` pixels to the side.
+const BR=K.breakfastBridge,A0=K.shortcutPoint(0),at=(t,v=0,o={})=>car({x:A0.x+Math.cos(BR.angle)*t*BR.length-Math.sin(BR.angle)*v,y:A0.y+Math.sin(BR.angle)*t*BR.length+Math.cos(BR.angle)*v,a:BR.angle,speed:260,...o});
+test('breakfast: the bread holds whoever drives on it, as wide as it is drawn',async()=>{
+  const {PONTE}=await import('../palco3d/colazione-turbo/pista.js');assert.equal(D.ponte,Math.round(PONTE.mezza*45),'the rule reads the width from the scene');
+  for(const v of [-50,-30,0,30,50])assert.equal(R.ponte.breakfastEntry(at(.01,v),at(-.004,v)),true,`${v} pixels from the middle`);
+  for(const v of [-60,60])assert.equal(R.ponte.breakfastEntry(at(.01,v),at(-.004,v)),true,`${v}: half of the car on the bread is enough`);
+  for(const v of [-72,72])assert.equal(R.ponte.breakfastEntry(at(.01,v),at(-.004,v)),false,`${v}: beside the bread`);
+  assert.equal(K.breakfastEntry(at(.01,30),at(-.004,30)),false,'the 2D game asks for the whole car inside 35 pixels: that is where the car sank into the bread');
+  assert.equal(R.ponte.breakfastEntry(at(.03),at(.02)),true,'also from the side, while the bread is still low');
+  assert.equal(R.ponte.breakfastEntry(at(.08),at(.07)),false);assert.equal(R.ponte.breakfastEntry(at(.01,0,{a:BR.angle+Math.PI}),at(-.004)),false,'not backwards');
+  assert.equal(R.ponte.breakfastEntry(at(.01,0,{jump:.3}),at(-.004)),false,'not in the air');
+});
+test('breakfast: on the bridge a car falls where the bread and the juice box end, not before',()=>{
+  const ev=(t,v,o,t0=t-.004)=>R.ponte.breakfastBridgeEvent(at(t,v,o),at(t0,v,o)),up={breakfastRampStage:'ascent'},deck={breakfastRampStage:'deck'},air={breakfastRampStage:'flight',bridgeTakeoff:true};
+  for(const v of [-50,0,50]){assert.equal(ev(.1,v,up),'roll');assert.equal(ev(.151,v,up),'launch');assert.equal(ev(.4,v,air),'land');assert.equal(ev(.6,v,deck),'roll');assert.equal(ev(.9,v,deck),'roll');assert.equal(ev(.99,v,deck),'exit');}
+  for(const v of [-62,62]){assert.equal(ev(.1,Math.sign(v)*72,up),'edge');assert.equal(ev(.6,v,deck),'edge');assert.equal(ev(.4,v,air),'land','half of the car on the box');assert.equal(ev(.4,Math.sign(v)*72,air),'miss');}
+  assert.equal(ev(.3,0,air),'miss','too slow: into the gap');assert.equal(ev(.3,0,{...air,jump:.2}),'air');assert.equal(ev(.33,0,deck),'edge','back into the gap');
+  assert.equal(ev(-.01,0,up,.005),'scende','rolling back off the bread is not a fall');assert.equal(ev(.02,72,up),'scende','nor is leaving it where it is low');
+  assert.equal(ev(.985,60,deck),'exit');
+});
+test('breakfast: who takes the bread with half a car is led onto it while climbing',()=>{
+  for(const v of [-64,64,20]){const c=at(.01,v,{onBridge:true,breakfastRampStage:'ascent'}),r=race([c]);let n=0;while(K.breakfastProjection(c).t<BR.lip){c.x+=Math.cos(c.a)*c.speed/60;c.y+=Math.sin(c.a)*c.speed/60;R.libera(c,1/60,r);n++;}
+    const end=K.breakfastProjection(c).lateral;if(v===20)assert.ok(Math.abs(end-20)<.01,'nobody is moved in the middle');else assert.ok(Math.abs(end)<=D.ponte-4,`${v} -> ${end} in ${n} steps`);}
+});
+test('breakfast: whoever falls slides down beside the juice box and starts again from the fork after a second',()=>{
+  for(const [t,v] of [[.6,54],[.5,-54],[.1,55]]){
+    const c=at(t,v),r=race([c]),a={elapsed:0};let n=0;while(!R.ponte.caduto(c,a,1/60,r)){n++;assert.ok(n<120);if(n===20)assert.ok(Math.abs(K.breakfastProjection(c).lateral)>=D.ponte+c.width/2,`${t}: ${K.breakfastProjection(c).lateral}`);}
+    assert.ok(n/60>.9&&n/60<1.2,n/60+' s');}
+  const gap=at(.33,0),q=race([gap]);for(let i=0;i<30;i++)R.ponte.caduto(gap,{elapsed:0},1/60,q);const u=K.breakfastProjection(gap).t*BR.length;
+  assert.ok(u>BR.lip*BR.length+20&&u<BR.deckStart*BR.length-20,'in the gap it stands between bread and box');
+});
+test('breakfast: bread and juice box are solid for a car on the table, from every side',()=>{
+  const push=(c,open=true)=>{const r=race([c]);r.regole3d.aperto=open;let hit=false;for(let i=0;i<240;i++){const old={x:c.x,y:c.y};c.x+=Math.cos(c.a)*c.speed/60;c.y+=Math.sin(c.a)*c.speed/60;hit=R.ponte.fianco(c,old,r,K.resolveCarObstacle)||hit;c.speed=Math.min(160,c.speed+4);c.hitVX=c.hitVY=0;}return [hit,K.breakfastProjection(c)];};
+  for(const side of [-1,1])for(const t of [.1,.5,.8]){const [hit,q]=push(at(t,side*150,{a:BR.angle-side*Math.PI/2,speed:160,physicsModern:true}));assert.ok(hit);assert.ok(q.lateral*side>D.ponte+15,`${t}: ${q.lateral}`);}
+  const [front,f]=push(at(.25,0,{speed:160,physicsModern:true}));assert.ok(front);assert.ok(f.t<BR.deckStart,'the face of the box stops who fell into the gap');
+  const [toe]=push(at(.02,150,{a:BR.angle-Math.PI/2,speed:120,physicsModern:true}));assert.equal(toe,false,'where the bread is low it can be crossed');
+  const [shut,s]=push(at(.1,150,{a:BR.angle-Math.PI/2,speed:160,physicsModern:true}),false);assert.equal(shut,false,'before the toast lands there is only cloth: '+s.lateral);
+  const on=at(.6,0,{onBridge:true});assert.equal(R.ponte.fianco(on,on,race([on]),K.resolveCarObstacle),false,'who is on top does not feel it');
+});
+test('a car pushing against a fixed thing turns towards the free side instead of standing there',()=>{
+  const run=(dy,o={})=>{const c=car({x:500,y:500,a:0,speed:8,...o}),r=race([c],[],'box-di-biliardo');for(let i=0;i<45;i++){r.time+=1/60;R.tocca(c,{x:560,y:500+dy},r);R.libera(c,1/60,r);}return c.a;};
+  assert.ok(run(12)<-.5,'thing on the right: to the left '+run(12));assert.ok(run(-12)>.5);assert.ok(run(12,{steer:1})>.5,'the driver decides');
+  assert.equal(run(12,{speed:120}),0,'not while passing by');assert.equal(run(12,{jump:.4}),0);assert.equal(run(12,{reverseRecovery:.5}),0,'not while backing out');
+  const c=car({x:500,y:500,a:0,speed:8}),r=race([c]);for(let i=0;i<10;i++){r.time+=1/60;R.tocca(c,{x:560,y:512},r);R.libera(c,1/60,r);}assert.equal(c.a,0,'a short touch changes nothing');
+  r.time+=1;R.libera(c,1/60,r);assert.equal(c.a,0,'nor does an old one');
+});
+test('the CPU finds the way around the oil along the road, in the bends too, and inside the lane',()=>{
+  for(const [id,G,half] of [['colazione-turbo',{L:K.TRACK_LENGTH,P:K.trackPoint,T:K.tangent},118],['box-di-biliardo',{L:B.length,P:B.point,T:B.tangent},B.laneHalf]]){
+    const place=(p,v)=>{const m=G.P(p),a=G.T(p);return {x:m.x-Math.sin(a)*v,y:m.y+Math.cos(a)*v};},side=(q,p)=>{const m=G.P(p),a=G.T(p);return (q.y-m.y)*Math.cos(a)-(q.x-m.x)*Math.sin(a);};
+    let turned=0;for(let i=0;i<60;i++)for(const v of [-22,14]){const p=.02+i/62,far=170,at=p+far/G.L,c=car({...place(p,0),a:G.T(p),p,routeStableP:p,speed:270}),oil={...place(at,v),r:30,t:9,owner:3},r=race([c],[],id,{oils:[oil]});
+      const plan=R.schiva(c,r,{pace:1},place(p+100/G.L,0));assert.ok(plan,`${id} ${p.toFixed(3)}: no way found`);const w=c.varco3d.v;
+      assert.ok(Math.abs(w-side(oil,at))>=30+c.width*.375,`${id} ${p.toFixed(3)}: passes at ${w}, oil at ${v}`);assert.ok(Math.abs(w)<=half-c.width/2-5);turned++;}
+    assert.equal(turned,120);
+    const c=car({...place(.3,0),a:G.T(.3),p:.3,routeStableP:.3,speed:270}),t=place(.3+100/G.L,0);
+    assert.equal(R.schiva(c,race([c],[],id,{oils:[]}),{pace:1},t),null);assert.equal(R.schiva(c,race([c],[],id,{oils:[{...place(.8,0),r:30,t:9,owner:3}]}),{pace:1},t),null,'too far away');
+    assert.equal(R.schiva(c,race([c],[],id,{oils:[{...place(.3+150/G.L,0),r:30,t:9,owner:3}]}),{pace:.8},t),null,'easy drivers keep falling for it');}
+});
+test('billiards: a car still under the cushion when the race ends gets the time it would really make',()=>{
+  const w=vm.createContext({console,performance:{now:()=>0}});w.window=w;for(const f of [CORE,BOX,'src/shared/core/legacy-online+main+r22d/25b-race-classification.js'])vm.runInContext(read(f),w,{filename:f});
+  const pace=(laps,cross)=>({laps,lap:2,cross,samples:[]}),grid=rules=>({trackId:'box-di-biliardo',mode:'race',time:66,regole3d:rules,cars:[car({id:0,done:true,finishTime:66,lapsCompleted:3}),
+    car({id:1,lapsCompleted:2,p:.62,resultPace:pace([23,23],46)}),car({id:2,lapsCompleted:2,p:.43,boxTransit:1.9,resultPace:{...pace([22,22],44),samples:[{t:62,p:2.4},{t:66,p:2.43}]}})]});
+  const now=w.TTRClassification.freeze(grid({})),old=w.TTRClassification.freeze(grid(null)),of=(l,id)=>l.find(q=>q.id===id);
+  const real=66+1.9+(1-w.TTRBoxTrack.exit)*22;assert.ok(Math.abs(of(now,2).time-real)<.6,`${of(now,2).time} instead of ${real}`);
+  assert.deepEqual(plain(now.map(q=>q.id)),[0,2,1],'who comes out of the pocket is ahead of who is still on the long way round');assert.ok(now.every((q,i)=>i===0||q.time>now[i-1].time));
+  assert.ok(of(old,2).time>real+6,'the 2D game keeps its own estimate');assert.deepEqual(plain(old.map(q=>q.id)),[0,1,2]);
+});
+test('almonds and chips fall once, when the leader gets there, and are heard only by who is near',()=>{
+  for(const [id,before,when] of [['colazione-turbo',2.15,2.21],['box-di-biliardo',1.9,1.94]]){
+    const at=v=>({lapsCompleted:Math.floor(v),p:v%1}),me=car({id:0}),lead=car({id:1,...at(before)}),r=race([me,lead],[],id);R.passo(r,null);assert.equal(r.regole3d.pioggia,null,id);
+    Object.assign(lead,at(when));R.passo(r,null);assert.equal(r.regole3d.pioggia,r.time,id);const t0=r.time;r.time+=5;R.passo(r,null);assert.equal(r.regole3d.pioggia,t0,'once');
+    const hear=far=>{const c=car({id:0}),l=car({id:1,...at(when)}),q=race([c,l],[],id);R.passo(q,null);const D3=R.pioggia(id);c.x=D3.x+far;c.y=D3.y;return open(q,4).map(e=>e[0]).filter(n=>D3.suoni.some(k=>k[1]===n)).length;};
+    assert.ok(hear(100)>=4,id+' near '+hear(100));assert.equal(hear(2500),0,id+' far');}
+});
+test('billiards: the tower of chips stands beside the road, is solid until it falls and then blocks nobody',async()=>{
+  const {PILA}=await import('../palco3d/box-di-biliardo/pista.js'),r=race([car(),car({id:1})],[],'box-di-biliardo'),props=[];r.regole3d=R.crea(r,props);const q=props.find(o=>o.type==='palco-pila');
+  assert.ok(q&&q.solid);assert.ok(Math.hypot(q.x-PILA.x*45,q.y-PILA.z*45)<1,'the one that is drawn');
+  let d=1e9;for(let i=0;i<2000;i++){const p=B.point(i/2000);d=Math.min(d,Math.hypot(p.x-q.x,p.y-q.y));}assert.ok(d>94+q.r,'off the road: '+d);
+  Object.assign(r.cars[1],{lapsCompleted:1,p:.95});R.passo(r,null);r.time+=2;R.passo(r,null);assert.equal(q.solid,false);
+});
+test('breakfast: the orange slice and the half orange stand apart, both away from the line inside the bend',async()=>{
+  const {SPICCHIO,META,TAGLIO}=await import('../palco3d/colazione-turbo/pista.js'),props=[{type:'orange_bump',x:1,y:2,r:29}];race([car()],props);
+  assert.deepEqual([props[0].x,props[0].y],[Math.round(SPICCHIO.x*45),Math.round(SPICCHIO.z*45)],'the rule feels it where it is drawn');
+  assert.ok(Math.hypot(SPICCHIO.x-META.x,SPICCHIO.z-META.z)>5,'two different places');
+  assert.ok(Math.min(...TAGLIO.slice(1).map(([x,z])=>Math.hypot(x-SPICCHIO.x,z-SPICCHIO.z)))>2);
+});
 test('billiards: a ball covers the golden pocket on lap 1 and is potted, with its noise, when the leader starts lap 2',()=>{
   const lead=car({id:1}),mine=[{type:'box-ball',n:9,movable:true}],props=[...mine,{type:'box-proxy'}],r=race([car(),lead],props,'box-di-biliardo',{boxBalls:mine.slice()});
-  const [ball,white]=r.regole3d.cancello,A=B.entryPocket;assert.equal(props.length,4,'nothing of the game is taken away');
+  const [ball,white]=r.regole3d.cancello,A=B.entryPocket;assert.equal(props.length,5,'nothing of the game is taken away, the tower of chips is added');
   const d=Math.hypot(ball.x-A.x,ball.y-A.y);assert.ok(d>A.rimR&&d<A.rimR+8,'it stands on the very edge: '+d);
   // A car is at least 13 pixels from its centre to its side: neither along the cushions nor over the ball can it reach the pocket.
   for(const q of [{x:2404,y:161},{x:2404,y:230},{x:2330,y:161},{x:2370,y:161},{x:2404,y:190}])assert.ok(Math.hypot(ball.x-q.x,ball.y-q.y)<ball.r+13||Math.hypot(A.x-q.x,A.y-q.y)>A.triggerR,JSON.stringify(q));
@@ -181,6 +268,21 @@ test('every car of the garage has its 3D model',()=>{
   const have=new Set(fs.readdirSync(path.join(root,'assets/main/palco3d/auto')).map(f=>f.replace('.bin','')));
   for(const q of K.profiles)assert.ok(have.has(q.id),q.id);
 });
+test('the race looks at the outside of every car: no face of a body is turned inside out',()=>{
+  // Graphics cards skip a face seen from its back. The first models had from 3 to 57 per cent of what you see turned the wrong way: roofs and
+  // windscreens were missing, the inside showed through and the outline ran over the bodywork. Drawn here from the race angle, on eight sides.
+  const L=150,E=48*Math.PI/180,Z=new Float32Array(L*L),F=new Float32Array(L*L); // nearest face of any side, nearest face the card draws
+  for(const p of K.profiles){
+    const b=fs.readFileSync(path.join(root,'assets/main/palco3d/auto',p.id+'.bin')),n=b.readUInt32LE(4),m=(b.readUInt32LE(8)+b.readUInt32LE(12)+b.readUInt32LE(16))/3,I=20+n*16;let good=0,bad=0;
+    for(let q=0;q<8;q++){const A=q*Math.PI/4+.2,d=[Math.cos(E)*Math.cos(A),Math.sin(E),Math.cos(E)*Math.sin(A)],r=[Math.sin(A),0,-Math.cos(A)],u=[d[1]*r[2]-d[2]*r[1],d[2]*r[0]-d[0]*r[2],d[0]*r[1]-d[1]*r[0]];Z.fill(-1e9);F.fill(-1e9);
+      for(let t=0;t<m;t++){const v=[0,1,2].map(k=>{const o=20+16*b.readUInt16LE(I+(t*3+k)*2),c=[0,2,4].map(j=>b.readInt16LE(o+j)/8192);return[r,u,d].map(e=>c[0]*e[0]+c[1]*e[1]+c[2]*e[2]);}),[P,Q,R]=v.map(c=>[c[0]*L*.6+L/2,c[1]*L*.6+L/3,c[2]]);
+        const D=(Q[0]-P[0])*(R[1]-P[1])-(R[0]-P[0])*(Q[1]-P[1]);if(Math.abs(D)<1e-6)continue;
+        for(let y=Math.max(0,Math.floor(Math.min(P[1],Q[1],R[1])));y<=Math.min(L-1,Math.max(P[1],Q[1],R[1]));y++)for(let x=Math.max(0,Math.floor(Math.min(P[0],Q[0],R[0])));x<=Math.min(L-1,Math.max(P[0],Q[0],R[0]));x++){
+          const X=x+.5-P[0],Y=y+.5-P[1],e=(X*(R[1]-P[1])-(R[0]-P[0])*Y)/D,f=((Q[0]-P[0])*Y-X*(Q[1]-P[1]))/D;if(e<0||f<0||e+f>1)continue;
+          const z=P[2]+e*(Q[2]-P[2])+f*(R[2]-P[2]),i=y*L+x;if(z>Z[i])Z[i]=z;if(D>0&&z>F[i])F[i]=z;}}
+      for(let i=0;i<L*L;i++)if(Z[i]>-1e8)if(Z[i]-F[i]<.004)good++;else bad++;}
+    assert.ok(good>20000,`${p.id}: ${good} points seen`);assert.ok(bad<good*.01,`${p.id}: ${(100*bad/(good+bad)).toFixed(1)} per cent of what the race sees is turned inside out`);}
+});
 test('a 3D file that never arrives does not hold the race back, and the next race asks for it again',async()=>{
   const scripts=[],timers=[],ctx={window:{},Error,Promise,document:{querySelector:()=>null,createElement:()=>({remove(){this.gone=true;}}),
     head:{append:s=>scripts.push(s)}},setTimeout:(f,ms,...a)=>timers.push({f,ms,a}),clearTimeout:n=>{if(timers[n-1])timers[n-1].off=true;}};
@@ -190,9 +292,30 @@ test('a 3D file that never arrives does not hold the race back, and the next rac
   const second=ctx.load();assert.notEqual(second,first);ctx.window.TTRPalco3D={ok:1};scripts[1].onload();
   assert.deepEqual(await second,{ok:1});assert.equal(timers[1].off,true);assert.equal(ctx.load(),second,'kept once loaded');
 });
+test('the menu fetches the 3D engine and its cars once, the chosen one first, before the Garage pictures',async()=>{
+  const asked=[],ctx={window:{TTRRegole3D:R},navigator:{},Promise,Set,profiles:[{id:'scatto'},{id:'tuono'},{id:'aero'}],selectedCar:2,ttrPalcoLoad:async()=>({scorta:async l=>{asked.push([...l]);}})};
+  vm.createContext(ctx);vm.runInContext('let ttrPalcoStock=null;'+shipped('main','07-results-loading','ttrPalcoWarm')+';globalThis.warm=ttrPalcoWarm;',ctx);
+  await ctx.warm();await ctx.warm();assert.deepEqual(asked,[['aero','scatto','tuono']]);
+  ctx.navigator.connection={saveData:true};asked.length=0;vm.runInContext('ttrPalcoStock=null',ctx);await ctx.warm();assert.deepEqual(asked,[],'not when the phone asks to save data');
+  assert.match(shipped('main','12-showroom-ui-and-camera','warmGarageFromMenu'),/ttrPalcoWarm\(\)\.finally\(\(\)=>\{if\(!race&&[^}]*warmAllShowroom/);
+  const w=vm.createContext({self:{registration:{scope:'https://x/'},addEventListener(){}},URL,Promise,Uint8Array}),text=read('src/client/main/public/sw-r33.js');
+  vm.runInContext(text.slice(0,text.indexOf('const MAX='))+';globalThis.keep=warmEligible;globalThis.stage=stageEligible;',w);
+  const files=JSON.parse(read('src/client/main/public/r33-offline-manifest.json')).files.map(f=>f.path);assert.equal(files.filter(w.stage).length,21,'engine and twenty cars');
+  assert.ok(files.filter(w.stage).every(w.keep));assert.equal(w.stage('assets/palco3d/../x.bin'),false);assert.match(text,/stageEligible\(b\.path\)-stageEligible\(a\.path\)/,'first in the queue');
+});
+test('the opening screen gets its own pictures before anything is fetched for later',()=>{
+  const intro=read('src/client/main/rendering/31-r17-intro.js');assert.equal((intro.match(/preload\(\)/g)||[]).length,1);assert.match(intro,/assetLoad\.then\(\(\)=>\{try\{Promise\.resolve\(preload\(\)\)/);
+});
+test('a 3D race asks for the 2D cars only if the stage cannot start or stops',()=>{
+  const text=read('src/client/main/core/06-game-legacy/07-results-loading.jsfrag'),load=text.slice(text.indexOf('async function openCircuitLoading('),text.indexOf('let offlineGridCursor'));assert.match(load,/cars2D=ttrVista3DWanted\(mode\)\?vista3D\.then\(ok=>ok\|\|art\(\)\):art\(\)/);assert.match(load,/Promise\.all\(\[cars2D,/);
+  assert.equal((load.match(/ensureRaceReady/g)||[]).length,1);assert.match(shipped('main','13-race-rendering','renderPalco3D'),/if\(fail\)\{[^\n]*ensureRaceReady\(race\.cars\.map\(c=>c\.profile\.id\)\)/);
+});
 test('without the 3D rules the race code takes the old path',()=>{
   const sim=read('src/client/main/core/06-game-legacy/10-simulation-and-track-catalog.jsfrag');
-  for(const line of sim.split('\n').filter(l=>l.includes('TTRRegole3D')))assert.match(line,/if\(race\.regole3d/,line.slice(0,80));
+  for(const line of sim.split('\n').filter(l=>l.includes('TTRRegole3D')))assert.match(line,/if\(race\.regole3d|race\.regole3d\?window\.TTRRegole3D\.ponte:Base;/,line.slice(0,80));
   assert.match(shipped('main','09-driver-input-and-race-adapters','startTableFall'),/if\(race\?\.regole3d\)/);assert.match(read('src/client/main/core/06-game-legacy/13-race-rendering.jsfrag'),/filter\(o=>!o\.finta\)/);
-  const ai=read('src/client/main/ai/07c-race-driver-logic.js');assert.equal((ai.match(/race\.regole3d&&!race\.regole3d\.aperto/g)||[]).length,2);assert.equal((ai.match(/regole3d/g)||[]).length,4,'only the closed shortcuts');
+  assert.match(shipped('main','05-prop-collisions-powerups','contactWithProp'),/^function contactWithProp\(c,o,previous=null\)\{\s*if\(!race\?\.regole3d\)return contactWithSolid\(c,o,previous\);/);
+  assert.match(shipped('main','09-driver-input-and-race-adapters','breakfastMissReturn'),/^function breakfastMissReturn\(c,dt\)\{\s*if\(race\.regole3d\)\{/);
+  const ai=read('src/client/main/ai/07c-race-driver-logic.js');assert.equal((ai.match(/race\.regole3d&&!race\.regole3d\.aperto/g)||[]).length,2);assert.equal((ai.match(/regole3d/g)||[]).length,5,'only the closed shortcuts and the way around the oil');
+  assert.match(ai,/if\(race\.regole3d&&race\.oils\?\.length\)\{const plan=window\.TTRRegole3D\.schiva\(/);
 });

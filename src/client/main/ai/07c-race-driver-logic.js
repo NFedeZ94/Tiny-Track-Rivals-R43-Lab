@@ -4,6 +4,7 @@
 // Predictive avoidance, shared across the four offline circuits. No immunity.
 function avoidOil(c,race,s,target,tangent,valid,obstacles=[],options={}){
  const normal={target,slow:false};
+ if(race.regole3d&&race.oils?.length){const plan=window.TTRRegole3D.schiva(c,race,s,target,obstacles);if(plan)return plan;}
  if(!race.oils?.length||c.jump>0||c.slip>.2||c.reverseRecovery>0||c.boxExitAssist>0){c.aiOilSeen=null;return normal;}
  const skill=Math.max(0,Math.min(1,(s.pace-.80)/.20)),speed=Math.max(0,c.speed||0);
  const horizon=105+skill*105+speed*(.21+skill*.25),radius=o=>(o.r||31)+(c.width||36)*.24+5+skill*3;

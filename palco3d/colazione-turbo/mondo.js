@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { Fab, col, mat, caso, semina } from '../motore/fab.js'; import { lerp } from '../motore/base.js'; import * as Arte from './arte.js';
   import * as Mosse from './mosse.js'; import { posaCordoli, TINTE } from './cordoli.js'; import { cordoli, appoggia } from '../motore/cordoli.js';
+  import { MANDORLE } from './stato.js';
 import { P, N, stoffa, TAZZA, GRANDE, SCODELLA, PIATTO, VASO, TOSTAPANE, ZUCCHERIERA, ARANCIA, META, MIELE, BICCHIERE, FRITTELLE, SCATOLA,
   CAFFETTIERA, BOTTIGLIA, CARTONE, DOLCETTO, BISCOTTI, UOVA, FRUTTIERA, COLONNE, SPICCHIO, PONTE, COLTELLO, MARMELLATA, bordoMarmellata, inMarmellata,
   dentro, fuoriDa } from './pista.js';
@@ -365,7 +366,7 @@ function bordi({ W, S }) {
    x: SCODELLA.x + Math.cos(a) * r, z: SCODELLA.z + Math.sin(a) * r, y: 2.47 * k, rx: caso() * .5, ry: gira(), c: TINTE[i % 4], s: .95 }); }
    appoggia(W, FORME.anello(), materiale, g);
  // cose che si spostano, riposizionate a ogni quadro
- W.mobili = { mirtillo: 7, mandorla: 38 }; for (const t in W.mobili) { const m = new T.InstancedMesh(FORME[t](), materiale, W.mobili[t]);
+ W.mobili = { mirtillo: 7, mandorla: MANDORLE }; for (const t in W.mobili) { const m = new T.InstancedMesh(FORME[t](), materiale, W.mobili[t]);
    m.castShadow = m.receiveShadow = true; m.frustumCulled = false; for (let i = 0; i < m.count; i++) { m.setMatrixAt(i, M.makeScale(0, 0, 0));
    m.setColorAt(i, new T.Color('#fff')); } S.add(m); W.mobili[t] = m; }
 }

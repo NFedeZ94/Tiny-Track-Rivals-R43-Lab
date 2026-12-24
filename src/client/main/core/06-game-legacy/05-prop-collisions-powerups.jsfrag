@@ -1,4 +1,9 @@
 function contactWithProp(c,o,previous=null){
+ if(!race?.regole3d)return contactWithSolid(c,o,previous);
+ if(o.type==='palco-ponte')return window.TTRRegole3D.ponte.fianco(c,previous,race,resolveCarObstacle);
+ const hit=contactWithSolid(c,o,previous);if(hit&&o.type!=='knife')window.TTRRegole3D.tocca(c,o,race);return hit;
+}
+function contactWithSolid(c,o,previous=null){
  if(isSeason())return DR.contact(c,o,resolveCarObstacle);
  if(isSofa())return o.type==='sofa-visual'?false:DR.contact(c,o,resolveCarObstacle);
  if(isBox()&&o.type==='box-proxy')return false;
