@@ -65,7 +65,7 @@ server lo scrive e corre in 2D. Lo ricorda anche un test, prima del rilascio. Il
   i cordoli e il cavo con le stesse regole, senza conseguenze: velocità e direzione le dice il server.
 - **Un palco solo:** quello della pagina principale si smonta quando quella online ne prepara uno, e il suo se ne va quando si chiude.
 - **Se il 3D sparisce** la gara prosegue in 2D sulla stessa mappa; ciò che il server considera solido e il 2D non disegna è un disco.
-- **Interruttore:** `TTR_PALCO_ONLINE=0`.
+- **Interruttori:** `TTR_PALCO_ONLINE=0` spegne il 3D online; `TTR_SOLO_PRIVATE=1`, spenta di serie, fa partire una sala privata con un pilota solo.
 - **Nel rapporto** (`vista3D` delle gare online): chi ha sentito prima i cordoli della propria auto, telefono o server, e di quanto.
 
 ## Quello che si vede è quello che vale

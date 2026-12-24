@@ -53,6 +53,7 @@ of a car model looks outwards (`palco3d/strumenti/auto`), otherwise the card ski
 Online (RC12) the server runs the site's own files for plain races on these tracks (`src/server/race/r45-palco-engine.cjs`), when every pilot has asked for it
 (`service/palco.cjs`); otherwise the usual engine, in 2D. The phone follows and decides nothing (`13b-palco-online.jsfrag`). The adapters are exact text
 matches: after touching the core, `08a` or `07d`, run `tests/online/palco-online.test.cjs`, or online races silently go back to 2D.
+Switches on the server: `TTR_PALCO_ONLINE=0` (all online races in 2D), `TTR_SOLO_PRIVATE=1` (one pilot may start a private race; off by default).
 
 ## CLEAN12 handoff
 

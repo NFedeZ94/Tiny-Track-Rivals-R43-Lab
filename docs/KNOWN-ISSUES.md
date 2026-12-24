@@ -105,7 +105,7 @@ la correzione, una modifica ai TTL, la rimozione dell'outbox o un deploy.
 | RC11 | Il codice del 3D si scarica tutto insieme: ogni circuito nuovo aggiunge 14–30 KB compressi al primo caricamento | ACCETTATO per ora. Dal quarto o quinto circuito conviene un file per circuito: DA DECIDERE |
 | RC12 | Online in 3D si corre solo se tutti i telefoni in sala possono: basta una pagina vecchia rimasta aperta e la gara è in 2D | VOLUTO: due mappe e due regole nella stessa gara non sono possibili. Dopo un aggiornamento chiudere e riaprire il gioco |
 | RC12 | Desk Drift online ha due mappe: S3.1 in 3D, quella di prima in 2D, nelle classificate, negli eventi e nell'eliminazione | VOLUTO, come fuori rete. Finisce quando tutte le modalità passano al 3D |
-| RC12 | Sale private e partita veloce partono solo con due piloti veri pronti: chi ha un telefono solo non può provare l'online | GIÀ PRESENTE da sempre: DA DECIDERE |
+| RC12 | Sale private e partita veloce partono solo con due piloti veri pronti: chi ha un telefono solo non può provare l'online | GIÀ PRESENTE da sempre. Per le prove c'è `TTR_SOLO_PRIVATE=1`, spenta di serie: solo sale private, contro la CPU. Se lasciarla accesa: DA DECIDERE |
 | 2A / 4A | Presenza, stato e dati della produzione Altare; FIX18 riferito dal proprietario | NON VERIFICATO dal revisore |
 | 4A / 4B | Gara classificata reale, test iOS/Android con questa build | NON VERIFICATO |
 | 4B | Dettagli documentali di FASE 3A non recuperati; fase indicata completata dal proprietario | NON VERIFICATO indipendentemente |

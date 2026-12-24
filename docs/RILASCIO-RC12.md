@@ -41,7 +41,7 @@ Misure sul computer di prova, condiviso con otto giocatori finti: contano i conf
 
 1. Fermare l'app su Altare.
 2. **Questa volta conviene davvero:** copiare la cartella dei dati prima di cambiare ramo. Non va su GitHub né a Claude.
-3. Cambiare il ramo in `deploy-r45-clean-rc12` e avviare. Variabili d'ambiente invariate.
+3. Cambiare il ramo in `deploy-r45-clean-rc12` e avviare. Le variabili d'ambiente restano quelle di oggi.
 4. Chiudere e riaprire il gioco **su tutti i telefoni**: nel menu, in basso a destra, deve comparire `R45 · RC12`.
 5. Per tornare indietro: `deploy-r45-clean-rc11`. I dati vanno bene per entrambi.
 
@@ -49,6 +49,8 @@ Misure sul computer di prova, condiviso con otto giocatori finti: contano i conf
 
 - **Per partire servono due piloti pronti**, come sempre nelle sale private e nella partita veloce. Dopo il via uno dei due può anche uscire: la sua auto
   passa alla CPU e l'altro continua.
+- **Con un telefono solo:** su Altare aggiungere la variabile `TTR_SOLO_PRIVATE` con valore `1` e riavviare. Nelle sale private si parte anche da soli, contro la
+  CPU. Di serie è spenta e la regola resta quella di sempre. Nelle sale private non si vince niente, quindi non si può approfittarne.
 - Sala privata, circuito Colazione Turbo, Box di Biliardo o Desk Drift, posti liberi alla CPU. In alto si legge `RTT`: sono i millesimi di andata e ritorno.
 - Una gara in Wi-Fi e una in 4G. Guardare: lo sterzo risponde subito? Le auto degli altri scorrono o saltellano?
 - Poi, dal menu principale, Impostazioni → Diagnostica → **Esporta tutte le gare**: ci sono anche quelle online, con ritardi, blocchi della rete e
