@@ -88,7 +88,9 @@ with sync_playwright() as p:
         replay=json.loads(subprocess.run(['node','-e',REPLAY,str(runtime)],input=json.dumps(done),capture_output=True,text=True,check=True).stdout)
         label=f"{track}{' final' if boss else ''}: {done['ticks']} steps, {len(done['runs'])} commands, {done['ticket']['car']}"
         partial=any(abs(r[1]) not in (0,8) for r in done['runs'])
-        check(f'Career on the page equals its replay, step by step · {label}',done['marks']==replay['marks'] and len(done['marks'])>2 and partial)
+        # Positions are noted every 600 steps. A race that ends right on one of them has that note only in the replay: it says nothing about the way there.
+        way=lambda marks:[m for m in marks if m[0]<done['ticks']]
+        check(f'Career on the page equals its replay, step by step · {label}',way(done['marks'])==way(replay['marks']) and len(done['marks'])>2 and partial)
         check(f'Same result, accepted by the server · {track}',done['record']==replay['record'] and replay['verdict'] and not replay['over'])
         page.evaluate("()=>{document.getElementById('toMenu')?.click();TTRCareer.close();}");page.wait_for_timeout(400)
     page.evaluate("TTRCareer.open()")
