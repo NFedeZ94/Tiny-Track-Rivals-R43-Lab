@@ -2,6 +2,7 @@
 // The organizer has lobby privileges, not physics authority.
 const ONLINE_BETA_URL=window.TTRR22Config?.url||"";
 let onlineJoinRequest=null,onlineLobbyPending=false,onlineHandshakeTimer=null,onlineInputSeq=0,onlineEnvironmentSupported=false,onlinePendingSnapshot=null;
+let onlineSolo=false; // the server lets one pilot start a private race against the CPU
 let onlineSocket=null,onlineSession=null,onlineRemoteInputs={},onlineLatest=null,onlineLastSend=0,onlineLastSnapshot=0,onlineFinishDeadline=0;
 // v0.13.6.37: client-side VISUAL prediction and timestamped snapshot interpolation.
 // Authoritative results, collision, pickups, lap count and respawn are server-owned.
@@ -104,7 +105,7 @@ function onlineRefreshRoom(){
  $('onlineCopy').hidden=!r?.code;
  const connected=onlineEnvironmentSupported&&!onlineResumeUntil&&onlineSocket?.readyState===WebSocket.OPEN;
  $('onlineReady').disabled=!connected||!r||r.started;
- $('onlineStart').disabled=!connected||!r||!r.organizer||r.started||r.members.filter(Boolean).length<2||!r.members.filter(Boolean).every(m=>m.ready&&m.connected);
+ $('onlineStart').disabled=!connected||!r||!r.organizer||r.started||r.members.filter(Boolean).length<(onlineSolo&&!r.public&&!r.r40Elimination?1:2)||!r.members.filter(Boolean).every(m=>m.ready&&m.connected);
  $('onlineLeave').disabled=!r;$('onlineTrack').disabled=!!r&&(!connected||!r.organizer||!!r.started);$('onlineCar').disabled=!!r&&(!connected||!!r.started);$('onlineCapacity').disabled=!!r&&(!connected||!r.organizer||!!r.started);$('onlineName').readOnly=true;$('onlineName').disabled=true;for(const id of ['onlineCreate','onlineJoin','onlinePublic'])$(id).disabled=!!r;
  $('onlineReady').textContent='Sono pronto';
  onlineRefreshCapacity();onlineSyncSelectors();if(!r)return;
@@ -213,7 +214,7 @@ function onlineOnMessage(d){if(['joined','resumed'].includes(d.type))r45ApplyOwn
  if(d.type==='race_diagnostics'&&race?.mode==='online'){if(d.reset){race.recoveryHistory=[];race.bridgeEvents=[];race.recoveryHistoryDropped=d.recoveriesDropped||0;race.bridgeEventsDropped=d.bridgeEventsDropped||0;}if(d.recoveries)race.recoveryHistory=(race.recoveryHistory||[]).concat(d.recoveries);if(d.bridgeEvents)race.bridgeEvents=(race.bridgeEvents||[]).concat(d.bridgeEvents);return;}
  onlineLastMessage=Date.now();
  if(d.type==='peer_quality'){if(Array.isArray(d.members)){r44PeerQuality=new Map(d.members.filter(m=>Number.isInteger(m.slot)).map(m=>[m.slot,{ms:m.ms,jitter:m.jitter,at:Date.now()}]));r44PaintQuality();}return;}
- if(d.type==='hello'){onlineEnvironmentSupported=onlineCompatible(d);onlinePingSupported=onlineEnvironmentSupported;if(!onlineEnvironmentSupported){onlineCloseConnection();onlineRefreshRoom();onlineStatus('Server non compatibile: richiesto R45.');return;}if(d.features?.includes('snapshot_binary_v2'))onlineSend({type:'snapshot_mode',mode:'binary-v2',...palcoAsk(d)});else if(d.features?.includes('snapshot_binary_v1'))onlineSend({type:'snapshot_mode',mode:'binary-v1'});else if(d.features?.includes('snapshot_delta_v1'))onlineSend({type:'snapshot_mode',mode:'delta-v1'});onlineLastServerRelease=d.release;onlineResumeMs=d.resumeMs||45000;clearTimeout(onlineHandshakeTimer);onlineHandshakeTimer=null;onlineStatus('Server connesso. Scegli come giocare.');onlineRefreshRoom();onlineFlushLobbyRequest();return;}
+ if(d.type==='hello'){onlineEnvironmentSupported=onlineCompatible(d);onlinePingSupported=onlineEnvironmentSupported;if(!onlineEnvironmentSupported){onlineCloseConnection();onlineRefreshRoom();onlineStatus('Server non compatibile: richiesto R45.');return;}if(d.features?.includes('snapshot_binary_v2'))onlineSend({type:'snapshot_mode',mode:'binary-v2',...palcoAsk(d)});else if(d.features?.includes('snapshot_binary_v1'))onlineSend({type:'snapshot_mode',mode:'binary-v1'});else if(d.features?.includes('snapshot_delta_v1'))onlineSend({type:'snapshot_mode',mode:'delta-v1'});onlineSolo=d.features?.includes('solo_private_v1')===true;onlineLastServerRelease=d.release;onlineResumeMs=d.resumeMs||45000;clearTimeout(onlineHandshakeTimer);onlineHandshakeTimer=null;onlineStatus('Server connesso. Scegli come giocare.');onlineRefreshRoom();onlineFlushLobbyRequest();return;}
  if(d.type==='pong'){
   if(onlinePingPending && d.seq===onlinePingPending.seq){
    const elapsed=performance.now()-onlinePingPending.sent;

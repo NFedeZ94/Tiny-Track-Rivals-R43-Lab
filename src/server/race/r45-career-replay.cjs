@@ -113,4 +113,4 @@ function verify({config,seed,trace}={}){
  if(over||!record)return {valid:false,reason:over?'trailing_input':'unfinished',ticks};
  return {valid:true,record,ticks,automation:traceReview(trace.map(([n,steer,brake])=>[n,steer/8,brake]))};
 }
-module.exports={CAMERA,browser,event,open,verify,validRuns,validView,validGrid};
+module.exports={CAMERA,event,open,verify,validRuns,validView,validGrid};

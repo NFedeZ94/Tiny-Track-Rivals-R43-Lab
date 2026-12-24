@@ -73,7 +73,8 @@ async function openCircuitLoading(mode){
  const r37Load=window.TTRR37Livery.prepareRace(mode,indices,profiles,mode==='online'?(onlineSession.grid??onlineSession.members):null);
  const art=()=>window.TTRAssets.ensureRaceReady(artKeys,(done,total)=>{if(token===loadingToken)target=52+38*done/Math.max(1,total);});
  // A race seen in 3D shows none of the 2D cars: their pictures are fetched only if the stage cannot start, or stops.
- const vista3D=palcoPrepare(mode,models,k=>{if(token===loadingToken)target=Math.max(target,52+38*k);}),cars2D=palcoWanted(mode)?vista3D.then(ok=>ok||art()):art();
+ const vista3D=palcoPrepare(mode,models,k=>{if(token===loadingToken)target=Math.max(target,52+38*k);});
+ const cars2D=palcoWanted(mode)?vista3D.then(ok=>ok||art()):art();
  const [vehiclesReady,deskReady,propsReady]=await Promise.all([cars2D,isDesk()&&!isBath()?(isSeason()?window.TTRSeasonVisuals.ensureReady(circuitId):isSofa()?window.TTRSofaVisuals.ensureReady():isMarket()?window.TTRMarketVisuals.ready:isGarden()?window.TTRGardenVisuals.ready:isGarage()?window.TTRGarageVisuals.ready:window.TTRDeskVisuals.ready):isBath()?window.TTRBathVisuals.ready:true,Promise.all([window.TTRPropArt?.ready??true,isBreakfast()?window.TTRCircuitVisuals?.toastReady??true:true]).then(([props])=>props)]);
   await r37Load;const palcoOk=await vista3D;
   if(!race&&token===loadingToken)worldInit();

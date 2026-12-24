@@ -42,12 +42,17 @@ act only when `race.regole3d` exists; 2D races must stay identical step by step.
 After any edit run `palco3d/strumenti/costruisci.sh` and `palco3d/strumenti/cordoli.mjs`, then refresh the hashes in `config/runtime-map.json` and the offline
 manifest: `tests/regole-3d.test.cjs` and `tests/scrivania-3d.test.cjs` check all of it. See `docs/PALCO-3D-R1.md`.
 
-Desk Drift has two maps. 3D races use the owner's S3.1 (`16c-desk-drift-s31.js`, his package: do not reshape it or add objects); 2D, Career, elimination,
-cups, time trial and online keep the first one, which stays untouched. `TTRScrivania3D.mappa(on)` picks the map before each race: read `window.TTRDeskTrack`
+Desk Drift has two maps. 3D races, online ones too, use the owner's S3.1 (`16c-desk-drift-s31.js`, his package: do not reshape it or add objects); 2D,
+Career, elimination, cups and time trial keep the first one, which stays untouched. `TTRScrivania3D.mappa(on)` picks the map before each race: read `window.TTRDeskTrack`
 when needed, never keep a reference. The start camera must be still on the cars before the first light (`race.intro3d`).
 
 What the player sees is what holds or stops the car: the rule reads widths and places from the scene through `cordoli.mjs`, never a second copy. Every face
-of a car model looks outwards (`palco3d/strumenti/auto`), otherwise the card skips it. Raise `?v=r4` in `ttrPalcoLoad` whenever the stage or a model changes.
+of a car model looks outwards (`palco3d/strumenti/auto`), otherwise the card skips it. Raise `?v=r5` in `ttrPalcoLoad` and in
+`palcoLoad` (online page) whenever the stage or a model changes.
+
+Online (RC12) the server runs the site's own files for plain races on these tracks (`src/server/race/r45-palco-engine.cjs`), when every pilot has asked for it
+(`service/palco.cjs`); otherwise the usual engine, in 2D. The phone follows and decides nothing (`13b-palco-online.jsfrag`). The adapters are exact text
+matches: after touching the core, `08a` or `07d`, run `tests/online/palco-online.test.cjs`, or online races silently go back to 2D.
 
 ## CLEAN12 handoff
 

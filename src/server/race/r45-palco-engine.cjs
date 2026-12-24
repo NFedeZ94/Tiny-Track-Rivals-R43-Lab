@@ -4,7 +4,7 @@
 // online are therefore those of the race on the phone, from one source. The other circuits, eliminations, events and careers keep `engine.cjs`.
 // Same interface as `engine.cjs`. The state it sends is the usual one plus `r3` (what the stage needs to know) and a few fields on the rows of the cars.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const {browser}=require('./r45-career-replay.cjs');
+const {browser}=require('./r45-pageless.cjs');
 const quicker=require('./r45-rc12-engine-patch.cjs');
 const SITE=path.join(__dirname,'../site'),TRACKS=['colazione-turbo','box-di-biliardo','desk-drift'],VERSION=1,INTRO=2.8;
 const CORE='06-game-legacy.js',VIEW={w:926,h:428};

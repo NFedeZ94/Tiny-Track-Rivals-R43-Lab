@@ -7,7 +7,7 @@ const {createService}=require(at('race/server.js')),W=require(at('site/lab-r22d/
 const scripts=P.loadScripts(),make=P.makeFactory(scripts); // throws if the page has changed and an adapter does not fit any more
 const pilots=n=>Array.from({length:n},(_,slot)=>({slot,car:0,name:'P'+slot}));
 const config=(track,more={})=>({track,capacity:4,members:pilots(2),gridSlots:[0,1,2,3],cpuDifficulty:'hard',career:undefined,elimination:false,...more});
-const {browser}=require(at('race/r45-career-replay.cjs'));
+const {browser}=require(at('race/r45-pageless.cjs'));
 // The centre of the road, for the two people of the trials: they steer towards a point ahead.
 const road=(()=>{const w=browser({w:926,h:428});Object.assign(w,{TTR_PAGELESS:true,__clock:0,__tick:0,performance:{now:()=>0,mark(){},measure(){}}});
   for(const s of scripts)s.runInContext(w);
@@ -69,7 +69,7 @@ test('the 3D engine is used only for plain races where every pilot has asked for
 });
 
 // Two real sockets on the real race service.
-async function match(asks,track,seconds){
+async function match(asks,track,seconds,then){
   const svc=createService({allowNoOrigin:true}),peers=[];await new Promise(ok=>svc.server.listen(0,'127.0.0.1',ok));
   const url=`ws://127.0.0.1:${svc.server.address().port}/ws-r16`;
   const peer=ask=>{const ws=new WebSocket(url),wire=W.decoder(),got=[],p={states:[],ws,send:d=>ws.send(JSON.stringify({...d,ruleset:'R45-DRIVING-C6'}))};ws.binaryType='arraybuffer';
@@ -84,6 +84,7 @@ async function match(asks,track,seconds){
     a.send({type:'ready',ready:true});b.send({type:'ready',ready:true});await a.wait('room_state',d=>d.members.length===2&&d.members.every(m=>m.ready));
     a.send({type:'start',track});const start=await a.wait('start'),other=await b.wait('start');assert.equal(start.palco3d,other.palco3d);
     a.send({type:'loaded',track});b.send({type:'loaded',track});await a.wait('all_loaded');await new Promise(r=>setTimeout(r,seconds*1000));
+    if(then)await then(a,b);
     return {features:hello.features,start,states:a.states,health:await (await fetch(`http://127.0.0.1:${svc.server.address().port}/health`)).json()};
   }finally{for(const p of peers)p.ws.close();await svc.close();}
 }
@@ -91,6 +92,26 @@ test('two phones that can: the start says 3D, the states carry it, the camera ha
   const m=await match([true,true],'desk-drift',3.6);assert.ok(m.features.includes('palco3d_v1'));assert.equal(m.start.palco3d,1);assert.ok(m.states.length>60);
   assert.ok(m.states.every(s=>s.r3?.v===1));assert.ok(m.states[0].r3.i>2.5);const last=m.states.at(-1);assert.equal(last.r3.i,undefined);assert.ok(last.countdown<3);
   assert.equal(m.health.counters.engineErrors,0);
+});
+test('one of the two goes away after the start: the CPU drives that car and the race goes on for the other',async()=>{
+  let before,after;
+  const m=await match([true,true],'colazione-turbo',6.2,async(a,b)=>{b.send({type:'leave'});await new Promise(r=>setTimeout(r,300));before=a.states.at(-1);
+    await new Promise(r=>setTimeout(r,2500));after=a.states.at(-1);});
+  assert.ok(after.time>before.time+2,`${before.time} ${after.time}`);assert.equal(after.finished,false);assert.equal(after.r3.v,1);
+  const [p,q]=[before,after].map(s=>s.cars[1]);assert.ok(Math.hypot(q.x-p.x,q.y-p.y)>250,'the car left behind is driven');assert.equal(m.health.counters.engineErrors,0);
+});
+test('one pilot alone starts a private race only where the server has been told to allow it, never a public one',async()=>{
+  for(const [soloPrivate,open,want] of [[undefined,'create','error'],[true,'create','start'],[true,'find_public','error']]){
+    const svc=createService({allowNoOrigin:true,...(soloPrivate?{soloPrivate}:{})});await new Promise(ok=>svc.server.listen(0,'127.0.0.1',ok));
+    const ws=new WebSocket(`ws://127.0.0.1:${svc.server.address().port}/ws-r16`),send=d=>ws.send(JSON.stringify({...d,ruleset:'R45-DRIVING-C6'}));let features;
+    try{
+      const seen=await new Promise((ok,no)=>{setTimeout(()=>no(Error('no answer')),8000);ws.onmessage=e=>{if(typeof e.data!=='string')return;const d=JSON.parse(e.data);
+        if(d.type==='hello'){features=d.features;send({type:'snapshot_mode',mode:'binary-v2',palco3d:1});send({type:open,name:'A',car:0,capacity:4,track:'desk-drift'});}
+        if(d.type==='joined'){send({type:'ready',ready:true});send({type:'start',track:'desk-drift'});}if(d.type==='start'||d.type==='error')ok(d);};});
+      assert.equal(seen.type,want,`${soloPrivate} ${open} ${seen.message}`);assert.equal(features.includes('solo_private_v1'),!!soloPrivate);
+      if(want==='start')assert.deepEqual([seen.palco3d,seen.members.length],[1,1]);
+    }finally{ws.close();await svc.close();}
+  }
 });
 test('one phone that cannot, or an older page: the whole room races as always',async()=>{
   const m=await match([true,false],'desk-drift',1);assert.equal(m.start.palco3d,undefined);assert.ok(m.states.length>10);assert.ok(m.states.every(s=>s.r3===undefined));

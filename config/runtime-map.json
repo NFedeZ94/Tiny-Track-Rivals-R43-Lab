@@ -16763,8 +16763,8 @@
       "source": "src/server/race/r45-palco-engine.cjs",
       "target": "race/r45-palco-engine.cjs",
       "mode": "100644",
-      "sha256": "51566541594496bdb297e04a796d06060993b0849fd39b4982b6cbe6413a27a2",
-      "bytes": 11183
+      "sha256": "3d8233d45f55b008a9b7e469aa12ef987dc31181cb2212f83d44a991ef7ce1ba",
+      "bytes": 11178
     },
     {
       "source": "src/server/race/service/palco.cjs",
@@ -16772,6 +16772,13 @@
       "mode": "100644",
       "sha256": "f83df3d553cee07e4dd3b934f6a65ffacc09d73187aabe317dd88ac65887d820",
       "bytes": 1626
+    },
+    {
+      "source": "src/server/race/r45-pageless.cjs",
+      "target": "race/r45-pageless.cjs",
+      "mode": "100644",
+      "sha256": "fcbe96d011e0f7f130120bb75ea4fbd81f038403c642838f34a70adc3c34e352",
+      "bytes": 4857
     }
   ],
   "baselineRevision": "FASE1-race-server-modules",

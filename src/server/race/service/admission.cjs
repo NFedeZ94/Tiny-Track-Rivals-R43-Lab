@@ -214,7 +214,8 @@ module.exports = function createAdmission(serviceContext) {
         ...(serviceContext.eliminationEnabled && serviceContext.rankedHost
           ? ['ranked_elimination_v1']
           : []),
-        ...serviceContext.palco.feature()
+        ...serviceContext.palco.feature(),
+        ...(serviceContext.soloPrivate ? ['solo_private_v1'] : [])
       ]
     });
   };

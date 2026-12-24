@@ -1,7 +1,8 @@
-# Palco 3D R4 — Colazione Turbo, Box di Biliardo e Desk Drift in 3D dentro il gioco
+# Palco 3D R5 — Colazione Turbo, Box di Biliardo e Desk Drift in 3D dentro il gioco, anche online
 
 Stato: **in prova**, da RC8 (Colazione), RC9 (Biliardo) e RC11 (Desk Drift). Le gare veloci su questi tre circuiti sono in 3D, senza niente da scegliere.
-R4 è la versione di RC11: aggiunge Desk Drift sulla mappa S3.1 e la partenza con la telecamera già ferma sulle auto.
+R4 è la versione di RC11: aggiunge Desk Drift sulla mappa S3.1 e la partenza con la telecamera già ferma sulle auto. R5 è quella di RC12: gli stessi tre
+circuiti si corrono in 3D anche **online**.
 
 ## La direzione, decisa dal proprietario il 24/12/2026
 
@@ -15,7 +16,7 @@ cambiare la direzione era una gara a otto auto non fluida sull'iPhone del propri
 Il 3D **disegna la gara del gioco**, non ne corre una sua. Fisica, CPU, power-up, giri, tagli di curva, ripartenze ed eventi del circuito sono quelli di
 sempre, a 60 passi al secondo. Il palco legge la gara e la mostra. Per questo:
 
-- il server non fa niente in più, e la gara online non cambia;
+- le gare veloci non toccano il server; quelle online hanno una loro parte, descritta in "Online";
 - se il telefono non regge o perde WebGL, la stessa gara prosegue in 2D senza interrompersi;
 - per portare in 3D un altro circuito serve il suo aspetto: regole, CPU e diagnostica ci sono già.
 
@@ -27,8 +28,8 @@ zero la gara sta ferma, senza luci e senza segnale acustico. A 2,63 secondi la t
 
 ## Regole di gara in più
 
-`src/client/main/tracks/70-regole-3d.js`. Valgono solo se esiste `race.regole3d`: gara veloce su un circuito che ha il 3D. Coppe, allenamento, Carriera,
-prova a tempo, eliminazione e online restano in 2D e sono identici passo per passo. Le differenze fra circuiti stanno nella tabella `CIRCUITI`.
+`src/client/main/tracks/70-regole-3d.js`. Valgono solo se esiste `race.regole3d`: gara veloce, o gara online semplice, su un circuito che ha il 3D. Coppe,
+allenamento, Carriera, prova a tempo, eliminazione, classificate ed eventi restano in 2D e sono identici passo per passo. Le differenze fra circuiti stanno nella tabella `CIRCUITI`.
 
 1. **Cordoli bassi e radi.** Pezzi singoli, uno ogni 1,25–1,75 lunghezze d'auto, alti meno di mezza auto. Di striscio (sotto i 50 px/s verso il pezzo)
    accompagnano e frenano appena; oltre, si scavalcano perdendo il 2,5% di velocità e il pezzo vola via per sei secondi. Il taglio di curva lo giudica
@@ -46,6 +47,26 @@ prova a tempo, eliminazione e online restano in 2D e sono identici passo per pas
 8. **L'olio e la CPU** (`schiva`). Il gioco cerca una via libera lungo una linea dritta: in curva esce di strada, non ne trova, rallenta e ci finisce dentro.
    In 3D la CPU media e difficile cerca il varco lungo la strada. Cambia dove mira, non la macchina.
 9. **Tempi stimati nei risultati:** chi è nel canale del biliardo quando la gara finisce riceve il tempo che farebbe davvero. Prima 12–14 s di troppo.
+
+## Online
+
+**Il server corre, il telefono disegna.** Per queste gare il server usa i file che manda al telefono (`race/r45-palco-engine.cjs`): stesse regole, mappe e CPU
+delle gare veloci, da una sola fonte. Le modifiche che gli servono sono esatte, testo per testo: se il file del sito cambia e una non si ritrova più, il
+server lo scrive e corre in 2D. Lo ricorda anche un test, prima del rilascio. Il motore di sempre (`engine.cjs`) non è toccato.
+
+- **Quando.** `race/service/palco.cjs`: gara semplice, circuito 3D, e **tutti** i piloti in sala l'hanno chiesto. Il telefono lo chiede entrando
+  (`palco3d: 1` nel messaggio `snapshot_mode`) se il server offre `palco3d_v1` e lui ha WebGL2. La risposta sta nel messaggio di partenza. Pagine vecchie e
+  server vecchi si capiscono lo stesso, e corrono in 2D.
+- **Che cosa arriva in più**, in ogni stato: `r3` con quanto manca alla fine della discesa della telecamera (`i`), l'ora in cui si apre la scorciatoia
+  (`m`), quella dell'ultimo giro (`p`), i cordoli presi, numerati (`k`). Per auto, solo quando non sono zero: protezione dopo una ripartenza, liquido
+  sotto le ruote, saltello, tuffo.
+- **Il telefono non decide niente** (`13b-palco-online.jsfrag`). `TTRRegole3D.segui` fa svolgere scorciatoia e ultimo giro dalle ore del server, con gli stessi
+  suoni. Gli avversari si disegnano qualche decina di millesimi nel passato: quello che li riguarda, cordoli compresi, si vede in quel momento. La propria auto sente
+  i cordoli e il cavo con le stesse regole, senza conseguenze: velocità e direzione le dice il server.
+- **Un palco solo:** quello della pagina principale si smonta quando quella online ne prepara uno, e il suo se ne va quando si chiude.
+- **Se il 3D sparisce** la gara prosegue in 2D sulla stessa mappa; ciò che il server considera solido e il 2D non disegna è un disco.
+- **Interruttore:** `TTR_PALCO_ONLINE=0`.
+- **Nel rapporto** (`vista3D` delle gare online): chi ha sentito prima i cordoli della propria auto, telefono o server, e di quanto.
 
 ## Quello che si vede è quello che vale
 
@@ -128,6 +149,8 @@ La biglia in buca è il più forte: 0,24 di livello contro 0,04 di un bonus racc
 | `assets/main/palco3d/auto/*.bin` | Le 20 vetture dello studio, circa 3.000 triangoli l'una (Tuono 6.600) |
 | `src/client/main/tracks/70-regole-3d.js`, `70b-suoni-3d.js`, `70c-scrivania-3d.js` | Regole di tutti, suoni, regole della sola scrivania |
 | `src/client/main/tracks/16c-desk-drift-s31.js`, `16d-desk-drift-s31-2d.js` | La mappa S3.1 e il suo disegno in 2D, di riserva |
+| `src/client/r22d/core/06-game-legacy/13b-palco-online.jsfrag` | Il palco nella pagina online. Regole, mappe e suoni li prende da `../js/`: non ce n'è una copia |
+| `src/server/race/r45-palco-engine.cjs`, `r45-pageless.cjs`, `service/palco.cjs` | Il motore del server, la pagina finta in cui gira, la scelta fra 2D e 3D |
 
 Agganci nel gioco: caricamento (`07-results-loading`), avvio (`08`), bordo (`01`, `09`), passo di gara (`10`), disegno (`13`), fotogrammi (`14`),
 diagnostica (`01-…-04`), CPU (`07c`: non tenta una scorciatoia chiusa). Dopo ogni modifica in `palco3d`: `costruisci.sh`, `cordoli.mjs`, impronte in
@@ -161,6 +184,21 @@ fra tutti i palchi. Ora `chiudi` libera ogni forma e il test dal vivo conta i co
 
 **Misura per i prossimi circuiti**, dai due già provati a 59 fotogrammi sull'iPhone: fino a 240 chiamate, 350 mila triangoli, 10 MB di forme, 25 MB di tele,
 2 ms di lavoro per fotogramma (oggi 0,9–1,5), 20 KB compressi di codice.
+
+## Prove di RC12
+
+- **Fuori rete non cambia niente:** stessa gara in RC11 e RC12, stessi dadi e comandi, identica in sette prove, tre in 3D e quattro in 2D. Le 31 gare di
+  Carriera registrate valgono ancora.
+- **Gara online vera**, server del pacchetto, account finti, un telefono con la pagina intera, un secondo pilota e CPU: i tre circuiti fino ai risultati, con
+  70 e 120 millesimi di ritardo e blocchi della rete da 220. Scorciatoia e ultimo giro al loro momento, nessun errore.
+- **Fluidità**, a 60 fotogrammi e 70 millesimi di ritardo: nessun salto oltre 6 pixel in un minuto per otto auto; variazione della velocità visibile fra due
+  fotogrammi come in 2D.
+- **Casi difficili:** rete che cade a metà gara e torna, arrivo e spettatore, seconda gara su un altro circuito nella stessa sala, WebGL che sparisce sui tre
+  circuiti, uscita e subito dopo una gara veloce in 3D.
+- **Sala mista:** se un pilota non lo chiede tutti corrono in 2D, Desk Drift sulla mappa di prima.
+- **Carico:** vedi la tabella in `RILASCIO-RC12.md`.
+- **Dal vivo in CI:** `tests/verify-palco3d-online.py`, dieci controlli in tempo reale.
+- **Non fatto:** persone vere online, iPhone e Android con RC12, la CPU di Altare con una gara 3D.
 
 ## Prove di RC11
 
@@ -221,6 +259,6 @@ fra tutti i palchi. Ora `chiudi` libera ogni forma e il test dal vivo conta i co
 
 ## Limiti
 
-- Solo tre circuiti, solo gare veloci. Le livree speciali non si vedono: l'auto ha i colori di serie.
+- Solo tre circuiti, solo gare veloci e gare online semplici. Le livree speciali non si vedono: l'auto ha i colori di serie.
 - Oltre i 160 caratteri restano due righe di programma grafico in `colazione-turbo/mondo.js`: spezzarle cambierebbe il testo.
 - three.js r170 è MIT: la licenza è in `assets/palco3d/LICENZA-three.txt` e in testa al file costruito. Vanno lasciate.
