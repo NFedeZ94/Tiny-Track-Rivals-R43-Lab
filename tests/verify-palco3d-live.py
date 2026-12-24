@@ -11,6 +11,7 @@ runtime=Path(sys.argv[1]).resolve();out=Path(sys.argv[2]).resolve();out.mkdir(pa
 CLOCK="""(()=>{const waiting=[],own=requestAnimationFrame.bind(window);let hand=false,now=0;
  window.requestAnimationFrame=f=>hand?waiting.push(f):own(f);
  window.__frames=list=>{if(!hand){hand=true;now=performance.now();return;}for(const ms of list){now+=ms;for(const f of waiting.splice(0))f(now);}};
+ window.__queued=()=>waiting.length;
  window.__letGo=()=>{hand=false;const all=waiting.splice(0);own(t=>all.forEach(f=>f(t)));};})();"""
 AIM="""()=>{const s=TTRDebug.getState();if(!s)return null;const K=TTRCore,q=(window.__road||K.trackPoint)(((s.position+.02)%1+1)%1);
  return Math.max(-1,Math.min(1,K.angleDiff(Math.atan2(q.y-s.y,q.x-s.x),s.angle)*2.5));}"""
@@ -50,10 +51,12 @@ with sync_playwright() as p:
         page.wait_for_function("(()=>{const b=document.getElementById('ttrLaunchRace');return b&&!b.disabled&&b.getClientRects().length;})()")
         label=page.locator('#loadingStateLabel').text_content()
         page.locator('#ttrLaunchRace').tap();page.wait_for_function('TTRDebug.getState()?.carCount>0');return choices,label
+    def by_hand(page): # The browser still owes one frame: on a slow machine it comes late, and time moved before it would be lost.
+        page.evaluate('__frames([])');page.wait_for_function('__queued()>0',polling=20);page.evaluate('__frames([16.7,16.7,16.7])')
     context,page=open_page();touch=context.new_cdp_session(page)
     def finger(kind,x=None,y=None): touch.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':[] if x is None else [{'x':x,'y':y,'id':0}]})
     choices,label=choose(page,0);check('Colazione Turbo is in 3D with nothing to choose and gets ready while loading',choices==2 and label=='CIRCUITO PRONTO',[choices,label])
-    page.evaluate('__frames([])');page.evaluate('__frames([16.7,16.7,16.7])');v=page.evaluate(VIEW)
+    by_hand(page);v=page.evaluate(VIEW)
     check('The stage draws, the 2D canvas is hidden, the starting lights are there',
         v['stage']=='block' and v['game']=='hidden' and v['on'] and v['lights'] and v['data']['palco']['errore'] is None,v)
     box=page.locator('#dpad').bounding_box();x=box['x']+box['width']/2;y=box['y']+box['height']/2;down=False
@@ -80,7 +83,7 @@ with sync_playwright() as p:
     finger('touchEnd');down=False;page.evaluate('__letGo()')
     page.evaluate("document.getElementById('pauseBtn').click()");page.evaluate("document.getElementById('exitRace').click()");page.wait_for_timeout(500)
     # Second circuit: another stage on the same page, balls that roll, a pocket closed on lap 1, and again the way back to 2D.
-    choose(page,1);page.evaluate("window.__road=TTRBoxTrack.point");page.evaluate('__frames([])');page.evaluate('__frames([16.7,16.7,16.7])')
+    choose(page,1);page.evaluate("window.__road=TTRBoxTrack.point");by_hand(page)
     page.evaluate('__frames(Array(32).fill(100))');drive(20);v=page.evaluate(VIEW);(out/'billiards.png').write_bytes(page.screenshot(type='png',timeout=90000))
     d=v['data'];check('Box di Biliardo is in 3D too, with the golden pocket still closed',v['stage']=='block' and v['on'] and d['palco']['circuito']=='box-di-biliardo' and
         d['palco']['errore'] is None and d['scorciatoiaAperta'] is False and v['t']>1.5 and d['palco']['triangoli']>50000,v)
