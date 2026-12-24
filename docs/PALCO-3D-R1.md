@@ -197,7 +197,9 @@ fra tutti i palchi. Ora `chiudi` libera ogni forma e il test dal vivo conta i co
   circuiti, uscita e subito dopo una gara veloce in 3D.
 - **Sala mista:** se un pilota non lo chiede tutti corrono in 2D, Desk Drift sulla mappa di prima.
 - **Carico:** vedi la tabella in `RILASCIO-RC12.md`.
-- **Dal vivo in CI:** `tests/verify-palco3d-online.py`, dieci controlli in tempo reale.
+- **Dal vivo in CI:** `tests/verify-palco3d-online.py`, dieci controlli in tempo reale. Le altre serie nel browser: 23 sul 3D, 198 sulle schermate, 8 sulla
+  Carriera.
+- **Dal ramo per Altare**, server vero e service worker acceso: una gara a otto su ognuno dei tre circuiti, senza errori.
 - **Non fatto:** persone vere online, iPhone e Android con RC12, la CPU di Altare con una gara 3D.
 
 ## Prove di RC11
