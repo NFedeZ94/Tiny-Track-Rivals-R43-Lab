@@ -1,6 +1,6 @@
 /* Generato da palco3d/strumenti/cordoli.mjs: non modificare a mano.
  * Box di Biliardo in 3D, in pixel: pezzi di cordolo [x, y, normale*100], quali di loro spariscono quando si apre la scorciatoia, che cosa la tiene
- * chiusa [x, y, raggio] e oggetti solidi [x, y, raggio]. */
+ * chiusa [x, y, raggio], oggetti solidi [x, y, raggio] e le misure che servono solo qui. */
 (window.TTRCordoli3D ??= {})['box-di-biliardo'] = {
   pezzi: [
   [549,1394,-1,100],[631,1395,-1,100],[715,1396,0,100],[798,1396,1,100],[877,1395,2,100],[957,1392,6,100],[1037,1386,8,100],[1118,1379,7,100],
@@ -27,4 +27,5 @@
   porta: [],
   cancello: [[2376,179,40],[2050,400,40]],
   oggetti: [],
+  pila: [900,1160,24],
 };

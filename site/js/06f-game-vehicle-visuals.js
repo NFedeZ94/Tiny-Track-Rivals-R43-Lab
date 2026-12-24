@@ -123,6 +123,88 @@ function drawMenuPoster(ctx,key,w,h,drive,hop){
   window.TTRSizing.showroom(ctx,key,0,count,x,y,()=>ctx.drawImage(poster,x-240*s,y-130*s,480*s,260*s));
   return true;
 }
+// RC10: light studio behind the garage model, the same for every car. It stands still: only the car turns.
+// Sizes follow the canvas, so it keeps its proportions on every screen. `floor` is the height of the middle of the tyres.
+function drawGarageStudio(ctx,w,h,floor,shadow=true){
+  if(!(w>0&&h>0))return;
+  const u=Math.min(h,w*.75),x=w*.5,y=(floor??h*.5+.168*u)+.024*u,rx=.565*u,ry=.222*u;
+  ctx.save();
+  const bg=ctx.createLinearGradient(0,0,w,h);
+  bg.addColorStop(0,'#fcfbff');bg.addColorStop(1,'#c4c6ec');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+  // Three faint reflections on the backdrop, behind the car.
+  ctx.fillStyle='rgba(255,255,255,.19)';
+  for(let i=-1;i<=1;i++){
+    const a=x+(.39+.055*i)*u,b=x-(.19-.055*i)*u,strip=.034*u;
+    ctx.beginPath();ctx.moveTo(a,0);ctx.lineTo(a+strip,0);ctx.lineTo(b+strip,h);ctx.lineTo(b,h);ctx.closePath();ctx.fill();
+  }
+  ctx.strokeStyle='rgba(255,255,255,.84)';ctx.lineWidth=.0062*u;
+  ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,2*Math.PI);ctx.stroke();
+  ctx.setLineDash([.018*u,.027*u]);ctx.strokeStyle='rgba(105,99,154,.32)';ctx.lineWidth=.0032*u;
+  ctx.beginPath();ctx.ellipse(x,y,rx-.016*u,ry-.013*u,0,0,2*Math.PI);ctx.stroke();
+  if(shadow){
+    ctx.translate(x,y-.024*u);ctx.scale(rx*.91,ry*.94);
+    const shade=ctx.createRadialGradient(0,0,0,0,0,1);
+    shade.addColorStop(0,'rgba(48,36,89,.6)');shade.addColorStop(.56,'rgba(48,36,89,.23)');shade.addColorStop(1,'rgba(48,36,89,0)');
+    ctx.fillStyle=shade;ctx.fillRect(-1,-1,2,2);
+  }
+  ctx.restore();
+}
+function drawGarageWait(canvas,label){
+  ttrSyncGarageCanvasResolution(canvas);
+  const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)return;
+  const w=canvas.width,h=canvas.height;
+  ctx.setTransform(1,0,0,1,0,0);drawGarageStudio(ctx,w,h,undefined,false); // no car yet, so no shadow
+  ctx.fillStyle='#2b1d52';ctx.font='bold '+Math.max(12,Math.round(h*.055))+'px system-ui';
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,w*.5,h*.5+.192*Math.min(h,w*.75)); // inside the ring
+}
+// Where the tyres of each base sheet touch the floor, measured on the studio models the sheets were rendered from, in model units:
+// rear axle, rear half track, size of its soft spot, then the same for the front, and the height that fixes the centre of the sheet.
+const ttrGarageTyres=Object.freeze({
+  scatto:[-.89,.798,.44,.873,.798,.44,1.452],
+  tuono:[-1,.835,.44,1.073,.813,.43,1.064],
+  polvere:[-1.006,.954,.66,.955,.941,.6,1.656],
+  lampo:[-.963,.791,.41,.945,.756,.41,1.048],
+  aero:[-.951,.845,.4,.946,.817,.4,.894],
+  enduro:[-.882,.894,.4,.935,.879,.4,.851],
+  brezza:[-.879,.74,.4,.957,.719,.4,1.016],
+  volt:[-1.064,.853,.43,1.07,.826,.43,1.188],
+  roccia:[-1.254,1.042,.53,1.265,1.042,.53,1.752],
+  martello:[-1.18,.994,.6,1.15,.994,.6,1.736],
+  turbovan:[-1.138,.969,.56,1.101,.969,.56,1.887],
+  titan:[-.956,.832,.54,1.003,.832,.54,1.642],
+  hotflash:[-.953,.706,.52,1.056,.65,.45,1.299],
+  metrocab:[-1.025,.741,.5,1.015,.741,.5,1.648],
+  interceptor:[-1.012,.718,.4,.983,.718,.4,1.31],
+  retrosprint:[-.884,.727,.4,.917,.704,.4,1.059],
+  apex:[-1.177,.858,.5,1.15,.893,.48,.944],
+  tempesta:[-1.025,.791,.44,.976,.779,.44,1.504],
+  neon:[-1.084,.809,.4,.94,.792,.4,1.101],
+  behemoth:[-1.328,1.152,.95,1.314,1.152,.95,2.603]
+});
+// Soft spots under the tyres, seen from the camera of the sheets: 22 degrees above the floor, first view at 45. No pixels are read.
+function drawTyreSpots(ctx,key,x,y,unit,frame,count){
+  const t=ttrGarageTyres[key];if(!t)return;
+  const a=Math.PI/4+2*Math.PI*frame/count,c=Math.cos(a),s=Math.sin(a),floor=y+unit*.48*t[6]*.927184;
+  const spot=ctx.createRadialGradient(0,0,0,0,0,1);
+  spot.addColorStop(0,'rgba(27,16,56,.68)');spot.addColorStop(.5,'rgba(27,16,56,.27)');spot.addColorStop(1,'rgba(27,16,56,0)');
+  for(let i=0;i<4;i++){
+    const o=i<2?0:3,along=t[o],side=i%2?t[o+1]:-t[o+1],r=t[o+2]*unit;
+    ctx.save();ctx.translate(x+unit*(along*c+side*s),floor+unit*.374607*(along*s-side*c));ctx.scale(r,r*.374607);
+    ctx.fillStyle=spot;ctx.fillRect(-1,-1,2,2);ctx.restore();
+  }
+}
+// The special liveries still come from older models: floor below the centre of their sheets, in model units, measured on the drawn gold ones.
+const ttrLiveryFloor=Object.freeze({scatto:.57,tuono:.3,polvere:.41,lampo:.39,aero:.4,enduro:.44,brezza:.38,volt:.62,neon:.73,roccia:.6,
+  martello:.61,turbovan:.59,titan:.82,hotflash:.7,metrocab:.73,interceptor:.75,retrosprint:.7,apex:.6,tempesta:.66,behemoth:.68});
+// The sheets are centred on the body, so a low car stands higher in the frame than a tall one: the ring goes where its tyres are.
+function ttrGarageFloor(key,w,h,livery){
+  const t=ttrGarageTyres[key],m=window.TTRShowroomI.data[key];if(!t||!m)return;
+  const unit=window.TTRShowroomI.scale(key,w,h,'garage')*m.maxW*100/m.length/2.983; // canvas pixels per model unit
+  if(livery)return h*.5+unit*ttrLiveryFloor[key];
+  const fit=Math.min(unit,ttrBaseAtlasPPU[key]/192*Math.min(1.93*w*.5,2.54*h*.5)),[along,across]=window.TTRSizing.factors(key);
+  return h*.5+fit*.48*t[6]*.927184*(along+across)*.5;
+}
 function drawBaseTurntable(ctx,key,sheet,w,h,clock,origin,menu,drive,hop,view){
   const cols=key==='aero'?24:12;
   const cw=sheet.naturalWidth/cols,ch=sheet.naturalHeight/16;
@@ -140,9 +222,10 @@ function drawBaseTurntable(ctx,key,sheet,w,h,clock,origin,menu,drive,hop,view){
   const width=Math.min(ideal,1.93*(w*.5-Math.abs(x-w*.5)),2.54*Math.min(y,h-y));
   if(!(width>0))return false;
   const height=width*.75;
-  window.TTRSizing.showroom(ctx,key,frame,count,x,y,()=>ctx.drawImage(sheet,
-    frame%cols*cw,Math.floor(frame/cols)*ch,cw,ch,
-    x-width*.5,y-height*.5,width,height));
+  window.TTRSizing.showroom(ctx,key,frame,count,x,y,()=>{
+    if(view==='garage'&&ctx.canvas.id==='garageCanvas')drawTyreSpots(ctx,key,x,y,ppm*width/192,frame,count);
+    ctx.drawImage(sheet,frame%cols*cw,Math.floor(frame/cols)*ch,cw,ch,x-width*.5,y-height*.5,width,height);
+  });
   return true;
 }
 function drawShowroom(canvas,index,view='menu',clock,garageRotationOrigin,profiles){
@@ -154,13 +237,16 @@ function drawShowroom(canvas,index,view='menu',clock,garageRotationOrigin,profil
  ctx.filter='none';ctx.globalAlpha=1;ctx.shadowBlur=0;
  ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
  ctx.clearRect(0,0,w,h);
- // Identico studio grafico per tutte le vetture. Nessuna ombra su pavimento.
- const bg=ctx.createLinearGradient(0,0,w,h);
- bg.addColorStop(0,'#473877');bg.addColorStop(.48,'#24265f');bg.addColorStop(1,'#10183e');
- ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
  const key=profiles[index]?.id||'scatto';
  const assets=window.TTRAssets?.images;
  const specialSheet=view==='garage'?window.TTRR37Livery?.showroom(key):null;
+ // Identico studio grafico per tutte le vetture: chiaro nel Garage, viola nel menu e nei risultati.
+ if(view==='garage'&&canvas.id==='garageCanvas')drawGarageStudio(ctx,w,h,ttrGarageFloor(key,w,h,specialSheet));
+ else{
+  const bg=ctx.createLinearGradient(0,0,w,h);
+  bg.addColorStop(0,'#473877');bg.addColorStop(.48,'#24265f');bg.addColorStop(1,'#10183e');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ }
  const sheet=specialSheet||(window.TTRAssets?.ensureTurntable?window.TTRAssets.ensureTurntable(key):assets?.[key+'_turntable']);
  const valid=sheet?.complete && sheet.naturalWidth>=12 && sheet.naturalHeight>=16;
  const menu=view==='menu';
@@ -244,5 +330,5 @@ function drawShowroom(canvas,index,view='menu',clock,garageRotationOrigin,profil
  }
 }
 function carSprite(ctx,car,clock){if(!window.TTRAssets?.drawVehicle(ctx,car,clock))window.TTRVehicleArt.draw(ctx,car,clock);}
-window.TTRVehicleVisuals=Object.freeze({drawShowroom,carSprite,TTRShowroomStarts,TTRShowroom60});
+window.TTRVehicleVisuals=Object.freeze({drawShowroom,drawGarageWait,carSprite,TTRShowroomStarts,TTRShowroom60});
 })();

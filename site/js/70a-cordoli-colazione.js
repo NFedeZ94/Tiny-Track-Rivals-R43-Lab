@@ -1,6 +1,6 @@
 /* Generato da palco3d/strumenti/cordoli.mjs: non modificare a mano.
  * Colazione Turbo in 3D, in pixel: pezzi di cordolo [x, y, normale*100], quali di loro spariscono quando si apre la scorciatoia, che cosa la tiene
- * chiusa [x, y, raggio] e oggetti solidi [x, y, raggio]. */
+ * chiusa [x, y, raggio], oggetti solidi [x, y, raggio] e le misure che servono solo qui. */
 (window.TTRCordoli3D ??= {})['colazione-turbo'] = {
   pezzi: [
   [1594,404,-96,-30],[1557,432,-22,-98],[1509,420,73,-68],[1498,380,96,30],[1535,353,22,98],[1583,365,-73,68],[512,1083,-12,-99],[592,1071,-13,-99],
@@ -28,4 +28,6 @@
   [484,1046,32],[99,805,44],[1112,891,31],[747,864,31],[599,54,47],[468,5,43],[117,1350,45],[2007,1301,41],[835,434,45],[856,389,45],[829,567,10],
   [839,562,10],[849,558,10],[918,-85,95],[446,590,54],[1274,466,43],[1546,392,25],[2038,468,72],[2102,1152,54],[1683,-81,81],[2214,27,72],
   [2223,-162,86],[1638,50,59],[1854,-108,59],[1962,-108,59],[2070,-108,59],[1296,-130,77],[1377,-130,77],[1458,-130,77]],
+  ponte: 56,
+  spicchio: [1272,777],
 };

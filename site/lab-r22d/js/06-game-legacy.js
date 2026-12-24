@@ -1991,7 +1991,11 @@ const TTRAssetCopy={it:['CARICAMENTO MODELLINO…','Asset vetture non disponibil
 const assetCopy=()=>TTRAssetCopy[I18N.getLang()]||TTRAssetCopy.it;
 function drawShowroom(canvas,index,view='menu'){
  const id=profiles[index]?.id;if(!canvas||!id)return;const assets=window.TTRAssets;
- if(!assets?.ensureTurntable(id)&&!(view==='menu'&&assets?.has(id+'_presentation'))){assets?.requestTurntable(id);const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)return;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#24265f';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#fff1aa';ctx.font='bold '+Math.max(12,Math.round(canvas.height*.055))+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(assetCopy()[assets?.status[id+'_turntable']==='failed'?1:0],canvas.width/2,canvas.height/2);return;}
+ if(!assets?.ensureTurntable(id)&&!(view==='menu'&&assets?.has(id+'_presentation'))){assets?.requestTurntable(id);
+  // RC10: the garage waits on its own light backdrop, so a car that arrives late does not flash.
+  const wait=view==='garage'&&canvas.id==='garageCanvas'&&window.TTRVehicleVisuals.drawGarageWait;
+  if(wait)return wait(canvas,assetCopy()[assets?.status[id+'_turntable']==='failed'?1:0]);
+  const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)return;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#24265f';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#fff1aa';ctx.font='bold '+Math.max(12,Math.round(canvas.height*.055))+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(assetCopy()[assets?.status[id+'_turntable']==='failed'?1:0],canvas.width/2,canvas.height/2);return;}
  return window.TTRVehicleVisuals.drawShowroom(canvas,index,view,clock,garageRotationOrigin,profiles);
 }
 // Gate showroom entry and selection on the real decoded atlas. Keep old preview until ready.
@@ -2095,7 +2099,7 @@ function refreshGarage(){if(typeof window.TTRUpdateGarageCollectionCount==='func
  drawShowroom($('garageCanvas'),garagePreview,'garage');
 }
 function wireMenu(){
- const full=$('ttrFullscreen'),root=document.documentElement;if(full&&document.fullscreenEnabled&&typeof root.requestFullscreen==='function'){full.hidden=false;const syncFull=()=>{full.setAttribute('aria-pressed',String(!!document.fullscreenElement));};document.addEventListener('fullscreenchange',syncFull);full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await root.requestFullscreen();}catch(e){console.warn('Fullscreen unavailable',e);}syncFull();};}
+ const full=$('ttrFullscreen'),root=document.documentElement;if(full&&document.fullscreenEnabled&&typeof root.requestFullscreen==='function'){full.hidden=false;const syncFull=()=>{full.setAttribute('aria-pressed',String(!!document.fullscreenElement));};document.onfullscreenchange=syncFull;full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await root.requestFullscreen();}catch(e){console.warn('Fullscreen unavailable',e);}syncFull();};}
  // 14.15: tolerate a cached pre-14.14 HTML shell; manual acceleration is no longer supported.
  const obsoleteAuto=$('auto');if(obsoleteAuto){const label=obsoleteAuto.closest('label');if(label)label.remove();else obsoleteAuto.remove();}
  document.documentElement.dataset.ttrJsBuild='R43-FINAL-POLISH-LAB-camera70';
