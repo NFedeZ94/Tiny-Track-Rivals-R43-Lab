@@ -32,9 +32,9 @@ with sync_playwright() as p:
     browser=p.chromium.launch(headless=True,args=['--no-sandbox','--disable-dev-shm-usage','--autoplay-policy=no-user-gesture-required',
         '--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     errors=[]
-    def open_page(extra=''):
+    def open_page(extra='',motion='reduce'):
         context=browser.new_context(viewport={'width':852,'height':393},is_mobile=True,has_touch=True,service_workers='block',
-            reduced_motion='reduce')
+            reduced_motion=motion)
         context.route(re.compile(r'^https?://(?!'+re.escape(f'127.0.0.1:{server.server_port}')+'/)'),lambda r:r.abort())
         context.add_init_script(CLOCK+extra+"""const keep=(k,v)=>localStorage.setItem('TTR_NEXT_R15H::'+k,v);keep('ttr_lang','it');
          for(const k of ['ttr_r45_tutorial_v1','ttr_r24_tutorial_v1'])keep(k,'skipped');""")
@@ -103,14 +103,29 @@ with sync_playwright() as p:
     finger('touchEnd');down=False;page.evaluate('__letGo()')
     page.evaluate("document.getElementById('pauseBtn').click()");page.evaluate("document.getElementById('exitRace').click()");page.wait_for_timeout(500)
     # Third circuit: the desk, with the rubber band still stretched across the shortcut.
-    choices,label=choose(page,2);page.evaluate("window.__road=TTRDeskTrack.point");by_hand(page)
-    page.evaluate('__frames(Array(32).fill(100))');drive(20);v=page.evaluate(VIEW);(out/'desk.png').write_bytes(page.screenshot(type='png',timeout=90000))
+    choices,label=choose(page,2);page.evaluate("window.__road=TTRDeskTrack.point");by_hand(page);shaders='TTRPalco3D._palco.R.info.programs.length'
+    ready=page.evaluate(shaders);page.evaluate('__frames(Array(32).fill(100))');drive(20);v=page.evaluate(VIEW)
+    (out/'desk.png').write_bytes(page.screenshot(type='png',timeout=90000));later=page.evaluate(shaders)
     d=v['data'];check('Desk Drift is in 3D as well, with the shortcut still closed',label=='CIRCUITO PRONTO' and v['stage']=='block' and v['on'] and
         d['palco']['circuito']=='desk-drift' and d['palco']['errore'] is None and d['scorciatoiaAperta'] is False and v['t']>1.5 and d['palco']['triangoli']>50000,[label,v])
+    check('Every shader is ready before the start',ready>20 and later==ready,[ready,later])
+    MAP="[TTRDeskTrack.world.w,!!window.TTRDeskS31Veste&&TTRDeskVisuals===TTRDeskS31Veste.TTRDeskVisuals]"
+    check('It is raced on the new map',page.evaluate(MAP)==[4300,False],page.evaluate(MAP));page.wait_for_function('window.TTRDeskS31Veste')
+    t=v['t'];page.evaluate("document.getElementById('palco3d').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()");page.wait_for_timeout(300)
+    drive(14);v=page.evaluate(VIEW);(out/'desk-2d.png').write_bytes(page.screenshot(type='png'))
+    check('Without WebGL the desk race goes on in 2D, on the same map',v['game']=='visible' and not v['on'] and v['t']>t+.8 and v['stage']!='block' and
+        page.evaluate(MAP)==[4300,True],[v,page.evaluate(MAP)])
     finger('touchEnd');down=False;page.evaluate('window.__road=null');page.evaluate('__letGo()')
     page.evaluate("document.getElementById('pauseBtn').click()");page.evaluate("document.getElementById('exitRace').click()");page.wait_for_timeout(500)
     choices,label=choose(page,3);page.wait_for_timeout(600);v=page.evaluate(VIEW)
-    check('The other circuits stay in 2D',choices==2 and v['game']=='visible' and v['stage']!='block' and v['data'] is None,[choices,v]);context.close()
+    check('The other circuits stay in 2D',choices==2 and v['game']=='visible' and v['stage']!='block' and v['data'] is None,[choices,v])
+    check('and the desk is back on its first map for everything that is not in 3D',page.evaluate(MAP)==[3850,False],page.evaluate(MAP));context.close()
+    # Who has not asked for less motion sees the whole track first: lights and countdown start when the camera has reached the cars.
+    context,page=open_page(motion='no-preference');choose(page,0);page.evaluate('__frames([])');page.wait_for_function('__queued()>0',polling=20)
+    HIGH="[+TTRPalco3D._palco.cam.position.y.toFixed(1),!!document.getElementById('palcoLuci')]";seen=[]
+    for _ in range(32): page.evaluate('__frames([100])');seen.append(page.evaluate(HIGH))
+    first=next(i for i,q in enumerate(seen) if q[1]);check('The camera is still, next to the cars, when the first light comes on',
+        seen[1][0]>30 and 25<=first<=30 and seen[first-1][0]==seen[-1][0]<18,seen);context.close()
     context,page=open_page("const own=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...a){return k==='webgl2'?null:own.call(this,k,...a);};")
     choices,label=choose(page,0);page.wait_for_timeout(600);v=page.evaluate(VIEW)
     check('Without WebGL2 the game says so and races in 2D',label=='Vista 3D non disponibile: si corre in 2D' and v['game']=='visible' and v['data'] is None,[label,v])
