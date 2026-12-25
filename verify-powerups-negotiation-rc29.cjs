@@ -30,7 +30,7 @@ async function room(three,missing){
   for(const x of start){assert.equal(x.track,track);assert.equal(x.palco3d===1,three);for(const [cap,f] of Object.entries(flags))assert.equal(x[f]===1,!missing.includes(cap));}
   a.send({type:'loaded',track});b.send({type:'loaded',track});await Promise.all([a.wait('all_loaded'),b.wait('all_loaded')]);
   const first=(await a.wait('snapshot',d=>d.state.tick>0)).state;
-  assert.equal(first.cars.length,8);assert.ok(Array.isArray(first.pickups));assert.equal(first.pickups.length>4,!missing.includes('multiPickup')); 
+  assert.equal(first.cars.length,8);assert.ok(Array.isArray(first.pickups));assert.equal(first.pickups.length>4,!missing.includes('multiPickup'));
   if(missing.includes('shield')){
    a.send({type:'action',action:'item',id:1,expected:'shield'});const ack=await a.wait('action_ack',x=>x.id===1);assert.equal(ack.ok,false);
   }
