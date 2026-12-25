@@ -55,3 +55,11 @@ html body #retroSettings .rc39s-credits a{color:#ffe7a4;text-decoration:underlin
 .career-result [data-career-race][data-state=online]{color:#ffe28a}
 /* Medaglie dei circuiti: la lettera senza ombra si legge anche da piccola. */
 #careerScreen.c19 .c19-medal.earned span{text-shadow:none!important}
+
+/* Online, numero di vetture: quello scelto è acceso. La regola generale dei pulsanti della sala vinceva su quella del pulsante premuto. */
+html body #onlineModal#onlineModal #onlineCapacityButtons button[aria-pressed=true]{background:#ffe7a4!important;color:#241d3d!important;
+  border-color:#fffad5!important;box-shadow:0 0 0 2px #ffdc42!important}
+
+/* A gara online finita, chi guarda gli altri: prima il nome di chi guida, poi la sua auto. */
+#r33Spectator b{color:#ffe28a}
+#r33Spectator small{color:#d9d3ee;font-size:.88em}

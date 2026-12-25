@@ -253,6 +253,8 @@ const circuito = {
   // altrimenti chi cade riparte da lì davanti e ci ricasca finché non si asciuga.
   olio: { segna: (c, o) => { o.deskDeck = !!c.onBridge; }, stesso: (c, o) => !!o.deskDeck === !!c.onBridge,
     preso: (c, o) => { if (o.deskDeck || G.inRegion(o.x, o.y)) o.t = Math.min(o.t, .35); } },
+  // La CPU sta alla larga dall'orlo dei tavoli e dall'inchiostro, anche quando deve schivare qualcuno.
+  traiettoria: { regge: (x, y) => regge(x, y) && !nelLago(x, y), sponda: 30, orlo: 0, ritmo: .98 },
   giro: () => ({ lungo: D.length, punto: D.point, verso: D.tangent, mezza: D.laneHalf }),
 };
 window.TTRScrivania3D = Object.freeze({ circuito, mappa, pista, veste, ambiente, precipita, dove, nelLago, regge, fasi, fianco, urto, guida, pilota, eventi });

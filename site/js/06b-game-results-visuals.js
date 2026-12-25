@@ -17,11 +17,31 @@ function ttrResultHslRgb(h,s,l){
  return [a[0]+m,a[1]+m,a[2]+m];
 }
 function ttrTintResultBody(source,baseHex,targetHex,model){
- if(!targetHex||targetHex.toLowerCase()===baseHex?.toLowerCase())return;
- const base=ttrResultPaintColor(baseHex),target=ttrResultPaintColor(targetHex);
- if(!base||!target)return;
  const g=source.getContext('2d',{willReadFrequently:true});
- const frame=g.getImageData(0,0,source.width,source.height),rgba=frame.data;
+ const frame=g.getImageData(0,0,source.width,source.height);
+ if(tintPixels(frame.data,baseHex,targetHex,model))g.putImageData(frame,0,0);
+}
+// Four cars have a grey, black or white body: there is no hue to look for, and the search below would only paint the windows. Their body is what has next
+// to no colour and is as light as their paint: the lightness of the paint, the darkest and the lightest shade of it.
+const TTR_GREY_BODY=Object.freeze({tuono:[.20,.13,.33],roccia:[.39,.24,.60],interceptor:[.17,.125,.26],volt:[.92,.55,2]});
+function ttrGreyBody(rgba,target,[paint,dark,light]){
+ const step=(v,a,b)=>Math.min(1,Math.max(0,(v-a)/(b-a)));
+ for(let i=0;i<rgba.length;i+=4){
+  if(rgba[i+3]<18)continue;
+  const most=Math.max(rgba[i],rgba[i+1],rgba[i+2])/255,least=Math.min(rgba[i],rgba[i+1],rgba[i+2])/255,l=(most+least)/2;
+  const w=step(most-least,.17,.13)*step(l,dark-.02,dark+.02)*step(l,light+.05,light);
+  if(w<.035)continue;
+  const rgb=ttrResultHslRgb(target[0],target[1]*.92,Math.min(.9,target[2]*.94*Math.pow(l/paint,.6)));
+  for(let j=0;j<3;j++)rgba[i+j]=Math.round(rgba[i+j]+(rgb[j]*255-rgba[i+j])*w);
+ }
+ return true;
+}
+// The other paint of a car that is on the grid twice. The 3D stage uses it too, on the colours of its models: race and results show the same car.
+function tintPixels(rgba,baseHex,targetHex,model){
+ if(!targetHex||targetHex.toLowerCase()===baseHex?.toLowerCase())return false;
+ const base=ttrResultPaintColor(baseHex),target=ttrResultPaintColor(targetHex);
+ if(!base||!target)return false;
+ if(TTR_GREY_BODY[model])return ttrGreyBody(rgba,target,TTR_GREY_BODY[model]);
  for(let i=0;i<rgba.length;i+=4){
   if(rgba[i+3]<18)continue;
   const [h,s,l]=ttrResultRgbHsl(rgba[i]/255,rgba[i+1]/255,rgba[i+2]/255);
@@ -31,17 +51,13 @@ function ttrTintResultBody(source,baseHex,targetHex,model){
   const hueWeight=Math.min(1,Math.max(0,(98-angle)/62));
   const satWeight=Math.min(1,Math.max(0,(s-.18)/.30));
   const lightWeight=Math.min(1,Math.max(0,(l-.10)/.13));
-  const whiteMask=Math.min(1,Math.max(0,(l-.48)/.26))*Math.min(1,Math.max(0,(.27-s)/.16));
-  const weight=model==='volt'?whiteMask:hueWeight*satWeight*lightWeight;
+  const weight=hueWeight*satWeight*lightWeight;
   if(weight<.035)continue;
-  const delta=((target[0]-h+540)%360)-180;
-  const newH=model==='volt'?target[0]:(h+delta*weight+360)%360;
-  const newS=Math.max(0,Math.min(1,s+(target[1]-base[1])*.68*weight));
-  const newL=Math.max(0,Math.min(1,l+(target[2]-base[2])*.78*weight));
-  const rgb=ttrResultHslRgb(newH,newS,newL);
-  rgba[i]=Math.round(rgb[0]*255);rgba[i+1]=Math.round(rgb[1]*255);rgba[i+2]=Math.round(rgb[2]*255);
+  // Paint and old colour are mixed, not their hues: halfway between green and violet there would be teal.
+  const rgb=ttrResultHslRgb(target[0],Math.max(0,Math.min(1,s+(target[1]-base[1])*.68)),Math.max(0,Math.min(1,l+(target[2]-base[2])*.78)));
+  for(let j=0;j<3;j++)rgba[i+j]=Math.round(rgba[i+j]+(rgb[j]*255-rgba[i+j])*weight);
  }
- g.putImageData(frame,0,0);
+ return true;
 }
 function ttrDrawResultThumbnail(canvas,car,TTRShowroomStarts){
  const ctx=canvas.getContext('2d');if(!ctx)return;
@@ -93,5 +109,5 @@ function ttrDrawResultThumbnail(canvas,car,TTRShowroomStarts){
  }
 }
 
-window.TTRResultVisuals=Object.freeze({drawResultThumbnail:ttrDrawResultThumbnail});
+window.TTRResultVisuals=Object.freeze({drawResultThumbnail:ttrDrawResultThumbnail,tintPixels});
 })();

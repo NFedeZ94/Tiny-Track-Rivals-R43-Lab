@@ -65,6 +65,8 @@ window.__TTRServer=Object.freeze({
    allLoaded:false};
   for(const m of config.members)onlineSession.members[m.slot]=m;
   onlineSession.r16Reserved=onlineSession.members.slice();onlineSession.grid=onlineSession.members.slice();onlineSession.gridSlots=config.gridSlots;
+  // The page is born on Colazione Turbo and would take it for ready: here nobody has put its objects on the table yet (knife, ramp).
+  preparedCircuitId=null;
   onlineRemoteInputs={};selectedTrackId=config.track;initRaceR39Base('online');
   if(!race?.regole3d)throw Error('No 3D rules for '+config.track);
   race.seasonAuthoritative=true;race.aiFactor=({easy:.8,medium:1,hard:1.2})[config.cpuDifficulty]??1.2;

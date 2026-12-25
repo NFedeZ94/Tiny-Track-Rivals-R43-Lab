@@ -1100,7 +1100,7 @@ const ttrVista3DText=()=>TTRVista3DCopy[I18N.getLang()]||TTRVista3DCopy.it;
 let ttrPalcoScript=null,ttrPalcoReady=false,ttrPalcoLights=null;
 const ttrVista3DWanted=(mode,id=selectedTrackId)=>mode==='race'&&TTRModeConfigs.race.vista!=='2d'&&!r28Cup&&!r24Training&&!!window.TTRRegole3D?.supportato(id);
 function ttrPalcoLoad(){return ttrPalcoScript??=new Promise((resolve,reject)=>{const s=document.createElement('script');
- s.src='assets/palco3d/palco3d.js?v='+(document.querySelector('meta[name="ttr-palco3d"]')?.content||'r5');
+ s.src='assets/palco3d/palco3d.js?v='+(document.querySelector('meta[name="ttr-palco3d"]')?.content||'r6');
  // A connection that hangs must not hold the race back: after twenty seconds it starts in 2D, and the next time it tries again.
  const no=why=>{clearTimeout(limit);s.remove();ttrPalcoScript=null;reject(Error('palco3d.js: '+why));},limit=setTimeout(no,20000,'timeout');
  s.onload=()=>{clearTimeout(limit);resolve(window.TTRPalco3D);};s.onerror=()=>no('error');document.head.append(s);});}
@@ -1321,7 +1321,7 @@ function initRaceR39Base(mode){
  const physicalGrid=onlineSession?.gridSlots;const slots=mode==='online'&&Array.isArray(physicalGrid)&&physicalGrid.length===num&&new Set(physicalGrid).size===num&&physicalGrid.every(x=>Number.isInteger(x)&&x>=0&&x<num)?physicalGrid:mode==='race'?window.TTRRaceGrid.startingSlots(num):Array.from({length:num},(_,i)=>i);
  for(let i=0;i<num;i++){const own=mode==='online'&&(onlineSession?.grid??onlineSession?.members)?.[i];const carIndex=own?own.car:mode==='online'?i%7:i===0?pr:opponents[i-1];race.cars.push(createCar(i,carIndex,mod(-(ELIM_START_OFFSET+Math.floor(slots[i]/2)*ELIM_ROW_SPACING)/TRACK_LENGTH,1),slots[i]));}
  if(isGarden()&&mode!=='elimination'){const grid=DR.startGrid(num);race.cars.forEach(c=>{const q=grid[c.gridSlot];Object.assign(c,{...q,lastP:q.p,auditP:q.p,routeStableP:q.p,lastCheckpoint:q.p});});}
- assignDuplicateAccents();
+ assignDuplicateAccents();if(race.regole3d)window.TTRRegole3D.tinte(race);
  race.player=race.cars[mode==='online'&&onlineSession?onlineSession.slot:0];
  window.TTRR37Livery.assign(race,mode==='online'?(onlineSession.grid??onlineSession.members):null);
  if(mode!=='online')race.r28={id:r39InitId||window.TTRR28UI.uid(),cup:mode==='race'&&r28Cup?{id:r28Cup.id,index:r28Cup.index}:null,laps:[],lapAt:0,lapRecovery:race.player.shortcutRespawns||0,reported:false,items:{turbo:0,oil:0,claw:0}};
@@ -1473,6 +1473,8 @@ function inputFor(c){
  if(human)return K.r45Control(c.speed,ctl,c.profile,allowed);
  if(c.reverseRecovery>0){const recovery=K.reverseOnlyControl(c.speed,{...ctl,brake:true},c.profile.max,allowed);return {...recovery,pedal:!recovery.reverseActive,gas:false};}
  if(c.aiArcadeRecovery?.stage==='brake'&&allowed)return {...ctl,gas:false,brake:false,pedal:true,reverseActive:false,reverseDenied:false};
+ // In a race seen in 3D the CPU at Hard has a driver of its own; where that has nothing to say the usual one goes on.
+ const mine=race.regole3d?window.TTRPilota3D.guida(c,race,ctl):null;if(mine)return mine;
  const factor=race.aiFactor||1,skill=factor>=1.1?1.08:factor>=.95?.94:((race.mode==='race'||race.mode==='elimination')&&!race.tutorial&&factor>=.9?.89:.81);
  if(circuitId==='desk-drift'){
   const technical=race.regole3d?window.TTRRegole3D.di(race,'pilota')(c,race,factor):window.TTRR45Desk.plan(c,D,factor);
@@ -1791,6 +1793,9 @@ function update(dt,refreshHud=true){clock+=dt;if(!race)return;if(race.mode==='on
      }
    }else if(event==='exit'&&c.breakfastRampStage==='deck'&&nearestTrack(c,points).distance<138){
      ttrRaceSafety.bridgeLog(c,'exit');if(race.tutorial&&c===race.player)r24Emit({type:'shortcutExit'});if(race.mode==='career')c.shortcutCompleted=(c.shortcutCompleted||0)+1;c.bridgeEntrySafe=null;c.onBridge=false;c.breakfastRampStage=null;c.bridgeOffSeconds=0;c.bridgeExitVisual=.25;c.bridgeTakeoff=false;c.offtrack=false;c.offtrackEntry=null;c.offtrackSeconds=0;c.routePinch=null;c.routeStableP=shortcutTo;c.auditP=shortcutTo;c.auditTravel=0;c.auditOutsideTime=0;c.bridgeMissGrace=Math.max(c.bridgeMissGrace||0,.55);
+     // 3D: the last good place on the road is now this one. It was still the one before the ramp, so a car shoved wide here was sent back a quarter of a lap.
+     if(race.regole3d){const q=trackPoint(shortcutTo);
+       c.lastValidPosition={...c.lastValidPosition,x:q.x,y:q.y,a:tangent(shortcutTo),p:shortcutTo,laps:c.lapsCompleted,flags:c.flags.slice()};}
    }
  }
  const beforeCPURecovery=c.shortcutRespawns||0;ttrRaceCPU.updateRecovery(c,dt);if(!isBreakfast()&&(c.shortcutRespawns||0)!==beforeCPURecovery)continue;
@@ -1853,6 +1858,8 @@ function update(dt,refreshHud=true){clock+=dt;if(!race)return;if(race.mode==='on
    if(mugBendGate(near,c,false).legalApex&&!c.perfCupApexSeen){c.perfCupApexSeen=true;c.cupApexVisits=(c.cupApexVisits||0)+1;}
    if(c.impactGrace>0||c.respawnGrace>0||c.bridgeMissGrace>0)c.cupGraceFrames=(c.cupGraceFrames||0)+1;
  }else c.perfCupApexSeen=false;
+ // A shove suspends the check for .9 seconds, as long as a fast car stays in the bend: in a 3D race who has driven the bend has driven it, shove or not.
+ if(race.regole3d&&!near.shortcut&&!c.onBridge&&mugBendGate(near,c).legalApex)c.mugApexPassed=true;
  if(!near.shortcut&&!c.onBridge&&!c.bridgeLandingActive&&!c.bridgeMissActive&&!(c.bridgeMissGrace>0)&&!(c.respawnGrace>0)&&!(c.impactGrace>0)&&!(c.tableFalling>0)){
    const gate=mugBendGate(near,c,c.mugApexPassed);
    c.mugApexPassed=gate.passed;
@@ -2389,7 +2396,8 @@ function bindControl(id,key){const b=$(id);if(!b)return;
  b.addEventListener('contextmenu',e=>e.preventDefault());
 }
 for(const [id,key] of [['left','left'],['right','right'],['brake','brake']])bindControl(id,key);
-// Touch steering R2: the D-pad is the standard control and steers in proportion to the thumb; the arrows are an offline choice.
+// Touch steering R3: the D-pad is the standard control and steers in proportion to the thumb; the arrows are an offline choice. The pad lands under the
+// thumb and follows it (`c.home` is where it is drawn), unless the player has chosen the fixed one.
 // It holds the same 'left'/'right' owners as the arrows, plus an amount. Rules and saved choice are in js/touch-steering.js.
 const ttrDpadTouches=new Map(),ttrDpadPointers=new Map();
 function ttrTouchPrefs(){let raw=null;try{raw=localStorage.getItem(TTRSteering.KEY);}catch(_){}
@@ -2399,28 +2407,32 @@ function ttrDpadShow(steer,dx=0,c=null){const pad=$('dpad');if(!pad)return;
  pad.classList.toggle('left',steer<0);pad.classList.toggle('right',steer>0);pad.classList.toggle('on',!!c);
  for(const [side,much] of [['.l',Math.max(0,-steer)],['.r',Math.max(0,steer)]])
   pad.querySelector(side).style.fill=much?`rgb(255,${Math.round(255-35*much)},${Math.round(255-189*much)})`:'';
+ pad.style.translate=c?.home?`${(c.cx-c.home.cx).toFixed(1)}px ${(c.cy-c.home.cy).toFixed(1)}px`:'';
  const end=TTRSteering.TRAVEL,at=c?Math.max(-end,Math.min(end,dx/c.width))*pad.offsetWidth:0;
  pad.querySelector('.ttr-dpad-knob').style.transform=at?`translateX(${at}px)`:'';}
 // Only the horizontal offset counts; 'dpad' is a neutral owner.
-function ttrDpadMove(owners,id,x,c){const old=owners.get(id),now=old==='left'?-ttrAmount:old==='right'?ttrAmount:0;
+function ttrDpadMove(owners,id,x,c,y){if(c.home)TTRSteering.follow(c,x,y,c.area);const old=owners.get(id),now=old==='left'?-ttrAmount:old==='right'?ttrAmount:0;
  const steer=TTRSteering.level(x-c.cx,c.width,now),key=steer>0?'right':steer<0?'left':'dpad';
  if(steer!==now||key!==old){ttrAmount=Math.abs(steer)||1;owners.set(id,key);refreshControls();}
  ttrDpadShow(steer,x-c.cx,c);}
 function ttrDpadRelease(map,ids){let mine=false;for(const id of ids)mine=map.delete(id)||mine;
  if(mine&&!ttrDpadTouches.size&&!ttrDpadPointers.size){ttrAmount=1;ttrDpadShow(0);refreshControls();}}
 function bindDpad(){const b=$('dpad');if(!b)return;b.setAttribute('draggable','false');
- const centre=()=>{const r=b.getBoundingClientRect();return {cx:r.left+r.width/2,width:r.width};};
+ // `on` stops the pad on its way back, so what is measured is its own place.
+ const centre=(x,y)=>{b.classList.add('on');b.style.translate='none';const r=b.getBoundingClientRect();
+  const home={cx:r.left+r.width/2,cy:r.top+r.height/2,width:r.width};if(ttrTouchPrefs().pad==='fixed')return home;
+  const area=TTRSteering.area(r.width,{width:innerWidth,height:innerHeight});return {...TTRSteering.land(home,x,y,area),home,area};};
  // The latest finger on the pad drives: a second one never fights with the first.
- b.addEventListener('touchstart',e=>{e.preventDefault();const c=centre();for(const t of e.changedTouches){
+ b.addEventListener('touchstart',e=>{e.preventDefault();for(const t of e.changedTouches){const c=centre(t.clientX,t.clientY);
   for(const id of ttrDpadTouches.keys())ttrTouchOwners.set(id,'dpad');ttrDpadTouches.clear();
-  ttrDpadTouches.set(t.identifier,c);ttrDpadMove(ttrTouchOwners,t.identifier,t.clientX,c);}},{passive:false});
+  ttrDpadTouches.set(t.identifier,c);ttrDpadMove(ttrTouchOwners,t.identifier,t.clientX,c,t.clientY);}},{passive:false});
  b.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){const c=ttrDpadTouches.get(t.identifier);
-  if(c)ttrDpadMove(ttrTouchOwners,t.identifier,t.clientX,c);}},{passive:false});
+  if(c)ttrDpadMove(ttrTouchOwners,t.identifier,t.clientX,c,t.clientY);}},{passive:false});
  const end=e=>ttrDpadRelease(ttrDpadTouches,[...e.changedTouches].map(t=>t.identifier));
  b.addEventListener('touchend',end);b.addEventListener('touchcancel',end);b.addEventListener('contextmenu',e=>e.preventDefault());
- b.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;e.preventDefault();const c=centre();ttrDpadPointers.set(e.pointerId,c);
-  ttrDpadMove(ttrPointerOwners,e.pointerId,e.clientX,c);});
- window.addEventListener('pointermove',e=>{const c=ttrDpadPointers.get(e.pointerId);if(c)ttrDpadMove(ttrPointerOwners,e.pointerId,e.clientX,c);});
+ b.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;e.preventDefault();const c=centre(e.clientX,e.clientY);
+  ttrDpadPointers.set(e.pointerId,c);ttrDpadMove(ttrPointerOwners,e.pointerId,e.clientX,c,e.clientY);});
+ window.addEventListener('pointermove',e=>{const c=ttrDpadPointers.get(e.pointerId);if(c)ttrDpadMove(ttrPointerOwners,e.pointerId,e.clientX,c,e.clientY);});
  const up=e=>ttrDpadRelease(ttrDpadPointers,[e.pointerId]);
  window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
  window.addEventListener('blur',()=>{ttrDpadRelease(ttrDpadTouches,[...ttrDpadTouches.keys()]);
@@ -2429,10 +2441,11 @@ function bindDpad(){const b=$('dpad');if(!b)return;b.setAttribute('draggable','f
 const TTR_DPAD_CSS=['#controls #dpad{display:none}#controls[data-steer="dpad"] #dpad{display:block}',
  '#controls[data-steer="dpad"] #left,#controls[data-steer="dpad"] #right{display:none!important}',
  '#controls .ttr-dpad{position:relative;box-sizing:border-box;width:clamp(132px,19vw,168px);height:clamp(132px,19vw,168px);border-radius:50%;',
- 'pointer-events:auto;touch-action:none;background:rgba(15,32,49,.1);border:1px solid rgba(255,255,255,.27)}',
- // The thumb may land a little outside the ring.
+ 'pointer-events:auto;touch-action:none;background:rgba(15,32,49,.1);border:1px solid rgba(255,255,255,.27);transition:translate .16s ease-out}',
+ // The thumb may land a little outside the ring; anywhere in the lower left when the pad goes to it.
  '#controls .ttr-dpad::before{content:"";position:absolute;inset:-26px;border-radius:50%}',
- '#controls .ttr-dpad.on{background:rgba(235,245,255,.23);border-color:rgba(255,255,255,.72)}',
+ '#controls[data-pad="follow"] .ttr-dpad::before{inset:-34vh -17vw -22vh -16vw;border-radius:0}',
+ '#controls .ttr-dpad.on{background:rgba(235,245,255,.23);border-color:rgba(255,255,255,.72);transition:none}',
  // Above the knob, so the lit arrow shows at full lock too.
  '#controls .ttr-dpad-arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}',
  '#controls .ttr-dpad-arrows path{fill:#fff;stroke:#14283c;stroke-width:3;stroke-linejoin:round}',
@@ -2448,14 +2461,16 @@ const TTR_DPAD_CSS=['#controls #dpad{display:none}#controls[data-steer="dpad"] #
 function ttrDpadStyle(){if($('ttrDpadStyle'))return;const s=document.createElement('style');s.id='ttrDpadStyle';s.textContent=TTR_DPAD_CSS;
  document.head.append(s);}
 // The main client sizes the controls from R28; the embedded online client takes size and opacity from the same per-device key.
-function applyTouchPrefs(){const p=ttrTouchPrefs(),c=$('controls');
+function applyTouchPrefs(){const p=ttrTouchPrefs(),c=$('controls');if(c)c.dataset.pad=p.pad;
  if(c&&c.dataset.steer!==p.steering){c.dataset.steer=p.steering;releaseAllControls();ttrDpadRelease(ttrDpadTouches,[...ttrDpadTouches.keys()]);}
  if(window.TTRR28UI)return;const h=document.documentElement;h.style.setProperty('--r28-control-scale',String(p.size/100));
  h.style.setProperty('--r28-control-opacity',String(p.opacity/100));h.dataset.r28Scale=p.size===100?'no':'yes';h.dataset.r28Opacity=p.opacity===100?'no':'yes';}
 // Called when a race starts: a competitive race shows the D-pad whatever the offline choice. The first time a note beside it says how it works.
 function ttrRaceControls(){applyTouchPrefs();if(race.tutorial||$('controls').dataset.steer!=='dpad'||!matchMedia('(pointer:coarse)').matches)return;
- try{if(localStorage.getItem('ttr_dpad_hint_v1'))return;localStorage.setItem('ttr_dpad_hint_v1','1');}catch(_){return;}
- const pad=$('dpad'),how=I18N.ui("Più sposti il pollice, più l’auto sterza."),arrows=I18N.ui("Preferisci le frecce? Sono in PREFERENZE.");
+ try{if(localStorage.getItem('ttr_dpad_hint_v2'))return;localStorage.setItem('ttr_dpad_hint_v2','1');}catch(_){return;}
+ const how=I18N.ui(ttrTouchPrefs().pad==='fixed'?"Più sposti il pollice, più l’auto sterza.":
+   "Il D-pad segue il dito: appoggia il pollice dove vuoi. Più lo sposti, più l’auto sterza."),pad=$('dpad'),
+   arrows=I18N.ui("Preferisci le frecce? Sono in PREFERENZE.");
  pad.dataset.hint=race.competitive?how:how+' '+arrows;setTimeout(()=>{delete pad.dataset.hint;},7000);}
 // How the player steered, for the race reports: seconds at full lock, partial and straight, and changes of side.
 function ttrSteerUse(dt){const u=race.steerUse??={full:0,partial:0,straight:0,reversals:0,side:0},s=controls.steer,side=Math.sign(s);

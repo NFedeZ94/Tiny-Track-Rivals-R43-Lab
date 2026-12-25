@@ -23,12 +23,14 @@ const CIRCUITI = {
     oggetti: (props, D) => [...props.filter(o => ['knife', 'ramp', 'orange_bump'].includes(o.type))
         .map(o => o.type === 'orange_bump' ? { ...o, x: D.spicchio[0], y: D.spicchio[1] } : o),
       ...D.oggetti.map(([x, y, r]) => ({ type: 'palco-3d', x, y, r, tall: r > 30, ...solido })), fianchi()],
-    pioggia: { da: 2.2, x: 1589, y: 819, suoni: [1.3, 1.45, 1.62, 1.8, 1.96, 2.15, 2.36].map((t, i) => [t, i % 3 ? 'cric' : 'croc']) },
+    pioggia: { da: 2.2, x: 1589, y: 819, suoni: [1.3, 1.54, 1.78, 2.02, 2.26, 2.5].map((t, i) => [t, i % 3 ? 'cric' : 'croc']) },
     // Il cartone di succo: senza la fetta non ci si sale, quindi è un muro.
     chiuso: ([x, y, r]) => ({ type: 'palco-cancello', x, y, r, tall: true, ...solido }),
     // Il tavolo del 3D è più grande di quello disegnato in 2D: il bordo è quello della tovaglia.
     oltre: c => c.x < -60 || c.y < -230 || c.x > 2300 || c.y > 1500,
     giro: (K = window.TTRCore) => ({ lungo: K.TRACK_LENGTH, punto: K.trackPoint, verso: K.tangent, mezza: 118 }),
+    // Il coltello lancia chi gli passa sulla lama, da 24 pixel a destra del centro in poi: più a sinistra si finisce nella marmellata.
+    traiettoria: { porta: { da: .73, a: .745, oltre: 30 } },
   },
   // Una biglia sta in bilico sull'orlo della buca d'oro. Appena il primo comincia il secondo giro, la stecca colpisce la bianca, che salta la corsia
   // e la manda in buca; poi la bianca torna dov'era. Gli stessi tempi stanno in `palco3d/box-di-biliardo/pista.js` (COLPO).
@@ -49,6 +51,8 @@ const CIRCUITI = {
       R.corre = corre;
     },
     oltre: () => false, // le sponde fermano le auto: dal tavolo non si cade
+    // La CPU gira dove c'è panno: sopra le sponde, che qui sono pareti, non passa nessuna traiettoria.
+    traiettoria: { regge: (x, y) => x > 188 && x < 2412 && y > 153 && y < 1447 },
     giro: (B = window.TTRBoxTrack) => ({ lungo: B.length, punto: B.point, verso: B.tangent, mezza: B.laneHalf }),
   },
   'desk-drift': window.TTRScrivania3D?.circuito,
@@ -73,9 +77,10 @@ function crea(race, props) {
   const R = {
     versione: 'R4', aperto: false, pioggia: null, tonfi: [], pila: props.find(o => o.type === 'palco-pila'),
     mossa: null, durata: C.durata, suoni: [], cancello, colpi: [], via: new Array(D.pezzi.length).fill(-1),
-    pezzi: D.pezzi, porta: D.porta, celle: griglia(race.trackId, D.pezzi), conti: { strusciate: 0, scavalcate: 0, fuori: 0, bordo: 0 },
+    oggetti: props, pezzi: D.pezzi, porta: D.porta, celle: griglia(race.trackId, D.pezzi), conti: { strusciate: 0, scavalcate: 0, fuori: 0, bordo: 0 },
   };
   C.pronta?.(race, R);
+  window.TTRPilota3D?.strada({ trackId: race.trackId, regole3d: R }); // la CPU si studia la strada adesso, non al verde
   return R;
 }
 
@@ -340,12 +345,23 @@ function ripartita(c, race) {
   c.lastValidPosition = { ...c.lastValidPosition, x: q.x, y: q.y, a: c.a, p, flags: c.flags.slice() };
   return true;
 }
+/* Auto uguali nella stessa gara: il gioco dà una vernice diversa alle prime quattro. Dalla quinta, in 2D, la ricava dai fogli disegnati, che in 3D non si
+ * caricano: qui sceglie la più lontana da quelle già in pista. Chi disegna l'auto, in gara e in classifica, legge sempre `variantAccent`. */
+const VERNICI = ['#2263ed', '#f44a30', '#31c649', '#a930e5', '#ff981f', '#02c8d8', '#dfbd21', '#eb3d93', '#9ccd35'];
+function tinte(race) {
+  const usate = {}, rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), fra = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i]));
+  for (const c of [...race.cars].sort((a, b) => a.id - b.id)) {
+    const l = usate[c.profile.id] ??= [], stacca = v => Math.min(...l.map(u => fra(u, v)));
+    if (l.length && stacca(c.variantAccent || c.profile.color) < 40) c.variantAccent = VERNICI.reduce((a, b) => stacca(b) > stacca(a) ? b : a);
+    l.push(c.variantAccent || c.profile.color);
+  }
+}
 const oltre = (c, race) => CIRCUITI[race.trackId].oltre(c);
 /* Quello che sulla scrivania il gioco deve chiedere al 3D: chi giudica la strada, chi guida la CPU, se oltre il bordo c'è il vuoto, a che altezza sta chi
  * è sul righello, su quale piano sta una macchia d'olio. Per gli altri circuiti risponde il gioco. */
 const di = (race, nome) => CIRCUITI[race.trackId]?.[nome];
 
-window.TTRRegole3D = Object.freeze({ VIA, RINCORSA, supportato, crea, passo, segui, cordolo, sfiora, rumore, fuori, ripartita, oltre, di, ponte,
+window.TTRRegole3D = Object.freeze({ VIA, RINCORSA, supportato, crea, passo, segui, cordolo, sfiora, rumore, fuori, ripartita, tinte, oltre, di, ponte,
   tocca: segna, libera, schiva,
   pioggia: id => CIRCUITI[id].pioggia });
 })();
