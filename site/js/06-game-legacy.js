@@ -243,7 +243,7 @@ function onlineConnect(kind){
 function onlineRequestItem(c){if(!race||race.finished||race.countdown>0||c.done||!onlineSession?.allLoaded||onlineItemPending)return;onlineItemPending={id:++onlineItemSeq,expected:c.item||null,at:performance.now(),sent:0};onlineTrace('itemRequest',{id:onlineItemSeq,item:c.item||null});onlineRetryItem();}
 function onlineRetryItem(){const p=onlineItemPending;if(!p)return;const now=performance.now();if(now-p.at>2500){onlineTrace('itemTimeout',{id:p.id});onlineItemPending=null;return;}if(now-p.sent>=250||!p.sent){if(onlineSocket?.readyState===WebSocket.OPEN&&!onlineResumeUntil){onlineSend({type:'action',action:'item',id:p.id,expected:p.expected});p.sent=now;}}}
 function onlineOnMessage(d){
- if(d.type==='action_ack'){onlineTrace('itemAck',{id:d.id,ok:!!d.ok,item:d.item||null,reason:d.reason});if(onlineItemPending?.id===d.id){onlineItemPending=null;if(!d.ok||d.reason==='no_target'){SND.sfx('clawFail');}}return;}
+ if(d.type==='action_ack'){onlineTrace('itemAck',{id:d.id,ok:!!d.ok,item:d.item||null,reason:d.reason,...(d.clawCheck?{clawCheck:d.clawCheck}:{})});if(onlineItemPending?.id===d.id){onlineItemPending=null;if(!d.ok||d.reason==='no_target'){SND.sfx('clawFail');}else if(d.item==='claw'&&d.reason==='used'){SND.sfx('claw');}}return;}
  if(d.type==='race_diagnostics'&&race?.mode==='online'){if(d.reset){race.recoveryHistory=[];race.bridgeEvents=[];race.pickupEvents=[];race.deskPickupCoverage=Array.isArray(d.deskPickupCoverage)?d.deskPickupCoverage:null;race.deskApproach=d.deskApproach??null;race.recoveryHistoryDropped=d.recoveriesDropped||0;race.bridgeEventsDropped=d.bridgeEventsDropped||0;}if(d.recoveries)race.recoveryHistory=(race.recoveryHistory||[]).concat(d.recoveries);if(d.bridgeEvents)race.bridgeEvents=(race.bridgeEvents||[]).concat(d.bridgeEvents);if(Array.isArray(d.pickupEvents))race.pickupEvents=(race.pickupEvents||[]).concat(d.pickupEvents).slice(0,180);return;}
  onlineLastMessage=Date.now();
  if(d.type==='hello'){onlineEnvironmentSupported=onlineCompatible(d);onlinePingSupported=onlineEnvironmentSupported;if(!onlineEnvironmentSupported){onlineCloseConnection();onlineRefreshRoom();onlineStatus('Server non compatibile: richiesto R16B.6-balance1.');return;}onlineLastServerRelease=d.release;onlineResumeMs=d.resumeMs||45000;clearTimeout(onlineHandshakeTimer);onlineHandshakeTimer=null;onlineStatus('Server connesso. Scegli come giocare.');onlineRefreshRoom();onlineFlushLobbyRequest();return;}
@@ -365,8 +365,8 @@ function onlineApplySnapshot(state){
   c.onBridge=!!r.db;c.deskExitRamp=!!r.de;c.boxTransit=Number(r.bt)||0;c.boxEntryPose=r.bp&&Number.isFinite(r.bp.x)&&Number.isFinite(r.bp.y)?r.bp:null;c.bridgeExitVisual=Number(r.bev)||0;c.rampEntryVisual=!!r.rev;
   c.oilSpin=r.os;c.oilSpinDir=r.od;c.wheelPhase=r.wp;c.hitYaw=r.hy;c.steer=r.st;c.skidVX=r.svx;c.skidVY=r.svy;c.shortcutRespawns=r.sr??0;c.lastPenaltyReason=r.pe||'';c.bridgeFalling=r.bf||0;c.claw=r.cl||0;c.clawTarget=Number.isInteger(r.ct)?race.cars[r.ct]||null:null;
   c.rampBoosts=r.rb||0;c.environmentContacts=r.ec||0;c.environmentBallHits=r.eb||0;c.items_turbo=r.ut||0;c.items_oil=r.uo||0;c.items_claw=r.uc||0;
-  if(c===race.player&&prior&&race.countdown<=0){if(teleport)SND.sfx('respawn');else if(r.tf>0&&!prior.tf)SND.sfx('fall');else if(r.tfi&&!prior.tfi)SND.sfx('fallImpact');else if(r.rb>prior.rb)SND.sfx('ramp');else if(r.j>0&&!prior.j)SND.sfx('spoon');else if(!r.j&&prior.j)SND.sfx('landing');else if(r.os>0&&!prior.os)SND.sfx('oilSkid');else if(r.jm>0&&!prior.jm)SND.sfx('jamSurface');else if(r.uc>prior.uc)SND.sfx('claw');else if(r.uo>prior.uo)SND.sfx('oil');else if(r.l>prior.l)SND.sfx('lap');else if(r.bo>0&&!prior.bo)SND.sfx('turbo');else if(r.it&&!prior.it)SND.sfx('pickup');else if(!state.contacts&&(r.hvx||r.hvy)&&Math.hypot(r.hvx||0,r.hvy||0)>Math.hypot(prior.hvx||0,prior.hvy||0)+25)SND.sfx('impact');}
-  if(c!==race.player&&prior&&race.countdown<=0&&!teleport&&Math.hypot(r.x-(race.player.netX??race.player.x),r.y-(race.player.netY??race.player.y))<140&&now-(n.lastRemoteCueAt??-Infinity)>150){let cue=null;if(r.uc>prior.uc)cue='claw';else if(r.uo>prior.uo)cue='oil';else if(r.bo>0&&!prior.bo)cue='turbo';else if(r.os>0&&!prior.os)cue='oilSkid';else if(r.jm>0&&!prior.jm)cue='jamSurface';if(cue){SND.sfx(cue);n.lastRemoteCueAt=now;n.remoteAudioCues=(n.remoteAudioCues||0)+1;}}
+  if(c===race.player&&prior&&race.countdown<=0){if(teleport)SND.sfx('respawn');else if(r.tf>0&&!prior.tf)SND.sfx('fall');else if(r.tfi&&!prior.tfi)SND.sfx('fallImpact');else if(r.rb>prior.rb)SND.sfx('ramp');else if(r.j>0&&!prior.j)SND.sfx('spoon');else if(!r.j&&prior.j)SND.sfx('landing');else if(r.os>0&&!prior.os)SND.sfx('oilSkid');else if(r.jm>0&&!prior.jm)SND.sfx('jamSurface');else if(r.uo>prior.uo)SND.sfx('oil');else if(r.l>prior.l)SND.sfx('lap');else if(r.bo>0&&!prior.bo)SND.sfx('turbo');else if(r.it&&!prior.it)SND.sfx('pickup');else if(!state.contacts&&(r.hvx||r.hvy)&&Math.hypot(r.hvx||0,r.hvy||0)>Math.hypot(prior.hvx||0,prior.hvy||0)+25)SND.sfx('impact');}
+  if(c!==race.player&&prior&&race.countdown<=0&&!teleport&&Math.hypot(r.x-(race.player.netX??race.player.x),r.y-(race.player.netY??race.player.y))<140&&now-(n.lastRemoteCueAt??-Infinity)>150){let cue=null;if(r.uc>prior.uc&&r.cl>0&&Number.isInteger(r.ct)&&(r.ct!==prior.ct||!(prior.cl>0)||r.cl>prior.cl))cue='claw';else if(r.uo>prior.uo)cue='oil';else if(r.bo>0&&!prior.bo)cue='turbo';else if(r.os>0&&!prior.os)cue='oilSkid';else if(r.jm>0&&!prior.jm)cue='jamSurface';if(cue){SND.sfx(cue);n.lastRemoteCueAt=now;n.remoteAudioCues=(n.remoteAudioCues||0)+1;}}
   if(c===race.player&&onlineCanPredict(c)&&!onlineResumeUntil){
    const base={x:r.x,y:r.y,a:r.a,speed:r.s,jam:r.jm||0,boost:r.bo||0,slip:r.sl||0,hitYaw:r.hy||0,hvx:r.hvx||0,hvy:r.hvy||0,svx:r.svx||0,svy:r.svy||0,exit:r.ex||0,p:r.p,miss:r.bm||0};
    // Replay only a bounded visual lead; command acknowledgements identify the
@@ -1372,6 +1372,7 @@ function initRaceR39Base(mode,scene=null){
    race.cars.forEach((c,i)=>{const slot=slots[i];eliminationApplyGrid(c,placement.grid[slot],slot);c.gridSlot=slot;c.eliminated=false;c.elimCelebration=0;});
    ttrEliminationMode.recordGrid();
  }
+ race.clawSurfaceV1=!!race.regole3d&&(requestedMode==='online'?onlineSession?.clawSurfaceV1===true:!window.TTR_PAGELESS&&['race','elimination'].includes(requestedMode)&&!race.careerV2&&!race.tutorial&&!race.r28?.cup);
  race.deskPowerV1=!!race.regole3d&&race.trackId==='desk-drift'&&num>1&&(requestedMode==='online'?onlineSession?.deskPowerV1===true:!window.TTR_PAGELESS&&['race','elimination'].includes(requestedMode));
  const refLap=TRACK_LENGTH/155;const count=isBath()?Math.min(D.pickupPhases.length,Math.max(3,pickupCount(refLap))):isDesk()?(race.deskPowerV1?4:3):pickupCount(refLap);for(let i=0;i<count;i++){const p=pickupSegments[i],pt=trackPoint(p);race.pickups.push({x:pt.x,y:pt.y,size:22,r:isSofa()?22:16.5,cool:0,phase:i*1.7,segment:p,lift:isSofa()?DR.magazinePose({p,a:tangent(p)}).z*.79:0});}
  for(const k of Object.keys(controls))controls[k]=false;
@@ -1594,8 +1595,33 @@ function startTableFall(c){
 const ttrRaceGrid=window.TTRRaceGrid.create({
  profiles,ttrCalibratedProfile,trackPoint,tangent,mod,getRace:()=>race
 });
-function clawLayerCompatible(a,b){if(race?.mode==='online')return circuitId!=='desk-drift'||DR.clawCompatible(a,b);if(circuitId==='desk-drift')return DR.clawCompatible(a,b);return !a.jump&&!b.jump&&Math.abs(collisionSurface(a)-collisionSurface(b))<12&&!!a.onBridge===!!b.onBridge;}
-function raceClawTarget(user,cars,obstacles,range,cone){return clawTarget(user,cars,obstacles,range,cone,clawLayerCompatible);}
+function clawLayerCompatible(a,b){
+ if(race?.clawSurfaceV1){
+  const unavailable=c=>c.done||c.eliminated||c.boxTransit>0||c.tableFalling>0||c.bridgeFalling>0||c.jump>0||c.bridgeTakeoff;
+  if(unavailable(a)||unavailable(b))return false;
+  if(circuitId==='desk-drift')return DR.clawCompatible(a,b);
+  return Math.abs(collisionSurface(a)-collisionSurface(b))<12&&!!a.onBridge===!!b.onBridge;
+ }
+ if(race?.mode==='online')return circuitId!=='desk-drift'||DR.clawCompatible(a,b);if(circuitId==='desk-drift')return DR.clawCompatible(a,b);return !a.jump&&!b.jump&&Math.abs(collisionSurface(a)-collisionSurface(b))<12&&!!a.onBridge===!!b.onBridge;
+}
+function raceClawTarget(user,cars,obstacles,range,cone,audit=null){
+ const target=clawTarget(user,cars,obstacles,range,cone,clawLayerCompatible);
+ // Only an actual human request creates this bounded summary, never per-tick CPU target checks.
+ if(audit){
+  Object.assign(audit,{range,cone,finished:0,transit:0,layer:0,distance:0,angle:0,blocked:0,eligible:0});
+  let nearest=null;
+  for(const other of cars){
+   if(other===user)continue;
+   const d=distance(user,other),angle=Math.abs(angleDiff(Math.atan2(other.y-user.y,other.x-user.x),user.a));
+   let reason;
+   if(other.done)reason='finished';else if(other.boxTransit>0)reason='transit';else if(!clawLayerCompatible(user,other))reason='layer';else if(d>range||d<10)reason='distance';else if(angle>cone)reason='angle';else if(obstacles.some(o=>o.solid&&K.segmentCircle(user,other,o,(o.r||20)+2)))reason='blocked';else reason='eligible';
+   audit[reason]++;
+   if(!nearest||d<nearest.distance)nearest={distance:d,angle,reason};
+  }
+  if(nearest)audit.nearest={distance:+nearest.distance.toFixed(1),angle:+nearest.angle.toFixed(3),reason:nearest.reason};
+ }
+ return target;
+}
 const ttrRacePowerups=window.TTRRacePowerups.create({
  getRace:()=>race,getOnlineSession:()=>onlineSession,onlineSend,SND,clawTarget:raceClawTarget,props,distance,showHint,t:(...args)=>t(...args)
 });

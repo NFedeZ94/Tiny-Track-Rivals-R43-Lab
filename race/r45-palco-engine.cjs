@@ -108,7 +108,7 @@ window.__TTRServer=Object.freeze({
   if(config.trial||config.career)throw Error('Certified races require the established scene');
   if(config.event?.forcedCar!=null&&(!Number.isInteger(config.event.forcedCar)||config.members.some(m=>m.car!==config.event.forcedCar)))throw Error('Invalid event forced car');
   onlineSession={host:true,started:true,trackId:config.track,slot:config.members[0].slot,capacity:config.capacity,members:Array(config.capacity).fill(null),
-   allLoaded:false,r40Elimination:config.elimination===true,r35Event:config.event||null,deskPowerV1:config.deskPowerV1===true};
+   allLoaded:false,r40Elimination:config.elimination===true,r35Event:config.event||null,deskPowerV1:config.deskPowerV1===true,clawSurfaceV1:config.clawSurfaceV1===true};
   for(const m of config.members)onlineSession.members[m.slot]=m;
   onlineSession.r16Reserved=onlineSession.members.slice();onlineSession.grid=onlineSession.members.slice();onlineSession.gridSlots=config.gridSlots;
   // The page is born on Colazione Turbo and would take it for ready: here nobody has put its objects on the table yet (knife, ramp).
@@ -123,7 +123,7 @@ window.__TTRServer=Object.freeze({
  item(slot,expected){const c=race.cars[slot];
   if(!onlineSession.allLoaded||!onlineSession.members[slot]||!c||c.done||race.finished||race.countdown>0||race.r40Network&&race.elim.state!=='race')return {ok:false,reason:'not_running'};
   const item=c.item;if(!item)return {ok:false,reason:'no_item'};if(expected&&expected!==item)return {ok:false,reason:'item_changed',item};
-  useItem(c);return {ok:!c.item,item,reason:item==='claw'&&!c.claw?'no_target':c.item?'not_used':'used'};},
+  const result=useItem(c);return {ok:!c.item,item,reason:item==='claw'&&result?.clawEngaged===false?'no_target':c.item?'not_used':'used',...(result?.clawCheck?{clawCheck:result.clawCheck}:{})};},
  suspend(slot){onlineSession.members[slot]=null;delete onlineRemoteInputs[slot];
   if(race.player.id===slot){const next=onlineSession.members.find(Boolean);if(next)race.player=race.cars[next.slot];}},
  resume(slot){const member=onlineSession.r16Reserved[slot];if(!member)throw Error('Unknown reserved slot');onlineSession.members[slot]=member;

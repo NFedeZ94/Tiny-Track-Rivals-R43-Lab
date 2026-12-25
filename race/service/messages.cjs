@@ -39,6 +39,7 @@ module.exports = function createMessages(serviceContext) {
         p.palco3dRanked = serviceContext.palco.askedRanked?.(d) ?? 0;
         p.palco3dEvent = serviceContext.palco.askedEvent?.(d) ?? 0;
         p.palco3dDeskPower = serviceContext.palco.askedDeskPower?.(d) ?? 0;
+        p.palco3dClawSurface = serviceContext.palco.askedClawSurface?.(d) ?? 0;
         p.lastWireTick = null;
       }
       return;
