@@ -198,12 +198,13 @@ function drawTyreSpots(ctx,key,x,y,unit,frame,count){
 const ttrLiveryFloor=Object.freeze({scatto:.57,tuono:.3,polvere:.41,lampo:.39,aero:.4,enduro:.44,brezza:.38,volt:.62,neon:.73,roccia:.6,
   martello:.61,turbovan:.59,titan:.82,hotflash:.7,metrocab:.73,interceptor:.75,retrosprint:.7,apex:.6,tempesta:.66,behemoth:.68});
 // The sheets are centred on the body, so a low car stands higher in the frame than a tall one: the ring goes where its tyres are.
-function ttrGarageFloor(key,w,h,livery){
+function ttrGarageFloor(key,w,h,livery,view='garage'){
   const t=ttrGarageTyres[key],m=window.TTRShowroomI.data[key];if(!t||!m)return;
-  const unit=window.TTRShowroomI.scale(key,w,h,'garage')*m.maxW*100/m.length/2.983; // canvas pixels per model unit
-  if(livery)return h*.5+unit*ttrLiveryFloor[key];
+  const unit=window.TTRShowroomI.scale(key,w,h,view)*m.maxW*100/m.length/2.983; // canvas pixels per model unit
+  const center=h*(view==='menu'?.585:.5);
+  if(livery)return center+unit*ttrLiveryFloor[key];
   const fit=Math.min(unit,ttrBaseAtlasPPU[key]/192*Math.min(1.93*w*.5,2.54*h*.5)),[along,across]=window.TTRSizing.factors(key);
-  return h*.5+fit*.48*t[6]*.927184*(along+across)*.5;
+  return center+fit*.48*t[6]*.927184*(along+across)*.5;
 }
 function drawBaseTurntable(ctx,key,sheet,w,h,clock,origin,menu,drive,hop,view){
   const cols=12;
@@ -228,6 +229,7 @@ function drawBaseTurntable(ctx,key,sheet,w,h,clock,origin,menu,drive,hop,view){
   });
   return true;
 }
+function menuStudio(view,canvas){return (view==='garage'&&canvas.id==='garageCanvas')||(view==='menu'&&canvas.id==='menuCar')||canvas.classList?.contains('ttr-roster-unlocked-preview');}
 function drawShowroom(canvas,index,view='menu',clock,garageRotationOrigin,profiles){
  if(!canvas)return;
  if(view==='garage'||view==='menu')ttrSyncGarageCanvasResolution(canvas);
@@ -240,8 +242,8 @@ function drawShowroom(canvas,index,view='menu',clock,garageRotationOrigin,profil
  const key=profiles[index]?.id||'scatto';
  const assets=window.TTRAssets?.images;
  const specialSheet=view==='garage'?window.TTRR37Livery?.showroom(key):null;
- // Identico studio grafico per tutte le vetture: chiaro nel Garage, viola nel menu e nei risultati.
- if(view==='garage'&&canvas.id==='garageCanvas')drawGarageStudio(ctx,w,h,ttrGarageFloor(key,w,h,specialSheet));
+ // RC19: lo stesso studio chiaro nel menu principale e nel garage, senza cambiare l'arte del veicolo.
+ if(menuStudio(view,canvas))drawGarageStudio(ctx,w,h,ttrGarageFloor(key,w,h,specialSheet,view));
  else{
   const bg=ctx.createLinearGradient(0,0,w,h);
   bg.addColorStop(0,'#473877');bg.addColorStop(.48,'#24265f');bg.addColorStop(1,'#10183e');

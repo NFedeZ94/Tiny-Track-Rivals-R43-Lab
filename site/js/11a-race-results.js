@@ -18,16 +18,18 @@ function ttrResultCarCell(car,isPlayer=false){
  return `<span class="result-car-identity"><canvas class="result-car-thumb" data-racer-id="${car.id}" width="192" height="108" aria-hidden="true"></canvas><span class="result-car-label"><span class="variantDot" style="background:${accent}" aria-hidden="true"></span><span class="result-car-name">${car.profile.name}</span>${driver}</span></span>`;
 }
 function ttrRenderResultThumbnails(panel,completedRace){
+ const goldSheets=new Map();
  const paint=()=>{
   if(getRace()!==completedRace||!panel.isConnected)return;
   panel.querySelectorAll('.result-car-thumb').forEach(canvas=>{
    const car=completedRace.cars.find(c=>c.id===Number(canvas.dataset.racerId));
-   if(car)window.TTRResultVisuals.drawResultThumbnail(canvas,car,getShowroomStarts());
+   if(car)window.TTRResultVisuals.drawResultThumbnail(canvas,car,getShowroomStarts(),goldSheets.get(car.r37Livery));
   });
  };
  paint();window.TTRAssets?.ready?.then(paint);
- const art=window.TTRArt70,keys=[...new Set(completedRace.cars.map(c=>c.variantSprite).filter(Boolean))];
- if(art&&keys.some(k=>!art.peek(k)))void art.prepareRace(keys).then(paint).catch(()=>{});
+ // Only equipped Gold liveries need an existing garage atlas; request after finish, not during the race.
+ const liveries=[...new Set(completedRace.cars.filter(c=>window.TTRR37Livery?.raceImage(c)).map(c=>c.r37Livery))];
+ for(const id of liveries)void window.TTRR37Livery.previewSkin(id,'garage').then(im=>{if(im&&panel.isConnected&&getRace()===completedRace){goldSheets.set(id,im);paint();}}).catch(()=>{});
 }
 // What a Career race brought on this phone; beside it, whether it is already valid online (09-career-ui.js keeps it up to date).
 function careerLine(award,race,place){

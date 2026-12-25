@@ -1,0 +1,14 @@
+# RC19-DOT — Showroom, collezione, avvio e risultati
+Base immutabile: RC18 c8921acfbe8b13754df47de47291ef3a156b1be7.
+Candidato separato, nessuna modifica a main, race/server, fisica, rete, salvataggi, catalogo, geometrie, proporzioni in gara o circuiti.
+- Menu: stesso studio chiaro del garage, compreso il caricamento; riflessi e cerchio; UI viola/oro invariata. Collezione: scheda veicolo sbloccato chiara, bloccato conserva sagoma scura e lucchetto; anche rotazione Neon sbloccata chiara.
+- Mini Behemoth: anteprima del solo selettore online +26%, senza alterare la posizione del testo, i veicoli selezionabili o le dimensioni in gara.
+- Avvio: i due atlanti separati Scatto/Tuono derivano dagli atlanti showroom correnti con contorno B. 49 celle a 384×288, pose 168→24 Scatto e 72→24 Tuono; scala uniforme per modello; bounding box e ancoraggio scarichi ricalibrati. Fallback corrispondente al frame 9. Stessa sequenza, tempi ed effetti. WebP qualità 95, alpha identico alla versione lossless di nuova generazione. Dimensione dei quattro asset ridotta da 2,780,114 a 1,763,446 byte per client.
+- Risultati: tolto il percorso speciale top-down per i colori duplicati. Tutti usano il ritratto a tre quarti con la tinta del veicolo; si riutilizza il sistema di ricolorazione 2D esistente, non una skin 3D nuova. Gold: carica il già esistente atlante garage solo sui risultati quando effettivamente equipaggiato; nel frattempo usa il ritratto tinto oro. Nessun caricamento aggiuntivo durante la gara.
+- Build offline: 1e7e7ba489c77fbca8b1, 811 file, 111875531 byte (-1014372 rispetto RC18). Versione client RC19-DOT, URL cache bust per tutti gli script/asset cambiati.
+
+## Test
+Browser Chromium headless, 932×430, touch, reduced-motion, due client (root e lab-r22d), sito locale e richieste esterne bloccate. Avvio: entrambi gli atlanti nuovi caricati, animazione e passaggio al menu completati; menu chiaro, garage, collezione sbloccata/bloccata interattivi; selettore online Iron Crew aperto localmente, Mini Behemoth +26%, zero errori JS. Renderer risultati reale: 20 modelli × 8 colori × 2 client = 320 miniature; tutte non vuote, alpha identico alla base per ogni modello, colori realmente differenti. Questa verifica riguarda i ritratti, non prova una gara online completa. Gold: codice usa asset esistente; nessun account reale con Gold collaudato. 
+11 verifiche Node complessive tra test RC19, RC18 camera, colori/materiali, proporzioni e manifest. Nessuna prova fisica su iPhone o carico Altare. 
+
+Controllo finale geometria effetti: entrambi gli assi dei bounding box sono normalizzati sulla larghezza della cella (384 px), in accordo con bodyRect e con le strisce turbo. Fallback forzato: entrambi i nuovi frame 9 caricati e avvio pronto. Gold Champion: fixture browser con asset reali di Scatto, Tuono e Mini Behemoth, tre anteprime non vuote; nessun account reale.

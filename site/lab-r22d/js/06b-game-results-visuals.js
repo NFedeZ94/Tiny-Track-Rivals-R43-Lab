@@ -89,17 +89,27 @@ function tintPixels(rgba,baseHex,targetHex,model){
  }
  return true;
 }
-function ttrDrawResultThumbnail(canvas,car,TTRShowroomStarts){
+function ttrDrawResultThumbnail(canvas,car,TTRShowroomStarts,goldSheet=null){
  const ctx=canvas.getContext('2d');if(!ctx)return;
  const w=canvas.width,h=canvas.height;
  ctx.clearRect(0,0,w,h);
  
- const id=car.profile.id,assets=window.TTRAssets?.images||{};const gold=window.TTRR37Livery?.raceImage(car);if(gold?.naturalWidth===1024&&gold.naturalHeight===512){const f=window.TTRArt70?.frame(id,-Math.PI/2)??0,z=Math.min(w/128,h/128),dw=128*z;ctx.drawImage(gold,(f%8)*128,Math.floor(f/8)*128,128,128,(w-dw)/2,(h-dw)/2,dw,dw);return;}
- if(car.variantSprite&&window.TTRArt70?.peek(car.variantSprite)&&window.TTRArt70.thumbnail(ctx,car,w,h))return;
+ const id=car.profile.id,assets=window.TTRAssets?.images||{};
+ // RC19: every colour uses the same three-quarter showroom view, never a top-down race sprite.
  const atlas=assets[id+'_turntable'];
  let source=null;
  const poster=assets[id+'_presentation'];
- if(poster?.complete&&poster.naturalWidth){source=document.createElement('canvas');source.width=poster.naturalWidth;source.height=poster.naturalHeight;source.getContext('2d').drawImage(poster,0,0);try{ttrTintResultBody(source,car.profile.color,car.variantAccent,id);}catch(_){}const z=Math.min(w/480,h/260);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(source,(w-480*z)/2,(h-260*z)/2,480*z,260*z);return;}
+ const isGold=!!window.TTRR37Livery?.raceImage(car);
+ if(isGold&&goldSheet?.naturalWidth&&goldSheet?.naturalHeight){
+  const sw=goldSheet.naturalWidth/12,sh=goldSheet.naturalHeight/16,frame=TTRShowroomStarts[id]??0;
+  const sample=document.createElement('canvas');sample.width=sw;sample.height=sh;
+  const g=sample.getContext('2d',{willReadFrequently:true});g.drawImage(goldSheet,(frame%12)*sw,Math.floor(frame/12)*sh,sw,sh,0,0,sw,sh);
+  const data=g.getImageData(0,0,sw,sh).data;let x0=sw,y0=sh,x1=-1,y1=-1;
+  for(let y=0;y<sh;y++)for(let x=0;x<sw;x++)if(data[(y*sw+x)*4+3]>=18){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}
+  if(x1>=x0&&y1>=y0){const bw=x1-x0+1,bh=y1-y0+1,z=Math.min(w*.68/bw,h*.76/bh);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(sample,x0,y0,bw,bh,(w-bw*z)/2,(h-bh*z)/2,bw*z,bh*z);return;}
+ }
+ const accent=isGold?'#e4b54e':car.variantAccent;
+ if(poster?.complete&&poster.naturalWidth){source=document.createElement('canvas');source.width=poster.naturalWidth;source.height=poster.naturalHeight;source.getContext('2d').drawImage(poster,0,0);try{ttrTintResultBody(source,car.profile.color,accent,id);}catch(_){}const z=Math.min(w/480,h/260);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(source,(w-480*z)/2,(h-260*z)/2,480*z,260*z);return;}
  if(atlas?.complete&&atlas.naturalWidth>=12&&atlas.naturalHeight>=16){
   const columns=12;
   const sw=Math.floor(atlas.naturalWidth/columns),sh=Math.floor(atlas.naturalHeight/16);
@@ -117,7 +127,7 @@ function ttrDrawResultThumbnail(canvas,car,TTRShowroomStarts){
  }
  if(!source)return;
  try{
-  ttrTintResultBody(source,car.profile.color,car.variantAccent,id);
+  ttrTintResultBody(source,car.profile.color,accent,id);
   const pixels=source.getContext('2d',{willReadFrequently:true}).getImageData(0,0,source.width,source.height).data;
   let minX=source.width,minY=source.height,maxX=-1,maxY=-1;
   for(let y=0;y<source.height;y++)for(let x=0;x<source.width;x++){

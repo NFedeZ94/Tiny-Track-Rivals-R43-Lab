@@ -74,3 +74,8 @@ html body #raceConfig .ttr-mode-fields #difficultyArcadeChoices button{font-size
 /* A gara online finita, chi guarda gli altri: prima il nome di chi guida, poi la sua auto. */
 #r33Spectator b{color:#ffe28a}
 #r33Spectator small{color:#d9d3ee;font-size:.88em}
+
+/* RC19: showcase light for unlocked collection cars only; locked silhouettes keep their original dark panel. */
+html body #ttrRosterModal .ttr-roster-detail:not(.rc25-roster-locked) > .ttr-roster-img{background:linear-gradient(112deg,transparent 58%,#ffffff30 59%,#ffffff30 61%,transparent 62%),linear-gradient(145deg,#fcfbff,#c4c6ec)!important;border-radius:2px!important;}
+/* Keep the same slot width and label position: fill the transparent poster margin of Mini Behemoth only. */
+html body #onlineChoiceLayer .r44-car-picker .r44-online-car-thumb[data-vehicle=behemoth]{transform:scale(1.26);transform-origin:center center;}
