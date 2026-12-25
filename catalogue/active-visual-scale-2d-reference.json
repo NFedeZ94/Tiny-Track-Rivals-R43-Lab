@@ -1,0 +1,467 @@
+{
+  "base": "e0bb774357dc2baf8cc7104562942b184e2938d2",
+  "status": "user_approved_visual_only",
+  "scope": "renderer decode only before bounds and wheel anchors; no change in physics, binary source assets, 2D atlases, or height",
+  "reference": {
+    "id": "scatto",
+    "indices": [
+      100,
+      90
+    ],
+    "bbox_units": [
+      8190,
+      3986,
+      5432
+    ]
+  },
+  "notes": [
+    "Effective 2D race atlas metadata × existing R15M14 sizing factors; Scatto normalized L=100, W=90.",
+    "All axes preserve original render Y height; only X and Z in 3D bin transformed. The renderer recomputes bounding volume, wheel contact anchors, using geometry at load.",
+    "Polvere 2D legacy when physicsModern=false has historical unscaled exception; approved target is current modern 2D visual.",
+    "No active physics, hitbox, stats, gameplay, 2D, garage, reserve models, or network protocol changes."
+  ],
+  "maxIndexError": 0.000005495334974625621,
+  "maxHeightError": 0,
+  "entries": [
+    {
+      "id": "scatto",
+      "before3d": [
+        100,
+        90
+      ],
+      "target2d": [
+        100,
+        90
+      ],
+      "after3d": [
+        100,
+        90
+      ],
+      "scaleXYZ": [
+        1,
+        1,
+        1
+      ],
+      "heightUnchanged": true,
+      "status": "user_approved_visual_only"
+    },
+    {
+      "id": "tuono",
+      "before3d": [
+        120.21978021978022,
+        92.08762886597937
+      ],
+      "target2d": [
+        120.65217391304348,
+        91.89781652607577
+      ],
+      "after3d": [
+        120.65217443147131,
+        91.89781941791698
+      ],
+      "scaleXYZ": [
+        1.0035966934265959,
+        1,
+        0.9979387856735907
+      ],
+      "heightUnchanged": true,
+      "status": "user_approved_visual_only"
+    },
+    {
+      "id": "polvere",
+      "before3d": [
+        110.54945054945055,
+        110.87628865979381
+      ],
+      "target2d": [
+        99.78260869565219,
+        107.08972120553143
+      ],
+      "after3d": [
+        99.78261051014957,
+        107.08971880321475
+      ],
+      "scaleXYZ": [
+        0.9026061025153428,
+        1,
+        0.9658487175208321
+      ],
+      "heightUnchanged": true,
+      "status": "user_approved_visual_only"
+    },
+    {
+      "id": "turbovan",
+      "before3d": [
+        124.95726495726495,
+        106.40279823269515
+      ],
+      "target2d": [
+        125,
+        106.31895964327867
+      ],
+      "after3d": [
+        125,
+        106.31896073758513
+      ],
+      "scaleXYZ": [
+        1.000341997264022,
+        1,
+        0.9992120640546208
+      ],
+      "heightUnchanged": true,
+      "status": "user_approved_visual_only"
+    },
+    {
+      "id": "aero",
+      "before3d": [
+        110.18315018315019,
+        89.80117820324006
+      ],
+      "target2d": [
+        121.275,
+        91.96292588415247
+      ],
+      "after3d": [
+        121.27500429258242,
+        91.9629283787049
+      ],
+      "scaleXYZ": [
+        1.1006673869680852,
+        1,
+        1.0240725982015502
+      ],
+      "heightUnchanged": true,
+      "status": "user_approved_visual_only"
+    },
+    {
+      "id": "enduro",
+      "before3d": [
+        104.90842490842492,
+        94.3078055964654
+      ],
+      "target2d": [
+        105,
+        94.75673927180046
+      ],
+      "after3d": [
+        105,
+        94.75674029478093
+      ],
+      "scaleXYZ": [
+        1.000872905027933,
+        1,
+        1.0047603024213712
+      ],
+      "heightUnchanged": true,
+      "status": "user_approved_visual_only"
+    },
+    {
+      "id": "brezza",
+      "before3d": [
+        108.08302808302808,
+        79.26362297496318
+      ],
+      "target2d": [
+        108.16304347826089,
+        79.99912082526718
+      ],
+      "after3d": [
+        108.16304897359585,
+        79.99912447360548
+      ],
+      "scaleXYZ": [
+        1.0007403141515552,
+        1,
+        1.009279134900714
+      ],
+      "heightUnchanged": true,
+      "status": "user_approved_visual_only"
+    },
+    {
+      "id": "volt",
+      "before3d": [
+        119.65811965811966,
+        91.32547864506627
+      ],
+      "target2d": [
+        119.56521739130434,
+        91.71175533604618
+      ],
+      "after3d": [
+        119.56522102029913,
+        91.71175567671898
+      ],
+      "scaleXYZ": [
+        0.9992236024844721,
+        1,
+        1.0042296705882174
+      ],
+      "heightUnchanged": true,
+      "status": "user_approved_visual_only"
+    },
+    {
+      "id": "roccia",
+      "before3d": [
+        145.07936507936506,
+        113.89175257731958
+      ],
+      "target2d": [
+        117.45,
+        98.4263300119702
+      ],
+      "after3d": [
+        117.45000333867522,
+        98.42632760004372
+      ],
+      "scaleXYZ": [
+        0.8095568927789935,
+        1,
+        0.8642094601639384
+      ],
+      "heightUnchanged": true,
+      "status": "user_approved_visual_only"
+    },
+    {
+      "id": "martello",
+      "before3d": [
+        129.98778998779,
+        112.30117820324006
+      ],
+      "target2d": [
+        130.43478260869566,
+        112.33036143194266
+      ],
+      "after3d": [
+        130.43477897970087,
+        112.33035912043216
+      ],
+      "scaleXYZ": [
+        1.0034387277524117,
+        1,
+        1.0002598657393404
+      ],
+      "heightUnchanged": true,
+      "status": "user_approved_visual_only"
+    },
+    {
+      "id": "lampo",
+      "before3d": [
+        109.98778998779,
+        85.32768777614137
+      ],
+      "target2d": [
+        116.699,
+        85.51195247825339
+      ],
+      "after3d": [
+        116.69900412087912,
+        85.51195551966357
+      ],
+      "scaleXYZ": [
+        1.061017773090586,
+        1,
+        1.0021594948476211
+      ],
+      "heightUnchanged": true,
+      "status": "user_approved_visual_only"
+    },
+    {
+      "id": "titan",
+      "before3d": [
+        119.56043956043956,
+        94.80486008836525
+      ],
+      "target2d": [
+        119.66304347826089,
+        95.0448372102137
+      ],
+      "after3d": [
+        119.66304420405982,
+        95.04483612015602
+      ],
+      "scaleXYZ": [
+        1.0008581761508952,
+        1,
+        1.00253127446868
+      ],
+      "heightUnchanged": true,
+      "status": "user_approved_visual_only"
+    },
+    {
+      "id": "hotflash",
+      "before3d": [
+        100,
+        83.80338733431518
+      ],
+      "target2d": [
+        100,
+        83.12292707458964
+      ],
+      "after3d": [
+        100,
+        83.12293073741256
+      ],
+      "scaleXYZ": [
+        1,
+        1,
+        0.9918802773805433
+      ],
+      "heightUnchanged": true,
+      "status": "user_approved_visual_only"
+    },
+    {
+      "id": "metrocab",
+      "before3d": [
+        118.43711843711844,
+        84.53240058910161
+      ],
+      "target2d": [
+        118.4782608695652,
+        84.5266383722147
+      ],
+      "after3d": [
+        118.47825568528694,
+        84.52664045241164
+      ],
+      "scaleXYZ": [
+        1.000347377857463,
+        1,
+        0.9999318342215914
+      ],
+      "heightUnchanged": true,
+      "status": "user_approved_visual_only"
+    },
+    {
+      "id": "interceptor",
+      "before3d": [
+        119.21855921855922,
+        81.48379970544919
+      ],
+      "target2d": [
+        119.56521739130434,
+        81.48705699790929
+      ],
+      "after3d": [
+        119.56522102029913,
+        81.48706000753636
+      ],
+      "scaleXYZ": [
+        1.0029077534153856,
+        1,
+        1.0000399747246922
+      ],
+      "heightUnchanged": true,
+      "status": "user_approved_visual_only"
+    },
+    {
+      "id": "retrosprint",
+      "before3d": [
+        107.98534798534799,
+        78.07069219440353
+      ],
+      "target2d": [
+        108.16304347826087,
+        78.49805831415892
+      ],
+      "after3d": [
+        108.16304897359585,
+        78.4980587404501
+      ],
+      "scaleXYZ": [
+        1.0016455518848446,
+        1,
+        1.0054740915924147
+      ],
+      "heightUnchanged": true,
+      "status": "user_approved_visual_only"
+    },
+    {
+      "id": "apex",
+      "before3d": [
+        123.83394383394383,
+        101.46539027982327
+      ],
+      "target2d": [
+        114.19826112,
+        95.49838178919974
+      ],
+      "after3d": [
+        114.19826484279609,
+        95.49838216385538
+      ],
+      "scaleXYZ": [
+        0.9221886793263657,
+        1,
+        0.941191686404915
+      ],
+      "heightUnchanged": true,
+      "status": "user_approved_visual_only"
+    },
+    {
+      "id": "tempesta",
+      "before3d": [
+        111.11111111111111,
+        84.06848306332843
+      ],
+      "target2d": [
+        111.19565217391303,
+        85.06743257178523
+      ],
+      "after3d": [
+        111.19565113705738,
+        85.06742991474134
+      ],
+      "scaleXYZ": [
+        1.0007608695652173,
+        1,
+        1.0118825684972133
+      ],
+      "heightUnchanged": true,
+      "status": "user_approved_visual_only"
+    },
+    {
+      "id": "neon",
+      "before3d": [
+        119.78021978021978,
+        85.8578792341679
+      ],
+      "target2d": [
+        119.56521739130434,
+        86.28832122109507
+      ],
+      "after3d": [
+        119.56522102029913,
+        86.28832001047037
+      ],
+      "scaleXYZ": [
+        0.9982050259274032,
+        1,
+        1.0050134244028228
+      ],
+      "heightUnchanged": true,
+      "status": "user_approved_visual_only"
+    },
+    {
+      "id": "behemoth",
+      "before3d": [
+        140.53724053724054,
+        138.77761413843888
+      ],
+      "target2d": [
+        147.0130437,
+        148.32937979723502
+      ],
+      "after3d": [
+        147.0130422962454,
+        148.32937698476618
+      ],
+      "scaleXYZ": [
+        1.0460789121659426,
+        1,
+        1.0688278561214324
+      ],
+      "heightUnchanged": true,
+      "status": "user_approved_visual_only"
+    }
+  ]
+}

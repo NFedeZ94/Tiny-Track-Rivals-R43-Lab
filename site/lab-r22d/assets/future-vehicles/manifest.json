@@ -69,25 +69,30 @@
     {
       "id": "future-fiamma-x",
       "displayName": "Fiamma X",
-      "revision": "R9 · Petrolio Corallo",
+      "revision": "Fiamma 03 R1",
       "enabled": false,
       "selectable": false,
       "preload": false,
-      "model": "approved/fiamma-x-r9.glb",
+      "model": "approved/fiamma03-r1.glb",
       "assetStatus": "source-only",
-      "source": "TTR-Vetture-Catalogo-Aggiornato.zip:modelli/fiammav3/fiammav3.glb",
-      "approval": "consolidated-historical-source",
+      "source": "TTR-Fiamma-03-R1.zip:TTR-Fiamma-03-R1/modelli/fiamma03.glb",
+      "approval": "selected-source",
       "runtimeArt": {
         "outline": "B",
         "ready": false
       },
       "visualProportions": {
         "scattoLength": 100,
-        "scattoWidth": 90,
-        "length": 100.0,
-        "width": 98.5996
+        "sourceProposedLength": 106,
+        "sourceProposedWidthRelative": 86.8546,
+        "finalScaleApproved": false
       },
-      "note": "This previously consolidated design is retained. The competing Studio design has not been selected for integration."
+      "sourceGeometryLPH": [
+        3.177999,
+        2.604,
+        1.17301
+      ],
+      "note": "Work Fiamma 03 R1 chosen as the source for Fiamma X, retaining the original geometry and colours byte-for-byte. The earlier Dot R9 design remains in the historical collection only. Source-proposed atlas proportions are not approved gameplay dimensions."
     },
     {
       "id": "future-cava-max",
@@ -264,7 +269,6 @@
     "trike/trike_garage80.webp": "b92c68c645ec52b80648f922897128645b986b5077c6375614c5a894b41f40f9",
     "approved/rossa-r12.glb": "a24507468a36ec89cc280bc04ca842ed2df89119cd0b33fa0ec23d187c77ab4a",
     "approved/cuneo-r-r3.glb": "1db7b03cdb2e7f1085fd89b321cbc5f7736447244e9778bee3e4dca9cb890750",
-    "approved/fiamma-x-r9.glb": "f7317c51837b34b02173ad24a01aa83e10ad313ab4b575085cef1052e42f45eb",
     "approved/cava-max-studio-r1.glb": "7d6a3d452c3e86834e73a882444666c3bf735ec5f6101ee1a1c104c730fd0fe3",
     "approved/campanella-r2.glb": "619a60ff1d708233732bb5ddd6c58e1f621a4f39b3cb3178b223467504b23273",
     "approved/azzurra-neo-r4.glb": "5ab04296405f5e2835233a7ac07c3609186e47388de6f4c24253530ffadeaf14",
@@ -272,6 +276,7 @@
     "candidates/squalo-gt-r1.glb": "958b41cefd4448b0e2cd2426450df5ea0e28de4219c28a2c9375d21da822f6d4",
     "candidates/vortice-hx-r1.glb": "66ace169a4d75c784a65f0685bfc0fd6f60cf3e0c782ada20814cc646edbe798",
     "candidates/ellisse-16-veyron-r1.glb": "a889d124804c3f7e5a47d27bfb6567cc502ec611f3e420d8b9c6b2dc5933f6d8",
-    "candidates/arco-40-r8-perla.glb": "cfd024273df51b2bd95e893d68cbb2c84338f697c7ca08838459d50518c51d12"
+    "candidates/arco-40-r8-perla.glb": "cfd024273df51b2bd95e893d68cbb2c84338f697c7ca08838459d50518c51d12",
+    "approved/fiamma03-r1.glb": "5679d6003d60f30522dce0ee244b11a988eed9a28576384e6aa98664091e2685"
   }
 }

@@ -6431,11 +6431,22 @@ r;n[l*3+1]>.03||c<.12||h<.1||(a=Math.min(a,c),s=Math.max(s,c),o=Math.max(o,h))}t
 let a=Math.cos(i),s=Math.sin(i),o=r(e,t);return n.map(({a:l,b:c})=>{let h=r(e+a*l-s*c,t+s*l+a*c);return Math.abs(h-o)>Tm?o:h})}function Am(n,e){let t=(n[0].
 a+n[1].a-n[2].a-n[3].a)/2,i=(n[0].b-n[1].b+n[2].b-n[3].b)/2;return{bec:Ce(Math.atan2((e[0]+e[1]-e[2]-e[3])/2,t),-.7,.7),rol:Ce(-Math.atan2((e[0]-e[1]+
 e[2]-e[3])/2,i),-.5,.5)}}function Cm(n,e,t,i,r,a,s,o){let l=Math.cos(r),c=Math.sin(r),h=Math.cos(s),u=Math.sin(s),d=Math.cos(a),p=Math.sin(a),m=0;for(let{
-a:g,b:f}of n){let v=g*h,x=g*u*p+f*d,y=o(e+l*v-c*x,i+c*v+l*x),M=y-(t+g*u*d-f*p);M>m&&y-t<Tm&&(m=M)}return m}var Ql=new Map,Rm=52,zm=[1.12,1.25,1.12,1.5,1.12];function Hx(n){let e=new DataView(n);if(e.getUint32(0)!==1414812211)throw Error("modello non riconos\
+a:g,b:f}of n){let v=g*h,x=g*u*p+f*d,y=o(e+l*v-c*x,i+c*v+l*x),M=y-(t+g*u*d-f*p);M>m&&y-t<Tm&&(m=M)}return m}var Ql=new Map,Rm=52,zm=[1.12,1.25,1.12,1.5,1.12];/* RC15 visual-only calibration: align active 3D meshes to existing effective 2D race proportions (Scatto 100 × 90). One-time decode before bounds and wheel anchors; no physics or atlas changes. */
+const TTRVisualScale3D=Object.freeze({"tuono":[1.0035966934265959,0.9979387856735907],"polvere":[0.9026061025153428,0.9658487175208321],"turbovan":[1.000341997264022,0.9992120640546208],"aero":[1.1006673869680852,1.0240725982015502],"enduro":[1.000872905027933,1.0047603024213712],"brezza":[1.0007403141515552,1.009279134900714],"volt":[0.9992236024844721,1.0042296705882174],"roccia":[0.8095568927789935,0.8642094601639384],"martello":[1.0034387277524117,1.0002598657393404],"lampo":[1.061017773090586,1.0021594948476211],"titan":[1.0008581761508952,1.00253127446868],"hotflash":[1.0,0.9918802773805433],"metrocab":[1.000347377857463,0.9999318342215914],"interceptor":[1.0029077534153856,1.0000399747246922],"retrosprint":[1.0016455518848446,1.0054740915924147],"apex":[0.9221886793263657,0.941191686404915],"tempesta":[1.0007608695652173,1.0118825684972133],"neon":[0.9982050259274032,1.0050134244028228],"behemoth":[1.0460789121659426,1.0688278561214324]});
+function TTRAlignVisualMesh(id,position,normal,smooth){
+ const factor=TTRVisualScale3D[id];if(!factor)return;
+ const [x,z]=factor,ix=1/x,iz=1/z;
+ for(let k=0;k<position.length;k+=3){position[k]*=x;position[k+2]*=z;}
+ for(const attr of [normal,smooth])for(let k=0;k<attr.length;k+=3){
+   const nx=attr[k]*ix,ny=attr[k+1],nz=attr[k+2]*iz,den=Math.sqrt(nx*nx+ny*ny+nz*nz);
+   if(den>0){attr[k]=nx/den;attr[k+1]=ny/den;attr[k+2]=nz/den;}
+ }
+}
+function Hx(n,id){let e=new DataView(n);if(e.getUint32(0)!==1414812211)throw Error("modello non riconos\
 ciuto");let t=e.getUint32(4,!0),i=[8,12,16].map(p=>e.getUint32(p,!0)),r=20,a=new _e,s=new Float32Array(t*3),o=new Float32Array(t*3),l=new Float32Array(
 t*3),c=new Float32Array(t*3),h=new Uint8Array(t*4);for(let p=0;p<t;p++){let m=r+p*16;for(let f=0;f<3;f++)s[p*3+f]=e.getInt16(m+f*2,!0)/8192,o[p*3+f]=e.
 getInt8(m+6+f)/127,l[p*3+f]=e.getInt8(m+9+f)/127;let g=e.getUint8(m+15);for(let f=0;f<3;f++)h[p*4+f]=e.getUint8(m+12+f);h[p*4+3]=g<3?255-g:g,Lm(c,p,h,
-zm[g],a)}let u=new Be;u.setAttribute("position",new lt(s,3)),u.setAttribute("normal",new lt(o,3)),u.setAttribute("liscia",new lt(l,3)),u.setAttribute(
+zm[g],a)}TTRAlignVisualMesh(id,s,o,l);let u=new Be;u.setAttribute("position",new lt(s,3)),u.setAttribute("normal",new lt(o,3)),u.setAttribute("liscia",new lt(l,3)),u.setAttribute(
 "color",new lt(c,3)),u.setIndex(new lt(new Uint16Array(n.slice(r+t*16)),1));let d=0;return i.forEach((p,m)=>{p&&u.addGroup(d,p,m),d+=p}),u.computeBoundingBox(),
 u.computeBoundingSphere(),u.userData.crudi=h,u}var Lm=(n,e,t,i,r)=>{r.setRGB(t[e*4]/255,t[e*4+1]/255,t[e*4+2]/255,cn),n[e*3]=r.r*i,n[e*3+1]=r.g*i,n[e*
 3+2]=r.b*i};function Dm(n,e,t,i){var u;let r=window.TTRResultVisuals?.tintPixels,a=(u=n.userData).vernici??(u.vernici=new Map);if(!t||!r)return n;if(a.
@@ -6443,7 +6454,7 @@ has(t))return a.get(t);let{crudi:s}=n.userData,o=s.slice();if(!r(o,e,t,i))return
 o.length/4;d++)s[d*4+3]>200&&Lm(l,d,o,zm[255-s[d*4+3]],c);for(let d of["position","normal","liscia"])h.setAttribute(d,n.attributes[d]);h.setAttribute(
 "color",new lt(l,3)),h.setIndex(n.index);for(let d of n.groups)h.addGroup(d.start,d.count,d.materialIndex);return h.boundingBox=n.boundingBox,h.boundingSphere=
 n.boundingSphere,a.set(t,h),h}function oo(n,e,t=""){if(!Ql.has(n)){let i=fetch(`${e}${n}.bin${t&&"?v="+t}`).then(r=>{if(!r.ok)throw Error(`auto ${n}: ${r.
-status}`);return r.arrayBuffer()}).then(Hx);i.catch(()=>Ql.delete(n)),Ql.set(n,i)}return Ql.get(n)}var Xx=()=>it(64,64,n=>{let e=n.createRadialGradient(
+status}`);return r.arrayBuffer()}).then(data=>Hx(data,n));i.catch(()=>Ql.delete(n)),Ql.set(n,i)}return Ql.get(n)}var Xx=()=>it(64,64,n=>{let e=n.createRadialGradient(
 32,32,0,32,32,32);e.addColorStop(0,"rgba(255,255,255,1)"),e.addColorStop(.55,"rgba(255,255,255,.85)"),e.addColorStop(1,"rgba(255,255,255,0)"),n.fillStyle=
 e,n.fillRect(0,0,64,64)},{srgb:!1});function Wx(n){n.matAuto??(n.matAuto=[new we({vertexColors:!0,roughness:.22,metalness:.18,envMap:n.S.environment,envMapIntensity:1.15}),
 new we({vertexColors:!0,roughness:.75}),new je({vertexColors:!0})]);for(let e of n.matAuto)Object.assign(e,{stencilWrite:!0,stencilFunc:cm,stencilZPass:om});
@@ -7703,8 +7714,7 @@ let r=$n(n,e),a=n-ye.x0;return!t.c.onBridge||i.scatto==null?r:a>ye.salita&&a<ye.
 2,z:25,a:0})),matite:kc(()=>.5),scatto:.3,crollo:null,pizzico:null,ora:0,viste:0,inchiostro:{x:ye.x0+9,z:24,a:0,rx:2,rz:1,i:4,eta:1.6,livello:.8},palla:{
 x:67,z:19,dx:1,dz:0,eta:3,avviso:2,salto:0,fuori:0}}}};var Ps={"colazione-turbo":E0,"box-di-biliardo":ng,"desk-drift":Xg},Ut=null,No=null,Mi=null,zs=null,ya=null,Is=!1,Kc=0,pn={avvii:0,caricamentoMs:0,tappe:null,
 scorta:0,errore:null,perdite:0},Wg=()=>({quadri:0,secondi:0,lenti:0,lentissimi:0,scala:new Array(12).fill(0),cambi:[],chiamate:0,triangoli:0,disegnoMs:0}),
-xt=Wg(),Uo=[],Rs=null,wp=!1,jg=new URL("auto/",document.currentScript?.src||new URL("assets/palco3d/palco3d.js",document.baseURI)).href,Ep=()=>(document.
-querySelector('script[src*="palco3d.js"]')?.src||"").split("?v=")[1]||"",EM=(n,e,t)=>Promise.race([n,new Promise((i,r)=>setTimeout(()=>r(Error("tempo \
+xt=Wg(),Uo=[],Rs=null,wp=!1,jg=new URL("auto/",document.currentScript?.src||new URL("assets/palco3d/palco3d.js",document.baseURI)).href,Ep=()=>"dot-b192",EM=(n,e,t)=>Promise.race([n,new Promise((i,r)=>setTimeout(()=>r(Error("tempo \
 scaduto: "+t)),e))]);function qg(){try{let n=document.createElement("canvas"),e=n.getContext("webgl2");if(!e)return!1;let t=e.getParameter(e.MAX_TEXTURE_SIZE)>=
 4096;return e.getExtension("WEBGL_lose_context")?.loseContext(),t}catch{return!1}}function AM(n){Ap();let e=document.createElement("canvas");e.id="pal\
 co3d",e.setAttribute("aria-hidden","true"),Object.assign(e.style,{position:"fixed",inset:"0",width:"100%",height:"100%",display:"none",touchAction:"no\

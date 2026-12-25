@@ -44,6 +44,15 @@ test('future catalogue: disabled source models, valid GLBs and exact digests',()
   for(const [f,h] of Object.entries(manifest.sha256)){
     assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(dir,f))).digest('hex'),h,f);
   }
+  const fiamma=manifest.vehicles.filter(v=>v.id==='future-fiamma-x');
+  assert.equal(fiamma.length,1);
+  assert.equal(fiamma[0].displayName,'Fiamma X');
+  assert.equal(fiamma[0].revision,'Fiamma 03 R1');
+  assert.equal(fiamma[0].model,'approved/fiamma03-r1.glb');
+  assert.equal(fiamma[0].approval,'selected-source');
+  assert.equal(manifest.sha256[fiamma[0].model],'5679d6003d60f30522dce0ee244b11a988eed9a28576384e6aa98664091e2685');
+  assert.equal(Object.hasOwn(manifest.sha256,'approved/fiamma-x-r9.glb'),false);
+  assert.equal(fs.existsSync(path.join(dir,'approved/fiamma-x-r9.glb')),false);
   const rasante=manifest.vehicles.filter(v=>v.reserveId==='rossa');
   assert.equal(rasante.length,1);assert.equal(rasante[0].revision,'R12 · Ametista');
   const nautical=manifest.vehicles.filter(v=>v.domain==='water');
