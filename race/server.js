@@ -100,6 +100,7 @@ function createService({
   eventRewardsEnabled = false,
   eliminationEnabled = false,
   requireRegistered = false,
+  testRoster = false,
   soloPrivate = boundedEnv('TTR_SOLO_PRIVATE', 0, 0, 1) === 1,
   palco = createPalco({
     enabled: boundedEnv('TTR_PALCO_ONLINE', 1, 0, 1) === 1,
@@ -126,6 +127,7 @@ function createService({
   // Modules share live lexical bindings; no global singleton or copied room state.
   // Accessors preserve original initialization order and writes to mutable counters/caches.
   const serviceContext = {
+    testRoster: testRoster === true,
     get acceptWebSocket() {
       return acceptWebSocket;
     },

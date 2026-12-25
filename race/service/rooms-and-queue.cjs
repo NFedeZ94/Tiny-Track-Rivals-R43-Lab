@@ -103,7 +103,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
     return (
       r.players.size >= (r.career || alone(r) ? 1 : 2) &&
       [...r.players.values()].every(
-        (p) => p.ready && p.ws && (0, serviceContext.allowedCar)(p.identity, p.car)
+        (p) => p.ready && p.ws && (0, serviceContext.allowedCar)(p.identity, p.car, r.testRoster===true&&!r.career)
       )
     );
   }
@@ -119,6 +119,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
           ? d.cpuDifficulty
           : 'hard',
       public: publicRoom,
+      testRoster: serviceContext.testRoster && !publicRoom && !eventPlan,
       ranked: publicRoom && !eventPlan && d.ranked === true,
       event: eventPlan ? serviceContext.Events.start(eventPlan) : null,
       elimination: elimination === true,
@@ -446,7 +447,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
   }
 
   function join(p, r, d) {
-    if (!(0, serviceContext.allowedCar)(p.identity, r.event?.plan.forcedCar ?? d.car)) {
+    if (!(0, serviceContext.allowedCar)(p.identity, r.event?.plan.forcedCar ?? d.car, r.testRoster===true && !r.career)) {
       if (!r.players.size) closeRoom(r, 'Vettura non disponibile');
       return (0, serviceContext.error)(p, 'Vettura non sbloccata nel profilo cloud.');
     }
@@ -484,6 +485,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
     (0, serviceContext.send)(p, {
       type: 'joined',
       unlockedCars: p.identity?.unlockedCars || [],
+      ...(r.testRoster?{testRoster:true}:{}),
       code: r.code,
       slot,
       host: r.host === p,
@@ -607,6 +609,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
       (0, serviceContext.send)(old, {
         type: 'resumed',
         unlockedCars: old.identity?.unlockedCars || [],
+        ...(r.testRoster?{testRoster:true}:{}),
         code: r.code,
         slot: old.slot,
         host: r.host === old,

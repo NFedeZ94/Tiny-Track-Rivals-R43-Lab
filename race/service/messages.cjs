@@ -103,6 +103,7 @@ module.exports = function createMessages(serviceContext) {
       (0, serviceContext.unqueue)(p, true);
       return;
     }
+    if(serviceContext.testRoster && (['find_public','queue_public','find_ranked','find_ranked_elimination','find_event','find_event_rewarded','find_elimination'].includes(d.type)||d.type==='create'&&d.public===true)) return error(p, 'Collaudo vetture: solo sale private senza premi.');
     if (d.type === 'career_start') return error(p, 'La Carriera si svolge sul dispositivo.');
     if (
       serviceContext.requireRegistered &&
@@ -284,7 +285,7 @@ module.exports = function createMessages(serviceContext) {
       if (r.public && r.vote.phase !== 'open') return error(p, 'Votazione in corso.');
       if (!Number.isInteger(d.car) || d.car < 0 || d.car >= serviceContext.ROSTER.length)
         return error(p, 'Vettura non valida.');
-      if (!(0, serviceContext.allowedCar)(p.identity, d.car))
+      if (!(0, serviceContext.allowedCar)(p.identity, d.car, r.testRoster===true&&!r.career))
         return error(p, 'Vettura non sbloccata nel profilo cloud.');
       p.car = d.car;
       p.ready = false;

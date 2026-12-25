@@ -5,7 +5,7 @@
  let activeView=null,state,storageOK=true,view='home',tier=0,track=0,boss=false,chosen='scatto',activeEvent=null,raf=0,rewardToken=0;
  try{state=C.normalize(JSON.parse(localStorage.getItem(C.STORAGE_KEY)||'null'));}catch(_){state=C.fresh();storageOK=false;}
  const byId=Object.fromEntries(roster.map(v=>[v.id,v])),initial=['scatto','tuono','polvere','turbovan'],sound=window.TTRSound;
- const name=id=>byId[id]?.name||id,owned=()=>[...initial,...C.earned(state)],available=()=>roster.filter(v=>v.status==='playable'&&owned().includes(v.id)&&(!boss||v.id!=='neon'));
+ const name=id=>byId[id]?.name||id,owned=()=>window.TTRTestRoster?roster.filter(v=>v.status==='playable').map(v=>v.id):[...initial,...C.earned(state)],available=()=>roster.filter(v=>v.status==='playable'&&owned().includes(v.id)&&(!boss||v.id!=='neon'));
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function save(){try{localStorage.setItem(C.STORAGE_KEY,JSON.stringify(state));storageOK=true;}catch(_){storageOK=false;}}
  const count=i=>Object.keys(state.medals).filter(k=>Math.floor(Number(k.split(':')[0])/4)===i).length;
@@ -27,7 +27,7 @@
  // CARRIERA ONLINE R1: what the server has already replayed is marked with the globe; the rest is still good on this phone.
  const online=()=>window.TTRR45CareerProofs?.status(),onlineMedal=k=>window.TTRR45CareerProofs?.medal(k);
  const say=(s,v={})=>Object.entries(v).reduce((t,[k,x])=>t.replace('{'+k+'}',x),window.TTRI18N.ui(s));
- function savedLine(){
+ function savedLine(){if(window.TTRTestRoster)return 'COLLAUDO · 20 vetture disponibili · progressi di prova locali';
   if(!storageOK)return say('Attenzione: memoria locale non disponibile');
   const s=online();if(!s?.account)return say(s?.pending?'Serve il Profilo Pilota per portare online le gare vinte':'Progressi salvati sul dispositivo');
   const line=say('Online: {n}/36 medaglie · {c}/20 auto',{n:C.medalCount(s.certified),c:s.cars.length});

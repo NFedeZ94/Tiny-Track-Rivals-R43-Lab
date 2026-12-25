@@ -1,7 +1,7 @@
 /* CARRIERA ONLINE R1. What you win in the Career becomes valid online, also when you race without network or before having a profile.
  * The race is the usual one on this phone. Its commands wait here until the server has replayed them (06-game-legacy/07b-career-proof). */
 (()=>{'use strict';
- const C=window.TTRCareerCore,Seed=window.TTRR45ProofSeed,DB='ttr_r45_career_proofs_v1',CACHE='ttr_r45_proof_identity_v1',DEVICE='ttr_r45_device_v1';
+ const C=window.TTRCareerCore,Seed=window.TTRR45ProofSeed,DB=window.TTRTestRoster?'ttr_r45_career_proofs_test_rc26':'ttr_r45_career_proofs_v1',CACHE='ttr_r45_proof_identity_v1',DEVICE='ttr_r45_device_v1';
  const STARTERS=['scatto','tuono','polvere','turbovan'],KINDS=['race','challenge','mastery'],SOON=5000,LATER=20000,REFUSED=3;
  let identity=null,certified=C.fresh(),kept=[],current=null,working=false,again=false,timer=0,last=0,sentAt=0;
  const session=()=>{try{return localStorage.getItem(window.TTRR31Cloud.KEY);}catch{return null;}};
@@ -50,7 +50,7 @@
 
  // The game asks for a ticket when a Career race starts: its number decides opponents and chance, the same way here and on the server.
  // "grid" is where the rotation of the opponents has got to: they are announced, and their cars loaded, before the start.
- function ticket(event,car,grid){
+ function ticket(event,car,grid){if(window.TTRTestRoster)return null;
   if(event?.careerVersion!==2||!car||typeof crypto.randomUUID!=='function')return null;
   const id=crypto.randomUUID(),pilot=signedIn()?identity.id:null,device=pilot?null:phone();if(!pilot&&!device)return null;
   const between=(x,a,b)=>Math.max(a,Math.min(b,Math.round(x))),h=between(Math.min(innerWidth,innerHeight),200,2400);

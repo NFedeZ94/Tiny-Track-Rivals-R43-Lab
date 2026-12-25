@@ -24,13 +24,14 @@ module.exports = function createAdmission(serviceContext) {
     }
   }
 
-  function allowedCar(identity, index) {
+  function allowedCar(identity, index, privateTest = false) {
     return (
       Number.isInteger(index) &&
       index >= 0 &&
       index < serviceContext.ROSTER.length &&
       (!serviceContext.requireRegistered ||
-        !!identity?.unlockedCars?.includes(serviceContext.ROSTER[index].id))
+        !!identity?.unlockedCars?.includes(serviceContext.ROSTER[index].id) ||
+        (serviceContext.testRoster && privateTest === true && !!identity?.pilot))
     );
   }
 
@@ -114,7 +115,9 @@ module.exports = function createAdmission(serviceContext) {
         const id = serviceContext.Ranked.identity(v);
         if (accountInUse(p, id.pilot))
           return (0, serviceContext.error)(p, 'Account già in una sala o in coda.');
-        if (!allowedCar(id, d.car))
+        const target=d.type==='join'?serviceContext.rooms.get(String(d.code??'').trim().toUpperCase()):null;
+        const privateTest=serviceContext.testRoster&&(d.type==='create'&&d.public!==true||d.type==='join'&&target?.testRoster===true);
+        if (!allowedCar(id, d.car, privateTest))
           return (0, serviceContext.error)(p, 'Vettura non sbloccata nel profilo cloud.');
         p.identity = id;
         p.rankAdmission = null;
@@ -188,7 +191,7 @@ module.exports = function createAdmission(serviceContext) {
         ...(serviceContext.requireRegistered
           ? ['registered_accounts_v1', 'certified_career_v1']
           : []),
-        'public_rooms',
+        ...(serviceContext.testRoster ? ['test_roster_v1'] : ['public_rooms']),
         'lobby_config',
         'capacity_change',
         'rtt_ping',
@@ -203,15 +206,15 @@ module.exports = function createAdmission(serviceContext) {
         'public_queue_v2',
         'track_vote_v1',
         'public_rounds_v1',
-        ...(serviceContext.rankedHost ? ['ranked_race_v1', 'ranked_vote_3_v1'] : []),
-        ...(serviceContext.eventsEnabled ? ['weekly_event_v1'] : []),
-        ...(serviceContext.eventsEnabled &&
+        ...(!serviceContext.testRoster&&serviceContext.rankedHost ? ['ranked_race_v1', 'ranked_vote_3_v1'] : []),
+        ...(!serviceContext.testRoster&&serviceContext.eventsEnabled ? ['weekly_event_v1'] : []),
+        ...(!serviceContext.testRoster && serviceContext.eventsEnabled &&
         serviceContext.eventRewardsEnabled &&
         serviceContext.rankedHost
           ? ['weekly_event_rewards_v1']
           : []),
         ...(serviceContext.eliminationEnabled ? ['elimination_v1'] : []),
-        ...(serviceContext.eliminationEnabled && serviceContext.rankedHost
+        ...(!serviceContext.testRoster && serviceContext.eliminationEnabled && serviceContext.rankedHost
           ? ['ranked_elimination_v1']
           : []),
         ...serviceContext.palco.feature(),
