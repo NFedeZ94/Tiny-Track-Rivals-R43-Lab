@@ -1147,7 +1147,7 @@ function ttrPaintAuthoredFallback(r){
 }
 function ttrPalcoAttach(r,mode){if(!ttrAuthoredUsable(mode))return;r.regole3d=window.TTRRegole3D.crea(r,props);
  if(!r.regole3d)return;milkCerealSpills.length=0;
- if(ttrPalcoUsable(mode)&&window.TTRPalco3D?.pronto(r)){r.palco3d=true;r.traccia3d=[];r.intro3d=PALCO_INTRO;}else ttrPaintAuthoredFallback(r);}
+ if(ttrPalcoUsable(mode)&&window.TTRPalco3D?.pronto(r)){r.palco3d=true;r.traccia3d=[];r.intro3d=PALCO_INTRO;}else r.pendingAuthoredFallback=true;}
 let loadingToken=0;
 function loadingAssetFailure(mode,token,button){if(token!==loadingToken)return;$('loadingStateLabel').textContent=assetCopy()[1];button.hidden=false;button.disabled=false;button.textContent=assetCopy()[2];button.onclick=()=>openCircuitLoading(mode);}
 
@@ -2801,7 +2801,7 @@ function renderPalco3D(){
  return true;
 }
 function leavePalco3D(){window.TTRPalco3D?.esci();canvas.style.visibility='';ttrPalcoLights?.remove();ttrPalcoLights=null;}
-function render(){if(race?.palco3d){if(renderPalco3D())return;}else if(canvas.style.visibility==='hidden')leavePalco3D();
+function render(){if(race?.pendingAuthoredFallback){race.pendingAuthoredFallback=false;ttrPaintAuthoredFallback(race);}if(race?.palco3d){if(renderPalco3D())return;}else if(canvas.style.visibility==='hidden')leavePalco3D();
  const qualityCap=qualityMode==='low'?1.25:qualityMode==='balanced'?1.45:qualityMode==='high'?1.65:perfQuality;const ratio=Math.min(qualityCap,race?.mode==='online'&&onlineSession&&!onlineSession.host?1.38:1.65,devicePixelRatio||1);if(sw!==innerWidth||sh!==innerHeight||dpr!==ratio){sw=innerWidth;sh=innerHeight;dpr=ratio;canvas.width=Math.ceil(sw*dpr);canvas.height=Math.ceil(sh*dpr);}g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#6e4a37';g.fillRect(0,0,sw,sh);
  let {physicalPlayer,player,cameraYScale,halfW,halfH}=raceCamera();
  // Use the presentation camera only for this paint, retaining the regular follow camera for elimination and subsequent ticks.
