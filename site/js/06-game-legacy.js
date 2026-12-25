@@ -1107,7 +1107,7 @@ const ttrVista3DWanted=(mode,id=selectedTrackId)=>['race','career','trial','elim
  (mode!=='trial'||(trialScene3D&&!r36Ghost&&!r39Pending&&(!!pendingTrialProof||!window.TTRR45TrialProofs?.hasPractice?.(id,profiles[selectedCar]?.id))))&&!!window.TTRRegole3D?.supportato(id);
 const ttrPalcoUsable=mode=>ttrPalcoReady&&ttrVista3DWanted(mode)&&!!window.TTRPalco3D?.pronto({trackId:selectedTrackId});
 function ttrPalcoLoad(){return ttrPalcoScript??=new Promise((resolve,reject)=>{const s=document.createElement('script');
- s.src='assets/palco3d/palco3d.js?v='+(document.querySelector('meta[name="ttr-palco3d"]')?.content||'rc15-scale-2d');
+ s.src='assets/palco3d/palco3d.js?v='+(document.querySelector('meta[name="ttr-palco3d"]')?.content||'rc16-paint');
  // A connection that hangs must not hold the race back: after twenty seconds it starts in 2D, and the next time it tries again.
  const no=why=>{clearTimeout(limit);s.remove();ttrPalcoScript=null;reject(Error('palco3d.js: '+why));},limit=setTimeout(no,20000,'timeout');
  s.onload=()=>{clearTimeout(limit);resolve(window.TTRPalco3D);};s.onerror=()=>no('error');document.head.append(s);});}
@@ -2645,6 +2645,14 @@ function raceCamera(){
  const judged=proofView();if(judged){camX=judged.x;camY=judged.y;}
  return {physicalPlayer,player,cameraYScale,halfW,halfH};
 }
+function loadPalcoFallbackArt(r){
+ const keys=r.cars.map(c=>c.variantSprite||c.profile.id);
+ void window.TTRAssets.ensureRaceReady(keys).then(ok=>{
+  if(!ok||race!==r)return;
+  for(const c of r.cars){const k=c.variantSprite;if(!/_color[4-7]$/.test(k||'')||window.TTRArt70.peek(k))continue;
+   const f=k.replace(/_color([4-7])$/,(_,n)=>Number(n)===4?'':'_color'+(Number(n)-4));c.variantSprite=f===c.profile.id?null:f;c.variantAccent=c.variantSprite?window.TTRArt70.paintColor(f):null;}
+ }).catch(()=>{});
+}
 function renderPalco3D(){
  const P=window.TTRPalco3D;
  sw=innerWidth;sh=innerHeight;
@@ -2660,11 +2668,11 @@ function renderPalco3D(){
   if(race.trackId==='desk-drift')window.TTRScrivania3D.veste(true);
   const sameProps=props.slice(),sameSpills=milkCerealSpills.slice();
   worldInit();props.splice(0,props.length,...sameProps);milkCerealSpills.splice(0,milkCerealSpills.length,...sameSpills);
-  void window.TTRAssets.ensureRaceReady(race.cars.map(c=>c.profile.id));return false;
+  loadPalcoFallbackArt(race);return false;
  }
  if(fail){race.palco3d=false;race.regole3d=null;leavePalco3D();
   if(race.trackId==='desk-drift')window.TTRScrivania3D.veste(true);
-  worldInit();void window.TTRAssets.ensureRaceReady(race.cars.map(c=>c.profile.id));
+  worldInit();loadPalcoFallbackArt(race);
   // On the billiard table the balls already rolling are the ones the race goes on with.
   if(isBox()){const keep=(race.boxBalls||[]).filter(o=>!o.finta);race.boxBalls=keep;
    for(let i=props.length-1;i>=0;i--)if(props[i].movable)props.splice(i,1);

@@ -1,4 +1,34 @@
 (()=>{'use strict';
+// Fixed 2D/3D duplicate-variant palette, sourced from the frozen 26 material catalogue.
+const PAINT=Object.freeze({"scatto":{"palette":["9743f0","40f0f0","f0bc44","f5eff0","414856","31c649","2263ed"],"roles":[],"mesh":{"body":{"vernice":"ed303e","bordo":"ed5c6a","spalla":"ae2834"},"vertexCount":4478,"decal":{}}},"tuono":{"palette":["a628ff","ff9228","28ffb1","f5eff0","2263ed","eb3d93","31c649"],"roles":["ffbf43","ed9326","ffeab3"],"fixedDecal":{"2":["24384f","162538","77a7ca"],"3":["dd5852","7f2338","ffddd0"]},"extraDecal":{"4":["196b7d","0b354a","6eacb4"],"5":["f2e3b2","b78955","fff8dd"],"6":["364052","172231","a7b9cc"],"7":["74293e","3e1828","d58e87"]},"bodyRoles":["2d3240","596378","252833"],"mesh":{"body":{"vernice":"2d3240","spalla":"252833","bordo":"596378"},"vertexCount":12386,"decal":{"0":{"rgb":"ffbf43","ranges":[[2003,2011],[3537,3545],[12117,12385]]},"1":{"rgb":"ed9326","ranges":[[2012,2020],[3546,3554],[4504,4520],[4545,4552],[7715,7717],[10886,10907]]},"2":{"rgb":"ffeab3"}}}},"polvere":{"palette":["3a9cda","da4a3a","823ada","f5eff0","31c649","414856","eb3d93"],"roles":[],"mesh":{"body":{"vernice":"ffce25","bordo":"fbd857"},"vertexCount":6289,"decal":{}}},"lampo":{"palette":["e29a46","9068df","e75b88","f5eff0","02c8d8","414856","2263ed"],"roles":[],"mesh":{"body":{"vernice":"97dc30","spalla":"70a32a","bordo":"aae35f"},"vertexCount":4618,"decal":{}}},"aero":{"palette":["3bb7ed","ed3b3b","b43bed","f5eff0","414856","31c649","9ccd35"],"roles":[],"mesh":{"body":{"vernice":"f6751a","spalla":"b4591a","bordo":"f4924e"},"vertexCount":4628,"decal":{}}},"enduro":{"palette":["9d2ff5","2ff5d1","f5992f","f5eff0","414856","2263ed","31c649"],"roles":["f7faf6"],"fixedDecal":{"2":["3d2c68"],"3":["1e3854"]},"extraDecal":{"4":["a92f40"],"5":["f6d4aa"],"6":["daf1f6"],"7":["23416e"]},"bodyRoles":["db253d","df546a","a12033"],"mesh":{"body":{"vernice":"db253d","spalla":"a12033","bordo":"df546a"},"vertexCount":4607,"decal":{"0":{"rgb":"f7faf6"}}}},"brezza":{"palette":["ea883c","975fd5","69bf57","f5eff0","eb3d93","414856","87552b"],"roles":[],"mesh":{"body":{"vernice":"20aaec","spalla":"1a7fb1","bordo":"4dbcf2"},"vertexCount":5577,"decal":{}}},"volt":{"palette":["ee4843","ebc13a","5071d7","31c649","02c8d8","a930e5","414856"],"roles":["0ec7d4"],"fixedDecal":{"2":["4b357b"],"3":["f3e7c2"]},"extraDecal":{"4":["763746"],"5":["21325b"],"6":["ffe071"],"7":["65e7e0"]},"bodyRoles":["edf2f4","edf4f8","aeb3b7"],"mesh":{"body":{"vernice":"edf2f4","spalla":"aeb3b7","bordo":"edf4f8"},"vertexCount":4523,"decal":{"0":{"rgb":"0ec7d4","ranges":[[3047,3305],[4034,4070]]}}}},"roccia":{"palette":["2f517b","864634","d9dcdd","02c8d8","dfbd21","a930e5","f44a30"],"roles":[],"mesh":{"body":{"vernice":"596473","bordo":"798594","spalla":"434d5a"},"vertexCount":4823,"decal":{}}},"martello":{"palette":["325c96","e49a2c","4d5851","f5eff0","a930e5","02c8d8","31c649"],"roles":[],"mesh":{"body":{"vernice":"cc242e","bordo":"d3535e","spalla":"961f28"},"vertexCount":5285,"decal":{}}},"turbovan":{"palette":["357fc1","d13a42","eaece4","a930e5","dfbd21","414856","02c8d8"],"roles":["0e141e","282f39"],"bodyRoles":["20c369","4dcf8c","1a9153"],"protectOnly":true,"mesh":{"body":{"vernice":"20c369","bordo":"4dcf8c","spalla":"1a9153"},"vertexCount":4920,"decal":{}}},"titan":{"palette":["846c43","3c597c","c5c7c1","02c8d8","a930e5","ff981f","2263ed"],"roles":[],"mesh":{"body":{"vernice":"587634"},"vertexCount":5402,"decal":{}}},"hotflash":{"palette":["3971d1","f9c22c","373b3f","f5eff0","31c649","a930e5","02c8d8"],"roles":["ffab15","ffe257"],"fixedDecal":{"2":["a72432","ec5b24"]},"extraDecal":{"4":["81273d","e9692c"],"5":["a72432","fff0b0"],"7":["a72432","ec5b24"]},"bodyRoles":["d92932",null,"9f232b"],"mesh":{"body":{"vernice":"d92932","spalla":"9f232b"},"vertexCount":4998,"decal":{"0":{"rgb":"ffab15"},"1":{"rgb":"ffe257"}}}},"metrocab":{"palette":["f1bf3a","f8fbfd","4677ab","87552b","eb3d93","31c649","02c8d8"],"roles":[],"mesh":{"body":{"vernice":"edcc85","spalla":"ae9867","bordo":"edd6a2"},"vertexCount":4940,"decal":{}}},"interceptor":{"palette":["334c85","556168","2a5d43","f5eff0","ff981f","02c8d8","a930e5"],"roles":[],"mesh":{"body":{"vernice":"242d3b","spalla":"1d2531","bordo":"505a68"},"vertexCount":4847,"decal":{}}},"retrosprint":{"palette":["c4282e","dfb83f","d1d6da","a930e5","414856","31c649","eb3d93"],"roles":[],"mesh":{"body":{"vernice":"15bcc7","spalla":"128c96","bordo":"44cad5"},"vertexCount":4806,"decal":{}}},"apex":{"palette":["2a68e5","ffc32b","38383f","d7dce5","31c649","02c8d8","a930e5"],"roles":[],"mesh":{"body":{"vernice":"f9f9f6"},"vertexCount":4286,"decal":{}}},"tempesta":{"palette":["d43037","34a46b","7536ba","f5eff0","dfbd21","02c8d8","eb3d93"],"roles":["f7faf6"],"fixedDecal":{"2":["fff4bd"],"3":["f5d166"]},"extraDecal":{"4":["23354c"],"5":["a12439"],"6":["29456c"],"7":["384052"]},"bodyRoles":["1a56dd","487ae6","1643a6"],"mesh":{"body":{"vernice":"1a56dd","spalla":"1643a6","bordo":"487ae6"},"vertexCount":5347,"decal":{"0":{"rgb":"f7faf6"}}}},"neon":{"palette":["1e95b4","b2791d","1db241","f5eff0","25345a","ff981f","9ccd35"],"roles":[],"mesh":{"body":{"vernice":"8735cc","spalla":"642b9a","bordo":"9d60d9"},"vertexCount":4671,"decal":{}}},"behemoth":{"palette":["e8452e","2f8bdf","f9b529","f5eff0","a930e5","414856","eb3d93"],"roles":[],"mesh":{"body":{"vernice":"78cf19","bordo":"92d84e"},"vertexCount":5922,"decal":{}}},"bottone":{"palette":["56bde7","76c697","f36f47","f5eff0","a930e5","414856","eb3d93"],"roles":[]},"rovente":{"palette":["ffc229","0552da","f4f4ef","31c649","a930e5","414856","02c8d8"],"roles":[]},"bolla":{"palette":["6abbd3","e5aa3a","62bc9f","a930e5","414856","97572f","02c8d8"],"roles":[]},"trike3":{"palette":["ffbe13","49c9da","65ce45","f5eff0","a930e5","414856","eb3d93"],"roles":["fff6e2"],"fixedDecal":{"1":["9d2938"],"2":["43346d"],"3":["e1e9e9"]},"extraDecal":{"4":["a23c39"],"7":["343b52"]}},"scheggia":{"palette":["106754","007edd","faa51f","f5eff0","a930e5","31c649","eb3d93"],"roles":["fff6e2"],"fixedDecal":{"3":["17465b"]},"extraDecal":{"4":["842b42"],"5":["f6e2b9"],"6":["fff1c8"],"7":["24354d"]}},"rossa":{"palette":["ffd044","16b9b4","fd7825","f5eff0","a930e5","31c649","eb3d93"],"roles":[]}});
+function paintPolicy(id){return PAINT[id]||null;}
+function paintColor(key){const m=/^(.+)_color([1-7])$/.exec(key||'');const c=m&&PAINT[m[1]]?.palette[Number(m[2])-1];return c?'#'+c:null;}
+function decalColors(id,variant){const p=PAINT[id];if(!p||p.protectOnly)return null;return (variant<=3?p.fixedDecal:p.extraDecal)?.[variant]||null;}
+function paintRGB(hex){if(!/^[a-f0-9]{6}$/i.test(hex||''))return null;const n=parseInt(hex,16);return [n>>16,(n>>8)&255,n&255];}
+function paintBodyTargets(hex){
+ const c=paintRGB(hex);if(!c)return null;
+ const cl=v=>Math.min(255,Math.max(0,Math.round(v)));
+ return [c,c.map((v,i)=>cl(v*.78+[52,55,58][i])),c.map((v,i)=>cl(v*.72+[3,5,7][i]))];
+}
+function tintMesh(rgba,baseHex,targetHex,model){
+ const p=PAINT[model],m=p?.mesh,hex=String(targetHex||'').replace(/^#/,'').toLowerCase();
+ if(!m||rgba.length!==m.vertexCount*4||!paintRGB(hex)||String(targetHex).toLowerCase()===String(baseHex).toLowerCase())return false;
+ const coats=paintBodyTargets(hex),body=new Map(),decor=new Map();
+ for(const [j,key] of ['vernice','bordo','spalla'].entries())if(m.body[key])body.set(parseInt(m.body[key],16),coats[j]);
+ const variant=p.palette.indexOf(hex)+1,secondary=variant>0?decalColors(model,variant):null;
+ if(secondary)for(const [j,role] of Object.entries(m.decal)){
+  const c=paintRGB(secondary[Number(j)]);if(c)decor.set(parseInt(role.rgb,16),{rgb:c,ranges:role.ranges||null});
+ }
+ let changed=false;
+ for(let i=0;i<rgba.length;i+=4){
+  if(rgba[i+3]<201)continue;const key=(rgba[i]<<16)|(rgba[i+1]<<8)|rgba[i+2];
+  let c=body.get(key);const dec=decor.get(key);
+  if(dec&&(!dec.ranges||dec.ranges.some(([a,b])=>i/4>=a&&i/4<=b)))c=dec.rgb;
+  if(!c)continue;
+  for(let j=0;j<3;j++){if(rgba[i+j]!==c[j])changed=true;rgba[i+j]=c[j];}
+ }
+ return changed;
+}
 function ttrResultPaintColor(hex){
  const m=/^#([a-f\d]{6})$/i.exec(hex||'');
  if(!m)return null;
@@ -65,6 +95,7 @@ function ttrDrawResultThumbnail(canvas,car,TTRShowroomStarts){
  ctx.clearRect(0,0,w,h);
  
  const id=car.profile.id,assets=window.TTRAssets?.images||{};const gold=window.TTRR37Livery?.raceImage(car);if(gold?.naturalWidth===1024&&gold.naturalHeight===512){const f=window.TTRArt70?.frame(id,-Math.PI/2)??0,z=Math.min(w/128,h/128),dw=128*z;ctx.drawImage(gold,(f%8)*128,Math.floor(f/8)*128,128,128,(w-dw)/2,(h-dw)/2,dw,dw);return;}
+ if(car.variantSprite&&window.TTRArt70?.peek(car.variantSprite)&&window.TTRArt70.thumbnail(ctx,car,w,h))return;
  const atlas=assets[id+'_turntable'];
  let source=null;
  const poster=assets[id+'_presentation'];
@@ -109,5 +140,5 @@ function ttrDrawResultThumbnail(canvas,car,TTRShowroomStarts){
  }
 }
 
-window.TTRResultVisuals=Object.freeze({drawResultThumbnail:ttrDrawResultThumbnail,tintPixels});
+window.TTRResultVisuals=Object.freeze({drawResultThumbnail:ttrDrawResultThumbnail,tintPixels,tintMesh,paintPolicy,paintColor,decalColors,paintBodyTargets});
 })();

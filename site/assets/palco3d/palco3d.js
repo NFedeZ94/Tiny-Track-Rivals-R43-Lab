@@ -6449,7 +6449,7 @@ getInt8(m+6+f)/127,l[p*3+f]=e.getInt8(m+9+f)/127;let g=e.getUint8(m+15);for(let 
 zm[g],a)}TTRAlignVisualMesh(id,s,o,l);let u=new Be;u.setAttribute("position",new lt(s,3)),u.setAttribute("normal",new lt(o,3)),u.setAttribute("liscia",new lt(l,3)),u.setAttribute(
 "color",new lt(c,3)),u.setIndex(new lt(new Uint16Array(n.slice(r+t*16)),1));let d=0;return i.forEach((p,m)=>{p&&u.addGroup(d,p,m),d+=p}),u.computeBoundingBox(),
 u.computeBoundingSphere(),u.userData.crudi=h,u}var Lm=(n,e,t,i,r)=>{r.setRGB(t[e*4]/255,t[e*4+1]/255,t[e*4+2]/255,cn),n[e*3]=r.r*i,n[e*3+1]=r.g*i,n[e*
-3+2]=r.b*i};function Dm(n,e,t,i){var u;let r=window.TTRResultVisuals?.tintPixels,a=(u=n.userData).vernici??(u.vernici=new Map);if(!t||!r)return n;if(a.
+3+2]=r.b*i};function Dm(n,e,t,i){var u;let r=window.TTRResultVisuals?.tintMesh,a=(u=n.userData).vernici??(u.vernici=new Map);if(!t||!r)return n;if(a.
 has(t))return a.get(t);let{crudi:s}=n.userData,o=s.slice();if(!r(o,e,t,i))return n;let l=n.attributes.color.array.slice(),c=new _e,h=new Be;for(let d=0;d<
 o.length/4;d++)s[d*4+3]>200&&Lm(l,d,o,zm[255-s[d*4+3]],c);for(let d of["position","normal","liscia"])h.setAttribute(d,n.attributes[d]);h.setAttribute(
 "color",new lt(l,3)),h.setIndex(n.index);for(let d of n.groups)h.addGroup(d.start,d.count,d.materialIndex);return h.boundingBox=n.boundingBox,h.boundingSphere=

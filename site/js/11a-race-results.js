@@ -26,6 +26,8 @@ function ttrRenderResultThumbnails(panel,completedRace){
   });
  };
  paint();window.TTRAssets?.ready?.then(paint);
+ const art=window.TTRArt70,keys=[...new Set(completedRace.cars.map(c=>c.variantSprite).filter(Boolean))];
+ if(art&&keys.some(k=>!art.peek(k)))void art.prepareRace(keys).then(paint).catch(()=>{});
 }
 // What a Career race brought on this phone; beside it, whether it is already valid online (09-career-ui.js keeps it up to date).
 function careerLine(award,race,place){

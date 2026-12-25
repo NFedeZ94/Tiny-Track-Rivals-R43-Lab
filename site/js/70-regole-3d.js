@@ -358,6 +358,8 @@ function ripartita(c, race) {
  * caricano: qui sceglie la più lontana da quelle già in pista. Chi disegna l'auto, in gara e in classifica, legge sempre `variantAccent`. */
 const VERNICI = ['#2263ed', '#f44a30', '#31c649', '#a930e5', '#ff981f', '#02c8d8', '#dfbd21', '#eb3d93', '#9ccd35'];
 function tinte(race) {
+  // New shared semantic palette: preserve the key chosen by duplicateArtPlan, even without sprite atlases.
+  const plan=window.TTRResultVisuals?.paintColor;if(plan){for(const c of race.cars){const hex=plan(c.variantSprite);if(hex)c.variantAccent=hex;}return;}
   const usate = {}, rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), fra = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i]));
   for (const c of [...race.cars].sort((a, b) => a.id - b.id)) {
     const l = usate[c.profile.id] ??= [], stacca = v => Math.min(...l.map(u => fra(u, v)));

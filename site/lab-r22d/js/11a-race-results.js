@@ -26,6 +26,8 @@ function ttrRenderResultThumbnails(panel,completedRace){
   });
  };
  paint();window.TTRAssets?.ready?.then(paint);
+ const art=window.TTRArt70,keys=[...new Set(completedRace.cars.map(c=>c.variantSprite).filter(Boolean))];
+ if(art&&keys.some(k=>!art.peek(k)))void art.prepareRace(keys).then(paint).catch(()=>{});
 }
 function showEliminationResults(){
  const race=getRace();if(!race||race.mode!=='elimination'&&!race.r40Elimination)return;

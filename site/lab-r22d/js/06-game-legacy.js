@@ -2589,7 +2589,7 @@ function palcoAsk(d){
 function palcoFetch(src,ready){return new Promise((resolve,reject)=>{const s=document.createElement('script'),limit=setTimeout(()=>no('timeout'),20000);
  const no=why=>{clearTimeout(limit);s.remove();reject(Error(src+': '+why));};s.src=src;s.onload=()=>{clearTimeout(limit);resolve(ready());};
  s.onerror=()=>no('error');document.head.append(s);});}
-const palcoLoad=()=>palcoScript??=palcoFetch('../assets/palco3d/palco3d.js?v=rc15-scale-2d',()=>window.TTRPalco3D).catch(e=>{palcoScript=null;throw e;});
+const palcoLoad=()=>palcoScript??=palcoFetch('../assets/palco3d/palco3d.js?v=rc16-paint',()=>window.TTRPalco3D).catch(e=>{palcoScript=null;throw e;});
 // Everything the race needs before the start. False: this phone draws the same race in 2D, on the same map.
 async function palcoPrepare(mode,models,step){
  palcoReady=false;if(!palcoWanted(mode)){window.TTRPalco3D?.smonta();return false;}
@@ -2692,10 +2692,18 @@ function palcoFrame(dt){
  log.push([+r.time.toFixed(2),Math.round(c.x),Math.round(c.y),Math.round(c.speed),+(c.steer||0).toFixed(2),Math.round(slip*57.3),c.lapsCompleted]);
 }
 // Drawn by the stage: only the starting lights stay here, on a small canvas of their own.
+function loadPalcoFallbackArt(r){
+ const keys=r.cars.map(c=>c.variantSprite||c.profile.id);
+ void window.TTRAssets.ensureRaceReady(keys).then(ok=>{
+  if(!ok||race!==r)return;
+  for(const c of r.cars){const k=c.variantSprite;if(!/_color[4-7]$/.test(k||'')||window.TTRArt70.peek(k))continue;
+   const f=k.replace(/_color([4-7])$/,(_,n)=>Number(n)===4?'':'_color'+(Number(n)-4));c.variantSprite=f===c.profile.id?null:f;c.variantAccent=c.variantSprite?window.TTRArt70.paintColor(f):null;}
+ }).catch(()=>{});
+}
 function palcoRender(){
  const P=window.TTRPalco3D,q=race.palco;q.view??=palcoView(race);
  if(!P?.disegna(q.view,c=>c.netRender||c,1)){race.palco3d=false;leavePalco();palcoIn2D();
-  void window.TTRAssets.ensureRaceReady(race.cars.map(c=>c.profile.id));return false;}
+  loadPalcoFallbackArt(race);return false;}
  sw=innerWidth;sh=innerHeight;canvas.style.visibility='hidden';const waiting=!onlineSession?.allLoaded;
  if(waiting||!(race.intro3d>0)&&(race.countdown>0||performance.now()<(race.startGreenUntil||0))){
   const h=Math.min(sh,170),ratio=Math.min(2,devicePixelRatio||1),w=Math.ceil(sw*ratio),hh=Math.ceil(h*ratio);
