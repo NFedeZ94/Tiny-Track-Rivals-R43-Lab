@@ -4,7 +4,7 @@ const {validTrace}=require('./r45-license-rules.cjs');
 const {traceReview}=require('./r45-automation-review.cjs');
 const VERSION='r45-trial-total-v1',PALCO='r45-trial-palco-r4-v1',PALCO_FIXED='r45-trial-palco-r4-v2';
 const palcoTracks=['colazione-turbo','box-di-biliardo','desk-drift'];
-const allowedVersion=(track,version)=>version===VERSION||[PALCO,PALCO_FIXED].includes(version)&&palcoTracks.includes(track);
+const allowedVersion=(track,version)=>version===VERSION||version===PALCO_FIXED&&track==='garage-grid'||[PALCO,PALCO_FIXED].includes(version)&&palcoTracks.includes(track);
 function seedFor(track,car,event=null){return crypto.createHash('sha256').update(JSON.stringify(event===null?[VERSION,track,car]:[VERSION,track,car,event])).digest().readUInt32LE(0);}
 // No client times, coordinates, flags, ghost frames, or physics are accepted.
 function verify({track,car,version,trace,event=null}={}){if([PALCO,PALCO_FIXED].includes(version)){

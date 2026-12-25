@@ -1,0 +1,211 @@
+{
+  "base": "32e1d73ebad8ca1d49091fdeee355f55d21e0f1e",
+  "candidate": "RC31",
+  "garageRace": {
+    "finished": true,
+    "time": 108.2666666666618,
+    "firstOpen": {
+      "time": 58.84999999999794,
+      "laps": 1
+    },
+    "gate": {
+      "state": "open",
+      "openingAt": 58.84999999999794,
+      "openedAt": 60.34999999999794,
+      "curbContacts": 27,
+      "gateContacts": 0
+    },
+    "results": [
+      {
+        "id": 0,
+        "done": true,
+        "finishTime": 108.2666666666618,
+        "laps": 3,
+        "p": 0.00034680892515126516,
+        "flags": [
+          false,
+          false,
+          false
+        ],
+        "lt": [
+          38.38333333333244,
+          73.44999999999712,
+          108.2666666666618
+        ]
+      },
+      {
+        "id": 1,
+        "done": true,
+        "finishTime": 106.64999999999523,
+        "laps": 3,
+        "p": 0.00043006561720071446,
+        "flags": [
+          false,
+          false,
+          false
+        ],
+        "lt": [
+          38.083333333332455,
+          72.29999999999718,
+          106.64999999999523
+        ]
+      },
+      {
+        "id": 2,
+        "done": false,
+        "finishTime": null,
+        "laps": 2,
+        "p": 0.8904330617758407,
+        "flags": [
+          true,
+          true,
+          true
+        ],
+        "lt": [
+          42.93333333333218,
+          77.48333333333022
+        ]
+      },
+      {
+        "id": 3,
+        "done": false,
+        "finishTime": null,
+        "laps": 2,
+        "p": 0.9868906460786757,
+        "flags": [
+          true,
+          true,
+          true
+        ],
+        "lt": [
+          40.416666666665655,
+          73.99999999999709
+        ]
+      },
+      {
+        "id": 4,
+        "done": true,
+        "finishTime": 108.16666666666181,
+        "laps": 3,
+        "p": 0.00022552192969049756,
+        "flags": [
+          false,
+          false,
+          false
+        ],
+        "lt": [
+          38.53333333333243,
+          72.69999999999716,
+          108.16666666666181
+        ]
+      },
+      {
+        "id": 5,
+        "done": false,
+        "finishTime": null,
+        "laps": 2,
+        "p": 0.9186581158122185,
+        "flags": [
+          true,
+          true,
+          true
+        ],
+        "lt": [
+          41.44999999999893,
+          75.549999999997
+        ]
+      },
+      {
+        "id": 6,
+        "done": false,
+        "finishTime": null,
+        "laps": 2,
+        "p": 0.9736645108476496,
+        "flags": [
+          true,
+          true,
+          true
+        ],
+        "lt": [
+          40.94999999999896,
+          74.9166666666637
+        ]
+      },
+      {
+        "id": 7,
+        "done": false,
+        "finishTime": null,
+        "laps": 2,
+        "p": 0.870397583861001,
+        "flags": [
+          true,
+          true,
+          true
+        ],
+        "lt": [
+          43.51666666666548,
+          78.16666666666352
+        ]
+      }
+    ],
+    "events": [
+      "tyre",
+      "spring",
+      "grease-spill"
+    ],
+    "recoveries": 0
+  },
+  "career": {
+    "place": 1,
+    "rounds": 3,
+    "points": [
+      3,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "respawns": 0,
+    "pickups": 3
+  },
+  "trial": {
+    "ms": 106883,
+    "traceRuns": 1747,
+    "verified": true
+  },
+  "targetedTests": {
+    "passed": 21,
+    "failed": 0
+  },
+  "binaryWs": {
+    "allCapable": "R2",
+    "mixed": "legacy2D"
+  },
+  "render": {
+    "actualRootChromium": true,
+    "intro": 2.5667,
+    "countdown": 3,
+    "curbs": 397,
+    "webglLoss": 0,
+    "pageErrors": 0,
+    "actualEmbeddedChromiumOnline": {
+      "twoAuthenticatedSyntheticPeers": true,
+      "palco": true,
+      "gate": "closed",
+      "curbs": 397,
+      "eventDefinitions": 33,
+      "inputSeq": 1,
+      "serverAck": 1,
+      "pageErrors": 0
+    }
+  },
+  "phoneTest": false,
+  "productionLoadTest": false,
+  "existingTrackParity": {
+    "exactSnapshots": 660,
+    "reference": "RC30",
+    "legacy2d": 12,
+    "previous3d": 3
+  }
+}

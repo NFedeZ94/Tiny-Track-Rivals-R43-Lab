@@ -98,9 +98,9 @@ test('Local trial explicitly isolates current, historic 3D and historic 2D archi
  const fs=require('node:fs'),vm=require('node:vm'),seen=[],ctx=vm.createContext({window:{},localStorage:{getItem:k=>{seen.push(k);return '{}'}}});
  vm.runInContext(fs.readFileSync('site/js/10b-mode-trial.js','utf8'),ctx);const C=ctx.window.TTRModeTrial;C.setTrack('desk-drift',true,true);C.get([]);A.equal(seen.at(-1),'ttr_r45c5_trial_records_v1_desk-drift-palco-r4-fixed-v2');C.setTrack('desk-drift',true);C.get([]);A.equal(seen.at(-1),'ttr_r45c5_trial_records_v1_desk-drift-palco-r4');C.setTrack('desk-drift');C.get([]);A.equal(seen.at(-1),'ttr_r45c5_trial_records_v1_desk-drift-events151-balance1');
 });
-test('All 12 tracks exist for local progression; nine legacy tracks have no authored curb meshes',()=>{
+test('All 12 tracks exist for local progression; eight legacy tracks have no authored curb meshes',()=>{
  const g=start(0),p=g.page;
- A.equal(p.TTRCareerCore.trackIds.length,12);for(const id of p.TTRCareerCore.trackIds)A.equal(p.TTRRegole3D.supportato(id),tracks.includes(id));
+ A.equal(p.TTRCareerCore.trackIds.length,12);for(const id of p.TTRCareerCore.trackIds)A.equal(p.TTRRegole3D.supportato(id),[...tracks,"garage-grid"].includes(id));
 });
 test('Fixed gate pieces disappear at opening without launching into the carriageway; legacy animation retained',()=>{
  const fs=require('node:fs'),vm=require('node:vm'),source=fs.readFileSync('site/assets/palco3d/palco3d.js','utf8'),start=source.indexOf('function Xm(n,e,t,fixed=false)'),end=source.indexOf('function Wm(n)',start);A(start>0&&end>start);
@@ -109,7 +109,7 @@ test('Fixed gate pieces disappear at opening without launching into the carriage
  const n={sponde:[ordinary,a,b],mossi:new Set};box.open(n,0,0,true);A.equal(launched.length,0);A.equal(hidden.length,2);A(hidden.every(x=>x[1]===0&&x[3]===0&&x[5]===0));A.equal(a.via,true);A.equal(ordinary.via,false);A.equal(n.mossi.size,0);
  const old={porta:true,via:false,volo:null,x:1,z:2,i:0};box.open({sponde:[old],mossi:new Set},0,0,false);A.equal(launched.length,1);
 });
-test('Nine legacy maps have the same route through every local mode and no movable curb props',()=>{
+test('Nine historical 2D maps have the same route through every local mode and no movable curb props',()=>{
  const fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto'),{browser}=require('./race/r45-pageless.cjs');
  const files=[...fs.readFileSync('site/index.html','utf8').matchAll(/<script src="(js\/[^"?]+)/g)].map(m=>m[1]);const end=files.indexOf('js/06-game-legacy.js');A(end>0);
  const scripts=files.slice(0,end+1).map(file=>{let src=fs.readFileSync('site/'+file,'utf8');if(file==='js/06-game-legacy.js'){const i=src.lastIndexOf('})();');src=src.slice(0,i)+`window.__qaLegacy=(id,mode,idx)=>{race=null;preparedCircuitId=null;selectedTrackId=id;selectedCar=profiles.findIndex(p=>p.id===(window.TTRCareer.getEvent()?.forcedCar||'scatto'));initRaceR39Base(mode,'2d');return {id:race.trackId,world:[WORLD_W,WORLD_H],length:TRACK_LENGTH,lane:LANE_HALF,points:points.map(p=>[p.x,p.y]),fixedCurbs:race.fixedCurbsV1,movableCurbs:props.filter(o=>o.movable&&/curb|cordol|border|crumb/i.test(String(o.type||o.kind||''))).length};};`+src.slice(i);}return new vm.Script(src,{filename:file});});

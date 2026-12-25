@@ -1121,7 +1121,7 @@ window.TTRCareerMissionScene=()=>ttrVista3DWanted('career','colazione-turbo')?TT
 const ttrPalcoUsable=mode=>ttrPalcoReady&&ttrVista3DWanted(mode)&&!!window.TTRPalco3D?.pronto({trackId:selectedTrackId});
 const ttrAuthoredUsable=mode=>ttrVista3DWanted(mode)&&ttrPalcoPreparedTrack===selectedTrackId;
 function ttrPalcoLoad(){return ttrPalcoScript??=new Promise((resolve,reject)=>{const s=document.createElement('script');
- s.src='assets/palco3d/palco3d.js?v='+(document.querySelector('meta[name="ttr-palco3d"]')?.content||'rc30-controls-powerups');
+ s.src='assets/palco3d/palco3d.js?v='+(document.querySelector('meta[name="ttr-palco3d"]')?.content||'rc31-garage-grid');
  // A connection that hangs must not hold the race back: after twenty seconds it starts in 2D, and the next time it tries again.
  const no=why=>{clearTimeout(limit);s.remove();ttrPalcoScript=null;reject(Error('palco3d.js: '+why));},limit=setTimeout(no,20000,'timeout');
  s.onload=()=>{clearTimeout(limit);resolve(window.TTRPalco3D);};s.onerror=()=>no('error');document.head.append(s);});}
@@ -1554,7 +1554,7 @@ function inputFor(c){
  if(c.reverseRecovery>0){const recovery=K.reverseOnlyControl(c.speed,{...ctl,brake:true},c.profile.max,allowed);return {...recovery,pedal:!recovery.reverseActive,gas:false};}
  if(c.aiArcadeRecovery?.stage==='brake'&&allowed)return {...ctl,gas:false,brake:false,pedal:true,reverseActive:false,reverseDenied:false};
  // In a race seen in 3D the CPU at Hard has a driver of its own; where that has nothing to say the usual one goes on.
- const mine=race.regole3d?window.TTRPilota3D.guida(c,race,ctl):null;if(mine)return mine;
+ const mine=race.regole3d&&!race.garagePilot?window.TTRPilota3D.guida(c,race,ctl):null;if(mine)return mine;
  const factor=race.aiFactor||1,skill=factor>=1.1?1.08:factor>=.95?.94:((race.mode==='race'||race.mode==='elimination')&&!race.tutorial&&factor>=.9?.89:.81);
  if(circuitId==='desk-drift'){
   const technical=race.regole3d?window.TTRRegole3D.di(race,'pilota')(c,race,factor):window.TTRR45Desk.plan(c,D,factor);
@@ -2874,6 +2874,7 @@ function render(){if(race?.pendingAuthoredFallback){race.pendingAuthoredFallback
    // Genuine ramp-entry cars render ABOVE the ramp even before jump starts.
   const visibleProp=o=>{const pad=window.TTRCameraLab?.tilted?Math.max(145,(o.r||0)*2.5):145;return Math.abs(o.x-camX)<halfW+pad&&Math.abs(o.y-camY)<halfH+pad;};
   // The actual 3D road boundary remains visible and physical during a WebGL fallback.
+  if(race.garagePilot&&!race.palco3d){g.save();for(const o of race.regole3d.cancello)if(o.solid&&visibleProp(o)){g.fillStyle='#f0b52d';g.strokeStyle='#283544';g.lineWidth=2;g.beginPath();g.arc(o.x,o.y,o.r,0,Math.PI*2);g.fill();g.stroke();}g.restore();}
   if(race.regole3d&&!race.palco3d){const R=race.regole3d;g.save();g.fillStyle=isBox()?'#dca366':isDesk()?'#e1ba54':'#d49448';g.strokeStyle='#463125';g.lineWidth=1.5;for(let i=0;i<R.pezzi.length;i++){const [x,y]=R.pezzi[i];if(R.via[i]>race.time||!visibleProp({x,y,r:11}))continue;g.beginPath();g.arc(x,y,11,0,Math.PI*2);g.fill();g.stroke();}g.restore();}
   // Floor spills are decals below all four wheels, irrespective of their y-sort position.
    // Overflow goes UNDER the puddle shapes, preserving exposed cereal pieces.

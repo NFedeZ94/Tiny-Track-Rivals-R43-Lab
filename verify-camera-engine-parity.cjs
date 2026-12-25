@@ -4,7 +4,7 @@ const New=require(path.join(__dirname,'race/r45-palco-engine.cjs'));
 const Old=require(path.resolve(process.argv[2],'race/r45-palco-engine.cjs'));
 const factory=E=>E.makeFactory([new vm.Script('Math.random=(()=>{let s=81031;return ()=>((s=(Math.imul(s,1664525)+1013904223)|0)>>>0)/4294967296})()'),...E.loadScripts()]);
 let total=0;
-for(const track of New.TRACKS)for(const elimination of [false,true]){
+for(const track of Old.TRACKS)for(const elimination of [false,true]){
  const cfg={track,capacity:4,members:[{slot:0,car:0},{slot:1,car:1}],gridSlots:[2,0,3,1],elimination};
  const a=factory(Old)(cfg),b=factory(New)(cfg);let snapshots=0;
  function check(){assert.deepEqual(JSON.parse(JSON.stringify(b.state())),JSON.parse(JSON.stringify(a.state())),track+'/'+elimination+'/'+snapshots);snapshots++;total++}

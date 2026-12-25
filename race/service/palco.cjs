@@ -22,14 +22,17 @@ module.exports = function createPalco({ enabled, engine, log = console }) {
     !r.event?.rewarded &&
     !r.career &&
     engine.TRACKS.includes(r.track) &&
+    (r.track!=='garage-grid'||(!r.ranked&&!r.event)) &&
     r.players.size > 0 &&
     [...r.players.values()].every((p) => p.palco3d === engine.VERSION &&
+      (r.track!=='garage-grid'||p.palco3dGarage===1) &&
       (!r.elimination || p.palco3dElimination === 1) &&
       (!r.ranked || p.palco3dRanked === 1) &&
       (!r.event || p.palco3dEvent === 1));
 
   function start(r, config, usual) {
     r.palco3d = 0;
+    r.palco3dGarage = false;
     r.deskPowerV1 = false;
     r.clawSurfaceV1 = false;
     r.drivingV2 = false;
@@ -61,6 +64,7 @@ module.exports = function createPalco({ enabled, engine, log = console }) {
         r.clawSurfaceV1 = clawSurfaceV1;
         r.deskPowerV1 = deskPowerV1;
         r.palco3d = engine.VERSION;
+        r.palco3dGarage = r.track==='garage-grid';
         return sim;
       } catch (e) {
         log.error('[palco]', r.track, e);
@@ -69,7 +73,7 @@ module.exports = function createPalco({ enabled, engine, log = console }) {
   }
 
   return {
-    feature: () => ['power_balance_v1','turbo_spinta_v1','claw_range_v2','claw_pass_v1','claw_pass_v2','multi_pickup_v1','shield_v1','claw_charges_v1', ...(broken ? [] : ['palco3d_v' + engine.VERSION, 'palco3d_elimination_v1', 'palco3d_ranked_v1', 'palco3d_event_v1', 'palco3d_desk_powerups_v1', 'palco3d_claw_surface_v1', 'palco3d_overdrive_v1', 'palco3d_fixed_curbs_v1', 'palco3d_road_return_v1'])],
+    feature: () => ['power_balance_v1','turbo_spinta_v1','claw_range_v2','claw_pass_v1','claw_pass_v2','multi_pickup_v1','shield_v1','claw_charges_v1', ...(broken ? [] : ['palco3d_v' + engine.VERSION, 'palco3d_elimination_v1', 'palco3d_ranked_v1', 'palco3d_event_v1', 'palco3d_desk_powerups_v1', 'palco3d_claw_surface_v1', 'palco3d_overdrive_v1', 'palco3d_fixed_curbs_v1', 'palco3d_road_return_v1','palco3d_garage_r2'])],
     askedTurboSpinta: d => d.turboSpinta === 1 ? 1 : 0,
     askedPowerBalance: d => d.powerBalance === 1 ? 1 : 0,
     askedClawPass: d => d.clawPass === 2 ? 2 : d.clawPass === 1 ? 1 : 0,
@@ -78,6 +82,7 @@ module.exports = function createPalco({ enabled, engine, log = console }) {
     askedClawCharges: d => d.clawCharges === 1 ? 1 : 0,
     askedClawRange: d => d.clawRange === 2 ? 2 : 0,
     asked: (d) => (d.palco3d === engine.VERSION ? engine.VERSION : 0),
+    askedGarage:d => d.palco3d===engine.VERSION&&d.palco3dGarage===1?1:0,
     askedElimination: (d) => (d.palco3d === engine.VERSION && d.palco3dElimination === 1 ? 1 : 0),
     askedRanked: (d) => (d.palco3d === engine.VERSION && d.palco3dRanked === 1 ? 1 : 0),
     askedEvent: (d) => (d.palco3d === engine.VERSION && d.palco3dEvent === 1 ? 1 : 0),
@@ -86,7 +91,7 @@ module.exports = function createPalco({ enabled, engine, log = console }) {
     askedFixedCurbs: (d) => (d.palco3d === engine.VERSION && d.palco3dFixedCurbs === 1 ? 1 : 0),
     askedRoadReturn: (d) => (d.palco3d === engine.VERSION && d.palco3dRoadReturn === 1 ? 1 : 0),
     askedOverdrive: (d) => (d.palco3d === engine.VERSION && d.palco3dOverdrive === 1 ? 1 : 0),
-    told: (r) => ({...(r.powerBalanceV1?{powerBalanceV1:1}:{}), ...(r.turboSpintaV1?{turboSpintaV1:1}:{}), ...(r.clawRangeV2?{clawRangeV2:1}:{}), ...(r.clawPassV1?{clawPassV1:1}:{}), ...(r.clawPassV2?{clawPassV2:1}:{}), ...(r.multiPickupV1?{multiPickupV1:1}:{}), ...(r.shieldV1?{shieldV1:1}:{}), ...(r.clawChargesV1?{clawChargesV1:1}:{}), ...(r.palco3d ? { palco3d: r.palco3d, ...(r.deskPowerV1 ? {deskPowerV1:1} : {}), ...(r.clawSurfaceV1 ? {clawSurfaceV1:1} : {}), ...(r.drivingV2 ? {drivingV2:1} : {}), ...(r.fixedCurbsV1 ? {fixedCurbsV1:1} : {}), ...(r.roadReturnV1 ? {roadReturnV1:1} : {}) } : {})}),
+    told: (r) => ({...(r.powerBalanceV1?{powerBalanceV1:1}:{}), ...(r.turboSpintaV1?{turboSpintaV1:1}:{}), ...(r.clawRangeV2?{clawRangeV2:1}:{}), ...(r.clawPassV1?{clawPassV1:1}:{}), ...(r.clawPassV2?{clawPassV2:1}:{}), ...(r.multiPickupV1?{multiPickupV1:1}:{}), ...(r.shieldV1?{shieldV1:1}:{}), ...(r.clawChargesV1?{clawChargesV1:1}:{}), ...(r.palco3d ? { palco3d: r.palco3d, ...(r.palco3dGarage?{palco3dGarage:1}:{}), ...(r.deskPowerV1 ? {deskPowerV1:1} : {}), ...(r.clawSurfaceV1 ? {clawSurfaceV1:1} : {}), ...(r.drivingV2 ? {drivingV2:1} : {}), ...(r.fixedCurbsV1 ? {fixedCurbsV1:1} : {}), ...(r.roadReturnV1 ? {roadReturnV1:1} : {}) } : {})}),
     start
   };
 };

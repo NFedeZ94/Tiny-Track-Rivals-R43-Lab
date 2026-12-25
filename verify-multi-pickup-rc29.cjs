@@ -39,6 +39,7 @@ for(const [Engine,palco3d] of [[E2,false],[E3,true]])test('actual '+(palco3d?'3D
    assert(engine.state().pickups.every(c=>c===0));
    const other=embed(cfg);
    assert.equal(other.pickups.length,out.length);
+   if(palco3d&&track==='garage-grid'){const a=other.environmentEvents.defs,b=args.race.environmentEvents.defs;assert.equal(a.length,b.length);for(let n=0;n<a.length;n++){assert.deepEqual(Object.keys(a[n]).sort(),Object.keys(b[n]).sort());for(const k of Object.keys(a[n]))if(typeof a[n][k]==='number')assert(Math.abs(a[n][k]-b[n][k])<1e-8,k);else assert.equal(a[n][k],b[n][k]);}assert.deepEqual([...new Set(other.environmentEvents.defs.map(d=>d.kind))].sort(),['grease-spill','spring','tyre']);}
    for(const [i,p] of out.entries()){
      const q=other.pickups[i],k=args.K;
      for(const f of ['x','y','r','segment','phase'])assert(Math.abs(q[f]-p[f])<1e-8,track+' '+capacity+' '+i+' '+f);

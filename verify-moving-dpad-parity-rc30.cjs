@@ -9,7 +9,7 @@ let total=0,exact=0,cosmetic=0,shots=0;
 for(const file of ['engine.cjs','r45-palco-engine.cjs']){
  const New=require('./race/'+file),Old=require(path.resolve(old,'race',file));
  const nf=New.makeFactory([seed(),...New.loadScripts()]),of=Old.makeFactory([seed(),...Old.loadScripts()]);
- for(const track of New.TRACKS)for(const elimination of [false,true])for(const rc29 of [false,true]){
+ for(const track of Old.TRACKS)for(const elimination of [false,true])for(const rc29 of [false,true]){
   const cfg={track,capacity:4,members:[{slot:0,car:0},{slot:1,car:1}],gridSlots:[2,0,3,1],elimination,cpuDifficulty:'medium',multiPickupV1:rc29,shieldV1:rc29,clawChargesV1:rc29,powerBalanceV1:true,clawRangeV2:true,clawPassV1:true,deskPowerV1:track==='desk-drift',fixedCurbsV1:file==='r45-palco-engine.cjs',roadReturnV1:file==='r45-palco-engine.cjs',drivingV2:file==='r45-palco-engine.cjs'};
   const a=of(cfg),b=nf(cfg);let count=0;
   function check(){

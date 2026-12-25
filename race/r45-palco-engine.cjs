@@ -6,7 +6,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {browser}=require('./r45-pageless.cjs');
 const quicker=require('./r45-rc12-engine-patch.cjs');
-const SITE=path.join(__dirname,'../site'),TRACKS=['colazione-turbo','box-di-biliardo','desk-drift'],VERSION=1,INTRO=2.8;
+const SITE=path.join(__dirname,'../site'),TRACKS=['colazione-turbo','box-di-biliardo','desk-drift','garage-grid'],VERSION=1,INTRO=2.8;
 const CORE='06-game-legacy.js',VIEW={w:926,h:428};
 
 // Every change to a file of the site is exact: if the text is not there once and only once, the server says so and races in the usual way.

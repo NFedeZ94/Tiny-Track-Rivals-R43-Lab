@@ -2738,12 +2738,12 @@ function palcoAsk(d){
  const power=d.features?.includes('power_balance_v1')?{powerBalance:1,...(d.features.includes('claw_range_v2')?{clawRange:2}:{}),...(d.features.includes('claw_pass_v2')?{clawPass:2}:d.features.includes('claw_pass_v1')?{clawPass:1}:{}),...(d.features.includes('multi_pickup_v1')?{multiPickup:1}:{}),...(d.features.includes('shield_v1')?{shield:1}:{}),...(d.features.includes('claw_charges_v1')?{clawCharges:1}:{})}:{};
  if(power.powerBalance&&d.features?.includes('turbo_spinta_v1'))power.turboSpinta=1;
  if(!d.features?.includes('palco3d_v'+PALCO_V)||!palcoCan())return power;
- setTimeout(()=>{if(!race)palcoLoad().catch(()=>{});},1200);return {...power,palco3d:PALCO_V,...(d.features.includes('palco3d_elimination_v1')?{palco3dElimination:1}:{}),...(d.features.includes('palco3d_ranked_v1')?{palco3dRanked:1}:{}),...(d.features.includes('palco3d_event_v1')?{palco3dEvent:1}:{}),...(d.features.includes('palco3d_desk_powerups_v1')?{palco3dDeskPower:1}:{}),...(d.features.includes('palco3d_claw_surface_v1')?{palco3dClawSurface:1}:{}),...(d.features.includes('palco3d_overdrive_v1')?{palco3dOverdrive:1}:{}),...(d.features.includes('palco3d_fixed_curbs_v1')?{palco3dFixedCurbs:1}:{}),...(d.features.includes('palco3d_road_return_v1')?{palco3dRoadReturn:1}:{})};
+ setTimeout(()=>{if(!race)palcoLoad().catch(()=>{});},1200);return {...power,palco3d:PALCO_V,...(d.features.includes('palco3d_garage_r2')?{palco3dGarage:1}:{}),...(d.features.includes('palco3d_elimination_v1')?{palco3dElimination:1}:{}),...(d.features.includes('palco3d_ranked_v1')?{palco3dRanked:1}:{}),...(d.features.includes('palco3d_event_v1')?{palco3dEvent:1}:{}),...(d.features.includes('palco3d_desk_powerups_v1')?{palco3dDeskPower:1}:{}),...(d.features.includes('palco3d_claw_surface_v1')?{palco3dClawSurface:1}:{}),...(d.features.includes('palco3d_overdrive_v1')?{palco3dOverdrive:1}:{}),...(d.features.includes('palco3d_fixed_curbs_v1')?{palco3dFixedCurbs:1}:{}),...(d.features.includes('palco3d_road_return_v1')?{palco3dRoadReturn:1}:{})};
 }
 function palcoFetch(src,ready){return new Promise((resolve,reject)=>{const s=document.createElement('script'),limit=setTimeout(()=>no('timeout'),20000);
  const no=why=>{clearTimeout(limit);s.remove();reject(Error(src+': '+why));};s.src=src;s.onload=()=>{clearTimeout(limit);resolve(ready());};
  s.onerror=()=>no('error');document.head.append(s);});}
-const palcoLoad=()=>palcoScript??=palcoFetch('../assets/palco3d/palco3d.js?v=rc30-controls-powerups',()=>window.TTRPalco3D).catch(e=>{palcoScript=null;throw e;});
+const palcoLoad=()=>palcoScript??=palcoFetch('../assets/palco3d/palco3d.js?v=rc31-garage-grid',()=>window.TTRPalco3D).catch(e=>{palcoScript=null;throw e;});
 // Everything the race needs before the start. False: this phone draws the same race in 2D, on the same map.
 async function palcoPrepare(mode,models,step){
  palcoReady=false;if(!palcoWanted(mode)){window.TTRPalco3D?.smonta();return false;}
@@ -2776,6 +2776,7 @@ function palcoIn2D(){if(!race?.regole3d||race.palco3d)return;if(race.trackId==='
 // What the server holds solid and the 2D pictures do not have is shown as a plain disc: better a rough shape than a wall nobody sees.
 // The pictures of the desk have every object of the map already.
 function palcoDiscs(ctx,seen){
+ if(race.garagePilot){ctx.save();for(const o of [...window.TTRGaragePilot.curbs,...race.regole3d.cancello])if(o.solid&&seen(o)){ctx.fillStyle=o.type==='palco-cancello'?'#f0b52d':'#48535b';ctx.strokeStyle='#283544';ctx.lineWidth=2;ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,Math.PI*2);ctx.fill();ctx.stroke();}ctx.restore();}
  for(const o of props){if(!o.solid||!/^palco-(3d|cancello|pila)$/.test(o.type)||race.trackId==='desk-drift'&&o.type==='palco-3d'||!seen(o))continue;
   ctx.save();ctx.translate(o.x,o.y);ctx.fillStyle='rgba(19,26,51,.28)';ctx.beginPath();ctx.ellipse(o.r*.1,o.r*.2,o.r,o.r*.95,0,0,Math.PI*2);ctx.fill();
   ctx.fillStyle=o.type==='palco-cancello'?'#f2b33d':'#efe3cd';ctx.strokeStyle='#131a33';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,o.r,0,Math.PI*2);

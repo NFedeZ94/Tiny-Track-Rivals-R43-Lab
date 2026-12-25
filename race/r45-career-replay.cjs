@@ -8,7 +8,7 @@ const SITE=path.join(__dirname,'../site'),MAX_TICKS=54000,MAX_RUNS=20000,MAX_STR
 // The scene is part of the proof configuration, not a cosmetic selection.
 const CAREER_GATE_SCENE='palco-r4-gate-v2',CAREER_FIXED_SCENE='palco-r4-gate-v3',CAREER_3D_SCENES=new Set(['palco-r4',CAREER_GATE_SCENE,CAREER_FIXED_SCENE]),CAREER_3D_TRACKS=new Set(['colazione-turbo','box-di-biliardo','desk-drift']);
 const isCareer3DScene=scene=>CAREER_3D_SCENES.has(scene);
-const validCareerScene=(scene,track)=>scene===undefined||isCareer3DScene(scene)&&CAREER_3D_TRACKS.has(track);
+const validCareerScene=(scene,track)=>scene===undefined||track==='garage-grid'&&scene===CAREER_FIXED_SCENE||isCareer3DScene(scene)&&CAREER_3D_TRACKS.has(track);
 // The same words as in the page: the fixed camera decides how much track an elimination screen shows.
 const CAMERA='const angle=70;window.TTRCameraLab=Object.freeze({angle,tilted:true,factor:Math.sin(angle*Math.PI/180),'
  +'heightFactor:Math.cos(angle*Math.PI/180),offline:true});';

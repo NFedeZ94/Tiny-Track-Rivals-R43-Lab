@@ -7,6 +7,7 @@ const {traceReview}=require('./r45-automation-review.cjs');
 const quicker=require('./r45-rc12-engine-patch.cjs');
 const VERSION='r45-trial-palco-r4-v1',FIXED_VERSION='r45-trial-palco-r4-v2',SITE=path.join(__dirname,'../site');
 const TRACKS=['colazione-turbo','box-di-biliardo','desk-drift'];
+const validScene=(track,version)=>TRACKS.includes(track)||track==='garage-grid'&&version===FIXED_VERSION;
 const seedFor=(track,car,version=VERSION)=>crypto.createHash('sha256').update(JSON.stringify([version,track,car])).digest().readUInt32LE(0);
 const read=name=>fs.readFileSync(path.join(SITE,name),'utf8');
 let compiled;
@@ -19,7 +20,7 @@ function scripts(){
  return compiled=[load(all[0]),new vm.Script(names),new vm.Script(CAMERA),...all.slice(1,end+1).map(load)];
 }
 function open(track,car,view={w:926,h:428},version=VERSION){
- if(![VERSION,FIXED_VERSION].includes(version)||!TRACKS.includes(track)||typeof car!=='string')return null;
+ if(![VERSION,FIXED_VERSION].includes(version)||!validScene(track,version)||typeof car!=='string')return null;
  const page=browser(view);page.TTR_PAGELESS=true;
  for(const s of scripts())s.runInContext(page,{timeout:20000});
  const engine=page.TTRTrialReplay;
@@ -27,7 +28,7 @@ function open(track,car,view={w:926,h:428},version=VERSION){
  return {page,race:engine.race,run:engine.run,result:()=>JSON.parse(JSON.stringify(engine.race().trialSession.result()))};
 }
 function verify({track,car,version,trace}={}){
- if(![VERSION,FIXED_VERSION].includes(version)||!TRACKS.includes(track)||!validRuns(trace))return {valid:false,reason:'invalid_input'};
+ if(![VERSION,FIXED_VERSION].includes(version)||!validScene(track,version)||!validRuns(trace))return {valid:false,reason:'invalid_input'};
  const game=open(track,car,undefined,version);if(!game)return {valid:false,reason:'invalid_car'};
  const {ticks,over}=game.run(trace),result=game.result();
  if(over||!result||result.laps.length!==3||!Number.isFinite(result.total)||result.total<=0||result.total>600||!result.ghost)return {valid:false,reason:over?'trailing_input':'unfinished',ticks};
