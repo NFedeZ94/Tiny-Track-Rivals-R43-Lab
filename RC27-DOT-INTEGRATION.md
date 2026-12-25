@@ -1,0 +1,11 @@
+# RC27 final candidate verification
+
+Base RC26 ab927dad20e8deb915174aa1c9431a9943d31534. Normal branch keeps genuine ownership rules. The separately published descendant all-cars-test permits temporary use of the 20 active vehicles, private practice only, without modifying real profile unlocks.
+
+- 45 combined Node22 tests: claw physical pass (2D/3D), acquisition/release thresholds, previous protection/negotiation, actual binary room/old-peer and resume cases, elimination projection, camera intro.
+- 12 integrated Career/proof Node22 tests: three full dynamic Career races, **all three actual input-only traces independently replayed and compared by the new server contract**, matching scene, cloud medal evaluation, real legacy Desk Career and 3D trial proofs, 13 SQLite routing/settlement fixture cases, mission criteria and translations. Colazione place1/5 pickups/0 turbo/0 respawns/0 failure/pass rows 0,1,1 all three medals. Desk and Box actual full finish, not a mastery victory; the criteria themselves tested with separate accepted/rejected fixtures. Legacy palco-r4 and 2D replay rules preserved. Gate triggers use leader progress, so a trailing car can see it open while still ending its own first lap.
+- 3 final exact visual/cached manifest checks: 811 unchanged entry paths, no extra runtime model assets. 
+- 660 actual no-opt ordinary deterministic snapshots against immutable RC26 matched before Career-only integration (132 3D, 528 frozen 2D); no ordinary gameplay changes after that except labels/cache.
+- Actual local Chromium official loading + launch-button handler: all three 3D elimination tracks at 568×320, 48 degrees, same judged ground bounds, no renderer/page errors. Direct WebGL rendering all three. No actual phone or full human race this turn.
+- Final temporary test descendant: 29 tests passed (all 20 choices on authenticated private 2D and 3D elimination, public refusal, normal ownership fallback, integrated claw/camera/missions and manifest); prior actual isolated browser live gateway 20/20 collection and Neon private race with only four genuinely owned, profile unchanged, seven mutation API endpoints refused. Test history and local progression separate.
+- Rollback: switch Altare manually to normal RC26 or normal RC27 to leave all-cars test; no user database migration or reset. No automated production deploy.
