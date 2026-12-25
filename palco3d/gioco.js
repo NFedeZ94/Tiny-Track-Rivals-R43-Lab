@@ -4,7 +4,8 @@
 import { creaPalco } from './motore/palco.js'; import { scarica } from './motore/auto.js'; import { creaStato } from './motore/stato.js'; import {
   colazione } from './colazione-turbo/circuito.js';
   import { biliardo } from './box-di-biliardo/circuito.js'; import { scrivania } from './desk-drift/circuito.js';
-const CIRCUITI = { 'colazione-turbo': colazione, 'box-di-biliardo': biliardo, 'desk-drift': scrivania };
+  import { bagno } from './bagno-sprint/circuito.js';
+const CIRCUITI = { 'colazione-turbo': colazione, 'box-di-biliardo': biliardo, 'desk-drift': scrivania, 'bagno-sprint': bagno };
 let palco = null, stato = null, tela = null, gara = null, qui = null, perso = false, ultimo = 0;
 const M = { avvii: 0, caricamentoMs: 0, tappe: null, scorta: 0, errore: null, perdite: 0 }, vuote = () => ({
   quadri: 0, secondi: 0, lenti: 0, lentissimi: 0, scala: new Array(12).fill(0), cambi: [], chiamate: 0, triangoli: 0, disegnoMs: 0 });

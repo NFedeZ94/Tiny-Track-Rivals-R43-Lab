@@ -4,12 +4,15 @@ const radice = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..
 const gioco = f => vm.runInThisContext(fs.readFileSync(path.join(radice, f), 'utf8'), { filename: f });
 gioco('src/shared/core/engine+main+r22d/01-core.js'); gioco('src/shared/tracks/engine+main+r22d/15-box-biliardo-track.js');
 gioco('src/client/main/tracks/16c-desk-drift-s31.js');
+for (const f of ['tracks/engine+main+r22d/17-bagno-sprint-track.js', 'core/engine+main+r22d/17b-bagno-sprint-rules.js']) gioco('src/shared/' + f);
+gioco('src/client/main/tracks/17c-bagno-sprint-g41.js');
 const px = v => Math.round(v * 45), n2 = v => Math.round(v * 100), tondi = l => l.map(o => [px(o.x), px(o.z), px(o.r)]);
 const righe = l => { const o = []; let r = ''; for (const q of l) { const s = `[${q.join(',')}],`; if ((r + s).length > 150) { o.push(r); r = ''; } r += s; }
   o.push(r.replace(/,$/, '')); return o.join('\n  '); };
 const { posaCordoli } = await import('../colazione-turbo/cordoli.js'), { OSTACOLI, MURO, PONTE, SPICCHIO } = await import('../colazione-turbo/pista.js');
 const biliardo = await import('../box-di-biliardo/cordoli.js'), { COLPO, PILA } = await import('../box-di-biliardo/pista.js'), r = 40 / 45;
 const scrivania = await import('../desk-drift/cordoli.js'), S = await import('../desk-drift/pista.js'), { CORICATO } = await import('../desk-drift/matite.js');
+const bagno = await import('../bagno-sprint/cordoli.js'), B = await import('../bagno-sprint/pista.js');
 const giro = (n, f) => Array.from({ length: n }, (_, i) => f(i / n * Math.PI * 2 - Math.PI)), punti = l => `[${righe(l.map(([x, z]) => [px(x), px(z)]))}]`;
 const cento = (q, k) => Math.round(q.filter(o => o[k]).length / q.length * 100);
 const CIRCUITI = [{ id: 'colazione-turbo', file: '70a-cordoli-colazione.js', nome: 'Colazione Turbo', pezzi: posaCordoli().pezzi, cancello: MURO,
@@ -24,7 +27,16 @@ const CIRCUITI = [{ id: 'colazione-turbo', file: '70a-cordoli-colazione.js', nom
     bordo: punti(S.PIANO), lago: punti(giro(48, a => { const q = S.rivaLago(a); return [S.LAGO.x + Math.cos(a) * q, S.LAGO.z + Math.sin(a) * q]; })),
     righello: `[${['x0', 'x1', 'z', 'mezza', 'alto', 'salita'].map(k => +(S.PONTE[k] * 45).toFixed(1)).join(',')}]`,
     rampa: `[${[S.PONTE.largo, S.PONTE.salita + S.PONTE.sede].map(v => +(v * 45).toFixed(1)).join(',')}]` },
-  nota: q => `${cento(q, 'graffetta')} graffette su cento` }];
+  nota: q => `${cento(q, 'graffetta')} graffette su cento` },
+ // Il bagno: il ripiano, l'acqua, da dove a dove si vede la schiuma e fin dove poggia sulla ceramica (frazioni della scorciatoia), lo spazzolino a fette
+ // [punto per mille, mezza larghezza, altezza], fin dove arrivano le guide della rampa.
+ { id: 'bagno-sprint', file: '70a-cordoli-bagno.js', nome: 'Bagno Sprint', pezzi: bagno.posaCordoli().pezzi, cancello: B.SBARRA, oggetti: B.OGGETTI,
+  altro: { pila: `[${px(B.VASO.x)},${px(B.VASO.z)},${px(B.VASO.r)}]`, resta: `[${px(B.CORICATO.x)},${px(B.CORICATO.z)},${px(B.CORICATO.r)}]`,
+    piano: `[${[B.PIANO.x0, B.PIANO.z0, B.PIANO.x1, B.PIANO.z1].map(px).join(',')}]`, acqua: `[${[B.ACQUA.x, B.ACQUA.z, B.ACQUA.r].map(px).join(',')}]`,
+    schiuma: `[${[B.CAPI[0], ...B.RIVE, B.CAPI[1]].map(v => +v.toFixed(3)).join(',')}]`, guide: B.SPAZZOLA.stretta,
+    spazzolino: `[${righe(Array.from({ length: 45 }, (_, i) => { const u = i < 23 ? B.lerp(B.SPAZZOLA.entra, .14, i / 22) : B.lerp(.14, 1, (i - 22) / 22);
+      return [Math.round(u * 1000), +(B.mezzaSpazzola(u) * 45).toFixed(1), +(B.altaSpazzola(u) * 45).toFixed(1)]; }))}]` },
+  nota: q => `${cento(q, 'sapone')} bolle su cento` }];
 let storto = false;
 for (const { id, file, nome, pezzi, cancello, oggetti, altro, nota } of CIRCUITI) {
  const porta = pezzi.flatMap((o, i) => o.porta ? [i] : []), testo = `/* Generato da palco3d/strumenti/cordoli.mjs: non modificare a mano.

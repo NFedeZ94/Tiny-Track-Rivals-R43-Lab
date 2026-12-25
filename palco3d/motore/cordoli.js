@@ -9,10 +9,11 @@ export function appoggia(W, stampo, materiale, lista, ombra = true) {
  lista.forEach((o, i) => { Object.assign(o, { m, i, s: o.s || 1, rx: o.rx || 0, ry: o.ry || 0, rz: o.rz || 0, t: -1, volo: null }); posa(o);
    m.setColorAt(i, c.set(o.c || '#ffffff').multiplyScalar(o.k || 1)); }); W.S.add(m); return lista;
 }
-// `forme[tipo]()` = stampo; `polvere` = colore delle schegge quando un pezzo viene scavalcato.
-export function cordoli(W, pezzi, forme, materiale, polvere) {
- W.mossi = new Set(); W.sponde = pezzi; W.polvere = polvere; W.portaAperta = false;
- for (const tipo of new Set(pezzi.map(o => o.tipo))) appoggia(W, forme[tipo](), materiale, pezzi.filter(o => o.tipo === tipo));
+// `forme[tipo]()` = stampo; `materiale` = uno per tutti, o uno per tipo; `polvere` = colore delle schegge quando un pezzo viene scavalcato.
+// `scoppia(o)` = il pezzo è una bolla: chi lo scavalca lo fa scoppiare invece di farlo volare via, e non fa ombra.
+export function cordoli(W, pezzi, forme, materiale, polvere, scoppia = () => false) {
+ W.mossi = new Set(); W.sponde = pezzi; W.polvere = polvere; W.portaAperta = false; for (const o of pezzi) o.scoppia = scoppia(o);
+ for (const tipo of new Set(pezzi.map(o => o.tipo))) { const l = pezzi.filter(o => o.tipo === tipo); appoggia(W, forme[tipo](), materiale[tipo] ?? materiale, l, !l[0].scoppia); }
 }
 const lancia = (W, o, vx, vy, vz) => { Object.assign(o, { volo: 0, dx: 0, dy: .05, dz: 0, vx, vz, vy, g: 0 }); W.mossi.add(o); };
 // I colpi arrivano dalla regola di gara. Dopo sei secondi, gli stessi della regola, il pezzo torna al suo posto.
@@ -32,7 +33,7 @@ export function cordoliVivi(W, g, dt, app) {
    if (o.dy > 0 || o.vy > 0) { o.vy -= 17 * dt; o.dy += o.vy * dt; if (o.dy <= 0) { o.dy = 0; o.vy = o.vy < -1.6 ? -o.vy * .36 : 0; o.vx *= .55;
      o.vz *= .55; } } else { const a = Math.exp(-dt * 5); o.vx *= a; o.vz *= a; }
    o.dx += o.vx * dt; o.dz += o.vz * dt; o.g += Math.hypot(o.vx, o.vz) * dt * 3;
-     posa(o, o.dx, o.dy, o.dz, o.g, Math.max(0, Math.min(1, (2.1 - o.volo) * 3))); continue; }
+     posa(o, o.dx, o.dy, o.dz, o.g, o.scoppia ? 0 : Math.max(0, Math.min(1, (2.1 - o.volo) * 3))); continue; }
   o.t += dt * 2.8; if (o.t >= 1) { o.t = -1; posa(o); W.mossi.delete(o); continue; } const k = Math.sin(Math.PI * o.t) * o.f;
     posa(o, o.nx * .17 * k, .34 * k, o.nz * .17 * k, Math.sin(o.t * 13) * (1 - o.t) * o.f * .4);
  }
