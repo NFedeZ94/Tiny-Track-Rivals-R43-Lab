@@ -1,0 +1,534 @@
+{
+  "test": "synthetic eight-car same-seed RC29 rules comparison (before final presentation-only mode fixes)",
+  "seed": 42,
+  "runs": [
+    {
+      "track": "colazione-turbo",
+      "enabled": false,
+      "finished": true,
+      "rankedFinish": 8,
+      "time": 70.68333333333061,
+      "shieldBlocks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "boxes": 2,
+      "cpuPickups": [
+        2,
+        3,
+        3,
+        2,
+        1,
+        4,
+        2
+      ],
+      "cpuUsed": [
+        1,
+        2,
+        2,
+        1,
+        1,
+        3,
+        2
+      ],
+      "playerPickups": 5,
+      "recoveries": 0,
+      "coverage": [
+        {
+          "round": 0,
+          "lap": 1,
+          "counts": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0
+          ],
+          "unique": 5,
+          "participants": 8
+        },
+        {
+          "round": 0,
+          "lap": 2,
+          "counts": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "unique": 8,
+          "participants": 8
+        },
+        {
+          "round": 0,
+          "lap": 3,
+          "counts": [
+            2,
+            1,
+            1,
+            1,
+            0,
+            0,
+            2,
+            1
+          ],
+          "unique": 6,
+          "participants": 8
+        }
+      ]
+    },
+    {
+      "track": "colazione-turbo",
+      "enabled": true,
+      "finished": true,
+      "rankedFinish": 8,
+      "time": 65.08333333333093,
+      "shieldBlocks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "boxes": 6,
+      "cpuPickups": [
+        3,
+        3,
+        3,
+        1,
+        1,
+        2,
+        2
+      ],
+      "cpuUsed": [
+        5,
+        3,
+        3,
+        0,
+        0,
+        3,
+        0
+      ],
+      "playerPickups": 5,
+      "recoveries": 0,
+      "coverage": [
+        {
+          "round": 0,
+          "lap": 1,
+          "counts": [
+            2,
+            0,
+            2,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "unique": 4,
+          "participants": 8
+        },
+        {
+          "round": 0,
+          "lap": 2,
+          "counts": [
+            1,
+            2,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          "unique": 5,
+          "participants": 8
+        },
+        {
+          "round": 0,
+          "lap": 3,
+          "counts": [
+            2,
+            1,
+            1,
+            2,
+            0,
+            0,
+            1,
+            1
+          ],
+          "unique": 6,
+          "participants": 8
+        }
+      ]
+    },
+    {
+      "track": "box-di-biliardo",
+      "enabled": false,
+      "finished": true,
+      "rankedFinish": 7,
+      "time": 76.53333333333028,
+      "shieldBlocks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "boxes": 3,
+      "cpuPickups": [
+        3,
+        3,
+        2,
+        5,
+        3,
+        4,
+        6
+      ],
+      "cpuUsed": [
+        2,
+        2,
+        1,
+        4,
+        3,
+        3,
+        6
+      ],
+      "playerPickups": 6,
+      "recoveries": 1,
+      "coverage": [
+        {
+          "round": 0,
+          "lap": 1,
+          "counts": [
+            2,
+            1,
+            1,
+            2,
+            3,
+            0,
+            1,
+            2
+          ],
+          "unique": 7,
+          "participants": 8
+        },
+        {
+          "round": 0,
+          "lap": 2,
+          "counts": [
+            2,
+            1,
+            1,
+            0,
+            0,
+            2,
+            2,
+            2
+          ],
+          "unique": 6,
+          "participants": 8
+        },
+        {
+          "round": 0,
+          "lap": 3,
+          "counts": [
+            2,
+            1,
+            1,
+            0,
+            2,
+            1,
+            1,
+            2
+          ],
+          "unique": 7,
+          "participants": 8
+        }
+      ]
+    },
+    {
+      "track": "box-di-biliardo",
+      "enabled": true,
+      "finished": true,
+      "rankedFinish": 8,
+      "time": 76.28333333333029,
+      "shieldBlocks": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "boxes": 9,
+      "cpuPickups": [
+        4,
+        3,
+        1,
+        2,
+        3,
+        3,
+        1
+      ],
+      "cpuUsed": [
+        1,
+        3,
+        1,
+        2,
+        3,
+        2,
+        0
+      ],
+      "playerPickups": 8,
+      "recoveries": 0,
+      "coverage": [
+        {
+          "round": 0,
+          "lap": 1,
+          "counts": [
+            3,
+            3,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "unique": 3,
+          "participants": 8
+        },
+        {
+          "round": 0,
+          "lap": 2,
+          "counts": [
+            3,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            0
+          ],
+          "unique": 5,
+          "participants": 8
+        },
+        {
+          "round": 0,
+          "lap": 3,
+          "counts": [
+            2,
+            0,
+            3,
+            0,
+            1,
+            2,
+            2,
+            1
+          ],
+          "unique": 6,
+          "participants": 8
+        }
+      ]
+    },
+    {
+      "track": "desk-drift",
+      "enabled": false,
+      "finished": true,
+      "rankedFinish": 8,
+      "time": 113.19999999999486,
+      "shieldBlocks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "boxes": 4,
+      "cpuPickups": [
+        9,
+        3,
+        2,
+        1,
+        6,
+        6,
+        7
+      ],
+      "cpuUsed": [
+        8,
+        2,
+        1,
+        0,
+        6,
+        6,
+        7
+      ],
+      "playerPickups": 9,
+      "recoveries": 0,
+      "coverage": [
+        {
+          "round": 0,
+          "lap": 1,
+          "counts": [
+            2,
+            3,
+            2,
+            2,
+            1,
+            1,
+            2,
+            3
+          ],
+          "unique": 8,
+          "participants": 8
+        },
+        {
+          "round": 0,
+          "lap": 2,
+          "counts": [
+            3,
+            2,
+            0,
+            0,
+            0,
+            3,
+            2,
+            4
+          ],
+          "unique": 5,
+          "participants": 8
+        },
+        {
+          "round": 0,
+          "lap": 3,
+          "counts": [
+            4,
+            4,
+            1,
+            0,
+            0,
+            2,
+            2,
+            0
+          ],
+          "unique": 5,
+          "participants": 8
+        }
+      ]
+    },
+    {
+      "track": "desk-drift",
+      "enabled": true,
+      "finished": true,
+      "rankedFinish": 7,
+      "time": 107.34999999999519,
+      "shieldBlocks": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "boxes": 12,
+      "cpuPickups": [
+        1,
+        7,
+        3,
+        5,
+        6,
+        4,
+        4
+      ],
+      "cpuUsed": [
+        0,
+        6,
+        3,
+        5,
+        7,
+        7,
+        7
+      ],
+      "playerPickups": 7,
+      "recoveries": 0,
+      "coverage": [
+        {
+          "round": 0,
+          "lap": 1,
+          "counts": [
+            3,
+            1,
+            1,
+            1,
+            1,
+            3,
+            1,
+            0
+          ],
+          "unique": 7,
+          "participants": 8
+        },
+        {
+          "round": 0,
+          "lap": 2,
+          "counts": [
+            2,
+            0,
+            1,
+            2,
+            2,
+            3,
+            2,
+            2
+          ],
+          "unique": 7,
+          "participants": 8
+        },
+        {
+          "round": 0,
+          "lap": 3,
+          "counts": [
+            2,
+            0,
+            5,
+            0,
+            2,
+            0,
+            1,
+            2
+          ],
+          "unique": 5,
+          "participants": 8
+        }
+      ]
+    }
+  ]
+}
