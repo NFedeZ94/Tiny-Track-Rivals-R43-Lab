@@ -28,7 +28,7 @@ function saveTouch(change){try{store.setItem(TTRSteering.KEY,TTRSteering.patch(t
  window.dispatchEvent(new Event('ttr-touch-controls'));}
 function touchSetting(){const label=window.TTRI18N.ui("Sterzo touch");let e=E('label',null,'r28-setting'),sel=E('select');e.append(E('span',label));
  sel.setAttribute('aria-label',label);sel.id='r28TouchSteering';
- for(const [val,txt] of [['fixed',"D-pad · fisso"],['arrows',"Frecce · solo offline"]]){
+ for(const [val,txt] of [['follow',"D-pad · segue il dito"],['arrows',"Frecce · solo offline"]]){
   let o=E('option',window.TTRI18N.ui(txt));o.value=val;sel.append(o);}
  const now=TTRSteering.prefs(touchRaw());sel.value=now.steering==='arrows'?'arrows':now.pad;
  sel.onchange=()=>saveTouch(sel.value==='arrows'?{steering:'arrows'}:{steering:'dpad',pad:sel.value});e.append(sel);return e;}

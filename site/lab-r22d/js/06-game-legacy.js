@@ -2384,7 +2384,7 @@ function bindControl(id,key){const b=$(id);if(!b)return;
  b.addEventListener('contextmenu',e=>e.preventDefault());
 }
 for(const [id,key] of [['left','left'],['right','right'],['brake','brake']])bindControl(id,key);
-// RC25: fixed-position proportional D-pad; the arrows remain an offline choice.
+// RC30: restore the R3 moving proportional D-pad; the arrows remain an offline choice.
 // It holds the same 'left'/'right' owners as the arrows, plus an amount. Rules and saved choice are in js/touch-steering.js.
 const ttrDpadTouches=new Map(),ttrDpadPointers=new Map();
 function ttrTouchPrefs(){let raw=null;try{raw=localStorage.getItem(TTRSteering.KEY);}catch(_){}
@@ -2394,26 +2394,27 @@ function ttrDpadShow(steer,dx=0,c=null){const pad=$('dpad');if(!pad)return;
  pad.classList.toggle('left',steer<0);pad.classList.toggle('right',steer>0);pad.classList.toggle('on',!!c);
  for(const [side,much] of [['.l',Math.max(0,-steer)],['.r',Math.max(0,steer)]])
   pad.querySelector(side).style.fill=much?`rgb(255,${Math.round(255-35*much)},${Math.round(255-189*much)})`:'';
- pad.style.translate='';
+ pad.style.translate=c?.home?`${(c.cx-c.home.cx).toFixed(1)}px ${(c.cy-c.home.cy).toFixed(1)}px`:'';
  const end=TTRSteering.TRAVEL,at=c?Math.max(-end,Math.min(end,dx/c.width))*pad.offsetWidth:0;
  pad.querySelector('.ttr-dpad-knob').style.transform=at?`translateX(${at}px)`:'';}
 // Only the horizontal offset counts; 'dpad' is a neutral owner.
-function ttrDpadMove(owners,id,x,c,y){const old=owners.get(id),now=old==='left'?-ttrAmount:old==='right'?ttrAmount:0;
+function ttrDpadMove(owners,id,x,c,y){TTRSteering.follow(c,x,y,c.area);const old=owners.get(id),now=old==='left'?-ttrAmount:old==='right'?ttrAmount:0;
  const steer=TTRSteering.level(x-c.cx,c.width,now),key=steer>0?'right':steer<0?'left':'dpad';
  if(steer!==now||key!==old){ttrAmount=Math.abs(steer)||1;owners.set(id,key);refreshControls();}
  ttrDpadShow(steer,x-c.cx,c);}
 function ttrDpadRelease(map,ids){let mine=false;for(const id of ids)mine=map.delete(id)||mine;
  if(mine&&!ttrDpadTouches.size&&!ttrDpadPointers.size){ttrAmount=1;ttrDpadShow(0);refreshControls();}}
 function bindDpad(){const b=$('dpad');if(!b)return;b.setAttribute('draggable','false');
- // The pad position is fixed by responsive CSS. Only the thumb displacement changes.
- const centre=()=>{b.classList.add('on');b.style.translate='';const r=b.getBoundingClientRect();
-  return {cx:r.left+r.width/2,cy:r.top+r.height/2,width:r.width};};
+ // Measure the responsive home before landing under the thumb. While held, translation is immediate.
+ const centre=(x,y)=>{b.classList.add('on');b.style.translate='none';const r=b.getBoundingClientRect();
+  const home={cx:r.left+r.width/2,cy:r.top+r.height/2,width:r.width};
+  const area=TTRSteering.area(r.width,{width:innerWidth,height:innerHeight});return {...TTRSteering.land(home,x,y,area),home,area};};
  const take=(positions,owners,id,x,y)=>{
   // Exactly one steering contact across both device types. Brake/use owners are independent.
   for(const old of ttrDpadTouches.keys())ttrTouchOwners.delete(old);
   for(const old of ttrDpadPointers.keys())ttrPointerOwners.delete(old);
   ttrDpadTouches.clear();ttrDpadPointers.clear();ttrAmount=1;
-  const c=centre();positions.set(id,c);ttrDpadMove(owners,id,x,c,y);
+  const c=centre(x,y);positions.set(id,c);ttrDpadMove(owners,id,x,c,y);
  };
  b.addEventListener('touchstart',e=>{e.preventDefault();for(const t of e.changedTouches)
   take(ttrDpadTouches,ttrTouchOwners,t.identifier,t.clientX,t.clientY);},{passive:false});
@@ -2431,9 +2432,10 @@ function bindDpad(){const b=$('dpad');if(!b)return;b.setAttribute('draggable','f
 const TTR_DPAD_CSS=['#controls #dpad{display:none}#controls[data-steer="dpad"] #dpad{display:block}',
  '#controls[data-steer="dpad"] #left,#controls[data-steer="dpad"] #right{display:none!important}',
  '#controls .ttr-dpad{position:relative;box-sizing:border-box;width:clamp(132px,19vw,168px);height:clamp(132px,19vw,168px);border-radius:50%;',
- 'pointer-events:auto;touch-action:none;background:rgba(15,32,49,.1);border:1px solid rgba(255,255,255,.27);transition:none}',
- // The thumb may land a little outside the fixed ring.
+ 'pointer-events:auto;touch-action:none;background:rgba(15,32,49,.1);border:1px solid rgba(255,255,255,.27);transition:translate .16s ease-out}',
+ // Land in the lower-left expanded area, as in the original R3 moving pad.
  '#controls .ttr-dpad::before{content:"";position:absolute;inset:-26px;border-radius:50%}',
+ '#controls[data-pad="follow"] .ttr-dpad::before{inset:-34vh -17vw -22vh -16vw;border-radius:0}',
  '#controls .ttr-dpad.on{background:rgba(235,245,255,.23);border-color:rgba(255,255,255,.72);transition:none}',
  // Above the knob, so the lit arrow shows at full lock too.
  '#controls .ttr-dpad-arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}',
@@ -2457,7 +2459,7 @@ function applyTouchPrefs(){const p=ttrTouchPrefs(),c=$('controls');if(c)c.datase
 // Called when a race starts: a competitive race shows the D-pad whatever the offline choice. The first time a note beside it says how it works.
 function ttrRaceControls(){applyTouchPrefs();if(race.tutorial||$('controls').dataset.steer!=='dpad'||!matchMedia('(pointer:coarse)').matches)return;
  try{if(localStorage.getItem('ttr_dpad_hint_v2'))return;localStorage.setItem('ttr_dpad_hint_v2','1');}catch(_){return;}
- const how=I18N.ui("Più sposti il pollice, più l’auto sterza."),pad=$('dpad'),
+ const how=I18N.ui("Il D-pad segue il dito: appoggia il pollice dove vuoi. Più lo sposti, più l’auto sterza."),pad=$('dpad'),
    arrows=I18N.ui("Preferisci le frecce? Sono in PREFERENZE.");
  pad.dataset.hint=race.competitive?how:how+' '+arrows;setTimeout(()=>{delete pad.dataset.hint;},7000);}
 // How the player steered, for the race reports: seconds at full lock, partial and straight, and changes of side.
