@@ -136,7 +136,7 @@ function drawVehicle(ctx,car,clock){
   if(!newArt){const [l,w]=car.profile.id==='polvere'&&car.physicsModern===false?[1,1]:window.TTRSizing.factors(car.profile.id);ctx.drawImage(art,-size*w/2,-size*l/2,size*w,size*l);}
   // RC29: the held claw sits on the nose and follows all vehicle lift/rotation.
   // The extended cable keeps its existing renderer while an attack is active.
-  if(!mini&&car.item==='claw'&&car.clawCharges>0&&!(car.claw>0)&&!car.eliminated&&!(car.boxTransit>0)){
+  if(!mini&&car.item==='claw'&&car.clawCharges>0&&!car.clawVisualActive&&!(car.claw>0)&&!car.eliminated&&!(car.boxTransit>0)){
     ctx.save();ctx.translate(0,-(newArt?shadowL:size*.43)+1);
     ctx.scale(Math.max(.78,Math.min(1.15,shadowW/18)),1);
     ctx.lineJoin='round';ctx.lineCap='round';ctx.fillStyle='#ffcb48';ctx.strokeStyle='#21334a';ctx.lineWidth=1.8;

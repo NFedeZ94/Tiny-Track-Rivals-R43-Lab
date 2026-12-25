@@ -1,8 +1,18 @@
 /* Tiny Track Rivals — fase 6.3. Effetti grafici estratti dal legacy senza cambiare gli algoritmi. */
 (()=>{'use strict';
-function drawClawCable(ctx,user,target,clock){
+function drawClawCable(ctx,user,target,clock,reach=1){
  const angle=Math.atan2(target.y-user.y,target.x-user.x),fx=Math.cos(angle),fy=Math.sin(angle);
  const sx=user.x+fx*24,sy=user.y+fy*24,tx=target.x-fx*15,ty=target.y-fy*15;
+ const k=Math.max(0,Math.min(1,reach));
+ drawClawLine(ctx,sx,sy,sx+(tx-sx)*k,sy+(ty-sy)*k,angle,clock);
+}
+function drawClawShot(ctx,user,shot,clock){
+ const a=user.a+shot.bearing,fx=Math.cos(a),fy=Math.sin(a);
+ const front=Math.max(12,(user.length||45)*.5),d=front+Math.max(0,shot.distance-front)*shot.reach;
+ // The pincer moves from the bumper outwards and retracts back into the nose.
+ drawClawLine(ctx,user.x+fx*front,user.y+fy*front,user.x+fx*d,user.y+fy*d,a,clock);
+}
+function drawClawLine(ctx,sx,sy,tx,ty,angle,clock){
  ctx.save();ctx.lineCap='round';
  ctx.strokeStyle='#142331';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(tx,ty);ctx.stroke();
  ctx.strokeStyle='#d1e3ec';ctx.lineWidth=3;ctx.setLineDash([7,5]);ctx.lineDashOffset=-clock*37;
@@ -52,5 +62,5 @@ function renderEffect(ctx,e,clamp){ctx.save();const life=clamp(e.t/e.ttl,0,1);
    ctx.restore();return;
  }
  if(e.kind==='poof'){const p=1-life;ctx.globalAlpha=.48*life;for(let i=0;i<6;i++){const ang=i*(Math.PI/3)+p*1.6;ctx.fillStyle=i<3?'rgba(240,242,245,.8)':'rgba(201,176,144,.45)';ctx.beginPath();ctx.arc(e.x+Math.cos(ang)*(12+p*26),e.y+Math.sin(ang*.8)*(10+p*18),8+i+p*7,0,Math.PI*2);ctx.fill();}ctx.restore();return;}ctx.globalAlpha=life;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 19px system-ui';ctx.strokeStyle='#0a1325';ctx.lineWidth=4;ctx.strokeText(e.text,e.x,e.y-30*(1-life));ctx.fillStyle=e.color;ctx.fillText(e.text,e.x,e.y-30*(1-life));ctx.restore();}
-window.TTRGameEffectsVisuals=Object.freeze({drawClawCable,renderOil,renderEffect});
+window.TTRGameEffectsVisuals=Object.freeze({drawClawCable,drawClawShot,renderOil,renderEffect});
 })();

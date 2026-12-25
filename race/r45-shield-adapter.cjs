@@ -3,12 +3,13 @@
 // Historical source bytes and source manifest remain untouched.
 const fs=require('node:fs'),path=require('node:path');
 const src=fs.readFileSync(path.join(__dirname,'../site/js/07b-race-powerups-logic.js'),'utf8');
+const visual=src.split('// RC30_CLAW_VISUAL_BEGIN')[1]?.split('// RC30_CLAW_VISUAL_END')[0];
 const helpers=src.split('// RC29_SHIELD_BEGIN')[1]?.split('// RC29_SHIELD_END')[0];
-if(!helpers)throw Error('Shield helper missing');
+if(!helpers||!visual)throw Error('Shield or claw visual helper missing');
 function patch(name,s){
  const rep=(a,b)=>{if(s.split(a).length!==2)throw Error('Shield adapter mismatch: '+name+' '+a.slice(0,100));s=s.replace(a,()=>b);};
  if(name==='07b-race-powerups-logic.js'){
-  rep('window.TTRRacePowerups=Object.freeze({create(deps){',helpers+'window.TTRRacePowerups=Object.freeze({shieldPickup,shieldBlock,shieldStep,shieldRow,shieldReset,shieldThreat,create(deps){');
+  rep('window.TTRRacePowerups=Object.freeze({create(deps){',visual+helpers+'window.TTRRacePowerups=Object.freeze({clawVisualRecord,clawVisualRow,clawVisualRead,clawVisualPose,shieldPickup,shieldBlock,shieldStep,shieldRow,shieldReset,shieldThreat,create(deps){');
   rep("if(!c||!c.item||c.done)return;","if(!c||!c.item||c.done)return;if(c.item==='shield'&&(!race.shieldV1||c.shield>1e-6))return;");
   rep('const type=c.item;c.item=null;', "const type=c.item;c.item=null;if(type==='shield'){c.shield=4;c.shieldBreakAt=null;if(c===race.player)SND.sfx('pickup');return;}");
   rep('if(target){c.claw=',"if(target&&window.TTRRacePowerups.shieldBlock(race,target,SND)){c.claw=0;c.clawTarget=null;if(c===race.player)SND.sfx('clawFail');return {clawEngaged:false,shieldBlocked:true,...(race.clawChargesV1?{clawUsed:true,clawCharges:c.clawCharges||0}:{})};}\n   if(target){c.claw=");

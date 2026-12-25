@@ -1,13 +1,56 @@
 /* Tiny Track Rivals — Fase 7: logica di gara estratta senza alterare gli algoritmi.
  * Script classico: dipendenze iniettate dalla closure del legacy, nessuno stato globale di gara duplicato. */
 (()=>{'use strict';
+// RC30_CLAW_VISUAL_BEGIN
+// Cosmetic, simulation-clock based timeline. Queue fast misses without delaying,
+// refunding or rejecting real actions; three instant attempts still animate three times.
+const CLAW_VISUAL_SECONDS=.52;
+function clawVisualRecord(race,c,target,hit){
+ if(!race?.clawChargesV1)return;
+ const now=Number(race.time)||0,range=race.clawRangeV2?280:race.powerBalanceV1?184:162;
+ const shots=(c.clawShots||[]).filter(s=>s[0]+CLAW_VISUAL_SECONDS>now-1e-8);
+ const last=shots.at(-1),start=Math.max(now,last?last[0]+CLAW_VISUAL_SECONDS:now);
+ const d=target?Math.hypot(target.x-c.x,target.y-c.y)-(target.length||42)*.42:range-9;
+ const a=target?Math.atan2(target.y-c.y,target.x-c.x)-c.a:0;
+ shots.push([start,Math.max((c.length||45)*.5+5,Math.min(range-6,d)),Math.atan2(Math.sin(a),Math.cos(a)),hit?1:0]);
+ c.clawShots=shots.slice(-8);
+}
+function clawVisualRow(race,c){
+ if(!race.clawChargesV1)return {};
+ const shots=(c.clawShots||[]).filter(s=>s[0]+CLAW_VISUAL_SECONDS>race.time-1e-8);
+ return shots.length?{clawShots:shots.map(([t,d,a,h])=>[+t.toFixed(5),+d.toFixed(2),+a.toFixed(5),h])}:{};
+}
+function clawVisualRead(c,row,race,previous){
+ if(!race.clawChargesV1)return;
+ if(Array.isArray(row.clawShots)){
+  c.clawShots=row.clawShots.filter(s=>Array.isArray(s)&&s.length===4&&s.slice(0,3).every(Number.isFinite)&&s[1]>=0&&s[1]<=280&&Math.abs(s[2])<=Math.PI+1e-4&&(s[3]===0||s[3]===1)).slice(-8);
+ }else if(Array.isArray(previous?.clawShots)){
+  // An authoritative expiry/recovery intentionally removed the optional field.
+  c.clawShots=[];
+ }else{
+  // Interoperate with cached RC29 servers that already expose the attempt count.
+  const count=previous?Math.max(0,Math.min(3,(row.uc||0)-(previous.uc||0))):0;
+  if(count){for(let i=0;i<count;i++)clawVisualRecord(race,c,null,i===count-1&&row.cl>0);}
+  else c.clawShots=(c.clawShots||[]).filter(s=>s[0]+CLAW_VISUAL_SECONDS>race.time-1e-8);
+ }
+}
+function clawVisualPose(c,time){
+ if(!c||c.done||c.eliminated||c.tableFalling>0||c.boxTransit>0)return null;
+ const shot=(c.clawShots||[]).find(s=>s[0]<=time+1e-7&&s[0]+CLAW_VISUAL_SECONDS>time);
+ if(!shot)return null;
+ const age=Math.max(0,time-shot[0]),attached=shot[3]===1&&c.claw>0&&!!c.clawTarget;
+ const ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
+ const reach=ease(age/.16)*(attached?1:ease((CLAW_VISUAL_SECONDS-age)/.19));
+ return {reach,distance:shot[1],bearing:shot[2],hit:attached};
+}
+// RC30_CLAW_VISUAL_END
 // RC29_SHIELD_BEGIN
 // Four seconds of race simulation, exactly one valid hostile power-up contact.
 function shieldPickup(race,pickupType,rand){return race.shieldV1?['turbo','oil','claw','shield'][Math.min(3,Math.max(0,Math.floor(rand*4)))]:pickupType(race.mode,rand);}
 function shieldBlock(race,c,SND){if(!race.shieldV1||!(c?.shield>1e-6))return false;c.shield=0;c.shieldBreak=(c.shieldBreak||0)+1;c.shieldBreakAt=race.time;if(c===race.player)SND.sfx('impact');return true;}
 function shieldStep(race,dt){if(race.shieldV1)for(const c of race.cars)if(c.shield>0)c.shield=Math.max(0,c.shield-dt-1e-9);}
 function shieldRow(race,c){return race.shieldV1?{...(c.shield>1e-6?{shield:Math.ceil(c.shield*100)/100}:{}),...(c.shieldBreak?{shieldBreak:c.shieldBreak}:{})}:{};}
-function shieldReset(race,c){if(race?.shieldV1){c.shield=0;c.shieldOil=null;c.shieldBreakAt=null;}}
+function shieldReset(race,c){if(race?.clawChargesV1)c.clawShots=[];if(race?.shieldV1){c.shield=0;c.shieldOil=null;c.shieldBreakAt=null;}}
 function shieldThreat(c,race,level){
  if(!race.shieldV1||c.shield>0||c.done||c.eliminated||c.jump>0||c.tableFalling>0||c.boxTransit>0||c.bridgeFalling>0||c.oilSpin>0)return false;
  const fx=Math.cos(c.a),fy=Math.sin(c.a);
@@ -16,7 +59,7 @@ function shieldThreat(c,race,level){
  return (incoming||oil)&&Math.random()<[.40,.75,.95][level];
 }
 // RC29_SHIELD_END
-window.TTRRacePowerups=Object.freeze({shieldPickup,shieldBlock,shieldStep,shieldRow,shieldReset,shieldThreat,create(deps){
+window.TTRRacePowerups=Object.freeze({clawVisualRecord,clawVisualRow,clawVisualRead,clawVisualPose,shieldPickup,shieldBlock,shieldStep,shieldRow,shieldReset,shieldThreat,create(deps){
   const {getRace,getOnlineSession,onlineSend,SND,clawTarget,props,distance,showHint,t}=deps;
 
 function useItem(c){
@@ -37,7 +80,8 @@ if(!c||!c.item||c.done)return;if(c.item==='shield'&&(!race.shieldV1||c.shield>1e
  if(type==='claw'){
    const audit=race.regole3d&&onlineSession?.host&&onlineSession?.members[c.id]?{}:null;
    const target=clawTarget(c,race.cars,props,race.clawRangeV2?280:race.powerBalanceV1?184:162,.30,audit);
-   if(target&&window.TTRRacePowerups.shieldBlock(race,target,SND)){c.claw=0;c.clawTarget=null;if(c===race.player)SND.sfx('clawFail');return {clawEngaged:false,shieldBlocked:true,...(race.clawChargesV1?{clawUsed:true,clawCharges:c.clawCharges||0}:{}),...(audit?{clawCheck:audit}:{})};}
+   if(target&&window.TTRRacePowerups.shieldBlock(race,target,SND)){clawVisualRecord(race,c,target,false);c.claw=0;c.clawTarget=null;if(c===race.player)SND.sfx('clawFail');return {clawEngaged:false,shieldBlocked:true,...(race.clawChargesV1?{clawUsed:true,clawCharges:c.clawCharges||0}:{}),...(audit?{clawCheck:audit}:{})};}
+   clawVisualRecord(race,c,target,!!target);
    if(target){c.claw=race.clawPassV1?2.4:1.28;c.clawPassSide=0;c.clawTarget=target;c.clawStartDist=distance(c,target);if(c===race.player)SND.sfx('claw');}
    else if(c===race.player){SND.sfx('clawFail');}
    return {clawEngaged:!!target,...(multiClaw?{clawUsed:true,clawCharges:c.clawCharges}:{}),...(audit?{clawCheck:audit}:{})};

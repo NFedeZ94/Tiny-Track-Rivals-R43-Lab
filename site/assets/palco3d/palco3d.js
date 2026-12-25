@@ -6514,7 +6514,18 @@ const effect=A.c?.r45Effects?.trail,custom=effect?.color||(A===W.cars[W.io]?glob
 for(let N of[
 .13,-.13]){let w=A.rx-Math.cos(A.ra)*A.lungo*.48-Math.sin(A.ra)*N,G=A.rz-Math.sin(A.ra)*A.lungo*.48+Math.cos(A.ra)*N;Jn.setFromEuler(ec.set(0,-A.ra,A.
 bec||0)),_.setMatrixAt(he*2+(N>0?0:1),Tr.compose(ea.set(w,A.rh+.2,G),Jn,is.set(.95*P*I,1.15,1.15))),S.setMatrixAt(he*2+(N>0?0:1),Tr.compose(ea,Jn,is.set(
-.5*P*I,.62,.62)));_.setColorAt(he*2+(N>0?0:1),tc.set(outer));S.setColorAt(he*2+(N>0?0:1),tc.set(inner))}he++,te>0&&Math.random()<.5&&f(A.rx-Math.cos(A.ra)*1.1,A.rh+.16,A.rz-Math.sin(A.ra)*1.1,0,0,.12,.4)}if(A.heldClaw&&!A.preda&&!A.cade&&!A.via&&!A.dentro&&Held<8){Jn.setFromEuler(ec.set(0,-A.ra,0));heldClaw.setMatrixAt(Held++,Tr.compose(ea.set(A.rx+Math.cos(A.ra)*A.lungo*.51,A.rh+.24,A.rz+Math.sin(A.ra)*A.lungo*.51),Jn,Nm))}if(A.preda&&R<8){let P=ea.set(A.
+.5*P*I,.62,.62)));_.setColorAt(he*2+(N>0?0:1),tc.set(outer));S.setColorAt(he*2+(N>0?0:1),tc.set(inner))}he++,te>0&&Math.random()<.5&&f(A.rx-Math.cos(A.ra)*1.1,A.rh+.16,A.rz-Math.sin(A.ra)*1.1,0,0,.12,.4)}if(A.heldClaw&&!A.preda&&!A.cade&&!A.via&&!A.dentro&&Held<8){Jn.setFromEuler(ec.set(0,-A.ra,0));heldClaw.setMatrixAt(Held++,Tr.compose(ea.set(A.rx+Math.cos(A.ra)*A.lungo*.51,A.rh+.24,A.rz+Math.sin(A.ra)*A.lungo*.51),Jn,Nm))}
+if(A.clawShot&&!A.cade&&!A.via&&!A.dentro&&R<8){
+ const shot=A.clawShot,attached=shot.hit&&A.preda,heading=A.ra+shot.bearing,nose=A.lungo*.51;
+ const P=new C(A.rx+Math.cos(heading)*nose,A.rh+.24,A.rz+Math.sin(heading)*nose);
+ // The same server-clock timeline drives empty shots, blocked shots and initial engagement.
+ const I=attached?new C(A.preda.rx-Math.cos(A.preda.ra)*A.preda.lungo*.46,A.preda.rh+.24,A.preda.rz-Math.sin(A.preda.ra)*A.preda.lungo*.46):new C(A.rx+Math.cos(heading)*shot.distance/45,A.rh+.24,A.rz+Math.sin(heading)*shot.distance/45);
+ I.lerp(P,1-shot.reach);const delta=I.clone().sub(P),N=delta.length();
+ if(N>.015){Jn.setFromUnitVectors(Yx,delta.normalize());B.setMatrixAt(R,Tr.compose(P,Jn,new C(N,1,1)));}else B.setMatrixAt(R,ta);
+ if(attached&&shot.reach>=.999){F.setMatrixAt(R,Tr.compose(I,Jn,Nm));}
+ else{F.setMatrixAt(R,ta);if(Held<8){if(N<=.015)Jn.setFromEuler(ec.set(0,-heading,0));heldClaw.setMatrixAt(Held++,Tr.compose(I,Jn,Nm));}}
+ R++;
+}else if(A.preda&&R<8){let P=ea.set(A.
 rx+Math.cos(A.ra)*A.lungo*.46,A.rh+.24,A.rz+Math.sin(A.ra)*A.lungo*.46).clone(),I=is.set(A.preda.rx-Math.cos(A.preda.ra)*A.preda.lungo*.46,A.preda.rh+
 .24,A.preda.rz-Math.sin(A.preda.ra)*A.preda.lungo*.46).clone(),N=P.distanceTo(I);N>.05&&(Jn.setFromUnitVectors(Yx,I.clone().sub(P).normalize()),B.setMatrixAt(
 R,Tr.compose(P,Jn,new C(N,1,1))),F.setMatrixAt(R,Tr.compose(I,Jn,Nm)),R++)}}for(let[A,P,I]of[[_,he*2,16],[S,he*2,16],[B,R,8],[F,R,8],[heldClaw,Held,8]]){if(P||A.usati){
@@ -6631,7 +6642,7 @@ if(o.renderGhost3d){
  s(f,p,p,0,{...t});t.fantasma=f;
 }
 for(let p of t.
-cars){let m=p.c.claw>0&&p.c.clawTarget;p.preda=m?t.cars[o.cars.indexOf(m)]:null;p.heldClaw=o.clawChargesV1===true&&p.c.item==="claw"&&(p.c.clawCharges??3)>0&&!(p.c.claw>0)}c>0&&e.mobili?.(t,Math.min(c,.05)),t.olio=o.oils.filter(p=>p.owner!==-1).
+cars){let m=p.c.claw>0&&p.c.clawTarget;p.preda=m?t.cars[o.cars.indexOf(m)]:null;p.clawShot=o.clawChargesV1===true?window.TTRRacePowerups?.clawVisualPose(p.c,o.time):null;p.heldClaw=o.clawChargesV1===true&&p.c.item==="claw"&&(p.c.clawCharges??3)>0&&!(p.c.claw>0)&&!p.clawShot}c>0&&e.mobili?.(t,Math.min(c,.05)),t.olio=o.oils.filter(p=>p.owner!==-1).
 slice(-14).map(p=>(p.nata3d??(p.nata3d=o.time),{x:p.x/45,z:p.y/45,r:p.r/45,fase:p.phase||0,resta:Math.max(0,p.t),eta:o.time-p.nata3d+.02,...e.olio?.(p,
 t)})),t.scatole=o.pickups.map(p=>({x:p.x/45,z:p.y/45,fase:p.phase||0,pronta:!(p.cool>0),instant:o.powerBalanceV1===true,preview:o.powerBalanceV1===true&&!o.multiPickupV1&&p.cool>0&&p.cool<=.4})),t.cordoli=h?h.colpi.splice(0):[];for(let p of t.cordoli){let m=t.
 cars[p.auto];m&&!p.struscia&&(m.sv=Math.max(m.sv,1.2+1.1*Ce(p.forza/260,0,1)),m.scossa=.22,m.latoScossa=p.lato)}return t}function s(o,l,c,h,contesto=t){let u=c.x/

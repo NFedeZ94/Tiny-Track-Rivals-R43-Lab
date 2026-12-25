@@ -37,7 +37,7 @@ function prepare(sim){
 for(const file of ['engine.cjs','r45-palco-engine.cjs'])test(file+' blocked charged claw consumes ONE charge and exactly one shield, second attempt engages',()=>{
  const sim=fixtureFactory(file)(config);sim.loaded();sim.step(410);prepare(sim);
  const first=sim.item(0,'claw');A.equal(first.ok,true);A.equal(first.clawUsed,true);A.equal(first.shieldBlocked,true);A.equal(first.clawCharges,2);
- const s=sim.state();A.equal(s.cars[0].clawCharges,2);A.equal(s.cars[0].cl,0);A.equal(s.cars[1].shieldBreak,1);A.ok(!(s.cars[1].shield>0));
+ const s=sim.state();A.equal(s.cars[0].clawCharges,2);A.equal(s.cars[0].cl,0);A.equal(s.cars[1].shieldBreak,1);A.ok(!(s.cars[1].shield>0));A.equal(s.cars[0].clawShots.length,1);A.equal(s.cars[0].clawShots[0][3],0);A.ok(s.cars[0].clawShots[0][1]>0);
  sim.item(0,'fixture_target');const second=sim.item(0,'claw');A.equal(second.ok,true);A.equal(second.reason,'used');A.equal(second.clawCharges,1);A.ok(sim.state().cars[0].cl>0);A.equal(sim.state().cars[1].shieldBreak,1);
  const repeat=sim.item(0,'claw');A.equal(repeat.ok,false);A.equal(repeat.reason,'claw_active');A.equal(repeat.clawCharges,1);
 });
@@ -68,6 +68,6 @@ test('real binary WebSocket action IDs: duplicate claw blocked ACK is cached and
  // The decoded binary snapshots on both peers agree on inventory and shield consumption.
  const snap=await a.wait('snapshot',m=>m.state.cars[0].clawCharges===2&&m.state.cars[1].shieldBreak===1);
  const other=await b.wait('snapshot',m=>m.state.cars[0].clawCharges===2&&m.state.cars[1].shieldBreak===1);
- A.equal(snap.state.cars[0].it,'claw');A.equal(other.state.cars[0].it,'claw');
+ A.equal(snap.state.cars[0].it,'claw');A.equal(other.state.cars[0].it,'claw');A.deepEqual(snap.state.cars[0].clawShots,other.state.cars[0].clawShots);A.equal(snap.state.cars[0].clawShots.length,1);A.equal(snap.state.cars[0].clawShots[0][3],0);
  }finally{for(const p of peers)try{p.ws.close();}catch{}await svc.close();}
 });
