@@ -2,7 +2,7 @@
 // CARRIERA ONLINE R1. Who may race what, and what a replayed race is worth. The rules are the phone's own file; the medals are the certified ones.
 const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const {owned}=require('./r45-ownership.cjs');
-const {CAREER_GATE_SCENE,validCareerScene}=require('../../race/r45-career-replay.cjs');
+const {CAREER_GATE_SCENE,CAREER_FIXED_SCENE,validCareerScene}=require('../../race/r45-career-replay.cjs');
 const RULES='site/js/08-career-core.js',box=vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../..',RULES),'utf8'),box,{filename:RULES});
 const C=box.TTRCareerCore,KINDS=['race','challenge','mastery'],plain=x=>JSON.parse(JSON.stringify(x));
@@ -18,7 +18,7 @@ function award(state,config,record){
  if(!now||Object.keys(now).some(k=>JSON.stringify(now[k])!==JSON.stringify(config[k])))return {accepted:false,reason:'prerequisite'};
  const same=record?.careerVersion===2&&record.trackIndex===config.index&&record.boss===config.boss&&record.carId===config.car&&
   validCareerScene(config.scene,config.trackId)&&
-  (!(config.scene===CAREER_GATE_SCENE||record.scene===CAREER_GATE_SCENE||config.trackId==='desk-drift')||record.scene===config.scene);
+  (!([CAREER_GATE_SCENE,CAREER_FIXED_SCENE].includes(config.scene)||[CAREER_GATE_SCENE,CAREER_FIXED_SCENE].includes(record.scene)||config.trackId==='desk-drift')||record.scene===config.scene);
  const out=same?C.applyResult(state,record):null;if(!out?.accepted)return {accepted:false,reason:'invalid_record'};
  const newMedals=[...out.newMedals],newUnlocks=[...out.newUnlocks],changed=newMedals.length+newUnlocks.length>0;
  const next=changed?C.normalize(out.state):C.normalize(state);next.pendingUnlocks=[];next.lastEarned=[];

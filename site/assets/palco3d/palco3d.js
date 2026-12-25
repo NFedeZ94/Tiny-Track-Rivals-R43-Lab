@@ -6544,7 +6544,7 @@ a.z,3,n.polvere,2.4,2.6)}for(let r of n.mossi){if(r.volo!=null){if(r.volo+=t,r.v
 km)*4);rs(r,0,.3*(1-s),0,0,s),s>=1&&(r.volo=null,n.mossi.delete(r));continue}if(r.dy>0||r.vy>0)r.vy-=17*t,r.dy+=r.vy*t,r.dy<=0&&(r.dy=0,r.vy=r.vy<-1.6?
 -r.vy*.36:0,r.vx*=.55,r.vz*=.55);else{let s=Math.exp(-t*5);r.vx*=s,r.vz*=s}r.dx+=r.vx*t,r.dz+=r.vz*t,r.g+=Math.hypot(r.vx,r.vz)*t*3,rs(r,r.dx,r.dy,r.dz,
 r.g,Math.max(0,Math.min(1,(2.1-r.volo)*3)));continue}if(r.t+=t*2.8,r.t>=1){r.t=-1,rs(r),n.mossi.delete(r);continue}let a=Math.sin(Math.PI*r.t)*r.f;rs(
-r,r.nx*.17*a,.34*a,r.nz*.17*a,Math.sin(r.t*13)*(1-r.t)*r.f*.4)}}function Xm(n,e,t){for(let i of n.sponde)if(i.porta&&!i.via){if(i.via=!0,i.volo!=null)
+r,r.nx*.17*a,.34*a,r.nz*.17*a,Math.sin(r.t*13)*(1-r.t)*r.f*.4)}}function Xm(n,e,t,fixed=false){for(let i of n.sponde)if(i.porta&&!i.via){if(i.via=!0,fixed){i.volo=null;n.mossi.delete(i);rs(i,0,-.8,0,0,0);continue}if(i.volo!=null)
 continue;let r=i.x-e,a=i.z-t,s=Math.hypot(r,a)||1,o=3.4+i.i*7%5*.5;Vm(n,i,r/s*o,4.4+i.i*3%4*.7,a/s*o+1)}}function Wm(n){for(let e of n.sponde)(e.via||
 n.mossi.has(e))&&(e.via=!1,e.t=-1,e.volo=null,rs(e));n.mossi.clear()}function jm(n,e,{radice:t="assets/palco3d/auto/",versione:i="",calmo:r=!1,qualita:a=2}={}){let s=n.scena,{P:o,N:l}=n.T,c=new Ll({canvas:e,antialias:!1,
 powerPreference:"high-performance"});c.shadowMap.enabled=!0,c.shadowMap.type=Zf,c.shadowMap.autoUpdate=!1,c.outputColorSpace=br,c.info.autoReset=!1;let h=Sm(
@@ -7022,7 +7022,7 @@ position.y+=Math.sin(Math.PI*c)*3.4,a.quaternion.slerpQuaternions(o.q,l.q,h),c>0
 2*me(c))),s.position.y=u+(e.mossa==null?0:Math.max(0,Math.sin(Math.min(1,c*1.7)*Math.PI))*3),n.leva.position.y=e.mossa==null?1.6:fe(1.6,3.4,me(c*6)),e.
 mossa!=null&&n.panePrima===null&&r.schizzi(Cn.x-1,Cn.h+.4,Cn.z,18,"#e8b063",3,6),n.panePrima=e.mossa,e.aperta&&n.apertaPrima===!1){r.schizzi(l.p.x,.3,
 l.p.z,26,"#fff3df",6,3);for(let v=0;v<9;v++){let x=v*.7;r.nuvola(l.p.x+Math.cos(x),.15,l.p.z+Math.sin(x),Math.cos(x)*3,Math.sin(x)*3,.3,.7)}Xm(n,l.p.x-
-1,l.p.z)}n.apertaPrima=e.aperta,n.semafori.forEach((v,x)=>v.material.color.set(e.via==null?"#ffae2a":e.via===0?"#38e05c":e.via<=3-x?"#ff3a22":"#6d2a1c"));
+1,l.p.z,e.fixedCurbs)}if(e.fixedCurbs&&e.aperta&&!n.apertaPrima)Xm(n,l.p.x-1,l.p.z,true);n.apertaPrima=e.aperta,n.semafori.forEach((v,x)=>v.material.color.set(e.via==null?"#ffae2a":e.via===0?"#38e05c":e.via<=3-x?"#ff3a22":"#6d2a1c"));
 let d={mirtillo:0,mandorla:0};for(let v of e.mobili){let x=n.mobili[v.tipo],y=d[v.tipo]++;if(y>=x.count)continue;if(v.attesa>0){x.setMatrixAt(y,Xd.makeScale(
 0,0,0));continue}let M=v.tipo==="mirtillo",b=M?1:.6;x.setMatrixAt(y,Xd.compose(T0.set(v.x,(v.y??0)+(M?.3:.16),v.z),Dy.setFromEuler(Ny.set(v.gx*b,(v.giro||
 0)+(v.gx+v.gz)*.2,v.gz*b)),Oy.setScalar(M?1:1.12)))}for(let v in d){let x=n.mobili[v];for(let y=d[v];y<x.count;y++)x.setMatrixAt(y,Xd.makeScale(0,0,0));

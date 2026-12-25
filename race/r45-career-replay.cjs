@@ -6,7 +6,7 @@ const {traceReview}=require('./r45-automation-review.cjs');
 const quicker=require('./r45-rc12-engine-patch.cjs');
 const SITE=path.join(__dirname,'../site'),MAX_TICKS=54000,MAX_RUNS=20000,MAX_STRETCH=600;
 // The scene is part of the proof configuration, not a cosmetic selection.
-const CAREER_GATE_SCENE='palco-r4-gate-v2',CAREER_3D_SCENES=new Set(['palco-r4',CAREER_GATE_SCENE]),CAREER_3D_TRACKS=new Set(['colazione-turbo','box-di-biliardo','desk-drift']);
+const CAREER_GATE_SCENE='palco-r4-gate-v2',CAREER_FIXED_SCENE='palco-r4-gate-v3',CAREER_3D_SCENES=new Set(['palco-r4',CAREER_GATE_SCENE,CAREER_FIXED_SCENE]),CAREER_3D_TRACKS=new Set(['colazione-turbo','box-di-biliardo','desk-drift']);
 const isCareer3DScene=scene=>CAREER_3D_SCENES.has(scene);
 const validCareerScene=(scene,track)=>scene===undefined||isCareer3DScene(scene)&&CAREER_3D_TRACKS.has(track);
 // The same words as in the page: the fixed camera decides how much track an elimination screen shows.
@@ -116,7 +116,7 @@ function verify({config,seed,trace}={}){
  const game=open({config,seed});if(!game)return {valid:false,reason:'invalid_config'};
  const {ticks,over}=game.run(trace),record=game.record();
  if(over||!record)return {valid:false,reason:over?'trailing_input':'unfinished',ticks};
- if((config.scene===CAREER_GATE_SCENE||record.scene===CAREER_GATE_SCENE)&&record.scene!==config.scene)return {valid:false,reason:'scene_mismatch',ticks};
+ if(([CAREER_GATE_SCENE,CAREER_FIXED_SCENE].includes(config.scene)||[CAREER_GATE_SCENE,CAREER_FIXED_SCENE].includes(record.scene))&&record.scene!==config.scene)return {valid:false,reason:'scene_mismatch',ticks};
  return {valid:true,record,ticks,automation:traceReview(trace.map(([n,steer,brake])=>[n,steer/8,brake]))};
 }
-module.exports={CAMERA,event,open,verify,validRuns,validView,validGrid,CAREER_GATE_SCENE,isCareer3DScene,validCareerScene};
+module.exports={CAMERA,event,open,verify,validRuns,validView,validGrid,CAREER_GATE_SCENE,CAREER_FIXED_SCENE,isCareer3DScene,validCareerScene};
