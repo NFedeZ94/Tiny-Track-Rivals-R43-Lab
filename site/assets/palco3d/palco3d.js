@@ -7076,8 +7076,8 @@ p=la*2/d;n.save(),n.translate(s(u.x),o(u.z)),n.rotate(u.a);for(let m=0;m<3;m++)f
 0,"#8a3a1e"),e.addColorStop(.5,"#6c2712"),e.addColorStop(1,"#84361b"),n.fillStyle=e,n.fillRect(0,0,1024,256);for(let t=0;t<150;t++){let i=ie()*256,r=.8+
 ie()*7,a=ie()*6,s=4+ie()*12;n.fillStyle=ie()>.42?`rgba(44,10,6,${.05+ie()*.11})`:`rgba(255,160,92,${.03+ie()*.055})`,n.beginPath();for(let o=0;o<=1024;o+=
 32)n.lineTo(o,i+Math.sin(o/1024*6.2832+a)*s);for(let o=1024;o>=0;o-=32)n.lineTo(o,i+r+Math.sin(o/1024*6.2832+a)*s);n.fill()}},{rep:!0}),L0=()=>it(1024,
-1024,n=>{for(let e=0;e<16;e++){let t=e%4*256,i=(e>>2)*256,r=Vy[e];if(n.save(),n.beginPath(),n.rect(t,i,256,256),n.clip(),n.fillStyle=e>8?"#fbf4e2":r,n.
-fillRect(t,i,256,256),e>8&&(n.fillStyle=r,n.fillRect(t,i+72,256,112)),e)for(let a of[64,192])n.save(),n.translate(t+a,i+128),n.scale(1,2),n.fillStyle=
+1024,n=>{for(let e=0;e<16;e++){let t=e%4*256,i=(e>>2)*256,r=Vy[e];if(n.save(),n.beginPath(),n.rect(t,i,256,256),n.clip(),n.fillStyle=r,n.
+fillRect(t,i,256,256),e>8&&(n.fillStyle="#fbf4e2",n.globalAlpha=.30,n.fillRect(t,i+80,256,96),n.globalAlpha=1),e)for(let a of[64,192])n.save(),n.translate(t+a,i+128),n.scale(1,2),n.fillStyle=
 "#fbf4e2",n.beginPath(),n.arc(0,0,21,0,6.3),n.fill(),n.fillStyle="#14141c",n.font="900 "+(e>9?23:28)+'px "Arial Black",system-ui,sans-serif',n.textAlign=
 "center",n.textBaseline="middle",n.fillText(e,0,1),(e===6||e===9)&&n.fillRect(-7,11,14,2.4),n.restore();else for(let a of[64,192])n.fillStyle="#d8392f",
 n.beginPath(),n.ellipse(t+a,i+128,5,10,0,0,6.3),n.fill();n.restore()}}),D0=()=>it(256,256,n=>{n.fillStyle="#3a1c3e",n.fillRect(0,0,256,256);for(let[e,
@@ -7103,7 +7103,7 @@ a.setIndex(r),a}var qy=()=>{let n=new zt([[-.3,.62],[.02,.62],[.44,0],[.02,-.62]
 PI/2)},Yy=(n,e)=>{let t=new ze,i=X(n),r=X(e),a=28,s=Pn.spessa/2,o=Pn.r,l=(c,h,u)=>[Math.cos(h/a*Zd)*c,u,Math.sin(h/a*Zd)*c];for(let c=0;c<a;c++){let h=c%
 4<2?i:r;t.quad(l(o,c+1,-s),l(o,c,-s),l(o,c,s),l(o,c+1,s),h.map(u=>u*.82),h);for(let[u,d,p]of[[1,.68,h],[.68,.55,r],[.55,0,i]])t.quad(l(u*o,c+1,s),l(u*
 o,c,s),l(d*o,c,s),l(d*o,c+1,s),p),t.quad(l(u*o,c,-s),l(u*o,c+1,-s),l(d*o,c+1,-s),l(d*o,c,-s),p)}return t.geo()};function B0(n){let{S:e}=n,t=new we({map:L0(),
-roughness:.1,metalness:.02,envMapIntensity:.75}),i=new Pe,r=new C(1,1,1);n.metti(jy(ds.map(f=>[O0(f.n,34),i.compose(Qi.set(f.x,Bt,f.z),Jd(f.n),r).clone()])),
+roughness:.1,metalness:.02,envMapIntensity:.75}),i=new Pe,r=new C(1,1,1);n.metti(jy(ds.map(f=>[O0(f.n===0?9:f.n,34),i.compose(Qi.set(f.x,Bt,f.z),Jd(f.n),r).clone()])),
 t);let a=new je({map:n.sfTondo,color:"#00201c",transparent:!0,opacity:.75,depthWrite:!1,polygonOffset:!0,polygonOffsetFactor:-2}),s=new tt(Bt*2.9,Bt*2.9).
 rotateX(-Math.PI/2),o=f=>{let v=new xe(O0(f),t),x=new xe(s,a);return v.castShadow=v.receiveShadow=!0,x.renderOrder=1,e.add(v,x),v.quaternion.copy(Jd(f)),
 v.visible=x.visible=!1,{m:v,o:x,n:f,x:null,z:null}},l=new ze;$d(l,K(-8.5,0,0),17,.37,.15);let c=new xe(l.geo(),n.mat.lucido);c.castShadow=!0,c.visible=
@@ -7112,7 +7112,7 @@ polygonOffsetFactor:-2}));return S.position.set(f.x+v*_,.03,f.z+x*_),S.rotation.
 {vertexColors:!0,roughness:.66}),m=[["#d92b2b","#fff7ea"],["#2a63d6","#fff7ea"],["#fff7ea","#d92b2b"]].map(f=>{let v=new Mn(Yy(...f),p,Math.ceil(Pn.quante/
 3));return v.castShadow=v.receiveShadow=!0,v.frustumCulled=!1,e.add(v),v}),g=[["#d3241c","#fff7ea"],["#fbf1da","#171320"]].map(f=>{let v=new xe(Wy(Ki.
 lato,...f),n.mat.lucido);return v.castShadow=v.receiveShadow=!0,v.visible=!1,e.add(v),v});n.mosse={fiches:m,dadi:g,biglie:new Map,nuova:o,stecca:c,porta:o(
-Yi.n),bianca:o(0),chiama:o(0),tiro:null,oro:h(Rn,-u,u,-Math.PI/4,"#ffd257",[2.45,1.72]),azzurro:h(Zi,...d,Math.atan2(d[1],d[0]),"#5fe0ff",[1.72,2.45])}}
+Yi.n),riposo:o(14),bianca:o(0),chiama:o(0),tiro:null,oro:h(Rn,-u,u,-Math.PI/4,"#ffd257",[2.45,1.72]),azzurro:h(Zi,...d,Math.atan2(d[1],d[0]),"#5fe0ff",[1.72,2.45])}}
 function $i(n,e,t,i,r=1,a=1){let{m:s,o}=n;if(n.x!=null&&a){let l=e-n.x,c=i-n.z,h=Math.hypot(l,c);h>1e-5&&h<2&&s.quaternion.premultiply(Kd.setFromAxisAngle(
 Qi.set(c/h,0,-l/h),h/Bt*a))}n.x=e,n.z=i,s.visible=r>.01,s.position.set(e,t,i),s.scale.setScalar(Math.max(.001,r)),o.visible=s.visible&&t>.3&&t<Bt+2.5,
 o.position.set(e,.016,i),o.scale.setScalar(r*(1+(t-Bt)*.12))}var Mo=n=>{n.m.visible=n.o.visible=!1,n.x=null};function Yd(n,e,t,i,r,a,s,o){if(n.visible=
@@ -7120,14 +7120,14 @@ s>-o&&s<.7,!n.visible)return;let l=s<0?8*(1-me((s+o)/Math.min(.38,o*.55))):9*me(
 .2)/.2)**3):-.55*me(s/.1),h=Bt+c;n.rotation.set(0,-r,-a),n.position.set(e-Math.cos(r)*Math.cos(a)*h,t+Math.sin(a)*h+l,i-Math.sin(r)*Math.cos(a)*h)}function F0(n,e,t,i,r){
 let a=n.mosse,{stecca:s}=a;s.visible=!1,e2(n,e,r),a.dadi.forEach((x,y)=>{let M=e.dadi?.[y];x.visible=!!M&&M.fase!=="mano"&&M.fase!=="via",x.visible&&(x.
 position.set(M.x,M.y,M.z),x.quaternion.set(...M.q))});for(let x of e.biglie){let y=a.biglie.get(x.n);y||a.biglie.set(x.n,y=a.nuova(x.n)),x.via?Mo(y):$i(
-y,x.x,Bt+x.y,x.z)}let o=e.tiro;o?a.tiro={...o,via:0}:a.tiro&&(a.tiro.via+=t,a.tiro.via>.45&&(a.tiro=null));let l=a.tiro;if(l){let x=Math.cos(l.a),y=Math.
+y,x.x,Bt+x.y,x.z)}let o=e.tiro;o?a.tiro={...o,via:0}:a.tiro&&(a.tiro.via+=t,a.tiro.via>.45&&(a.tiro=null));let l=a.tiro,gateShot=e.colpo!=null&&e.colpo>0&&e.colpo<Yi.torna;if(l&&!gateShot&&(l.eta>0||l.colpita)){let x=Math.cos(l.a),y=Math.
 sin(l.a),M=l.colpita?1.78+.27*me(l.eta/.3):fe(4.78,1.78,Ce((l.eta-1.25)/.55,0,1)),b=l.colpita?1:Ce(l.eta/.28,0,1),_=l.colpita?Ce((l.eta-.16)/.4,0,1):Ce(
 l.via/.3,0,1),S=Bt+3*(1-b*(2-b))+1.5*Math.sin(_*1.6);_>=1?Mo(a.chiama):$i(a.chiama,l.x-x*M,S,l.z-y*M,(.3+.7*b)*(1-_*_)),!l.colpita&&_===0?Yd(s,l.x-x*4.78,
 Bt,l.z-y*4.78,l.a,.15,l.eta-1.25,1.25):l.colpita&&Yd(s,l.x-x*4.78,Bt,l.z-y*4.78,l.a,.15,l.eta+.55,1.25),l.colpita&&!l.botto&&(l.botto=!0,r.schizzi(l.x-
 x*.9,Bt,l.z-y*.9,8,"#dff3ff",2.4,2)),o&&(o.botto=l.botto)}else Mo(a.chiama);let c=Yi,h=e.colpo,u=c.biglia,d=c.bianca,p=c.arrivo,m=Math.atan2(p.z-d.z,p.
-x-d.x);if(h==null)$i(a.bianca,d.x,Bt,d.z),$i(a.porta,u.x,Bt,u.z);else{if(Yd(s,d.x,Bt,d.z,m,.5,h-c.stecca,c.stecca),h<c.stecca||h>c.torna)$i(a.bianca,d.
+x-d.x);if(gateShot)Mo(a.riposo);else Mo(a.bianca),$i(a.riposo,d.x,Bt,d.z);if(h==null||h<0)$i(a.porta,u.x,Bt,u.z);else{if(gateShot)Yd(s,d.x,Bt,d.z,m,.5,h-c.stecca,c.stecca);if(gateShot){if(h<c.stecca)$i(a.bianca,d.
 x,Bt,d.z);else if(h<c.tocco){let x=(h-c.stecca)/(c.tocco-c.stecca);$i(a.bianca,fe(d.x,p.x,x),Bt+7.6*x*(1-x),fe(d.z,p.z,x),1,1.4)}else{let x=(h-c.tocco)/
-(c.torna-c.tocco),y=1-(1-x)**1.7,M=x<.62?5.4*(x/.62)*(1-x/.62):1.6*((x-.62)/.38)*(1-(x-.62)/.38);$i(a.bianca,fe(p.x,d.x,y),Bt+M,fe(p.z,d.z,y),1,1.3)}if(h<
+(c.torna-c.tocco),y=1-(1-x)**1.7,M=x<.62?5.4*(x/.62)*(1-x/.62):1.6*((x-.62)/.38)*(1-(x-.62)/.38);$i(a.bianca,fe(p.x,d.x,y),Bt+M,fe(p.z,d.z,y),1,1.3)}}if(h<
 c.tocco)$i(a.porta,u.x,Bt,u.z);else if(h<c.cade+.5){let x=Ce((h-c.tocco)/(c.cade-c.tocco),0,1),y=Math.max(0,h-c.cade+.06);$i(a.porta,fe(u.x,Rn.x,x),Bt-
 .5*x*x-13*y*y,fe(u.z,Rn.z,x))}else Mo(a.porta);if(h>=c.tocco&&!(a.fatto>=1)&&(a.fatto=1,r.schizzi((u.x+p.x)/2,Bt,(u.z+p.z)/2,14,"#e8f6ff",3,3)),h>=c.cade&&
 !(a.fatto>=2)){a.fatto=2,r.schizzi(Rn.x,.3,Rn.z,26,"#ffd257",3.4,5,1.4);for(let x=0;x<8;x++)r.nuvola(Rn.x+Math.cos(x*.8),.1,Rn.z+Math.sin(x*.8),Math.cos(
@@ -7137,7 +7137,7 @@ fe(.12,1.15+.35*Math.sin(i*5),f),n.anelli.C.emissiveIntensity=fe(.12,1.05+.3*Mat
 Jy=new ct,Ky=new C(1,1,1),$y=new C(0,1,0),Qy=new C;function e2(n,e,t){let i=n.mosse.fiches;for(let r of e.fiches)i[r.i%3].setMatrixAt(r.i/3|0,Zy.compose(
 Qi.set(r.x,r.y,r.z),Kd.setFromAxisAngle(Qy.set(Math.cos(r.asse),0,Math.sin(r.asse)),r.tilt).multiply(Jy.setFromAxisAngle($y,r.giro)),Ky));for(let r of i)
 r.visible=e.fiches.length>0,r.instanceMatrix.needsUpdate=!0;e.crollo>=Pn.crolla&&!n.mosse.crollata&&(n.mosse.crollata=!0,t.schizzi(Pn.x,1,Pn.z,14,"#ff\
-f7ea",3,3))}function G0(n){let e=n.mosse;e.tiro=null,e.fatto=0,e.acceso=null,e.crollata=!1;for(let t of[...e.biglie.values(),e.porta,e.bianca,e.chiama])
+f7ea",3,3))}function G0(n){let e=n.mosse;e.tiro=null,e.fatto=0,e.acceso=null,e.crollata=!1;for(let t of[...e.biglie.values(),e.porta,e.riposo,e.bianca,e.chiama])
 Mo(t),t.m.quaternion.copy(Jd(t.n))}var n2=globalThis.TTRBoxTrack,i2=["#e8b23a","#d8453c","#3d8fd1","#e9e4d8"],r2=[...n2.balls.filter(n=>[9,10,11].includes(n.n)).map(n=>({x:n.x/45,z:n.y/
 45})),Yi.biglia,Yi.bianca],a2=(n,e)=>!R0(n,e,.4)||bc(n,e,.75)||[...ds,...r2].some(t=>Math.hypot(t.x-n,t.z-e)<1.35)||ua.some(t=>Math.hypot(t.x-n,t.z-e)<
 t.lato*.72+.35)||ha.some(t=>{let{u:i,v:r}=jd(t,n,e);return Math.abs(r)<.8&&Math.abs(i)<t.lungo/2+.5})||Ji.some((t,i)=>{let r=Ji[(i+1)%3],a=r.x-t.x,s=r.

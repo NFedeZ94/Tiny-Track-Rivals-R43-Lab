@@ -1,0 +1,8 @@
+# RC28 — Box Biliardo visual correction
+Base RC27 normal 8dfc97fd9b81ac9e60017d937fbd98a60e0b62ff. Normal ownership, no test unlocks. No physics, event timing, obstacle geometry, identifiers, network messages, Career criteria, or server changes.
+- A fixed ball previously rendered as white (#0) now appears as yellow #9; its authoritative ID, radius and position are unchanged.
+- At the gate's cue launch spot, the resting obstacle is visibly colored (#14); the white cue mesh appears only during the actual cue event and returns to a colored resting obstacle afterwards. Idle/opened gate no longer overrides the ordinary shot cue stick. While a gate shot is animated it takes visual priority over a simultaneously scheduled ordinary cue shot, preventing duplicate white balls; authoritative dynamics are unchanged.
+- Numbered striped balls use a saturated base and 30% ivory strip, retaining contrast even on poles. Both root and embedded 2D painters distinguish event white from the fixed ball. No new texture/model downloads.
+- Node 22.24: 36 distinct checks passed after fetching the exact RC26 baseline (the first shallow checkout lacked three old files required by the historical mission comparison; all six mission tests then passed). Includes 5 new checks, 3 actual full Career traces, 16 claw checks, camera and byte-exact cache/asset audit.
+- Chromium actual local WebGL renderer via temporary test-only scene exposure and genuine new-race reset: six state frames (idle, opening, impact, rest, ordinary shot, fade) verified; zero JavaScript errors or WebGL loss. No physical phone or production multiplayer test.
+- Cache manifest df2efcfd94c52f958de2, 811 files, 111908050 bytes. Rollback: redeploy RC27 normal. Altare deployment remains manual.
