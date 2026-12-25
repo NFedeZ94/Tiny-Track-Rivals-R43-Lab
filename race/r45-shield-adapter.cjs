@@ -18,7 +18,7 @@ function patch(name,s){
  }else if(name==='09a-race-cpu-logic.js'){
   rep("}else if(c.item==='claw'&&","}else if(c.item==='shield'){if(window.TTRRacePowerups.shieldThreat(c,race,level))useItem(c);\n }else if(c.item==='claw'&&");
  }else if(name==='09c-race-pickup-logic.js'){
-  rep('pickupType(race.mode,Math.random())','window.TTRRacePowerups.shieldPickup(race,pickupType,Math.random())');
+  rep('pickupType(race.mode,Math.random())','(race.shieldV1?window.TTRRacePowerups.shieldPickup(race,pickupType,Math.random()):pickupType(race.mode,Math.random()))');
  }else if(name==='06-game-legacy.js'){
   rep("function recoverCar(c,reason='edge'){","function recoverCar(c,reason='edge'){window.TTRRacePowerups.shieldReset(race,c);");
   rep('function eliminationApplyGrid(fresh,point,index){','function eliminationApplyGrid(fresh,point,index){window.TTRRacePowerups.shieldReset(race,fresh);');
