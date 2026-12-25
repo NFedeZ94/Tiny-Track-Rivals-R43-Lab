@@ -31,12 +31,15 @@ module.exports = function createSnapshotsAndNetwork(serviceContext) {
       type: 'race_diagnostics',
       reset: true,
       recoveriesDropped: d.recoveriesDropped,
-      bridgeEventsDropped: d.bridgeEventsDropped
+      bridgeEventsDropped: d.bridgeEventsDropped,
+      ...(d.deskPickupCoverage ? {deskPickupCoverage:d.deskPickupCoverage,deskApproach:d.deskApproach} : {})
     });
     for (let i = 0; i < d.recoveries.length; i += 4)
       out({ type: 'race_diagnostics', recoveries: d.recoveries.slice(i, i + 4) });
     for (let i = 0; i < d.bridgeEvents.length; i += 24)
       out({ type: 'race_diagnostics', bridgeEvents: d.bridgeEvents.slice(i, i + 24) });
+    if (Array.isArray(d.pickupEvents)) for(let i=0;i<Math.min(180,d.pickupEvents.length);i+=24)
+      out({type:'race_diagnostics',pickupEvents:d.pickupEvents.slice(i,Math.min(i+24,180))});
   }
 
   function broadcastSnapshot(r, state) {

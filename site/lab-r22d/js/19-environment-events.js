@@ -36,7 +36,12 @@
  }
  function create(r,props,random=Math.random){for(let i=props.length-1;i>=0;i--)if(props[i].eventBall)props.splice(i,1);
    if(!r||!TRACKS.includes(r.trackId)||!MODES.includes(r.mode)||r.trackId==='sofa-loop'&&['online','trial'].includes(r.mode))return null;
-   const fixed=r.mode==='trial',box=r.trackId==='box-di-biliardo',enhanced=!fixed&&(r.mode!=='online'||window.TTRR22Config?.environmentV2===true)&&['colazione-turbo','desk-drift','garage-grid'].includes(r.trackId),defs=enhanced?enhancedDefs(r.trackId,definitions(r.trackId,fixed)):definitions(r.trackId,fixed);
+   // RC20: Desk 3D uses one event catalogue on both authoritative server and embedded client.
+   // The server intentionally loads the root page (no r22-config.js); the embedded page has environmentV2.
+   // Snapshot event 'd' is an index, so differing lists made visible paper and physical ink disagree.
+   const fixed=r.mode==='trial',box=r.trackId==='box-di-biliardo',desk3d=r.trackId==='desk-drift'&&!!r.regole3d,
+     enhanced=!fixed&&(desk3d||r.mode!=='online'||window.TTRR22Config?.environmentV2===true)&&['colazione-turbo','desk-drift','garage-grid'].includes(r.trackId),
+     defs=enhanced?enhancedDefs(r.trackId,definitions(r.trackId,fixed)):definitions(r.trackId,fixed);
    if(r.trackId==='bagno-sprint'&&!fixed){const T=trackFor(r.trackId);for(const [p,side] of [[.20,-42],[.55,42],[.82,-42]]){const q=offset(T,p,side);if(T.shortcutNearest&&T.shortcutNearest(q).distance<170)continue;const brush=T.brushContact(q);if(brush.u>-.20&&brush.u<1.20&&Math.abs(brush.side)<220)continue;if(T.pool&&dist(T.pool,q)<230)continue;defs.push({kind:'soap',p,...q,warning:1.6,duration:7.5,rx:62,ry:34});}}
    if(fixed&&r.trackId==='colazione-turbo')for(const d of defs){d.duration=15;d.rx=86;d.ry=46;}
    const balls=box?stations.map(q=>({...q,type:'box-ball',r:40,solid:true,movable:true,eventBall:true,homeX:q.x,homeY:q.y,vx:0,vy:0})):[];

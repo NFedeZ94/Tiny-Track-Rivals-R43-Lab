@@ -6487,8 +6487,8 @@ renderOrder:1}),y=0;for(let W=0;W<v;W++)x.setColorAt(W,tc.set("#fff"));function 
 W.tx=null;return}if(W.tx!=null&&Math.hypot(W.rx-W.tx,W.rz-W.tz)<.4)return;let de=W.tx==null?W.ra:Math.atan2(W.rz-W.tz,W.rx-W.tx),he=W.tx==null;if(W.tx=
 W.rx,W.tz=W.rz,!he){for(let R of[.2,-.2])for(let E of W.deriva>.12?[-.34]:[-.1]){let A=W.rx+Math.cos(W.ra)*E-Math.sin(W.ra)*R,P=W.rz+Math.sin(W.ra)*E+
 Math.cos(W.ra)*R;y=(y+1)%v,x.setMatrixAt(y,Tr.compose(ea.set(A,e(A,P)+.025,P),Jn.setFromEuler(ec.set(0,-de,0)),Nm)),x.setColorAt(y,tc.set(te))}x.instanceMatrix.
-needsUpdate=x.instanceColor.needsUpdate=!0}}let b=new Zn(.1,1,9).rotateZ(Math.PI/2).translate(-.5,0,0),_=r(b,new je({color:new _e("#ff7a1e").multiplyScalar(
-1.7),transparent:!0,opacity:.92,depthWrite:!1}),16,{renderOrder:5}),S=r(b,new je({color:new _e("#fff0a8").multiplyScalar(1.6)}),16,{renderOrder:6}),T=14,
+needsUpdate=x.instanceColor.needsUpdate=!0}}let b=new Zn(.1,1,9).rotateZ(Math.PI/2).translate(-.5,0,0),_=r(b,new je({color:new _e("#ffffff").multiplyScalar(
+1.7),transparent:!0,opacity:.92,depthWrite:!1}),16,{renderOrder:5}),S=r(b,new je({color:new _e("#ffffff").multiplyScalar(1.6)}),16,{renderOrder:6}),T=14,
 D=(()=>{let de=[0,.035,0],he=[];for(let E=1;E<=5;E++)for(let A=0;A<40;A++){let P=A/40*6.2832,I=E/5,N=I*(1+.1*Math.sin(P*3+1)+.07*Math.sin(P*5+.4));de.
 push(Math.cos(P)*N,.035*Math.sqrt(Math.max(0,1-I**5)),Math.sin(P)*N*.86);let w=1+(E-1)*40+A,G=1+(E-1)*40+(A+1)%40;E===1?he.push(0,G,w):he.push(w-40,G-
 40,w,G-40,G,w)}let R=new Be;return R.setAttribute("position",new Te(de,3)),R.setIndex(he),R.computeVertexNormals(),R})(),O=r(D,new hn({color:"#14101c",
@@ -6509,14 +6509,16 @@ Math.max(.01,P.v)*P.s)))):o.setMatrixAt(A,ta)}o.instanceMatrix.needsUpdate=!0}if
 A,N>.004?Tr.compose(ea.set(P.x,P.y+N*.5,P.z),Jn.identity(),is.set(N,N*.86,N)):ta)}else p.setMatrixAt(A,ta)}p.instanceMatrix.needsUpdate=!0}let he=0,R=0;
 for(let A of W.cars){if(M(A),A.deriva>.16&&A.speed>95&&!A.aria&&!A.cade&&te>0)for(A.fuma=(A.fuma||0)+te*(14+26*Ce(A.deriva,0,.7));A.fuma>1;){A.fuma--;
 let P=Math.random()>.5?.2:-.2,I=A.rx-Math.cos(A.ra)*.4-Math.sin(A.ra)*P,N=A.rz-Math.sin(A.ra)*.4+Math.cos(A.ra)*P;f(I,A.rh+.05,N,A.vxu*.22+(Math.random()-
-.5),A.vzu*.22+(Math.random()-.5),.13+.16*Ce(A.deriva,0,.8),.5)}if(A.turbo>0&&he<8){let P=1+.25*Math.sin(de*61+A.id),I=me(Math.min(1,A.turbo*5));for(let N of[
+.5),A.vzu*.22+(Math.random()-.5),.13+.16*Ce(A.deriva,0,.8),.5)}if(A.turbo>0&&he<8){let P=1+.25*Math.sin(de*61+A.id),I=me(Math.min(1,A.turbo*5));
+const effect=A.c?.r45Effects?.trail,custom=effect?.color||(A===W.cars[W.io]?globalThis.TTRR29Core?.trailColor(globalThis.TTRR29?.trailId?.(),null):null),hex=(v,f)=>typeof v==="string"&&/^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/i.test(v)?v.slice(0,7):f,outer=hex(custom,"#72e7ff"),inner=hex(effect?.secondary,custom?outer:"#d4f7ff");
+for(let N of[
 .13,-.13]){let w=A.rx-Math.cos(A.ra)*A.lungo*.48-Math.sin(A.ra)*N,G=A.rz-Math.sin(A.ra)*A.lungo*.48+Math.cos(A.ra)*N;Jn.setFromEuler(ec.set(0,-A.ra,A.
 bec||0)),_.setMatrixAt(he*2+(N>0?0:1),Tr.compose(ea.set(w,A.rh+.2,G),Jn,is.set(.95*P*I,1.15,1.15))),S.setMatrixAt(he*2+(N>0?0:1),Tr.compose(ea,Jn,is.set(
-.5*P*I,.62,.62)))}he++,te>0&&Math.random()<.5&&f(A.rx-Math.cos(A.ra)*1.1,A.rh+.16,A.rz-Math.sin(A.ra)*1.1,0,0,.12,.4)}if(A.preda&&R<8){let P=ea.set(A.
+.5*P*I,.62,.62)));_.setColorAt(he*2+(N>0?0:1),tc.set(outer));S.setColorAt(he*2+(N>0?0:1),tc.set(inner))}he++,te>0&&Math.random()<.5&&f(A.rx-Math.cos(A.ra)*1.1,A.rh+.16,A.rz-Math.sin(A.ra)*1.1,0,0,.12,.4)}if(A.preda&&R<8){let P=ea.set(A.
 rx+Math.cos(A.ra)*A.lungo*.46,A.rh+.24,A.rz+Math.sin(A.ra)*A.lungo*.46).clone(),I=is.set(A.preda.rx-Math.cos(A.preda.ra)*A.preda.lungo*.46,A.preda.rh+
 .24,A.preda.rz-Math.sin(A.preda.ra)*A.preda.lungo*.46).clone(),N=P.distanceTo(I);N>.05&&(Jn.setFromUnitVectors(Yx,I.clone().sub(P).normalize()),B.setMatrixAt(
 R,Tr.compose(P,Jn,new C(N,1,1))),F.setMatrixAt(R,Tr.compose(I,Jn,Nm)),R++)}}for(let[A,P,I]of[[_,he*2,16],[S,he*2,16],[B,R,8],[F,R,8]]){if(P||A.usati){
-for(let N=P;N<I;N++)A.setMatrixAt(N,ta);A.instanceMatrix.needsUpdate=!0}A.usati=P,A.visible=P>0}let E=Math.min(T,W.olio.length);if(E||O.usati){for(let A=0;A<
+for(let N=P;N<I;N++)A.setMatrixAt(N,ta);A.instanceMatrix.needsUpdate=!0}A.usati=P,A.visible=P>0}if(he){_.instanceColor.needsUpdate=!0;S.instanceColor.needsUpdate=!0}let E=Math.min(T,W.olio.length);if(E||O.usati){for(let A=0;A<
 T;A++){let P=W.olio[A];if(A<E){let I=Math.min(me(P.eta/.22),me(P.resta/.8))*P.r;Jn.setFromEuler(ec.set(0,P.fase,0)),P.pende&&Jn.premultiply(jx.setFromAxisAngle(
 qx,P.pende)),O.setMatrixAt(A,I>.01?Tr.compose(ea.set(P.x,(P.y??e(P.x,P.z))+.018,P.z),Jn,is.set(I,1,I)):ta)}else O.setMatrixAt(A,ta)}O.instanceMatrix.needsUpdate=
 !0}O.usati=E,O.visible=E>0,j.forEach((A,P)=>{let I=W.scatole[P],N=A.userData;if(A.visible=!!I,!I)return;let w=I.pronta;w&&!N.su&&(N.k=0),!w&&N.su&&te>

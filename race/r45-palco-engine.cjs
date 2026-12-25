@@ -88,12 +88,27 @@ function palcoRow(row,c){
  const d=c.d4;if(d){row.d4=[d.cable,d.band,d.tape,d.rubber,d.metal];if(d.z>0)row.hz=palcoRound(d.z,10);if(d.z>0)row.hw=Math.round(d.vz);}
  if(c.tableFalling>0&&c.tuffo3d!=null&&race.time-c.tuffo3d<1.3)row.tu=palcoRound(c.tuffo3d,1000);
 }
+function deskApproachSample(){
+ const D=window.TTRDeskTrack,root=race.deskApproach??={};
+ for(const c of race.cars){
+  if(c.done||c.eliminated||c.tableFalling>0||c.deskBridge||c.boxTransit)continue;
+  const p=c.routeStableP??c.p,rel=((p-D.entry+1.5)%1)-.5,exit=((p-D.exit+1.5)%1)-.5;
+  const zone=c.onBridge?'deck':rel>=-.025&&rel<0?(c.deskTry?'approachChosen':'approachMain'):exit>=0&&exit<.015?'exitZone':null;
+  if(!zone)continue;
+  const zones=root[c.id]??={},z=zones[zone]??={samples:0,sum:0,min:Infinity,max:0,brakeSamples:0};
+  const v=Math.abs(c.speed);z.samples++;z.sum+=v;z.min=Math.min(z.min,v);z.max=Math.max(z.max,v);if(c.deskQaPedal)z.brakeSamples++;
+ }
+}
+function deskPickupCoverage(){
+ if(!race.deskPowerV1)return null;
+ return Object.entries(race.pickupCoverage||{}).map(([key,counts])=>{const [round,lap]=key.split(':').map(Number);return {round,lap,counts,unique:counts.filter(n=>n>0).length,participants:race.cars.length};});
+}
 window.__TTRServer=Object.freeze({
  start(config){
   if(config.trial||config.career)throw Error('Certified races require the established scene');
   if(config.event?.forcedCar!=null&&(!Number.isInteger(config.event.forcedCar)||config.members.some(m=>m.car!==config.event.forcedCar)))throw Error('Invalid event forced car');
   onlineSession={host:true,started:true,trackId:config.track,slot:config.members[0].slot,capacity:config.capacity,members:Array(config.capacity).fill(null),
-   allLoaded:false,r40Elimination:config.elimination===true,r35Event:config.event||null};
+   allLoaded:false,r40Elimination:config.elimination===true,r35Event:config.event||null,deskPowerV1:config.deskPowerV1===true};
   for(const m of config.members)onlineSession.members[m.slot]=m;
   onlineSession.r16Reserved=onlineSession.members.slice();onlineSession.grid=onlineSession.members.slice();onlineSession.gridSlots=config.gridSlots;
   // The page is born on Colazione Turbo and would take it for ready: here nobody has put its objects on the table yet (knife, ramp).
@@ -114,7 +129,7 @@ window.__TTRServer=Object.freeze({
  resume(slot){const member=onlineSession.r16Reserved[slot];if(!member)throw Error('Unknown reserved slot');onlineSession.members[slot]=member;
   delete onlineRemoteInputs[slot];if(!onlineSession.members[race.player.id])race.player=race.cars[slot];},
  leave(slot){this.suspend(slot);onlineSession.r16Reserved[slot]=null;},
- step(n){let i=0;for(;i<n&&!race.finished;i++){globalThis.__clock+=1000/60;update(1/60,false);globalThis.__tick++;}return i;},
+ step(n){let i=0;for(;i<n&&!race.finished;i++){globalThis.__clock+=1000/60;update(1/60,false);globalThis.__tick++;if(race.deskPowerV1&&race.countdown<=0&&globalThis.__tick%12===0)deskApproachSample();}return i;},
  state(){const s=onlineAuthoritativeState();s.tick=globalThis.__tick;s.collisionCount=race.collisionCount??0;s.r3=palcoState();if(race.r40Network)s.elimination=palcoEliminationState();
   const ct=race.onlineContacts||{seq:0,impulses:0,layerRejected:0,maxDeltaV:0,events:[]};
   s.contacts={seq:ct.seq,impulses:ct.impulses,layerRejected:ct.layerRejected,maxDeltaV:ct.maxDeltaV,events:ct.events.slice(-24)};
@@ -127,7 +142,7 @@ window.__TTRServer=Object.freeze({
   return s;},
  diagnostics(){return {elimination:race.r40Network?race.elim.events.slice():undefined,palco3d:{versione:${VERSION},conti:race.regole3d.conti,mossa:race.regole3d.mossa},recoveries:race.recoveryHistory||[],
   recoveriesDropped:race.recoveryHistoryDropped||0,bridgeEvents:race.bridgeEvents||[],bridgeEventsDropped:race.bridgeEventsDropped||0,
-  pickupEvents:race.pickupEvents||[],finishGateEvents:race.finishGateEvents||[]};},
+  pickupEvents:race.pickupEvents||[],deskPickupCoverage:deskPickupCoverage(),deskApproach:race.deskApproach||null,finishGateEvents:race.finishGateEvents||[]};},
  footprints(){return race.cars.map(c=>({id:c.id,model:c.profile.id,width:c.width,length:c.length}));},
  results(){return race.cars.map(c=>({id:c.id,done:c.done,finishTime:c.finishTime??null,laps:c.lapsCompleted,p:c.p,flags:c.flags.slice(),
   lt:(c.r16LapCrossings||[]).slice(0,c.lapsCompleted)}));}
