@@ -13,8 +13,8 @@ const both=(r,n)=>lapsWith(r,l=>l.labRack>=1&&l.labGlass>=1)>=n;
 const noTurbo=r=>r.turbos===0;
 const mainOnly=r=>r.shortcuts===0&&r.failed===0&&lapsWith(r,l=>l.shortcuts===0)===3;
 const missions=[
- ['Brick in 2 giri distinti e almeno 2 power-up','Brick in tutti e 3 i giri, almeno 3 power-up e nessun turbo',r=>crossed(r,2)&&r.pickups>=2,r=>crossed(r,3)&&r.pickups>=3&&noTurbo(r)],
- ['Buca A–C in 2 giri e nessun impatto con palline dinamiche','Buca A–C in tutti i giri, nessuna pallina dinamica e nessuna macchia d’olio subita',r=>crossed(r,2,'boxPasses')&&r.ballHits===0,r=>crossed(r,3,'boxPasses')&&r.ballHits===0&&r.oilHits===0],
+ ['Completa il ponte di pane e cartone di succo in 2 giri distinti e raccogli almeno 2 power-up','Completa il ponte di pane e cartone di succo in tutti e 3 i giri, raccogli almeno 3 power-up e non usare il turbo',r=>crossed(r,2)&&r.pickups>=2,r=>crossed(r,3)&&r.pickups>=3&&noTurbo(r)],
+ ['Completa il passaggio dalla buca A alla C in 2 giri distinti, senza urti con le biglie degli eventi','Completa il passaggio dalla buca A alla C in tutti e 3 i giri, senza urti con le biglie degli eventi né olio subito',r=>crossed(r,2,'boxPasses')&&r.ballHits===0,r=>crossed(r,3,'boxPasses')&&r.ballHits===0&&r.oilHits===0],
  ['Righello in 2 giri e zero contatti con graffette','Righello in tutti i giri, zero graffette e zero contatti con eventi dinamici',r=>crossed(r,2)&&r.clipHits===0,r=>crossed(r,3)&&r.clipHits===0&&r.environmentContacts===0],
  ['Scorciatoia del lavabo in 2 giri, senza subire olio','Scorciatoia del lavabo in tutti i giri, senza turbo né olio subito',r=>crossed(r,2)&&r.oilHits===0,r=>crossed(r,3)&&noTurbo(r)&&r.oilHits===0],
  ['Percorso normale: un power-up per giro, nessun urto con coni','Ponte in tutti i giri, almeno 3 power-up e nessun contatto con coni o eventi dinamici',r=>mainOnly(r)&&crossed(r,3,'pickups')&&r.coneHits===0,r=>crossed(r,3)&&r.pickups>=3&&r.coneHits===0&&r.environmentContacts===0],
