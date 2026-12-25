@@ -127,7 +127,7 @@ function useTacticalPowerup(c) {
    const behind=race.cars.some(o=>o!==c&&!o.done&&!o.eliminated&&!o.onBridge&&Math.hypot(o.x-c.x,o.y-c.y)<175&&(o.x-c.x)*Math.cos(c.a)+(o.y-c.y)*Math.sin(c.a)<-20);
    const pursuing=level===2&&race.cars.some(o=>o!==c&&!o.done&&!o.eliminated&&!o.boxTransit&&!!o.onBridge===!!c.onBridge&&distance(c,o)<245&&(o.x-c.x)*Math.cos(c.a)+(o.y-c.y)*Math.sin(c.a)<-20&&Math.abs(-(o.x-c.x)*Math.sin(c.a)+(o.y-c.y)*Math.cos(c.a))<65);
    if((!c.onBridge&&behind||pursuing&&(race.trackId==='desk-drift'||!c.onBridge))&&Math.random()<[.25,.65,.95][level])useItem(c);
- }else if(c.item==='claw'&&clawTarget(c,race.cars,props,race.powerBalanceV1?184:162,.30)&&Math.random()<[.25,.65,.95][level])useItem(c);
+ }else if(c.item==='claw'&&clawTarget(c,race.cars,props,race.clawRangeV2?280:race.powerBalanceV1?184:162,.30)&&Math.random()<[.25,.65,.95][level])useItem(c);
 }
  return Object.freeze({updateRecovery,useTacticalPowerup});
 }});

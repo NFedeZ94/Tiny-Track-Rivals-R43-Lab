@@ -13,7 +13,7 @@ if(!c||!c.item||c.done)return;
  if(type==='oil'){let x=c.x-Math.cos(c.a)*56,y=c.y-Math.sin(c.a)*56;race.oils.push({x,y,t:9,r:34,owner:c.id,phase:Math.random()*6.28});if(c===race.player)SND.sfx('oil');}
  if(type==='claw'){
    const audit=race.regole3d&&onlineSession?.host&&onlineSession?.members[c.id]?{}:null;
-   const target=clawTarget(c,race.cars,props,race.powerBalanceV1?184:162,.30,audit);
+   const target=clawTarget(c,race.cars,props,race.clawRangeV2?280:race.powerBalanceV1?184:162,.30,audit);
    if(target){c.claw=1.28;c.clawTarget=target;c.clawStartDist=distance(c,target);if(c===race.player)SND.sfx('claw');}
    else if(c===race.player){SND.sfx('clawFail');}
    return {clawEngaged:!!target,...(audit?{clawCheck:audit}:{})};
