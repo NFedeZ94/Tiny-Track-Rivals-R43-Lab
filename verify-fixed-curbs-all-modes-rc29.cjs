@@ -109,3 +109,15 @@ test('Fixed gate pieces disappear at opening without launching into the carriage
  const n={sponde:[ordinary,a,b],mossi:new Set};box.open(n,0,0,true);A.equal(launched.length,0);A.equal(hidden.length,2);A(hidden.every(x=>x[1]===0&&x[3]===0&&x[5]===0));A.equal(a.via,true);A.equal(ordinary.via,false);A.equal(n.mossi.size,0);
  const old={porta:true,via:false,volo:null,x:1,z:2,i:0};box.open({sponde:[old],mossi:new Set},0,0,false);A.equal(launched.length,1);
 });
+test('Nine legacy maps have the same route through every local mode and no movable curb props',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto'),{browser}=require('./race/r45-pageless.cjs');
+ const files=[...fs.readFileSync('site/index.html','utf8').matchAll(/<script src="(js\/[^"?]+)/g)].map(m=>m[1]);const end=files.indexOf('js/06-game-legacy.js');A(end>0);
+ const scripts=files.slice(0,end+1).map(file=>{let src=fs.readFileSync('site/'+file,'utf8');if(file==='js/06-game-legacy.js'){const i=src.lastIndexOf('})();');src=src.slice(0,i)+`window.__qaLegacy=(id,mode,idx)=>{race=null;preparedCircuitId=null;selectedTrackId=id;selectedCar=profiles.findIndex(p=>p.id===(window.TTRCareer.getEvent()?.forcedCar||'scatto'));initRaceR39Base(mode,'2d');return {id:race.trackId,world:[WORLD_W,WORLD_H],length:TRACK_LENGTH,lane:LANE_HALF,points:points.map(p=>[p.x,p.y]),fixedCurbs:race.fixedCurbsV1,movableCurbs:props.filter(o=>o.movable&&/curb|cordol|border|crumb/i.test(String(o.type||o.kind||''))).length};};`+src.slice(i);}return new vm.Script(src,{filename:file});});
+ const names=new vm.Script('const '+['Math','Number','Object','Array','Map','Set','WeakMap','JSON','performance'].map(n=>n+'=globalThis.'+n).join()+';');
+ const page=browser({w:932,h:430});page.TTR_PAGELESS=true;scripts[0].runInContext(page);names.runInContext(page);new vm.Script(R.CAMERA).runInContext(page);for(const script of scripts.slice(1))script.runInContext(page);new vm.Script(fs.readFileSync('site/js/08-career-core.js','utf8')).runInContext(page);
+ const C=page.TTRCareerCore,all={...C.fresh(),medals:Object.fromEntries(Array.from({length:36},(_,i)=>[Math.floor(i/3)+':'+['race','challenge','mastery'][i%3],true]))};let idx=3;
+ page.TTRCareer={getEvent:()=>C.event(all,idx),getState:()=>all,isUnlocked:()=>true};
+ const checked=[];
+ for(idx=3;idx<12;idx++){const id=C.trackIds[idx];let expected;for(const mode of ['race','elimination','career','trial']){const raw=page.__qaLegacy(id,mode,idx);A.equal(raw.id,id);A.equal(raw.movableCurbs,0);A.equal(raw.fixedCurbs,false);const route=crypto.createHash('sha256').update(JSON.stringify([raw.world,raw.length,raw.lane,raw.points])).digest('hex');if(expected)A.equal(route,expected,id+' '+mode+' route differs');else expected=route;checked.push([id,mode]);}}
+ A.equal(checked.length,36);console.log('Legacy same-map mode launches',checked.length);
+});
