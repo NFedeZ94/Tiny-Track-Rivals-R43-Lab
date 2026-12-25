@@ -191,8 +191,8 @@ function sceglie(S, c, race, st) {
   for (const o of race.oils || []) if (o.owner !== c.id && (o.t ?? 1) > .25) macchia(o, (o.r || 31) + 11, (o.r || 31) + 12, 150);
   for (const o of race.regole3d.oggetti || []) if (o.movable && o.solid && !o.pocketed && !o.finta) macchia(o, o.r + AUTO + 5, o.r + LUNGA, 110);
   for (const z of [EV.zone(s, .25), EV.sugarZone(s)]) if (z?.level > .15 && z.rx) macchia(z, Math.min(z.rx, z.ry) + AUTO * .6, Math.max(z.rx, z.ry), 34);
-  const scatole = c.item ? [] : (race.pickups || []).filter(o => !(o.cool > .4) && lontano(o) < 300).map(o => vede(o, Math.round(o.segment * S.N)))
-    .filter(q => q.d > 25 && q.d < 280);
+  const scatole = c.item ? [] : (race.pickups || []).filter(o => (race.powerBalanceV1 ? o.cool <= 1.25 : !(o.cool > .4)) && lontano(o) < 300).map(o => ({...vede(o, Math.round(o.segment * S.N)),cool:o.cool}))
+    .filter(q => q.d > 25 && q.d < 280 && (!race.powerBalanceV1 || q.cool <= Math.max(0,(q.d-18)/v)+.10));
   const scarto = st.l - tra(S.linea, st.f);
   const dove = (dev, t) => { // la mia distanza dal centro fra `t` secondi, se da adesso vado verso `dev`
     const i = mod(Math.round(mio + v * t / S.ds), S.N);
@@ -221,7 +221,7 @@ function sceglie(S, c, race, st) {
     }
     const i = mod(Math.round(mio + v * 1.05 / S.ds), S.N), l = S.linea[i] + dev;
     costo += Math.abs(l - clamp(l, S.da[i], S.a[i])) * .3;
-    for (const q of scatole) if (Math.abs(dove(dev, q.d / v) - q.l) < 22) costo -= 28;
+    for (const q of scatole) if (Math.abs(dove(dev, q.d / v) - q.l) < 22) costo -= race.powerBalanceV1 ? 46 : 28;
     if (!bene || costo < bene.costo) bene = { costo, dev, urto, male };
   }
   st.meta = bene.dev;

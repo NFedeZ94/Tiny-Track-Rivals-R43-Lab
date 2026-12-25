@@ -53,7 +53,7 @@ class WSConnection {
       for(let i=0;i<data.length;i++)data[i]^=mask[i%4];this.buffer=b.subarray(pos+4+n);
       if(op===8){this.close(1000,'bye');return;}
       if(op===9){this.frame(10,data);continue;}
-      if(op===10){this.lastPong=Date.now();const p=this.rttPending;if(p&&p.data.equals(data)){const ms=this.lastPong-p.at;if(ms>=0&&ms<=6000){this.rttJitter=this.rttMs==null?0:(this.rttJitter||0)*.75+Math.abs(ms-this.rttMs)*.25;this.rttMs=this.rttMs==null?ms:this.rttMs*.65+ms*.35;this.rttAt=this.lastPong;}this.rttPending=null;}continue;}
+      if(op===10){this.lastPong=Date.now();const p=this.rttPending;if(p&&p.data.equals(data)){const ms=this.lastPong-p.at;if(ms>=0&&ms<=6000){this.rttRawMs=ms;this.rttJitter=this.rttMs==null?0:(this.rttJitter||0)*.75+Math.abs(ms-this.rttMs)*.25;this.rttMs=this.rttMs==null?ms:this.rttMs*.65+ms*.35;this.rttAt=this.lastPong;}this.rttPending=null;}continue;}
       if(op!==0&&op!==1){this.fail(1003,'text only');return;}
       if(op===1){if(this.partType){this.fail(1002,'nested messages');return;}this.partType=1;this.parts=[];this.partSize=0;}
       else if(!this.partType){this.fail(1002,'unexpected continuation');return;}

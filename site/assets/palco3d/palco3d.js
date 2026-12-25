@@ -6521,8 +6521,8 @@ R,Tr.compose(P,Jn,new C(N,1,1))),F.setMatrixAt(R,Tr.compose(I,Jn,Nm)),R++)}}for(
 for(let N=P;N<I;N++)A.setMatrixAt(N,ta);A.instanceMatrix.needsUpdate=!0}A.usati=P,A.visible=P>0}if(he){_.instanceColor.needsUpdate=!0;S.instanceColor.needsUpdate=!0}let E=Math.min(T,W.olio.length);if(E||O.usati){for(let A=0;A<
 T;A++){let P=W.olio[A];if(A<E){let I=Math.min(me(P.eta/.22),me(P.resta/.8))*P.r;Jn.setFromEuler(ec.set(0,P.fase,0)),P.pende&&Jn.premultiply(jx.setFromAxisAngle(
 qx,P.pende)),O.setMatrixAt(A,I>.01?Tr.compose(ea.set(P.x,(P.y??e(P.x,P.z))+.018,P.z),Jn,is.set(I,1,I)):ta)}else O.setMatrixAt(A,ta)}O.instanceMatrix.needsUpdate=
-!0}O.usati=E,O.visible=E>0,j.forEach((A,P)=>{let I=W.scatole[P],N=A.userData;if(A.visible=!!I,!I)return;let w=I.pronta;w&&!N.su&&(N.k=0),!w&&N.su&&te>
-0&&(h(I.x,.55,I.z,14,"#58d6f4",3.4,4,1.2),h(I.x,.55,I.z,8,"#ffe27a",3,4,1.2)),N.su=w,N.k=Ce(N.k+te*4.5,0,1);let G=w?me(N.k):0,Z=e(I.x,I.z);A.visible=G>
+!0}O.usati=E,O.visible=E>0,j.forEach((A,P)=>{let I=W.scatole[P],N=A.userData;if(A.visible=!!I,!I)return;let w=I.pronta;w&&!N.su&&(N.k=I.instant?1:0),!w&&N.su&&te>
+0&&(h(I.x,.55,I.z,14,"#58d6f4",3.4,4,1.2),h(I.x,.55,I.z,8,"#ffe27a",3,4,1.2)),N.su=w,N.k=Ce(N.k+te*4.5,0,1);let G=w?(I.instant?1:me(N.k)):(I.preview ? .58 : 0),Z=e(I.x,I.z);A.visible=G>
 .01,A.position.set(I.x,Z,I.z),N.m.position.y=.52+Math.sin(de*3.3+I.fase)*.07,N.m.rotation.y=de*1.9+I.fase,N.m.scale.setScalar(G*(1+.12*Math.sin(Math.PI*
 G))),N.o.position.y=.03,N.o.scale.setScalar(G)})}function Q(){for(let W of s)W.v=0;for(let W of d)W.t=1;c=g=!0,Om(x),y=0;for(let W of j)W.userData.k=1,
 W.userData.su=!0}return{schizzi:h,nuvola:f,anima:ee,azzera:Q,mostra(W){for(let te of[_,S,B,F,O])te.visible=W;for(let te of j)te.visible=W}}}function Fm({gradi:n=48,distanza:e=20,campo:t=31,avanti:i=2.2,molla:r=10,svolta:a=4,giu:s=1,massima:o=16}={}){let l={gradi:n,distanza:e,campo:t,giu:s,
@@ -6627,7 +6627,7 @@ if(o.renderGhost3d){
 for(let p of t.
 cars){let m=p.c.claw>0&&p.c.clawTarget;p.preda=m?t.cars[o.cars.indexOf(m)]:null}c>0&&e.mobili?.(t,Math.min(c,.05)),t.olio=o.oils.filter(p=>p.owner!==-1).
 slice(-14).map(p=>(p.nata3d??(p.nata3d=o.time),{x:p.x/45,z:p.y/45,r:p.r/45,fase:p.phase||0,resta:Math.max(0,p.t),eta:o.time-p.nata3d+.02,...e.olio?.(p,
-t)})),t.scatole=o.pickups.map(p=>({x:p.x/45,z:p.y/45,fase:p.phase||0,pronta:!(p.cool>0)})),t.cordoli=h?h.colpi.splice(0):[];for(let p of t.cordoli){let m=t.
+t)})),t.scatole=o.pickups.map(p=>({x:p.x/45,z:p.y/45,fase:p.phase||0,pronta:!(p.cool>0),instant:o.powerBalanceV1===true,preview:o.powerBalanceV1===true&&p.cool>0&&p.cool<=.4})),t.cordoli=h?h.colpi.splice(0):[];for(let p of t.cordoli){let m=t.
 cars[p.auto];m&&!p.struscia&&(m.sv=Math.max(m.sv,1.2+1.1*Ce(p.forza/260,0,1)),m.scossa=.22,m.latoScossa=p.lato)}return t}function s(o,l,c,h,contesto=t){let u=c.x/
 45,d=c.y/45,p=o.prima,m=l.jumpTotal||1.13,g=c.jump>0;Object.assign(o,{rx:u,rz:d,ra:c.a,speed:l.speed,sterzo:l.steer||0,grazia:l.respawnGrace||0,turbo:l.
 boost||0,via:!!l.eliminated,aria:g,inAlto:g,cade:!1,dentro:!1,sotto:!1,appoggiata:!1,lama:!1,pend:null,piega:0});let f=-Math.sin(l.a)*(l.skidVX||0)+Math.

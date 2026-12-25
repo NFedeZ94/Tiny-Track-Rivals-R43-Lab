@@ -567,8 +567,8 @@ module.exports = function createRoomsAndQueue(serviceContext) {
     }
     // A cached client must not resume into a 3D mode it has not negotiated.
     // The existing seat/token are not disturbed; the pilot can retry after loading the new client.
-    if (r.palco3d && !r.finished && ((r.elimination && p.palco3dElimination !== 1) || (r.ranked && p.palco3dRanked !== 1) || (r.event && p.palco3dEvent !== 1) || (r.deskPowerV1 && p.palco3dDeskPower !== 1) || (r.clawSurfaceV1 && p.palco3dClawSurface !== 1) || (r.drivingV2 && p.palco3dOverdrive !== 1) || (r.fixedCurbsV1 && p.palco3dFixedCurbs !== 1))) {
-      (0, serviceContext.send)(p, { type: 'resume_rejected', message: 'Aggiorna il gioco per riconnetterti a questa modalità 3D.' });
+    if (!r.finished && ((r.powerBalanceV1 && p.powerBalance !== 1) || (r.palco3d && ((r.elimination && p.palco3dElimination !== 1) || (r.ranked && p.palco3dRanked !== 1) || (r.event && p.palco3dEvent !== 1) || (r.deskPowerV1 && p.palco3dDeskPower !== 1) || (r.clawSurfaceV1 && p.palco3dClawSurface !== 1) || (r.drivingV2 && p.palco3dOverdrive !== 1) || (r.fixedCurbsV1 && p.palco3dFixedCurbs !== 1) || (r.roadReturnV1 && p.palco3dRoadReturn !== 1))))) {
+      (0, serviceContext.send)(p, { type: 'resume_rejected', message: 'Aggiorna il gioco per riconnetterti a questa gara.' });
       return;
     }
     // A fresh connection can replace a half-open socket; stale callbacks cannot detach the new one.
@@ -579,6 +579,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
     old.deltaSnapshots = !!p.deltaSnapshots;
     old.binarySnapshots = !!p.binarySnapshots;
     old.binaryVersion = p.binaryVersion;
+    old.powerBalance = p.powerBalance;
     old.palco3d = p.palco3d;
     old.palco3dElimination = p.palco3dElimination;
     old.palco3dRanked = p.palco3dRanked;
@@ -587,6 +588,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
     old.palco3dClawSurface = p.palco3dClawSurface;
     old.palco3dOverdrive = p.palco3dOverdrive;
     old.palco3dFixedCurbs = p.palco3dFixedCurbs;
+    old.palco3dRoadReturn = p.palco3dRoadReturn;
     old.lastWireTick = null;
     old.lastResyncAt = 0;
     old.windowAt = p.windowAt;

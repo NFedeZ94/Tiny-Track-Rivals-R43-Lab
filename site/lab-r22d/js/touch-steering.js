@@ -36,12 +36,12 @@
  }
  function prefs(raw){
   const p=read(raw);
-  return {steering:p.steering==='arrows'&&p.v>=CHOICE?'arrows':'dpad',pad:p.pad==='fixed'?'fixed':'follow',size:[85,115].includes(p.size)?p.size:100,
+  return {steering:p.steering==='arrows'&&p.v>=CHOICE?'arrows':'dpad',pad:'fixed',size:[85,115].includes(p.size)?p.size:100,
    opacity:[55,75].includes(p.opacity)?p.opacity:100};
  }
  // What to save after a change; only an explicit choice of steering carries the version.
  function patch(raw,change){
-  return JSON.stringify({...read(raw),...change,...(change.steering?{v:CHOICE}:{})});
+  return JSON.stringify({...read(raw),...change,pad:'fixed',...(change.steering?{v:CHOICE}:{})});
  }
  // Competitive setting: online everybody steers with the D-pad, whatever they use offline.
  const mode=(p,online)=>online?'dpad':p.steering;

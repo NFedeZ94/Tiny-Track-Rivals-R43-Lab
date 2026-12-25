@@ -34,6 +34,7 @@ module.exports = function createMessages(serviceContext) {
         p.binaryVersion = d.mode === 'binary-v2' ? 2 : d.mode === 'binary-v1' ? 1 : 0;
         p.binarySnapshots = !!p.binaryVersion;
         p.deltaSnapshots = p.binarySnapshots || d.mode === 'delta-v1';
+        p.powerBalance = serviceContext.palco.askedPowerBalance?.(d) ?? 0;
         p.palco3d = serviceContext.palco.asked(d);
         p.palco3dElimination = serviceContext.palco.askedElimination?.(d) ?? 0;
         p.palco3dRanked = serviceContext.palco.askedRanked?.(d) ?? 0;
@@ -42,6 +43,7 @@ module.exports = function createMessages(serviceContext) {
         p.palco3dClawSurface = serviceContext.palco.askedClawSurface?.(d) ?? 0;
         p.palco3dOverdrive = serviceContext.palco.askedOverdrive?.(d) ?? 0;
         p.palco3dFixedCurbs = serviceContext.palco.askedFixedCurbs?.(d) ?? 0;
+        p.palco3dRoadReturn = serviceContext.palco.askedRoadReturn?.(d) ?? 0;
         p.lastWireTick = null;
       }
       return;
@@ -57,8 +59,15 @@ module.exports = function createMessages(serviceContext) {
     if (d.type === 'ping') {
       if (Number.isSafeInteger(d.seq)) {
         const pong = { type: 'pong', seq: d.seq };
-        if (d.diagnostic === true)
-          pong.serverHandlerMs = serviceContext.performance.now() - receiveStarted;
+        if (d.diagnostic === true) {
+          const w = p.ws, age = now - (w?.rttAt ?? 0);
+          // Optional, bounded measurements of the same connection. No more
+          // packets and no new snapshot fields; never report stale samples as fresh.
+          pong.serverHandlerMs = +(serviceContext.performance.now() - receiveStarted).toFixed(3);
+          pong.nativeRttMs = age >= 0 && age < 12000 && Number.isFinite(w?.rttRawMs) ? w.rttRawMs : null;
+          pong.nativeRttAgeMs = pong.nativeRttMs === null ? null : age;
+          pong.serverWritableBytes = Number.isSafeInteger(w?.socket?.writableLength) ? w.socket.writableLength : null;
+        }
         (0, serviceContext.send)(p, pong);
       }
       if (d.quality === true && now - (p.qualityAt || 0) >= 2500) {

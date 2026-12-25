@@ -334,8 +334,30 @@ function rallenta(c, k, t) {
   c.dynamicSlowTime = Math.max(c.dynamicSlowTime || 0, t);
 }
 
+/* RC25: ordinary ground on a verified local arm, never a bridge or a cut.
+ * Three seconds to correct a mistake; up to six only with sustained progress
+ * toward the same road. No phase/flags/position are modified by this timer.
+ * The caller still rejects genuine cuts and table/shortcut falls separately. */
+function roadReturn(c, dt, distance, limit) {
+  if(distance<=limit||c.respawnGrace>0||c.onBridge||c.jump>0||c.boxTransit>0||c.tableFalling>0||c.bridgeFallAudit){c.rc25RoadReturn=null;return false;}
+  const a=c.rc25RoadReturn??={elapsed:0,last:distance,mark:distance,lastGain:0,turn:false};
+  a.elapsed+=dt;
+  // A real improvement (>= 8 world units), not numerical jitter or oscillation.
+  if(distance>a.mark)a.mark=distance;
+  if(distance<=a.mark-8){a.mark=distance;a.lastGain=a.elapsed;a.turn=true;}
+  if(distance-a.last>2)a.turn=false;
+  a.last=distance;
+  const returning=a.turn&&a.elapsed-a.lastGain<=.6;
+  return a.elapsed>=3&&(!returning||a.elapsed>=6);
+}
+const ordinaryReturn = race => !!race?.regole3d && race.roadReturnV1===true && !race.tutorial && !race.proof && !race.certifiedCareer && !race.careerV2 && !race.r28?.cup;
 /* Fuori pista: tre secondi per rientrare, uno solo se si è lontani. Il taglio vero e proprio lo giudica il gioco, come sempre. */
 function fuori(c, near, dt, race) {
+  if(ordinaryReturn(race)){
+    const expire=roadReturn(c,dt,near.orangeLine?0:near.distance,150);
+    if(expire){c.rc25RoadReturn=null;race.regole3d.conti.fuori++;}
+    return expire;
+  }
   if (c.onBridge || c.jump > 0 || c.bridgeMissActive || c.bridgeLandingActive || c.respawnGrace > 0 || near.orangeLine || near.distance < 150) {
     c.fuori3d = 0;
     return false;
@@ -374,7 +396,7 @@ const oltre = (c, race) => CIRCUITI[race.trackId].oltre(c);
  * è sul righello, su quale piano sta una macchia d'olio. Per gli altri circuiti risponde il gioco. */
 const di = (race, nome) => CIRCUITI[race.trackId]?.[nome];
 
-window.TTRRegole3D = Object.freeze({ VIA, RINCORSA, supportato, crea, apriCarriera, passo, segui, cordolo, sfiora, rumore, fuori, ripartita, tinte, oltre, di, ponte,
+window.TTRRegole3D = Object.freeze({ VIA, RINCORSA, supportato, ordinaryReturn, roadReturn, crea, apriCarriera, passo, segui, cordolo, sfiora, rumore, fuori, ripartita, tinte, oltre, di, ponte,
   tocca: segna, libera, schiva,
   pioggia: id => CIRCUITI[id].pioggia });
 })();

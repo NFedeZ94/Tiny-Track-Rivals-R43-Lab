@@ -87,7 +87,15 @@
   // bounded opportunity to rejoin; do not snap progress to a distant arm.
   const priorLocal=K.nearestTrackWindow(old,D.points,p,.032),returning=physical>.02&&n.distance+0.08<priorLocal.distance&&n.distance<=D.laneHalf+82&&Math.abs(signed(p,n.p))<=.022;
   const returnGrace=returning&&c.offtrackSeconds<1.40;
-  if(c.offtrackSeconds>.8&&near.distance>D.laneHalf+38&&!returnGrace&&!(c.respawnGrace>0)){if(garage&&Math.abs(signed(D.entry,p))<.055&&c.lastValidPosition?.laps===c.lapsCompleted){const safe=c.lastValidPosition,back=Math.max(.001,Math.min(safe.p,D.entry-340/D.length));c.routePinch={phase:back,safe:{...safe,...D.point(back),p:back,a:D.tangent(back),flags:safe.flags.map((v,i)=>v&&back>=[.25,.50,.75][i]),elimDistance:Number.isFinite(safe.elimDistance)?Math.max(0,safe.elimDistance-Math.max(0,safe.p-back)*D.length):safe.elimDistance}};c.offtrackEntry=null;}recover(c,D.id==='garage-grid'?'garage-route-cut':'desk-route-cut');return false;}
+  const ordinary=window.TTRRegole3D?.ordinaryReturn?.(race)&&D.id==='desk-drift';
+  const timeout=ordinary?window.TTRRegole3D.roadReturn(c,dt,near.distance,D.laneHalf+38):c.offtrackSeconds>.8&&near.distance>D.laneHalf+38&&!returnGrace;
+  // A distant arm is not a valid return. Do not forgive a verified jump to it.
+  let remoteCut=false;
+  if(ordinary&&c.offtrackSeconds>.8&&near.distance>D.laneHalf+38){
+    const global=K.nearestTrack(c,D.points);
+    remoteCut=global.distance<=D.laneHalf&&Math.abs(signed(stable,global.p))>.055;
+  }
+  if((timeout||remoteCut)&&!(c.respawnGrace>0)){if(garage&&Math.abs(signed(D.entry,p))<.055&&c.lastValidPosition?.laps===c.lapsCompleted){const safe=c.lastValidPosition,back=Math.max(.001,Math.min(safe.p,D.entry-340/D.length));c.routePinch={phase:back,safe:{...safe,...D.point(back),p:back,a:D.tangent(back),flags:safe.flags.map((v,i)=>v&&back>=[.25,.50,.75][i]),elimDistance:Number.isFinite(safe.elimDistance)?Math.max(0,safe.elimDistance-Math.max(0,safe.p-back)*D.length):safe.elimDistance}};c.offtrackEntry=null;}recover(c,D.id==='garage-grid'?'garage-route-cut':'desk-route-cut');return false;}
   if(!c.offtrack&&near.distance<80&&!(c.respawnGrace>0)&&c.speed>=0&&Math.cos(K.angleDiff(c.a,D.tangent(stable)))>.2){c.lastCheckpoint=stable;c.lastValidPosition={...D.point(stable),p:stable,a:D.tangent(stable),laps:c.lapsCompleted,flags:c.flags.slice(),elimDistance:c.elimDistance};}
   if(D.id==='garage-grid'&&D.applySurface)D.applySurface(c,dt,race,SND);
   return true;

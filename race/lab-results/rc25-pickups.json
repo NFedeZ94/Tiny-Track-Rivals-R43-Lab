@@ -1,0 +1,622 @@
+{
+  "frozen2d": [
+    {
+      "track": "market-rush",
+      "powerBalanceV1": false,
+      "tick": 6000,
+      "finished": false,
+      "pc": [
+        3,
+        2,
+        2,
+        1,
+        0,
+        1,
+        1,
+        1
+      ],
+      "total": 11,
+      "recoveries": 0,
+      "coverage": null
+    },
+    {
+      "track": "market-rush",
+      "powerBalanceV1": true,
+      "tick": 6000,
+      "finished": false,
+      "pc": [
+        2,
+        2,
+        6,
+        3,
+        3,
+        2,
+        3,
+        4
+      ],
+      "total": 25,
+      "recoveries": 0,
+      "coverage": [
+        {
+          "round": 0,
+          "lap": 1,
+          "counts": [
+            1,
+            1,
+            3,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "unique": 5,
+          "participants": 8
+        },
+        {
+          "round": 0,
+          "lap": 2,
+          "counts": [
+            1,
+            1,
+            1,
+            2,
+            2,
+            1,
+            2,
+            3
+          ],
+          "unique": 8,
+          "participants": 8
+        },
+        {
+          "round": 0,
+          "lap": 3,
+          "counts": [
+            0,
+            0,
+            2,
+            0,
+            1,
+            0,
+            1,
+            1
+          ],
+          "unique": 4,
+          "participants": 8
+        }
+      ]
+    },
+    {
+      "track": "playroom-panic",
+      "powerBalanceV1": false,
+      "tick": 5291,
+      "finished": true,
+      "pc": [
+        3,
+        1,
+        3,
+        3,
+        1,
+        1,
+        2,
+        1
+      ],
+      "total": 15,
+      "recoveries": 0,
+      "coverage": null
+    },
+    {
+      "track": "playroom-panic",
+      "powerBalanceV1": true,
+      "tick": 5014,
+      "finished": true,
+      "pc": [
+        4,
+        1,
+        2,
+        2,
+        1,
+        3,
+        2,
+        1
+      ],
+      "total": 16,
+      "recoveries": 0,
+      "coverage": [
+        {
+          "round": 0,
+          "lap": 1,
+          "counts": [
+            3,
+            1,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0
+          ],
+          "unique": 5,
+          "participants": 8
+        },
+        {
+          "round": 0,
+          "lap": 2,
+          "counts": [
+            0,
+            0,
+            2,
+            1,
+            0,
+            2,
+            1,
+            1
+          ],
+          "unique": 5,
+          "participants": 8
+        },
+        {
+          "round": 0,
+          "lap": 3,
+          "counts": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "unique": 2,
+          "participants": 8
+        }
+      ]
+    },
+    {
+      "track": "bagno-sprint",
+      "powerBalanceV1": false,
+      "tick": 5050,
+      "finished": true,
+      "pc": [
+        2,
+        2,
+        0,
+        2,
+        0,
+        0,
+        1,
+        0
+      ],
+      "total": 7,
+      "recoveries": 0,
+      "coverage": null
+    },
+    {
+      "track": "bagno-sprint",
+      "powerBalanceV1": true,
+      "tick": 5125,
+      "finished": true,
+      "pc": [
+        1,
+        2,
+        4,
+        2,
+        1,
+        6,
+        4,
+        4
+      ],
+      "total": 24,
+      "recoveries": 0,
+      "coverage": [
+        {
+          "round": 0,
+          "lap": 1,
+          "counts": [
+            1,
+            2,
+            1,
+            2,
+            1,
+            2,
+            2,
+            1
+          ],
+          "unique": 8,
+          "participants": 8
+        },
+        {
+          "round": 0,
+          "lap": 2,
+          "counts": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            2,
+            1,
+            1
+          ],
+          "unique": 4,
+          "participants": 8
+        },
+        {
+          "round": 0,
+          "lap": 3,
+          "counts": [
+            0,
+            0,
+            2,
+            0,
+            0,
+            2,
+            1,
+            2
+          ],
+          "unique": 4,
+          "participants": 8
+        }
+      ]
+    }
+  ],
+  "palco3d": [
+    {
+      "track": "colazione-turbo",
+      "old": {
+        "finished": true,
+        "time": 64.66666666666428,
+        "cpuPickups": [
+          1,
+          2,
+          0,
+          1,
+          0,
+          1,
+          1
+        ],
+        "cpuUsed": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "playerPickups": 3,
+        "recoveries": 0,
+        "coverage": null
+      },
+      "next": {
+        "finished": true,
+        "time": 69.44999999999735,
+        "cpuPickups": [
+          4,
+          1,
+          3,
+          2,
+          1,
+          3,
+          2
+        ],
+        "cpuUsed": [
+          3,
+          0,
+          3,
+          1,
+          0,
+          2,
+          1
+        ],
+        "playerPickups": 5,
+        "recoveries": 0,
+        "coverage": [
+          {
+            "round": 0,
+            "lap": 1,
+            "counts": [
+              2,
+              0,
+              0,
+              1,
+              1,
+              0,
+              1,
+              1
+            ],
+            "unique": 5,
+            "participants": 8
+          },
+          {
+            "round": 0,
+            "lap": 2,
+            "counts": [
+              2,
+              2,
+              0,
+              1,
+              0,
+              1,
+              2,
+              1
+            ],
+            "unique": 6,
+            "participants": 8
+          },
+          {
+            "round": 0,
+            "lap": 3,
+            "counts": [
+              1,
+              2,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            "unique": 5,
+            "participants": 8
+          }
+        ]
+      }
+    },
+    {
+      "track": "box-di-biliardo",
+      "old": {
+        "finished": true,
+        "time": 75.13333333333036,
+        "cpuPickups": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          2
+        ],
+        "cpuUsed": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          2
+        ],
+        "playerPickups": 4,
+        "recoveries": 0,
+        "coverage": null
+      },
+      "next": {
+        "finished": true,
+        "time": 81.94999999999663,
+        "cpuPickups": [
+          4,
+          4,
+          2,
+          4,
+          2,
+          4,
+          4
+        ],
+        "cpuUsed": [
+          3,
+          4,
+          1,
+          4,
+          1,
+          3,
+          3
+        ],
+        "playerPickups": 7,
+        "recoveries": 0,
+        "coverage": [
+          {
+            "round": 0,
+            "lap": 1,
+            "counts": [
+              2,
+              0,
+              1,
+              1,
+              1,
+              1,
+              3,
+              1
+            ],
+            "unique": 7,
+            "participants": 8
+          },
+          {
+            "round": 0,
+            "lap": 2,
+            "counts": [
+              2,
+              1,
+              2,
+              1,
+              1,
+              0,
+              0,
+              1
+            ],
+            "unique": 6,
+            "participants": 8
+          },
+          {
+            "round": 0,
+            "lap": 3,
+            "counts": [
+              3,
+              3,
+              1,
+              0,
+              2,
+              1,
+              1,
+              2
+            ],
+            "unique": 7,
+            "participants": 8
+          }
+        ]
+      }
+    },
+    {
+      "track": "desk-drift",
+      "old": {
+        "finished": true,
+        "time": 114.06666666666148,
+        "cpuPickups": [
+          6,
+          4,
+          2,
+          6,
+          2,
+          5,
+          6
+        ],
+        "cpuUsed": [
+          6,
+          3,
+          2,
+          6,
+          2,
+          4,
+          6
+        ],
+        "playerPickups": 9,
+        "recoveries": 0,
+        "coverage": [
+          {
+            "round": 0,
+            "lap": 1,
+            "counts": [
+              3,
+              2,
+              2,
+              1,
+              1,
+              1,
+              1,
+              2
+            ],
+            "unique": 8,
+            "participants": 8
+          },
+          {
+            "round": 0,
+            "lap": 2,
+            "counts": [
+              4,
+              2,
+              2,
+              1,
+              2,
+              0,
+              2,
+              2
+            ],
+            "unique": 7,
+            "participants": 8
+          },
+          {
+            "round": 0,
+            "lap": 3,
+            "counts": [
+              2,
+              2,
+              0,
+              0,
+              3,
+              1,
+              2,
+              2
+            ],
+            "unique": 6,
+            "participants": 8
+          }
+        ]
+      },
+      "next": {
+        "finished": true,
+        "time": 106.68333333332856,
+        "cpuPickups": [
+          3,
+          3,
+          1,
+          2,
+          3,
+          2,
+          4
+        ],
+        "cpuUsed": [
+          2,
+          2,
+          0,
+          1,
+          3,
+          1,
+          3
+        ],
+        "playerPickups": 9,
+        "recoveries": 0,
+        "coverage": [
+          {
+            "round": 0,
+            "lap": 1,
+            "counts": [
+              2,
+              2,
+              1,
+              1,
+              1,
+              2,
+              1,
+              2
+            ],
+            "unique": 8,
+            "participants": 8
+          },
+          {
+            "round": 0,
+            "lap": 2,
+            "counts": [
+              4,
+              1,
+              2,
+              0,
+              1,
+              1,
+              1,
+              0
+            ],
+            "unique": 6,
+            "participants": 8
+          },
+          {
+            "round": 0,
+            "lap": 3,
+            "counts": [
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2
+            ],
+            "unique": 2,
+            "participants": 8
+          }
+        ]
+      }
+    }
+  ]
+}
