@@ -28,6 +28,10 @@ function factory(file){
   if(kind==='fixture_collision'){const a=car(0),b=car(1);props().length=0;place(a,.035);place(b,.035);b.x+=2;b.speed=-100;const before=orig.state().collisionCount;F.collisions.api.handleCars();return {before,after:orig.state().collisionCount,shield:a.shield};}
   if(kind==='fixture_stop'){props().length=0;r.oils=[];place(c,.035);place(enemy,.062);c.speed=enemy.speed=0;return true;}
   if(kind==='fixture_fall'){c.tableFalling=.015;c.tableFallImpact=true;c.speed=0;return {before:orig.state().cars[slot].sr,shield:c.shield};}
+  if(kind==='fixture_cpu'){
+   const bot=car(2);place(car(0),.035);place(bot,.062);bot.item='shield';bot.aiItemCheckAt=-1;car(0).item='claw';const old=Math.random;Math.random=()=>0;
+   try{F.cpu.api.useTacticalPowerup(bot);const adopted={item:bot.item,shield:bot.shield};car(0).item='shield';car(0).aiItemCheckAt=-1;F.cpu.api.useTacticalPowerup(car(0));return {adopted,human:car(0).item};}finally{Math.random=old;}
+  }
   if(kind==='fixture_status')return {shield:c.shield||0,broken:c.shieldBreak||0,item:c.item,cl:c.claw||0};
   if(kind==='shield'){c.item='shield';return orig.item(slot,kind);}
   if(kind==='claw'){props().length=0;place(c,.035);place(enemy,.062);c.item='claw';return orig.item(slot,kind);}
@@ -60,6 +64,7 @@ for(const file of files){
  });
  test(file+' a shield never blocks physical car collisions',()=>{const sim=start(file);sim.item(0,'shield');const c=sim.item(0,'fixture_collision');A.ok(c.after>c.before);A.equal(c.shield,4);});
  test(file+' shield activation breaks a genuine previously attached claw before pulling',()=>{const sim=start(file);A.equal(sim.item(0,'claw').reason,'used');A.equal(sim.item(1,'shield').ok,true);sim.input(0,{steer:0,gas:true,brake:false});sim.input(1,{steer:0,gas:true,brake:false});sim.step(1);let s=sim.state();A.equal(s.cars[0].cl,0);A.equal(s.cars[1].shieldBreak,1);A.equal(s.cars[1].shield,undefined);});
+ test(file+' CPU uses held shield against an approaching visible claw; human remains in control',()=>{const make=factory(file),sim=make({track:'colazione-turbo',capacity:4,members:[{slot:0,car:0},{slot:1,car:0}],gridSlots:[0,1,2,3],powerBalanceV1:true,clawRangeV2:true,clawPassV1:true,shieldV1:true,cpuDifficulty:'hard'});sim.loaded();sim.step(410);const v=sim.item(0,'fixture_cpu');A.equal(v.adopted.item,null);A.equal(v.adopted.shield,4);A.equal(v.human,'shield');});
  test(file+' table fall still respawns a shielded car',()=>{const sim=start(file);sim.item(0,'shield');const before=sim.item(0,'fixture_fall');sim.step(1);A.ok(sim.state().cars[0].sr>before.before);A.equal(sim.state().cars[0].shield,undefined);});
 }
 test('binary v1+v2 (reference and optimized) and delta preserve new optional fields without dictionary changes',()=>{
