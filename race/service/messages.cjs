@@ -401,12 +401,13 @@ module.exports = function createMessages(serviceContext) {
       p.lastItemId = d.id;
       let outcome;
       if (!r.running || r.finished) outcome = { ok: false, reason: 'not_running' };
+      else if (d.expected === 'shield' && !r.shieldV1) outcome = {ok:false,reason:'item_changed'};
       else if (now - (p.itemAt || 0) < 100) outcome = { ok: false, reason: 'rate_limit' };
       else {
         p.itemAt = now;
         outcome = r.sim.item(
           p.slot,
-          ['turbo', 'oil', 'claw'].includes(d.expected) ? d.expected : null
+          (['turbo', 'oil', 'claw'].includes(d.expected) || (r.shieldV1 && d.expected==='shield')) ? d.expected : null
         ) || { ok: false, reason: 'unknown' };
       }
       const ack = { type: 'action_ack', id: d.id, ...outcome };
