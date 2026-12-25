@@ -74,7 +74,9 @@ with sync_playwright() as p:
             u=page.evaluate(AIM,index)
             if u is None: break
             dx=0 if abs(u)<.05 else (1 if u>0 else -1)*(4+abs(u)*(box['width']*.25-4))
-            finger('touchMove' if down else 'touchStart',x+dx,y);down=True
+            # the D-pad lands under the thumb: straight on there, then the thumb moves
+            if not down: finger('touchStart',x,y);down=True
+            finger('touchMove',x+dx,y)
             if turn==260: # A phone call: pause with the item just pressed, a few seconds away, then back to the race.
                 finger('touchEnd');down=False;stop=page.evaluate("document.getElementById('use')?.dispatchEvent(new Event('pointerdown',{bubbles:true}));"
                  "document.getElementById('pauseBtn').click();const at=TTRDebug.getState().x;__frames(Array(120).fill(33.4));"

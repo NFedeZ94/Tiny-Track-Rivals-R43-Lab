@@ -65,12 +65,14 @@ with sync_playwright() as p:
         global down
         for _ in range(turns):
             u=page.evaluate(AIM) if steer is None else steer;dx=0 if abs(u)<.05 else (1 if u>0 else -1)*(4+abs(u)*(box['width']*.25-4))
-            finger('touchMove' if down else 'touchStart',x+dx,y);down=True;page.evaluate('__frames([100])')
+            # the D-pad lands under the thumb: straight on there, then the thumb moves
+            if not down: finger('touchStart',x,y);down=True
+            finger('touchMove',x+dx,y);page.evaluate('__frames([100])')
             if stop and stop(page.evaluate(VIEW)): return True
         return False
     page.evaluate('__frames(Array(32).fill(100))');drive(24);v=page.evaluate(VIEW);shot=page.screenshot(type='png',timeout=90000);(out/'race.png').write_bytes(shot)
     trace=v['data']['traccia'];check('The race runs and its drive is in the diagnostics',v['t']>1.5 and len(trace)>8 and trace[-1][3]>200 and
-        v['data']['palco']['triangoli']>50000 and not v['lights'],{'t':v['t'],'rows':len(trace),'stage':v['data']['palco']})
+        v['data']['palco']['triangoli']>50000 and not v['lights'],{'t':v['t'],'rows':len(trace),'last':trace[-1:],'lights':v['lights'],'stage':v['data']['palco']})
     pixels=page.evaluate("""async b=>{const i=new Image();i.src='data:image/png;base64,'+b;await i.decode();const c=document.createElement('canvas');c.width=213;c.height=98;
      const g=c.getContext('2d');g.drawImage(i,0,0,213,98);const d=g.getImageData(0,0,213,98).data,s=new Set();for(let k=0;k<d.length;k+=4)s.add(d[k]>>3<<10|d[k+1]>>3<<5|d[k+2]>>3);
      return s.size;}""",__import__('base64').b64encode(shot).decode())
