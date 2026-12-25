@@ -21,13 +21,13 @@
     {
       "id": "future-rasante",
       "displayName": "Rasante 10",
-      "revision": "R12 · Ametista",
+      "revision": "R13 · Ametista",
       "enabled": false,
       "selectable": false,
       "preload": false,
-      "model": "approved/rossa-r12.glb",
+      "model": "approved/rossa-r13.glb",
       "assetStatus": "source-only",
-      "source": "TTR-Vetture-Catalogo-Aggiornato.zip:modelli/rossa/rossa.glb",
+      "source": "Rasante-R13-Ametista.glb (approved 2026-12-25)",
       "approval": "consolidated-source",
       "runtimeArt": {
         "outline": "B",
@@ -40,8 +40,8 @@
         "width": 98.8739
       },
       "reserveId": "rossa",
-      "replacesSourceRevision": "R10",
-      "note": "Same reserve identity; existing R10 raster exports not replaced."
+      "replacesSourceRevision": "R12",
+      "note": "R13 front dampers only; same reserve identity and proportions. Existing disabled R10 raster exports not replaced."
     },
     {
       "id": "future-cuneo-r",
@@ -267,7 +267,7 @@
     "trike/trike_3_v5_grouped.glb": "eff09c02a8802fdc93f8e3d459c1b9c9197040e6a1905af994bd1f63aff644f6",
     "trike/trike_70.webp": "165735bb05128e92318188cb2c30e841ed6a9e295482c549300fe565aed611a0",
     "trike/trike_garage80.webp": "b92c68c645ec52b80648f922897128645b986b5077c6375614c5a894b41f40f9",
-    "approved/rossa-r12.glb": "a24507468a36ec89cc280bc04ca842ed2df89119cd0b33fa0ec23d187c77ab4a",
+    "approved/rossa-r13.glb": "fd7630404c3038724588e246d5e890e4f0545e2f51a77cfdb29c61d41b2c4198",
     "approved/cuneo-r-r3.glb": "1db7b03cdb2e7f1085fd89b321cbc5f7736447244e9778bee3e4dca9cb890750",
     "approved/cava-max-studio-r1.glb": "7d6a3d452c3e86834e73a882444666c3bf735ec5f6101ee1a1c104c730fd0fe3",
     "approved/campanella-r2.glb": "619a60ff1d708233732bb5ddd6c58e1f621a4f39b3cb3178b223467504b23273",

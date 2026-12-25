@@ -54,7 +54,11 @@ test('future catalogue: disabled source models, valid GLBs and exact digests',()
   assert.equal(Object.hasOwn(manifest.sha256,'approved/fiamma-x-r9.glb'),false);
   assert.equal(fs.existsSync(path.join(dir,'approved/fiamma-x-r9.glb')),false);
   const rasante=manifest.vehicles.filter(v=>v.reserveId==='rossa');
-  assert.equal(rasante.length,1);assert.equal(rasante[0].revision,'R12 · Ametista');
+  assert.equal(rasante.length,1);assert.equal(rasante[0].revision,'R13 · Ametista');
+  assert.equal(rasante[0].model,'approved/rossa-r13.glb');
+  assert.equal(manifest.sha256[rasante[0].model],'fd7630404c3038724588e246d5e890e4f0545e2f51a77cfdb29c61d41b2c4198');
+  assert.deepEqual(rasante[0].visualProportions,{scattoLength:100,scattoWidth:90,length:98.2711,width:98.8739});
+  assert.equal(fs.existsSync(path.join(dir,'approved/rossa-r12.glb')),false);
   const nautical=manifest.vehicles.filter(v=>v.domain==='water');
   assert.equal(nautical.length,2);
   assert.deepEqual(nautical.map(v=>v.vehicleType).sort(),['hovercraft','speedboat']);
