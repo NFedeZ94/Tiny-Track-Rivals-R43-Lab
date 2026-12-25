@@ -3,12 +3,12 @@
 const lessons=Object.freeze([
  ['steer','COMANDI','L’auto accelera da sola. Usa ◀ e ▶: prova entrambe le direzioni.'],
  ['reverse','FRENO / RETROMARCIA','Tieni premuto il pedale del freno per frenare. A velocità molto bassa o da fermo, continua a premere per arretrare. Rilascia per ripartire.'],
- ['curve','TRAIETTORIA','Anticipa la curva, usa tocchi brevi e rimani tra i cordoli. Percorri un tratto di pista.'],
+ ['curve','TRAIETTORIA','Anticipa la curva e sterza con tocchi brevi. Frena prima di una curva stretta se arrivi troppo veloce; percorri un tratto tra i cordoli.'],
  ['surface','OSTACOLI','Il latte fa sbandare; la marmellata rallenta. Evita le scorze e gli ostacoli dinamici.'],
  ['turbo','TURBO','Raccogli una scatola: in questa prova contiene Turbo. Attivalo con il pulsante power-up, preferibilmente sul rettilineo.'],
  ['oil','OLIO','Raccogli la prossima scatola e attiva Olio: lasci una macchia dietro di te.'],
  ['claw','PINZA','Raccogli la scatola. Avvicinati a un rivale davanti a te, poi usa la Pinza. Se non aggancia, riprova.'],
- ['shortcut','SCORCIATOIA','Allinea l’auto alla rampa di fette biscottate. Mantieni la direzione sul salto e sul brick; torna in pista dalla rampa di uscita.'],
+ ['shortcut','SCORCIATOIA','Allinea l’auto alla fetta di pane. Mantieni la direzione durante il salto e sopra il cartone di succo, poi torna in pista dalla rampa di uscita.'],
  ['limits','LIMITI DEL CIRCUITO','Non tagliare le curve. Il salto autorizzato è una scorciatoia; fuori percorso puoi perdere velocità o essere riposizionato.'],
  ['lap','GIRO FINALE','Completa un giro valido contro le CPU. Il giro inizia al prossimo passaggio sul traguardo.']
 ].map(([id,title,copy])=>Object.freeze({id,title,copy})));
@@ -17,7 +17,7 @@ const dpadLessons=Object.freeze({
  steer:{id:'steer-dpad',title:'COMANDI',
   copy:'L’auto accelera da sola. Sposta il pollice sul D-pad: più lo sposti, più l’auto sterza. Prova entrambe le direzioni.'},
  curve:{id:'curve-dpad',title:'TRAIETTORIA',
-  copy:'Anticipa la curva: sposta poco il pollice se è larga, di più se è stretta. Rimani tra i cordoli e percorri un tratto di pista.'}
+  copy:'Anticipa la curva: sposta poco il pollice se è larga, di più se è stretta. Frena prima di una curva stretta se arrivi troppo veloce. Rimani tra i cordoli.'}
 });
 function newTutorial(){return {index:0,passed:[],skipped:[],left:false,right:false,distance:0,phase:null,lapStart:null,complete:false};}
 function advance(s,passed=true){if(s.complete)return false;const id=lessons[s.index].id;(passed?s.passed:s.skipped).push(id);s.index++;s.left=s.right=false;s.distance=0;s.phase=null;s.lapStart=null;s.complete=s.index===lessons.length;return true;}

@@ -28,7 +28,7 @@ test('severe oversteer increases drift only when into slide; braking and counter
  A.equal(core.r45Skid(...away,true,false).slip,core.r45Skid(...away).slip);
 });
 test('approved default is scoped to ordinary 3D only; CPU forecast and source use the same guard',()=>{
- for(const s of ["requestedMode==='online'?onlineSession?.drivingV2===true", "['race','elimination'].includes(requestedMode)",'!race.careerV2&&!race.tutorial&&!race.r28?.cup',"drivingLab:session?.drivingV2===true?'rc22-overdrive':'legacy'"])A.ok(root.includes(s),s);
+ for(const s of ["requestedMode==='online'?onlineSession?.drivingV2===true", "['race','elimination'].includes(requestedMode)",'!race.careerV2&&!race.r28?.cup',"drivingLab:session?.drivingV2===true?'rc22-overdrive':'legacy'"])A.ok(root.includes(s),s);
  A.ok(!root.includes("get('drivingLab')==='rc22'"));
  A.ok(!root.includes('if(!race?.drivingV2){window.TTRR29'));
  A.ok(root.includes('race.drivingV2===true&&!K.arcadeRecoveryProtected(c)&&!c.onBridge&&!c.bridgeFalling&&!c.bridgeFallAudit&&!(c.impactGrace>0),!!ctl.pedal'));

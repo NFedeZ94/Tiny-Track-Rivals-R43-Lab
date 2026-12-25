@@ -1103,7 +1103,7 @@ const ttrVista3DText=()=>TTRVista3DCopy[I18N.getLang()]||TTRVista3DCopy.it;
 let ttrPalcoScript=null,ttrPalcoReady=false,ttrPalcoLights=null;
 const TTR_PALCO_SCENE='palco-r4';
 let trialScene3D=true;
-const ttrVista3DWanted=(mode,id=selectedTrackId)=>['race','career','trial','elimination'].includes(mode)&&(TTRModeConfigs.race.vista!=='2d'||mode==='trial'&&!!pendingTrialProof)&&(!r28Cup||r28Cup.scene3d===true)&&!r24Training&&
+const ttrVista3DWanted=(mode,id=selectedTrackId)=>['race','career','trial','elimination'].includes(mode)&&(TTRModeConfigs.race.vista!=='2d'||mode==='trial'&&!!pendingTrialProof)&&(!r28Cup||r28Cup.scene3d===true)&&
  (mode!=='trial'||(trialScene3D&&!r36Ghost&&!r39Pending&&(!!pendingTrialProof||!window.TTRR45TrialProofs?.hasPractice?.(id,profiles[selectedCar]?.id))))&&!!window.TTRRegole3D?.supportato(id);
 const ttrPalcoUsable=mode=>ttrPalcoReady&&ttrVista3DWanted(mode)&&!!window.TTRPalco3D?.pronto({trackId:selectedTrackId});
 function ttrPalcoLoad(){return ttrPalcoScript??=new Promise((resolve,reject)=>{const s=document.createElement('script');
@@ -1364,7 +1364,7 @@ function initRaceR39Base(mode,scene=null){
  race.player=race.cars[mode==='online'&&onlineSession?onlineSession.slot:0];
  window.TTRR37Livery.assign(race,mode==='online'?(onlineSession.grid??onlineSession.members):null);
  if(mode!=='online')race.r28={id:r39InitId||window.TTRR28UI.uid(),cup:mode==='race'&&r28Cup?{id:r28Cup.id,index:r28Cup.index}:null,laps:[],lapAt:0,lapRecovery:race.player.shortcutRespawns||0,reported:false,items:{turbo:0,oil:0,claw:0}};
- if(r24Training&&mode==='race'&&isBreakfast()){race.tutorial=r24Training;window.TTRR24Core.newRace(r24Training);window.TTRR24UI.resetHud();}
+ if(r24Training&&mode==='race'&&isBreakfast()){race.tutorial=r24Training;window.TTRR24Core.newRace(r24Training);window.TTRR24UI.resetHud();if(race.regole3d)window.TTRRegole3D.apriCarriera(race);}
  if(mode==='trial'){const p=race.player.profile;race.trialSession=window.TTRTrialSession.create({trackId:circuitId,carId:p.id,carName:p.name});race.trialRecovery=race.player.shortcutRespawns||0;race.trialSession.sample(0,race.player,{force:true});race.trialGhost=window.TTRModeTrial.ghost(p.id,race.trialSession);if(r36Ghost&&r36Ghost.trackId===circuitId&&r36Ghost.carId===p.id){race.trialGhost=window.TTRTrialSession.playback(r36Ghost,circuitId,p.id);race.r36Challenge=true;}}
  if(mode==='elimination'){
    const placement=eliminationChooseGrid(0,num,true);
@@ -1373,9 +1373,9 @@ function initRaceR39Base(mode,scene=null){
    ttrEliminationMode.recordGrid();
  }
  // Approved Overdrive on ordinary revised circuits; online is fixed for the room by the authoritative server. Certified scenes and cups retain their versioned rules.
- race.drivingV2=!!race.regole3d&&(requestedMode==='online'?onlineSession?.drivingV2===true:!window.TTR_PAGELESS&&['race','elimination'].includes(requestedMode)&&!race.careerV2&&!race.tutorial&&!race.r28?.cup);
+ race.drivingV2=!!race.regole3d&&(requestedMode==='online'?onlineSession?.drivingV2===true:!window.TTR_PAGELESS&&['race','elimination'].includes(requestedMode)&&!race.careerV2&&!race.r28?.cup);
  if(race.drivingV2)for(const car of race.cars)car.drivingV2=true;
- race.clawSurfaceV1=!!race.regole3d&&(requestedMode==='online'?onlineSession?.clawSurfaceV1===true:!window.TTR_PAGELESS&&['race','elimination'].includes(requestedMode)&&!race.careerV2&&!race.tutorial&&!race.r28?.cup);
+ race.clawSurfaceV1=!!race.regole3d&&(requestedMode==='online'?onlineSession?.clawSurfaceV1===true:!window.TTR_PAGELESS&&['race','elimination'].includes(requestedMode)&&!race.careerV2&&!race.r28?.cup);
  race.deskPowerV1=!!race.regole3d&&race.trackId==='desk-drift'&&num>1&&(requestedMode==='online'?onlineSession?.deskPowerV1===true:!window.TTR_PAGELESS&&['race','elimination'].includes(requestedMode));
  const refLap=TRACK_LENGTH/155;const count=isBath()?Math.min(D.pickupPhases.length,Math.max(3,pickupCount(refLap))):isDesk()?(race.deskPowerV1?4:3):pickupCount(refLap);for(let i=0;i<count;i++){const p=pickupSegments[i],pt=trackPoint(p);race.pickups.push({x:pt.x,y:pt.y,size:22,r:isSofa()?22:16.5,cool:0,phase:i*1.7,segment:p,lift:isSofa()?DR.magazinePose({p,a:tangent(p)}).z*.79:0});}
  for(const k of Object.keys(controls))controls[k]=false;
@@ -1388,7 +1388,7 @@ function initRaceR39Base(mode,scene=null){
  $('lap').parentElement.querySelector('small').textContent=mode==='elimination'?'MANCHE':t('lap');
  $('hud').classList.toggle('hud-elimination',mode==='elimination');
  // The pre-race overview is presentation time only. In certified races the server still sees precisely the original countdown and input ticks.
- if(!window.TTR_PAGELESS&&mode!=='online'&&!race.tutorial){race.cameraIntro=PALCO_INTRO;race.cameraIntroDrawn=false;}
+ if(!window.TTR_PAGELESS&&mode!=='online'&&(!race.tutorial||race.palco3d)){race.cameraIntro=PALCO_INTRO;race.cameraIntroDrawn=false;}
  {const startingRace=race;if((mode!=='online'||onlineSession?.allLoaded)&&!race.intro3d&&!race.cameraIntro&&!SND.sfx('count'))SND.unlock().then(ok=>{if(ok&&race===startingRace&&race.countdown>2)SND.sfx('count');});}SND.preloadEngines?.(race.cars.map(c=>c.profile.id));SND.stopMusic();frameTime=performance.now();camX=race.player.x;camY=race.player.y;
  elimGridCamera=mode==='elimination'?eliminationGridCameraPosition(race.cars):{x:camX,y:camY};
  if(mode==='elimination'){camX=elimGridCamera.x;camY=elimGridCamera.y;}
@@ -1428,7 +1428,7 @@ if(isGarden()&&c!==race.player){c.gardenRetryUntil=race.time+4;c.aiRecoveryUntil
 // An abrupt phase jump is only suspicious at the known adjacent hairpin pair.
 // Legitimate inside lines are allowed until the car physically commits to the other arm.
 function junctionContinuity(c,near,oldX,oldY,dt){return ttrRaceSafety.junctionContinuity(c,near,oldX,oldY,dt);}
-function hud(){if(!race)return;if(race.tutorial&&!race.finished&&!race.paused){window.TTRR24UI.fadeTutorial(race.player,race.trackId);window.TTRR24UI.drawTutorial(race.tutorial);}else if(race.tutorial)window.TTRR24UI.resetHud();const c=race.player;const rank=race.cars.slice().sort((a,b)=>K.racePosition(b)-K.racePosition(a)||(a.gridSlot??a.id)-(b.gridSlot??b.id)).indexOf(c)+1;
+function hud(){if(!race)return;if(race.tutorial&&!race.finished&&!race.paused&&!(race.cameraIntro>0)&&!(race.intro3d>0)){window.TTRR24UI.fadeTutorial(race.player,race.trackId);window.TTRR24UI.drawTutorial(race.tutorial);}else if(race.tutorial)window.TTRR24UI.resetHud();const c=race.player;const rank=race.cars.slice().sort((a,b)=>K.racePosition(b)-K.racePosition(a)||(a.gridSlot??a.id)-(b.gridSlot??b.id)).indexOf(c)+1;
  const position=race.mode==='elimination'?`${eliminationActive().length} / ${race.cars.length}`:`${rank} / ${race.cars.length}`;
  const lap=race.mode==='elimination'?`${race.elim.round}ª`:`${Math.min(3,c.lapsCompleted+1)} / 3`;
  window.TTRHudVisuals.render({position,lap,time:fmtTime(race.time),item:c.item,typeNames,trial:race.trialSession?.hud(race.time)});alignLapHud(innerWidth);const use=$('use');if(use){use.classList.toggle('net-item-pending',race.mode==='online'&&!!onlineItemPending);use.setAttribute('aria-busy',String(race.mode==='online'&&!!onlineItemPending));}
@@ -2695,7 +2695,7 @@ function renderPalco3D(){
  race.renderGhost3d=race.mode==='trial'&&race.trialGhost&&race.countdown<=0&&(race.r36Challenge||race.player.lapsCompleted+1>=window.TTRR28UI.settings().ghost)?race.trialGhost(race.time):null;
  if(Number.isFinite(race.renderGhost3d?.tuffoAge))race.renderGhost3d.tuffo3d=race.time-race.renderGhost3d.tuffoAge;
  const fail=!P?.disegna(race,visualCar,renderFraction);
- if(fail&&race.scene3d&&race.mode!=='race'){
+ if(fail&&race.scene3d&&(race.mode!=='race'||race.tutorial)){
   race.palco3d=false;leavePalco3D();
   if(race.trackId==='desk-drift')window.TTRScrivania3D.veste(true);
   const sameProps=props.slice(),sameSpills=milkCerealSpills.slice();

@@ -36,7 +36,7 @@ test('online 3D snapshots before all-loaded never spend the panorama; authority 
  now=12800;g.follow({r3:{v:1,i:2},countdown:3,tick:48,time:0});assert.equal(race.palco.start,14800);
  now=14800;g.follow({r3:{v:1},countdown:3,tick:168,time:0});assert.equal(race.palco.start,14800);
  const off=read('js/06-game-legacy.js');
- assert(off.includes("if(!window.TTR_PAGELESS&&mode!=='online'&&!race.tutorial){race.cameraIntro=PALCO_INTRO"));
+ assert(off.includes("if(!window.TTR_PAGELESS&&mode!=='online'&&(!race.tutorial||race.palco3d)){race.cameraIntro=PALCO_INTRO"));
  assert(off.includes("else if(race.cameraIntro>0&&race.countdown>0)"));
  assert(off.includes('if(r.countdown>0&&(r.cameraIntro>0||r.intro3d>0))return;'));
  assert(off.includes("if(race&&race.mode!=='elimination'&&sw>=sh)scale*=1.177;"));
