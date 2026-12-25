@@ -74,7 +74,7 @@ function perfVista3D(session){
   cordoli:R?{...R.conti,delGiocatore:session.cordoliMiei||0}:null,scorciatoiaAperta:R?.aperto??null,
   ripartenzeGiocatore:c?.shortcutRespawns||0,tracciaColonne:['t','x','y','velocita','sterzo','derivaGradi','giro','frenoRichiesto'],traccia:session.traccia3d||[]};
 }
-function perfSnapshot(session=race){if(session&&perfEnabled)for(const c of session.cars){const m=perfCars[c.id];if(m)perfSyncCounters(c,m,session);}const input=perfInputSamples.slice().sort((a,b)=>a-b);return {drivingLab:session?.drivingV2===true?'rc22-overdrive':'legacy',fixedCurbsV1:session?.fixedCurbsV1===true,powerBalanceV1:session?.powerBalanceV1===true,clawRangeV2:session?.clawRangeV2===true,roadReturnV1:session?.roadReturnV1===true&&!session?.tutorial,vista3D:session?.palco3d||session?.vista3D?perfVista3D(session):null,runtimeFault:session?session.runtimeFault??null:perfContext.runtimeFault??null,completed:session?.finished??perfContext.completed??false,diagnosticCoverage:(session?.mode??perfContext.mode)==='online'||perfContext.coverage===false?'partial':'full',playerId:session?.player?.id??perfContext.playerId??0,build:(document.querySelector('meta[name="ttr-build"]')?.content||"FIX24")+" · camera70",cameraAngle:window.TTRCameraLab?.angle??null,touchControls:typeof ttrTouchPrefs==='function'?ttrTouchPrefs():null,steering:ttrSteerReport(session),vehicleArt:session?(window.TTRArt70?.stats?.()??null):perfContext.vehicleArt??null,propArt:window.TTRPropArt?.stats?.()??null,collisionCount:session?.collisionCount??perfContext.collisionCount??null,collisionCountMeaning:"pair contacts per simulation step, not unique crashes",vehicleCollisionSummary:session?.vehicleCollisionSummary??perfContext.vehicleCollisionSummary??null,vehicleFootprints:session?.cars?.map(c=>({id:c.id,model:c.profile.id,width:c.width,length:c.length,mass:c.profile.mass,inertia:+Base.bodyInertia(c).toFixed(2),propImpulseCount:c.propImpulseCount||0,maxPropDeltaV:+(c.maxPropDeltaV||0).toFixed(2)}))??perfContext.vehicleFootprints??null,finalClassification:session?.finalClassification??null,htmlBuild:document.querySelector('meta[name="ttr-build"]')?.content??null,quality:perfContext.quality??qualityMode,metrics:perfReport,wholeRace:summarizePerf(perfTotal),inputLatency:{kind:(session?.mode??perfContext.mode)==='online'?'input-to-render-step':'input-to-local-simulation',samples:input.length,medianMs:input.length?+input[Math.floor(input.length/2)].toFixed(2):null,p95Ms:input.length?+input[Math.ceil(input.length*.95)-1].toFixed(2):null},environmentEvents:Season?.has(session?.trackId)?(session.seasonEvents?{activations:session.seasonEvents.activations,contacts:session.seasonEvents.contacts+(session.seasonEvents.active?.contacts||0),events:session.seasonEvents.log}:null):session?.trackId==='market-rush'?(session.marketEvents||[]).map(e=>({id:e.id,kind:e.kind,hits:e.hits||0,serial:e.serial,active:e.active,broken:e.broken})):session?perfEnvironmentSnapshot(session):perfContext.environmentEvents??null,pickupEvents:session?.pickupEvents??[],deskPowerV1:!!session?.deskPowerV1,deskPickupCoverage:session?.deskPickupCoverage??(session?.pickupCoverage?Object.entries(session.pickupCoverage).map(([k,counts])=>{const [round,lap]=k.split(':').map(Number);return {round,lap,counts,unique:counts.filter(n=>n>0).length,participants:session.cars.length};}):null),deskApproach:session?.deskApproach??null,finishGateEvents:session?.finishGateEvents??[],recoveries:session?.recoveryHistory??perfRecoveries,recoveriesDropped:session?.recoveryHistoryDropped??perfRecoveryDropped,cars:Object.values(perfCars).map(perfPublicCar),trackId:session?.trackId??perfContext.trackId,raceMode:session?.mode??perfContext.mode,serverAuthority:session?.serverAuthority??perfContext.serverAuthority??null,serverTick:session?.serverTick??perfContext.serverTick??null,network:session?.mode==='online'?(session.networkFinal||onlineReport()):perfContext.mode==='online'?onlineLastReport:null,eliminationEvents:session?.elim?.events??perfContext.eliminationEvents??[],eliminationEventsDropped:session?.elim?.eventsDropped??perfContext.eliminationEventsDropped??0,bridgeEvents:session?.bridgeEvents??perfContext.bridgeEvents??[],bridgeEventsDropped:session?.bridgeEventsDropped??perfContext.bridgeEventsDropped??0,difficulty:session?.aiFactor??perfContext.difficulty,difficultyLabel:((session?.aiFactor??perfContext.difficulty)??1)<.95?'EASY':((session?.aiFactor??perfContext.difficulty)??1)<1.1?'MEDIUM':'HARD'};}
+function perfSnapshot(session=race){if(session&&perfEnabled)for(const c of session.cars){const m=perfCars[c.id];if(m)perfSyncCounters(c,m,session);}const input=perfInputSamples.slice().sort((a,b)=>a-b);return {drivingLab:session?.drivingV2===true?'rc22-overdrive':'legacy',fixedCurbsV1:session?.fixedCurbsV1===true,powerBalanceV1:session?.powerBalanceV1===true,clawRangeV2:session?.clawRangeV2===true,clawPassV1:session?.clawPassV1===true,roadReturnV1:session?.roadReturnV1===true&&!session?.tutorial,vista3D:session?.palco3d||session?.vista3D?perfVista3D(session):null,runtimeFault:session?session.runtimeFault??null:perfContext.runtimeFault??null,completed:session?.finished??perfContext.completed??false,diagnosticCoverage:(session?.mode??perfContext.mode)==='online'||perfContext.coverage===false?'partial':'full',playerId:session?.player?.id??perfContext.playerId??0,build:(document.querySelector('meta[name="ttr-build"]')?.content||"FIX24")+" · camera70",cameraAngle:window.TTRCameraLab?.angle??null,touchControls:typeof ttrTouchPrefs==='function'?ttrTouchPrefs():null,steering:ttrSteerReport(session),vehicleArt:session?(window.TTRArt70?.stats?.()??null):perfContext.vehicleArt??null,propArt:window.TTRPropArt?.stats?.()??null,collisionCount:session?.collisionCount??perfContext.collisionCount??null,collisionCountMeaning:"pair contacts per simulation step, not unique crashes",vehicleCollisionSummary:session?.vehicleCollisionSummary??perfContext.vehicleCollisionSummary??null,vehicleFootprints:session?.cars?.map(c=>({id:c.id,model:c.profile.id,width:c.width,length:c.length,mass:c.profile.mass,inertia:+Base.bodyInertia(c).toFixed(2),propImpulseCount:c.propImpulseCount||0,maxPropDeltaV:+(c.maxPropDeltaV||0).toFixed(2)}))??perfContext.vehicleFootprints??null,finalClassification:session?.finalClassification??null,htmlBuild:document.querySelector('meta[name="ttr-build"]')?.content??null,quality:perfContext.quality??qualityMode,metrics:perfReport,wholeRace:summarizePerf(perfTotal),inputLatency:{kind:(session?.mode??perfContext.mode)==='online'?'input-to-render-step':'input-to-local-simulation',samples:input.length,medianMs:input.length?+input[Math.floor(input.length/2)].toFixed(2):null,p95Ms:input.length?+input[Math.ceil(input.length*.95)-1].toFixed(2):null},environmentEvents:Season?.has(session?.trackId)?(session.seasonEvents?{activations:session.seasonEvents.activations,contacts:session.seasonEvents.contacts+(session.seasonEvents.active?.contacts||0),events:session.seasonEvents.log}:null):session?.trackId==='market-rush'?(session.marketEvents||[]).map(e=>({id:e.id,kind:e.kind,hits:e.hits||0,serial:e.serial,active:e.active,broken:e.broken})):session?perfEnvironmentSnapshot(session):perfContext.environmentEvents??null,pickupEvents:session?.pickupEvents??[],deskPowerV1:!!session?.deskPowerV1,deskPickupCoverage:session?.deskPickupCoverage??(session?.pickupCoverage?Object.entries(session.pickupCoverage).map(([k,counts])=>{const [round,lap]=k.split(':').map(Number);return {round,lap,counts,unique:counts.filter(n=>n>0).length,participants:session.cars.length};}):null),deskApproach:session?.deskApproach??null,finishGateEvents:session?.finishGateEvents??[],recoveries:session?.recoveryHistory??perfRecoveries,recoveriesDropped:session?.recoveryHistoryDropped??perfRecoveryDropped,cars:Object.values(perfCars).map(perfPublicCar),trackId:session?.trackId??perfContext.trackId,raceMode:session?.mode??perfContext.mode,serverAuthority:session?.serverAuthority??perfContext.serverAuthority??null,serverTick:session?.serverTick??perfContext.serverTick??null,network:session?.mode==='online'?(session.networkFinal||onlineReport()):perfContext.mode==='online'?onlineLastReport:null,eliminationEvents:session?.elim?.events??perfContext.eliminationEvents??[],eliminationEventsDropped:session?.elim?.eventsDropped??perfContext.eliminationEventsDropped??0,bridgeEvents:session?.bridgeEvents??perfContext.bridgeEvents??[],bridgeEventsDropped:session?.bridgeEventsDropped??perfContext.bridgeEventsDropped??0,difficulty:session?.aiFactor??perfContext.difficulty,difficultyLabel:((session?.aiFactor??perfContext.difficulty)??1)<.95?'EASY':((session?.aiFactor??perfContext.difficulty)??1)<1.1?'MEDIUM':'HARD'};}
 function perfAnomalies(snapshot){
  const {build,htmlBuild,trackId,raceMode,difficulty,wholeRace,inputLatency,recoveriesDropped}=snapshot;
  const events=snapshot.recoveries||[],counts={};for(const e of events)counts[e.reason]=(counts[e.reason]||0)+1;
@@ -1386,6 +1386,7 @@ function initRaceR39Base(mode,scene=null){
  if(race.drivingV2)for(const car of race.cars)car.drivingV2=true;
  race.powerBalanceV1=requestedMode==='online'?onlineSession?.powerBalanceV1===true:!window.TTR_PAGELESS&&['race','elimination'].includes(requestedMode)&&!race.careerV2&&!race.tutorial&&!race.r28?.cup;
  race.clawRangeV2=race.powerBalanceV1&&(requestedMode!=='online'||onlineSession?.clawRangeV2===true);
+ race.clawPassV1=race.clawRangeV2&&(requestedMode!=='online'||onlineSession?.clawPassV1===true);
  race.clawSurfaceV1=!!race.regole3d&&(requestedMode==='online'?onlineSession?.clawSurfaceV1===true:!window.TTR_PAGELESS&&['race','elimination'].includes(requestedMode)&&!race.careerV2&&!race.r28?.cup);
  race.deskPowerV1=!!race.regole3d&&race.trackId==='desk-drift'&&num>1&&(requestedMode==='online'?onlineSession?.deskPowerV1===true:!window.TTR_PAGELESS&&['race','elimination'].includes(requestedMode));
  const refLap=TRACK_LENGTH/155;const count=isBath()?Math.min(D.pickupPhases.length,Math.max(3,pickupCount(refLap))):isDesk()?(race.deskPowerV1?4:3):pickupCount(refLap);for(let i=0;i<count;i++){const p=pickupSegments[i],pt=trackPoint(p);race.pickups.push({x:pt.x,y:pt.y,size:22,r:isSofa()?22:16.5,cool:0,phase:i*1.7,segment:p,lift:isSofa()?DR.magazinePose({p,a:tangent(p)}).z*.79:0});}
@@ -1618,6 +1619,47 @@ function clawLayerCompatible(a,b){
  }
  if(race?.mode==='online')return circuitId!=='desk-drift'||DR.clawCompatible(a,b);if(circuitId==='desk-drift')return DR.clawCompatible(a,b);return !a.jump&&!b.jump&&Math.abs(collisionSurface(a)-collisionSurface(b))<12&&!!a.onBridge===!!b.onBridge;
 }
+// RC27_CLAW_OVERTAKE_BEGIN
+function clawOvertakeStep(c,t,dt,ctl){
+ const stop=reason=>({connected:false,reason});
+ const unsafe=v=>v.done||v.eliminated||v.tableFalling>0||v.bridgeFalling>0||v.jump>0||v.onBridge||v.bridgeTakeoff||v.boxTransit>0||v.deskExitRamp||v.seasonBranch||v.sofaBranch||v.gardenBranch||v.oilSpin>0;
+ if(unsafe(c)||unsafe(t)||ctl?.pedal||ctl?.brake&&c.speed>0||c.speed<0||t.speed<0)return stop('unsafe');
+ const ap=c.routeStableP??c.p,bp=t.routeStableP??t.p;
+ const a=tangent(bp),ux=Math.cos(a),uy=Math.sin(a),nx=-uy,ny=ux;
+ if(Math.abs(angleDiff(c.a,a))>.65||Math.abs(angleDiff(t.a,a))>.65||Math.abs(angleDiff(tangent(ap),a))>.55||phaseGap(ap,bp)>(340/TRACK_LENGTH+.015))return stop('curve');
+ const dx=c.x-t.x,dy=c.y-t.y,along=dx*ux+dy*uy,lateral=dx*nx+dy*ny;
+ const width=((c.width||32)+(t.width||32))*.5+9,length=((c.length||45)+(t.length||45))*.5+8;
+ const fits=(x,y)=>{const q={x,y};const n=nearestTrackWindow(q,points,ap,.065);
+ return n.distance+(c.width||32)*.5+5<=LANE_HALF&&!edgeOfTable({...c,x,y})&&!props.some(o=>o.solid&&K.segmentCircle(c,q,o,(o.r||18)+(c.width||32)*.5+3))
+ &&!race.cars.some(o=>o!==c&&o!==t&&!unsafe(o)&&distance(q,o)<((c.length||45)+(o.length||45))*.5+5&&distance(q,o)<distance(c,o));};
+ if(along>=length){const n=nearestTrackWindow(c,points,ap,.065),m=nearestTrackWindow(t,points,bp,.065),advance=mod(n.p-m.p,1);return stop(advance>0&&advance<.10?'passed':'curve');}
+ if(!c.clawPassSide){
+  if(along>=0)return stop('not-behind');
+  // Select a real adjacent lane, preferring the current side. Never cross a road edge to create one.
+  const sides=lateral>=0?[1,-1]:[-1,1];
+  c.clawPassSide=sides.find(s=>fits(t.x+nx*width*s-ux*length,t.y+ny*width*s-uy*length))||0;
+  if(!c.clawPassSide)return stop('no-space');
+ }
+ const side=c.clawPassSide,desired=lateral-side*width;
+ // Move laterally before the bumpers overlap. Longitudinal assistance is held back when the side lane is not yet clear.
+ const sideStep=along>=-145?clamp(-desired,-185*dt,185*dt):0;
+ const ready=Math.abs(lateral+sideStep)>=width-4;
+ const gap=Math.max(0,-along);
+ let forward=Math.min(330,120+gap)*dt;
+ if(!ready&&along>-length-28){
+   forward=Math.max(0,Math.min(forward,-along-length-5));
+   c.speed=Math.min(c.speed,Math.max(45,t.speed));
+ }
+ const x=c.x+ux*forward+nx*sideStep,y=c.y+uy*forward+ny*sideStep;
+ if(!fits(x,y))return stop('blocked');
+ // No teleport and no rank manipulation: a bounded per-tick cable pull, and normal collision/road validation continues.
+ c.x=x;c.y=y;
+ if(ready||along<=-length-28)c.speed=Math.min((c.profile?.max||260)*1.28,Math.max(c.speed,75)+190*dt);
+ t.speed=Math.max(0,t.speed-140*dt);
+ if(along>=length-3&&ready){const n=nearestTrackWindow(c,points,ap,.065),m=nearestTrackWindow(t,points,bp,.065),advance=mod(n.p-m.p,1);if(advance>0&&advance<.10)return stop('passed');}
+ return {connected:true};
+}
+// RC27_CLAW_OVERTAKE_END
 function raceClawTarget(user,cars,obstacles,range,cone,audit=null){
  const target=clawTarget(user,cars,obstacles,range,cone,clawLayerCompatible);
  // Only an actual human request creates this bounded summary, never per-tick CPU target checks.
@@ -1819,12 +1861,12 @@ function update(dt,refreshHud=true){clock+=dt;if(!race)return;if(race.mode==='on
    const front=t?Math.abs(angleDiff(Math.atan2(t.y-c.y,t.x-c.x),c.a)):99;
    const obstructed=t?props.some(o=>o.solid&&K.segmentCircle(c,t,o,(o.r||18)+2)):true;
    const rampBlocked=!!t&&!clawLayerCompatible(c,t);
-   if(!t||t.done||t.boxTransit>0||d>(race.clawRangeV2?282:race.powerBalanceV1?186:164)||front>.65||obstructed||c.jump>0||t.jump>0||rampBlocked){
+   if(!t||t.done||t.boxTransit>0||d>(race.clawRangeV2?282:race.powerBalanceV1?186:164)||(!race.clawPassV1&&front>.65)||obstructed||c.jump>0||t.jump>0||rampBlocked){
      if(rampBlocked){const log=race.bridgeEvents??=[];if(log.length<256)log.push({kind:'claw-release-ramp',car:c.id,target:t.id,t:+race.time.toFixed(3),x:c.x,y:c.y,p:c.p,track:circuitId});else race.bridgeEventsDropped=(race.bridgeEventsDropped||0)+1;}
      c.claw=0;c.clawTarget=null;
    }
    else{
-     const result=clawPullStep(c,t,dt);
+     const result=race.clawPassV1?clawOvertakeStep(c,t,dt,ctl):clawPullStep(c,t,dt);
      if(!result.connected){c.claw=0;c.clawTarget=null;}
    }
  }

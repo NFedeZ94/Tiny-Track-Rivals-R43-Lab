@@ -36,6 +36,7 @@ module.exports = function createMessages(serviceContext) {
         p.deltaSnapshots = p.binarySnapshots || d.mode === 'delta-v1';
         p.powerBalance = serviceContext.palco.askedPowerBalance?.(d) ?? 0;
         p.clawRange = serviceContext.palco.askedClawRange?.(d) ?? 0;
+        p.clawPass = serviceContext.palco.askedClawPass?.(d) ?? 0;
         p.palco3d = serviceContext.palco.asked(d);
         p.palco3dElimination = serviceContext.palco.askedElimination?.(d) ?? 0;
         p.palco3dRanked = serviceContext.palco.askedRanked?.(d) ?? 0;

@@ -14,7 +14,7 @@ if(!c||!c.item||c.done)return;
  if(type==='claw'){
    const audit=race.regole3d&&onlineSession?.host&&onlineSession?.members[c.id]?{}:null;
    const target=clawTarget(c,race.cars,props,race.clawRangeV2?280:race.powerBalanceV1?184:162,.30,audit);
-   if(target){c.claw=1.28;c.clawTarget=target;c.clawStartDist=distance(c,target);if(c===race.player)SND.sfx('claw');}
+   if(target){c.claw=race.clawPassV1?2.4:1.28;c.clawPassSide=0;c.clawTarget=target;c.clawStartDist=distance(c,target);if(c===race.player)SND.sfx('claw');}
    else if(c===race.player){SND.sfx('clawFail');}
    return {clawEngaged:!!target,...(audit?{clawCheck:audit}:{})};
  }

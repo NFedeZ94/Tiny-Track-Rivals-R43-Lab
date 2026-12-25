@@ -567,7 +567,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
     }
     // A cached client must not resume into a 3D mode it has not negotiated.
     // The existing seat/token are not disturbed; the pilot can retry after loading the new client.
-    if (!r.finished && ((r.powerBalanceV1 && p.powerBalance !== 1) || (r.clawRangeV2 && p.clawRange !== 2) || (r.palco3d && ((r.elimination && p.palco3dElimination !== 1) || (r.ranked && p.palco3dRanked !== 1) || (r.event && p.palco3dEvent !== 1) || (r.deskPowerV1 && p.palco3dDeskPower !== 1) || (r.clawSurfaceV1 && p.palco3dClawSurface !== 1) || (r.drivingV2 && p.palco3dOverdrive !== 1) || (r.fixedCurbsV1 && p.palco3dFixedCurbs !== 1) || (r.roadReturnV1 && p.palco3dRoadReturn !== 1))))) {
+    if (!r.finished && ((r.powerBalanceV1 && p.powerBalance !== 1) || (r.clawRangeV2 && p.clawRange !== 2) || (r.clawPassV1 && p.clawPass !== 1) || (r.palco3d && ((r.elimination && p.palco3dElimination !== 1) || (r.ranked && p.palco3dRanked !== 1) || (r.event && p.palco3dEvent !== 1) || (r.deskPowerV1 && p.palco3dDeskPower !== 1) || (r.clawSurfaceV1 && p.palco3dClawSurface !== 1) || (r.drivingV2 && p.palco3dOverdrive !== 1) || (r.fixedCurbsV1 && p.palco3dFixedCurbs !== 1) || (r.roadReturnV1 && p.palco3dRoadReturn !== 1))))) {
       (0, serviceContext.send)(p, { type: 'resume_rejected', message: 'Aggiorna il gioco per riconnetterti a questa gara.' });
       return;
     }
@@ -581,6 +581,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
     old.binaryVersion = p.binaryVersion;
     old.powerBalance = p.powerBalance;
     old.clawRange = p.clawRange;
+    old.clawPass = p.clawPass;
     old.palco3d = p.palco3d;
     old.palco3dElimination = p.palco3dElimination;
     old.palco3dRanked = p.palco3dRanked;
