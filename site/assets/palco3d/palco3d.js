@@ -6578,7 +6578,10 @@ if(ce>0){let Pt=Ye.angolo+(r?0:Math.sin(Ae*.11)*(Ye.oscilla??.2)),Ma=[Ye.centro[
 ...Ye.guarda,Ye.campo];for(let sr=0;sr<7;sr++)ut[sr]=fe(ut[sr],Ma[sr],ce)}Oe.vista&&ut.splice(0,7,...Oe.vista),g.position.set(ut[0],ut[1],ut[2]),g.lookAt(
 ut[3],ut[4],ut[5]),g.fov=ut[6],ce>0&&pe.sposta?g.setViewOffset(1e3,1e3/Ne,pe.sposta[0]*ce,pe.sposta[1]/Ne*ce,1e3,1e3/Ne):g.clearViewOffset(),g.updateProjectionMatrix();
 if(pe.elimVista&&ce<=0){
- let v=pe.elimVista,X=v.x/45,Z=v.y/45,V=Math.asin(Ce(v.yScale,0,1)),H=v.halfH*v.yScale/45;
+ // RC27: use the revised circuit's visual angle, not legacy 2D's 70°
+ // projection. Orthographic ground footprint stays exactly the judged rectangle:
+ // sin(elevation) cancels the vertical projection of ground coordinates.
+ let v=pe.elimVista,X=v.x/45,Z=v.y/45,V=A.gradi*Math.PI/180,H=v.halfH*Math.sin(V)/45;
  Object.assign(elimCam,{left:-v.halfW/45,right:v.halfW/45,top:H,bottom:-H});
  elimCam.position.set(X,Math.sin(V)*55,Z+Math.cos(V)*55);elimCam.lookAt(X,0,Z);elimCam.updateProjectionMatrix();
  P.x=X;P.z=Z;
