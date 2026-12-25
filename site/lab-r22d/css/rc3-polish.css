@@ -57,8 +57,19 @@ html body #retroSettings .rc39s-credits a{color:#ffe7a4;text-decoration:underlin
 #careerScreen.c19 .c19-medal.earned span{text-shadow:none!important}
 
 /* Online, numero di vetture: quello scelto è acceso. La regola generale dei pulsanti della sala vinceva su quella del pulsante premuto. */
-html body #onlineModal#onlineModal #onlineCapacityButtons button[aria-pressed=true]{background:#ffe7a4!important;color:#241d3d!important;
-  border-color:#fffad5!important;box-shadow:0 0 0 2px #ffdc42!important}
+html body #onlineModal#onlineModal #onlineCapacityButtons button[aria-pressed=true]{background:var(--ttr-ui-selected)!important;color:var(--ttr-ui-selected-text)!important;
+  border-color:#fffad5!important;box-shadow:none!important;text-shadow:none!important;-webkit-text-stroke:0!important}
+
+/* Impostazioni gara: il segno di spunta occupa spazio nel layout invece di sovrapporsi alla scritta. */
+html body #raceConfig .ttr-mode-choice-group button{display:flex!important;align-items:center;justify-content:center;gap:.22em;padding-inline:2px!important}
+html body #raceConfig .ttr-mode-choice-group button[aria-pressed=true]{padding-inline:2px!important}
+html body #raceConfig .ttr-mode-choice-group button[aria-pressed=true]::after{position:static;inset:auto;transform:none;flex:none;margin:0;font-size:.82em}
+html body #raceConfig #difficultyArcadeChoices{container-type:inline-size}
+html body #raceConfig .ttr-mode-fields #difficultyArcadeChoices button{font-size:clamp(8px,min(2.7vh,4.9cqw),14px)!important;white-space:normal!important;overflow-wrap:anywhere}
+@media(orientation:landscape) and (max-width:570px){
+  html body #raceConfig .ttr-mode-fields #difficultyArcadeChoices button,
+  html body #raceConfig .ttr-mode-fields #difficultyArcadeChoices button[aria-pressed=true]{padding-inline:1px!important;gap:.12em}
+}
 
 /* A gara online finita, chi guarda gli altri: prima il nome di chi guida, poi la sua auto. */
 #r33Spectator b{color:#ffe28a}
