@@ -34,7 +34,7 @@ test('actual root module scope and camera sequencing, normal 2D fallback, traini
  A.ok(src.includes("if(r24Training&&mode==='race'&&isBreakfast()){race.tutorial=r24Training;"));
  A.ok(src.includes('if(race.regole3d)window.TTRRegole3D.apriCarriera(race);'));
  A.ok(src.includes('(!race.tutorial||race.palco3d)){race.cameraIntro=PALCO_INTRO'));
- A.ok(src.includes("if(fail&&race.scene3d&&(race.mode!=='race'||race.tutorial))"));
+ A.ok(src.includes("if(fail&&race.scene3d){"));A.ok(src.includes("ttrPaintAuthoredFallback(race);loadPalcoFallbackArt(race);return false;"));
  A.ok(src.includes("if(race.tutorial&&c===race.player)r24Emit({type:'shortcutExit'})"));
  A.ok(src.includes("race.drivingV2=!!race.regole3d"));
  A.ok(src.includes('r.tutorial||r.runtimeFault'));
