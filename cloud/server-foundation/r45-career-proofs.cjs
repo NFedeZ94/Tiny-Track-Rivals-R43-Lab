@@ -2,7 +2,7 @@
 // One replay worker. Ordinary career rules, not license groups. Client claims never award progress.
 const {createHash}=require('node:crypto'),{Worker}=require('node:worker_threads'),path=require('node:path');
 const {C,owned}=require('./r45-ownership.cjs'),P=require('./r45-career-proof-policy.cjs'),{validTrace}=require('./r45-license-rules.cjs'),{seed,online}=require('./r45-career-proof-seed.js');
-const Online=require('./r45-career-online.cjs'),{validRuns,validView,validGrid}=require('../../race/r45-career-replay.cjs'),Trial=require('../../race/r45-trial-verifier.cjs');
+const Online=require('./r45-career-online.cjs'),{validRuns,validView,validGrid,isCareer3DScene,validCareerScene}=require('../../race/r45-career-replay.cjs'),Trial=require('../../race/r45-trial-verifier.cjs');
 // More won races than anybody can drive in an hour: winning the whole Career again must not make the player wait.
 const ONLINE_PER_HOUR=30;
 const LIMIT=360,PER_HOUR=12,MAX_BYTES=240000,TRIES=3,UUID=/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -18,7 +18,7 @@ function install({db,q,run,tx,clock,requireAuth,social,canRun=()=>false,moderati
   const p=requireAuth(t);
   if(typeof id!=='string'||!UUID.test(id)||!Number.isInteger(index)||typeof boss!=='boolean'||typeof car!=='string')fail();
   if(!validView(screen)||!validGrid(grid)||!validRuns(trace)||device!==null&&!(typeof device==='string'&&UUID.test(device)))fail();
-  if(scene!==null&&scene!=='palco-r4')fail();
+  if(scene!==null&&!isCareer3DScene(scene))fail();
   const raw=JSON.stringify(trace);if(Buffer.byteLength(raw)>MAX_BYTES)fail();
   const digest=createHash('sha256').update(JSON.stringify([2,id,index,boss,car,screen.w,screen.h,grid,device,trace,...(scene?[scene]:[])])).digest('hex');
   return tx(()=>{
@@ -27,7 +27,7 @@ function install({db,q,run,tx,clock,requireAuth,social,canRun=()=>false,moderati
    if(social.flags().maintenance)return {id,status:'busy'};
    const prior=state(p).state,config=Online.configFor(prior,{index,boss,car,view:screen,grid});
    if(!config)return {id,status:'prerequisite',...state(p)};
-   if(scene){if(!['colazione-turbo','box-di-biliardo','desk-drift'].includes(config.trackId))fail();config.scene=scene;}
+   if(scene){if(!validCareerScene(scene,config.trackId))fail();config.scene=scene;}
    if(Online.complete(prior,config))return {id,status:'already_certified',...state(p)};
    // Races won before having a profile belong to the first profile that sends one from that phone.
    const owner=device&&q("SELECT pilot FROM r45_career_proofs WHERE json_extract(config,'$.device')=? LIMIT 1",device);

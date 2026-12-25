@@ -5,6 +5,10 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {traceReview}=require('./r45-automation-review.cjs');
 const quicker=require('./r45-rc12-engine-patch.cjs');
 const SITE=path.join(__dirname,'../site'),MAX_TICKS=54000,MAX_RUNS=20000,MAX_STRETCH=600;
+// The scene is part of the proof configuration, not a cosmetic selection.
+const CAREER_GATE_SCENE='palco-r4-gate-v2',CAREER_3D_SCENES=new Set(['palco-r4',CAREER_GATE_SCENE]),CAREER_3D_TRACKS=new Set(['colazione-turbo','box-di-biliardo','desk-drift']);
+const isCareer3DScene=scene=>CAREER_3D_SCENES.has(scene);
+const validCareerScene=(scene,track)=>scene===undefined||isCareer3DScene(scene)&&CAREER_3D_TRACKS.has(track);
 // The same words as in the page: the fixed camera decides how much track an elimination screen shows.
 const CAMERA='const angle=70;window.TTRCameraLab=Object.freeze({angle,tilted:true,factor:Math.sin(angle*Math.PI/180),'
  +'heightFactor:Math.cos(angle*Math.PI/180),offline:true});';
@@ -108,10 +112,11 @@ function verify({config,seed,trace}={}){
  if(!validRuns(trace)||!validView(config?.view)||!Number.isInteger(seed)||seed<0||seed>0xffffffff)return {valid:false,reason:'invalid_input'};
  const e=typeof config.boss==='boolean'?event(config.index,config.boss):null;
  if(!e||!validGrid(config.grid)||Object.keys(e).some(k=>e[k]!==config[k]))return {valid:false,reason:'invalid_config'};
- if(config.scene!==undefined&&(config.scene!=='palco-r4'||!['colazione-turbo','box-di-biliardo','desk-drift'].includes(config.trackId)))return {valid:false,reason:'invalid_config'};
+ if(!validCareerScene(config.scene,config.trackId))return {valid:false,reason:'invalid_config'};
  const game=open({config,seed});if(!game)return {valid:false,reason:'invalid_config'};
  const {ticks,over}=game.run(trace),record=game.record();
  if(over||!record)return {valid:false,reason:over?'trailing_input':'unfinished',ticks};
+ if((config.scene===CAREER_GATE_SCENE||record.scene===CAREER_GATE_SCENE)&&record.scene!==config.scene)return {valid:false,reason:'scene_mismatch',ticks};
  return {valid:true,record,ticks,automation:traceReview(trace.map(([n,steer,brake])=>[n,steer/8,brake]))};
 }
-module.exports={CAMERA,event,open,verify,validRuns,validView,validGrid};
+module.exports={CAMERA,event,open,verify,validRuns,validView,validGrid,CAREER_GATE_SCENE,isCareer3DScene,validCareerScene};
