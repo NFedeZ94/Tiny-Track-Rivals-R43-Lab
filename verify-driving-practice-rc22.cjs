@@ -27,8 +27,10 @@ test('severe oversteer increases drift only when into slide; braking and counter
  A.ok(Math.abs(v1.slip)>Math.abs(v0.slip));A.ok(Math.abs(pedal.slip)<Math.abs(v0.slip));
  A.equal(core.r45Skid(...away,true,false).slip,core.r45Skid(...away).slip);
 });
-test('practice is explicit offline 3D only, no progression; CPU forecast and source use the same guard',()=>{
- for(const s of ['!!race.regole3d&&!window.TTR_PAGELESS', "['race','elimination'].includes(requestedMode)",'!race.careerV2&&!race.tutorial&&!race.r28?.cup',"new URLSearchParams(location.search).get('drivingLab')==='rc22'",'if(!race?.drivingV2){window.TTRR29?.result(race);r28Result();}',"drivingLab:session?.drivingV2===true?'rc22-overdrive':'legacy'"])A.ok(root.includes(s),s);
+test('approved default is scoped to ordinary 3D only; CPU forecast and source use the same guard',()=>{
+ for(const s of ["requestedMode==='online'?onlineSession?.drivingV2===true", "['race','elimination'].includes(requestedMode)",'!race.careerV2&&!race.tutorial&&!race.r28?.cup',"drivingLab:session?.drivingV2===true?'rc22-overdrive':'legacy'"])A.ok(root.includes(s),s);
+ A.ok(!root.includes("get('drivingLab')==='rc22'"));
+ A.ok(!root.includes('if(!race?.drivingV2){window.TTRR29'));
  A.ok(root.includes('race.drivingV2===true&&!K.arcadeRecoveryProtected(c)&&!c.onBridge&&!c.bridgeFalling&&!c.bridgeFallAudit&&!(c.impactGrace>0),!!ctl.pedal'));
  const cpu=fs.readFileSync(path.join(__dirname,'site/js/70e-pilota-3d.js'),'utf8');
  A.ok(cpu.includes('c.drivingV2===true&&!K.arcadeRecoveryProtected(c)&&!c.onBridge&&!c.bridgeFalling&&!c.bridgeFallAudit&&!(c.impactGrace>0),k*DT<comando.per&&comando.pedal===true'));

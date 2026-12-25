@@ -567,7 +567,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
     }
     // A cached client must not resume into a 3D mode it has not negotiated.
     // The existing seat/token are not disturbed; the pilot can retry after loading the new client.
-    if (r.palco3d && !r.finished && ((r.elimination && p.palco3dElimination !== 1) || (r.ranked && p.palco3dRanked !== 1) || (r.event && p.palco3dEvent !== 1) || (r.deskPowerV1 && p.palco3dDeskPower !== 1) || (r.clawSurfaceV1 && p.palco3dClawSurface !== 1))) {
+    if (r.palco3d && !r.finished && ((r.elimination && p.palco3dElimination !== 1) || (r.ranked && p.palco3dRanked !== 1) || (r.event && p.palco3dEvent !== 1) || (r.deskPowerV1 && p.palco3dDeskPower !== 1) || (r.clawSurfaceV1 && p.palco3dClawSurface !== 1) || (r.drivingV2 && p.palco3dOverdrive !== 1))) {
       (0, serviceContext.send)(p, { type: 'resume_rejected', message: 'Aggiorna il gioco per riconnetterti a questa modalità 3D.' });
       return;
     }
@@ -585,6 +585,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
     old.palco3dEvent = p.palco3dEvent;
     old.palco3dDeskPower = p.palco3dDeskPower;
     old.palco3dClawSurface = p.palco3dClawSurface;
+    old.palco3dOverdrive = p.palco3dOverdrive;
     old.lastWireTick = null;
     old.lastResyncAt = 0;
     old.windowAt = p.windowAt;

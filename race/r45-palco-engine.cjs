@@ -108,7 +108,7 @@ window.__TTRServer=Object.freeze({
   if(config.trial||config.career)throw Error('Certified races require the established scene');
   if(config.event?.forcedCar!=null&&(!Number.isInteger(config.event.forcedCar)||config.members.some(m=>m.car!==config.event.forcedCar)))throw Error('Invalid event forced car');
   onlineSession={host:true,started:true,trackId:config.track,slot:config.members[0].slot,capacity:config.capacity,members:Array(config.capacity).fill(null),
-   allLoaded:false,r40Elimination:config.elimination===true,r35Event:config.event||null,deskPowerV1:config.deskPowerV1===true,clawSurfaceV1:config.clawSurfaceV1===true};
+   allLoaded:false,r40Elimination:config.elimination===true,r35Event:config.event||null,deskPowerV1:config.deskPowerV1===true,clawSurfaceV1:config.clawSurfaceV1===true,drivingV2:config.drivingV2===true};
   for(const m of config.members)onlineSession.members[m.slot]=m;
   onlineSession.r16Reserved=onlineSession.members.slice();onlineSession.grid=onlineSession.members.slice();onlineSession.gridSlots=config.gridSlots;
   // The page is born on Colazione Turbo and would take it for ready: here nobody has put its objects on the table yet (knife, ramp).
@@ -140,7 +140,7 @@ window.__TTRServer=Object.freeze({
    row.flags=c.flags.slice();row.lapGateBlocked=!!c.lapGateBlocked;row.progress=K.racePosition(c);row.se=c.shortcutEntered||0;row.sc=c.shortcutCompleted||0;
    row.sf=c.shortcutFailed||0;row.oh=c.oilHits||0;row.lt=(c.r16LapCrossings||[]).slice(0,c.lapsCompleted);palcoRow(row,c);}
   return s;},
- diagnostics(){return {elimination:race.r40Network?race.elim.events.slice():undefined,palco3d:{versione:${VERSION},conti:race.regole3d.conti,mossa:race.regole3d.mossa},recoveries:race.recoveryHistory||[],
+ diagnostics(){return {drivingLab:race.drivingV2?'rc22-overdrive':'legacy',elimination:race.r40Network?race.elim.events.slice():undefined,palco3d:{versione:${VERSION},conti:race.regole3d.conti,mossa:race.regole3d.mossa},recoveries:race.recoveryHistory||[],
   recoveriesDropped:race.recoveryHistoryDropped||0,bridgeEvents:race.bridgeEvents||[],bridgeEventsDropped:race.bridgeEventsDropped||0,
   pickupEvents:race.pickupEvents||[],deskPickupCoverage:deskPickupCoverage(),deskApproach:race.deskApproach||null,finishGateEvents:race.finishGateEvents||[]};},
  footprints(){return race.cars.map(c=>({id:c.id,model:c.profile.id,width:c.width,length:c.length}));},

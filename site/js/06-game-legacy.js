@@ -1087,7 +1087,7 @@ function eliminationEndPoint(dt){return ttrEliminationMode.eliminationEndPoint(d
 // Results hotfix: preserve each model's approved garage angle and distinguish
 // same-model racers by the actual race paint, not artificial name suffixes.
 // Fase 11a: i risultati sono ora renderizzati nel modulo dedicato.
-function showEliminationResults(){const out=ttrRaceResults.showEliminationResults();if(!race?.drivingV2){window.TTRR29?.result(race);r28Result();}return out;}
+function showEliminationResults(){const out=ttrRaceResults.showEliminationResults();window.TTRR29?.result(race);r28Result();return out;}
 
 function createCar(index,p,t=0,slot=index){return ttrRaceGrid.createCar(index,p,t,slot);}
 
@@ -1372,8 +1372,8 @@ function initRaceR39Base(mode,scene=null){
    race.cars.forEach((c,i)=>{const slot=slots[i];eliminationApplyGrid(c,placement.grid[slot],slot);c.gridSlot=slot;c.eliminated=false;c.elimCelebration=0;});
    ttrEliminationMode.recordGrid();
  }
- // Experimental practice only, selected via explicit URL; certified/online/cups/2D never opt in.
- race.drivingV2=!!race.regole3d&&!window.TTR_PAGELESS&&['race','elimination'].includes(requestedMode)&&!race.careerV2&&!race.tutorial&&!race.r28?.cup&&new URLSearchParams(location.search).get('drivingLab')==='rc22';
+ // Approved Overdrive on ordinary revised circuits; online is fixed for the room by the authoritative server. Certified scenes and cups retain their versioned rules.
+ race.drivingV2=!!race.regole3d&&(requestedMode==='online'?onlineSession?.drivingV2===true:!window.TTR_PAGELESS&&['race','elimination'].includes(requestedMode)&&!race.careerV2&&!race.tutorial&&!race.r28?.cup);
  if(race.drivingV2)for(const car of race.cars)car.drivingV2=true;
  race.clawSurfaceV1=!!race.regole3d&&(requestedMode==='online'?onlineSession?.clawSurfaceV1===true:!window.TTR_PAGELESS&&['race','elimination'].includes(requestedMode)&&!race.careerV2&&!race.tutorial&&!race.r28?.cup);
  race.deskPowerV1=!!race.regole3d&&race.trackId==='desk-drift'&&num>1&&(requestedMode==='online'?onlineSession?.deskPowerV1===true:!window.TTR_PAGELESS&&['race','elimination'].includes(requestedMode));
@@ -2003,7 +2003,7 @@ function update(dt,refreshHud=true){clock+=dt;if(!race)return;if(race.mode==='on
  }else if(race.player.done){if(race.mode==='race'||race.mode==='career')window.TTRClassification.freeze(race);race.finished=true;syncAudio();SND.stopMusic();SND.sfx('finish');const completedRace=race;setTimeout(()=>{if(race===completedRace&&race.finished)showResults();},850);}else syncAudio();
  if(refreshHud)hud();
 }
-function showResults(){window.TTRR33Spectator?.hide();const out=ttrRaceResults.showResults();if(!race?.drivingV2){window.TTRR29?.result(race);r28Result();r39Result();proofDone();}if(race?.mode==='career'&&race.finished&&!race.runtimeFault&&!race.r34BackupAttempted){race.r34BackupAttempted=true;setTimeout(()=>{if(!window.TTRR42SyncUI?.enabled())window.TTRR34SyncUI?.run();},0);}return out;}
+function showResults(){window.TTRR33Spectator?.hide();const out=ttrRaceResults.showResults();window.TTRR29?.result(race);r28Result();r39Result();proofDone();if(race?.mode==='career'&&race.finished&&!race.runtimeFault&&!race.r34BackupAttempted){race.r34BackupAttempted=true;setTimeout(()=>{if(!window.TTRR42SyncUI?.enabled())window.TTRR34SyncUI?.run();},0);}return out;}
 const I18N=window.TTRI18N;
 const t=I18N.t;
 const ttrRaceResults=window.TTRRaceResults.create({
