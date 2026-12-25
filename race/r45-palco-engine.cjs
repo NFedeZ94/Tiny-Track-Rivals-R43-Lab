@@ -123,7 +123,7 @@ window.__TTRServer=Object.freeze({
  item(slot,expected){const c=race.cars[slot];
   if(!onlineSession.allLoaded||!onlineSession.members[slot]||!c||c.done||race.finished||race.countdown>0||race.r40Network&&race.elim.state!=='race')return {ok:false,reason:'not_running'};
   const item=c.item;if(!item)return {ok:false,reason:'no_item'};if(expected&&expected!==item)return {ok:false,reason:'item_changed',item};
-  const result=useItem(c);return {ok:!c.item,item,reason:item==='claw'&&result?.clawEngaged===false?'no_target':c.item?'not_used':'used',...(result?.clawCheck?{clawCheck:result.clawCheck}:{})};},
+  const result=useItem(c);if(race.clawChargesV1&&item==='claw'){const ok=result?.clawUsed===true;return {ok,item,reason:result?.clawActive?'claw_active':result?.shieldBlocked?'shield_blocked':ok?(result?.clawEngaged===true?'used':'no_target'):'not_used',clawUsed:ok,clawCharges:c.item==='claw'?(c.clawCharges??3):0,...(result?.clawCheck?{clawCheck:result.clawCheck}:{}),...(result?.shieldBlocked?{shieldBlocked:true}:{})};}return {ok:!c.item,item,reason:item==='claw'&&result?.clawEngaged===false?'no_target':c.item?'not_used':'used',...(result?.clawCheck?{clawCheck:result.clawCheck}:{})};},
  suspend(slot){onlineSession.members[slot]=null;delete onlineRemoteInputs[slot];
   if(race.player.id===slot){const next=onlineSession.members.find(Boolean);if(next)race.player=race.cars[next.slot];}},
  resume(slot){const member=onlineSession.r16Reserved[slot];if(!member)throw Error('Unknown reserved slot');onlineSession.members[slot]=member;

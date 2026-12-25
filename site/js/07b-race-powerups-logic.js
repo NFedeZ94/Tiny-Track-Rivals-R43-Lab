@@ -22,7 +22,14 @@ window.TTRRacePowerups=Object.freeze({shieldPickup,shieldBlock,shieldStep,shield
 function useItem(c){
  const race=getRace(),onlineSession=getOnlineSession();
 if(!c||!c.item||c.done)return;if(c.item==='shield'&&(!race.shieldV1||c.shield>1e-6))return;
- if(race?.mode==='online'&&onlineSession&&!onlineSession.host&&c===race.player){onlineSend({type:'action',action:'item'});return;}const type=c.item;c.item=null;
+ if(race?.mode==='online'&&onlineSession&&!onlineSession.host&&c===race.player){onlineSend({type:'action',action:'item'});return;}const type=c.item,multiClaw=type==='claw'&&race.clawChargesV1;
+ if(multiClaw){
+   if(c.claw>0)return {clawUsed:false,clawActive:true,clawCharges:c.clawCharges??3};
+   // A real attempt costs one charge, even if no valid rival is in range.
+   const remaining=Math.max(0,Math.min(3,Number.isInteger(c.clawCharges)?c.clawCharges:3));
+   if(!remaining){c.item=null;return {clawUsed:false,clawCharges:0};}
+   c.clawCharges=remaining-1;if(!c.clawCharges)c.item=null;
+ }else c.item=null;
  if(type==='shield'){c.shield=4;c.shieldBreakAt=null;if(c===race.player)SND.sfx('pickup');return;}
  if(c===race.player&&(race.mode==='career'||race.certifiedCareer)&&race.careerStats&&Object.prototype.hasOwnProperty.call(race.careerStats,{turbo:'turbos',oil:'oils',claw:'claws'}[type]))race.careerStats[{turbo:'turbos',oil:'oils',claw:'claws'}[type]]++;
  if(type==='turbo'){const normal=['race','elimination','online'].includes(race.mode)&&!race.careerV2&&!race.certifiedCareer&&!race.proof&&(!race.tutorial||!!race.regole3d)&&!race.r28?.cup&&!onlineSession?.career&&!onlineSession?.r35Event;c.boost=normal?(race.powerBalanceV1?1.35:1.20):1.05;if(c===race.player)SND.sfx('turbo');}
@@ -33,7 +40,7 @@ if(!c||!c.item||c.done)return;if(c.item==='shield'&&(!race.shieldV1||c.shield>1e
    if(target&&window.TTRRacePowerups.shieldBlock(race,target,SND)){c.claw=0;c.clawTarget=null;if(c===race.player)SND.sfx('clawFail');return {clawEngaged:false,shieldBlocked:true,...(race.clawChargesV1?{clawUsed:true,clawCharges:c.clawCharges||0}:{}),...(audit?{clawCheck:audit}:{})};}
    if(target){c.claw=race.clawPassV1?2.4:1.28;c.clawPassSide=0;c.clawTarget=target;c.clawStartDist=distance(c,target);if(c===race.player)SND.sfx('claw');}
    else if(c===race.player){SND.sfx('clawFail');}
-   return {clawEngaged:!!target,...(audit?{clawCheck:audit}:{})};
+   return {clawEngaged:!!target,...(multiClaw?{clawUsed:true,clawCharges:c.clawCharges}:{}),...(audit?{clawCheck:audit}:{})};
  }
 }
  return Object.freeze({useItem});

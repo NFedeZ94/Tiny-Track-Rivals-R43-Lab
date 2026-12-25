@@ -134,6 +134,17 @@ function drawVehicle(ctx,car,clock){
   const bodyAngle=car.a+wobble+(car.elimCelebration>0&&!mini?flip*2*Math.PI:0);
   ctx.save();ctx.scale(1/aspectW,1/aspectL);ctx.rotate(-bodyAngle-Math.PI/2);const newArt=window.TTRArt70.raceBody(ctx,car,bodyAngle);ctx.restore();
   if(!newArt){const [l,w]=car.profile.id==='polvere'&&car.physicsModern===false?[1,1]:window.TTRSizing.factors(car.profile.id);ctx.drawImage(art,-size*w/2,-size*l/2,size*w,size*l);}
+  // RC29: the held claw sits on the nose and follows all vehicle lift/rotation.
+  // The extended cable keeps its existing renderer while an attack is active.
+  if(!mini&&car.item==='claw'&&car.clawCharges>0&&!(car.claw>0)&&!car.eliminated&&!(car.boxTransit>0)){
+    ctx.save();ctx.translate(0,-(newArt?shadowL:size*.43)+1);
+    ctx.scale(Math.max(.78,Math.min(1.15,shadowW/18)),1);
+    ctx.lineJoin='round';ctx.lineCap='round';ctx.fillStyle='#ffcb48';ctx.strokeStyle='#21334a';ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.roundRect(-5,-6,10,9,2);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#d9e3ec';ctx.strokeStyle='#21334a';ctx.lineWidth=2;
+    for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(side*4,-3);ctx.lineTo(side*10,-8);ctx.lineTo(side*11,-15);ctx.lineTo(side*5,-19);ctx.lineTo(side*3,-15);ctx.lineTo(side*7,-13);ctx.lineTo(side*6,-9);ctx.lineTo(side*1,-6);ctx.closePath();ctx.fill();ctx.stroke();}
+    ctx.fillStyle='#f6fafc';ctx.beginPath();ctx.arc(0,-2,2,0,Math.PI*2);ctx.fill();ctx.restore();
+  }
   // The separate tyres in a 2D sprite cannot rotate in 3D. Short glints run along
   // their visible outside edges, synchronised with speed, so stationary cars remain still.
   if(!newArt&&rolling&&rollSpeed>.07){
