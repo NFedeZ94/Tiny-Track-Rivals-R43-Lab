@@ -51,3 +51,29 @@ for(const root of ['site','site/lab-r22d'])test('Turbo actual speed integration:
  assertEq(K.stepDriveSpeed(100,gas,dt,profile,false,true),K.stepDriveSpeed(100,gas,dt,profile,false));
  console.log(JSON.stringify({root,profile:profile.id,max:old,legacyCap:old*1.42,modernCap:old*1.60,legacyAcc:(base-100)/dt,modernAcc:(modern-100)/dt}));
 });
+for(const file of ['engine.cjs','r45-palco-engine.cjs'])test('Actual loop acceleration and brake/drift: '+file,()=>{
+ const E=require('./race/'+file);
+ const wrap=new vm.Script(`if(window.TTRRacePowerups&&!globalThis.__boostDeps){const mod=window.TTRRacePowerups;window.TTRRacePowerups={...mod,create(d){globalThis.__boostDeps=d;return mod.create(d)}}}`);
+ const scripts=E.loadScripts().flatMap(s=>[s,wrap]);scripts.push(new vm.Script(`{
+ const orig=window.__TTRServer;
+ window.__TTRServer={...orig,item(slot,expected){
+ if(expected!=='boost_fixture')return orig.item(slot,expected);
+ const d=globalThis.__boostDeps,r=d.getRace(),c=r.cars[slot],K=window.TTRCore,p=.035,q=K.trackPoint(p),a=K.tangent(p);
+ d.props.length=0;
+ Object.assign(c,{...q,a,p,lastP:p,routeStableP:p,auditP:p,lastCheckpoint:p,done:false,onBridge:false,jump:0,tableFalling:0,boxTransit:0,bridgeFalling:0,bridgeTakeoff:false,respawnGrace:0,speed:160,steer:0,hitVX:0,hitVY:0,hitYaw:0,skidVX:0,skidVY:0,oilSpin:0,offtrack:false,offtrackEntry:null,routePinch:null,routeResolvedNear:null,routeTrace:[],auditTravel:0,slip:0,item:'turbo',boost:0,jamTimer:0});
+ c.lastValidPosition={x:c.x,y:c.y,a,p,laps:c.lapsCompleted,flags:c.flags.slice()};return {ready:true};
+ }};
+ }`));
+ const fac=E.makeFactory(scripts), common={track:'colazione-turbo',capacity:2,members:[{slot:0,car:0},{slot:1,car:0}],gridSlots:[0,1],powerBalanceV1:true,drivingV2:true,fixedCurbsV1:true};
+ for(const control of [{steer:0,gas:true,brake:false},{steer:0,gas:true,brake:true},{steer:.6,gas:true,brake:false}]){
+  const res=[];
+  for(const turboSpintaV1 of [false,true]){
+   const sim=fac({...common,turboSpintaV1});sim.loaded();sim.step(410);sim.item(0,'boost_fixture');sim.item(0,'turbo');sim.input(0,control);sim.step(1);
+   res.push(sim.state().cars[0]);
+  }
+  assert.ok(res.every(x=>Number.isFinite(x.s)&&Number.isFinite(x.a)));
+  if(control.brake){assert.equal(res[0].s,res[1].s);assert.ok(res[1].s<160);}
+  else assert.ok(res[1].s>res[0].s);
+  console.log(JSON.stringify({file,control,legacySpeed:res[0].s,newSpeed:res[1].s,legacySkid:[res[0].svx,res[0].svy],newSkid:[res[1].svx,res[1].svy]}));
+ }
+});
