@@ -9,7 +9,7 @@ for(const [track,car] of [['colazione-turbo',0],['box-di-biliardo',1],['desk-dri
  new vm.Script('Math.random=(()=>{let s=81031;return ()=>((s=(Math.imul(s,1664525)+1013904223)|0)>>>0)/4294967296})()').runInContext(page);
  for(const script of scripts)script.runInContext(page);
  const orig=page.TTREnvironmentEvents;page.TTREnvironmentEvents={...orig,create(...args){page.qaRace=args[0];return orig.create(...args)}};
- const api=page.__TTRServer;api.start({track,capacity:4,members:[{slot:0,car}],cpuDifficulty:'medium',deskPowerV1:true,drivingV2:true});api.loaded();api.step(360);
+ const api=page.__TTRServer;api.start({track,capacity:4,members:[{slot:0,car}],cpuDifficulty:'medium',deskPowerV1:true,drivingV2:true,fixedCurbsV1:process.env.TTR_RC24_FIXED_CURBS==='1'});api.loaded();api.step(360);
  const race=page.qaRace,K=page.TTRCore,G=page.TTRRegole3D.di(race,'giro')(),c=race.cars[0];
  for(let i=0;i<24000;i+=3){
   if(race.finished||c.lapsCompleted>=3)break;
