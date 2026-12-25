@@ -6,6 +6,8 @@ function inputFor(c){
  if(human)return K.r45Control(c.speed,ctl,c.profile,allowed);
  if(c.reverseRecovery>0){const recovery=K.reverseOnlyControl(c.speed,{...ctl,brake:true},c.profile.max,allowed);return {...recovery,pedal:!recovery.reverseActive,gas:false};}
  if(c.aiArcadeRecovery?.stage==='brake'&&allowed)return {...ctl,gas:false,brake:false,pedal:true,reverseActive:false,reverseDenied:false};
+ // In a race seen in 3D the CPU at Hard has a driver of its own; where that has nothing to say the usual one goes on.
+ const mine=race.regole3d?window.TTRPilota3D.guida(c,race,ctl):null;if(mine)return mine;
  const factor=race.aiFactor||1,skill=factor>=1.1?1.08:factor>=.95?.94:((race.mode==='race'||race.mode==='elimination')&&!race.tutorial&&factor>=.9?.89:.81);
  if(circuitId==='desk-drift'){
   const technical=race.regole3d?window.TTRRegole3D.di(race,'pilota')(c,race,factor):window.TTRR45Desk.plan(c,D,factor);

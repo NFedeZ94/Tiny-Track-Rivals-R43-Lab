@@ -35,6 +35,8 @@ const RICETTE = {
   buca: { v: 1, colpi: [campana(0, 104, .085, 1, .7), soffio(0, .06, .7, 140, 950), campana(.095, 236, .05, .55), campana(.095, 524, .028, .3),
     soffio(.095, .025, .35, 300, 2600), soffio(.15, 1.2, 1.15, 130, 700, 13, .8),
     ...Array.from({ length: 9 }, (_, i) => campana(.19 + i * .082, 318 + i % 3 * 24, .024, .34 - i * .02)), ...clac(.97, .7), ...clac(1.055, .32)] },
+  // Un dado sul panno: uno schiocco secco e il tonfo morbido sotto.
+  dado: { v: .5, colpi: [campana(0, 1540, .011, .7), campana(0, 2870, .006, .4), campana(0, 236, .03, .5, .4), soffio(0, .008, .6, 500, 5200)] },
   // Scrivania: graffette che tintinnano, la puntina che salta, l'elastico che tira, il righello che cade sulle rampe.
   graffetta: { v: .24, colpi: tin(0, 1) },
   graffette: { v: .44, colpi: [0, .05, .115, .2].flatMap((t, i) => tin(t, 1 - i * .19, 1 + i * .07)) },

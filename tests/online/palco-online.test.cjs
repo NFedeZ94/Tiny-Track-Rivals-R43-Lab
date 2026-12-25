@@ -13,7 +13,8 @@ const road=(()=>{const w=browser({w:926,h:428});Object.assign(w,{TTR_PAGELESS:tr
   for(const s of scripts)s.runInContext(w);
   const of={'colazione-turbo':[w.TTRCore.trackPoint,w.TTRCore.TRACK_LENGTH],'box-di-biliardo':[w.TTRBoxTrack.point,w.TTRBoxTrack.length],
     'desk-drift':[w.TTRDeskS31.track.point,w.TTRDeskS31.track.length]};
-  return (track,c)=>{const [point,length]=of[track],v=Math.max(60,Math.abs(c.s)),m=point((c.p+(v*.28+26)/length)%1),e=Math.atan2(m.y-c.y,m.x-c.x)-c.a;
+  return (track,c,right=0)=>{const [point,length]=of[track],v=Math.max(60,Math.abs(c.s)),p=(c.p+(v*.28+26)/length)%1,m=point(p),n=point((p+.002)%1);
+    const way=Math.atan2(n.y-m.y,n.x-m.x),e=Math.atan2(m.y+Math.cos(way)*right-c.y,m.x-Math.sin(way)*right-c.x)-c.a;
     return {steer:Math.max(-1,Math.min(1,Math.atan2(Math.sin(e),Math.cos(e))*2.3)),gas:true,brake:false};};})();
 
 test('each of the three circuits is born closed, waits for the camera, then counts down',()=>{
@@ -47,6 +48,16 @@ test('a whole race: the shortcut opens on lap 2, the last lap has its event, ker
   assert.equal(twice,0);assert.equal(told,last,'no kerb hit is lost at ten states a second');
   const r=s.results();assert.equal(r.length,4);assert.ok(r.filter(c=>c.done).length>=2);for(const c of r)if(c.done){assert.equal(c.lt.length,3);assert.ok(c.finishTime>40&&c.finishTime<200);}
   const d=s.diagnostics();assert.equal(d.palco3d.versione,1);assert.ok(d.palco3d.conti.strusciate>=0);
+});
+// Colazione Turbo is the circuit the page starts from: the server took it for ready and raced on a table without the knife and without the ramp (RC12).
+test('at breakfast the knife throws whoever crosses its blade over the jam, and the CPU climbs on the bread',()=>{
+  const track='colazione-turbo',s=make(config(track));s.loaded();let a=s.state(),jumps=0,sticky=0,bread=0;
+  // The blade lies on the inside of the bend: the two pilots brake before it and keep to the right.
+  const pilot=c=>c.p>.64&&c.p<.79?{...road(track,c,85),brake:c.p<.735&&c.s>175}:road(track,c);
+  for(let i=0;i<60*120/3&&!a.finished;i++){for(const slot of [0,1])s.input(slot,pilot(a.cars[slot]));s.step(3);const b=s.state();
+    for(const slot of [0,1]){const c=b.cars[slot],old=a.cars[slot];if(c.j>0&&!(old.j>0)&&c.p>.72&&c.p<.76)jumps++;if(c.jm>0&&!(old.jm>0)&&c.p>.73&&c.p<.79)sticky++;}
+    bread+=b.cars.slice(2).filter((c,k)=>c.db&&!a.cars[k+2].db).length;a=b;}
+  assert.ok(jumps>=4,`two pilots, three laps: ${jumps} jumps`);assert.ok(sticky<=1,`in the jam ${sticky} times`);assert.ok(bread>=1,'nobody took the shortcut');
 });
 test('who drops out leaves the wheel to the CPU and takes it back; bad requests are refused',()=>{
   const s=make(config('desk-drift'));s.loaded();s.step(400);const before=s.state().cars[1];s.suspend(1);s.step(180);const alone=s.state().cars[1];

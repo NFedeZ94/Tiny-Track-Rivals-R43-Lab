@@ -1,5 +1,18 @@
 # D-pad progressivo R2 e configurazione competitiva online
 
+> **R3, da RC13 (25/12/2026): il D-pad segue il dito.** Suggerito da chi ha provato RC12: «quando tu lo clicchi ti segue il movimento del dito, non
+> rimane fisso».
+>
+> - Il pollice si appoggia dove vuole nella parte sinistra dello schermo e il D-pad gli va sotto: in quel punto lo sterzo è dritto. Prima chi non lo prendeva
+>   al centro partiva già sterzando.
+> - Se il pollice va oltre lo sterzo pieno, il D-pad lo segue. Per tornare indietro basta invertire: non c'è più il tratto a vuoto fuori dal pad.
+> - Quanto conta ogni millimetro resta uguale: chi è preciso va più forte. Sollevando il dito il D-pad torna al suo posto.
+> - In PREFERENZE → Sterzo touch si può scegliere anche "D-pad fermo", come prima. Le frecce restano solo per le gare offline.
+> - La nota della prima gara compare di nuovo, una volta, a chi aggiorna: la guida è cambiata.
+> - `touch-steering.js`: `area`, `land`, `follow`. Prove: 11 test, e tocchi veri nel browser (appoggio ovunque = dritto, 120 px = tutto girato e pad trascinato,
+>   ritorno di 38 px = un ottavo). La misura "un centro che insegue il pollice non aiuta", più sotto, riguardava un pilota simulato che prende sempre il
+>   centro: le persone no. **Da sentire su telefoni veri.**
+
 Stato: **pronto per RC6**. Base: `ttr-musiche-rc5` (`0e270a8`). Sostituisce la parte "Frecce di base" di `COMANDI-TOUCH-R1.md`.
 
 Decisione del proprietario (23/12/2026): «Io lo renderei di default e darei come opzione le frecce direzionali per chi non riesce, ma se vuoi competere online devi imparare ad usare il d-pad. Come in EA FC la configurazione competitiva».

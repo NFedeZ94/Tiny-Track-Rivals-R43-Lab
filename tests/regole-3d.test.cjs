@@ -301,7 +301,7 @@ test('the real server hands out every file of the 3D stage, and the offline copy
   // The first build was refused by the server: it answers 404 to every file type it does not know, and .bin was one of them.
   const http=require('node:http'),{staticHandler}=require('../src/runtime-root/r45-real-play-static.cjs');
   const map=JSON.parse(read('config/runtime-map.json')).files,mine=map.filter(e=>/^site\/(assets\/palco3d\/|js\/70)/.test(e.target));
-  assert.equal(mine.length,28);assert.ok(mine.some(e=>e.target.endsWith('LICENZA-three.txt')),'three.js is MIT: its notice travels with it');assert.equal(mine.filter(e=>e.target.endsWith('.bin')).length,20);
+  assert.equal(mine.length,30);assert.ok(mine.some(e=>e.target.endsWith('LICENZA-three.txt')),'three.js is MIT: its notice travels with it');assert.equal(mine.filter(e=>e.target.endsWith('.bin')).length,20);
   const serve=staticHandler(path.join(root,'assets/main')),server=http.createServer((q,r)=>{if(!serve(q,r)){r.writeHead(404);r.end();}});
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
   try{

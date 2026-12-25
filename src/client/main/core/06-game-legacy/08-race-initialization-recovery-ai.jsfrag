@@ -38,7 +38,7 @@ function initRaceR39Base(mode){
  const physicalGrid=onlineSession?.gridSlots;const slots=mode==='online'&&Array.isArray(physicalGrid)&&physicalGrid.length===num&&new Set(physicalGrid).size===num&&physicalGrid.every(x=>Number.isInteger(x)&&x>=0&&x<num)?physicalGrid:mode==='race'?window.TTRRaceGrid.startingSlots(num):Array.from({length:num},(_,i)=>i);
  for(let i=0;i<num;i++){const own=mode==='online'&&(onlineSession?.grid??onlineSession?.members)?.[i];const carIndex=own?own.car:mode==='online'?i%7:i===0?pr:opponents[i-1];race.cars.push(createCar(i,carIndex,mod(-(ELIM_START_OFFSET+Math.floor(slots[i]/2)*ELIM_ROW_SPACING)/TRACK_LENGTH,1),slots[i]));}
  if(isGarden()&&mode!=='elimination'){const grid=DR.startGrid(num);race.cars.forEach(c=>{const q=grid[c.gridSlot];Object.assign(c,{...q,lastP:q.p,auditP:q.p,routeStableP:q.p,lastCheckpoint:q.p});});}
- assignDuplicateAccents();
+ assignDuplicateAccents();if(race.regole3d)window.TTRRegole3D.tinte(race);
  race.player=race.cars[mode==='online'&&onlineSession?onlineSession.slot:0];
  window.TTRR37Livery.assign(race,mode==='online'?(onlineSession.grid??onlineSession.members):null);
  if(mode!=='online')race.r28={id:r39InitId||window.TTRR28UI.uid(),cup:mode==='race'&&r28Cup?{id:r28Cup.id,index:r28Cup.index}:null,laps:[],lapAt:0,lapRecovery:race.player.shortcutRespawns||0,reported:false,items:{turbo:0,oil:0,claw:0}};

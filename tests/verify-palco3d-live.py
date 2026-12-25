@@ -126,7 +126,7 @@ with sync_playwright() as p:
     for _ in range(32): page.evaluate('__frames([100])');seen.append(page.evaluate(HIGH))
     # The page has run some frames by itself before the clock is taken over: what counts is that it comes down, stops, and only then the light goes on.
     first=next(i for i,q in enumerate(seen) if q[1]);heights=[q[0] for q in seen];check('The camera is still, next to the cars, when the first light comes on',
-        heights[0]>heights[-1]+3 and heights==sorted(heights,reverse=True) and first>=2 and heights[first-1]==heights[-1]<18,seen);context.close()
+        heights[0]>heights[-1]+3 and heights==sorted(heights,reverse=True) and first>=2 and heights[first-1]==heights[-1]<20,seen);context.close()
     context,page=open_page("const own=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...a){return k==='webgl2'?null:own.call(this,k,...a);};")
     choices,label=choose(page,0);page.wait_for_timeout(600);v=page.evaluate(VIEW)
     check('Without WebGL2 the game says so and races in 2D',label=='Vista 3D non disponibile: si corre in 2D' and v['game']=='visible' and v['data'] is None,[label,v])

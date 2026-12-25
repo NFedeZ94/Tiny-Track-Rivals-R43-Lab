@@ -1,8 +1,8 @@
-# Palco 3D R5 — Colazione Turbo, Box di Biliardo e Desk Drift in 3D dentro il gioco, anche online
+# Palco 3D R6 — Colazione Turbo, Box di Biliardo e Desk Drift in 3D dentro il gioco, anche online
 
 Stato: **in prova**, da RC8 (Colazione), RC9 (Biliardo) e RC11 (Desk Drift). Le gare veloci su questi tre circuiti sono in 3D, senza niente da scegliere.
 R4 è la versione di RC11: aggiunge Desk Drift sulla mappa S3.1 e la partenza con la telecamera già ferma sulle auto. R5 è quella di RC12: gli stessi tre
-circuiti si corrono in 3D anche **online**.
+circuiti si corrono in 3D anche **online**. R6 è quella di RC13: CPU nuova, telecamera più lontana, vetture uguali di colore diverso, i dadi sul biliardo.
 
 ## La direzione, decisa dal proprietario il 24/12/2026
 
@@ -41,11 +41,10 @@ allenamento, Carriera, prova a tempo, eliminazione, classificate ed eventi resta
 5. **Oggetti solidi:** quelli che si vedono in 3D, ponte della colazione compreso. Vedi "Quello che si vede è quello che vale".
 6. **Appoggiati a un oggetto fermo:** da ferma un'auto sterza pochissimo. Dopo 0,2 s gira da sola verso il lato libero, o verso quello scelto da chi guida
    (`libera`). Vale anche per la CPU.
-7. **All'ultimo giro cade qualcosa** (`pioggia`): sette mandorle sono già in strada e ne cadono undici; sul biliardo crolla una pila di dodici fiches; sulla
-   scrivania si rovescia il portapenne e nove matite rotolano attraverso il rettilineo. La regola decide quando e fa il rumore, che sente solo chi è
-   vicino. È scena: le auto le spostano e non rallentano.
-8. **L'olio e la CPU** (`schiva`). Il gioco cerca una via libera lungo una linea dritta: in curva esce di strada, non ne trova, rallenta e ci finisce dentro.
-   In 3D la CPU media e difficile cerca il varco lungo la strada. Cambia dove mira, non la macchina.
+7. **All'ultimo giro cade qualcosa** (`pioggia`): quattro mandorle sono già in strada e ne cadono sei (prima sette e undici: la strada si riempiva troppo,
+   dice il proprietario); sul biliardo crolla una pila di dodici fiches; sulla scrivania si rovescia il portapenne e nove matite rotolano attraverso il rettilineo. La regola decide quando e fa il rumore, che sente solo chi
+   è vicino. È scena: le auto le spostano e non rallentano.
+8. **La CPU ha un suo pilota.** Vedi "Come guida la CPU". `schiva` resta per i momenti in cui guida quello di sempre.
 9. **Tempi stimati nei risultati:** chi è nel canale del biliardo quando la gara finisce riceve il tempo che farebbe davvero. Prima 12–14 s di troppo.
 
 ## Online
@@ -100,6 +99,10 @@ Tracciato, buche, stecche, triangolo, gessi, biglie e colpi di stecca sono letti
   risale.
 - **Le buche sbagliate:** per 0,4 s si vede l'auto cadere, poi riparte dalla strada come prima.
 - **Frecce** d'oro e azzurre alle buche della scorciatoia: spente finché è chiusa, poi accese. Niente parole e niente marchi; i numeri sulle biglie sì.
+- **I dadi** (RC13, `dadi.js`). Al secondo giro, 3,4 secondi dopo il colpo di stecca, due dadi arrivano da fuori tavolo, rimbalzano sul panno e rotolano
+  sulla curva di destra, dove passano tutti. Si fermano su una faccia; chi li prende li fa schizzare via e non rallenta. Se finiscono in una buca
+  spariscono. Sono scena: ogni telefono li calcola per conto suo, e in due telefoni possono fermarsi in punti un po' diversi. Lo schiocco si sente solo da
+  vicino: chi sposta le cose lo scrive in `g.rumori`, `gioco.js` lo suona.
 
 ## Desk Drift
 
@@ -123,8 +126,40 @@ le interroga (`TTRRegole3D.di`).
   avviso.
 - **Il portapenne** rovesciato resta coricato fuori dalla strada e continua a fermare chi ci va contro.
 - **La luce** va dal pomeriggio alla sera: alla fine sono accesi la lampada e la tastiera. La sveglia segna le quattro al via e le otto e mezza all'arrivo,
-  tre tasti fanno da semaforo. Niente parole sugli oggetti: i tasti sono senza lettere, i numeri su righelli, squadre e sveglia ci sono.
+  i tasti della tastiera non fanno più da semaforo (il proprietario non lo vuole, 25/12/2026). Niente parole sugli oggetti: i tasti sono senza lettere, i
+  numeri su righelli, squadre e sveglia ci sono.
 - **Se il telefono perde WebGL** la gara prosegue in 2D sulla stessa mappa, con il disegno del pacchetto (`16d-desk-drift-s31-2d.js`).
+
+## Come guida la CPU
+
+`70e-pilota-3d.js`, da RC13, in tutte le gare viste in 3D, offline e online. Il proprietario: «controlla i comportamenti della CPU per capire dove frenano e
+migliorarla».
+
+**Perché frenava.** Il limite di velocità in curva era calcolato come se l'auto dovesse restare al centro della strada. La strada è larga il triplo di un'auto:
+chi gioca taglia la curva a gas pieno, e nei suoi storici la velocità è massima quasi ovunque. A Media sulla scrivania la CPU ci metteva 138 secondi, lui 102.
+
+1. **Una traiettoria per circuito** (`70d-traiettorie.js`): una distanza dal centro ogni 14 pixel. Le ha cercate `strumenti/traiettorie.cjs` spostando un
+   pezzetto alla volta e tenendo ciò che fa scendere il tempo, con il pilota vero, la fisica del gioco, il coltello e la marmellata. Ogni prova la guidano
+   cinque piloti diversi. Se la strada cambia si rifà; se manca, il pilota ne tende una da solo.
+2. **Il corridoio.** La traiettoria sta fra i cordoli, gira attorno agli oggetti fermi, resta a 30 pixel dal vuoto e dall'inchiostro. A colazione passa sulla
+   lama del coltello, mai a sinistra.
+3. **Si frena solo se serve:** ventidue volte al secondo prova a mente i prossimi 0,73 secondi con la fisica della propria auto. Se uscirebbe alza il piede, e
+   se non basta frena.
+4. **Il traffico:** sette volte al secondo sceglie da che parte passare fra auto, macchie d'olio, palle, latte e oggetti mobili. Va a prendere i bonus quando
+   non ha niente in mano. Se per schivare serve sfiora i cordoli, ma non l'orlo dei tavoli.
+5. **I livelli** cambiano la guida, mai la macchina: quanta della velocità massima si usa e quanto si stringono le curve. I piloti non sono tutti uguali: il più
+   lento di ogni gara va dal 3 al 4,5% più piano del più veloce.
+6. **Scorciatoie, salti, cadute, retromarcia e ripartenze** restano al pilota di sempre. Andando verso la buca o verso il pane questo gli fa solo girare
+   attorno all'olio.
+
+Costa al server circa il 20% in più per gara. Coppe, Carriera, eliminazione e gare in 2D non lo usano: lì la CPU è identica a prima.
+
+## Vetture uguali, colori diversi
+
+Se nella stessa gara c'è due volte la stessa vettura, il gioco dà già un secondo colore, ma lo si vedeva solo in classifica. Ora `palco.vernicia` ridipinge anche
+il modello 3D, con la stessa funzione della classifica (`tintPixels`). `TTRRegole3D.tinte` dà colori diversi anche dalla quinta copia in poi. Tuono, Roccia,
+Interceptor e Volt hanno la carrozzeria nera, grigia o bianca: la funzione cercava una tinta che non c'è e colorava i vetri. Adesso riconosce la carrozzeria
+da quanto è grigia e chiara, in gara e in classifica.
 
 ## Se qualcosa copre l'auto
 
@@ -148,6 +183,8 @@ La biglia in buca è il più forte: 0,24 di livello contro 0,04 di un bonus racc
 | `palco3d/strumenti/auto/` | Dai modelli dello studio ai file `.bin`. I modelli non stanno nel repository |
 | `assets/main/palco3d/auto/*.bin` | Le 20 vetture dello studio, circa 3.000 triangoli l'una (Tuono 6.600) |
 | `src/client/main/tracks/70-regole-3d.js`, `70b-suoni-3d.js`, `70c-scrivania-3d.js` | Regole di tutti, suoni, regole della sola scrivania |
+| `src/client/main/tracks/70e-pilota-3d.js`, `70d-traiettorie.js` | Come guida la CPU nelle gare viste in 3D, e la traiettoria di ogni circuito |
+| `palco3d/strumenti/traiettorie.cjs` | Cerca una traiettoria più veloce e la scrive in `70d-traiettorie.js` (serve `npm run build`) |
 | `src/client/main/tracks/16c-desk-drift-s31.js`, `16d-desk-drift-s31-2d.js` | La mappa S3.1 e il suo disegno in 2D, di riserva |
 | `src/client/r22d/core/06-game-legacy/13b-palco-online.jsfrag` | Il palco nella pagina online. Regole, mappe e suoni li prende da `../js/`: non ce n'è una copia |
 | `src/server/race/r45-palco-engine.cjs`, `r45-pageless.cjs`, `service/palco.cjs` | Il motore del server, la pagina finta in cui gira, la scelta fra 2D e 3D |
@@ -156,7 +193,8 @@ Agganci nel gioco: caricamento (`07-results-loading`), avvio (`08`), bordo (`01`
 diagnostica (`01-…-04`), CPU (`07c`: non tenta una scorciatoia chiusa). Dopo ogni modifica in `palco3d`: `costruisci.sh`, `cordoli.mjs`, impronte in
 `config/runtime-map.json`, manifesto offline. Un test se ne accorge se manca un passaggio.
 
-**Per aggiungere un circuito:** una cartella in `palco3d/`, una riga in `gioco.js`, una in `cordoli.mjs`, un blocco in `CIRCUITI`.
+**Per aggiungere un circuito:** una cartella in `palco3d/`, una riga in `gioco.js`, una in `cordoli.mjs`, un blocco in `CIRCUITI`, la sua traiettoria
+(`strumenti/traiettorie.cjs`).
 
 ## Diagnostica
 
@@ -184,6 +222,24 @@ fra tutti i palchi. Ora `chiudi` libera ogni forma e il test dal vivo conta i co
 
 **Misura per i prossimi circuiti**, dai due già provati a 59 fotogrammi sull'iPhone: fino a 240 chiamate, 350 mila triangoli, 10 MB di forme, 25 MB di tele,
 2 ms di lavoro per fotogramma (oggi 0,9–1,5), 20 KB compressi di codice.
+
+## Prove di RC13
+
+- **Dove non c'è il 3D non cambia niente:** stessa gara in 2D in RC12 e RC13, stessi dadi e comandi, identica in otto prove su otto (Colazione, Biliardo,
+  Scrivania, Bagno, Garage; gara, eliminazione, prova a tempo). Le 31 gare di Carriera registrate valgono ancora.
+- **CPU:** 40 gare a otto, tempi in `RILASCIO-RC13.md`. Da sola, a Difficile: Colazione 17,0 s al giro (RC12 18,2), Biliardo 22,3 (23,1), Scrivania 32,4 (35,3),
+  sempre a più del 93% della velocità massima, 84% nel punto peggiore del biliardo.
+- **Ripartenze a Colazione**, 16 gare a Difficile: una caduta dal pane. Prima delle due correzioni, una ripartenza ingiusta ogni due gare. Nella marmellata finisce
+  un'auto ogni tre gare. **Scrivania**, otto gare: nessuna caduta nel vuoto.
+- **Coltello online:** sul motore vero del server i due piloti di prova saltano almeno quattro volte in tre giri; con il codice di RC12 mai.
+- **Dadi:** 40 lanci diversi, sempre dentro le sponde, mai sotto il panno, fermi su una faccia in meno di quattro secondi, quattro su cinque in strada.
+- **Gara online vera**, server del pacchetto e account finti, due persone con la stessa vettura: una rossa e una viola, in gara e in classifica; dopo il
+  traguardo la striscia dello spettatore dice il nome dell'altro.
+- **D-pad con tocchi veri** nel browser, in quattro punti dello schermo: dritto dove ci si appoggia, tutto girato a 120 pixel, freno e oggetto liberi.
+- **Nove gare di fila** senza ricaricare la pagina, i tre circuiti alternati: forme, tele e programmi grafici uguali a ogni ritorno.
+- **Server**, otto giocatori finti: come RC12. Con otto CPU il motore costa il 17–24% in più, sul computer di prova da 84 a 98 millesimi al secondo.
+- **Nel browser:** 23 controlli sul 3D, 198 sulle schermate, 8 e 8 sulla Carriera, 12 su una gara online in tempo reale.
+- **Non fatto:** telefoni veri con RC13, ascolto umano dello schiocco dei dadi.
 
 ## Prove di RC12
 

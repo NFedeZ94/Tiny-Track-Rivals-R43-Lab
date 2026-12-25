@@ -16560,15 +16560,15 @@
       "source": "src/client/main/tracks/70-regole-3d.js",
       "target": "site/js/70-regole-3d.js",
       "mode": "100644",
-      "sha256": "d558c507982e313d4e38f12dd7f3c4505ea2e489def036771dd59ecd3a5a7c75",
-      "bytes": 23757
+      "sha256": "d427e7b68d7c34d0e687e625954287abec14f62844b7253c8410d198c33def10",
+      "bytes": 25226
     },
     {
       "source": "assets/main/palco3d/palco3d.js",
       "target": "site/assets/palco3d/palco3d.js",
       "mode": "100644",
-      "sha256": "82e6c22ec893f257870e8c8143fe75245114f7e00f5385859cda64d94fd559f2",
-      "bytes": 744147
+      "sha256": "8b53ca3d986942434cd7ded67b7236120eb6c5e003a437f322971ee1c0b34f6b",
+      "bytes": 748901
     },
     {
       "source": "assets/main/palco3d/auto/aero.bin",
@@ -16728,8 +16728,8 @@
       "source": "src/client/main/tracks/70b-suoni-3d.js",
       "target": "site/js/70b-suoni-3d.js",
       "mode": "100644",
-      "sha256": "6c9f2377354d26ef63f5746f25adb6fe48556681c3d4407b3602c7996f6c1a9c",
-      "bytes": 9134
+      "sha256": "a9b7fef9755279f6c2847bc364c85b697c8741bf3cfea3267736a74c650801c9",
+      "bytes": 9349
     },
     {
       "source": "src/client/main/tracks/70a-cordoli-scrivania.js",
@@ -16742,8 +16742,8 @@
       "source": "src/client/main/tracks/70c-scrivania-3d.js",
       "target": "site/js/70c-scrivania-3d.js",
       "mode": "100644",
-      "sha256": "5bb49fa8a8e75a8ffd2038a9b293789c3869a310be017e3a4ef35eea494afcaa",
-      "bytes": 17057
+      "sha256": "5c9ba0ec12918483bea90076ee3ffc0c8ca77e67f892c9fafda348f763b3f71b",
+      "bytes": 17261
     },
     {
       "source": "src/client/main/tracks/16c-desk-drift-s31.js",
@@ -16763,8 +16763,8 @@
       "source": "src/server/race/r45-palco-engine.cjs",
       "target": "race/r45-palco-engine.cjs",
       "mode": "100644",
-      "sha256": "3d8233d45f55b008a9b7e469aa12ef987dc31181cb2212f83d44a991ef7ce1ba",
-      "bytes": 11178
+      "sha256": "eb9f3a33cea80e977d40b6343c0535243ddc87b10bfee9f8e27663616eca68e5",
+      "bytes": 11338
     },
     {
       "source": "src/server/race/service/palco.cjs",
@@ -16779,6 +16779,20 @@
       "mode": "100644",
       "sha256": "fcbe96d011e0f7f130120bb75ea4fbd81f038403c642838f34a70adc3c34e352",
       "bytes": 4857
+    },
+    {
+      "source": "src/client/main/tracks/70e-pilota-3d.js",
+      "target": "site/js/70e-pilota-3d.js",
+      "mode": "100644",
+      "sha256": "36af05b39caf971580477caef7b0585e4feacd2cb7887895a6081b21a1bc3507",
+      "bytes": 20402
+    },
+    {
+      "source": "src/client/main/tracks/70d-traiettorie.js",
+      "target": "site/js/70d-traiettorie.js",
+      "mode": "100644",
+      "sha256": "691a3a060d9f4bc527f497c948d85e4c8db3d941583eb8072918ff108db49de6",
+      "bytes": 7062
     }
   ],
   "baselineRevision": "FASE1-race-server-modules",

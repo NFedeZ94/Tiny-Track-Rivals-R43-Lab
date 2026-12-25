@@ -324,12 +324,9 @@ function tastiera({ W, S, FO, FL, metti }) {
      y - .035, -B + z + k]].map(q => P(...q));
    for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; F.quad(S0[i], S0[j], S1[j], S1[i], q, c); F.quad(S1[i], S1[j], S2[j], S2[i], t, d); }
      F.quad(...S2, d); };
- W.semafori = []; RIGHE_TASTI.forEach((R, r) => { let x = -8 * u; R.forEach((k, i) => {
+ RIGHE_TASTI.forEach((R, r) => { let x = -8 * u; R.forEach((k, i) => {
    const l = k * u, z = (r - 2) * v, h = .44 - r * .025, q = su(m, x + l / 2, .33, z, 0, (r - 2) * .02);
    x += l; const modo = k > 1 && k < 6 || i === R.length - 1 ? r === 1 || r === 2 ? 1 : 2 : k > 6 ? 3 : r === 0 && i === 0 ? 1 : 0;
-   if (r === 0 && i >= 9 && i <= 11) { const f = new Fab; tasto(f, q, l, v, h, [1, 1, 1]); const n = new T.Mesh(f.geo(), new T.MeshStandardMaterial({
-     vertexColors: true, roughness: .4,
-     color: C[0].length ? new T.Color(...C[0]) : '#fff', emissive: '#000000' })); n.castShadow = n.receiveShadow = true; S.add(n); W.semafori.push(n); return; }
    tasto(FO, q, l, v, h, C[modo]);
    if (r === 3 && i === 12 || r === 4 && i >= 7) { const g = r === 3 ? 0 : (i - 8) * -Math.PI / 2 + Math.PI;
      FO.da(su(q, 0, h - .03, -.03, r === 3 ? 0 : [Math.PI / 2, Math.PI, -Math.PI /

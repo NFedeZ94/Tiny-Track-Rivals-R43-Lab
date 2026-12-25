@@ -2,8 +2,8 @@
 import { PX, lerp, smooth, GRAVITA } from '../motore/base.js'; import { urta } from '../motore/sparsi.js';
 import { aP, terreno, stoffa, PONTE, dentro, altoPonte } from './pista.js';
 const K = globalThis.TTRCore, B = K.breakfastBridge;
-// Mandorle: poche già sulla strada, qualcuna in più quando all'ultimo giro ne cade una manciata.
-const SULLA_STRADA = 7, CADONO = 11; export const MANDORLE = SULLA_STRADA + CADONO;
+// Mandorle: poche già sulla strada, qualcuna in più quando all'ultimo giro ne cade una manciata. Il proprietario le ha volute rade: la strada non si riempie.
+const SULLA_STRADA = 4, CADONO = 6; export const MANDORLE = SULLA_STRADA + CADONO;
 
 // Mandorle e mirtilli sulla strada: le auto li spostano, ma non rallentano nessuno. Sono solo scena. I cereali no: quelli sono i cordoli, e si sentono.
 function sparsi(caso) {
@@ -32,7 +32,7 @@ export const stato = {
   if (!g.pioggia && race.regole3d?.pioggia != null) { g.pioggia = true; for (let i = 0; i < CADONO; i++) {
     const p = aP(.315 + caso() * .1), off = (caso() - .5) * 5.6;
     g.mobili.push({ vx: (caso() - .5) * 2, vz: (caso() - .5) * 2, vy: -2, gx: 0, gz: 0, r: .27, x: p.x + p.nx * off, z: p.z + p.nz * off, y: 13,
-    attesa: .2 + i * .15, tipo: 'mandorla', giro: caso() * 6, colpo: 0, attrito: 2 }); } }
+    attesa: .2 + i * .24, tipo: 'mandorla', giro: caso() * 6, colpo: 0, attrito: 2 }); } }
   g.molla = Math.max(0, g.molla - dt * .9);
  },
  // Quota: sul ponte la dà il gioco; dopo il coltello una parabola; a terra la tovaglia.

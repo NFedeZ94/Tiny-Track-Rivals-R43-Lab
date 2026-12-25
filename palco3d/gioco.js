@@ -58,7 +58,7 @@ async function riscalda(n) {
  const gl = palco.R.getContext(); gl.finish?.(); tela.style.visibility = ''; tela.style.display = 'none'; app.E.azzera();
 }
 function entra(race) { gara = race; S = vuote(); medie = []; ultimo = 0; ferma = false; partenza = null; stato.nuova(race);
-  palco.nuovaGara(race.player); tela.style.display = 'block'; }
+  palco.vernicia(race.cars); palco.nuovaGara(race.player); tela.style.display = 'block'; }
 const pronto = race => !!palco && !perso && !!race && race.trackId === qui;
 // `dt` serve solo online, dove si avanza una volta per immagine invece che a passi di gara.
 function passo(race, dt) { if (gara === race && palco) palco.tele.passo(CIRCUITI[qui].mira?.(race.player) ?? race.player, dt); }
@@ -70,7 +70,9 @@ function disegna(race, visto, frazione) {
  if (!pronto(race)) return false; if (gara !== race) entra(race); const t = performance.now(), vero = ultimo ? (t - ultimo) / 1000 : 0,
    dt = Math.min(.1, vero); ultimo = t;
  try {
-  const g = stato.quadro(race, visto, race.paused ? 0 : dt); palco.disegna(g, race.paused ? 0 : dt, frazione); const fatto = performance.now() - t;
+  const g = stato.quadro(race, visto, race.paused ? 0 : dt), mia = g.cars[g.io];
+    for (const [nome, x, z] of g.rumori.splice(0)) if (mia && Math.hypot(mia.rx - x, mia.rz - z) < 17) window.TTRSound?.sfx?.(nome);
+    palco.disegna(g, race.paused ? 0 : dt, frazione); const fatto = performance.now() - t;
   if (race.countdown <= 0 && !race.finished && !race.paused && vero > 0 && vero < 2 && !document.hidden) { S.quadri++; S.secondi += vero;
     S.disegnoMs += fatto; S.scala[Math.min(11, Math.floor(vero * 1000 / 8.34))]++; if (vero > .034) S.lenti++; if (vero > .05) S.lentissimi++;
     medie.push(vero); if (medie.length > 90) adatta(race); if (S.quadri % 240 === 1) { const c = palco.conto();
@@ -82,12 +84,12 @@ function esci() { if (tela) tela.style.display = 'none'; gara = null; }
 // Per la diagnostica da allegare: solo numeri del telefono e della gara, niente che riguardi la persona.
 function diagnosi() {
  const gl = palco?.R.getContext(), x = gl?.getExtension('WEBGL_debug_renderer_info'); return {
-   versione: 'R5', circuito: qui, errore: M.errore, perdite: M.perdite, caricamentoMs: M.caricamentoMs, tappe: M.tappe, scorta: M.scorta, fotogrammi: S.quadri,
+   versione: 'R6', circuito: qui, errore: M.errore, perdite: M.perdite, caricamentoMs: M.caricamentoMs, tappe: M.tappe, scorta: M.scorta, fotogrammi: S.quadri,
    secondi: +S.secondi.toFixed(1), fps: S.secondi ? +(S.quadri / S.secondi).toFixed(1) : null, oltre34ms: S.lenti, oltre50ms: S.lentissimi,
    distribuzione8ms: S.scala.slice(), disegnoMs: S.quadri ? +(S.disegnoMs / S.quadri).toFixed(2) : null, qualita: palco?.qualita ?? null,
    cambiQualita: S.cambi.slice(0, 12), chiamate: S.chiamate, triangoli: S.triangoli, geometrie: palco?.conto().geometrie ?? null,
    dpr: palco?.dpr ?? null, schermo: [innerWidth, innerHeight, devicePixelRatio],
    gpu: x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl ? gl.getParameter(gl.RENDERER) : null };
 }
-window.TTRPalco3D = Object.freeze({ versione: 'R5', circuiti: Object.keys(CIRCUITI), supportato, prepara, scorta, pronto, passo, disegna, esci, smonta,
+window.TTRPalco3D = Object.freeze({ versione: 'R6', circuiti: Object.keys(CIRCUITI), supportato, prepara, scorta, pronto, passo, disegna, esci, smonta,
   diagnosi, get attivo() { return !!gara; }, get _palco() { return palco; }, get _stato() { return stato; } });

@@ -47,8 +47,13 @@ Career, elimination, cups and time trial keep the first one, which stays untouch
 when needed, never keep a reference. The start camera must be still on the cars before the first light (`race.intro3d`).
 
 What the player sees is what holds or stops the car: the rule reads widths and places from the scene through `cordoli.mjs`, never a second copy. Every face
-of a car model looks outwards (`palco3d/strumenti/auto`), otherwise the card skips it. Raise `?v=r5` in `ttrPalcoLoad` and in
+of a car model looks outwards (`palco3d/strumenti/auto`), otherwise the card skips it. Raise `?v=r6` in `ttrPalcoLoad` and in
 `palcoLoad` (online page) whenever the stage or a model changes.
+
+The CPU of the 3D races has its own driver (RC13, `70e-pilota-3d.js`) and one racing line per track (`70d-traiettorie.js`, made by
+`palco3d/strumenti/traiettorie.cjs`: run it again when road, kerbs, fixed objects or the driver change). It only decides steering, throttle and brake, never the
+car. Levels change how it drives. It never answers in a 2D race, in Career or in a cup: those must stay identical step by step. Track changes go through
+`traiettoria` in `CIRCUITI`: where the ground ends, how far to stay from it, which side of a knife to take. `tests/online/pilota-3d.test.cjs` guards it.
 
 Online (RC12) the server runs the site's own files for plain races on these tracks (`src/server/race/r45-palco-engine.cjs`), when every pilot has asked for it
 (`service/palco.cjs`); otherwise the usual engine, in 2D. The phone follows and decides nothing (`13b-palco-online.jsfrag`). The adapters are exact text

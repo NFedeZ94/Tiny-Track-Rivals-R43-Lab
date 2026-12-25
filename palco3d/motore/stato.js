@@ -5,7 +5,9 @@ import { PX, GRAVITA, clamp, lerp, smooth, generatore } from './base.js';
 const K = globalThis.TTRCore;
 
 export function creaStato(C) {
- const S = C.stato, g = { cars: [], io: 0, aperta: true, mossa: 1, avanzata: 0, pano: 1, olio: [], scatole: [], cordoli: [], partita: false, t: 0 };
+ const S = C.stato, g = { cars: [], io: 0, aperta: true, mossa: 1, avanzata: 0, pano: 1, olio: [], scatole: [], cordoli: [], rumori: [], partita: false, t: 0,
+   // quello che si sente muoversi in scena: lo raccoglie chi sposta le cose, lo suona `gioco.js` se succede vicino a chi gioca
+   rumore: (nome, x, z) => { if (g.rumori.length < 6) g.rumori.push([nome, x, z]); } };
  let gara = null;
 
  function nuova(race) {

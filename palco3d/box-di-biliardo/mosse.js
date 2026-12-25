@@ -2,7 +2,7 @@
 // Qui solo aspetto: quando e dove succedono lo decide la gara (`stato.js` legge, questo disegna).
 import * as T from 'three';
 import { Fab, col, mat } from '../motore/fab.js'; import { clamp, lerp, smooth } from '../motore/base.js';
-import * as Arte from './arte.js'; import { BIGLIE, ENTRA, ESCE, COLPO, PILA } from './pista.js';
+import * as Arte from './arte.js'; import { BIGLIE, ENTRA, ESCE, COLPO, PILA, DADI } from './pista.js';
 export const OTTONE = col('#d9a441');
 const R = 40 / 45, V = new T.Vector3(), Q = new T.Quaternion(), GIU = -.84, TAU = Math.PI * 2;
 
@@ -19,6 +19,20 @@ export function stecca(F, m, lungo, grosso, fine) {
    u < .272 ? (Math.sin(u * L * 34) > 0 ? [.16, .07, .1] : [.09, .04, .07]) : u < .303 ? OTTONE : u < .42 && Math.abs(Math.sin(a * 2 + .6)) > (
      u - .3) * 7.4 ? [.24,
    .06, .035] : u < .955 ? [.93 * k, .66 * k, .34 * k] : u < .986 ? [1, .97, .88] : [.13, .38, .74]; });
+}
+
+// Un dado da gioco: spigoli arrotondati, sei facce che a due a due fanno sette. Di ogni faccia: come girarla e dove stanno i punti.
+const QUARTO = Math.PI / 2, ANGOLI = [[-1, -1], [1, 1], [-1, 1], [1, -1]];
+const FACCE = [[0, 0, [[0, 0]]], [0, -QUARTO, ANGOLI.slice(0, 2)], [-QUARTO, 0, [...ANGOLI.slice(0, 2), [0, 0]]], [QUARTO, 0, ANGOLI],
+  [0, QUARTO, [...ANGOLI, [0, 0]]], [Math.PI, 0, [...ANGOLI, [-1, 0], [1, 0]]]];
+function dado(l, corpo, punti) {
+ const f = new Fab, g = new T.BoxGeometry(l, l, l, 8, 8, 8), p = g.attributes.position, m = l / 2, r = l * .16, c = new T.Vector3();
+ for (let i = 0; i < p.count; i++) { V.fromBufferAttribute(p, i); c.copy(V).clampScalar(r - m, m - r); V.sub(c).normalize().multiplyScalar(r).add(c);
+   p.setXYZ(i, V.x, V.y, V.z); }
+ g.computeVertexNormals(); f.da(null, g, col(corpo), { ao: .9, su: 1.05 });
+ for (const [x, z, Q] of FACCE) for (const [a, b] of Q) f.da(new T.Matrix4().makeRotationFromEuler(new T.Euler(x, 0, z)).multiply(mat(a * l * .23, m + .004,
+   b * l * .23)), new T.CircleGeometry(l * .085, 14).rotateX(-Math.PI / 2), col(punti));
+ return f.geo();
 }
 
 // Una biglia: la tela è una sola per tutte, ogni numero ha il suo riquadro.
@@ -64,7 +78,9 @@ export function prepara(W) {
  const mf = new T.MeshStandardMaterial({ vertexColors: true, roughness: .66 }), fiches = [['#d92b2b', '#fff7ea'], ['#2a63d6', '#fff7ea'], ['#fff7ea',
    '#d92b2b']].map(c => { const m = new T.InstancedMesh(fiche(...c), mf, Math.ceil(PILA.quante / 3)); m.castShadow = m.receiveShadow = true;
      m.frustumCulled = false; S.add(m); return m; });
- W.mosse = { fiches, biglie: new Map, nuova: biglia, stecca: st, porta: biglia(COLPO.n), bianca: biglia(0), chiama: biglia(0), tiro: null,
+ const dadi = [['#d3241c', '#fff7ea'], ['#fbf1da', '#171320']].map(c => { const m = new T.Mesh(dado(DADI.lato, ...c), W.mat.lucido);
+   m.castShadow = m.receiveShadow = true; m.visible = false; S.add(m); return m; });
+ W.mosse = { fiches, dadi, biglie: new Map, nuova: biglia, stecca: st, porta: biglia(COLPO.n), bianca: biglia(0), chiama: biglia(0), tiro: null,
    oro: fr(ENTRA, -D, D, -Math.PI / 4, '#ffd257', [2.45, 1.72]), azzurro: fr(ESCE, ...u, Math.atan2(u[1], u[0]), '#5fe0ff', [1.72, 2.45]) };
 }
 
@@ -87,6 +103,8 @@ function mira(st, x, y, z, a, e, t, prima) {
 
 export function muovi(W, g, dt, t, app) {
  const M = W.mosse, { stecca: st } = M; st.visible = false; pila(W, g, app);
+ M.dadi.forEach((m, i) => { const d = g.dadi?.[i]; m.visible = !!d && d.fase !== 'mano' && d.fase !== 'via'; if (m.visible) { m.position.set(d.x, d.y, d.z);
+   m.quaternion.set(...d.q); } });
  // biglie mobili: posizione dalla gara, rotolamento dallo spostamento; se cadono in buca scendono nel pozzo
  for (const b of g.biglie) { let m = M.biglie.get(b.n); if (!m) M.biglie.set(b.n, m = M.nuova(b.n)); if (b.via) nascondi(m);
    else rotola(m, b.x, R + b.y, b.z); }

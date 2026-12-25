@@ -1,7 +1,6 @@
 // Come si vede Desk Drift: un pomeriggio che diventa sera mentre si corre. Il sole entra basso dalla finestra a sinistra, tramonta, e si accende la lampada.
 import { costruisci } from './mondo.js'; import { muovi, nuova, onda } from './mosse.js'; import { lerp } from '../motore/base.js';
 import { SUOLO, TAZZA } from './pista.js';
-const NERO = '#000000', TASTO = '#f6eddc';
 export const scena = {
  sfondo: '#1d1418', strada: '#dcb489', nebbia: { colore: '#2a1c24', gara: [33, 88], pano: [95, 270] }, cielo: ['#eceeff', '#b07a4e'], cieloSera: '#8d9cff',
  riflessi: { fondo: '#5b4d4c', luci: [[-9, 5, -2, .4, 6, 9, '#ffe4bd', 6], [0, 8, -2, 5, .3, 4, '#fff1d8', 5], [8, 4, -4, .4, 4, 7, '#a9c4ff', 2], [0,
@@ -30,9 +29,6 @@ export const scena = {
  nuova(app) { nuova(app.W); },
  anima(W, g, dt, t, app) {
   W.onde.value = t; muovi(W, g, dt, t, app);
-  // tre tasti fanno da semaforo: rossi uno alla volta, poi verdi, poi di nuovo tasti
-  W.semafori.forEach((u, i) => { const c = g.via == null ? null : g.via === 0 ? '#2bd957' : g.via <= 3 - i ? '#ff3a22' : null;
-    u.material.color.set(c || TASTO); u.material.emissive.set(c || NERO); u.material.emissiveIntensity = c ? 1.1 : 0; });
   // la sveglia segna le quattro del pomeriggio al via e le otto e mezza all'arrivo
   const ore = 16 + 4.5 * g.avanzata, [o, m, s] = W.lancette; o.rotation.z = -ore / 12 * Math.PI * 2; m.rotation.z = -(ore % 1) * Math.PI * 2;
     s.rotation.z = -Math.floor(t) / 60 * Math.PI * 2;

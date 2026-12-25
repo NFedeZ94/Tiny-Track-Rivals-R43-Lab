@@ -20,7 +20,7 @@ function render(){if(race?.palco3d){if(palcoRender())return;}else if(canvas.styl
  // Real follow camera: the circuit extends beyond the mobile viewport.
  // Keep the player just behind centre, giving sight of the upcoming corner.
  const gridLocked=race?.mode==='elimination'&&race.elim.state==='race'&&race.countdown>0;
- const physicalPlayer=race?.r40Elimination?race.cars[race.r40Elimination.leader??race.player.id]:race?.mode==='elimination'?(gridLocked?race.player:race.elim.state==='celebration'?race.cars[race.elim.winner]:eliminationCameraLeader()):(window.TTRR33Spectator?.target(race)||race?.player),player=physicalPlayer?visualCar(physicalPlayer):null,playerFalling=!!(player&&player.tableFalling>0);
+ const physicalPlayer=race?.r40Elimination?race.cars[race.r40Elimination.leader??race.player.id]:race?.mode==='elimination'?(gridLocked?race.player:race.elim.state==='celebration'?race.cars[race.elim.winner]:eliminationCameraLeader()):(window.TTRR33Spectator?.target(race,onlineSession?.grid??onlineSession?.members)||race?.player),player=physicalPlayer?visualCar(physicalPlayer):null,playerFalling=!!(player&&player.tableFalling>0);
  const assist=isBox()?(race?.mode==='online'?physicalPlayer?.netState?.ex:physicalPlayer?.boxExitAssist)||0:0;
  const boxLook=assist>0?clamp((1.05-assist)/.55,0,1):1;
  const look=player&&race.countdown<=0&&!playerFalling?(race?.mode==='elimination'||race?.r40Elimination?0:85*boxLook):0;

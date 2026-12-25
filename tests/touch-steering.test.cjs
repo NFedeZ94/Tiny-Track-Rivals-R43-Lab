@@ -33,15 +33,40 @@ test('control size sets the thumb travel: small pads are quicker, large ones fin
   assert.ok(lock(112)<lock(132)&&lock(132)<lock(152));
 });
 
+// D-PAD R3 (25/12/2026): the pad is under the thumb. HOME is where it is drawn, AREA where its centre may go.
+const HOME={cx:110,cy:300,width:PAD},SCREEN={width:926,height:403},AREA=S.area(HOME.width,SCREEN);
+function thumb(from,...path){const c=S.land(HOME,from,300,AREA);let now=S.level(from-c.cx,c.width,0);const out=[now];
+  for(const x of path){for(const step of range(1,8)){const at=from+(x-from)*step/8;S.follow(c,at,300,AREA);now=S.level(at-c.cx,c.width,now);}from=x;out.push(now);}return {out,c};}
+
+test('wherever the thumb lands is straight ahead, and from there it steers as before',()=>{
+  for(const x of [70,110,180,260,340]){const {out}=thumb(x,x+16,x+33,x,x-33);assert.equal(out[0],0,'landing at '+x);
+    assert.ok(out[1]>=.375&&out[1]<=.625,`half way ${out[1]}`);assert.equal(out[2],1);assert.equal(out[3],0);assert.equal(out[4],-1);}
+});
+test('past full lock the pad is dragged along: turning back always takes the same short way',()=>{
+  const near=thumb(180,216).c.cx,far=thumb(180,330);assert.ok(Math.abs(near-180)<=1,'up to full lock it does not move');
+  assert.equal(far.out[1],1);assert.ok(330-far.c.cx<=PAD*.3,`the pad is ${330-far.c.cx} px behind`);
+  assert.equal(thumb(180,330,330-12).out[2]<1,true,'steering eases at once');assert.equal(thumb(180,330,330-38).out[2],0);
+  assert.equal(thumb(180,330,330-75).out[2],-1,'full lock on the other side in 75 px, not in 180');
+  const {c}=thumb(180,330),at=c.cx;for(const x of [331,329,330.5,329.5,330])S.follow(c,x,300,AREA);assert.ok(Math.abs(c.cx-at)<=1,'a trembling thumb does not drag it');
+});
+test('next to the edge of the screen full lock can still be reached, and the pad stays in sight',()=>{
+  const c=S.land(HOME,6,398,AREA);assert.ok(c.cx-PAD*S.TRAVEL>=2,`centre ${c.cx}`);assert.equal(S.level(4-c.cx,c.width,0),-1);
+  assert.ok(c.cy+PAD*.4<=SCREEN.height,'not below the screen');S.follow(c,900,-40,AREA);assert.ok(c.cy>=PAD*.3&&c.cx<=SCREEN.width*.62);
+});
+test('who prefers the fixed pad has it, offline and online',()=>{
+  const p=S.prefs(S.patch(null,{steering:'dpad',pad:'fixed'}));assert.equal(p.pad,'fixed');assert.equal(S.prefs('{"pad":"x"}').pad,'follow');
+  assert.equal(S.prefs(S.patch(S.patch(null,{pad:'fixed'}),{size:85,opacity:75})).pad,'fixed','size and opacity do not touch it');
+});
+
 test('everybody starts from the D-pad; arrows only count when picked in this version',()=>{
   const of=v=>S.prefs(v===null?null:JSON.stringify(v));
-  assert.deepEqual(of(null),{steering:'dpad',size:100,opacity:100});
+  assert.deepEqual(of(null),{steering:'dpad',pad:'follow',size:100,opacity:100});
   // Arrows picked in RC1-RC5 were an answer to the old all-or-nothing D-pad: everybody tries the new one once.
   assert.equal(of({steering:'arrows',size:85,opacity:55}).steering,'dpad');
-  assert.deepEqual(of({steering:'arrows',size:85,opacity:55,v:2}),{steering:'arrows',size:85,opacity:55});
+  assert.deepEqual(of({steering:'arrows',size:85,opacity:55,v:2}),{steering:'arrows',pad:'follow',size:85,opacity:55});
   assert.equal(S.prefs('{broken').steering,'dpad');assert.equal(S.prefs('"text"').size,100);assert.equal(of({size:300}).size,100);
   const chosen=S.patch(JSON.stringify({steering:'arrows',size:115,opacity:75}),{steering:'arrows'});
-  assert.deepEqual(S.prefs(chosen),{steering:'arrows',size:115,opacity:75});
+  assert.deepEqual(S.prefs(chosen),{steering:'arrows',pad:'follow',size:115,opacity:75});
   // Copying size and opacity at start-up neither invents nor loses a choice.
   assert.equal(S.prefs(S.patch(chosen,{size:85,opacity:100})).steering,'arrows');
   assert.equal(S.prefs(S.patch(null,{size:85,opacity:100})).steering,'dpad');

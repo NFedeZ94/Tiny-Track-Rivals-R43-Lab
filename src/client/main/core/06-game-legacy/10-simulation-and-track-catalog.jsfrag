@@ -151,6 +151,9 @@ function update(dt,refreshHud=true){clock+=dt;if(!race)return;if(race.mode==='on
      }
    }else if(event==='exit'&&c.breakfastRampStage==='deck'&&nearestTrack(c,points).distance<138){
      ttrRaceSafety.bridgeLog(c,'exit');if(race.tutorial&&c===race.player)r24Emit({type:'shortcutExit'});if(race.mode==='career')c.shortcutCompleted=(c.shortcutCompleted||0)+1;c.bridgeEntrySafe=null;c.onBridge=false;c.breakfastRampStage=null;c.bridgeOffSeconds=0;c.bridgeExitVisual=.25;c.bridgeTakeoff=false;c.offtrack=false;c.offtrackEntry=null;c.offtrackSeconds=0;c.routePinch=null;c.routeStableP=shortcutTo;c.auditP=shortcutTo;c.auditTravel=0;c.auditOutsideTime=0;c.bridgeMissGrace=Math.max(c.bridgeMissGrace||0,.55);
+     // 3D: the last good place on the road is now this one. It was still the one before the ramp, so a car shoved wide here was sent back a quarter of a lap.
+     if(race.regole3d){const q=trackPoint(shortcutTo);
+       c.lastValidPosition={...c.lastValidPosition,x:q.x,y:q.y,a:tangent(shortcutTo),p:shortcutTo,laps:c.lapsCompleted,flags:c.flags.slice()};}
    }
  }
  const beforeCPURecovery=c.shortcutRespawns||0;ttrRaceCPU.updateRecovery(c,dt);if(!isBreakfast()&&(c.shortcutRespawns||0)!==beforeCPURecovery)continue;
@@ -213,6 +216,8 @@ function update(dt,refreshHud=true){clock+=dt;if(!race)return;if(race.mode==='on
    if(mugBendGate(near,c,false).legalApex&&!c.perfCupApexSeen){c.perfCupApexSeen=true;c.cupApexVisits=(c.cupApexVisits||0)+1;}
    if(c.impactGrace>0||c.respawnGrace>0||c.bridgeMissGrace>0)c.cupGraceFrames=(c.cupGraceFrames||0)+1;
  }else c.perfCupApexSeen=false;
+ // A shove suspends the check for .9 seconds, as long as a fast car stays in the bend: in a 3D race who has driven the bend has driven it, shove or not.
+ if(race.regole3d&&!near.shortcut&&!c.onBridge&&mugBendGate(near,c).legalApex)c.mugApexPassed=true;
  if(!near.shortcut&&!c.onBridge&&!c.bridgeLandingActive&&!c.bridgeMissActive&&!(c.bridgeMissGrace>0)&&!(c.respawnGrace>0)&&!(c.impactGrace>0)&&!(c.tableFalling>0)){
    const gate=mugBendGate(near,c,c.mugApexPassed);
    c.mugApexPassed=gate.passed;

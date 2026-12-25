@@ -1,24 +1,37 @@
 // Le auto: i modelli 3D dello studio, alleggeriti a tremila triangoli senza toccare vetri e colori. Un file per auto, scaricato solo quando serve.
 import * as T from 'three';
 import { tela } from './fab.js'; import { ruote } from './appoggio.js';
-const magazzino = new Map(), POCO = 52;
+const magazzino = new Map(), POCO = 52, FORZA = [1.12, 1.25, 1.12, 1.5, 1.12];
 
 // Formato: 'TTR3', quattro numeri (vertici, indici di carrozzeria, gomma e luci), poi 16 byte per vertice e gli indici a 16 bit.
 export function leggi(buf) {
  const dv = new DataView(buf); if (dv.getUint32(0) !== 0x54545233) throw Error('modello non riconosciuto');
  const n = dv.getUint32(4, true), gr = [8, 12, 16].map(o => dv.getUint32(o, true)), inizio = 20, k = new T.Color();
- const p = new Float32Array(n * 3), no = new Float32Array(n * 3), li = new Float32Array(n * 3), c = new Float32Array(n * 3);
+ const p = new Float32Array(n * 3), no = new Float32Array(n * 3), li = new Float32Array(n * 3), c = new Float32Array(n * 3), crudi = new Uint8Array(n * 4);
  for (let i = 0; i < n; i++) {
   const o = inizio + i * 16; for (let j = 0; j < 3; j++) { p[i * 3 + j] = dv.getInt16(o + j * 2, true) / 8192;
     no[i * 3 + j] = dv.getInt8(o + 6 + j) / 127; li[i * 3 + j] = dv.getInt8(o + 9 + j) / 127; }
-  const t = dv.getUint8(o + 15), g = t === 3 ? 1.5 : t === 1 ? 1.25 : 1.12;
-    k.setRGB(dv.getUint8(o + 12) / 255, dv.getUint8(o + 13) / 255, dv.getUint8(o + 14) / 255, T.SRGBColorSpace); c[i * 3] = k.r * g;
-    c[i * 3 + 1] = k.g * g; c[i * 3 + 2] = k.b * g;
+  const t = dv.getUint8(o + 15); for (let j = 0; j < 3; j++) crudi[i * 4 + j] = dv.getUint8(o + 12 + j); crudi[i * 4 + 3] = t < 3 ? 255 - t : t;
+  tinta(c, i, crudi, FORZA[t], k);
  }
  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(no, 3));
    g.setAttribute('liscia', new T.BufferAttribute(li, 3)); g.setAttribute('color', new T.BufferAttribute(c, 3));
  g.setIndex(new T.BufferAttribute(new Uint16Array(buf.slice(inizio + n * 16)), 1)); let s = 0; gr.forEach((q, i) => { if (q) g.addGroup(s, q, i);
-   s += q; }); g.computeBoundingBox(); g.computeBoundingSphere(); return g;
+   s += q; }); g.computeBoundingBox(); g.computeBoundingSphere(); g.userData.crudi = crudi; return g;
+}
+const tinta = (c, i, da, forza, k) => { k.setRGB(da[i * 4] / 255, da[i * 4 + 1] / 255, da[i * 4 + 2] / 255, T.SRGBColorSpace); c[i * 3] = k.r * forza;
+  c[i * 3 + 1] = k.g * forza; c[i * 3 + 2] = k.b * forza; };
+// Due auto uguali nella stessa gara: stessa forma, altra vernice. A ridipingere è la funzione che colora l'auto della classifica (`tintPixels`), così le due
+// si vedono uguali. Cambia solo la carrozzeria: gomme e fari sono segnati a parte, vetri e fasce bianche li riconosce lei.
+export function ridipingi(g, da, a, modello) {
+ const dipingi = window.TTRResultVisuals?.tintPixels, gia = g.userData.vernici ??= new Map(); if (!a || !dipingi) return g; if (gia.has(a)) return gia.get(a);
+ const { crudi } = g.userData, px = crudi.slice(); if (!dipingi(px, da, a, modello)) return g;
+ const c = g.attributes.color.array.slice(), k = new T.Color(), n = new T.BufferGeometry();
+ for (let i = 0; i < px.length / 4; i++) if (crudi[i * 4 + 3] > 200) tinta(c, i, px, FORZA[255 - crudi[i * 4 + 3]], k);
+ for (const nome of ['position', 'normal', 'liscia']) n.setAttribute(nome, g.attributes[nome]); n.setAttribute('color', new T.BufferAttribute(c, 3));
+   n.setIndex(g.index); for (const q of g.groups) n.addGroup(q.start, q.count, q.materialIndex);
+ n.boundingBox = g.boundingBox; n.boundingSphere = g.boundingSphere;
+ gia.set(a, n); return n;
 }
 export function scarica(id, radice, versione = '') {
  if (!magazzino.has(id)) { const p = fetch(`${radice}${id}.bin${versione && '?v=' + versione}`).then(r => {
@@ -69,11 +82,15 @@ export function stacco(g, strada) {
 }
 export function automobile(W, g, numero = 1) {
  materialiAuto(W); const G = new T.Group(), m = new T.Mesh(g, W.matAuto), quanto = stacco(g, W.strada || '#808080');
- const h = new T.Mesh(g, quanto < POCO ? W.contornoForte : W.contorno); m.castShadow = true; m.receiveShadow = true;
+ const h = new T.Mesh(g, quanto < POCO ? W.contornoForte : W.contorno); let veste = g; m.castShadow = true; m.receiveShadow = true;
    const s = new T.Mesh(g, W.matSagoma); m.renderOrder = 2; h.renderOrder = 2.5; s.renderOrder = 1; s.visible = false; G.add(m, h, s);
    m.onBeforeRender = h.onBeforeRender = (R, S, c, q, mat) => { mat.stencilRef = numero; };
  const b = g.boundingBox, o = new T.Mesh(new T.PlaneGeometry((b.max.x - b.min.x) * 1.5, (b.max.z - b.min.z) * 1.62).rotateX(-Math.PI / 2),
    W.matOmbra); o.position.y = .022; o.renderOrder = 3; G.add(o);
  G.userData = { ombra: o, sagoma: s, stacco: quanto, corpo: m, lungo: b.max.x - b.min.x, largo: b.max.z - b.min.z, alto: b.max.y,
-   ruote: g.userData.ruote ??= ruote(g.attributes.position.array), libera() { W.S.remove(G); g.dispose(); o.geometry.dispose(); } }; W.S.add(G); return G;
+   ruote: g.userData.ruote ??= ruote(g.attributes.position.array), libera() { W.S.remove(G); g.dispose();
+     veste.dispose(); o.geometry.dispose(); },
+   // `nuova`: la stessa forma con un'altra vernice, oppure niente per tornare a quella di serie
+   vesti(nuova = g) { if (nuova === veste) return; veste = m.geometry = h.geometry = s.geometry = nuova; const q = G.userData.stacco = stacco(nuova,
+     W.strada || '#808080'); h.material = q < POCO ? W.contornoForte : W.contorno; } }; W.S.add(G); return G;
 }

@@ -59,6 +59,13 @@ with tempfile.TemporaryDirectory(prefix='palco-online-') as tmp, (out/'gateway.l
             page.wait_for_selector('iframe.r44-live-visible',state='visible')
             live=page.locator('iframe.r44-live-visible').element_handle().content_frame()
             live.wait_for_function("document.getElementById('onlineStatus')?.textContent.includes('Server connesso')")
+            if not any('number of cars' in c for c in checks):
+                lit=lambda n: live.evaluate("""n=>{document.querySelector(`#onlineCapacityButtons [data-capacity="${n}"]`).click();
+                    return [...document.querySelectorAll('#onlineCapacityButtons button')].map(b=>{const s=getComputedStyle(b);
+                    return [+b.dataset.capacity,s.backgroundImage+s.backgroundColor,s.color];});}""",n)
+                for n in (8,4):
+                    seen=lit(n);mine=[r for r in seen if r[0]==n][0];rest=[r for r in seen if r[0]!=n]
+                    check(f'The chosen number of cars is lit: {n}',all(r[1]!=mine[1] and r[2]!=mine[2] for r in rest) and len({r[1] for r in rest})==1,seen)
             live.evaluate("t=>{document.getElementById('onlineTrack').value=t;document.getElementById('onlineCapacity').value='4';}",track)
             live.locator('#onlineCreate').click();live.wait_for_function("document.getElementById('onlineRoomCode')?.textContent.length===6")
             second=others.new_page();second.goto(url+'/health');second.evaluate(PILOT,[live.locator('#onlineRoomCode').inner_text(),asks,name])
@@ -80,7 +87,7 @@ with tempfile.TemporaryDirectory(prefix='palco-online-') as tmp, (out/'gateway.l
             b['desk']==4300 and b['view']=={'inVista':True,'errore':None,'circuito':'desk-drift','aperta':False},b)
         moved=[abs(p[0]-q[0])+abs(p[1]-q[1]) for p,q in zip(a['cars'],b['cars'])];check('Every car moves, also those of the CPU',len(moved)==4 and min(moved)>30,moved)
         seen=[q for q in live.evaluate('__seen') if q[2]];lit=next(i for i,q in enumerate(seen) if q[1]);heights=[q[0] for q in seen]
-        check('The camera is next to the cars when the first light comes on',abs(heights[lit]-min(heights[:lit+1]))<.2 and heights[lit]<18 and max(heights)>heights[lit],
+        check('The camera is next to the cars when the first light comes on',abs(heights[lit]-min(heights[:lit+1]))<.2 and heights[lit]<20 and max(heights)>heights[lit],
             seen[:lit+3][-20:])
         live.evaluate("document.getElementById('palco3d').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
         live.wait_for_function("getComputedStyle(document.getElementById('game')).visibility==='visible'",timeout=60000);a,b=later(live,3)

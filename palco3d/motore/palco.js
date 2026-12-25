@@ -1,6 +1,6 @@
 // Il palco: disegna in 3D una gara che qualcun altro sta correndo. Non decide niente: riceve posizioni e stati, restituisce un'immagine.
 import * as T from 'three';
-import { creaMondo } from './mondo.js'; import { automobile, scarica } from './auto.js'; import { creaEffetti } from './effetti.js'; import {
+import { creaMondo } from './mondo.js'; import { automobile, scarica, ridipingi } from './auto.js'; import { creaEffetti } from './effetti.js'; import {
   creaTelecamera } from './telecamera.js'; import { cordoliVivi, cordoliNuovi } from './cordoli.js';
 import { clamp, lerp, mod, smooth } from './base.js'; import { terra, pendenza, alza } from './appoggio.js';
 
@@ -48,11 +48,13 @@ export function creaPalco(C, tela, { radice = 'assets/palco3d/auto/', versione =
  const passata = (m, dst) => { quadro.material = m; R.setRenderTarget(dst); R.render(quadro, occhio); };
 
  // --- auto e freccia su chi gioca
- const corpi = [], E = creaEffetti(W, { quota: C.terreno, tracce: V.tracce });
+ let modelli = []; const corpi = [], E = creaEffetti(W, { quota: C.terreno, tracce: V.tracce });
  // Le auto della gara prima lasciano la memoria grafica; i modelli restano scaricati e, se servono ancora, ci tornano da soli.
  const sgombera = () => { for (const c of corpi) c.userData.libera(); corpi.length = 0; };
  async function schiera(auto) { const G = await Promise.all(auto.map(id => scarica(id, radice, versione))); sgombera();
-   G.forEach((g, n) => corpi.push(automobile(W, g, n + 1))); V.prepara?.(app); return true; }
+   G.forEach((g, n) => corpi.push(automobile(W, g, n + 1))); modelli = G; V.prepara?.(app); return true; }
+ // Alla partenza: la vernice che il gioco ha dato a ogni auto, diversa per quelle uguali.
+ const vernicia = cars => cars.forEach((c, n) => modelli[n] && corpi[n]?.userData.vesti(ridipingi(modelli[n], c.profile.color, c.variantAccent, c.profile.id)));
  const freccia = new T.Mesh(new T.ConeGeometry(.17, .34, 4), new T.MeshBasicMaterial({
    color: new T.Color(V.freccia || '#5dffd0').multiplyScalar(1.5) })); freccia.rotation.x = Math.PI; S.add(freccia);
 
@@ -116,7 +118,7 @@ export function creaPalco(C, tela, { radice = 'assets/palco3d/auto/', versione =
     passata(mFine, null);
  }
  function nuovaGara(c) { E.azzera(); if (W.sponde) cordoliNuovi(W); tele.posa(c); V.nuova?.(app); luceOra(0, -1); }
- return { app, R, cam, tele, corpi, schiera, disegna, misura, nuovaGara, get qualita() { return qual; }, set qualita(v) { qual = clamp(v, 0, 2);
+ return { app, R, cam, tele, corpi, schiera, vernicia, disegna, misura, nuovaGara, get qualita() { return qual; }, set qualita(v) { qual = clamp(v, 0, 2);
    }, get dpr() { return dp; },
   conto() { return { chiamate: R.info.render.calls, triangoli: R.info.render.triangles, geometrie: R.info.memory.geometries,
     trame: R.info.memory.textures }; },

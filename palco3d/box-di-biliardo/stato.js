@@ -1,11 +1,12 @@
 // Quello che succede solo sul biliardo: biglie, colpi di stecca, buche, canale. Il resto è in `motore/stato.js`. Solo lettura.
 import { PX, clamp, lerp, smooth } from '../motore/base.js';
-import { BUCHE, ENTRA, ESCE, CANALE } from './pista.js'; import { creaPila, muoviPila } from './pila.js';
+import { BUCHE, ENTRA, ESCE, CANALE, DADI } from './pista.js'; import { creaPila, muoviPila } from './pila.js'; import { creaDadi, muoviDadi } from './dadi.js';
 const B = globalThis.TTRBoxTrack, CADE = .38, SALTA = .8, DENTRO = B.transit - CADE - SALTA; // gli stessi tempi di `15b-box-biliardo-rules.js`
 const MEZZO = BUCHE[1].x, TUFFO = .42;
 
 export const stato = {
- nuova(g, race, caso) { g.fiches = creaPila(caso); g.mobili = (race.boxBalls || []).filter(o => !o.finta); g.biglie = g.mobili.map(o => ({
+ nuova(g, race, caso) { g.fiches = creaPila(caso); g.dadi = creaDadi(caso); g.lancio = null;
+  g.mobili = (race.boxBalls || []).filter(o => !o.finta); g.biglie = g.mobili.map(o => ({
    n: o.n, x: 0, z: 0, y: 0, via: false }));
    g.tiro = null; g.colpo = null; },
  quadro(g, race, dt) {
@@ -16,9 +17,10 @@ export const stato = {
   const a = s?.active, d = s?.cueAfter; g.tiro = a?.ball ? { x: a.ball.x / PX, z: a.ball.y / PX, a: a.angle, eta: ora - a.at, colpita: false }
     : d && ora - d.at < .7 ? {
     x: (d.x + Math.cos(d.angle) * 80) / PX, z: (d.y + Math.sin(d.angle) * 80) / PX, a: d.angle, eta: ora - d.at, colpita: true, botto: g.tiro?.botto } : null;
-  g.colpo = R?.mossa == null ? null : race.time - R.mossa; if (!R) g.colpo = 99; g.crollo = R?.pioggia == null ? null : race.time - R.pioggia;
+  g.colpo = R?.mossa == null ? null : race.time - R.mossa; g.lancio = g.colpo == null ? null : g.colpo - DADI.dopo;
+  if (!R) g.colpo = 99; g.crollo = R?.pioggia == null ? null : race.time - R.pioggia;
  },
- mobili(g, dt) { muoviPila(g.fiches, g.crollo, dt, g.cars); },
+ mobili(g, dt) { muoviPila(g.fiches, g.crollo, dt, g.cars); muoviDadi(g.dadi, g.lancio, dt, g.cars, g.rumore); },
  // Quota: salto sulla punta della stecca, tuffo nella buca d'oro, corsa nel canale, salto fuori dalla buca azzurra, caduta nelle buche sbagliate.
  quota(q, c, v, { vola, u, terra }, g) {
   const t = c.boxTransit || 0, a = q.prima; q.sup = null;

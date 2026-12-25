@@ -38,6 +38,11 @@ COLPO.arrivo = { x: COLPO.biglia.x - D * px(80), z: COLPO.biglia.z + D * px(80) 
 // --- all'ultimo giro crolla una pila di fiches: sta in piedi appena fuori dalla corsia, dietro, così non copre mai le auto, e cade verso la strada.
 export const PILA = { x: 20, z: px(1160), r: .53, quante: 12, spessa: .17, crolla: .6 };
 
+// --- qualche secondo dopo il colpo due dadi arrivano sul tavolo dal lato di chi guarda e rotolano sulla curva di destra, dove passano tutti: chi andrà
+// nella buca d'oro e chi no. `da` e `v` sono punto e velocità del lancio; `fermi` è dove li trova chi entra a gara avanzata.
+export const DADI = { dopo: 3.4, lato: 1, lanci: [{ da: [55.6, 8.5, 31.6], v: [-3.7, 2, -4.6] }, { da: [56.4, 9.2, 30.4], v: [-3.9, 2.2, -5.6] }],
+  fermi: [[49.6, 23.6], [50.8, 20.4]] };
+
 // Quota del panno sotto un punto: piatto, con un dosso dove la punta della stecca attraversa la strada (chi va piano ci passa sopra).
 export function terreno(x, z) {
  const s = STECCHE[1], { u, v } = lungoStecca(s, x, z), da = s.lungo / 2 - px(175); if (u < da || u > s.lungo / 2 || Math.abs(v) > .55) return 0;

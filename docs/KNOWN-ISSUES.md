@@ -1,4 +1,4 @@
-# KNOWN ISSUES — stato alla FASE 4B, aggiornato con RC11
+# KNOWN ISSUES — stato alla FASE 4B, aggiornato con RC13
 
 Baseline: FASE 4A, commit `d6c3b59637a94b863bd09364a31a8bc3b67f7933`.
 Nessun intervento correttivo autorizzato in 4B.
@@ -106,6 +106,11 @@ la correzione, una modifica ai TTL, la rimozione dell'outbox o un deploy.
 | RC12 | Online in 3D si corre solo se tutti i telefoni in sala possono: basta una pagina vecchia rimasta aperta e la gara è in 2D | VOLUTO: due mappe e due regole nella stessa gara non sono possibili. Dopo un aggiornamento chiudere e riaprire il gioco |
 | RC12 | Desk Drift online ha due mappe: S3.1 in 3D, quella di prima in 2D, nelle classificate, negli eventi e nell'eliminazione | VOLUTO, come fuori rete. Finisce quando tutte le modalità passano al 3D |
 | RC12 | Sale private e partita veloce partono solo con due piloti veri pronti: chi ha un telefono solo non può provare l'online | GIÀ PRESENTE da sempre. Per le prove c'è `TTR_SOLO_PRIVATE=1`, spenta di serie: solo sale private, contro la CPU. Se lasciarla accesa: DA DECIDERE |
+| RC12 | Colazione Turbo online: niente coltello, niente rampa del pane e oggetti fermi solo disegnati. La pagina nasce su quel circuito e il server lo credeva già pronto | CORRETTO in RC13 (`preparedCircuitId` azzerato alla partenza), con un test che corre la gara intera |
+| RC13 | **Curva della tazza a colazione:** dopo una botta forte il gioco sospende per 0,9 s il controllo della curva. Chi in quel tempo la percorre tutta a gas pieno risulta averla tagliata e riparte indietro (`cup-cut`) | In 3D CORRETTO in RC13. In 2D e in Carriera resta: cambierebbe le gare da convalidare |
+| RC13 | Biliardo online: quando si esce dalla buca azzurra la propria auto resta indietro per un attimo e recupera 45–52 pixel tutti insieme. Visto negli storici del proprietario | NON CORRETTO: è il passaggio fra posizione del server e previsione del telefono. Da affrontare con la rete, non da sola |
+| RC13 | iPhone, online: 23–61 fotogrammi singoli da 36–44 ms per gara (16–33 fuori rete), su Android nessuno. Non si vedono come scatti | CAUSA NON TROVATA |
+| RC13 | Un telefono il cui Wi-Fi smette di ascoltare per un terzo di secondo ogni secondo e mezzo gioca male anche a server perfetto: 350 ms non si nascondono | NON È DEL GIOCO. Un rimedio parziale sono i comandi con l'ora esatta (fase 2 della rete): solo su richiesta |
 | 2A / 4A | Presenza, stato e dati della produzione Altare; FIX18 riferito dal proprietario | NON VERIFICATO dal revisore |
 | 4A / 4B | Gara classificata reale, test iOS/Android con questa build | NON VERIFICATO |
 | 4B | Dettagli documentali di FASE 3A non recuperati; fase indicata completata dal proprietario | NON VERIFICATO indipendentemente |

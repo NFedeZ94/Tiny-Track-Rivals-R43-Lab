@@ -454,22 +454,22 @@
     "src/client/main/public/apple-touch-icon.png": {
       "kind": "binary",
       "longLines": null,
-      "sha256": "0173acb96ff27865705195796d5ad64026b675f0f5259108947059c68a5367fb"
+      "sha256": "575e270e42daa0219df0bd437739a91a276fa7eacabeb763a1805ff3ad7b7e94"
     },
     "src/client/main/public/favicon-64.png": {
       "kind": "binary",
       "longLines": null,
-      "sha256": "3b8b14a1b58d5be8c60edac817ed545e49f880a39616256198a4f10820c69ae8"
+      "sha256": "993c11a9b814923fbfa4974e0e20a891c9e29b7644b3ede06c88c0accaa00ddb"
     },
     "src/client/main/public/icon-192.png": {
       "kind": "binary",
       "longLines": null,
-      "sha256": "2e90d0cb20f51b60200e8989212e765b30774b0901931a4f00a0432678050914"
+      "sha256": "0a6fde2cd83d7ba41a80a0019c44b6197162af9cfd7571a82e6cd6b0871e4e99"
     },
     "src/client/main/public/icon-512.png": {
       "kind": "binary",
       "longLines": null,
-      "sha256": "025d6f5b40cbbe101ee97113e2a25592e24d4c3c074e66003599393d3f5f4836"
+      "sha256": "21d9fa1bdd40b7972affe8fe0d25993dbdaedb8b05fda46b83855362ad67368f"
     },
     "src/client/main/public/index.html": {
       "kind": "text",
@@ -828,7 +828,7 @@
     "src/client/r22d/public/apple-touch-icon.png": {
       "kind": "binary",
       "longLines": null,
-      "sha256": "0173acb96ff27865705195796d5ad64026b675f0f5259108947059c68a5367fb"
+      "sha256": "575e270e42daa0219df0bd437739a91a276fa7eacabeb763a1805ff3ad7b7e94"
     },
     "src/client/r22d/public/connection-test.html": {
       "kind": "text",
@@ -837,17 +837,17 @@
     "src/client/r22d/public/favicon-64.png": {
       "kind": "binary",
       "longLines": null,
-      "sha256": "3b8b14a1b58d5be8c60edac817ed545e49f880a39616256198a4f10820c69ae8"
+      "sha256": "993c11a9b814923fbfa4974e0e20a891c9e29b7644b3ede06c88c0accaa00ddb"
     },
     "src/client/r22d/public/icon-192.png": {
       "kind": "binary",
       "longLines": null,
-      "sha256": "2e90d0cb20f51b60200e8989212e765b30774b0901931a4f00a0432678050914"
+      "sha256": "0a6fde2cd83d7ba41a80a0019c44b6197162af9cfd7571a82e6cd6b0871e4e99"
     },
     "src/client/r22d/public/icon-512.png": {
       "kind": "binary",
       "longLines": null,
-      "sha256": "025d6f5b40cbbe101ee97113e2a25592e24d4c3c074e66003599393d3f5f4836"
+      "sha256": "21d9fa1bdd40b7972affe8fe0d25993dbdaedb8b05fda46b83855362ad67368f"
     },
     "src/client/r22d/public/index.html": {
       "kind": "text",
