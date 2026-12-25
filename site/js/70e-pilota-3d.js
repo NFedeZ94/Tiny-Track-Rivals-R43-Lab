@@ -138,7 +138,7 @@ function sterza(S, v, f, dev, L, fretta) {
   return clamp(angleDiff(mira, v.a) * L.sterzo + (v.speed > 35 ? angleDiff(mira, va) * L.scivola : 0), -1, 1);
 }
 /* Prova la strada a mente: dov'è l'auto fra poco se fa così? Restituisce di quanto esce dal corridoio e fra quanto tempo. */
-function immagina(S, c, st, L, comando) {
+function immagina(S, c, st, L, comando, turboSpinta) {
   const pr = c.profile, presa = pr.gripFactor || 1, v = { x: c.x, y: c.y, a: c.a, speed: c.speed, sx: c.skidVX || 0, sy: c.skidVY || 0 };
   let i = st.i, dev = st.dev, peggio = 0, quando = 9;
   const prima = Math.max(0, st.l - S.a[i], S.da[i] - st.l);
@@ -151,7 +151,7 @@ function immagina(S, c, st, L, comando) {
     if (esce > peggio) { peggio = esce; if (quando === 9) quando = k * DT; }
     dev += clamp(st.meta - dev, -4.7, 4.7);
     const st1 = sterza(S, v, i + u, dev, L, st.fretta && k < 12), spinta = c.boost > k * DT, prima1 = v.a;
-    v.speed = K.stepDriveSpeed(v.speed, k * DT < comando.per && !comando.gas ? comando : { gas: v.speed < st.cima || spinta }, DT, pr, spinta);
+    v.speed = K.stepDriveSpeed(v.speed, k * DT < comando.per && !comando.gas ? comando : { gas: v.speed < st.cima || spinta }, DT, pr, spinta, turboSpinta);
     v.a += st1 * pr.turn * (.24 + clamp(Math.abs(v.speed) / 160, 0, 1) * .76) * presa * DT;
     const sk = K.r45Skid(v.sx, v.sy, prima1, v.a, v.speed, presa, pr.stabilityFactor, DT, c.drivingV2===true&&!K.arcadeRecoveryProtected(c)&&!c.onBridge&&!c.bridgeFalling&&!c.bridgeFallAudit&&!(c.impactGrace>0),k*DT<comando.per&&comando.pedal===true);
     v.sx = sk.x; v.sy = sk.y;
@@ -268,11 +268,11 @@ function guida(c, race, ctl) {
     st.guarda = race.time + .045;
     st.cmd = GAS;
     if (c.speed > 90) {
-      const a = immagina(S, c, st, L, GAS);
+      const a = immagina(S, c, st, L, GAS, race.turboSpintaV1===true);
       if (a.peggio > 0) {
-        const b = immagina(S, c, st, L, ALZA);
+        const b = immagina(S, c, st, L, ALZA, race.turboSpintaV1===true);
         st.cmd = b.peggio <= 0 || a.quando > .55 && b.peggio < a.peggio * .6 ? ALZA : FRENA;
-        if (st.cmd === FRENA && immagina(S, c, st, L, FRENA).peggio > a.peggio - 1) st.cmd = ALZA; // frenare non serve: tanto vale tenere il volante
+        if (st.cmd === FRENA && immagina(S, c, st, L, FRENA, race.turboSpintaV1===true).peggio > a.peggio - 1) st.cmd = ALZA; // frenare non serve: tanto vale tenere il volante
       }
     }
   }

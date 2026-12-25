@@ -70,15 +70,15 @@
       desired=Math.min(desired,Math.sqrt(limit*limit+2*brake*Math.max(0,d-22)));
     }return desired;
   }
-  function stepDriveSpeed(speed,control,dt,profile,boost=false){
-    const max=profile.max*(boost?1.42:1);
+  function stepDriveSpeed(speed,control,dt,profile,boost=false,spinta=false){
+    const max=profile.max*(boost?(spinta===true?1.60:1.42):1);
     if(control.pedal===true){
       const brake=r45BrakeRate(profile);
       speed=Math.sign(speed)*Math.max(0,Math.abs(speed)-brake*dt);
     }else if(control.brake){
       speed=speed>7?Math.max(0,speed-445*dt):Math.max(-112,speed-268*dt);
     }else if(control.gas){
-      speed=speed<0?Math.min(0,speed+350*dt):speed+profile.acc*dt;
+      speed=speed<0?Math.min(0,speed+350*dt):speed+profile.acc*dt*(boost&&spinta===true?1.36:1);
     }else{
       const drag=112*dt;
       speed=Math.abs(speed)<=drag?0:speed-Math.sign(speed)*drag;

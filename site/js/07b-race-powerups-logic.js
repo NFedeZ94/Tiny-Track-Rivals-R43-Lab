@@ -32,7 +32,7 @@ if(!c||!c.item||c.done)return;if(c.item==='shield'&&(!race.shieldV1||c.shield>1e
  }else c.item=null;
  if(type==='shield'){c.shield=4;c.shieldBreakAt=null;if(c===race.player)SND.sfx('pickup');return;}
  if(c===race.player&&(race.mode==='career'||race.certifiedCareer)&&race.careerStats&&Object.prototype.hasOwnProperty.call(race.careerStats,{turbo:'turbos',oil:'oils',claw:'claws'}[type]))race.careerStats[{turbo:'turbos',oil:'oils',claw:'claws'}[type]]++;
- if(type==='turbo'){const normal=['race','elimination','online'].includes(race.mode)&&!race.careerV2&&!race.certifiedCareer&&!race.proof&&(!race.tutorial||!!race.regole3d)&&!race.r28?.cup&&!onlineSession?.career&&!onlineSession?.r35Event;c.boost=normal?(race.powerBalanceV1?1.35:1.20):1.05;if(c===race.player)SND.sfx('turbo');}
+ if(type==='turbo'){const normal=['race','elimination','online'].includes(race.mode)&&!race.careerV2&&!race.certifiedCareer&&!race.proof&&(!race.tutorial||!!race.regole3d)&&!race.r28?.cup&&!onlineSession?.career&&!onlineSession?.r35Event;c.boost=normal?(race.turboSpintaV1?1.50:race.powerBalanceV1?1.35:1.20):1.05;if(c===race.player)SND.sfx('turbo');}
  if(type==='oil'){let x=c.x-Math.cos(c.a)*56,y=c.y-Math.sin(c.a)*56;race.oils.push({x,y,t:9,r:34,owner:c.id,phase:Math.random()*6.28});if(c===race.player)SND.sfx('oil');}
  if(type==='claw'){
    const audit=race.regole3d&&onlineSession?.host&&onlineSession?.members[c.id]?{}:null;

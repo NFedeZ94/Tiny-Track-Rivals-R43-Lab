@@ -398,7 +398,7 @@ function onlineAdvanceDrive(p,c,ctl,dt){
  const pr=c.profile,inJam=isBreakfast()&&jamHit(p,jamPatch);p.jam=inJam?.85:Math.max(0,p.jam-dt);
  const vmax=pr.max,acc=pr.acc*(p.jam>0?.4:1),boost=p.boost>0;p.boost=Math.max(0,p.boost-dt);p.slip=Math.max(0,p.slip-dt);p.miss=Math.max(0,p.miss-dt);
  ctl=K.r45Control(p.speed,ctl,c.profile);
- p.speed=stepDriveSpeed(p.speed,ctl,dt,{max:vmax,acc,gripFactor:pr.gripFactor,brakeFactor:pr.brakeFactor},boost&&p.jam<=0);
+ p.speed=stepDriveSpeed(p.speed,ctl,dt,{max:vmax,acc,gripFactor:pr.gripFactor,brakeFactor:pr.brakeFactor},boost&&p.jam<=0,race.turboSpintaV1===true);
  if(p.jam>0)p.speed=Math.sign(p.speed)*Math.min(Math.abs(p.speed),Math.max(Math.max(54,vmax*.46),Math.abs(p.speed)-385*dt));
  if(p.miss>0)p.speed=Math.sign(p.speed)*Math.min(Math.abs(p.speed),100);
  const exit=Math.max(0,p.exit||0),dur=isDesk()?DR.exitAssistDuration:BR.exitAssistDuration;
@@ -1401,6 +1401,7 @@ function initRaceR39Base(mode,scene=null){
  race.drivingV2=!!race.regole3d&&(requestedMode==='online'?onlineSession?.drivingV2===true:!window.TTR_PAGELESS&&['race','elimination'].includes(requestedMode)&&!race.careerV2&&!race.r28?.cup);
  if(race.drivingV2)for(const car of race.cars)car.drivingV2=true;
  race.powerBalanceV1=requestedMode==='online'?onlineSession?.powerBalanceV1===true:!window.TTR_PAGELESS&&['race','elimination'].includes(requestedMode)&&!race.careerV2&&!race.tutorial&&!race.r28?.cup;
+ race.turboSpintaV1=race.powerBalanceV1&&(requestedMode!=='online'||onlineSession?.turboSpintaV1===true)&&!race.certifiedCareer&&!race.proof&&!onlineSession?.career&&!onlineSession?.r35Event;
  race.clawRangeV2=race.powerBalanceV1&&(requestedMode!=='online'||onlineSession?.clawRangeV2===true);
  race.clawPassV1=race.clawRangeV2&&(requestedMode!=='online'||onlineSession?.clawPassV1===true);
  race.multiPickupV1=race.powerBalanceV1&&(requestedMode!=='online'||onlineSession?.multiPickupV1===true);
@@ -1828,13 +1829,13 @@ function update(dt,refreshHud=true){clock+=dt;if(!race)return;if(race.mode==='on
  if(perfEnabled&&perfCars[c.id])perfShortcutSpeed(c,perfCars[c.id],dt);
  c.greaseGripTime=Math.max(0,(c.greaseGripTime||0)-dt);
  c.dynamicSlowTime=Math.max(0,(c.dynamicSlowTime||0)-dt);if(c.dynamicSlowTime>0)vmax*=c.dynamicSlowFactor??1;
- c.speed=stepDriveSpeed(c.speed,ctl,dt,{max:vmax,acc:accelerate,gripFactor:c.profile.gripFactor,brakeFactor:c.profile.brakeFactor},boost&&c.jamTimer<=0);
+ c.speed=stepDriveSpeed(c.speed,ctl,dt,{max:vmax,acc:accelerate,gripFactor:c.profile.gripFactor,brakeFactor:c.profile.brakeFactor},boost&&c.jamTimer<=0,race.turboSpintaV1===true);
  if(gardenProfile&&perfEnabled&&perfCars[c.id]){const m=perfCars[c.id];m.gardenSurfaces??={};const mat=m.gardenSurfaces[gardenProfile.name]??={seconds:0,sum:0,min:Infinity,max:0};const v=Math.abs(c.speed);mat.seconds+=dt;mat.sum+=v*dt;mat.min=Math.min(mat.min,v);mat.max=Math.max(mat.max,v);}
  if(c.jamTimer>0){const target=Math.max(54,vmax*.46);
    c.speed=Math.sign(c.speed)*Math.min(Math.abs(c.speed),Math.max(target,Math.abs(c.speed)-385*dt));
  }
  // FIX73: the same small longitudinal grade force for every vehicle, on the two rusks only.
- if(isBreakfast()&&c.onBridge&&c.jump<=0&&c.speed>0){const grade=Base.breakfastRenderPitch(c);if(grade)c.speed=clamp(c.speed-30*grade*dt,0,Math.max(c.speed,vmax*(boost?1.42:1)));}
+ if(isBreakfast()&&c.onBridge&&c.jump<=0&&c.speed>0){const grade=Base.breakfastRenderPitch(c);if(grade)c.speed=clamp(c.speed-30*grade*dt,0,Math.max(c.speed,vmax*(boost?(race.turboSpintaV1?1.60:1.42):1)));}
  // A fall from the toast bridge costs time; it is neither a free shortcut nor a respawn.
  if(c.bridgeMissActive){const cap=c.bridgeFalling>0?32:100;c.speed=Math.sign(c.speed)*Math.min(Math.abs(c.speed),cap);}
  // The pocket exit is a short, controllable merge, not a launch.
