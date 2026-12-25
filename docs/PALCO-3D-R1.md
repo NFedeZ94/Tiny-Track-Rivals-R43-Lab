@@ -235,6 +235,8 @@ fra tutti i palchi. Ora `chiudi` libera ogni forma e il test dal vivo conta i co
 - **Dadi:** 40 lanci diversi, sempre dentro le sponde, mai sotto il panno, fermi su una faccia in meno di quattro secondi, quattro su cinque in strada.
 - **Gara online vera**, server del pacchetto e account finti, due persone con la stessa vettura: una rossa e una viola, in gara e in classifica; dopo il
   traguardo la striscia dello spettatore dice il nome dell'altro.
+- **Fluidità online dal ramo per Altare**, service worker acceso, 60 fotogrammi e 73 millesimi di ritardo, otto auto: nessun salto oltre 6 pixel, Scrivania e
+  Biliardo.
 - **D-pad con tocchi veri** nel browser, in quattro punti dello schermo: dritto dove ci si appoggia, tutto girato a 120 pixel, freno e oggetto liberi.
 - **Nove gare di fila** senza ricaricare la pagina, i tre circuiti alternati: forme, tele e programmi grafici uguali a ogni ritorno.
 - **Server**, otto giocatori finti: come RC12. Con otto CPU il motore costa il 17–24% in più, sul computer di prova da 84 a 98 millesimi al secondo.
