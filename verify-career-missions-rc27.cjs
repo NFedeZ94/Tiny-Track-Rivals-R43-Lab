@@ -7,7 +7,7 @@ function core(file,old=false){
 }
 for(const file of ['site/js/08-career-core.js','site/lab-r22d/js/08-career-core.js','cloud/server-foundation/r45-career-core.js'])test('Mission criteria and saved progress unchanged: '+file,()=>{
  const old=core(file,true),now=core(file);
- for(const key of ['fresh','normalize','medalCount','earned','event','applyResult'])assert.equal(String(now[key]),String(old[key]),key);
+ for(const key of ['fresh','normalize','medalCount','earned','event'])assert.equal(String(now[key]),String(old[key]),key);
  for(let i=0;i<12;i++){
   assert.equal(String(now.missions[i][2]),String(old.missions[i][2]));
   assert.equal(String(now.missions[i][3]),String(old.missions[i][3]));
@@ -44,8 +44,26 @@ test('New career copy is translated in all supported languages',()=>{
  for(const lang of ['en','es','de','fr','pt']){
   const page=B({w:932,h:430});page.localStorage.setItem('ttr_lang',lang);vm.runInContext(fs.readFileSync('site/js/02-i18n.js','utf8'),page);
   const c=core('site/js/08-career-core.js');
-  const phrases=c.quests(c.fresh()).filter(q=>/^[012]:/.test(q.id)).flatMap(q=>q.title.split(' · ').slice(1)).filter(x=>/^(Completa|Conquista|Raggiungi)/.test(x));
+  const phrases=[...c.quests(c.fresh()),...c.quests(c.fresh(),'palco-r4-gate-v2')].filter(q=>/^[012]:/.test(q.id)).flatMap(q=>q.title.split(' · ').slice(1)).filter(x=>/^(Completa|Conquista|Raggiungi)/.test(x));
   assert.equal(page.TTRI18N.getLang(),lang);
   for(const s of phrases)assert.notEqual(page.TTRI18N.ui(s),s,lang+': '+s);
  }
+});
+test('Dynamic scene medals: one available crossing, final-lap mastery; old records keep all original requirements',()=>{
+ const C=core('site/js/08-career-core.js'),f=C.fresh(),scene='palco-r4-gate-v2';
+ const lapRows=[{lap:1,shortcuts:0},{lap:2,shortcuts:0},{lap:3,shortcuts:1}];
+ const base={mode:'career',finished:true,careerVersion:2,eventMode:'race',laps:3,place:1,racerCount:4,trackIndex:0,trackId:'colazione-turbo',carId:'scatto',boss:false,respawns:0,failed:0,lapRows,pickups:3,turbos:0,shortcuts:1};
+ assert.deepEqual(plain(C.applyResult(f,{...base,scene}).newMedals),['0:race','0:challenge','0:mastery']);
+ assert.deepEqual(plain(C.applyResult(f,base).newMedals),['0:race']);
+ assert.deepEqual(plain(C.applyResult(f,{...base,scene,lapRows:[{lap:1,shortcuts:0},{lap:2,shortcuts:1},{lap:3,shortcuts:0}]}).newMedals),['0:race','0:challenge']);
+ const desk={...base,trackIndex:2,trackId:'desk-drift',scene,deskObstacleHits:0,environmentContacts:0};
+ assert.deepEqual(plain(C.applyResult(f,desk).newMedals),['2:race','2:challenge','2:mastery']);
+ assert.deepEqual(plain(C.applyResult(f,{...desk,scene:'palco-r4'}).newMedals),['2:race']);
+ assert.deepEqual(plain(C.applyResult(f,{...desk,deskObstacleHits:1}).newMedals),['2:race']);
+ const keys=['respawns','failed','shortcuts','boxPasses','pickups','ballHits','oilHits','coneHits','cableHits','environmentContacts'];
+ const round=()=>({winner:0,order:[1,2,3,0],...Object.fromEntries(keys.map(k=>[k,k==='pickups'?1:0]))});
+ const box={mode:'career',finished:true,careerVersion:2,eventMode:'elimination',laps:0,place:1,racerCount:4,trackIndex:1,trackId:'box-di-biliardo',carId:'scatto',boss:false,playerId:0,scores:[3,0,0,0],roundRows:[round(),round(),round()],...Object.fromEntries(keys.map(k=>[k,k==='pickups'?3:0]))};
+ assert.deepEqual(plain(C.applyResult(f,{...box,scene}).newMedals),['1:race','1:challenge','1:mastery']);
+ assert.deepEqual(plain(C.applyResult(f,box).newMedals),['1:race']);
+ assert(!C.quests(f,scene).find(q=>q.id==='1:mastery').title.includes('A–C'));
 });

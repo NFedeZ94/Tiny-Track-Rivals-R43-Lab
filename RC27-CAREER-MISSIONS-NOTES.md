@@ -12,4 +12,4 @@ Collaudi Node 22:
 - `verify-career-missions-rc27.cjs`: 5/5 PASS; confronto esatto funzioni/predicati storici in tutte le tre copie, stessi ID e progressione del salvataggio, record coerenti accettati, record inventati e criteri non soddisfatti respinti, 6 lingue.
 - `race/verify-trial-3d.cjs`: PASS, 3 prove reali certificate con SQLite/verifica worker e namespace leaderboard/ghost separati: 53.183s Colazione, 75.583s Biliardo, 97.417s Desk.
 - `race/verify-desk-career.cjs`: PASS, reale gara Carriera 3D con input-only; 6.589 tick, primo posto a 106.8s, zero respawn, righello in ciascun giro, zero ostacoli fissi; certifica race+challenge, non mastery per 12 contatti dinamici. Il record e la verifica ripetuta restano identici alla linea RC14.
-- Nessuna nuova prova Carriera completa di Colazione/Box effettuata, né collaudo telefono reale. Le missioni esistenti non vengono riscritte solo per cambiare nomi o estetica. 
+- Nessuna nuova prova Carriera completa di Colazione/Box effettuata, né collaudo telefono reale. Le missioni esistenti non vengono riscritte solo per cambiare nomi o estetica.

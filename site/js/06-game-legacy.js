@@ -1107,10 +1107,11 @@ const TTRVista3DCopy={it:'Vista 3D non disponibile: si corre in 2D',en:'3D view 
  de:'3D-Ansicht nicht verfügbar: Rennen in 2D',fr:'Vue 3D indisponible : course en 2D',pt:'Vista 3D indisponível: corrida em 2D'};
 const ttrVista3DText=()=>TTRVista3DCopy[I18N.getLang()]||TTRVista3DCopy.it;
 let ttrPalcoScript=null,ttrPalcoReady=false,ttrPalcoLights=null;
-const TTR_PALCO_SCENE='palco-r4';
+const TTR_PALCO_SCENE='palco-r4',TTR_CAREER_GATE_SCENE='palco-r4-gate-v2';
 let trialScene3D=true;
 const ttrVista3DWanted=(mode,id=selectedTrackId)=>['race','career','trial','elimination'].includes(mode)&&(TTRModeConfigs.race.vista!=='2d'||mode==='trial'&&!!pendingTrialProof)&&(!r28Cup||r28Cup.scene3d===true)&&
  (mode!=='trial'||(trialScene3D&&!r36Ghost&&!r39Pending&&(!!pendingTrialProof||!window.TTRR45TrialProofs?.hasPractice?.(id,profiles[selectedCar]?.id))))&&!!window.TTRRegole3D?.supportato(id);
+window.TTRCareerMissionScene=()=>ttrVista3DWanted('career','colazione-turbo')?TTR_CAREER_GATE_SCENE:undefined;
 const ttrPalcoUsable=mode=>ttrPalcoReady&&ttrVista3DWanted(mode)&&!!window.TTRPalco3D?.pronto({trackId:selectedTrackId});
 function ttrPalcoLoad(){return ttrPalcoScript??=new Promise((resolve,reject)=>{const s=document.createElement('script');
  s.src='assets/palco3d/palco3d.js?v='+(document.querySelector('meta[name="ttr-palco3d"]')?.content||'rc25-race-polish');
@@ -1237,8 +1238,8 @@ function raceZoom(w,h){return Math.min(.86,Math.max(.59,Math.min(w/1140,h/540)))
 function proofStart(ticket,mode="career"){
  const dice=window.TTRR39Input.random(ticket.seed);
  // Nothing left over from earlier races may weigh in: a fresh circuit, and the opponents already announced while loading.
- r39InitId=window.TTRR28UI.uid();if(racedCircuit||ticket.scene===TTR_PALCO_SCENE)preparedCircuitId=null;if(mode==="career")offlineGridCursor=ticket.grid;race=null;
- try{window.TTRR39Input.scoped(dice,()=>initRaceR39Base(mode,ticket.scene===TTR_PALCO_SCENE?TTR_PALCO_SCENE:'2d'));}finally{r39InitId=null;}
+ r39InitId=window.TTRR28UI.uid();if(racedCircuit||ticket.scene===TTR_PALCO_SCENE||ticket.scene===TTR_CAREER_GATE_SCENE)preparedCircuitId=null;if(mode==="career")offlineGridCursor=ticket.grid;race=null;
+ try{window.TTRR39Input.scoped(dice,()=>initRaceR39Base(mode,ticket.scene===TTR_PALCO_SCENE||mode==='career'&&ticket.scene===TTR_CAREER_GATE_SCENE?ticket.scene:'2d'));}finally{r39InitId=null;}
  if(race)race.proof={ticket,dice,runs:[],marks:[],ticks:0,full:false,queued:false,applying:false,input:null,round:0,camera:null,before:null,sent:false};
  return !!race;
 }
@@ -1319,7 +1320,7 @@ function initRace(mode){
   window.TTRR45TrialProofs?.returned();return initRaceR39Base('trial','2d');
  }
  const ticket=mode==='career'&&window.TTRR45CareerProofs?.ticket(window.TTRCareer?.getEvent(),profiles[selectedCar]?.id,offlineGridCursor);
- if(ticket&&proofStart({...ticket,scene:ttrPalcoUsable(mode)?TTR_PALCO_SCENE:undefined}))return;
+ if(ticket&&proofStart({...ticket,scene:ttrPalcoUsable(mode)?TTR_CAREER_GATE_SCENE:undefined}))return;
  const pending=mode==='trial'&&r39Pending;
  if(!pending)return initRaceR39Base(mode);
  r39Pending=null;const C=window.TTRR39Input,rng=C.random(C.seed(pending.track,pending.car));
@@ -1340,7 +1341,7 @@ function initRaceR39Base(mode,scene=null){
  if(mode==='career'){const e=window.TTRCareer?.getEvent();if(!e||e.trackId!==selectedTrackId||!window.TTRCareerCore.event(window.TTRCareer.getState(),e.index,e.boss)||e.boss&&profiles[selectedCar]?.id==='neon')return;}
  if(mode==='online'&&(!onlineSession?.started||!ONLINE_TRACKS.includes(onlineSession.trackId)))return;
  if(mode==='online')selectedTrackId=onlineSession?.trackId||'colazione-turbo';
- const requestedMode=mode,scene3D=scene===TTR_PALCO_SCENE||scene===null&&ttrPalcoUsable(mode);
+ const requestedMode=mode,scene3D=scene===TTR_PALCO_SCENE||mode==='career'&&scene===TTR_CAREER_GATE_SCENE||scene===null&&ttrPalcoUsable(mode);
  selectCircuit(selectedTrackId,scene3D);
  releaseAllControls();
  const cfg=r28Config(mode);
@@ -1357,7 +1358,7 @@ function initRaceR39Base(mode,scene=null){
  }
  // Time-trial records and ghosts are local to the actual physical scene, never the requested preview.
  if(mode==='trial')window.TTRModeTrial.setTrack(circuitId,scene3D);
- race.careerV2=careerV2;if(careerV2){race.careerBoss=careerV2.boss;race.careerV2Rounds=[];}if(requestedMode==='career'&&race.regole3d)window.TTRRegole3D.apriCarriera(race);SND.setRaceContext(circuitId,race.careerBoss?'careerBoss':mode);
+ race.careerGateV2=requestedMode==='career'&&scene3D&&scene!==TTR_PALCO_SCENE;race.careerV2=careerV2;if(careerV2){race.careerBoss=careerV2.boss;race.careerV2Rounds=[];}if(requestedMode==='career'&&race.regole3d&&!race.careerGateV2)window.TTRRegole3D.apriCarriera(race);SND.setRaceContext(circuitId,race.careerBoss?'careerBoss':mode);
  if(isBox())BR.resetBalls(props);race.environmentEvents=window.TTREnvironmentEvents.create(race,props);if(race.mode!=='online'&&race.mode!=='trial')window.GardenArt?.warmDynamic(race.trackId);if(isBox())race.boxBalls=props.filter(o=>o.movable);
  if(isDesk()&&!isBath()){DR.resetObjects(props);race.deskProps=props;}
  if(mode==='elimination')race.elim=window.TTRModeElimination.initialState(num,careerV2?.goal||TTRModeConfigs.elimination.elimGoal,ELIM_RULES_TEST.defaultGoal);
