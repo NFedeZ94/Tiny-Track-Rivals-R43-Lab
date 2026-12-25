@@ -1545,7 +1545,7 @@ let ttrRaceDrivers=window.TTRRaceDrivers.create({
  getRace:()=>race,getOnlineSession:()=>onlineSession,onlineHostInput,controls,keys,trackPoint,mod,angleDiff,clamp,nearestTrack,points,K,props
 });
 const ttrRaceSafety=window.TTRRaceSafety.create({
- getRace:()=>race,onRecovery:(c,reason)=>ttrRaceCollisions.noteRecovery(c,reason),setLastHint:value=>{lastHint=value;},trackPoint,tangent,mod,ELIM_RULES_TEST,SND,$,junctionPhaseHop,nearestTrackWindow,phaseGap,points
+ getRace:()=>race,getOnlineSession:()=>onlineSession,onRecovery:(c,reason)=>ttrRaceCollisions.noteRecovery(c,reason),setLastHint:value=>{lastHint=value;},trackPoint,tangent,mod,ELIM_RULES_TEST,SND,$,junctionPhaseHop,nearestTrackWindow,phaseGap,points
 });
 
 // Fase 8 — stessa closure privata della gara: dipendenze esplicite, nessuna copia dello stato.

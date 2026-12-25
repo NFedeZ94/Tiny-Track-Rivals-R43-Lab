@@ -2,11 +2,35 @@
  * Script classico: dipendenze iniettate dalla closure del legacy, nessuno stato globale di gara duplicato. */
 (()=>{'use strict';
 window.TTRRaceSafety=Object.freeze({create(deps){
-  const {getRace,onRecovery,setLastHint,trackPoint,tangent,mod,ELIM_RULES_TEST,SND,$,junctionPhaseHop,nearestTrackWindow,phaseGap,points}=deps;
+  const {getRace,getOnlineSession,onRecovery,setLastHint,trackPoint,tangent,mod,ELIM_RULES_TEST,SND,$,junctionPhaseHop,nearestTrackWindow,phaseGap,points}=deps;
+  // RC21: telemetry only, on ordinary 3D Breakfast races. Do not treat a stale
+  // orange-corridor decision as the reason for a later fall from the bridge/table.
+  const breakfastReport=r=>r?.trackId==='colazione-turbo'&&!!r.regole3d&&['race','online','elimination'].includes(r.mode)&&!r.certifiedCareer&&!r.careerV2&&!r.proof&&!r.tutorial&&!r.r28?.cup;
+  function reportDetail(r,c,reason){
+    const net=r.mode==='online'||r.r40Network,session=getOnlineSession?.();
+    const driver=net?(session?.members?session.members[c.id]?'human':'cpu':'unknown'):(c===r.player?'human':'cpu');
+    const prior=c.routeDecision??null;
+    let decision;
+    if(reason==='ponte-3d'){
+      const audit=c.bridgeFallAudit;
+      decision={kind:reason,cause:audit?.fallDetail?.cause??'unknown',fall:audit?.fallDetail??null,
+        entryPhase:audit?.safe?.p??null,fallPhase:audit?.fallP??null,deckHalf:window.TTRCordoli3D?.['colazione-turbo']?.ponte??null};
+    }else if(reason==='bordo-3d'){
+      decision={kind:reason,outsideTable:window.TTRRegole3D?.oltre(c,r)??null};
+    }else if(reason==='fuori-3d'){
+      decision={kind:reason,roadDistance:c.routeResolvedNear?.distance??null};
+    }else if(reason==='knife-curve-cut'||reason==='junction-cut'||reason==='cup-cut'||reason==='route-cut'){
+      decision=prior&&typeof prior==='object'?prior:{kind:reason};
+    }else decision={kind:reason};
+    return {driver,decision,previousRouteDecision:prior};
+  }
 
 function recoverCar(c,reason='edge'){
  const race=getRace();onRecovery?.(c,reason);
- if(race){const log=race.recoveryHistory??=[];if(log.length<512)log.push({car:c.id,reason,time:+race.time.toFixed(3),lap:c.lapsCompleted+1,round:race.mode==='elimination'?race.elim?.round??null:null,x:+c.x.toFixed(2),y:+c.y.toFixed(2),phase:c.p,stablePhase:c.routeStableP,pendingPhase:c.routePinch?.phase??null,orangeState:c.orangeLine?{active:c.orangeLine.active,entryPhase:c.orangeLine.entryPhase,travel:c.orangeLine.travel,u:c.orangeLine.u}:null,trajectory:(c.routeTrace||[]).slice(),decision:c.routeDecision??null});else race.recoveryHistoryDropped=(race.recoveryHistoryDropped||0)+1;}
+ let reported=null;
+ if(race){const log=race.recoveryHistory??=[];if(log.length<512){const entry={car:c.id,reason,time:+race.time.toFixed(3),lap:c.lapsCompleted+1,round:race.mode==='elimination'?race.elim?.round??null:null,x:+c.x.toFixed(2),y:+c.y.toFixed(2),phase:c.p,stablePhase:c.routeStableP,pendingPhase:c.routePinch?.phase??null,orangeState:c.orangeLine?{active:c.orangeLine.active,entryPhase:c.orangeLine.entryPhase,travel:c.orangeLine.travel,u:c.orangeLine.u}:null,trajectory:(c.routeTrace||[]).slice(),decision:c.routeDecision??null};
+  if(breakfastReport(race)){Object.assign(entry,reportDetail(race,c,reason));reported=entry;}log.push(entry);
+ }else race.recoveryHistoryDropped=(race.recoveryHistoryDropped||0)+1;}
 
  const anchor=c.routePinch?.phase??c.lastCheckpoint??c.lastP??0;
  let safe=c.routePinch?.safe||c.offtrackEntry||c.lastValidPosition||{...trackPoint(anchor),p:anchor,a:tangent(anchor),speed:42,laps:c.lapsCompleted,flags:c.flags.slice(),elimDistance:c.elimDistance};
@@ -18,6 +42,7 @@ function recoverCar(c,reason='edge'){
  }const place=trackPoint(p);
  c.x=place.x;c.y=place.y;c.a=tangent(p);c.p=p;c.lastP=p;
  c.lapsCompleted=safe.laps??c.lapsCompleted;c.flags=(safe.flags||c.flags).slice();
+ if(reported)reported.respawn={x:+c.x.toFixed(2),y:+c.y.toFixed(2),phase:p,lap:c.lapsCompleted+1,flags:c.flags.slice()};
  c.lastValidPosition={x:c.x,y:c.y,p,a:c.a,laps:c.lapsCompleted,flags:c.flags.slice(),mugApexPassed:!!safe.mugApexPassed,elimDistance:safe.elimDistance};c.lastCheckpoint=p;c.previousValidPosition=null;
  c.speed=46;c.jump=0;c.jumpCd=.45;c.boost=0;c.claw=0;c.clawTarget=null;
  c.hitVX=0;c.hitVY=0;c.hitYaw=0;c.impactGrace=0;c.slip=0;c.skidVX=0;c.skidVY=0;c.oilCooldown=0;c.oilSpin=0;c.dynamicSlowTime=0;c.dynamicSlowFactor=1;c.greaseGripTime=0;c.greaseGripFactor=1;c.greaseAppliedAt=undefined;c.greaseAppliedLevel=0;c.garageSurface=null;c.garageBridgeEntry=null;c.garageBridgeGate=false;c.garageBridgeTravel=0;c.seasonRenderLift=undefined;
@@ -191,7 +216,10 @@ function finishEdgeTolerance(c,near){
      && !c.routePinch && !(c.respawnGrace>0) && !(c.tableFalling>0);
  }
 
-function bridgeLog(c,kind,extra={}){const race=getRace();if(!race)return;const log=race.bridgeEvents??=[];if(log.length<256)log.push({kind,car:c.id,t:+race.time.toFixed(3),x:+c.x.toFixed(1),y:+c.y.toFixed(1),p:c.p,...extra});else race.bridgeEventsDropped=(race.bridgeEventsDropped||0)+1;}
+function bridgeLog(c,kind,extra={}){const race=getRace();if(!race)return;
+ // Record the actual failure even if bridgeEvents has reached the 256-event bound.
+ if(kind==='ramp-failure-detail'&&c.bridgeFallAudit&&breakfastReport(race))c.bridgeFallAudit.fallDetail={...extra,t:+race.time.toFixed(3),x:+c.x.toFixed(1),y:+c.y.toFixed(1),phase:c.p};
+ const log=race.bridgeEvents??=[];if(log.length<256)log.push({kind,car:c.id,t:+race.time.toFixed(3),x:+c.x.toFixed(1),y:+c.y.toFixed(1),p:c.p,...extra});else race.bridgeEventsDropped=(race.bridgeEventsDropped||0)+1;}
 function bridgeFallGuard(c,main,dt,entry){
  const audit=c.bridgeFallAudit;if(!audit)return 'none';
  audit.elapsed+=dt;
