@@ -330,6 +330,6 @@ function drawShowroom(canvas,index,view='menu',clock,garageRotationOrigin,profil
    }
  }
 }
-function carSprite(ctx,car,clock){if(!window.TTRAssets?.drawVehicle(ctx,car,clock))window.TTRVehicleArt.draw(ctx,car,clock);}
+function carSprite(ctx,car,clock){if(!window.TTRAssets?.drawVehicle(ctx,car,clock))window.TTRVehicleArt.draw(ctx,car,clock);if(car.shield>0&&!car.done&&!car.eliminated&&!car.tableFalling){const r=Math.max(car.length||42,car.width||32)*.65;ctx.save();ctx.translate(car.x,car.y-(car.gardenDeckLift||0)-(car.gardenFloorLift||0));ctx.scale(1,1/(window.TTRCameraLab?.factor||1));ctx.globalAlpha*=car.shield<.6?.5+.35*Math.sin(clock*20):.82;ctx.strokeStyle='#7ff5ff';ctx.fillStyle='#34d9ff22';ctx.lineWidth=2.4;ctx.beginPath();ctx.ellipse(0,0,r,r*.75,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}}
 window.TTRVehicleVisuals=Object.freeze({drawShowroom,drawGarageWait,carSprite,TTRShowroomStarts,TTRShowroom60});
 })();

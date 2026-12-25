@@ -6566,7 +6566,7 @@ if(pe===H&&Re===k&&V===q||pe<2||Re<2)return;H=pe,k=Re,q=V,L=Math.min(devicePixel
 setPixelRatio(1),c.setSize(ke,Ze,!1);for(let ve of[D,O,B,U,F])ve?.dispose();D=new Bn(ke,Ze,{type:T.type,samples:V?4:0,stencilBuffer:!0}),c.setRenderTarget(
 D);let be=c.getContext();T.type===_r&&be.checkFramebufferStatus(be.FRAMEBUFFER)!==be.FRAMEBUFFER_COMPLETE&&(T.type=Ai,D.dispose(),D=new Bn(ke,Ze,{samples:V?
 4:0,stencilBuffer:!0}));let Ne=ve=>new Bn(Math.max(8,ke/ve|0),Math.max(8,Ze/ve|0),T);O=Ne(4),B=Ne(4),U=Ne(10),F=Ne(10),g.aspect=pe/Re}let ee=(pe,Re)=>{
-y.material=pe,c.setRenderTarget(Re),c.render(y,x)},Q=[],W=[],te=Bm(h,{quota:n.terreno,tracce:s.tracce}),de=()=>{for(let pe of W){for(const m of pe.userData.fantasmaMat||[])m.dispose();pe.userData.libera();}W.length=0};async function he(pe){let Re=await Promise.all(pe.map(ke=>oo(ke,t,i)));return de(),Re.forEach((ke,Ze)=>W.push(Um(h,ke,Ze+1))),Q=Re,s.prepara?.(
+y.material=pe,c.setRenderTarget(Re),c.render(y,x)},Q=[],W=[],te=Bm(h,{quota:n.terreno,tracce:s.tracce}),de=()=>{for(let pe of W){for(const m of pe.userData.fantasmaMat||[])m.dispose();if(pe.userData.shieldRing){pe.userData.shieldRing.geometry.dispose();pe.userData.shieldRing.material.dispose();}pe.userData.libera();}W.length=0};async function he(pe){let Re=await Promise.all(pe.map(ke=>oo(ke,t,i)));return de(),Re.forEach((ke,Ze)=>W.push(Um(h,ke,Ze+1))),Q=Re,s.prepara?.(
 Oe),!0}let R=pe=>pe.forEach((Re,ke)=>Q[ke]&&W[ke]?.userData.vesti(Dm(Q[ke],Re.profile.color,Re.variantAccent,Re.profile.id))),E=new xe(new Zn(.17,.34,
 4),new je({color:new _e(s.freccia||"#5dffd0").multiplyScalar(1.5)}));E.rotation.x=Math.PI,u.add(E);let A=Fm(n.telecamera),P={x:o[0].x,z:o[0].z},I={...s.
 luci[0],da:[...s.luci[0].da]},N=new _e(s.luci[0].colore),w=new _e,G=new _e,Z=new _e(s.cielo[0]),oe=s.cieloSera&&new _e(s.cieloSera),Y=new C,le=new C,se=new C,
@@ -6598,7 +6598,10 @@ J=nn?Am(Ye,Em(Ye,ve.rx,ve.rz,ve.ra,Ht)):{bec:ve.pend||0,rol:ve.piega||0};ve.bec=
 Ce(ve.speed/300,0,1)*.07+(ve.scuote||0),1-Math.exp(-Re*12));let fn=ve.sotto||ve.via?0:Cm(Ye,ve.rx,ve.rh,ve.rz,ve.ra,ve.rol,ve.bec,Ht),Li=ve.su||0;ve.su=
 Re>0?fn>Li?Math.min(fn,Li+9*Re):Math.max(fn,Li-2.4*Re):fn,ut.position.set(ve.rx,ve.rh+ve.su+.014,ve.rz),ut.rotation.set(ve.rol,-ve.ra,ve.bec,"YXZ"),ut.
 visible=!ve.via&&!(ve.grazia>0&&(Ze*12|0)%2),ut.userData.ombra.visible=ve.aTerra&&!ve.cade,ut.userData.sagoma.visible=Vt===pe.io&&!ve.dentro&&!ve.cade&&
-pe.pano<.5});
+pe.pano<.5;
+ const scudo=ve.c?.shield>0&&!ve.c.done&&!ve.c.eliminated&&!ve.cade&&!ve.sotto&&!ve.via;
+ if(scudo&&!ut.userData.shieldRing){let radius=Math.max(ut.userData.lungo,ut.userData.largo)*.65;let ring=new xe(new Lt(radius,.035,8,36).rotateX(-Math.PI/2),new je({color:"#65f4ff",transparent:!0,opacity:.85,depthWrite:!1}));ring.position.y=.075;ring.renderOrder=5;ut.add(ring);ut.userData.shieldRing=ring;}if(ut.userData.shieldRing){ut.userData.shieldRing.visible=!!scudo;if(scudo)ut.userData.shieldRing.material.opacity=ve.c.shield<.6?.55+.30*Math.sin(Ze*20):.85;}
+ });
 const fantasma=W[pe.cars.length];
 if(fantasma){
  const f=pe.fantasma,ud=fantasma.userData;

@@ -747,3 +747,6 @@ html,body,#game,#hud,#hud *,#controls,#controls *{-webkit-user-select:none!impor
 #hud .hudTop .statBlock .trial-notice:not(.trial-fast):not(.trial-slow){-webkit-text-stroke:2.5px #07090d!important;paint-order:stroke fill}
 #elimBanner strong{-webkit-text-stroke:3px #07090d;paint-order:stroke fill}
 #careerScreen .career-header h2 .career-title-icon{display:inline-block;width:.93em;height:.93em;vertical-align:-.06em;background:currentColor;-webkit-mask:url('../assets/images/ui/career.svg') center/contain no-repeat;mask:url('../assets/images/ui/career.svg') center/contain no-repeat}
+
+/* RC29 shield status stays distinct from a newly held item. */
+#controls #use[data-shield]::after{content:attr(data-shield);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;color:#b8ffff;background:#10394c;border:1px solid #6befff;border-radius:8px;padding:3px 6px;font-size:clamp(9px,2.1vh,13px);font-weight:900;line-height:1;text-shadow:0 1px 2px #061826}

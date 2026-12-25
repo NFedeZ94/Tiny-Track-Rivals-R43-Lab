@@ -5,10 +5,14 @@ window.TTRRaceOil=Object.freeze({create(deps){
  const {getRace,milkCerealSpills,oilHit,SND}=deps;
 function handleOilContact(c,oldX,oldY) {
  const race=getRace();
+ if(race.shieldV1&&c.shieldOil&&!race.oils.includes(c.shieldOil))c.shieldOil=null;
  for(let si=0,n=race.oils.length+milkCerealSpills.length;si<n;si++){
   const milk=si>=race.oils.length;
   const oil=milk?milkCerealSpills[si-race.oils.length]:race.oils[si];
+  // Suppress continued contact with only the exact absorbed oil puddle until exit. Milk and a second puddle retain normal effects.
+  if(race.shieldV1&&!milk&&c.shieldOil===oil){if(!oilHit(c,oldX,oldY,oil))c.shieldOil=null;continue;}
   if(!(c.oilCooldown>0)&&!(c.oilSpin>0)&&oilHit(c,oldX,oldY,oil)){
+   if(!milk&&window.TTRRacePowerups.shieldBlock(race,c,SND)){c.shieldOil=oil;continue;}
    c.slip=Math.max(c.slip,1.22);c.oilCooldown=1.55;c.oilSpin=1.16;
    const sign=Math.abs(c.steer)>.16?Math.sign(c.steer):(c.id%2?1:-1);
    c.oilSpinDir=sign;
