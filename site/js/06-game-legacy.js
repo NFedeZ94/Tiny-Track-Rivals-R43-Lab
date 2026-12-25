@@ -1404,6 +1404,7 @@ function initRaceR39Base(mode,scene=null){
  race.turboSpintaV1=race.powerBalanceV1&&(requestedMode!=='online'||onlineSession?.turboSpintaV1===true)&&!race.certifiedCareer&&!race.proof&&!onlineSession?.career&&!onlineSession?.r35Event;
  race.clawRangeV2=race.powerBalanceV1&&(requestedMode!=='online'||onlineSession?.clawRangeV2===true);
  race.clawPassV1=race.clawRangeV2&&(requestedMode!=='online'||onlineSession?.clawPassV1===true);
+ race.clawPassV2=race.clawPassV1&&(requestedMode!=='online'||onlineSession?.clawPassV2===true);
  race.multiPickupV1=race.powerBalanceV1&&(requestedMode!=='online'||onlineSession?.multiPickupV1===true);
  race.shieldV1=race.powerBalanceV1&&(requestedMode!=='online'||onlineSession?.shieldV1===true);
  race.clawChargesV1=race.clawPassV1&&(requestedMode!=='online'||onlineSession?.clawChargesV1===true);
@@ -1642,6 +1643,7 @@ function clawLayerCompatible(a,b){
 }
 // RC27_CLAW_OVERTAKE_BEGIN
 function clawOvertakeStep(c,t,dt,ctl){
+ if(race.clawPassV2)return clawOvertakeStepV2(c,t,dt,ctl);
  const stop=reason=>({connected:false,reason});
  const unsafe=v=>v.done||v.eliminated||v.tableFalling>0||v.bridgeFalling>0||v.jump>0||v.onBridge||v.bridgeTakeoff||v.boxTransit>0||v.deskExitRamp||v.seasonBranch||v.sofaBranch||v.gardenBranch||v.oilSpin>0;
  if(unsafe(c)||unsafe(t)||ctl?.pedal||ctl?.brake&&c.speed>0||c.speed<0||t.speed<0)return stop('unsafe');
@@ -1678,6 +1680,57 @@ function clawOvertakeStep(c,t,dt,ctl){
  if(ready||along<=-length-28)c.speed=Math.min((c.profile?.max||260)*1.28,Math.max(c.speed,75)+190*dt);
  t.speed=Math.max(0,t.speed-140*dt);
  if(along>=length-3&&ready){const n=nearestTrackWindow(c,points,ap,.065),m=nearestTrackWindow(t,points,bp,.065),advance=mod(n.p-m.p,1);if(advance>0&&advance<.10)return stop('passed');}
+ return {connected:true};
+}
+// RC30: guide the cable along the road, not the distant target's tangent.
+// The proposed movement is applied in the ordinary audited integration step.
+function clawOvertakeStepV2(c,t,dt,ctl){
+ const stop=reason=>{c.clawPassReasonV2=reason;return {connected:false,reason};};
+ const unsafe=v=>v.done||v.eliminated||v.tableFalling>0||v.bridgeFalling>0||v.jump>0||v.onBridge||v.bridgeTakeoff||v.boxTransit>0||v.deskExitRamp||v.seasonBranch||v.sofaBranch||v.gardenBranch||v.oilSpin>0;
+ if(unsafe(c)||unsafe(t)||Math.hypot(c.hitVX||0,c.hitVY||0)>35||ctl?.pedal||ctl?.brake&&c.speed>0||c.speed<0||t.speed<0)return stop('unsafe');
+ const n=nearestTrackWindow(c,points,c.routeStableP??c.p,.045),m=nearestTrackWindow(t,points,t.routeStableP??t.p,.045);
+ const along=(mod(n.p-m.p+.5,1)-.5)*TRACK_LENGTH;
+ const ca=tangent(n.p),ta=tangent(m.p);
+ if(Math.abs(angleDiff(c.a,ca))>1.1||Math.abs(angleDiff(t.a,ta))>1.1||Math.abs(along)>400)return stop('curve');
+ const offset=(v,q)=>(v.x-q.x)*q.nx+(v.y-q.y)*q.ny;
+ const co=offset(c,n),to=offset(t,m);
+ const width=((c.width||32)+(t.width||32))*.5+9,length=((c.length||45)+(t.length||45))*.5+9;
+ if(along>=length+Math.max(4,t.speed*dt)&&((c.x-t.x)*Math.cos(ta)+(c.y-t.y)*Math.sin(ta))>=length)return stop('passed');
+ const limit=LANE_HALF-(c.width||32)*.5-6;
+ const desired=s=>to+s*width;
+ // Both footprints must remain on the drivable road; no chord across a bend.
+ const rectOverlap=(q,a,v)=>{const dx=q.x-v.x,dy=q.y-v.y;for(const angle of [a,v.a,a+Math.PI/2,v.a+Math.PI/2]){
+ const ux=Math.cos(angle),uy=Math.sin(angle),r=(car,h)=>Math.abs(Math.cos(h-angle))*(car.length||45)*.5+Math.abs(Math.sin(h-angle))*(car.width||32)*.5;
+ if(Math.abs(dx*ux+dy*uy)>=r(c,a)+r(v,v.a)+3)return false;}return true;};
+ const fits=(q,p,a)=>{
+ const k=nearestTrackWindow(q,points,p,.02);
+ if(k.distance>limit||edgeOfTable({...c,x:q.x,y:q.y}))return false;
+ if(props.some(o=>o.solid&&K.segmentCircle(c,q,o,(o.r||18)+Math.max(c.width||32,c.length||45)*.5+3)))return false;
+ return !race.cars.some(v=>v!==c&&!v.done&&!v.eliminated&&rectOverlap(q,a,v));
+ };
+ if(!c.clawPassSide){
+ if(along>=0)return stop('not-behind');
+ const sides=co>=to?[1,-1]:[-1,1];
+ c.clawPassSide=sides.find(s=>Math.abs(desired(s))<=limit&& !race.cars.some(v=>v!==c&&v!==t&&!v.done&&!v.eliminated&&distance(v,{x:t.x-m.nx*(-desired(s)+to)-Math.cos(ta)*length,y:t.y-m.ny*(-desired(s)+to)-Math.sin(ta)*length})<length))||0;
+ if(!c.clawPassSide)return stop('no-space');
+ }
+ const aim=desired(c.clawPassSide);
+ if(Math.abs(aim)>limit)return stop('no-space');
+ const side=clamp(aim-co,-165*dt,165*dt);
+ const ready=Math.abs(co+side-to)>=width-3;
+ // Keep a gap until lateral clearance exists; the tow then accelerates
+ // into the passing lane. Never add a hidden second translation.
+ const boost=Math.min(440,Math.max(c.speed+150,t.speed+200,250));
+ let forward=boost*dt;
+ if(!ready&&along>-length-32)forward=Math.max(0,Math.min(forward,t.speed*dt+Math.max(0,-along-length-8)));
+ const nextP=mod(n.p+forward/TRACK_LENGTH,1),base=trackPoint(nextP),a=tangent(nextP);
+ const q={x:base.x-Math.sin(a)*(co+side),y:base.y+Math.cos(a)*(co+side)};
+ const dx=q.x-c.x,dy=q.y-c.y;
+ if(Math.hypot(dx,dy)>Math.hypot(forward,side)+2||!fits({x:c.x+dx*.5,y:c.y+dy*.5},mod(n.p+forward*.5/TRACK_LENGTH,1),a)||!fits(q,nextP,a))return stop('blocked');
+ c.clawPassReasonV2=null;c.clawMotionV2={dx,dy};
+ c.a+=clamp(angleDiff(a,c.a),-3.5*dt,3.5*dt);
+ c.speed=Math.min((c.profile?.max||260)*1.28,Math.max(c.speed,75)+160*dt);
+ t.speed=Math.max(0,t.speed-170*dt);
  return {connected:true};
 }
 // RC27_CLAW_OVERTAKE_END
@@ -1911,8 +1964,9 @@ function update(dt,refreshHud=true){clock+=dt;if(!race)return;if(race.mode==='on
  }else{c.skidVX=(c.skidVX||0)*Math.exp(-slideDrag*dt);c.skidVY=(c.skidVY||0)*Math.exp(-slideDrag*dt);c.r45Slip=0;}
 
  const travelHeading=isBath()?DR.spinTravelHeading(c):c.a;
+ if(c.clawMotionV2){c.x+=c.clawMotionV2.dx;c.y+=c.clawMotionV2.dy;c.clawMotionV2=null;}else{
  c.x+=(Math.cos(travelHeading)*c.speed+(c.hitVX||0)+c.skidVX)*dt;
- c.y+=(Math.sin(travelHeading)*c.speed+(c.hitVY||0)+c.skidVY)*dt;events.effect(race.environmentEvents,race,c,dt,SND);if(isMarket())window.TTRMarketEvents.effect(race,c,dt,SND);
+ c.y+=(Math.sin(travelHeading)*c.speed+(c.hitVY||0)+c.skidVY)*dt;}events.effect(race.environmentEvents,race,c,dt,SND);if(isMarket())window.TTRMarketEvents.effect(race,c,dt,SND);
  if(isBath()&&!(c.oilSpin>0))c.bathBrushSpinHeading=null;
  const hitDrag=(c.impactGrace>0?2.65:6.0)*(c.profile.stabilityFactor||1);
  c.hitVX=(c.hitVX||0)*Math.exp(-hitDrag*dt);c.hitVY=(c.hitVY||0)*Math.exp(-hitDrag*dt);
