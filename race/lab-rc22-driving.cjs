@@ -2,7 +2,11 @@
 // RC22 experimental-only: progressive tire saturation with playable countersteer. No production files or rulesets edited.
 // This harness tests explicit skill-differentiation design, independent of RC21 bug fixes.
 const A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const E=require('./r45-palco-engine.cjs'),{browser}=require('./r45-pageless.cjs');
+// The harness patches the old source in memory and requires a separate RC21/RC20 baseline checkout.
+const baselineDir=process.env.TTR_RC22_BASE_DIR?path.resolve(process.env.TTR_RC22_BASE_DIR):path.resolve(__dirname,'..');
+const baseCore=fs.readFileSync(path.join(baselineDir,'site/js/01-core.js'),'utf8');
+if(baseCore.includes('drivingV2=false'))throw Error('Use TTR_RC22_BASE_DIR pointing to an unmodified RC20 or RC21 checkout to reproduce the in-memory experiments.');
+const E=require(path.join(baselineDir,'race/r45-palco-engine.cjs')),{browser}=require(path.join(baselineDir,'race/r45-pageless.cjs'));
 const design={yaw:Number(process.env.RC22_YAW_EXCESS??.48),grip:Number(process.env.RC22_GRIP_REDUCTION??.22),speed:Number(process.env.RC22_SPEED??1.0),cap:Number(process.env.RC22_SLIP_CAP??0),drag:Number(process.env.RC22_DRAG??0),profileAware:process.env.RC22_PROFILE_AWARE==='1',minFactor:Number(process.env.RC22_MIN_FACTOR??.15),pedalRecovery:Number(process.env.RC22_PEDAL_RECOVERY??0),speedStart:Number(process.env.RC22_SPEED_START??195),sideStart:Number(process.env.RC22_SIDE_START??.06),sideRamp:Number(process.env.RC22_SIDE_RAMP??.28)};
 A.ok(design.yaw>=0&&design.yaw<=1&&design.grip>=0&&design.grip<=.5&&design.speed>=1&&design.speed<=1.12&&design.cap>=0&&design.cap<=.24&&design.drag>=0&&design.drag<=.15&&design.minFactor>=0&&design.minFactor<=1&&design.pedalRecovery>=0&&design.pedalRecovery<=.40&&design.speedStart>=150&&design.speedStart<=290&&design.sideStart>=0&&design.sideStart<=.40&&design.sideRamp>.01&&design.sideRamp<=.50);
 function yawFactor(speed,yaw,grip,stability,lateral,excess){

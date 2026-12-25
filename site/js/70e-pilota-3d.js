@@ -153,7 +153,7 @@ function immagina(S, c, st, L, comando) {
     const st1 = sterza(S, v, i + u, dev, L, st.fretta && k < 12), spinta = c.boost > k * DT, prima1 = v.a;
     v.speed = K.stepDriveSpeed(v.speed, k * DT < comando.per && !comando.gas ? comando : { gas: v.speed < st.cima || spinta }, DT, pr, spinta);
     v.a += st1 * pr.turn * (.24 + clamp(Math.abs(v.speed) / 160, 0, 1) * .76) * presa * DT;
-    const sk = K.r45Skid(v.sx, v.sy, prima1, v.a, v.speed, presa, pr.stabilityFactor, DT);
+    const sk = K.r45Skid(v.sx, v.sy, prima1, v.a, v.speed, presa, pr.stabilityFactor, DT, c.drivingV2===true&&!K.arcadeRecoveryProtected(c)&&!c.onBridge&&!c.bridgeFalling&&!c.bridgeFallAudit&&!(c.impactGrace>0),k*DT<comando.per&&comando.pedal===true);
     v.sx = sk.x; v.sy = sk.y;
     v.x += (Math.cos(v.a) * v.speed + sk.x) * DT;
     v.y += (Math.sin(v.a) * v.speed + sk.y) * DT;

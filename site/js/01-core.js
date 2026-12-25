@@ -32,12 +32,26 @@
     if(ctl.brake&&!reverse.reverseActive)return {...reverse,pedal:true,gas:false,brake:false};
     return {...reverse,pedal:false};
   }
-  function r45Skid(vx,vy,oldA,a,speed,grip,stability,dt){
+  function r45Skid(vx,vy,oldA,a,speed,grip,stability,dt,drivingV2=false,pedal=false){
     const v=Math.abs(speed),g=clamp(grip||1,.22,1.5),st=clamp(stability||1,.5,1.5);
     // Recover lateral velocity toward the new body axis with a bounded grip budget.
     const nx=-Math.sin(a),ny=Math.cos(a),fx=Math.cos(a),fy=Math.sin(a);
     const previousX=Math.cos(oldA)*speed+(vx||0),previousY=Math.sin(oldA)*speed+(vy||0);
     const lateral=previousX*nx+previousY*ny;
+    // RC22 lab: extra lateral inertia only above 230 u/s and meaningful slip.
+    // Profile aware: avoid doubling the instability of low-grip cars. Countersteer
+    // restores original grip. Braking both reduces speed and gives modest recovery.
+    if(drivingV2){
+      const frac=Math.abs(lateral)/Math.max(1,v),factor=clamp((g*st-.72)/.28,0,1);
+      const load=factor*clamp((v-230)/100,0,1)*clamp((frac-.18)/.20,0,1);
+      const extra=Math.sign(lateral)===-Math.sign(Math.sin(a-oldA))?.26*load:0;
+      const gain=pedal?.18*clamp((v-160)/110,0,1)*clamp(frac/.18,0,1)+extra:0;
+      const budget=590*g*st*(1-extra+gain)*dt,retained=Math.sign(lateral)*Math.max(0,Math.abs(lateral)-budget);
+      const active=load*(pedal?.5:1),lim=.58+.08*active,capped=clamp(retained,-v*lim,v*lim);
+      const scrub=.04*active*clamp((Math.abs(capped)/Math.max(1,v)-.20)/.40,0,1);
+      const longitudinal=clamp(previousX*fx+previousY*fy-speed,-v*.20,v*.12)*Math.exp(-5*dt)-v*scrub;
+      return {x:nx*capped+fx*longitudinal,y:ny*capped+fy*longitudinal,slip:Math.atan2(capped,Math.max(1,v))};
+    }
     const budget=(590*g*st)*dt,retained=Math.sign(lateral)*Math.max(0,Math.abs(lateral)-budget);
     const capped=clamp(retained,-v*.58,v*.58),longitudinal=clamp(previousX*fx+previousY*fy-speed,-v*.20,v*.12)*Math.exp(-5*dt);
     return {x:nx*capped+fx*longitudinal,y:ny*capped+fy*longitudinal,slip:Math.atan2(capped,Math.max(1,v))};
