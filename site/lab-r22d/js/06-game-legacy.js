@@ -926,11 +926,11 @@ function gameObstacles(ctx){
   ctx.drawImage(bridgeLayer,0,0);
  props.filter(o=>o.type!=='milk_cereal_spill').forEach(o=>drawObstacle(ctx,o));
 }
-function drawBox(ctx,p){const preview=!!race?.powerBalanceV1&&p.cool>0&&p.cool<=.4;if(p.cool>0&&!preview)return;
+function drawBox(ctx,p){const preview=!!race?.powerBalanceV1&&!race.multiPickupV1&&p.cool>0&&p.cool<=.4;if(p.cool>0&&!preview)return;
  const assets=window.TTRAssets;
  const phase=clock*2.5+p.phase;
  const hover=11+Math.sin(clock*3.3+p.phase)*2.5;
- ctx.save();ctx.translate(p.x,p.y);
+ ctx.save();ctx.translate(p.x,p.y-(race?.multiPickupV1?(p.lift||0)/(window.TTRCameraLab?.factor||1):0));
  // Separate grounded shadow: the pickup is visibly in the air, not glued to the tablecloth.
  ctx.fillStyle='rgba(41,32,37,.38)';ctx.beginPath();ctx.ellipse(0,9,12,5,0,0,Math.PI*2);ctx.fill();
  if(assets?.has('pickup_sheet')){
@@ -1326,6 +1326,7 @@ function initRace(mode){
  race.clawSurfaceV1=!!race.regole3d&&(mode==='online'?onlineSession?.clawSurfaceV1===true:['race','elimination'].includes(mode)&&!race.careerV2&&!race.tutorial&&!race.r28?.cup);
  race.deskPowerV1=!!race.regole3d&&race.trackId==='desk-drift'&&num>1&&(mode==='online'?onlineSession?.deskPowerV1===true:['race','elimination'].includes(mode));
  const refLap=TRACK_LENGTH/155;const count=isBath()?Math.min(D.pickupPhases.length,Math.max(3,pickupCount(refLap))):isDesk()?(race.deskPowerV1?4:3):pickupCount(refLap);for(let i=0;i<count;i++){const p=pickupSegments[i],pt=trackPoint(p);race.pickups.push({x:pt.x,y:pt.y,size:22,r:16.5,cool:0,phase:i*1.7,segment:p});}
+ if(race.multiPickupV1)window.TTRRacePickups.expandStations(race.pickups,{capacity:num,K,props,race});
  if(mode==='online'&&onlineSession?.r35Event?.pure)race.pickups.length=0;
  for(const k of Object.keys(controls))controls[k]=false;
  $('loadingTrack').hidden=true;$('pauseOverlay').hidden=true;$('screen').hidden=true;$('screen').style.display='none';$('hud').style.display='block';$('controls').style.display='flex';$('hint').classList.remove('show');

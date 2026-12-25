@@ -6501,7 +6501,7 @@ roughness:.3,metalness:.4}),8,{castShadow:!0});let heldGeo=new ze;heldGeo.da(K(0
 m-ui',te.textAlign="center",te.textBaseline="middle",te.lineJoin="round",te.lineWidth=16,te.strokeStyle="#12264f",te.strokeText("?",64,70),te.fillStyle=
 "#fff1b0",te.fillText("?",64,70)})}),H=["#1478c8","#1a5fc0","#4fd4f2"].map(V),k=[H[0],H[1],H[2],H[1],H[0],H[1]],q=new ht(.54,.54,.54),L=new je({map:n.
 sfTondo,color:"#1d3f8a",transparent:!0,opacity:.5,depthWrite:!1});for(let W of k)W.emissive=new _e("#1b4f9a"),W.emissiveIntensity=.22;let j=Array.from(
-{length:6},()=>{let W=new Mt,te=new xe(q,k),de=new xe(new tt(1.1,.9).rotateX(-Math.PI/2),L);return te.castShadow=!0,de.renderOrder=3,W.add(te,de),W.visible=
+{length:12},()=>{let W=new Mt,te=new xe(q,k),de=new xe(new tt(1.1,.9).rotateX(-Math.PI/2),L);return te.castShadow=!0,de.renderOrder=3,W.add(te,de),W.visible=
 !1,W.userData={m:te,o:de,k:1,su:!0},i.add(W),W});function ee(W,te,de){if(c||s.some(A=>A.v>0)){c=!1;for(let A=0;A<a;A++){let P=s[A];P.v>0?(c=!0,P.v-=te*
 1.4,P.b-=15*te,P.x+=P.a*te,P.y+=P.b*te,P.z+=P.c*te,o.setMatrixAt(A,Tr.compose(ea.set(P.x,P.y,P.z),Jn.setFromEuler(ec.set(P.v*9,P.v*7,0)),is.setScalar(
 Math.max(.01,P.v)*P.s)))):o.setMatrixAt(A,ta)}o.instanceMatrix.needsUpdate=!0}if(g||d.some(A=>A.t<1)){g=!1;for(let A=0;A<u;A++){let P=d[A];if(P.t<1){g=
@@ -6633,7 +6633,7 @@ if(o.renderGhost3d){
 for(let p of t.
 cars){let m=p.c.claw>0&&p.c.clawTarget;p.preda=m?t.cars[o.cars.indexOf(m)]:null;p.heldClaw=o.clawChargesV1===true&&p.c.item==="claw"&&(p.c.clawCharges??3)>0&&!(p.c.claw>0)}c>0&&e.mobili?.(t,Math.min(c,.05)),t.olio=o.oils.filter(p=>p.owner!==-1).
 slice(-14).map(p=>(p.nata3d??(p.nata3d=o.time),{x:p.x/45,z:p.y/45,r:p.r/45,fase:p.phase||0,resta:Math.max(0,p.t),eta:o.time-p.nata3d+.02,...e.olio?.(p,
-t)})),t.scatole=o.pickups.map(p=>({x:p.x/45,z:p.y/45,fase:p.phase||0,pronta:!(p.cool>0),instant:o.powerBalanceV1===true,preview:o.powerBalanceV1===true&&p.cool>0&&p.cool<=.4})),t.cordoli=h?h.colpi.splice(0):[];for(let p of t.cordoli){let m=t.
+t)})),t.scatole=o.pickups.map(p=>({x:p.x/45,z:p.y/45,fase:p.phase||0,pronta:!(p.cool>0),instant:o.powerBalanceV1===true,preview:o.powerBalanceV1===true&&!o.multiPickupV1&&p.cool>0&&p.cool<=.4})),t.cordoli=h?h.colpi.splice(0):[];for(let p of t.cordoli){let m=t.
 cars[p.auto];m&&!p.struscia&&(m.sv=Math.max(m.sv,1.2+1.1*Ce(p.forza/260,0,1)),m.scossa=.22,m.latoScossa=p.lato)}return t}function s(o,l,c,h,contesto=t){let u=c.x/
 45,d=c.y/45,p=o.prima,m=l.jumpTotal||1.13,g=c.jump>0;Object.assign(o,{rx:u,rz:d,ra:c.a,speed:l.speed,sterzo:l.steer||0,grazia:l.respawnGrace||0,turbo:l.
 boost||0,via:!!l.eliminated,aria:g,inAlto:g,cade:!1,dentro:!1,sotto:!1,appoggiata:!1,lama:!1,pend:null,piega:0});let f=-Math.sin(l.a)*(l.skidVX||0)+Math.

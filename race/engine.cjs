@@ -25,6 +25,12 @@ replace("if(race.mode==='online')return;if(race.paused", "if(race.mode==='online
 replace('const members=onlineSession.members.filter(Boolean);const humans=', 'const members=onlineSession.r16Reserved.filter(Boolean);const humans=');
 replace('function showResults(){return ttrRaceResults.showResults();}','function showResults(){if(!race?.r40Network)return ttrRaceResults.showResults();}');
 replace('function onlineAuthoritativeState(){','function onlineAuthoritativeState(skipEnvironment=false){');
+// RC29: the frozen page creates its ordinary pickup positions inside initRace,
+// before __TTRServer.start returns; the room's flag is provided before init.
+const pickupInit=' const refLap=TRACK_LENGTH/155;';const pickupStart=s.indexOf(pickupInit),pickupEnd=s.indexOf('\n',pickupStart);
+if(pickupStart<0||pickupEnd<0)throw Error('Multi-pickup init adapter mismatch');
+s=s.slice(0,pickupEnd)+'\n if(onlineSession?.multiPickupV1===true)window.TTRRacePickups.expandStations(race.pickups,{capacity:num,K,props,race});'+s.slice(pickupEnd);
+
 replace('environment:window.TTREnvironmentEvents.net(race.environmentEvents,props)','environment:skipEnvironment?null:window.TTREnvironmentEvents.net(race.environmentEvents,props)');
 s=require('./r45-shield-adapter.cjs')('06-game-legacy.js',s);
 s=require('./r45-claw-charges-adapter.cjs').legacy(s);

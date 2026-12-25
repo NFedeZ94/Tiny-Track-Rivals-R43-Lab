@@ -821,7 +821,7 @@ function gameObstacles(ctx){
   ctx.drawImage(bridgeLayer,0,0);
  props.filter(o=>o.type!=='milk_cereal_spill').forEach(o=>drawObstacle(ctx,o));
 }
-function drawBox(ctx,p){const preview=!!race?.powerBalanceV1&&p.cool>0&&p.cool<=.4;if(p.cool>0&&!preview)return;
+function drawBox(ctx,p){const preview=!!race?.powerBalanceV1&&!race.multiPickupV1&&p.cool>0&&p.cool<=.4;if(p.cool>0&&!preview)return;
  const assets=window.TTRAssets;
  const phase=clock*2.5+p.phase;
  const hover=11+Math.sin(clock*3.3+p.phase)*2.5;
@@ -1394,6 +1394,7 @@ function initRaceR39Base(mode,scene=null){
  race.clawSurfaceV1=!!race.regole3d&&(requestedMode==='online'?onlineSession?.clawSurfaceV1===true:!window.TTR_PAGELESS&&['race','elimination'].includes(requestedMode)&&!race.careerV2&&!race.r28?.cup);
  race.deskPowerV1=!!race.regole3d&&race.trackId==='desk-drift'&&num>1&&(requestedMode==='online'?onlineSession?.deskPowerV1===true:!window.TTR_PAGELESS&&['race','elimination'].includes(requestedMode));
  const refLap=TRACK_LENGTH/155;const count=isBath()?Math.min(D.pickupPhases.length,Math.max(3,pickupCount(refLap))):isDesk()?(race.deskPowerV1?4:3):pickupCount(refLap);for(let i=0;i<count;i++){const p=pickupSegments[i],pt=trackPoint(p);race.pickups.push({x:pt.x,y:pt.y,size:22,r:isSofa()?22:16.5,cool:0,phase:i*1.7,segment:p,lift:isSofa()?DR.magazinePose({p,a:tangent(p)}).z*.79:0});}
+ if(race.multiPickupV1)window.TTRRacePickups.expandStations(race.pickups,{capacity:num,K,props,race});
  for(const k of Object.keys(controls))controls[k]=false;
  $('loadingTrack').hidden=true;$('pauseOverlay').hidden=true;$('screen').hidden=true;$('screen').style.display='none';$('hud').style.display='block';$('controls').style.display='flex';$('hint').classList.remove('show');
  // Real online races are competitive: D-pad only, like the school opened from the online rules. Certified local races follow the choice.
