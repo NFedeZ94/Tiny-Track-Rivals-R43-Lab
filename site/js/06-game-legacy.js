@@ -1107,7 +1107,7 @@ const ttrVista3DWanted=(mode,id=selectedTrackId)=>['race','career','trial','elim
  (mode!=='trial'||(trialScene3D&&!r36Ghost&&!r39Pending&&(!!pendingTrialProof||!window.TTRR45TrialProofs?.hasPractice?.(id,profiles[selectedCar]?.id))))&&!!window.TTRRegole3D?.supportato(id);
 const ttrPalcoUsable=mode=>ttrPalcoReady&&ttrVista3DWanted(mode)&&!!window.TTRPalco3D?.pronto({trackId:selectedTrackId});
 function ttrPalcoLoad(){return ttrPalcoScript??=new Promise((resolve,reject)=>{const s=document.createElement('script');
- s.src='assets/palco3d/palco3d.js?v='+(document.querySelector('meta[name="ttr-palco3d"]')?.content||'rc17-size');
+ s.src='assets/palco3d/palco3d.js?v='+(document.querySelector('meta[name="ttr-palco3d"]')?.content||'rc18-camera');
  // A connection that hangs must not hold the race back: after twenty seconds it starts in 2D, and the next time it tries again.
  const no=why=>{clearTimeout(limit);s.remove();ttrPalcoScript=null;reject(Error('palco3d.js: '+why));},limit=setTimeout(no,20000,'timeout');
  s.onload=()=>{clearTimeout(limit);resolve(window.TTRPalco3D);};s.onerror=()=>no('error');document.head.append(s);});}
@@ -1127,7 +1127,7 @@ async function ttrPalcoPrepare(mode,models,step){ttrPalcoReady=false;if(!ttrVist
 const PALCO_INTRO=2.8;
 function ttrPalcoAttach(r,mode){if(!ttrPalcoReady||!ttrVista3DWanted(mode)||!window.TTRPalco3D?.pronto(r))return;r.regole3d=window.TTRRegole3D.crea(r,props);
  if(r.regole3d){r.palco3d=true;r.traccia3d=[];milkCerealSpills.length=0;
-  r.intro3d=matchMedia('(prefers-reduced-motion:reduce)').matches?0:PALCO_INTRO;}}
+  r.intro3d=PALCO_INTRO;}}
 let loadingToken=0;
 function loadingAssetFailure(mode,token,button){if(token!==loadingToken)return;$('loadingStateLabel').textContent=assetCopy()[1];button.hidden=false;button.disabled=false;button.textContent=assetCopy()[2];button.onclick=()=>openCircuitLoading(mode);}
 
@@ -1383,7 +1383,7 @@ function initRaceR39Base(mode,scene=null){
  $('lap').parentElement.querySelector('small').textContent=mode==='elimination'?'MANCHE':t('lap');
  $('hud').classList.toggle('hud-elimination',mode==='elimination');
  // The pre-race overview is presentation time only. In certified races the server still sees precisely the original countdown and input ticks.
- if(!window.TTR_PAGELESS&&mode!=='online'&&!race.tutorial&&!matchMedia('(prefers-reduced-motion:reduce)').matches)race.cameraIntro=PALCO_INTRO;
+ if(!window.TTR_PAGELESS&&mode!=='online'&&!race.tutorial){race.cameraIntro=PALCO_INTRO;race.cameraIntroDrawn=false;}
  {const startingRace=race;if((mode!=='online'||onlineSession?.allLoaded)&&!race.intro3d&&!race.cameraIntro&&!SND.sfx('count'))SND.unlock().then(ok=>{if(ok&&race===startingRace&&race.countdown>2)SND.sfx('count');});}SND.preloadEngines?.(race.cars.map(c=>c.profile.id));SND.stopMusic();frameTime=performance.now();camX=race.player.x;camY=race.player.y;
  elimGridCamera=mode==='elimination'?eliminationGridCameraPosition(race.cars):{x:camX,y:camY};
  if(mode==='elimination'){camX=elimGridCamera.x;camY=elimGridCamera.y;}
@@ -2632,6 +2632,8 @@ function raceCamera(){
  const targetY=pocketCamera?pocketCamera.y:gridLocked?elimGridCamera.y:groupTarget?groupTarget.y:player?player.y+Math.sin(player.a)*look:WORLD_H/2;
  scale=sw<sh?Math.min(.85,Math.max(.60,sh/620)):
    raceZoom(sw,sh);
+ // A closer camera is presentation only; keep elimination adjudication and its visible bounds unchanged.
+ if(race&&race.mode!=='elimination'&&sw>=sh)scale*=1.177;
  const cameraYScale=window.TTRCameraLab?.factor||1;const halfW=sw/(2*scale),halfH=sh/(2*scale*cameraYScale);
   // Progressive catch-up replaces the old instantaneous follow=1 branch.
   const gapToTarget=Math.hypot(targetX-camX,targetY-camY);
@@ -2784,7 +2786,7 @@ function frame(t){
    else if(race.cameraIntro>0&&race.countdown>0){
     // First frame is always the wide shot. On a slow device, preserve the movement instead of skipping the whole introduction.
     resetSim();syncAudio();if(race.cameraIntroDrawn){race.cameraIntro=Math.max(0,race.cameraIntro-Math.min(.25,dt));if(race.palco3d)race.intro3d=race.cameraIntro;else race.intro3d=0;
-     if(!race.cameraIntro)SND.sfx('count');}else race.cameraIntroDrawn=true;
+     if(!race.cameraIntro)SND.sfx('count');}
    }
    else {
     simDebt=Math.min(.75,simDebt+dt);let count=0;
@@ -2801,6 +2803,7 @@ function frame(t){
     if(t-lastHudAt>=66||lastHudAt===-Infinity){hud();lastHudAt=t;}
    }
    const renderStart=performance.now();render();const renderEnd=performance.now();
+   if(race.cameraIntro>0&&!document.hidden&&innerWidth>=innerHeight&&!race.paused)race.cameraIntroDrawn=true;
    if(activeFrame){ttrSteerUse(raw);recordPerf(perfStats,raw,renderStart-perfStart,renderEnd-renderStart,perfSteps);recordPerf(perfTotal,raw,renderStart-perfStart,renderEnd-renderStart,perfSteps,raw>.035?{raceTime:+race.time.toFixed(3),phase:+(race.player?.p||0).toFixed(5),oilCount:race.oils.length,dpr,focused:document.hasFocus(),visibility:document.visibilityState,lowGraphics:ttrLowGraphics}:null);
     if(t-perfLast>=1000||race.finished){const n=perfStats.frames,latency=perfInputDelay==null?'—':perfInputDelay.toFixed(0)+' ms';perfReport=`${(n/Math.max(.001,perfStats.elapsed)).toFixed(0)} FPS | SIM ${(perfStats.physics/n).toFixed(1)} ms | GFX ${(perfStats.render/n).toFixed(1)} ms\nFrame >40ms: ${perfStats.slow}/${n} | input→sim ${latency} | debito ${Math.round(simDebt*1000)} ms | DPR ${dpr}`;perfStats=emptyPerf();perfLast=t;}}
    else if(race.paused||document.hidden||innerHeight>innerWidth||race.countdown>0){perfStats=emptyPerf();perfLast=t;perfTouchAt=0;}

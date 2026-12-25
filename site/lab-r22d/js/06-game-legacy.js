@@ -345,7 +345,7 @@ function onlineOnMessage(d){if(['joined','resumed'].includes(d.type))r45ApplyOwn
   onlineRttDisplay();$('onlineGameTag').style.display='flex';
   SND.unlock();openCircuitLoading('online');return;
  }
- if(d.type==='all_loaded'&&onlineSession&&d.track===onlineSession.trackId){const wasLoaded=onlineSession.allLoaded;onlineSession.allLoaded=true;if(!wasLoaded&&race?.mode==='online'&&race.countdown>2&&!race.palco)SND.sfx('count');onlineGuestSendInput(true);return;}
+ if(d.type==='all_loaded'&&onlineSession&&d.track===onlineSession.trackId){const wasLoaded=onlineSession.allLoaded;onlineSession.allLoaded=true;if(!wasLoaded&&race?.mode==='online'){if(race.palco&&race.palco.start===null)race.palco.start=performance.now()+PALCO_INTRO*1000;else if(!race.palco&&race.countdown>2)SND.sfx('count');}onlineGuestSendInput(true);return;}
  if(d.type==='snapshot'&&onlineSession&&!onlineSession.host){
   if(!race||race.mode!=='online'){onlinePendingSnapshot=d.state;return;}onlineApplySnapshot(d.state);return;
  }
@@ -1323,7 +1323,7 @@ function initRace(mode){
  if(mode==='elimination'){camX=elimGridCamera.x;camY=elimGridCamera.y;}
  elimCameraId=null;elimFocusWeight=0;elimCandidateId=null;elimCandidateSince=0;hud();
  if(mode==='online'){if(!onlineSession?.host&&onlinePendingSnapshot){onlineApplySnapshot(onlinePendingSnapshot);onlinePendingSnapshot=null;}
-  if(!onlineSession.allLoaded){if(!race.palco&&!race.finished&&race.countdown>0&&!document.hidden&&!matchMedia('(prefers-reduced-motion:reduce)').matches)race.cameraIntroUntil=performance.now()+PALCO_INTRO*1000;cameraNotifyLoaded(race);}
+  if(!onlineSession.allLoaded){if(!race.palco&&!race.finished&&race.countdown>0&&!document.hidden){race.cameraIntroPending=true;race.cameraIntroUntil=0;}cameraNotifyLoaded(race);}
   if(onlineSession.pendingFinish){const d=onlineSession.pendingFinish;onlineSession.pendingFinish=null;onlineOnMessage(d);}}
 }
 // One recovery path for excessive shortcut, tabletop edge and blocked obstacles.
@@ -2115,7 +2115,7 @@ function wireMenu(){
  // 14.15: tolerate a cached pre-14.14 HTML shell; manual acceleration is no longer supported.
  const obsoleteAuto=$('auto');if(obsoleteAuto){const label=obsoleteAuto.closest('label');if(label)label.remove();else obsoleteAuto.remove();}
  document.documentElement.dataset.ttrJsBuild='R43-FINAL-POLISH-LAB-camera70';
- const buildLabel=$('ttrBuildLabel');if(buildLabel)buildLabel.textContent='R43-FINAL-POLISH · ONLINE · CAMERA 70°';
+ const buildLabel=$('ttrBuildLabel');if(buildLabel)buildLabel.textContent=(document.querySelector('meta[name="ttr-build"]')?.content||'R45').replace('-',' · ')+' · ONLINE';
  // A transformed menu creates a non-viewport containing block for fixed dialogs.
  // Move Options to document.body, so the overlay is genuinely viewport-sized on iPhone.
  const settingsDialog=$('retroSettings');if(settingsDialog&&settingsDialog.parentNode!==document.body)document.body.appendChild(settingsDialog);const configDialog=$('raceConfig');if(configDialog&&configDialog.parentNode!==document.body)document.body.appendChild(configDialog);const trackDialog=$('trackSelect');if(trackDialog&&trackDialog.parentNode!==document.body)document.body.appendChild(trackDialog);
@@ -2458,7 +2458,7 @@ function alignLapHud(w){
 }
 function drawStartingLights(ctx,r,w,h,ratio){
  const waiting=r.mode==='online'&&!onlineSession?.allLoaded;
- if(r.countdown>0&&(cameraIntroRemaining(r)>0||(!waiting&&r.intro3d>0)))return;
+ if(r.countdown>0&&(cameraIntroRemaining(r)>0||r.intro3d>0))return;
  const green=!waiting&&r.countdown<=0&&!r.finished&&performance.now()<(r.startGreenUntil||0);
  if(r.paused||r.finished||(!waiting&&!green&&r.countdown<=0))return;
  ctx.save();ctx.setTransform(ratio,0,0,ratio,0,0);
@@ -2491,6 +2491,7 @@ function render(){if(race?.palco3d){if(palcoRender())return;}else if(canvas.styl
  const targetY=pocketCamera?pocketCamera.y:gridLocked?elimGridCamera.y:groupTarget?groupTarget.y:player?player.y+lookY:WORLD_H/2;
  scale=sw<sh?Math.min(.85,Math.max(.60,sh/620)):
    Math.min(.86,Math.max(.59,Math.min(sw/1140,sh/540)));
+ if(race&&race.mode!=='elimination'&&!race.r40Elimination&&sw>=sh)scale*=1.177;
  const cameraYScale=window.TTRCameraLab?.factor||1;if(race?.r40Elimination){const c=race.r40Elimination.camera;scale=Math.min(sw/(2*c.halfW),sh/(2*c.halfH*cameraYScale));}let halfW=sw/(2*scale),halfH=sh/(2*scale*cameraYScale);
   // Progressive catch-up replaces the old instantaneous follow=1 branch.
   const gapToTarget=Math.hypot(targetX-camX,targetY-camY);
@@ -2502,7 +2503,7 @@ function render(){if(race?.palco3d){if(palcoRender())return;}else if(canvas.styl
  camX=halfW>=WORLD_W/2?WORLD_W/2:clamp(camX,halfW-outerView,WORLD_W-halfW+outerView);
  camY=halfH>=WORLD_H/2?WORLD_H/2:clamp(camY,halfH-outerView,WORLD_H-halfH+outerView);
  if(race?.r40Elimination){camX=race.r40Elimination.camera.x;camY=race.r40Elimination.camera.y;}
- const introLeft=race?.countdown>0?Math.max(cameraIntroRemaining(race),race.calmo3d?0:race.intro3d||0):0;
+ const introLeft=race?.countdown>0?Math.max(cameraIntroRemaining(race),race.intro3d||0):0;
  let followCamera=null;if(introLeft>0){followCamera={x:camX,y:camY,zoom:scale};const v=window.TTRGameParts.startCamera(introLeft,sw,sh,WORLD_W,WORLD_H,cameraYScale,camX,camY,scale);camX=v.x;camY=v.y;scale=v.zoom;halfW=sw/(2*scale);halfH=sh/(2*scale*cameraYScale);}
  try{g.setTransform(dpr*scale,0,0,dpr*scale*cameraYScale,dpr*(sw/2-camX*scale),dpr*(sh/2-camY*scale*cameraYScale));
  const viewLeft=Math.max(0,Math.floor(camX-halfW-60)),viewTop=Math.max(0,Math.floor(camY-halfH-60));
@@ -2557,7 +2558,8 @@ function render(){if(race?.palco3d){if(palcoRender())return;}else if(canvas.styl
  for(const c of race.cars){if(!c.eliminated&&!(c.boxTransit>0)&&c.claw>0&&c.clawTarget)drawClawCable(g,visualCar(c),visualCar(c.clawTarget),clock);}
  let impactBudget=(ttrLowGraphics||qualityMode==='low')?5:12;race.effects.forEach(e=>{if(e.kind==='impactBurst'&&impactBudget--<=0)return;if(Math.abs(e.x-camX)<halfW+160&&Math.abs(e.y-camY)<halfH+160)renderEffect(g,e,clamp);});drawStartingLights(g,race,sw,sh,dpr);}else gameObstacles(g);
  if(clock>lastHint&&lastHint!==0){$('hint').classList.remove('show');lastHint=0;}
- }finally{if(followCamera){camX=followCamera.x;camY=followCamera.y;scale=followCamera.zoom;}}
+ }finally{if(followCamera){camX=followCamera.x;camY=followCamera.y;scale=followCamera.zoom;}
+  if(race?.cameraIntroPending){race.cameraIntroPending=false;race.cameraIntroUntil=performance.now()+PALCO_INTRO*1000;cameraNotifyLoaded(race);}}
 }
 // ONLINE IN 3D. On Colazione Turbo, Box di Biliardo and Desk Drift the server races with the rules of the 3D view (race/r45-palco-engine.cjs) when every
 // phone in the room can draw it, and says so with `palco3d` in its start message. The stage is the one of the main page. This side decides nothing: it
@@ -2567,9 +2569,10 @@ const PALCO_V=1,PALCO_INTRO=2.8,PALCO_WORDS={it:'Vista 3D non disponibile: si co
  pt:'Vista 3D indisponível: corrida em 2D'};
 let palcoScript=null,palcoReady=false,palcoLights=null,palcoDesk2D=null,palcoAble=null;
 // In 2D show the overview while joining the existing loading barrier. The server alone starts the countdown.
-function cameraIntroRemaining(r){return !onlineSession?.allLoaded?Math.max(0,((r?.cameraIntroUntil||0)-performance.now())/1000):0;}
+function cameraIntroRemaining(r){return !onlineSession?.allLoaded?(r?.cameraIntroPending?PALCO_INTRO:Math.max(0,((r?.cameraIntroUntil||0)-performance.now())/1000)):0;}
 function cameraNotifyLoaded(r){
  if(!r||race!==r||!onlineSession?.started||onlineSession.allLoaded||r.finished)return;
+ if(r.cameraIntroPending){if(document.hidden){r.cameraIntroPending=false;r.cameraIntroUntil=0;}else return;}
  const left=cameraIntroRemaining(r);if(left>0){if(!r.cameraLoadTimer)r.cameraLoadTimer=setTimeout(()=>{r.cameraLoadTimer=null;cameraNotifyLoaded(r);},Math.ceil(left*1000));return;}
  onlineSend({type:'loaded',track:r.trackId});
 }
@@ -2589,7 +2592,7 @@ function palcoAsk(d){
 function palcoFetch(src,ready){return new Promise((resolve,reject)=>{const s=document.createElement('script'),limit=setTimeout(()=>no('timeout'),20000);
  const no=why=>{clearTimeout(limit);s.remove();reject(Error(src+': '+why));};s.src=src;s.onload=()=>{clearTimeout(limit);resolve(ready());};
  s.onerror=()=>no('error');document.head.append(s);});}
-const palcoLoad=()=>palcoScript??=palcoFetch('../assets/palco3d/palco3d.js?v=rc17-size',()=>window.TTRPalco3D).catch(e=>{palcoScript=null;throw e;});
+const palcoLoad=()=>palcoScript??=palcoFetch('../assets/palco3d/palco3d.js?v=rc18-camera',()=>window.TTRPalco3D).catch(e=>{palcoScript=null;throw e;});
 // Everything the race needs before the start. False: this phone draws the same race in 2D, on the same map.
 async function palcoPrepare(mode,models,step){
  palcoReady=false;if(!palcoWanted(mode)){window.TTRPalco3D?.smonta();return false;}
@@ -2613,7 +2616,8 @@ function palcoAttach(r,mode){
  if(!palcoWanted(mode))return;
  r.regole3d=window.TTRRegole3D.crea(r,props);if(!r.regole3d)return;
  r.palco={time:null,offset:null,start:null,seq:0,waiting:[],near:null,last:{},ahead:[],told:0};r.intro3d=PALCO_INTRO;
- r.calmo3d=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ // The owner explicitly requests this intro; the renderer still suppresses its optional orbit under reduced motion.
+ r.calmo3d=false;
  if(palcoReady&&window.TTRPalco3D?.pronto(r)){r.palco3d=true;r.traccia3d=[];milkCerealSpills.length=0;}else if(isDesk())void palcoDesk2D?.then(palcoIn2D);
 }
 // Without the stage the same race goes on in 2D. The new desk has a 2D drawing of its own.
@@ -2647,7 +2651,8 @@ function palcoCar(c,r,prior,ms){
 // What the race tells: the start, the shortcut, the last lap, the kerbs. Kerbs hit by a rival wait until the rival is drawn there.
 function palcoFollow(state){
  const s=state.r3,q=race.palco,now=performance.now();if(!q||!s||s.v!==PALCO_V)return;
- const end=now+(s.i||0)*1000;q.start=q.start===null?end:Math.min(q.start,end);if(!(state.countdown>0)&&(!state.elimination||state.elimination.phase==='race'))q.offset=state.time-state.tick/60;else if(state.elimination)q.offset=null;
+ // Snapshots arriving while other players load must not consume the shared intro.
+ if(onlineSession?.allLoaded){const end=now+(s.i||0)*1000;q.start=q.start===null?end:Math.min(q.start,end);}else q.start=null;if(!(state.countdown>0)&&(!state.elimination||state.elimination.phase==='race'))q.offset=state.time-state.tick/60;else if(state.elimination)q.offset=null;
  q.opened=s.m??null;q.rain=s.p??null;const ms=state.tick*1000/60,me=race.player.id;
  for(const row of s.k||[]){if(row[0]<=q.seq)continue;q.seq=row[0];if(row[1]===me)palcoKerb(row,true);else q.waiting.push({ms,row});}
  if(s.z&&s.z[0]!==race.regole3d.pizzico?.t){race.regole3d.pizzico={t:s.z[0],x:s.z[1],y:s.z[2]};if(s.z[3]===me)SND.sfx('elastico');}
@@ -2678,8 +2683,8 @@ function palcoFeel(c,dt){
 // Once per frame, after the network code has placed the cars.
 function palcoFrame(dt){
  const r=race,q=r?.palco;if(!q)return;const now=performance.now(),play=onlineTimeline.play;
- r.intro3d=q.start===null?PALCO_INTRO:Math.max(0,(q.start-now)/1000);
- if(q.start!==null&&!(r.intro3d>0)&&!q.begun){q.begun=true;if(r.countdown>0)SND.sfx('count');}
+ r.intro3d=r.countdown<=0?0:!onlineSession?.allLoaded||q.start===null?PALCO_INTRO:Math.max(0,(q.start-now)/1000);
+ if(onlineSession?.allLoaded&&q.start!==null&&!(r.intro3d>0)&&!q.begun){q.begun=true;if(r.countdown>0)SND.sfx('count');}
  if(r.r40Elimination&&(r.countdown>0||r.r40Elimination.phase!=='race'))q.time=r.time;
  else if(q.offset!==null&&play!==null)q.time=Math.max(q.time??0,play/1000+q.offset);
  q.watched=r.r40Elimination?null:window.TTRR33Spectator?.target(r,onlineSession?.grid??onlineSession?.members)||null; // whoever has finished can follow the others
@@ -2705,7 +2710,7 @@ function palcoRender(){
  if(!P?.disegna(q.view,c=>c.netRender||c,1)){race.palco3d=false;leavePalco();palcoIn2D();
   loadPalcoFallbackArt(race);return false;}
  sw=innerWidth;sh=innerHeight;canvas.style.visibility='hidden';const waiting=!onlineSession?.allLoaded;
- if(waiting||!(race.intro3d>0)&&(race.countdown>0||performance.now()<(race.startGreenUntil||0))){
+ if(!(race.intro3d>0)&&(waiting||race.countdown>0||performance.now()<(race.startGreenUntil||0))){
   const h=Math.min(sh,170),ratio=Math.min(2,devicePixelRatio||1),w=Math.ceil(sw*ratio),hh=Math.ceil(h*ratio);
   if(!palcoLights){palcoLights=document.createElement('canvas');palcoLights.id='palcoLuci';canvas.after(palcoLights);
    palcoLights.style.cssText='position:fixed;left:0;top:0;pointer-events:none';}

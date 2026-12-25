@@ -6611,7 +6611,7 @@ assign(t,{aperta:!0,mossa:1,avanzata:0,pano:1,partita:!1,t:0}),t.io=Math.max(0,o
 id:h,modello:c.profile.id,c,rx:c.x/45,rz:c.y/45,ra:c.a,rh:0,vz:0,sh:0,sv:0,prima:{},lungo:(c.length||45)/45,deriva:0,speed:0,sterzo:0})),e.nuova(t,o,l)}
 function a(o,l,c){o!==i&&r(o),t.t+=c,t.partita=o.countdown<=0;let h=o.regole3d,u=o.player;t.primo=Math.max(...o.cars.map(p=>qm.racePosition(p))),t.avanzata=
 Ce((u.done?3:qm.racePosition(u))/3,0,1),t.via=o.intro3d>0?null:o.countdown>0?o.countdown:performance.now()<(o.startGreenUntil||0)?0:null;let d=o.finished||
-u.done&&o.mode!=="elimination"?null:o.intro3d>0&&!o.calmo3d?me((o.intro3d-.15)/2.45):0;d!=null?(t.pano=d,t.fineDa=0):(t.fineDa=(t.fineDa||0)+c,t.pano=me((t.fineDa-.5)/3.2)),t.
+u.done&&o.mode!=="elimination"?null:o.intro3d>0?(window.TTRGameParts?.startCameraWeight?.(o.intro3d)??me((o.intro3d-.20)/2.30)):0;d!=null?(t.pano=d,t.fineDa=0):(t.fineDa=(t.fineDa||0)+c,t.pano=me((t.fineDa-.5)/3.2)),t.
 aperta=h?h.aperto:!0,t.mossa=h?h.mossa==null?null:Ce((o.time-h.mossa)/h.durata,0,1):1,e.quadro(t,o,c),o.cars.forEach((p,m)=>s(t.cars[m],p,l(p),c));
 t.elimVista=o.elimVista3d||null;
 t.fantasma=null;
@@ -7021,7 +7021,7 @@ nuvola(v.rx+Math.cos(_*1.26)*.3,v.rh+.04,v.rz+Math.sin(_*1.26)*.3,Math.cos(_*1.2
 rx,v.rz)&&Math.random()<.5&&r.schizzi(v.rx,.2,v.rz,1,"#d01a34",1.2,4.4),v.sup!==v.supPrima){v.supPrima=v.sup;let _=Gy[v.sup];_&&r.schizzi(v.rx,v.rh+.15,
 v.rz,_[1],_[0],_[2],_[2])}v.sup==="marmellata"&&t>0&&Math.random()<.3&&r.schizzi(v.rx,v.rh+.1,v.rz,1,"#c4142f",2,2.4)}let p=i*.9,m=n.ape;m.position.set(
 sa.x+Math.cos(p)*2.6,4+Math.sin(i*2.3)*.5,sa.z+Math.sin(p)*2),m.rotation.set(0,-Math.atan2(Math.cos(p)*2,-Math.sin(p)*2.6),0),n.ali.forEach((v,x)=>v.rotation.
-x=(x?1:-1)*(.5+.8*Math.sin(i*70)))}};var E0={T:ac,terreno:uo,scena:w0,stato:_0,telecamera:{gradi:48,distanza:26,campo:31},prova:{da:{x:405,y:1170,a:0},stato:{latte:{x:16,z:25.4,a:0,rx:2.2,
+x=(x?1:-1)*(.5+.8*Math.sin(i*70)))}};var E0={T:ac,terreno:uo,scena:w0,stato:_0,telecamera:{gradi:48,distanza:23,campo:28.300286203955547},prova:{da:{x:405,y:1170,a:0},stato:{latte:{x:16,z:25.4,a:0,rx:2.2,
 rz:1.2,i:4,eta:2.6,livello:.8,avviso:2},zucchero:{x:38,z:23,a:0,rx:1.6,rz:.8,i:5,eta:1.6,livello:.5,avviso:1.2},mobili:[],molla:0}}};var qi=globalThis.TTRBoxTrack,Ct=n=>n/45,vo=n=>({x:Ct(n.x),z:Ct(n.y)}),la=Ct(94),Wd=na(qi.anchors.map(([n,e])=>[Ct(n),Ct(e),la])),{P:ca,N:Pr}=Wd,C0=n=>ca[Math.
 round(n*Pr)%Pr],ky=(n,e)=>{let t=1e9;for(let i of ca)t=Math.min(t,(i.x-n)**2+(i.z-e)**2);return Math.sqrt(t)},Xe={x0:Ct(181),x1:Ct(2419),z0:Ct(146),z1:Ct(
 1454)},_n=.95,bn=.7,zi=2.4,vi=4.6,Hn={x0:Xe.x0-_n-zi,x1:Xe.x1+_n+zi,z0:Xe.z0-_n-vi,z1:Xe.z1+_n+zi},Dt=qi.pockets.map(n=>({id:n.id,ruolo:n.role,...vo(n),
@@ -7275,7 +7275,7 @@ let h=c/.86;return n.sotto=c<.2,n.pend=fe(.75,-.2,me(h/.7))*(1-me((h-.74)/.2)),n
 1.25*Math.sin(Math.PI*(c-.18)/.68):0}if(l.k=0,e.boxExitAssist>0&&(n.grazia=0),l.x!=null&&Math.hypot(n.rx-l.x,n.rz-l.z)>1.2){let c=Dt.find(h=>h.ruolo===
 "hazard"&&Math.hypot(h.x-l.x,h.z-l.z)<h.r+.45);c&&(n.tuffo={b:c,x:l.x,z:l.z,a:l.a??n.ra,t:0})}if(l.a=n.ra,n.tuffo){let c=n.tuffo;c.t+=s.dt;let h=c.t/S2;
 if(h>=1)n.tuffo=null;else return n.rx=fe(c.x,c.b.x,me(h*1.6)),n.rz=fe(c.z,c.b.z,me(h*1.6)),n.ra=c.a,n.dentro=n.sotto=!0,n.grazia=0,n.pend=-1.1*h,-2.6*
-h*h}return a+(i?.7*4*r*(1-r):0)}},tg=n=>{let e=n.boxTransit>0?window.TTRBoxRules.cameraPose(n):null;return e?{x:e.x,y:e.y,a:Math.PI,svelta:!0}:n};var ng={T:Wd,terreno:da,scena:q0,stato:eg,mira:tg,telecamera:{gradi:48,distanza:26,campo:31},prova:{da:{x:550,y:1300,a:0},stato:{mobili:[],fiches:[],biglie:[
+h*h}return a+(i?.7*4*r*(1-r):0)}},tg=n=>{let e=n.boxTransit>0?window.TTRBoxRules.cameraPose(n):null;return e?{x:e.x,y:e.y,a:Math.PI,svelta:!0}:n};var ng={T:Wd,terreno:da,scena:q0,stato:eg,mira:tg,telecamera:{gradi:48,distanza:23,campo:28.300286203955547},prova:{da:{x:550,y:1300,a:0},stato:{mobili:[],fiches:[],biglie:[
 {n:9,x:20,z:26,y:0,via:!1}],colpo:.4,dt:.016,tiro:{x:30,z:24.4,a:1.57,eta:.8,colpita:!1}}}};var{track:xi,desk:T2,play:sp}=globalThis.TTRDeskS31,w2=xi.layout,Rt=n=>n/45,Rc=n=>({x:Rt(n.x),z:Rt(n.y)}),Pc=Rt(xi.laneHalf),Ic=Rt(xi.laneHalf+5),op=na(
 xi.anchors.map(([n,e])=>[Rt(n),Rt(e),Pc])),{P:ir,N:er}=op,ig={x1:Rt(xi.world.w),z1:Rt(xi.world.h)},E2=n=>ir[Math.round(n*er)%er],ag=(n,e)=>{let t=1e9;
 for(let i of ir)t=Math.min(t,(i.x-n)**2+(i.z-e)**2);return Math.sqrt(t)},sg=(n,e,t)=>{let i=!1;for(let r=0,a=n.length-1;r<n.length;a=r++){let[s,o]=n[r],
@@ -7710,7 +7710,7 @@ s.ora-(e.tuffo3d??-9)<kg+.2){let m=kg-l;if(h){n.tuffa=!0;let g=n.rz-ye.z,f=ye.me
 (e.id%2?1:-1)*2.6*d*(1-me((d-.86)/.14)),d>=1&&!o.tonfo&&(o.tonfo=!0,n.tonfo=!0),fe(o.h0,Ft+.02,d*d)}if(o.giu=0,o.tonfo=!1,n.appoggiata=n.inAlto=!1,e.onBridge){
 let h=n.rx-ye.x0,u=Math.min(h,ye.lungo-h);return n.appoggiata=!i,n.inAlto=i||u>ye.salita,ys(h)+(i?.5*4*r*(1-r):0)}e.environmentContact==="ink"&&(n.sup=
 "inchiostro");let c=i?0:(e.d4?.z||0)/45;return c>.012&&(n.aria=n.inAlto=!0,n.pend=Ce(e.d4.vz/45*.03,-.16,.16)),Math.max(a,-.4)+(i?.7*4*r*(1-r):c)},suolo(n,e,t,i){
-let r=$n(n,e),a=n-ye.x0;return!t.c.onBridge||i.scatto==null?r:a>ye.salita&&a<ye.lungo-ye.salita&&Math.abs(e-ye.z)<ye.mezza+.1?ye.alto:r}};var Xg={T:op,terreno:$n,scena:Gg,stato:Hg,telecamera:{gradi:48,distanza:26,campo:31},prova:{da:{x:3150,y:900,a:0},stato:{mobili:ws.map((n,e)=>({x:66+e*
+let r=$n(n,e),a=n-ye.x0;return!t.c.onBridge||i.scatto==null?r:a>ye.salita&&a<ye.lungo-ye.salita&&Math.abs(e-ye.z)<ye.mezza+.1?ye.alto:r}};var Xg={T:op,terreno:$n,scena:Gg,stato:Hg,telecamera:{gradi:48,distanza:23,campo:28.300286203955547},prova:{da:{x:3150,y:900,a:0},stato:{mobili:ws.map((n,e)=>({x:66+e*
 2,z:25,a:0})),matite:kc(()=>.5),scatto:.3,crollo:null,pizzico:null,ora:0,viste:0,inchiostro:{x:ye.x0+9,z:24,a:0,rx:2,rz:1,i:4,eta:1.6,livello:.8},palla:{
 x:67,z:19,dx:1,dz:0,eta:3,avviso:2,salto:0,fuori:0}}}};var Ps={"colazione-turbo":E0,"box-di-biliardo":ng,"desk-drift":Xg},Ut=null,No=null,Mi=null,zs=null,ya=null,Is=!1,Kc=0,pn={avvii:0,caricamentoMs:0,tappe:null,
 scorta:0,errore:null,perdite:0},Wg=()=>({quadri:0,secondi:0,lenti:0,lentissimi:0,scala:new Array(12).fill(0),cambi:[],chiamate:0,triangoli:0,disegnoMs:0}),
