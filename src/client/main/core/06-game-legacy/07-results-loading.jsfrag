@@ -24,11 +24,13 @@ function ttrPalcoLoad(){return ttrPalcoScript??=new Promise((resolve,reject)=>{c
 let ttrPalcoStock=null;
 function ttrPalcoWarm(){if(!window.TTRRegole3D||navigator.connection?.saveData)return Promise.resolve();
  return ttrPalcoStock??=ttrPalcoLoad().then(P=>P.scorta([...new Set([profiles[selectedCar]?.id,...profiles.map(p=>p.id)])])).catch(()=>{ttrPalcoStock=null;});}
-// Should the phone take WebGL away halfway, the race on the new desk goes on in 2D: its drawing is fetched along with the stage, and nobody waits for it.
-let ttrDesk2D=null;
-function ttrDesk2DLoad(){if(ttrDesk2D||selectedTrackId!=='desk-drift')return;const s=ttrDesk2D=document.createElement('script');
- s.src='js/16d-desk-drift-s31-2d.js?v=r45crc11';s.onerror=()=>{ttrDesk2D=null;s.remove();};document.head.append(s);}
-async function ttrPalcoPrepare(mode,models,step){ttrPalcoReady=false;if(!ttrVista3DWanted(mode)){window.TTRPalco3D?.smonta();return false;}ttrDesk2DLoad();
+// Should the phone take WebGL away halfway, a race on a map of its own goes on in 2D: that drawing comes along with the stage, and nobody waits for it.
+const TTRDrawn2D={'desk-drift':'16d-desk-drift-s31-2d.js?v=r45crc11','bagno-sprint':'17d-bagno-sprint-g41-2d.js?v=r45crc14'};
+const ttrDrawn2D={};
+function ttrDrawn2DLoad(id){if(ttrDrawn2D[id]||!TTRDrawn2D[id])return;const s=ttrDrawn2D[id]=document.createElement('script');
+ s.src='js/'+TTRDrawn2D[id];s.onerror=()=>{ttrDrawn2D[id]=null;s.remove();};document.head.append(s);}
+async function ttrPalcoPrepare(mode,models,step){
+ ttrPalcoReady=false;if(!ttrVista3DWanted(mode)){window.TTRPalco3D?.smonta();return false;}ttrDrawn2DLoad(selectedTrackId);
  try{return ttrPalcoReady=await (await ttrPalcoLoad()).prepara(selectedTrackId,models,step);}catch(e){console.warn('3D view skipped:',e);return false;}}
 // Seconds of the view from above at the start: lights and countdown wait until the camera has come down to the cars.
 const PALCO_INTRO=2.8;

@@ -14,32 +14,14 @@ const ORLO = 4, INVITO = 11, BASSO = 16, AFFONDA = 1.05, INDIETRO = .022;
 const misure = () => window.TTRCordoli3D['desk-drift'];
 const limita = (v, a, b) => Math.max(a, Math.min(b, v));
 
-/* Due mappe per lo stesso circuito. La S3.1 la usano le gare 3D; 2D, Carriera, prova a tempo e online restano su quella di prima finché non passano al 3D.
- * Il gioco chiede la pista per nome (`window.TTRDeskTrack`), quindi la scelta è una sola, qui, e si rifà ogni volta che si prepara una gara. */
+/* Le due mappe di questo circuito (`mappa` in 70-regole-3d.js): la S3.1 la usano le gare 3D, quella di prima tutte le altre. Mentre si corre in 3D il mondo
+ * in 2D non si disegna: il disegno di prima stenderebbe la strada vecchia sotto gli oggetti nuovi. */
 const VISTE = window.TTRDeskVisuals;
-const VECCHIA = { TTRDeskTrack: window.TTRDeskTrack, TTRR45Desk: window.TTRR45Desk, TTRDeskRules: window.TTRDeskRules, TTRDeskPlay: undefined,
-  TTRDeskVisuals: VISTE };
-// Mentre si corre in 3D il mondo in 2D non si disegna: il disegno di prima stenderebbe la strada vecchia sotto gli oggetti nuovi.
-const NUOVA = { TTRDeskTrack: D, TTRR45Desk: G, TTRDeskRules: DR, TTRDeskPlay: C,
-  TTRDeskVisuals: Object.freeze(Object.create(VISTE || null, { render: { value() {} } })) };
-let spogliata = null;
-const pista = nuova => (nuova ? NUOVA : VECCHIA).TTRDeskTrack;
-function mappa(nuova) {
-  veste(false);
-  Object.assign(window, nuova ? NUOVA : VECCHIA);
-  return pista(nuova);
-}
-/* Se il telefono perde WebGL a metà gara, la stessa gara prosegue in 2D: per quella gara serve il disegno di questa mappa (`16d-desk-drift-s31-2d.js`). */
-function veste(si) {
-  const V = window.TTRDeskS31Veste;
-  if (si && V && !spogliata) {
-    spogliata = Object.fromEntries(Object.keys(V).map(k => [k, window[k]]));
-    Object.assign(window, V);
-  } else if (!si && spogliata) {
-    Object.assign(window, spogliata);
-    spogliata = null;
-  }
-}
+const mappe = { pista: 'TTRDeskTrack', veste: 'TTRDeskS31Veste',
+  prima: { TTRDeskTrack: window.TTRDeskTrack, TTRR45Desk: window.TTRR45Desk, TTRDeskRules: window.TTRDeskRules, TTRDeskPlay: undefined,
+    TTRDeskVisuals: VISTE },
+  poi: { TTRDeskTrack: D, TTRR45Desk: G, TTRDeskRules: DR, TTRDeskPlay: C,
+    TTRDeskVisuals: Object.freeze(Object.create(VISTE || null, { render: { value() {} } })) } };
 
 function dentro(L, x, y) {
   let si = false;
@@ -232,6 +214,7 @@ function eventi(race) {
 
 const solido = { solid: true, scenery: false, interactive: true };
 const circuito = {
+  mappe,
   // Quando il primo del secondo giro è in vista del bivio salta la puntina che tratteneva il righello: l'elastico lo tira e il righello cade sulle rampe.
   // Gli stessi tempi stanno in `palco3d/desk-drift/pista.js` (SCATTO).
   durata: .95, suoni: [[0, 'puntina'], [.12, 'elastico'], [.5, 'righello']], cordolo: ['graffetta', 'graffette'],
@@ -248,6 +231,8 @@ const circuito = {
   pioggia: { da: 1.938, x: 2190, y: 1850, crolla: .55, resta: () => { const [x, y, r] = misure().resta; return { x, y, r }; },
     suoni: [[0, 'graffetta'], [.22, 'graffetta'], [.62, 'barattolo'], [.8, 'matite'], [1.02, 'matite'], [1.3, 'matite'], [1.75, 'matita'],
       [2.2, 'matita']] },
+  // L'elastico teso ributta indietro chi ci finisce contro e resta lì a vibrare.
+  rimbalzo: { forza: 95, suono: 'elastico' },
   oltre: precipita, vuoto: true, ambiente, guida, pilota, quota, urto, fianco,
   // Una macchia d'olio vale per chi sta sullo stesso piano: sul righello o sotto. Dove si passa uno alla volta la porta via il primo che ci scivola:
   // altrimenti chi cade riparte da lì davanti e ci ricasca finché non si asciuga.
@@ -257,5 +242,5 @@ const circuito = {
   traiettoria: { regge: (x, y) => regge(x, y) && !nelLago(x, y), sponda: 30, orlo: 0, ritmo: .98 },
   giro: () => ({ lungo: D.length, punto: D.point, verso: D.tangent, mezza: D.laneHalf }),
 };
-window.TTRScrivania3D = Object.freeze({ circuito, mappa, pista, veste, ambiente, precipita, dove, nelLago, regge, fasi, fianco, urto, guida, pilota, eventi });
+window.TTRScrivania3D = Object.freeze({ circuito, ambiente, precipita, dove, nelLago, regge, fasi, fianco, urto, guida, pilota, eventi });
 })();

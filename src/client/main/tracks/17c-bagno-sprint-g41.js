@@ -1,7 +1,7 @@
 /* Tiny Track Rivals — Bagno Sprint, mappa finale R5-G4.1 (proprietario, 25/12/2026): tracciato, specchio d'acqua, cotton fioc, regole della strada.
  * Dentro le parentesi c'è il testo originale di `TTR-Bagno-Sprint-R5-G4.1.html` del pacchetto «TTR-16-Circuiti-per-Claude-S3_1-Legends-R12», con le
  * righe mandate a capo: le coordinate non si toccano. La usano solo le gare con la vista 3D. In 2D, in Carriera e nelle altre modalità Bagno Sprint
- * resta sulla mappa di prima: qui i nomi globali vengono rimessi a posto, e quale mappa è in campo lo decide `TTRBagno3D.mappa` (`70d-bagno-3d.js`). */
+ * resta sulla mappa di prima: qui i nomi globali vengono rimessi a posto, e quale mappa è in campo lo decide `mappa` in 70-regole-3d.js. */
 (() => {
 const prima = { TTRBathTrack: window.TTRBathTrack, TTRBathRules: window.TTRBathRules };
 

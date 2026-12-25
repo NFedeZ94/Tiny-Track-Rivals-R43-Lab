@@ -66,7 +66,7 @@ function mobile({ W, S, FO, FL, FC, metti }) {
  const m = Arte.mosaico(); m.repeat.set(26, 22); const p = metti(new T.PlaneGeometry(330, 260).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ map: m,
    roughness: .5 }), { ombra: false }); p.position.set(40, SUOLO, 40);
  // tappeto tondo e peloso, e un paio di ciabatte: si vedono nella panoramica
- const f = new Fab, C = [col('#ffd9e2'), col('#ff9fb4')]; for (let k = 0; k < 9; k++) f.da(mat(0, .15, 0), new T.TorusGeometry(1.1 + k * 1.35, .78, 8, 48).rotateX(
+ const f = new Fab, C = [col('#ffd9e2'), col('#ff9fb4')]; for (let k = 0; k < 9; k++) f.da(mat(0, .15, 0), new T.TorusGeometry(1.1 + k * 1.35, .78, 6, 36).rotateX(
    Math.PI / 2).scale(1, .62, 1), C[k % 3 === 2 ? 1 : 0], { ao: .7, su: 1.05 }); f.da(mat(0, .2, 0), palla(1, .5, 1, 18, 8), C[1]);
  const t = metti(f.geo(), new T.MeshStandardMaterial({ vertexColors: true, roughness: 1 }), { ombra: false }); t.position.set(30, SUOLO, 69);
  const c = new Fab, R = col('#38c0b4'); for (const s of [-1, 1]) { const q = mat(s * 2.4, 0, 0, s * .12); c.da(q, solido(tondo(3.4, 8.6, 1.7), .7, .2), scala(R, .7),
@@ -281,9 +281,9 @@ function pianta({ FO, FL }) {
      col('#35b56a'); return scala(c, .68 + .42 * t); }); } });
 }
 
-// --- tre lampade tonde davanti allo specchio: fanno da semaforo
-function lumi({ W, S, FC }) {
- W.semafori = LUMI.map(({ x, z }) => { FC.tornio(mat(x, 0, z), [[0, 0], [.72, 0], [.74, .1], [.34, .2], [.26, .34], [.4, .46], [0, .46]], 28, CROMO, { ao: .75 });
-   const g = new T.Mesh(palla(.72, .72, .72, 24, 16), new T.MeshStandardMaterial({ color: '#fff7e2', emissive: '#ffe2a8', emissiveIntensity: .55, roughness: .3 })); g.position.set(x, 1.1, z); g.castShadow = true; S.add(g); return g; });
+// --- tre lampade tonde davanti allo specchio, sempre accese: il conto alla rovescia lo danno le luci della gara, non gli oggetti
+function lumi({ FC, FN }) {
+ for (const { x, z } of LUMI) { FC.tornio(mat(x, 0, z), [[0, 0], [.72, 0], [.74, .1], [.34, .2], [.26, .34], [.4, .46], [0, .46]], 28, CROMO, { ao: .75 });
+  FN.da(mat(x, 1.1, z), palla(.72, .72, .72, 24, 16), [1.5, 1.36, 1.05]); }
 }
 export { caso, solido, ACCIAIO, BLU, RIVA, lungoSpazzola };

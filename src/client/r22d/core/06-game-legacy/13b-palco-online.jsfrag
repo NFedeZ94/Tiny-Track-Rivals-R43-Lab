@@ -1,15 +1,19 @@
-// ONLINE IN 3D. On Colazione Turbo, Box di Biliardo and Desk Drift the server races with the rules of the 3D view (race/r45-palco-engine.cjs) when every
-// phone in the room can draw it, and says so with `palco3d` in its start message. The stage is the one of the main page. This side decides nothing: it
-// draws the cars where the network code puts them and learns the rest (shortcut, kerbs hit, last lap) from `r3` in every state.
-const PALCO_V=1,PALCO_INTRO=2.8,PALCO_WORDS={it:'Vista 3D non disponibile: si corre in 2D',en:'3D view unavailable: racing in 2D',
+// ONLINE IN 3D. On Colazione Turbo, Box di Biliardo, Desk Drift and Bagno Sprint the server races with the rules of the 3D view
+// (race/r45-palco-engine.cjs) when every phone in the room can draw it, and says so with `palco3d` in its start message. The stage is the one of the main
+// page. This side decides nothing: it draws the cars where the network code puts them and learns the rest (shortcut, kerbs hit, last lap) from `r3` in
+// every state. PALCO_V goes up with every circuit added: a page of the release before would draw the old road under a race on the new one.
+const PALCO_V=2,PALCO_INTRO=2.8,PALCO_WORDS={it:'Vista 3D non disponibile: si corre in 2D',en:'3D view unavailable: racing in 2D',
  es:'Vista 3D no disponible: se corre en 2D',de:'3D-Ansicht nicht verfügbar: Rennen in 2D',fr:'Vue 3D indisponible : course en 2D',
  pt:'Vista 3D indisponível: corrida em 2D'};
-let palcoScript=null,palcoReady=false,palcoLights=null,palcoDesk2D=null,palcoAble=null;
+// The circuits with a map of their own for 3D races have a 2D drawing of it too, for the phones that cannot show the stage.
+const PALCO_2D={'desk-drift':'16d-desk-drift-s31-2d.js?v=r45crc11','bagno-sprint':'17d-bagno-sprint-g41-2d.js?v=r45crc14'};
+const palcoDrawn={};
+let palcoScript=null,palcoReady=false,palcoLights=null,palcoAble=null;
 const palcoWanted=mode=>mode==='online'&&!!onlineSession?.palco3d&&!!window.TTRRegole3D?.supportato(onlineSession.trackId);
 // Asked once, before entering a room: whoever cannot draw it keeps the room on the usual race.
 function palcoCan(){
  if(palcoAble===null)try{const g=document.createElement('canvas').getContext('webgl2');
-  palcoAble=!!g&&g.getParameter(g.MAX_TEXTURE_SIZE)>=4096&&!!window.TTRRegole3D&&!!window.TTRScrivania3D;g?.getExtension('WEBGL_lose_context')?.loseContext();
+  palcoAble=!!g&&g.getParameter(g.MAX_TEXTURE_SIZE)>=4096&&!!window.TTRRegole3D;g?.getExtension('WEBGL_lose_context')?.loseContext();
  }catch(_){palcoAble=false;}
  return palcoAble;
 }
@@ -27,7 +31,7 @@ async function palcoPrepare(mode,models,step){
  palcoReady=false;if(!palcoWanted(mode)){window.TTRPalco3D?.smonta();return false;}
  // Only one stage at a time in the memory of the phone: the one of the page behind goes away.
  try{parent!==window&&parent.TTRPalco3D?.smonta();}catch(_){}
- if(onlineSession.trackId==='desk-drift')palcoDesk2D??=palcoFetch('../js/16d-desk-drift-s31-2d.js?v=r45crc11',()=>true).catch(()=>{palcoDesk2D=null;});
+ const id=onlineSession.trackId;if(PALCO_2D[id])palcoDrawn[id]??=palcoFetch('../js/'+PALCO_2D[id],()=>true).catch(()=>{palcoDrawn[id]=null;});
  try{palcoReady=await (await palcoLoad()).prepara(onlineSession.trackId,models,step);}catch(e){console.warn('3D view skipped:',e);}
  return palcoReady;
 }
@@ -43,10 +47,10 @@ function palcoAttach(r,mode){
  r.regole3d=window.TTRRegole3D.crea(r,props);if(!r.regole3d)return;
  r.palco={time:null,offset:null,start:null,seq:0,waiting:[],near:null,last:{},ahead:[],told:0};r.intro3d=PALCO_INTRO;
  r.calmo3d=matchMedia('(prefers-reduced-motion:reduce)').matches;
- if(palcoReady&&window.TTRPalco3D?.pronto(r)){r.palco3d=true;r.traccia3d=[];milkCerealSpills.length=0;}else if(isDesk())void palcoDesk2D?.then(palcoIn2D);
+ if(palcoReady&&window.TTRPalco3D?.pronto(r)){r.palco3d=true;r.traccia3d=[];milkCerealSpills.length=0;}else void palcoDrawn[r.trackId]?.then(palcoIn2D);
 }
-// Without the stage the same race goes on in 2D. The new desk has a 2D drawing of its own.
-function palcoIn2D(){if(!race?.regole3d||race.palco3d)return;if(race.trackId==='desk-drift')window.TTRScrivania3D.veste(true);palcoRepaint();}
+// Without the stage the same race goes on in 2D.
+function palcoIn2D(){if(!race?.regole3d||race.palco3d)return;window.TTRRegole3D.veste(race.trackId,true);palcoRepaint();}
 // What the server holds solid and the 2D pictures do not have is shown as a plain disc: better a rough shape than a wall nobody sees.
 // The pictures of the desk have every object of the map already.
 function palcoDiscs(ctx,seen){
@@ -66,12 +70,13 @@ function palcoHop(c){
 // What each car tells beyond the usual, in every state.
 function palcoCar(c,r,prior,ms){
  if(!race.regole3d)return;
- c.wasInJam=r.jm>0;c.boxExitAssist=r.ex||0;c.respawnGrace=r.rg||0;c.environmentContact=r.es===1?'milk':r.es===2?'ink':null;c.sugarResidueContact=r.es===3;
+ c.wasInJam=r.jm>0;c.boxExitAssist=r.ex||0;c.respawnGrace=r.rg||0;c.environmentContact={1:'milk',2:'ink',4:'soap'}[r.es]||null;c.sugarResidueContact=r.es===3;
  if(r.tu!==undefined)c.tuffo3d=r.tu;if(r.hz>0)c.netHop={ms,z:r.hz,w:r.hw||0};
  if(c!==race.player||!prior||race.countdown>0)return;
  const was=prior.d4||[],now=r.d4||[];['nastro','gomma','temperino'].forEach((name,i)=>{if((now[i+2]||0)>(was[i+2]||0))SND.sfx(name);});
  if(r.tu!==undefined&&prior.tu===undefined)SND.sfx('tuffo');
- if(race.trackId==='desk-drift'){if((r.se||0)>(prior.se||0))SND.sfx('righelloSu');if((r.sc||0)>(prior.sc||0))SND.sfx('landing');}
+ const on={'desk-drift':'righelloSu','bagno-sprint':'oilSkid'}[race.trackId]; // onto the shortcut and off it: ruler or foam
+ if(on){if((r.se||0)>(prior.se||0))SND.sfx(on);if((r.sc||0)>(prior.sc||0))SND.sfx('landing');}
 }
 // What the race tells: the start, the shortcut, the last lap, the kerbs. Kerbs hit by a rival wait until the rival is drawn there.
 function palcoFollow(state){
@@ -79,7 +84,8 @@ function palcoFollow(state){
  const end=now+(s.i||0)*1000;q.start=q.start===null?end:Math.min(q.start,end);if(!(state.countdown>0))q.offset=state.time-state.tick/60;
  q.opened=s.m??null;q.rain=s.p??null;const ms=state.tick*1000/60,me=race.player.id;
  for(const row of s.k||[]){if(row[0]<=q.seq)continue;q.seq=row[0];if(row[1]===me)palcoKerb(row,true);else q.waiting.push({ms,row});}
- if(s.z&&s.z[0]!==race.regole3d.pizzico?.t){race.regole3d.pizzico={t:s.z[0],x:s.z[1],y:s.z[2]};if(s.z[3]===me)SND.sfx('elastico');}
+ if(s.z&&s.z[0]!==race.regole3d.pizzico?.t){ // somebody has run into what keeps the shortcut shut: rubber band or duck
+  race.regole3d.pizzico={t:s.z[0],x:s.z[1],y:s.z[2]};if(s.z[3]===me)SND.sfx(window.TTRRegole3D.di(race,'rimbalzo').suono);}
  // the oil keeps the moment it was dropped, or it would open again at every state
  for(const o of race.oils){const old=q.oils?.find(p=>p.x===o.x&&p.y===o.y&&p.owner===o.owner);if(old)o.nata3d=old.nata3d;}q.oils=race.oils;
 }

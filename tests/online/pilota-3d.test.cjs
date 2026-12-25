@@ -4,7 +4,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),path=requ
 const root=path.resolve(__dirname,'../..'),at=f=>path.join(root,'build/runtime',f);
 const P=require(at('race/r45-palco-engine.cjs')),{browser}=require(at('race/r45-pageless.cjs')),scripts=P.loadScripts(),DT=1/60;
 const page=()=>{const w=browser({w:926,h:428});Object.assign(w,{TTR_PAGELESS:true,__clock:0,__tick:0,performance:{now:()=>0,mark(){},measure(){}}});for(const s of scripts)s.runInContext(w);return w;};
-const w=page(),K=w.TTRCore,D=w.TTRPilota3D,R=w.TTRRegole3D,LINES=w.TTRTraiettorie3D;w.TTRScrivania3D.mappa(true);
+const w=page(),K=w.TTRCore,D=w.TTRPilota3D,R=w.TTRRegole3D,LINES=w.TTRTraiettorie3D;R.mappa('desk-drift',true);
 const profile=id=>w.TTRBalanceProfiles[id]; // the figures a car has in a race
 function race(trackId,level=1.13,more={}){const r={trackId,mode:'race',time:0,aiFactor:level,cars:[],oils:[],pickups:[],environmentEvents:null,recoveryHistory:[],...more};r.regole3d=R.crea(r,[]);r.regole3d.oggetti=[];return r;}
 // a car on its line at point `i` of the road, already at full speed
@@ -23,10 +23,13 @@ test('every circuit has its own line: as long as the road, between the kerbs, an
   for(const track of P.TRACKS){const S=D.strada(race(track)),L=LINES[track];assert.equal(L?.length,S.N,track);
     assert.ok(L.every((v,i)=>v>=S.da[i]-1&&v<=S.a[i]+1),track+' outside its corridor');assert.ok(L.every((v,i)=>Math.abs(S.linea[i]-v)<1),track);
     assert.ok(S.da.every((v,i)=>v<=S.a[i]));}
+  // the way over the foam has a line of its own; it joins the road before the fork and after the hairpin
+  const short=D.strada(race('bagno-sprint'),true),long=D.strada(race('bagno-sprint')),L=LINES['bagno-sprint:corta'];assert.equal(L?.length,short.N);assert.ok(short.N<long.N-30,'shorter: '+short.N);
+  assert.ok(L.every((v,i)=>v>=short.da[i]-1&&v<=short.a[i]+1));for(let i=0;i<short.N;i++){const p=short.fase[i];if(p>.46&&p<.76)continue;const q=D.trova(long,short.x[i],short.y[i]);assert.ok(q.d<12,`${p} ${q.d}`);}
   const S=D.strada(race('colazione-turbo')),blade=[...S.da].slice(Math.round(.73*S.N),Math.round(.745*S.N));assert.ok(blade.every(v=>v>=30),'at breakfast it crosses the blade, not the jam');
 });
 test('at Hard, alone on the road, it keeps its foot down and stays between the kerbs',()=>{
-  for(const [track,best,least] of [['colazione-turbo',17.4,.93],['box-di-biliardo',22.9,.84],['desk-drift',32.9,.93]]){const {time,slow,out}=lap(track,1.13);
+  for(const [track,best,least] of [['colazione-turbo',17.4,.93],['box-di-biliardo',22.9,.84],['desk-drift',32.9,.93],['bagno-sprint',24.2,.93]]){const {time,slow,out}=lap(track,1.13);
     assert.ok(time&&time<best,`${track} ${time}`);assert.ok(slow>least,`${track}: down to ${(slow*100).toFixed(0)} per cent of its speed`);assert.ok(out<14,`${track}: ${out.toFixed(0)} pixels out`);}
 });
 test('three levels, one way of driving: Medium is slower than Hard, Easy slower still, and no two drivers are the same',()=>{

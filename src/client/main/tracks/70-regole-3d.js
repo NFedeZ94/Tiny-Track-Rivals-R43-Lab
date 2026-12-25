@@ -7,9 +7,9 @@
  *  4. chi riparte a ridosso del traguardo riparte un po' prima, così il giro conta;
  *  5. gli oggetti solidi sono quelli che si vedono in 3D, ponte della colazione compreso: ci si sta sopra finché c'è, di fianco ci si sbatte;
  *  6. chi resta appoggiato a un oggetto fermo viene girato verso il lato libero, invece di restare lì;
- *  7. all'ultimo giro cade qualcosa: mandorle a colazione, una pila di fiches sul biliardo, le matite sulla scrivania. È solo scena: non rallenta nessuno.
- * Le differenze fra un circuito e l'altro stanno in CIRCUITI (la scrivania ha un file suo, `70c-scrivania-3d.js`); pezzi, cancelli e oggetti in
- * `70a-cordoli-*.js`, scritti dagli strumenti del palco. */
+ *  7. all'ultimo giro cade qualcosa: mandorle a colazione, fiches sul biliardo, matite sulla scrivania, perle nel bagno. È solo scena: non rallenta nessuno.
+ * Le differenze fra un circuito e l'altro stanno in CIRCUITI (scrivania e bagno hanno un file loro, `70c-scrivania-3d.js` e `70f-bagno-3d.js`); pezzi,
+ * cancelli e oggetti in `70a-cordoli-*.js`, scritti dagli strumenti del palco. */
 (() => {
 'use strict';
 const VIA = 6, CELLA = 64, RAGGIO = 11, SOGLIA = 50, RINCORSA = 340, SEMPRE = 1e9;
@@ -56,6 +56,7 @@ const CIRCUITI = {
     giro: (B = window.TTRBoxTrack) => ({ lungo: B.length, punto: B.point, verso: B.tangent, mezza: B.laneHalf }),
   },
   'desk-drift': window.TTRScrivania3D?.circuito,
+  'bagno-sprint': window.TTRBagno3D?.circuito,
 };
 // Per trovare in fretta i pezzi vicini a un'auto: una griglia di caselle da 64 pixel, costruita una volta sola.
 function griglia(id, pezzi) {
@@ -66,6 +67,36 @@ function griglia(id, pezzi) {
   }, {});
 }
 const supportato = id => !!(CIRCUITI[id] && window.TTRCordoli3D?.[id]);
+
+/* Due mappe per lo stesso circuito. Quella finale del proprietario la usano le gare 3D; 2D, Carriera e prova a tempo restano su quella di prima finché non
+ * passano al 3D. Il gioco chiede pista e regole per nome (`window.TTRDeskTrack`), quindi la scelta è una sola, qui, e si rifà ogni volta che si prepara una
+ * gara: in campo c'è la mappa nuova solo del circuito che si corre in 3D. Restituisce la pista scelta, null se il circuito ne ha una sola. */
+const pista = (id, nuova) => {
+  const M = CIRCUITI[id]?.mappe;
+  return M ? M[nuova ? 'poi' : 'prima'][M.pista] : null;
+};
+function mappa(id, nuova) {
+  for (const k in CIRCUITI) {
+    const M = CIRCUITI[k]?.mappe;
+    if (!M) continue;
+    veste(k, false);
+    Object.assign(window, nuova && k === id ? M.poi : M.prima);
+  }
+  return pista(id, nuova);
+}
+/* Se il telefono perde WebGL a metà gara la stessa gara prosegue in 2D: per quella gara serve il disegno della mappa nuova, che la pagina scarica insieme
+ * al palco (`16d-desk-drift-s31-2d.js`, `17d-bagno-sprint-g41-2d.js`). */
+const spogliate = {};
+function veste(id, si) {
+  const V = window[CIRCUITI[id]?.mappe?.veste];
+  if (si && V && !spogliate[id]) {
+    spogliate[id] = Object.fromEntries(Object.keys(V).map(k => [k, window[k]]));
+    Object.assign(window, V);
+  } else if (!si && spogliate[id]) {
+    Object.assign(window, spogliate[id]);
+    delete spogliate[id];
+  }
+}
 
 /* Prepara una gara nuova: mette in pista gli oggetti della scena 3D e chiude la scorciatoia. */
 function crea(race, props) {
@@ -88,7 +119,7 @@ function crea(race, props) {
 function passo(race, SND) {
   const R = race.regole3d, C = CIRCUITI[race.trackId];
   C.ogni?.(race, R, SND);
-  if (R.pizzico?.mio) { R.pizzico.mio = false; SND?.sfx('elastico'); }
+  if (R.pizzico?.mio) { R.pizzico.mio = false; SND?.sfx(C.rimbalzo.suono); }
   if (R.pioggia === null && Math.max(...race.cars.map(c => (c.lapsCompleted || 0) + (c.p || 0))) >= C.pioggia.da) piove(R, C, race.time);
   if (R.pioggia !== null) cade(race, R, C.pioggia, SND);
   if (R.mossa === null && C.quando(race)) muove(R, C, race.time);
@@ -256,12 +287,12 @@ function schiva(c, race, s, target, ostacoli = []) {
  * o verso quello scelto da chi guida. Vale per tutti, CPU compresa. */
 const segna = (c, o, race) => {
   c.tocco3d = { x: o.x, y: o.y, t: race.time };
-  // Un elastico teso ributta indietro chi ci finisce contro e resta lì a vibrare.
-  const R = race.regole3d;
-  if (o.type !== 'palco-cancello' || race.trackId !== 'desk-drift' || race.time - (R.pizzico?.t ?? -1) < .15) return;
+  // Quello che chiude la scorciatoia può ributtare indietro chi ci finisce contro: l'elastico della scrivania, la papera del bagno.
+  const R = race.regole3d, B = CIRCUITI[race.trackId].rimbalzo;
+  if (o.type !== 'palco-cancello' || !B || race.time - (R.pizzico?.t ?? -1) < .15) return;
   const dx = c.x - o.x, dy = c.y - o.y, d = Math.hypot(dx, dy) || 1;
-  c.hitVX = (c.hitVX || 0) + dx / d * 95;
-  c.hitVY = (c.hitVY || 0) + dy / d * 95;
+  c.hitVX = (c.hitVX || 0) + dx / d * B.forza;
+  c.hitVY = (c.hitVY || 0) + dy / d * B.forza;
   R.pizzico = { t: race.time, x: o.x, y: o.y, auto: c.id, mio: c === race.player };
 };
 function libera(c, dt, race) {
@@ -362,6 +393,6 @@ const oltre = (c, race) => CIRCUITI[race.trackId].oltre(c);
 const di = (race, nome) => CIRCUITI[race.trackId]?.[nome];
 
 window.TTRRegole3D = Object.freeze({ VIA, RINCORSA, supportato, crea, passo, segui, cordolo, sfiora, rumore, fuori, ripartita, tinte, oltre, di, ponte,
-  tocca: segna, libera, schiva,
+  mappa, pista, veste, tocca: segna, libera, schiva,
   pioggia: id => CIRCUITI[id].pioggia });
 })();

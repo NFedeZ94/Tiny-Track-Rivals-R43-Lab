@@ -34,8 +34,9 @@ const CIRCUITI = [{ id: 'colazione-turbo', file: '70a-cordoli-colazione.js', nom
   altro: { pila: `[${px(B.VASO.x)},${px(B.VASO.z)},${px(B.VASO.r)}]`, resta: `[${px(B.CORICATO.x)},${px(B.CORICATO.z)},${px(B.CORICATO.r)}]`,
     piano: `[${[B.PIANO.x0, B.PIANO.z0, B.PIANO.x1, B.PIANO.z1].map(px).join(',')}]`, acqua: `[${[B.ACQUA.x, B.ACQUA.z, B.ACQUA.r].map(px).join(',')}]`,
     schiuma: `[${[B.CAPI[0], ...B.RIVE, B.CAPI[1]].map(v => +v.toFixed(3)).join(',')}]`, guide: B.SPAZZOLA.stretta,
-    spazzolino: `[${righe(Array.from({ length: 45 }, (_, i) => { const u = i < 23 ? B.lerp(B.SPAZZOLA.entra, .14, i / 22) : B.lerp(.14, 1, (i - 22) / 22);
-      return [Math.round(u * 1000), +(B.mezzaSpazzola(u) * 45).toFixed(1), +(B.altaSpazzola(u) * 45).toFixed(1)]; }))}]` },
+    spazzolino: `[\n  ${righe(Array.from({ length: 53 }, (_, i) => {
+      const u = i < 23 ? B.lerp(B.SPAZZOLA.entra, .14, i / 22) : i < 35 ? B.lerp(.14, .86, (i - 22) / 12) : B.lerp(.86, 1, (i - 34) / 18);
+      return [+(u * 1000).toFixed(1), +(B.mezzaSpazzola(u) * 45).toFixed(1), +(B.altaSpazzola(u) * 45).toFixed(1)]; }))}]` },
   nota: q => `${cento(q, 'sapone')} bolle su cento` }];
 let storto = false;
 for (const { id, file, nome, pezzi, cancello, oggetti, altro, nota } of CIRCUITI) {

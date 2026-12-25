@@ -11,6 +11,13 @@ const clac = (t, v) => [campana(t, 2480, .011, .8 * v), campana(t, 4120, .006, .
 // Metallo sottile che tintinna; legno piccolo che picchia sul legno.
 const tin = (t, v, k = 1) => [campana(t, 3380 * k, .022, .55 * v), campana(t, 5640 * k, .013, .35 * v), campana(t, 7920 * k, .006, .2 * v),
   soffio(t, .002, .45 * v, 3000, 12000)];
+// Una bolla che scoppia: un filo d'aria e una nota brevissima che sale. Vetro: tre armoniche stonate. Una perla dura sulla ceramica.
+const scoppio = (t, v, k = 1) => [campana(t, 880 * k, .009, .7 * v, -.45), campana(t, 1930 * k, .005, .35 * v, -.3),
+  soffio(t, .004, .6 * v, 1600, 9500)];
+const bicchiere = (t, v, k = 1) => [campana(t, 1720 * k, .11, .6 * v), campana(t, 4310 * k, .06, .34 * v), campana(t, 7480 * k, .03, .16 * v),
+  soffio(t, .003, .5 * v, 2500, 12000)];
+const perlina = (t, v, i) => [campana(t, 2050 + i * 7 % 5 * 210, .008, .6 * v), campana(t, 3900 + i * 3 % 4 * 260, .005, .3 * v),
+  soffio(t, .002, .3 * v, 2000, 10000)];
 const legnetto = (t, v, i) => [campana(t, 1180 + i * 7 % 5 * 95, .012, .6 * v), campana(t, 2260 + i * 3 % 4 * 130, .006, .3 * v),
   soffio(t, .003, .4 * v, 1500, 9000)];
 const RICETTE = {
@@ -66,6 +73,27 @@ const RICETTE = {
   matite: { v: .6, colpi: [soffio(0, .5, .5, 220, 1300, 19, .95),
     ...[0, .06, .1, .17, .26, .33, .45, .56, .7].flatMap((t, i) => legnetto(t, .8 - i * .07, i))] },
   matita: { v: .36, colpi: [soffio(0, .3, .4, 220, 1200, 15, .6), ...[0, .09, .2, .34].flatMap((t, i) => legnetto(t, .8 - i * .16, i + 2))] },
+  // Bagno: bolle di sapone che scoppiano sotto le ruote, una sola di striscio, tre o quattro di petto.
+  bolla: { v: .26, colpi: scoppio(0, 1) },
+  bolle: { v: .44, colpi: [0, .032, .071, .118].flatMap((t, i) => scoppio(t, 1 - i * .18, 1 + (i * 7 % 4) * .13)) },
+  // La papera di gomma: l'aria esce dal fischietto, due note che salgono e una che ricade.
+  papera: { v: .7, colpi: [campana(0, 930, .05, .8, -.34), campana(0, 1870, .035, .34, -.34), campana(0, 2800, .02, .16, -.34), soffio(0, .05, .28, 1200, 6500),
+    campana(.115, 760, .055, .62, .3), campana(.115, 1530, .035, .26, .3), soffio(.115, .05, .2, 1000, 5200), campana(0, 150, .03, .4, .5)] },
+  // Il rubinetto: la manopola cigola, poi l'acqua scroscia nel lavabo per quasi tre secondi.
+  rubinetto: { v: .56, colpi: [campana(0, 1240, .05, .28, -.12), campana(.07, 1410, .05, .24, -.12), campana(.02, 410, .02, .4),
+    soffio(.16, 2.6, 1, 420, 5200, 23, 2.8), soffio(.22, 2.4, .7, 140, 900, 9, 2.7),
+    ...Array.from({ length: 16 }, (_, i) => campana(.4 + i * .15, 420 + i * 5 % 7 * 74, .02, .22, -.4))] },
+  // La schiuma che sale: un frizzare fitto che cresce e si spegne.
+  schiuma: { v: .55, colpi: [soffio(0, 1.1, .8, 2600, 11000, 31, 1.35), soffio(.05, .9, .4, 700, 3200, 17, 1.2),
+    ...Array.from({ length: 26 }, (_, i) => scoppio(.04 + i * .047 + i * 13 % 5 * .006, .34, 1 + i * 7 % 6 * .12)).flat()] },
+  // Il barattolo di vetro: prima traballa sul fondo, poi si corica e il tappo salta via.
+  vetro: { v: .5, colpi: [0, .14, .26, .36, .44, .51].flatMap((t, i) => bicchiere(t, .55 + i * .06, 1 + i % 2 * .05)) },
+  vaso: { v: .95, colpi: [...bicchiere(0, 1, .82), ...bicchiere(.13, .5, .86), ...bicchiere(.23, .25, .9), campana(0, 132, .06, .9, .6),
+    soffio(0, .02, .7, 300, 4200), campana(.05, 520, .012, .5), campana(.05, 1180, .007, .3)] },
+  // Le perle da bagno rotolano sulla ceramica e cadono in acqua.
+  perle: { v: .5, colpi: [soffio(0, .5, .35, 900, 4200, 27, .9),
+    ...Array.from({ length: 15 }, (_, i) => perlina(i * .055 + i * 11 % 4 * .009, .8 - i * .035, i)).flat()] },
+  plop: { v: .5, colpi: [0, .16, .29].flatMap((t, i) => [campana(t, 340 + i * 95, .035, .9 - i * .22, -.5), soffio(t, .012, .4 - i * .1, 500, 3600)]) },
 };
 // Un caso tutto suo: un suono non deve mai spostare i numeri casuali della gara.
 const dado = seme => () => { seme = (Math.imul(seme, 1664525) + 1013904223) >>> 0; return seme / 2147483648 - 1; };

@@ -1,6 +1,5 @@
 // Come si vede Bagno Sprint: luce di mattina da una finestra in alto a sinistra, ceramica lucida, acqua chiara. Durante la gara la luce si fa più calda.
 import { costruisci } from './mondo.js'; import { muovi, nuova, onda } from './mosse.js'; import { LIVELLO } from './pista.js';
-const NERO = '#000000';
 export const scena = {
  sfondo: '#17323c', strada: '#7fcdc6', nebbia: { colore: '#1d4650', gara: [46, 120], pano: [110, 300] }, cielo: ['#f4fbff', '#7fb9bd'],
  riflessi: { fondo: '#6f9aa6', luci: [[-7, 7, -4, 5, .3, 4, '#ffffff', 7], [3, 8, -5, 6, .3, 1.2, '#fff6e0', 6], [9, 4, -2, .4, 5, 8, '#cdeeff', 2.4], [0, 3, -10, 18, 4, .4, '#dff6ff', 2.2], [0, 4, 11, 16, 3, .4, '#8fd4d2', .9], [0, -4, 0, 20, .4, 20, '#4f9a9c', .8]] },
@@ -17,8 +16,6 @@ export const scena = {
  nuova(app) { nuova(app.W); },
  anima(W, g, dt, t, app) {
   W.onde.value = t; muovi(W, g, dt, t, app);
-  // le tre lampade fanno da semaforo: rosse una alla volta, poi verdi, poi di nuovo lampade
-  W.semafori.forEach((u, i) => { const c = g.via == null ? null : g.via === 0 ? '#2bd957' : g.via <= 3 - i ? '#ff3a22' : null; u.material.color.set(c || '#fff7e2'); u.material.emissive.set(c || (g.via == null ? '#ffe2a8' : NERO)); u.material.emissiveIntensity = c ? 1.3 : .55; });
   for (const c of g.cars) {
    if (c.tuffa) { c.tuffa = false; onda(W, c.rx, c.rz, .8); onda(W, c.rx, c.rz, 1.3); app.schizzi(c.rx, LIVELLO + .2, c.rz, 28, '#bdf4ff', 3.6, 6.4, 1.1); app.schizzi(c.rx, LIVELLO + .2, c.rz, 12, '#ffffff', 2.6, 5); }
    if (c.tonfo) { c.tonfo = false; for (let i = 0; i < 7; i++) app.nuvola(c.rx + Math.cos(i * .9) * .4, c.rh + .1, c.rz + Math.sin(i * .9) * .4, Math.cos(i * .9) * 2, Math.sin(i * .9) * 2, .2, .5); }

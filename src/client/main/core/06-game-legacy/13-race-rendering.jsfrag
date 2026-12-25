@@ -19,7 +19,7 @@ function drawStartingLights(ctx,r,w,h,ratio){
 function renderPalco3D(){
  const P=window.TTRPalco3D,fail=!P?.disegna(race,visualCar,renderFraction);
  if(fail){race.palco3d=false;race.regole3d=null;leavePalco3D();
-  if(race.trackId==='desk-drift')window.TTRScrivania3D.veste(true);
+  window.TTRRegole3D.veste(race.trackId,true);
   worldInit();void window.TTRAssets.ensureRaceReady(race.cars.map(c=>c.profile.id));
   // On the billiard table the balls already rolling are the ones the race goes on with.
   if(isBox()){const keep=(race.boxBalls||[]).filter(o=>!o.finta);race.boxBalls=keep;

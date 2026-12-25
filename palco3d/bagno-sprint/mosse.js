@@ -31,7 +31,8 @@ class Ponte {
   // le bolle grosse lungo i due orli: ognuna sa a che punto del ponte sta
   this.b = []; for (const r of this.righe) for (const l of [-1, 1]) for (let k = 0; k < 2; k++) { const u = caso(), v = caso(); if (k && u > .55) continue; const q = .13 + u * u * .24, d = r.mezza * (k ? .8 + v * .1 : .93 + v * .16) * l; this.b.push({ t: r.t, x: r.x + r.nx * d + (v - .5) * .3, z: r.z + r.nz * d + (u - .5) * .3,
     q, giu: k ? -.02 : .1 }); }
-  this.bolle = new T.InstancedMesh(new T.SphereGeometry(1, 12, 8), materialeBolle({ velo: .42, pieno: .92, dentro: '#eafdff', orlo: '#4aa9c9' }), this.b.length); this.bolle.frustumCulled = false; this.bolle.renderOrder = 4; S.add(this.bolle); this.fatto = null; this.stendi(() => 1);
+  // si vedono solo dall'alto: mezze sfere
+  this.bolle = new T.InstancedMesh(new T.SphereGeometry(1, 10, 4, 0, TAU, 0, Math.PI / 2), materialeBolle({ velo: .42, pieno: .92, dentro: '#eafdff', orlo: '#4aa9c9' }), this.b.length); this.bolle.frustumCulled = false; this.bolle.renderOrder = 4; S.add(this.bolle); this.fatto = null; this.stendi(() => 1);
  }
  stendi(cresce) {
   const { p, righe } = this; let o = 0; for (const r of righe) { const k = clamp(cresce(r.t), 0, 1.15), alto = altaSchiuma(r.t), sotto = Math.min(alto - .02, Math.max(LIVELLO - .3, conca(r.x, r.z) - .04)), g = Math.min(1, k); TRAVERSI.forEach((v, j) => { const d = v * r.mezza * (k ? .35 + .65 * g : 0);

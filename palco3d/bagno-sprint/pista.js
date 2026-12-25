@@ -20,7 +20,8 @@ export const PIANO = { x0: -8, x1: 88, z0: .5, z1: 53 }, PARETE = PIANO.z0, SUOL
 
 // --- il lavabo: un'ellisse con il labbro rialzato, che si può scavalcare, e una conca dolce che scende verso l'acqua. Le quote sono in unità, 0 = piastrelle.
 export const LAVABO = { x: px(1840), z: px(1545), rx: px(1180), rz: px(805) }, LABBRO = .42, DENTRO = .925;
-export const ACQUA = { ...q(D.pool), r: px(D.pool.rx) }, SCARICO = q(D.drain), RIVA = -1.5, FONDO = -2.8, LIVELLO = -1.54;
+// La riva che si vede sta 14 pixel più in fuori di quella della mappa: si affonda quando l'acqua arriva sotto il centro dell'auto, non appena la si sfiora.
+export const ACQUA = { ...q(D.pool), r: px(D.pool.rx + 14) }, SCARICO = q(D.drain), RIVA = -1.5, FONDO = -2.8, LIVELLO = -1.54;
 export const raggio = (x, z) => Math.hypot((x - LAVABO.x) / LAVABO.rx, (z - LAVABO.z) / LAVABO.rz); // 1 = il bordo di fuori
 // Quanto è lontano dal centro dell'acqua il ciglio interno del labbro, nella direzione (c, s).
 const ciglio = (c, s) => { const a = LAVABO.rx * DENTRO, b = LAVABO.rz * DENTRO, e = LAVABO.z - ACQUA.z, A = (c / a) ** 2 + (s / b) ** 2, B = s * e / b ** 2;
@@ -86,8 +87,9 @@ export function altoTelo(u, v) { // quota del tessuto; `u` lungo la marcia dal c
  const o = fuoriDa(TELO, u, v), g = conca(o.x, o.z); if (u > TELO.lancio) return g + TELO.orlo;
  const k = (u + TELO.l / 2) / (TELO.lancio + TELO.l / 2); return Math.max(g + TELO.orlo, lerp(g + .05, TELO.cima, smooth(k * .5) * 2));
 }
-const cuscino = (o, x, z, sale) => { const { u, v } = locale(o, x, z), m = Math.min(o.l / 2 - Math.abs(u), o.w / 2 - Math.abs(v)); return m > -sale * .3 ?
-  o.h * smooth((m + sale * .3) / sale) : 0; };
+// Una cosa morbida: la ruota comincia a salire un poco prima del bordo (`sale`), così sul bordo è già in cima e non ci entra dentro.
+const cuscino = (o, x, z, sale) => { const { u, v } = locale(o, x, z), m = Math.min(o.l / 2 - Math.abs(u), o.w / 2 - Math.abs(v)); return m > -sale ?
+  o.h * smooth((m + sale) / sale) : 0; };
 const bastoncino = (o, x, z) => { const { u, v } = locale(o, x, z), k = o.l / 2 - Math.abs(u); if (k < 0 || Math.abs(v) > .5) return 0;
   const r = k < o.lunga ? o.testa : o.r; return 2 * r * smooth((r + .3 - Math.abs(v)) / .3); };
 
@@ -111,15 +113,15 @@ export const MANOPOLE = [-1, 1].map(s => ({ x: RUBINETTO.x + s * 3.35, z: RUBINE
 // Fuori dalla strada, spostati quel tanto che basta perché non tocchino il lavabo.
 export const PETTINE = { x: 11.6, z: 47.2, a: -.31, l: 14, w: 3.6 }, DENTIFRICIO = { x: 67, z: 47.6, a: .06, l: 11, w: 4 };
 export const PIANTA = { x: 74.3, z: 9.6, r: 2.7 }, VASO = { x: 62.6, z: 19.4, r: 1.2, h: 3.1, a: 1.92 };
-// La papera: all'inizio sbarra l'imbocco della schiuma, di traverso, un passo dentro l'acqua; poi la corrente la porta a galleggiare dietro il ponte.
-const sbarra = suTaglio(.25);
-export const PAPERA = { lunga: 5.2, larga: 3.4, chiude: { x: sbarra.x, z: sbarra.z, a: sbarra.a - Math.PI / 2 }, riposa: { x: 38.1, z: 24.3, a: .12 } };
+// La papera: all'inizio sbarra l'imbocco della schiuma, di traverso, appoggiata alla riva; poi la corrente la porta a galleggiare dietro il ponte.
+export const PAPERA = { lunga: 5.2, larga: 3.4, chiude: { x: px(2169), z: px(1288), a: 1.71 }, riposa: { x: 38.1, z: 24.3, a: .12 } };
 // Ciò che ferma le auto finché la papera è lì: tre cerchi in fila, larghi come lei.
 export const SBARRA = [-1.5, 0, 1.5].map(u => ({ ...fuoriDa(PAPERA.chiude, u, 0), r: u ? 1.35 : 1.7 }));
 // Dove la schiuma tocca la ceramica c'è dall'inizio; in mezzo, fra questi due punti, all'inizio c'è solo acqua.
-export const RIVE = [.176, .838];
+export const RIVE = (() => { const asciutto = t => { const o = suTaglio(t); return !inAcqua(o.x, o.z, .11); }; let a = .05, b = .95;
+  while (asciutto(a)) a += .001; while (asciutto(b)) b -= .001; return [a, b]; })();
 // Quando il rubinetto si apre: secondi. Il getto, la papera che parte e arriva, la schiuma che comincia a salire; a `durata` il passaggio è aperto (gli
-// stessi tempi in `70d-bagno-3d.js`) e a `finito` il ponte ha raggiunto l'altra riva: corre più svelto di qualunque auto.
+// stessi tempi in `70f-bagno-3d.js`) e a `finito` il ponte ha raggiunto l'altra riva: corre più svelto di qualunque auto.
 export const APRE = { getto: .25, parte: .35, arriva: 1.5, sale: .6, durata: 1.2, finito: 1.8 };
 
 // Gli oggetti della scena che fermano un'auto, in cerchi [x, z, raggio]. Le saponette le ha già il gioco.

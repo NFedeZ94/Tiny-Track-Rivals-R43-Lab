@@ -33,20 +33,20 @@ test('Desk Drift has two maps: the new one is the owner\'s, coordinate by coordi
   assert.deepEqual([...D.movable].map(o=>`${o.type} ${Math.round(o.x)},${Math.round(o.y)}`),['desk-eraser 3510,1293','desk-eraser 1933,938','desk-sharpener 3022,1994','desk-tape 4034,1052']);
   assert.deepEqual([C.wire[0],C.wire.at(-1),C.loop[0]].map(q=>[...q].join()),['3796,1791','3550,1040','2634,540']);
   // as it loads, and after every race in 2D, the game is on the old map; the switch moves track, falls and rules together, there and back
-  const old=W2.TTRDeskTrack,rules=W2.TTRDeskRules;assert.equal(old.world.w,3850);assert.equal(S.pista(false),old);assert.equal(S.pista(true),D);assert.equal(W2.TTRDeskPlay,undefined);
-  assert.equal(S.mappa(true),D);assert.deepEqual([W2.TTRDeskTrack===D,W2.TTRR45Desk===G,W2.TTRDeskRules===S31.rules,W2.TTRDeskPlay===C],[true,true,true,true]);
-  assert.equal(S.mappa(false),old);assert.equal(W2.TTRDeskRules,rules);assert.equal(W2.TTRDeskPlay,undefined);
+  const old=W2.TTRDeskTrack,rules=W2.TTRDeskRules;assert.equal(old.world.w,3850);assert.equal(R.pista('desk-drift',false),old);assert.equal(R.pista('desk-drift',true),D);assert.equal(W2.TTRDeskPlay,undefined);
+  assert.equal(R.mappa('desk-drift',true),D);assert.deepEqual([W2.TTRDeskTrack===D,W2.TTRR45Desk===G,W2.TTRDeskRules===S31.rules,W2.TTRDeskPlay===C],[true,true,true,true]);
+  assert.equal(R.mappa('desk-drift',false),old);assert.equal(W2.TTRDeskRules,rules);assert.equal(W2.TTRDeskPlay,undefined);
   // the page asks for the new map only when the race is going to be seen in 3D
   const F='src/client/main/core/06-game-legacy/',load=read(F+'07-results-loading.jsfrag'),init=read(F+'08-race-initialization-recovery-ai.jsfrag');
   assert.match(load,/selectCircuit\(selectedTrackId,ttrVista3DWanted\(mode\)\)/);assert.match(init,/selectCircuit\(selectedTrackId,ttrPalcoReady&&ttrVista3DWanted\(mode\)\)/);
   assert.match(read(F+'12-showroom-ui-and-camera.jsfrag'),/function selectCircuit\(id,seen3D=false\)/);assert.match(init,/selectCircuit\(pending\.track\)/,'recorded races: old map');
 });
 test('a 3D race does not draw the first map under the new objects; should WebGL go away halfway, the 2D drawing is the one of the new map',()=>{
-  const {w,S}=world(),first=w.TTRDeskVisuals,old={TTRCircuitVisuals:{b:1},TTREnvironmentEvents:{c:1}},dress={TTRDeskVisuals:{},TTRCircuitVisuals:{},TTREnvironmentEvents:{}};
-  Object.assign(w,old);S.mappa(true);const quiet=w.TTRDeskVisuals;quiet.render();assert.equal(first.drawn,0);assert.equal(quiet.stationery(),'first map');
-  S.veste(true);assert.equal(w.TTRDeskVisuals,quiet,'not there yet: nothing changes');
-  w.TTRDeskS31Veste=dress;S.veste(true);S.veste(true);for(const k in dress)assert.equal(w[k],dress[k]);
-  S.mappa(false);assert.equal(w.TTRDeskVisuals,first);for(const k in old)assert.equal(w[k],old[k]);
+  const {w,R}=world(),id='desk-drift',first=w.TTRDeskVisuals,old={TTRCircuitVisuals:{b:1},TTREnvironmentEvents:{c:1}},dress={TTRDeskVisuals:{},TTRCircuitVisuals:{},TTREnvironmentEvents:{}};
+  Object.assign(w,old);R.mappa(id,true);const quiet=w.TTRDeskVisuals;quiet.render();assert.equal(first.drawn,0);assert.equal(quiet.stationery(),'first map');
+  R.veste(id,true);assert.equal(w.TTRDeskVisuals,quiet,'not there yet: nothing changes');
+  w.TTRDeskS31Veste=dress;R.veste(id,true);R.veste(id,true);for(const k in dress)assert.equal(w[k],dress[k]);
+  R.mappa(id,false);assert.equal(w.TTRDeskVisuals,first);for(const k in old)assert.equal(w[k],old[k]);
 });
 test('the desk has the 3D rules; the pen caps, erasers and pencils of the game stay where they are, the painted clips go',()=>{
   assert.equal(R.supportato('desk-drift'),true);

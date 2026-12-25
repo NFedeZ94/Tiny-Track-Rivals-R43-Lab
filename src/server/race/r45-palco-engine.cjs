@@ -1,12 +1,12 @@
 'use strict';
-// GARE ONLINE IN 3D. Colazione Turbo, Box di Biliardo and Desk Drift, raced online with the rules of the 3D view.
+// GARE ONLINE IN 3D. Colazione Turbo, Box di Biliardo, Desk Drift and Bagno Sprint, raced online with the rules of the 3D view.
 // The server runs the very files it sends to the phone (../site), without a page, as it already does to certify Career races: rules, maps and drivers
 // online are therefore those of the race on the phone, from one source. The other circuits, eliminations, events and careers keep `engine.cjs`.
 // Same interface as `engine.cjs`. The state it sends is the usual one plus `r3` (what the stage needs to know) and a few fields on the rows of the cars.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {browser}=require('./r45-pageless.cjs');
 const quicker=require('./r45-rc12-engine-patch.cjs');
-const SITE=path.join(__dirname,'../site'),TRACKS=['colazione-turbo','box-di-biliardo','desk-drift'],VERSION=1,INTRO=2.8;
+const SITE=path.join(__dirname,'../site'),TRACKS=['colazione-turbo','box-di-biliardo','desk-drift','bagno-sprint'],VERSION=2,INTRO=2.8;
 const CORE='06-game-legacy.js',VIEW={w:926,h:428};
 
 // Every change to a file of the site is exact: if the text is not there once and only once, the server says so and races in the usual way.
@@ -54,7 +54,7 @@ function palcoState(){
 // Only what is not zero travels: most cars, most of the time, add nothing.
 function palcoRow(row,c){
  if(c.respawnGrace>0)row.rg=palcoRound(c.respawnGrace);
- const on=c.environmentContact==='milk'?1:c.environmentContact==='ink'?2:c.sugarResidueContact?3:0;if(on)row.es=on;
+ const on=c.environmentContact==='milk'?1:c.environmentContact==='ink'?2:c.environmentContact==='soap'?4:c.sugarResidueContact?3:0;if(on)row.es=on;
  const d=c.d4;if(d){row.d4=[d.cable,d.band,d.tape,d.rubber,d.metal];if(d.z>0)row.hz=palcoRound(d.z,10);if(d.z>0)row.hw=Math.round(d.vz);}
  if(c.tableFalling>0&&c.tuffo3d!=null&&race.time-c.tuffo3d<1.3)row.tu=palcoRound(c.tuffo3d,1000);
 }

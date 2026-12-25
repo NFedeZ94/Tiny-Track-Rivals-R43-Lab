@@ -1,6 +1,6 @@
 // Tele disegnate a mano per il bagno. Nessuna scritta: solo emblemi, trame e riflessi.
 import { tela, caso } from '../motore/fab.js'; import { TAU } from '../motore/forme.js';
-import { PIANO, P, LARGA, LAVABO, ACQUA, CAPI, suTaglio, TAGLIO, D } from './pista.js';
+import { PIANO, P, N, LARGA, LAVABO, ACQUA, CAPI, suTaglio, TAGLIO, D } from './pista.js';
 const cerchio = (x, X, Y, r, f, a = 0, b = TAU) => { x.beginPath(); x.arc(X, Y, r, a, b); if (f) { x.fillStyle = f; x.fill(); } };
 
 // Schiuma fitta: bolle di tutte le misure, ognuna con l'orlo azzurro e due riflessi. Si ripete senza giunte.
@@ -76,8 +76,9 @@ export const velo = () => { const k = 16, W = Math.round((VELO.x1 - VELO.x0) * k
  const conca = new Path2D; conca.ellipse(LAVABO.x, LAVABO.z, LAVABO.rx * .93, LAVABO.rz * .93, 0, 0, TAU); void D;
  // nella conca: azzurro ovunque, poi si toglie la strada
  x.save(); x.clip(conca); x.fillStyle = 'rgba(92,176,214,.66)'; x.fillRect(VELO.x0, VELO.z0, 99, 60); x.globalCompositeOperation = 'destination-out'; for (const [w, a] of [[2.3, .25], [2.1, .35], [1.98, .5], [1.9, .7]]) { x.strokeStyle = `rgba(0,0,0,${a})`; x.lineWidth = LARGA * w; x.stroke(strada); } x.restore();
- // fuori dalla conca: la strada è una fascia più chiara
- x.save(); const fuori = new Path2D; fuori.rect(VELO.x0, VELO.z0, 99, 60); fuori.addPath(conca); x.clip(fuori, 'evenodd'); for (const [w, a] of [[2.24, .06], [2.08, .09], [1.94, .13]]) { x.strokeStyle = `rgba(232,255,250,${a})`; x.lineWidth = LARGA * w; x.stroke(strada); } x.restore();
+ // fuori dalla conca: la strada è una fascia più chiara; sotto lo spazzolino non c'è, perché lì non si passa
+ x.save(); const fuori = new Path2D, aperta = new Path2D, da = Math.ceil(D.brush.end * N) - 8, passi = N - da + Math.floor(D.brush.start * N) + 4;
+ for (let i = 0; i <= passi; i++) { const p = P[(da + i) % N]; if (i) aperta.lineTo(p.x, p.z); else aperta.moveTo(p.x, p.z); } x.lineCap = 'butt'; fuori.rect(VELO.x0, VELO.z0, 99, 60); fuori.addPath(conca); x.clip(fuori, 'evenodd'); for (const [w, a] of [[2.24, .06], [2.08, .09], [1.94, .13]]) { x.strokeStyle = `rgba(232,255,250,${a})`; x.lineWidth = LARGA * w; x.stroke(aperta); } x.restore();
  // la riva: un filo più scuro dove l'acqua tocca la ceramica
  x.strokeStyle = 'rgba(40,130,175,.5)'; x.lineWidth = .16; x.beginPath(); x.arc(ACQUA.x, ACQUA.z, ACQUA.r - .05, 0, TAU); x.stroke();
  // ombra morbida sotto i due capi della schiuma

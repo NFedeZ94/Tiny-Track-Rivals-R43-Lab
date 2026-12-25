@@ -10,8 +10,9 @@ const CORE='src/shared/core/engine+main+r22d/01-core.js',BOX='src/shared/tracks/
   DESK='src/shared/tracks/engine+main+r22d/16-desk-drift-track.js',T3='src/client/main/tracks/';
 function world(){
   const w=vm.createContext({console});w.window=w;
-  for(const f of [CORE,BOX,DESK,'src/shared/tracks/main+r22d/16b-desk-drift-rules.js',...['16c-desk-drift-s31','70a-cordoli-colazione','70a-cordoli-biliardo',
-    '70a-cordoli-scrivania','70b-suoni-3d','70c-scrivania-3d','70-regole-3d'].map(n=>T3+n+'.js')])vm.runInContext(read(f),w,{filename:f});
+  for(const f of [CORE,BOX,DESK,'src/shared/tracks/main+r22d/16b-desk-drift-rules.js','src/shared/tracks/engine+main+r22d/17-bagno-sprint-track.js',
+    'src/shared/core/engine+main+r22d/17b-bagno-sprint-rules.js',...['16c-desk-drift-s31','17c-bagno-sprint-g41','70a-cordoli-colazione','70a-cordoli-biliardo',
+    '70a-cordoli-scrivania','70a-cordoli-bagno','70b-suoni-3d','70c-scrivania-3d','70f-bagno-3d','70-regole-3d'].map(n=>T3+n+'.js')])vm.runInContext(read(f),w,{filename:f});
   return {K:w.TTRCore,B:w.TTRBoxTrack,R:w.TTRRegole3D,S:w.TTRSuoni3D,D:w.TTRCordoli3D['colazione-turbo'],F:w.TTRCordoli3D['box-di-biliardo']};
 }
 const {K,B,R,S,D,F}=world();
@@ -22,15 +23,15 @@ const plain=x=>JSON.parse(JSON.stringify(x));
 // Runs the rules step by step and writes down what is heard and when.
 function open(r,seconds){const heard=[],from=r.time;for(let i=0;i<=seconds*60;i++){r.time=from+i/60;R.passo(r,{sfx:n=>heard.push([n,+(r.time-from).toFixed(2)])});}return heard;}
 
-test('three tracks have the 3D rules, the others are left alone',()=>{
-  for(const id of ['colazione-turbo','box-di-biliardo','desk-drift'])assert.equal(R.supportato(id),true,id);
-  for(const id of ['bagno-sprint','garage-grid','lab-finale'])assert.equal(R.supportato(id),false,id);
-  assert.equal(R.crea({trackId:'bagno-sprint'},[]),null);
+test('four tracks have the 3D rules, the others are left alone',()=>{
+  for(const id of ['colazione-turbo','box-di-biliardo','desk-drift','bagno-sprint'])assert.equal(R.supportato(id),true,id);
+  for(const id of ['garage-grid','giardino-mini-gp','lab-finale'])assert.equal(R.supportato(id),false,id);
+  assert.equal(R.crea({trackId:'garage-grid'},[]),null);
 });
 test('the kerbs of the rule are the ones the scene draws, and the shipped scene comes from these sources',()=>{
   const out=execFileSync(process.execPath,[path.join(root,'palco3d/strumenti/cordoli.mjs'),'--controlla'],{encoding:'utf8'});
   assert.match(out,/cordoli allineati: Colazione Turbo, .* (7[6-9]|8[0-4]) cereali su cento/);assert.match(out,/cordoli allineati: Box di Biliardo, .* (7[8-9]|8[0-2]) fiches su cento/);
-  assert.match(out,/cordoli allineati: Desk Drift, .* (7[8-9]|8[0-2]) graffette su cento/);
+  assert.match(out,/cordoli allineati: Desk Drift, .* (7[8-9]|8[0-2]) graffette su cento/);assert.match(out,/cordoli allineati: Bagno Sprint, .* (7[8-9]|8[0-3]) bolle su cento/);
   const stamp=execFileSync(process.execPath,[path.join(root,'palco3d/strumenti/impronta.mjs')],{encoding:'utf8'}).trim();
   assert.match(stamp,/^[0-9a-f]{64}$/);
   assert.ok(read('assets/main/palco3d/palco3d.js').slice(0,200).includes(stamp),'rebuild: palco3d/strumenti/costruisci.sh');
@@ -280,7 +281,7 @@ test('quick races on the tracks that have it are in 3D, with nothing to choose; 
     return vm.runInNewContext('('+text.slice(a,text.indexOf(';\n',a))+')',s);};
   assert.equal(wanted({})('race'),true);for(const m of ['career','trial','elimination','online'])assert.equal(wanted({})(m),false,m);
   assert.equal(wanted({r28Cup:{}})('race'),false);assert.equal(wanted({r24Training:{}})('race'),false);
-  for(const id of ['box-di-biliardo','desk-drift'])assert.equal(wanted({selectedTrackId:id})('race'),true,id);assert.equal(wanted({selectedTrackId:'bagno-sprint'})('race'),false);
+  for(const id of ['box-di-biliardo','desk-drift','bagno-sprint'])assert.equal(wanted({selectedTrackId:id})('race'),true,id);assert.equal(wanted({selectedTrackId:'garage-grid'})('race'),false);
   assert.equal(wanted({TTRModeConfigs:{race:{vista:'2d'}}})('race'),false,'only tests ask for 2D');
 });
 test('the camera comes all the way down to the cars first; only then the lights and the countdown start',async()=>{

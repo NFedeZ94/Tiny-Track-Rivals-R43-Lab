@@ -25,12 +25,12 @@ float l=smoothstep(.84,.9,dot(r,normalize(vec3(-.45,.72,.5))))+.6*smoothstep(.92
 c=mix(c,vec3(1.7),min(1.,l));a=max(a,min(1.,l)*.95);gl_FragColor=vec4(c,a);}` });
 }
 // Una bolla appoggiata è una cupola. `L` = [x, z, raggio].
-const cupole = L => { const f = new Fab; for (const [x, z, r] of L) f.da(mat(x, 0, z), new T.SphereGeometry(r, 12, 5, 0, TAU, 0, Math.PI / 2).scale(1, .82, 1),
+const cupole = L => { const f = new Fab; for (const [x, z, r] of L) f.da(mat(x, 0, z), new T.SphereGeometry(r, 10, 4, 0, TAU, 0, Math.PI / 2).scale(1, .82, 1),
   [1, 1, 1]); return f.geo(); };
 export const FORME = {
  bolla: () => cupole([[0, 0, .3], [.34, .1, .12]]), bolle: () => cupole([[-.14, 0, .27], [.23, .06, .2], [.05, .29, .1]]),
  grappolo: () => cupole([[-.18, -.05, .23], [.18, -.1, .21], [.02, .21, .18], [.36, .13, .09]]),
- perla: () => { const f = new Fab; f.da(mat(0, .17, 0), palla(.2, .17, .2, 14, 9), [1, 1, 1], { ao: .62, su: 1.12 }); return f.geo(); },
+ perla: () => { const f = new Fab; f.da(mat(0, .17, 0), palla(.2, .17, .2, 10, 7), [1, 1, 1], { ao: .62, su: 1.12 }); return f.geo(); },
 };
 
 // Cotton fioc lungo x, coricato: `m` sta a terra. Lo stelo è arancio, le teste hanno il cotone avvolto.
@@ -44,7 +44,7 @@ export function fioc(F, m, { l, r, testa, lunga }, tinta = col('#ff7a5c')) {
 
 // La papera di gomma: becco verso +x, galleggia con la linea dell'acqua a y = 0. `L` = lunghezza.
 export function papera(L = 5.2) {
- const f = new Fab, k = L / 5.2, m = mat(0, 0, 0, 0, 0, 0, k), G = col('#ffae12'), GS = col('#ef8a08'), A = col('#ff5f1c'), N = col('#14243a');
+ const f = new Fab, k = L / 5.2, m = mat(0, 0, 0, 0, 0, 0, k), G = col('#ffc21c'), GS = col('#f79a0e'), A = col('#ff5f1c'), N = col('#14243a');
  // corpo: un uovo con la coda che si alza e il petto pieno
  const c = palla(2.35, 1.55, 1.72, 36, 24), p = c.attributes.position;
  for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const t = clamp((-x - .7) / 1.65, 0, 1); y += t * t * 1.25; z *= 1 - .5 * t * t;
@@ -69,7 +69,7 @@ export function papera(L = 5.2) {
 }
 
 // Una perla da bagno: una pallina lucida, uguale per tutte. Il colore lo mette chi la posa.
-export const perla = r => palla(r, r, r, 14, 10);
+export const perla = r => palla(r, r, r, 12, 8);
 
 // Barattolo di vetro, coricabile: base in y = 0, asse y. Restituisce { vetro, metallo }: due forme, perché il vetro è trasparente.
 export function barattolo({ r, h }) {

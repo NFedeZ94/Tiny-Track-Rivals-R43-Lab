@@ -2,7 +2,8 @@
 
 /* Tiny Track Rivals — indipendent playable 2.5D HTML Canvas vertical slice. MIT-like original project code. */
 (()=>{'use strict';
-const Base=window.TTRCore,B=window.TTRBoxTrack,BR=window.TTRBoxRules,Desk=window.TTRDeskTrack,Bath=window.TTRBathTrack,Garage=window.TTRGarageTrack,GardenTrack=window.TTRGardenTrack,Market=window.TTRMarketTrack,Sofa=window.TTRSofaTrack,Season=window.TTRSeason;
+const Base=window.TTRCore,B=window.TTRBoxTrack,BR=window.TTRBoxRules,Desk=window.TTRDeskTrack,Garage=window.TTRGarageTrack,GardenTrack=window.TTRGardenTrack,Market=window.TTRMarketTrack,Sofa=window.TTRSofaTrack,Season=window.TTRSeason;
+let Bath=window.TTRBathTrack; // it has two maps: `selectCircuit` puts here the one being raced
 let D=Desk,DR=window.TTRDeskRules;
 let circuitId='colazione-turbo';const isBox=()=>circuitId==='box-di-biliardo',isBath=()=>circuitId==='bagno-sprint',isGarage=()=>circuitId==='garage-grid',isGarden=()=>circuitId==='giardino-mini-gp',isMarket=()=>circuitId==='market-rush',isSofa=()=>circuitId==='sofa-loop',isSeason=()=>!!Season?.has(circuitId),isDesk=()=>isSeason()||isSofa()||circuitId==='desk-drift'||isBath()||isGarage()||isGarden()||isMarket(),isBreakfast=()=>!isBox()&&!isDesk();
 let WORLD_W=Base.WORLD_W,WORLD_H=Base.WORLD_H,TRACK_LENGTH=Base.TRACK_LENGTH,LANE_HALF=Base.LANE_HALF,shortcutFrom=Base.shortcutFrom,shortcutTo=Base.shortcutTo,pickupSegments=Base.pickupSegments,shortcutSamples=Base.shortcutSamples,sectionNames=Base.sectionNames,sectionRanges=Base.sectionRanges;
