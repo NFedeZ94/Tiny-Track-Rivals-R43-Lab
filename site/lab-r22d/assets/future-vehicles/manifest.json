@@ -17,6 +17,155 @@
       "selectable": false,
       "preload": false,
       "model": "trike/trike_3_v5.glb"
+    },
+    {
+      "id": "future-rasante",
+      "displayName": "Rasante 10",
+      "revision": "R12 · Ametista",
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "model": "approved/rossa-r12.glb",
+      "assetStatus": "source-only",
+      "source": "TTR-Vetture-Catalogo-Aggiornato.zip:modelli/rossa/rossa.glb",
+      "approval": "consolidated-source",
+      "runtimeArt": {
+        "outline": "B",
+        "ready": false
+      },
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 98.2711,
+        "width": 98.8739
+      },
+      "reserveId": "rossa",
+      "replacesSourceRevision": "R10",
+      "note": "Same reserve identity; existing R10 raster exports not replaced."
+    },
+    {
+      "id": "future-cuneo-r",
+      "displayName": "Cuneo R",
+      "revision": "R3",
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "model": "approved/cuneo-r-r3.glb",
+      "assetStatus": "source-only",
+      "source": "TTR-Vetture-Catalogo-Aggiornato.zip:modelli/cuneo_gr4/cuneo_gr4.glb",
+      "approval": "selected-rally-source",
+      "runtimeArt": {
+        "outline": "B",
+        "ready": false
+      },
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 96.0,
+        "width": 93.3319
+      },
+      "note": "No assignment to Legends reward or a gameplay ID."
+    },
+    {
+      "id": "future-fiamma-x",
+      "displayName": "Fiamma X",
+      "revision": "R9 · Petrolio Corallo",
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "model": "approved/fiamma-x-r9.glb",
+      "assetStatus": "source-only",
+      "source": "TTR-Vetture-Catalogo-Aggiornato.zip:modelli/fiammav3/fiammav3.glb",
+      "approval": "consolidated-historical-source",
+      "runtimeArt": {
+        "outline": "B",
+        "ready": false
+      },
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 100.0,
+        "width": 98.5996
+      },
+      "note": "This previously consolidated design is retained. The competing Studio design has not been selected for integration."
+    },
+    {
+      "id": "future-cava-max",
+      "displayName": "Cava Max",
+      "revision": "789D Studio R1",
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "model": "approved/cava-max-studio-r1.glb",
+      "assetStatus": "source-only",
+      "source": "Cava-Max-789D-Studio-R1.glb",
+      "approval": "approved-source",
+      "runtimeArt": {
+        "outline": "B",
+        "ready": false
+      },
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 134,
+        "width": 132
+      },
+      "note": "Studio R1 chosen; supersedes the older R6 design for this concept."
+    },
+    {
+      "id": "future-campanella",
+      "displayName": "Campanella",
+      "revision": "R2",
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "model": "approved/campanella-r2.glb",
+      "assetStatus": "source-only",
+      "source": "TTR-Campanella-R2.zip:TTR-Campanella-R2/modelli/campanella.glb",
+      "approval": "approved-source",
+      "runtimeArt": {
+        "outline": "B",
+        "ready": false
+      },
+      "visualProportions": {
+        "scattoLength": 100,
+        "length": 150
+      },
+      "note": "School-bus concept; older Bus Giallo Neo alternative not added as duplicate."
+    },
+    {
+      "id": "future-azzurra-neo",
+      "displayName": "Azzurra Neo",
+      "revision": "R4 · Equilibrio",
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "model": "approved/azzurra-neo-r4.glb",
+      "assetStatus": "source-only",
+      "source": "TTR-Azzurra-Neo-R4-Equilibrio-3D-e-Atlanti.zip:modelli/azzurraneov3.glb",
+      "approval": "selected-source",
+      "runtimeArt": {
+        "outline": "B",
+        "ready": false
+      },
+      "note": "Retained as the selected hybrid design; not the historical Bugatti alternative."
+    },
+    {
+      "id": "future-furgosole",
+      "displayName": "Furgosole",
+      "revision": "Bulli senza tavola",
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "model": "approved/furgosole-senza-tavola.glb",
+      "assetStatus": "source-only",
+      "source": "TTR-Bulli-Senza-Tavola.zip:Bulli-corretto/speciale_bulli/speciale_bulli.glb",
+      "approval": "approved-shape-source",
+      "runtimeArt": {
+        "outline": "B",
+        "ready": false
+      },
+      "note": "The frozen no-surfboard shape; C1 finish not approved, not imported."
     }
   ],
   "sha256": {
@@ -26,6 +175,13 @@
     "trike/trike_3_v5.glb": "83e2276bc7e9fe5075516477ad77d85cd31ba90e30968a69641c4386c7409a43",
     "trike/trike_3_v5_grouped.glb": "eff09c02a8802fdc93f8e3d459c1b9c9197040e6a1905af994bd1f63aff644f6",
     "trike/trike_70.webp": "165735bb05128e92318188cb2c30e841ed6a9e295482c549300fe565aed611a0",
-    "trike/trike_garage80.webp": "b92c68c645ec52b80648f922897128645b986b5077c6375614c5a894b41f40f9"
+    "trike/trike_garage80.webp": "b92c68c645ec52b80648f922897128645b986b5077c6375614c5a894b41f40f9",
+    "approved/rossa-r12.glb": "a24507468a36ec89cc280bc04ca842ed2df89119cd0b33fa0ec23d187c77ab4a",
+    "approved/cuneo-r-r3.glb": "1db7b03cdb2e7f1085fd89b321cbc5f7736447244e9778bee3e4dca9cb890750",
+    "approved/fiamma-x-r9.glb": "f7317c51837b34b02173ad24a01aa83e10ad313ab4b575085cef1052e42f45eb",
+    "approved/cava-max-studio-r1.glb": "7d6a3d452c3e86834e73a882444666c3bf735ec5f6101ee1a1c104c730fd0fe3",
+    "approved/campanella-r2.glb": "619a60ff1d708233732bb5ddd6c58e1f621a4f39b3cb3178b223467504b23273",
+    "approved/azzurra-neo-r4.glb": "5ab04296405f5e2835233a7ac07c3609186e47388de6f4c24253530ffadeaf14",
+    "approved/furgosole-senza-tavola.glb": "dc32f100ac69d51cc2cb489f778f5fb87dfa23ef5ab2ed6102848a0fbdc4af9c"
   }
 }

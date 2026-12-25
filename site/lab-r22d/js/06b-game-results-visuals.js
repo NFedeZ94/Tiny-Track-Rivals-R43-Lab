@@ -70,7 +70,7 @@ function ttrDrawResultThumbnail(canvas,car,TTRShowroomStarts){
  const poster=assets[id+'_presentation'];
  if(poster?.complete&&poster.naturalWidth){source=document.createElement('canvas');source.width=poster.naturalWidth;source.height=poster.naturalHeight;source.getContext('2d').drawImage(poster,0,0);try{ttrTintResultBody(source,car.profile.color,car.variantAccent,id);}catch(_){}const z=Math.min(w/480,h/260);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(source,(w-480*z)/2,(h-260*z)/2,480*z,260*z);return;}
  if(atlas?.complete&&atlas.naturalWidth>=12&&atlas.naturalHeight>=16){
-  const columns=id==='aero'?24:12;
+  const columns=12;
   const sw=Math.floor(atlas.naturalWidth/columns),sh=Math.floor(atlas.naturalHeight/16);
   const frame=TTRShowroomStarts[id]??0;
   source=document.createElement('canvas');source.width=sw;source.height=sh;

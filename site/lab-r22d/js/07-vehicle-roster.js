@@ -29,7 +29,7 @@ function imageFor(id){
    if(rosterImageCache.has(id))return rosterImageCache.get(id);
    try{
      // Use the same first orientation as the garage (Tuono V8 included).
-     const columns=heavy?1:id==='aero'?24:12,rows=heavy?1:16;
+     const columns=heavy?1:12,rows=heavy?1:16;
      const fw=Math.floor(atlas.naturalWidth/columns),fh=Math.floor(atlas.naturalHeight/rows);
      const start=window.TTRVehicleVisuals?.TTRShowroomStarts?.[id]??0;
      const sample=document.createElement('canvas');sample.width=fw;sample.height=fh;

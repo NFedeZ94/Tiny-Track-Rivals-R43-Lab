@@ -6447,7 +6447,7 @@ status}`);return r.arrayBuffer()}).then(Hx);i.catch(()=>Ql.delete(n)),Ql.set(n,i
 32,32,0,32,32,32);e.addColorStop(0,"rgba(255,255,255,1)"),e.addColorStop(.55,"rgba(255,255,255,.85)"),e.addColorStop(1,"rgba(255,255,255,0)"),n.fillStyle=
 e,n.fillRect(0,0,64,64)},{srgb:!1});function Wx(n){n.matAuto??(n.matAuto=[new we({vertexColors:!0,roughness:.22,metalness:.18,envMap:n.S.environment,envMapIntensity:1.15}),
 new we({vertexColors:!0,roughness:.75}),new je({vertexColors:!0})]);for(let e of n.matAuto)Object.assign(e,{stencilWrite:!0,stencilFunc:cm,stencilZPass:om});
-n.contorno??(n.contorno=new yn({side:Ot,stencilWrite:!0,stencilFunc:lm,uniforms:{s:{value:.0016}},vertexShader:"attribute vec3 liscia;uniform float s;\
+n.contorno??(n.contorno=new yn({side:Ot,stencilWrite:!0,stencilFunc:lm,uniforms:{s:{value:.0010181818}},vertexShader:"attribute vec3 liscia;uniform float s;\
 void main(){vec4 q=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*liscia);q.xyz+=n*s*-q.z;q.xyz*=1.-.1/length(q.xyz);gl_Position=proj\
 ectionMatrix*q;}",fragmentShader:"void main(){gl_FragColor=vec4(.009,.011,.03,1.);}"})),n.contornoForte??(n.contornoForte=n.contorno.clone()),n.matSagoma??
 (n.matSagoma=new yn({uniforms:{c:{value:new _e(n.C.scena.freccia||"#5dffd0")}},vertexShader:"void main(){vec4 q=modelViewMatrix*vec4(position,1.);q.xy\
@@ -6534,7 +6534,7 @@ n.mossi.has(e))&&(e.via=!1,e.t=-1,e.volo=null,rs(e));n.mossi.clear()}function jm
 powerPreference:"high-performance"});c.shadowMap.enabled=!0,c.shadowMap.type=Zf,c.shadowMap.autoUpdate=!1,c.outputColorSpace=br,c.info.autoReset=!1;let h=Sm(
 c,n),u=h.S;h.strada=s.strada,s.costruisci(h),h.chiudi();let d=new jl(s.cielo[0],s.cielo[1],1),p=new ql("#ffffff",2),m={lato:25,su:22,giu:20,...s.ombre};
 p.castShadow=!0,p.shadow.mapSize.set(2048,2048),Object.assign(p.shadow.camera,{left:-m.lato,right:m.lato,top:m.su,bottom:-m.giu,near:5,far:m.lontano||
-90}),p.shadow.bias=-6e-4,p.shadow.normalBias=.035,u.add(d,p,p.target);let g=new xn(30,2,1,260),f={soglia:[.72,1.5],bagliore:[.62,.85],esposizione:1.02,
+90}),p.shadow.bias=-6e-4,p.shadow.normalBias=.035,u.add(d,p,p.target);let g=new xn(30,2,1,260),elimCam=new Qa(-1,1,1,-1,.1,260),f={soglia:[.72,1.5],bagliore:[.62,.85],esposizione:1.02,
 vignetta:.62,colore:1,...s.immagine},v=new Be;v.setAttribute("position",new Te([-1,-1,0,3,-1,0,-1,3,0],3));let x=new Qa(-1,1,1,-1,0,1),y=new xe(v);y.frustumCulled=
 !1;let M=(pe,Re)=>new yn({vertexShader:"varying vec2 u;void main(){u=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}",fragmentShader:"varying \
 vec2 u;"+pe,uniforms:Re,depthTest:!1,depthWrite:!1}),b=M("uniform sampler2D t;uniform vec2 p,s;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o\
@@ -6550,8 +6550,7 @@ if(pe===H&&Re===k&&V===q||pe<2||Re<2)return;H=pe,k=Re,q=V,L=Math.min(devicePixel
 setPixelRatio(1),c.setSize(ke,Ze,!1);for(let ve of[D,O,B,U,F])ve?.dispose();D=new Bn(ke,Ze,{type:T.type,samples:V?4:0,stencilBuffer:!0}),c.setRenderTarget(
 D);let be=c.getContext();T.type===_r&&be.checkFramebufferStatus(be.FRAMEBUFFER)!==be.FRAMEBUFFER_COMPLETE&&(T.type=Ai,D.dispose(),D=new Bn(ke,Ze,{samples:V?
 4:0,stencilBuffer:!0}));let Ne=ve=>new Bn(Math.max(8,ke/ve|0),Math.max(8,Ze/ve|0),T);O=Ne(4),B=Ne(4),U=Ne(10),F=Ne(10),g.aspect=pe/Re}let ee=(pe,Re)=>{
-y.material=pe,c.setRenderTarget(Re),c.render(y,x)},Q=[],W=[],te=Bm(h,{quota:n.terreno,tracce:s.tracce}),de=()=>{for(let pe of W)pe.userData.libera();W.
-length=0};async function he(pe){let Re=await Promise.all(pe.map(ke=>oo(ke,t,i)));return de(),Re.forEach((ke,Ze)=>W.push(Um(h,ke,Ze+1))),Q=Re,s.prepara?.(
+y.material=pe,c.setRenderTarget(Re),c.render(y,x)},Q=[],W=[],te=Bm(h,{quota:n.terreno,tracce:s.tracce}),de=()=>{for(let pe of W){for(const m of pe.userData.fantasmaMat||[])m.dispose();pe.userData.libera();}W.length=0};async function he(pe){let Re=await Promise.all(pe.map(ke=>oo(ke,t,i)));return de(),Re.forEach((ke,Ze)=>W.push(Um(h,ke,Ze+1))),Q=Re,s.prepara?.(
 Oe),!0}let R=pe=>pe.forEach((Re,ke)=>Q[ke]&&W[ke]?.userData.vesti(Dm(Q[ke],Re.profile.color,Re.variantAccent,Re.profile.id))),E=new xe(new Zn(.17,.34,
 4),new je({color:new _e(s.freccia||"#5dffd0").multiplyScalar(1.5)}));E.rotation.x=Math.PI,u.add(E);let A=Fm(n.telecamera),P={x:o[0].x,z:o[0].z},I={...s.
 luci[0],da:[...s.luci[0].da]},N=new _e(s.luci[0].colore),w=new _e,G=new _e,Z=new _e(s.cielo[0]),oe=s.cieloSera&&new _e(s.cieloSera),Y=new C,le=new C,se=new C,
@@ -6562,6 +6561,12 @@ A.giu,ce=pe.pano;let Ne=g.aspect,ve=A.gradi*Math.PI/180,Vt=A.distanza,ut=[P.x,Ma
 if(ce>0){let Pt=Ye.angolo+(r?0:Math.sin(Ae*.11)*(Ye.oscilla??.2)),Ma=[Ye.centro[0]+Math.sin(Pt)*Ye.raggio,Ye.quota,Ye.centro[1]+Math.cos(Pt)*Ye.raggio,
 ...Ye.guarda,Ye.campo];for(let sr=0;sr<7;sr++)ut[sr]=fe(ut[sr],Ma[sr],ce)}Oe.vista&&ut.splice(0,7,...Oe.vista),g.position.set(ut[0],ut[1],ut[2]),g.lookAt(
 ut[3],ut[4],ut[5]),g.fov=ut[6],ce>0&&pe.sposta?g.setViewOffset(1e3,1e3/Ne,pe.sposta[0]*ce,pe.sposta[1]/Ne*ce,1e3,1e3/Ne):g.clearViewOffset(),g.updateProjectionMatrix();
+if(pe.elimVista&&ce<=0){
+ let v=pe.elimVista,X=v.x/45,Z=v.y/45,V=Math.asin(Ce(v.yScale,0,1)),H=v.halfH*v.yScale/45;
+ Object.assign(elimCam,{left:-v.halfW/45,right:v.halfW/45,top:H,bottom:-H});
+ elimCam.position.set(X,Math.sin(V)*55,Z+Math.cos(V)*55);elimCam.lookAt(X,0,Z);elimCam.updateProjectionMatrix();
+ P.x=X;P.z=Z;
+}
 let Ht=s.nebbia;u.fog.near=fe(Ht.gara[0],Ht.pano[0],ce),u.fog.far=fe(Ht.gara[1],Ht.pano[1],ce),Ee(pe.avanzata,Re);let nn=p.shadow.camera,J=s.ombre?.pano?
 fe(1,s.ombre.pano,ce):1;nn.k!==J&&(nn.k=J,nn.left=-m.lato*J,nn.right=m.lato*J,nn.top=m.su*J,nn.bottom=-m.giu*J,nn.updateProjectionMatrix()),p.target.position.
 set(fe(P.x,Ye.centro[0],ce),0,fe(P.z-2,Ye.centro[1],ce)),se.set(I.da[0],I.da[1],I.da[2]+2).normalize(),Y.set(0,1,0).cross(se).normalize(),le.copy(se).
@@ -6574,9 +6579,17 @@ J=nn?Am(Ye,Em(Ye,ve.rx,ve.rz,ve.ra,Ht)):{bec:ve.pend||0,rol:ve.piega||0};ve.bec=
 Ce(ve.speed/300,0,1)*.07+(ve.scuote||0),1-Math.exp(-Re*12));let fn=ve.sotto||ve.via?0:Cm(Ye,ve.rx,ve.rh,ve.rz,ve.ra,ve.rol,ve.bec,Ht),Li=ve.su||0;ve.su=
 Re>0?fn>Li?Math.min(fn,Li+9*Re):Math.max(fn,Li-2.4*Re):fn,ut.position.set(ve.rx,ve.rh+ve.su+.014,ve.rz),ut.rotation.set(ve.rol,-ve.ra,ve.bec,"YXZ"),ut.
 visible=!ve.via&&!(ve.grazia>0&&(Ze*12|0)%2),ut.userData.ombra.visible=ve.aTerra&&!ve.cade,ut.userData.sagoma.visible=Vt===pe.io&&!ve.dentro&&!ve.cade&&
-pe.pano<.5}),De(pe,Re,ke),s.anima?.(h,pe,Re,Ze,Oe),h.sponde&&Hm(h,pe,Re,Oe),te.anima(pe,Re,Ze);let be=pe.cars[pe.io];be&&(E.position.set(be.rx,be.rh+1.55+
+pe.pano<.5});
+const fantasma=W[pe.cars.length];
+if(fantasma){
+ const f=pe.fantasma,ud=fantasma.userData;
+ if(!ud.fantasmaMat){ud.fantasmaMat=(Array.isArray(ud.corpo.material)?ud.corpo.material:[ud.corpo.material]).map(m=>{const c=m.clone();Object.assign(c,{transparent:true,opacity:.35,depthWrite:false,stencilWrite:false});return c;});ud.corpo.material=ud.fantasmaMat;for(const part of fantasma.children){part.visible=part===ud.corpo;part.castShadow=false;}ud.corpo.renderOrder=5;ud.corpo.onBeforeRender=()=>{};}
+ fantasma.visible=!!(f&&!f.dentro&&!f.cade&&!f.via);
+ if(fantasma.visible){fantasma.position.set(f.rx,f.rh+.018,f.rz);fantasma.rotation.set(f.piega||0,-f.ra,f.pend||0,"YXZ");}
+}
+De(pe,Re,ke),s.anima?.(h,pe,Re,Ze,Oe),h.sponde&&Hm(h,pe,Re,Oe),te.anima(pe,Re,Ze);let be=pe.cars[pe.io];be&&(E.position.set(be.rx,be.rh+1.55+
 Math.sin(Ze*5)*.08,be.rz),E.rotation.y=Ze*2.4),E.visible=!!be&&pe.pano<.6&&!be.via,c.info.reset(),c.shadowMap.needsUpdate=!0,c.setRenderTarget(D),c.render(
-u,g);let Ne=V?1:0;if(Ne){b.uniforms.t.value=D.texture,b.uniforms.p.value.set(1/D.width,1/D.height),ee(b,O);let ve=(Vt,ut,Ye,Ht)=>{_.uniforms.t.value=Vt.
+u,pe.elimVista&&pe.pano<=0?elimCam:g);let Ne=V?1:0;if(Ne){b.uniforms.t.value=D.texture,b.uniforms.p.value.set(1/D.width,1/D.height),ee(b,O);let ve=(Vt,ut,Ye,Ht)=>{_.uniforms.t.value=Vt.
 texture,_.uniforms.d.value.set(Ye/Vt.width,Ht/Vt.height),ee(_,ut)};ve(O,B,1,0),ve(B,O,0,1),ve(O,U,1.4,0),ve(U,F,0,1),ve(F,U,1.5,0),ve(U,F,0,1.5)}S.uniforms.
 t.value=D.texture,S.uniforms.a.value=O.texture,S.uniforms.b.value=F.texture,S.uniforms.k.value=Ne*.95,ee(S,null)}function Qe(pe){te.azzera(),h.sponde&&
 Wm(h),A.posa(pe),s.nuova?.(Oe),Ee(0,-1)}return{app:Oe,R:c,cam:g,tele:A,corpi:W,schiera:he,vernicia:R,disegna:rt,misura:j,nuovaGara:Qe,get qualita(){return V},
@@ -6587,17 +6600,24 @@ assign(t,{aperta:!0,mossa:1,avanzata:0,pano:1,partita:!1,t:0}),t.io=Math.max(0,o
 id:h,modello:c.profile.id,c,rx:c.x/45,rz:c.y/45,ra:c.a,rh:0,vz:0,sh:0,sv:0,prima:{},lungo:(c.length||45)/45,deriva:0,speed:0,sterzo:0})),e.nuova(t,o,l)}
 function a(o,l,c){o!==i&&r(o),t.t+=c,t.partita=o.countdown<=0;let h=o.regole3d,u=o.player;t.primo=Math.max(...o.cars.map(p=>qm.racePosition(p))),t.avanzata=
 Ce((u.done?3:qm.racePosition(u))/3,0,1),t.via=o.intro3d>0?null:o.countdown>0?o.countdown:performance.now()<(o.startGreenUntil||0)?0:null;let d=o.finished||
-u.done?null:o.intro3d>0&&!o.calmo3d?me((o.intro3d-.15)/2.45):0;d!=null?(t.pano=d,t.fineDa=0):(t.fineDa=(t.fineDa||0)+c,t.pano=me((t.fineDa-.5)/3.2)),t.
-aperta=h?h.aperto:!0,t.mossa=h?h.mossa==null?null:Ce((o.time-h.mossa)/h.durata,0,1):1,e.quadro(t,o,c),o.cars.forEach((p,m)=>s(t.cars[m],p,l(p),c));for(let p of t.
+u.done&&o.mode!=="elimination"?null:o.intro3d>0&&!o.calmo3d?me((o.intro3d-.15)/2.45):0;d!=null?(t.pano=d,t.fineDa=0):(t.fineDa=(t.fineDa||0)+c,t.pano=me((t.fineDa-.5)/3.2)),t.
+aperta=h?h.aperto:!0,t.mossa=h?h.mossa==null?null:Ce((o.time-h.mossa)/h.durata,0,1):1,e.quadro(t,o,c),o.cars.forEach((p,m)=>s(t.cars[m],p,l(p),c));
+t.elimVista=o.elimVista3d||null;
+t.fantasma=null;
+if(o.renderGhost3d){
+ const p={...o.renderGhost3d,id:-1,speed:0,steer:0,profile:o.player.profile},f={id:-1,c:p,prima:{},rh:0,rx:0,rz:0,ra:0,sv:0,sh:0,vz:0};
+ s(f,p,p,0,{...t});t.fantasma=f;
+}
+for(let p of t.
 cars){let m=p.c.claw>0&&p.c.clawTarget;p.preda=m?t.cars[o.cars.indexOf(m)]:null}c>0&&e.mobili?.(t,Math.min(c,.05)),t.olio=o.oils.filter(p=>p.owner!==-1).
 slice(-14).map(p=>(p.nata3d??(p.nata3d=o.time),{x:p.x/45,z:p.y/45,r:p.r/45,fase:p.phase||0,resta:Math.max(0,p.t),eta:o.time-p.nata3d+.02,...e.olio?.(p,
 t)})),t.scatole=o.pickups.map(p=>({x:p.x/45,z:p.y/45,fase:p.phase||0,pronta:!(p.cool>0)})),t.cordoli=h?h.colpi.splice(0):[];for(let p of t.cordoli){let m=t.
-cars[p.auto];m&&!p.struscia&&(m.sv=Math.max(m.sv,1.2+1.1*Ce(p.forza/260,0,1)),m.scossa=.22,m.latoScossa=p.lato)}return t}function s(o,l,c,h){let u=c.x/
+cars[p.auto];m&&!p.struscia&&(m.sv=Math.max(m.sv,1.2+1.1*Ce(p.forza/260,0,1)),m.scossa=.22,m.latoScossa=p.lato)}return t}function s(o,l,c,h,contesto=t){let u=c.x/
 45,d=c.y/45,p=o.prima,m=l.jumpTotal||1.13,g=c.jump>0;Object.assign(o,{rx:u,rz:d,ra:c.a,speed:l.speed,sterzo:l.steer||0,grazia:l.respawnGrace||0,turbo:l.
 boost||0,via:!!l.eliminated,aria:g,inAlto:g,cade:!1,dentro:!1,sotto:!1,appoggiata:!1,lama:!1,pend:null,piega:0});let f=-Math.sin(l.a)*(l.skidVX||0)+Math.
 cos(l.a)*(l.skidVY||0);o.vxu=(Math.cos(l.a)*l.speed+(l.hitVX||0)+(l.skidVX||0))/45,o.vzu=(Math.sin(l.a)*l.speed+(l.hitVY||0)+(l.skidVY||0))/45,o.deriva=
 Math.abs(Math.atan2(f,Math.max(60,Math.abs(l.speed))));let v=n.terreno(u,d),x={vola:g,tot:m,u:g?Ce(1-c.jump/m,0,1):0,terra:v};o.volo=x.u,o.durataVolo=
-m;let y=e.quota(o,l,c,x,t),M=!g&&!o.inAlto&&!o.cade&&!o.dentro,b=Math.hypot(u-(p.x??u),d-(p.z??d))>1.5;p.x=u,p.z=d,M&&p.libera&&!b&&y<o.rh-o.sh-.001?(o.
+m;let y=e.quota(o,l,c,x,contesto),M=!g&&!o.inAlto&&!o.cade&&!o.dentro,b=Math.hypot(u-(p.x??u),d-(p.z??d))>1.5;p.x=u,p.z=d,M&&p.libera&&!b&&y<o.rh-o.sh-.001?(o.
 giu=(o.giu||0)+ui*h,y=Math.max(y,o.rh-o.sh-o.giu*h)):o.giu=0,p.libera=M,o.sv-=20*h,o.sh=Math.max(0,o.sh+o.sv*h),o.sh<=0&&(o.sv=Math.max(0,o.sv)),M&&(y+=
 o.sh),o.scossa=Math.max(0,(o.scossa||0)-h),o.scuote=o.scossa>0?Math.sin(t.t*46)*.13*o.scossa/.22:0;let _=h>0?Ce((y-o.rh)/h,-9,9):0;o.vz=fe(o.vz,_,.4),
 o.aTerra=M,o.pend??(o.pend=g?o.vz>0?Math.min(.34,o.vz*.05):Math.max(-.24,o.vz*.045)*me((y-v-.12)/.9):0),o.atterra=p.aria&&!o.aria,o.rh=y,p.lama=o.lama,
@@ -6967,8 +6987,8 @@ sole:3.5,colore:"#ffdfb8",da:[-27,31,-30],ambiente:.25,alba:.35},{cielo:.98,sole
 colore:"#fff6e6",da:[-3,42,-20],ambiente:.27,alba:0}],pano:{largo:{centro:[24.9,16],raggio:46,quota:36,angolo:.1,oscilla:.12,guarda:[24.4,0,14.6],campo:40}},
 costruisci:S0,tracce:{opaco:.34,colore:n=>{let e=Fy[n.sup];e&&([n.tintaS,n.sporca]=e);let t=n.sporca||0;return n.sporca=Math.max(0,t-.05),t>0?n.tintaS:
 n.deriva>.12&&n.speed>90?"#4a3430":null}},accendi(n,e){n.luci.cielo.color.set("#ffffff").lerp(By.set("#ffb98a"),e.alba*.75).multiplyScalar(1.15-e.alba*
-.3)},prepara(n){let[e]=n.W.matAuto;e.color.setScalar(.88),e.envMapIntensity=.55,e.roughness=.34,n.W.contorno.uniforms.s.value=.0021,n.W.contornoForte.
-uniforms.s.value=.0034},nuova(n){n.W.panePrima=n.W.apertaPrima=void 0},anima(n,e,t,i,r){var g,f;for(let v of n.vapore){let x=(v.f+i*.11)%1,y=v.f*9;v.s.
+.3)},prepara(n){let[e]=n.W.matAuto;e.color.setScalar(.88),e.envMapIntensity=.55,e.roughness=.34,n.W.contorno.uniforms.s.value=.0013363636,n.W.contornoForte.
+uniforms.s.value=.0021636364},nuova(n){n.W.panePrima=n.W.apertaPrima=void 0},anima(n,e,t,i,r){var g,f;for(let v of n.vapore){let x=(v.f+i*.11)%1,y=v.f*9;v.s.
 position.set(v.x+Math.sin(y+x*4)*(.5+x*.9)*v.k,v.y+x*6.5*v.k,v.z+Math.cos(y*1.7+x*3)*.7*v.k),v.s.scale.setScalar((1.6+x*3.4)*v.k),v.s.material.opacity=
 .26*Math.sin(Math.PI*x)}d0(n,e,i,r);let{volo:a,altra:s,inizio:o,fine:l}=n.pane,c=e.mossa??0,h=me(c),u=Cn.h-.45;if(a.position.lerpVectors(o.p,l.p,h),a.
 position.y+=Math.sin(Math.PI*c)*3.4,a.quaternion.slerpQuaternions(o.q,l.q,h),c>0&&c<1&&a.quaternion.multiply(Uy.setFromAxisAngle(T0.set(1,0,0),-Math.PI*
@@ -7196,7 +7216,7 @@ colore:1.14},ombre:{lato:24,su:22,giu:22,lontano:140,pano:1.45},freccia:"#ffe14a
 {cielo:.8,sole:3.1,colore:"#ffdcae",da:[-6,42,-19],ambiente:.36},{cielo:.78,sole:3,colore:"#ffd6b4",da:[4,42,-19],ambiente:.38},{cielo:.78,sole:3,colore:"\
 #ffcfb8",da:[12,40,-17],ambiente:.4}],pano:{largo:{centro:[28.9,18.5],raggio:47,quota:37,angolo:.1,oscilla:.12,guarda:[28.6,0,16.4],campo:42}},costruisci:j0,
 tracce:{opaco:.4,colore:n=>n.deriva>.12&&n.speed>90&&!n.dentro?"#0f4538":null},prepara(n){let[e]=n.W.matAuto;e.color.setScalar(.94),e.envMapIntensity=
-.6,e.roughness=.32,n.W.contorno.uniforms.s.value=.0021,n.W.contornoForte.uniforms.s.value=.0034},nuova(n){G0(n.W)},anima(n,e,t,i,r){F0(n,e,t,i,r),n.lampade.
+.6,e.roughness=.32,n.W.contorno.uniforms.s.value=.0013363636,n.W.contornoForte.uniforms.s.value=.0021636364},nuova(n){G0(n.W)},anima(n,e,t,i,r){F0(n,e,t,i,r),n.lampade.
 visible=e.pano>.02;for(let a of e.cars)a.esce?(a.esce=!1,r.schizzi(Zi.x,.3,Zi.z,18,"#7fe6ff",3,6,1.4)):a.dentro&&!a.via&&a.speed>600&&t>0&&Math.random()<
 .5&&r.schizzi(a.rx+.5,.4,Kn.z,1,"#ffd98a",1,1.6,1.3)}};var In=Pn.r,_o=Pn.spessa,wc=1.32,fa=Math.PI/2,Y0=n=>Array.from({length:Pn.quante},(e,t)=>({i:t,x0:Pn.x+(n()-.5)*.08,z0:Pn.z+(n()-.5)*.08,alto:_o*(t+.5),
 sorte:n(),sbanda:n()-.5,giro:n()*6.3,asse:wc-fa,tilt:0,vt:0,x:0,y:0,z:0,vx:0,vy:0,vz:0,r:In*.9,fase:"pila",t:0}));function g2(n,e){let t=da(n.x,n.z);for(let i of e)
@@ -7655,7 +7675,7 @@ opaco:.36,colore:n=>{if(n.sup==="inchiostro"&&(n.sporca=1.8),n.c?.onBridge)retur
 b8":n.deriva>.12&&n.speed>90?"#4a2c1a":null}},accendi(n,e){let t=e.sera;n.sottoTasti.opacity=.85*t,n.sottoAlone.opacity=.3*t,n.lampadina.color.setRGB(
 fe(.7,3.2,t),fe(.6,2.6,t),fe(.46,1.6,t)),n.paralume.color.setRGB(fe(.2,1.5,t),fe(.15,1.05,t),fe(.1,.56,t)),n.cono.opacity=.2*t,n.pozza.opacity=.26*t,n.
 schermo.color.setScalar(fe(.62,1.15,t)),n.pavimento.color.setScalar(fe(.62,.34,t))},prepara(n){let[e]=n.W.matAuto;e.color.setScalar(.9),e.envMapIntensity=
-.55,e.roughness=.33,n.W.contorno.uniforms.s.value=.0021,n.W.contornoForte.uniforms.s.value=.0034},nuova(n){Lg(n.W)},anima(n,e,t,i,r){n.onde.value=i,zg(
+.55,e.roughness=.33,n.W.contorno.uniforms.s.value=.0013363636,n.W.contornoForte.uniforms.s.value=.0021636364},nuova(n){Lg(n.W)},anima(n,e,t,i,r){n.onde.value=i,zg(
 n,e,t,i,r);let a=16+4.5*e.avanzata,[s,o,l]=n.lancette;s.rotation.z=-a/12*Math.PI*2,o.rotation.z=-(a%1)*Math.PI*2,l.rotation.z=-Math.floor(i)/60*Math.PI*
 2;let c=Math.sin(i*1.5);n.gatto.scale.set(1.15+.012*c,1.15+.035*c,1.15+.012*c);for(let h of n.vapore){let u=(h.f+i*.13)%1,d=h.f*9;h.s.position.set(Ss.
 x+Math.sin(d+u*4)*(.3+u*.6),2.4+u*4.6,Ss.z+Math.cos(d*1.7+u*3)*.4),h.s.scale.setScalar(1+u*2.2),h.s.material.opacity=.22*Math.sin(Math.PI*u)}for(let h of e.

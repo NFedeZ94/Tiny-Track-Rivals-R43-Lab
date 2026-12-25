@@ -24,6 +24,8 @@ const origin=Object.freeze({bottone:'icone_13',rovente:'icone_36',bolla:'icone_0
  trike3:'veh_legends_08_trike_3',scheggia:'veh_legends_01_mini_s',rossa:'copertina_rossa_r10'});
 window.TTRVehicleReserve26=Object.freeze({
  ids:Object.freeze(Object.keys(showroom)),enabled:false,names,origin,showroom,
+ // Catalog of approved source models, available on demand only; no new runtime IDs.
+ sourceCatalogue:'lab-r22d/assets/future-vehicles/manifest.json',
  poster:id=>'assets/showroom-r15i/'+id+'.png?v=r26'
 });
 })();

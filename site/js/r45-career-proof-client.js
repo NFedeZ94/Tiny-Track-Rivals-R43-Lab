@@ -69,7 +69,7 @@
   const same=x=>x.state==='pending'&&x.pilot===t.pilot&&x.index===index&&x.boss===boss&&(x.car===t.car||STARTERS.includes(x.car));
   current=kept.find(x=>same(x)&&medals.every(k=>x.medals.includes(k))&&(x.final||!final));
   if(!current){
-   const entry=current={id:t.id,version:2,pilot:t.pilot,device:t.device,index,boss,car:t.car,view:t.view,grid:t.grid,medals,final,runs,ticks,marks,
+   const entry=current={id:t.id,version:2,pilot:t.pilot,device:t.device,index,boss,car:t.car,view:t.view,grid:t.grid,...(t.scene?{scene:t.scene}:{}),medals,final,runs,ticks,marks,
     state:'pending',created:Date.now()};
    kept.push(entry);await write(entry);
   }
@@ -90,7 +90,7 @@
    for(let x=p&&next(tried);x&&session()===p.raw;x=next(tried)){
     tried.add(x);const cloud=api();let r=await cloud.call('career/proof/status',{id:x.id});
     if(r.status==='missing'){sentAt=Date.now();r=await cloud.call('career/proof/submit',{version:2,id:x.id,index:x.index,boss:x.boss,car:x.car,
-     view:x.view,grid:x.grid,device:x.device,trace:x.runs});}
+     view:x.view,grid:x.grid,device:x.device,...(x.scene?{scene:x.scene}:{}),trace:x.runs});}
     if(session()!==p.raw)break;
     if(r.state)await adopt(p.id,p.raw,r.state);
     if(['verified','already_certified'].includes(r.status)){x.state='online';await drop(x);}

@@ -105,6 +105,15 @@ function segui(race, mossa, pioggia, SND) {
   if (R.mossa !== null) apre(race, R, C, SND);
 }
 const ancora = (suoni, da, ora) => suoni.filter(([t]) => da + t > ora - .5);
+// Career medals include taking a shortcut on all three laps. On Career the route is
+// available from the first lap, as in the original 2D Career; only the scenery changes.
+function apriCarriera(race) {
+  const R=race.regole3d,C=CIRCUITI[race.trackId];
+  if(!R||!C)return;
+  R.mossa=-10;R.suoni=[];
+  apre(race,R,C,null);
+}
+
 function piove(R, C, da, ora = da) { R.pioggia = da; R.tonfi = ancora(C.pioggia.suoni, da, ora); }
 function muove(R, C, da, ora = da) { R.mossa = da; R.suoni = ancora(C.suoni, da, ora); }
 function apre(race, R, C, SND) {
@@ -361,7 +370,7 @@ const oltre = (c, race) => CIRCUITI[race.trackId].oltre(c);
  * è sul righello, su quale piano sta una macchia d'olio. Per gli altri circuiti risponde il gioco. */
 const di = (race, nome) => CIRCUITI[race.trackId]?.[nome];
 
-window.TTRRegole3D = Object.freeze({ VIA, RINCORSA, supportato, crea, passo, segui, cordolo, sfiora, rumore, fuori, ripartita, tinte, oltre, di, ponte,
+window.TTRRegole3D = Object.freeze({ VIA, RINCORSA, supportato, crea, apriCarriera, passo, segui, cordolo, sfiora, rumore, fuori, ripartita, tinte, oltre, di, ponte,
   tocca: segna, libera, schiva,
   pioggia: id => CIRCUITI[id].pioggia });
 })();

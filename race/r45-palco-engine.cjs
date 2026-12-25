@@ -19,9 +19,6 @@ const EDITS={
  '07d-race-safety-logic.js':[['c.lapsCompleted=safe.laps??c.lapsCompleted;',
   'c.lapsCompleted=safe.laps??c.lapsCompleted;if(c.r16LapCrossings)c.r16LapCrossings.length=Math.min(c.r16LapCrossings.length,c.lapsCompleted);']],
  [CORE]:[
-  // the race with the 3D rules, on the 3D map, whatever this machine could draw
-  ['selectCircuit(selectedTrackId,ttrPalcoReady&&ttrVista3DWanted(mode));','selectCircuit(selectedTrackId,true);'],
-  [' ttrPalcoAttach(race,mode);',` race.regole3d=window.TTRRegole3D.crea(race,props);race.intro3d=${INTRO};`],
   // the server is the host: it moves the race on, reads the commands of the phones and never draws or sends anything by itself
   ["if(race.mode==='online')return;if(race.paused","if(race.paused"],
   ['function inputForBase(c){const kept=','function inputForBase(c){if(onlineSession?.members[c.id])return onlineHostInput(c);const kept='],
@@ -67,7 +64,7 @@ window.__TTRServer=Object.freeze({
   onlineSession.r16Reserved=onlineSession.members.slice();onlineSession.grid=onlineSession.members.slice();onlineSession.gridSlots=config.gridSlots;
   // The page is born on Colazione Turbo and would take it for ready: here nobody has put its objects on the table yet (knife, ramp).
   preparedCircuitId=null;
-  onlineRemoteInputs={};selectedTrackId=config.track;initRaceR39Base('online');
+  onlineRemoteInputs={};selectedTrackId=config.track;initRaceR39Base('online','palco-r4');race.intro3d=${INTRO};
   if(!race?.regole3d)throw Error('No 3D rules for '+config.track);
   race.seasonAuthoritative=true;race.aiFactor=({easy:.8,medium:1,hard:1.2})[config.cpuDifficulty]??1.2;
   if(config.members.some(m=>!profiles[m.car]||race.cars[m.slot]?.profile.id!==profiles[m.car].id))throw Error('Invalid profile');

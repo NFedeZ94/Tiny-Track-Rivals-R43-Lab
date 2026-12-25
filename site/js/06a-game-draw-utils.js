@@ -72,6 +72,14 @@ function drawRamp(ctx,o){
  ctx.beginPath();ctx.moveTo(-23,-39);ctx.quadraticCurveTo(0,-45,23,-39);ctx.stroke();
  ctx.restore();
 }
+// Preview only: interpolate from the tabletop overview to the normal driving camera.
+// This never changes the collision/elimination camera or the simulation clock.
+function startCamera(left, w, h, worldW, worldH, yScale, x, y, zoom){
+ const t=Math.max(0,Math.min(1,(left-.15)/2.45)),wide=t*t*(3-2*t);
+ const overview=Math.min(zoom,w/(worldW*1.04),h/(worldH*yScale*1.04));
+ return {x:x+(worldW/2-x)*wide,y:y+(worldH/2-y)*wide,zoom:zoom+(overview-zoom)*wide};
+}
+parts.startCamera=startCamera;
 parts.drawKnife=drawKnife;
 parts.drawRamp=drawRamp;
 })();
