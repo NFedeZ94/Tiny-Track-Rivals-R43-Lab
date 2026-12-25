@@ -6741,11 +6741,16 @@ r,a-s),i.quadraticCurveTo(r,a,r-s,a),i.lineTo(-r+s,a),i.quadraticCurveTo(-r,a,-r
 n,t>0?{depth:e-2*t,bevelEnabled:!0,bevelThickness:t,bevelSize:t,bevelOffset:-t,bevelSegments:2,curveSegments:i}:{depth:e,bevelEnabled:!1,curveSegments:i}).
 translate(0,0,t).rotateX(-Math.PI/2),vt=(n,e,t,i=.1,r=.04,a=4)=>Bd(Od(n,e,i),t,r,a);function Ii(n,e){let t=n.length,i=n.reduce((r,[a,s],o)=>{let[l,c]=n[(o+
 1)%t];return r+a*c-l*s},0)>0?1:-1;return n.map(([r,a],s)=>{let o=n[(s+t-1)%t],l=n[(s+1)%t],c=[r-o[0],a-o[1]],h=[l[0]-r,l[1]-a],u=Math.hypot(...c),d=Math.
-hypot(...h),p=[-c[1]/u*i,c[0]/u*i],m=[-h[1]/d*i,h[0]/d*i],g=e/(1+p[0]*m[0]+p[1]*m[1]);return[r+(p[0]+m[0])*g,a+(p[1]+m[1])*g]})}var Cr=class{constructor(e,t,{onde:i=.08,spesso:r=.07,foro:a=0,giri:s=6,alza:o=.02,ordine:l=1,quota:c=()=>0}={}){let u=[];Object.assign(this,{n:72,giri:s,
-onde:i,spesso:r,foro:a,alza:o,quota:c,p:new Float32Array((s+1)*72*3)});for(let p=0;p<s;p++)for(let m=0;m<72;m++){let g=p*72+m,f=p*72+(m+1)%72;u.push(g,
+hypot(...h),p=[-c[1]/u*i,c[0]/u*i],m=[-h[1]/d*i,h[0]/d*i],g=e/(1+p[0]*m[0]+p[1]*m[1]);return[r+(p[0]+m[0])*g,a+(p[1]+m[1])*g]})}var Cr=class{constructor(e,t,{onde:i=.08,spesso:r=.07,foro:a=0,giri:s=6,alza:o=.02,ordine:l=1,quota:c=()=>0,quotaFissa:fixedQuota=false}={}){let u=[];Object.assign(this,{n:72,giri:s,
+onde:i,spesso:r,foro:a,alza:o,quota:c,quotaFissa:fixedQuota,ultimaForma:null,p:new Float32Array((s+1)*72*3)});for(let p=0;p<s;p++)for(let m=0;m<72;m++){let g=p*72+m,f=p*72+(m+1)%72;u.push(g,
 f,g+72,f,f+72,g+72)}let d=new Be;d.setAttribute("position",new lt(this.p,3)),d.setAttribute("normal",new lt(new Float32Array(this.p.length),3)),d.setIndex(
 u),this.m=new xe(d,t),Object.assign(this.m,{frustumCulled:!1,receiveShadow:!0,visible:!1,renderOrder:l}),e.add(this.m)}stendi(e,t,i,r=1){let{n:a,giri:s,
-p:o}=this,l=Math.cos(e.a),c=Math.sin(e.a),h=e.i,u=0;if(this.m.visible=t>.02,!this.m.visible)return;for(let p=0;p<=s;p++){let m=this.foro+(1-this.foro)*
+p:o}=this,l=Math.cos(e.a),c=Math.sin(e.a),h=e.i,u=0;if(this.m.visible=t>.02,!this.m.visible)return;
+// RC21: Desk ink rests on static terrain. At full spread, keep the same exact
+// vertices and normals instead of recomputing/reuploading them each draw.
+if(this.quotaFissa){let k=this.ultimaForma;
+if(k&&k[0]===e.x&&k[1]===e.z&&k[2]===e.a&&k[3]===e.i&&k[4]===t&&k[5]===i&&k[6]===r)return;
+this.ultimaForma=[e.x,e.z,e.a,e.i,t,i,r]}for(let p=0;p<=s;p++){let m=this.foro+(1-this.foro)*
 p/s;for(let g=0;g<a;g++){let f=g/a*an,v=m*(1+this.onde*(Math.sin(f*3+h)+.6*Math.sin(f*5+h*2))),x=Math.cos(f)*v*t,y=Math.sin(f)*v*i,M=e.x+x*l-y*c,b=e.z+
 x*c+y*l;o[u++]=M,o[u++]=this.quota(M,b)+this.alza+this.spesso*r*Math.sqrt(Math.max(0,1-m**6)),o[u++]=b}}let d=this.m.geometry;d.attributes.position.needsUpdate=
 !0,d.computeVertexNormals()}via(){this.m.visible=!1}};var ay=Math.PI*2,Fd=new C,u0=new C,sy=new Pe,oy=new ct,ly=new Tt,oa=class extends Cr{constructor(e,t,i){super(e,t,{quota:pt,...i})}},Gd=class{constructor(e,t){
@@ -7471,8 +7476,8 @@ envMapIntensity:.7})).position.x=l+o/2;let h=new ze;for(let q of[l+.16,l+o-.16])
 .2,.08,14,kt,{y0:.3});let d=c(u.geo(),t);r.position.set(bo.x,Wn.y,bo.z),e.add(r);let p=new we({color:"#e5342f",roughness:.5}),m=[new Zc(e,p),new Zc(e,
 p)],g=i(kn(Array.from({length:12},(q,L)=>{let j=L/12*an,ee=.5+.1*Math.sin(j*2+1)+.05*Math.sin(j*3);return[Math.cos(j)*ee*1.25,.03*Math.sin(j*2),Math.sin(
 j)*ee]}),.07,40,7,!0),p),f=new ze,v=new ze;jc(f,v,null,X("#ff5a4d"));let x=new Mt;for(let[q,L]of[[f.geo(),t],[v.geo(),n.mat.cromo]]){let j=new xe(q,L);
-j.castShadow=!0,x.add(j)}e.add(x);let y=new Cr(e,new je({color:"#0c1458",transparent:!0,opacity:0,depthWrite:!1}),{spesso:0,alza:.03,giri:3,quota:_p}),
-M=new Cr(e,n.mInchiostro,{spesso:.05,alza:.035,quota:_p}),b=new Cr(e,new je({color:"#2743c8",transparent:!0,opacity:0,depthWrite:!1}),{onde:0,spesso:.01,
+j.castShadow=!0,x.add(j)}e.add(x);let y=new Cr(e,new je({color:"#0c1458",transparent:!0,opacity:0,depthWrite:!1}),{spesso:0,alza:.03,giri:3,quota:_p,quotaFissa:!0}),
+M=new Cr(e,n.mInchiostro,{spesso:.05,alza:.035,quota:_p,quotaFissa:!0}),b=new Cr(e,new je({color:"#2743c8",transparent:!0,opacity:0,depthWrite:!1}),{onde:0,spesso:.01,
 foro:.88,giri:1,alza:.04,ordine:2,quota:_p}),_=i(Q2());_.visible=!1;let S=[0,1,2].map(()=>{let q=i(new At(.17,12,9).scale(1,1.25,1),n.mInchiostro);return q.
 visible=!1,q}),T=[0,1,2].map(()=>{let q=new xe(new yr(.86,1,48).rotateX(-Math.PI/2),new je({color:"#8fb0ff",transparent:!0,opacity:0,depthWrite:!1}));
 return q.renderOrder=3,e.add(q),{m:q,t:9}}),D=new ze;qc(D,null,.62,3);let O=i(D.geo(),new we({vertexColors:!0,roughness:.95}));O.visible=!1,Object.assign(
@@ -7494,8 +7499,11 @@ Lo(n,zn.x-1.5+p*1.4,zn.z+(p%2?-.6:.5),1+p*.15)}}function iM(n,e,t,i){let r=n.mos
 visible=r.gocce[2].visible=!1,r.orlo.via(),r.macchia.via(),r.avviso.via();return}let s=a.eta,o=$n(a.x,a.z),l=me(s/.6),c=me((s-2.7)/.7),h=[1.35,1.7,2.1];
 if(r.penna.visible=s<3.5,r.penna.visible){let p=s>.6&&s<2.5?Math.sin(t*31)*.025:0,m=1.15+8*(1-l)+10*c+p;r.penna.position.set(a.x+(1-l)*3+c*4,o+m,a.z-(1-
 l)*5-c*6),r.penna.rotation.set(-.72,0,-.42+p)}r.gocce.forEach((p,m)=>{let g=(s-h[m]+.4)/.4,f=Ce((s-h[m])/.22,0,1);p.visible=g>0&&f<1,p.visible&&(p.position.
-set(a.x+(m-1)*.22*f,o+fe(1.02,.1,f*f),a.z+m%2*.16*f),p.scale.setScalar(me(Ce(g,0,1))*(.8+m*.16)))});for(let p=0;p<3;p++)s>h[p]+.22&&!(a.viste>p)&&(a.viste=
-p+1,s<h[p]+.6&&i.schizzi(a.x,o+.1,a.z,8,"#2f4fe0",3,2.6));e.viste=a.viste;let u=a.rx*(.35+.65*a.livello)*(a.livello>.01?1:0),d=(a.rz+.1)*a.livello;if(r.
+set(a.x+(m-1)*.22*f,o+fe(1.02,.1,f*f),a.z+m%2*.16*f),p.scale.setScalar(me(Ce(g,0,1))*(.8+m*.16)))});// RC21: Hg.quadro creates a new ink view every frame; the cursor belongs
+// to the event state, not the ephemeral view. Emit once per droplet, even
+// after duplicate snapshots or a temporarily absent view. Skip expired bursts.
+for(let p=0;p<3;p++)if(s>h[p]+.22&&!(e.viste>p)){e.viste=p+1;if(s<h[p]+.6){
+i.schizzi(a.x,o+.1,a.z,8,"#2f4fe0",3,2.6);e.inkBursts=(e.inkBursts||0)+1}}let u=a.rx*(.35+.65*a.livello)*(a.livello>.01?1:0),d=(a.rz+.1)*a.livello;if(r.
 macchia.stendi(a,u,d,.5+.5*a.livello),r.orlo.stendi(a,u?u+.1:0,d+.1),r.orlo.m.material.opacity=.55*me(a.livello*3),s<2){let p=.9+.1*Math.sin(t*11);r.avviso.
 stendi(a,a.rx*p,(a.rz+.1)*p),r.avviso.m.material.opacity=.8*me(s/.25)}else r.avviso.via()}function rM(n,e,t){let i=n.mosse.palla,r=i.userData,a=e.palla;
 if(i.visible=!!a&&a.eta>a.avviso-.75,!i.visible){Object.assign(r,{x:null,bagna:0,tuffa:!1});return}let s=Ce((a.avviso-a.eta)/.75,0,1),o=.6,l=a.x-a.dx*
@@ -7700,7 +7708,7 @@ h.rh+.15,h.rz,14,"#2f4fe0",3.4,3.4))}}};var Vg=1.4,bM=.63,kg=1.05,SM=Vg-bM;funct
 level||0}}function wM(n,e,t){let i=n.def,r=i.side||1,a=-Math.sin(i.a)*r,s=Math.cos(i.a)*r,o=i.travel/45,l=t-n.at,c=e?e.x/45:i.x/45-a*o,h=e?e.y/45:i.y/
 45-s*o;return{x:c,z:h,dx:a,dz:s,eta:l,avviso:i.warning,salto:(e?.hop||0)/45*2.4,fuori:Ce((l-i.warning-i.duration+.4)/.4,0,1)}}var Hg={nuova(n,e,t){Object.
 assign(n,{mobili:[],mobiliGioco:(e.deskProps||[]).filter(i=>i.movable),matite:kc(t),scatto:null,crollo:null,pizzico:null,inchiostro:null,palla:null,macchiaDa:null,
-viste:0})},quadro(n,e,t){let i=window.TTREnvironmentEvents,r=e.environmentEvents,a=r?.active,s=a?.def?.kind,o=e.regole3d;n.ora=e.time,n.inchiostro=s===
+viste:0,inkBursts:0})},quadro(n,e,t){let i=window.TTREnvironmentEvents,r=e.environmentEvents,a=r?.active,s=a?.def?.kind,o=e.regole3d;n.ora=e.time,n.inchiostro=s===
 "ink"?TM(a,i.zone(r),r.elapsed):null,s==="ink"&&n.macchiaDa!==a.at&&(n.macchiaDa=a.at,n.viste=0),n.palla=s==="paper"?wM(a,i.zone(r),r.elapsed):null,n.
 mobili=n.mobiliGioco.map(l=>({x:l.x/45,z:l.y/45,a:l.a})),n.scatto=o?o.mossa==null?null:e.time-o.mossa:99,n.crollo=o?.pioggia==null?null:e.time-o.pioggia,
 n.pizzico=o?.pizzico&&e.time-o.pizzico.t<1.2?{...o.pizzico,eta:e.time-o.pizzico.t}:null},olio(n){if(!n.deskDeck)return null;let e=n.x/45-ye.x0,t=ys(e),
@@ -7715,7 +7723,7 @@ let h=n.rx-ye.x0,u=Math.min(h,ye.lungo-h);return n.appoggiata=!i,n.inAlto=i||u>y
 let r=$n(n,e),a=n-ye.x0;return!t.c.onBridge||i.scatto==null?r:a>ye.salita&&a<ye.lungo-ye.salita&&Math.abs(e-ye.z)<ye.mezza+.1?ye.alto:r}};var Xg={T:op,terreno:$n,scena:Gg,stato:Hg,telecamera:{gradi:48,distanza:23,campo:28.300286203955547},prova:{da:{x:3150,y:900,a:0},stato:{mobili:ws.map((n,e)=>({x:66+e*
 2,z:25,a:0})),matite:kc(()=>.5),scatto:.3,crollo:null,pizzico:null,ora:0,viste:0,inchiostro:{x:ye.x0+9,z:24,a:0,rx:2,rz:1,i:4,eta:1.6,livello:.8},palla:{
 x:67,z:19,dx:1,dz:0,eta:3,avviso:2,salto:0,fuori:0}}}};var Ps={"colazione-turbo":E0,"box-di-biliardo":ng,"desk-drift":Xg},Ut=null,No=null,Mi=null,zs=null,ya=null,Is=!1,Kc=0,pn={avvii:0,caricamentoMs:0,tappe:null,
-scorta:0,errore:null,perdite:0},Wg=()=>({quadri:0,secondi:0,lenti:0,lentissimi:0,scala:new Array(12).fill(0),cambi:[],chiamate:0,triangoli:0,disegnoMs:0}),
+scorta:0,errore:null,perdite:0},Wg=()=>({quadri:0,secondi:0,lenti:0,lentissimi:0,scala:new Array(12).fill(0),cambi:[],chiamate:0,triangoli:0,disegnoMs:0,stateMs:0,stateMaxMs:0,submitMaxMs:0,prevStateMs:0,prevSubmitMs:0,prevEvent:null,prevAge:null,prevSampleValid:!1,picchi:[]}),
 xt=Wg(),Uo=[],Rs=null,wp=!1,jg=new URL("auto/",document.currentScript?.src||new URL("assets/palco3d/palco3d.js",document.baseURI)).href,Ep=()=>"dot-b192",EM=(n,e,t)=>Promise.race([n,new Promise((i,r)=>setTimeout(()=>r(Error("tempo \
 scaduto: "+t)),e))]);function qg(){try{let n=document.createElement("canvas"),e=n.getContext("webgl2");if(!e)return!1;let t=e.getParameter(e.MAX_TEXTURE_SIZE)>=
 4096;return e.getExtension("WEBGL_lose_context")?.loseContext(),t}catch{return!1}}function AM(n){Ap();let e=document.createElement("canvas");e.id="pal\
@@ -7737,13 +7745,18 @@ e.E.azzera()}function IM(n){zs=n,xt=Wg(),Uo=[],Kc=0,wp=!1,Rs=null,No.nuova(n),Ut
 if(Uo=[],wp||e<=.0215)return;let t=Ut.qualita,i=r=>{Ut.qualita=r,xt.cambi.push({t:+n.time.toFixed(1),da:t,a:r,ms:+(e*1e3).toFixed(1)})};t>0?(Rs??(Rs={
 q:t,m:e}),i(t-1)):Rs&&e>Rs.m*.88&&(i(Rs.q),wp=!0)}function DM(n,e,t){if(!Yg(n))return!1;zs!==n&&IM(n);let i=performance.now(),r=Kc?(i-Kc)/1e3:0,a=Math.
 min(.1,r);Kc=i;try{let s=No.quadro(n,e,n.paused?0:a),o=s.cars[s.io];for(let[c,h,u]of s.rumori.splice(0))o&&Math.hypot(o.rx-h,o.rz-u)<17&&window.TTRSound?.
-sfx?.(c);Ut.disegna(s,n.paused?0:a,t);let l=performance.now()-i;if(n.countdown<=0&&!n.finished&&!n.paused&&r>0&&r<2&&!document.hidden&&(xt.quadri++,xt.
-secondi+=r,xt.disegnoMs+=l,xt.scala[Math.min(11,Math.floor(r*1e3/8.34))]++,r>.034&&xt.lenti++,r>.05&&xt.lentissimi++,Uo.push(r),Uo.length>90&&LM(n),xt.
-quadri%240===1)){let c=Ut.conto();xt.chiamate=Math.max(xt.chiamate,c.chiamate),xt.triangoli=Math.max(xt.triangoli,c.triangoli)}return!Is}catch(s){return pn.
+sfx?.(c);let submitAt=performance.now();Ut.disegna(s,n.paused?0:a,t);let l=performance.now()-i,stateMs=submitAt-i,submitMs=Math.max(0,l-stateMs);if(n.countdown<=0&&!n.finished&&!n.paused&&r>0&&r<2&&!document.hidden&&(xt.quadri++,xt.
+secondi+=r,xt.disegnoMs+=l,xt.stateMs+=stateMs,xt.stateMaxMs=Math.max(xt.stateMaxMs,stateMs),xt.submitMaxMs=Math.max(xt.submitMaxMs,submitMs),xt.scala[Math.min(11,Math.floor(r*1e3/8.34))]++,r>.034&&xt.lenti++,r>.05&&xt.lentissimi++,Uo.push(r),Uo.length>90&&LM(n),xt.
+quadri%240===1)){let c=Ut.conto();xt.chiamate=Math.max(xt.chiamate,c.chiamate),xt.triangoli=Math.max(xt.triangoli,c.triangoli)}
+// r is start-to-start spacing, so correlate each slow interval with the
+// preceding frame; timings measure CPU submission, NOT GPU completion.
+if(n.countdown<=0&&!n.finished&&!n.paused&&r>.04&&r<2&&!document.hidden&&xt.prevSampleValid&&xt.picchi.length<24)xt.picchi.push({t:Number.isFinite(n.time)?+n.time.toFixed(2):null,ms:+(r*1e3).toFixed(2),prevStateMs:+xt.prevStateMs.toFixed(2),prevSubmitMs:+xt.prevSubmitMs.toFixed(2),event:xt.prevEvent,age:Number.isFinite(xt.prevAge)?+xt.prevAge.toFixed(2):null});
+xt.prevSampleValid=n.countdown<=0&&!n.finished&&!n.paused&&!document.hidden;xt.prevStateMs=stateMs;xt.prevSubmitMs=submitMs;xt.prevEvent=s.inchiostro?"ink":s.palla?"paper":null;xt.prevAge=s.inchiostro?.eta??s.palla?.eta??null;
+return!Is}catch(s){return pn.
 errore=String(s?.stack||s).slice(0,400),console.error("Palco 3D fermato:",s),Is=!0,Zg(),!1}}function Zg(){Mi&&(Mi.style.display="none"),zs=null}function UM(){
 let n=Ut?.R.getContext(),e=n?.getExtension("WEBGL_debug_renderer_info");return{versione:"R6",circuito:ya,errore:pn.errore,perdite:pn.perdite,caricamentoMs:pn.
 caricamentoMs,tappe:pn.tappe,scorta:pn.scorta,fotogrammi:xt.quadri,secondi:+xt.secondi.toFixed(1),fps:xt.secondi?+(xt.quadri/xt.secondi).toFixed(1):null,
-oltre34ms:xt.lenti,oltre50ms:xt.lentissimi,distribuzione8ms:xt.scala.slice(),disegnoMs:xt.quadri?+(xt.disegnoMs/xt.quadri).toFixed(2):null,qualita:Ut?.
+oltre34ms:xt.lenti,oltre50ms:xt.lentissimi,distribuzione8ms:xt.scala.slice(),disegnoMs:xt.quadri?+(xt.disegnoMs/xt.quadri).toFixed(2):null,preparazioneMs:xt.quadri?+(xt.stateMs/xt.quadri).toFixed(2):null,preparazioneMaxMs:+xt.stateMaxMs.toFixed(2),submitCpuMaxMs:+xt.submitMaxMs.toFixed(2),picchi40ms:xt.picchi.slice(),inkBursts:ya==="desk-drift"?(No?.g?.inkBursts||0):null,qualita:Ut?.
 qualita??null,cambiQualita:xt.cambi.slice(0,12),chiamate:xt.chiamate,triangoli:xt.triangoli,geometrie:Ut?.conto().geometrie??null,dpr:Ut?.dpr??null,schermo:[
 innerWidth,innerHeight,devicePixelRatio],gpu:e?n.getParameter(e.UNMASKED_RENDERER_WEBGL):n?n.getParameter(n.RENDERER):null}}window.TTRPalco3D=Object.freeze(
 {versione:"R6",circuiti:Object.keys(Ps),supportato:qg,prepara:CM,scorta:RM,pronto:Yg,passo:zM,disegna:DM,esci:Zg,smonta:Ap,diagnosi:UM,get attivo(){return!!zs},
