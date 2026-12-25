@@ -35,6 +35,9 @@ module.exports = function createMessages(serviceContext) {
         p.binarySnapshots = !!p.binaryVersion;
         p.deltaSnapshots = p.binarySnapshots || d.mode === 'delta-v1';
         p.palco3d = serviceContext.palco.asked(d);
+        p.palco3dElimination = serviceContext.palco.askedElimination?.(d) ?? 0;
+        p.palco3dRanked = serviceContext.palco.askedRanked?.(d) ?? 0;
+        p.palco3dEvent = serviceContext.palco.askedEvent?.(d) ?? 0;
         p.lastWireTick = null;
       }
       return;

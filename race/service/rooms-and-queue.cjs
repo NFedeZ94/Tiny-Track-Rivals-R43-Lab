@@ -565,6 +565,12 @@ module.exports = function createRoomsAndQueue(serviceContext) {
       });
       return;
     }
+    // A cached client must not resume into a 3D mode it has not negotiated.
+    // The existing seat/token are not disturbed; the pilot can retry after loading the new client.
+    if (r.palco3d && !r.finished && ((r.elimination && p.palco3dElimination !== 1) || (r.ranked && p.palco3dRanked !== 1) || (r.event && p.palco3dEvent !== 1))) {
+      (0, serviceContext.send)(p, { type: 'resume_rejected', message: 'Aggiorna il gioco per riconnetterti a questa modalità 3D.' });
+      return;
+    }
     // A fresh connection can replace a half-open socket; stale callbacks cannot detach the new one.
     const prior = old.ws;
     serviceContext.peers.delete(p);
@@ -574,6 +580,9 @@ module.exports = function createRoomsAndQueue(serviceContext) {
     old.binarySnapshots = !!p.binarySnapshots;
     old.binaryVersion = p.binaryVersion;
     old.palco3d = p.palco3d;
+    old.palco3dElimination = p.palco3dElimination;
+    old.palco3dRanked = p.palco3dRanked;
+    old.palco3dEvent = p.palco3dEvent;
     old.lastWireTick = null;
     old.lastResyncAt = 0;
     old.windowAt = p.windowAt;

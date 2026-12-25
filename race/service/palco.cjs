@@ -1,8 +1,8 @@
 'use strict';
 
 // Which races are run with the rules of the 3D view (see r45-palco-engine.cjs), and with which engine.
-// Plain races only, on its three circuits, and only when every pilot in the room has asked for it: an older page, or a phone that
-// cannot draw it, keeps the whole room on the usual race. Ranked races, events, eliminations and careers never change engine.
+// Separately negotiated elimination, ranked and non-rewarded events on its three revised circuits. Older/incompatible peers keep the room on the usual engine.
+// Rewarded weekly events and certified careers retain the established competition scene and records.
 module.exports = function createPalco({ enabled, engine, log = console }) {
   let factory = null,
     broken = !enabled;
@@ -19,13 +19,14 @@ module.exports = function createPalco({ enabled, engine, log = console }) {
   }
   const wants = (r) =>
     !broken &&
-    !r.ranked &&
-    !r.event &&
-    !r.elimination &&
+    !r.event?.rewarded &&
     !r.career &&
     engine.TRACKS.includes(r.track) &&
     r.players.size > 0 &&
-    [...r.players.values()].every((p) => p.palco3d === engine.VERSION);
+    [...r.players.values()].every((p) => p.palco3d === engine.VERSION &&
+      (!r.elimination || p.palco3dElimination === 1) &&
+      (!r.ranked || p.palco3dRanked === 1) &&
+      (!r.event || p.palco3dEvent === 1));
 
   function start(r, config, usual) {
     r.palco3d = 0;
@@ -42,8 +43,11 @@ module.exports = function createPalco({ enabled, engine, log = console }) {
   }
 
   return {
-    feature: () => (broken ? [] : ['palco3d_v' + engine.VERSION]),
+    feature: () => (broken ? [] : ['palco3d_v' + engine.VERSION, 'palco3d_elimination_v1', 'palco3d_ranked_v1', 'palco3d_event_v1']),
     asked: (d) => (d.palco3d === engine.VERSION ? engine.VERSION : 0),
+    askedElimination: (d) => (d.palco3d === engine.VERSION && d.palco3dElimination === 1 ? 1 : 0),
+    askedRanked: (d) => (d.palco3d === engine.VERSION && d.palco3dRanked === 1 ? 1 : 0),
+    askedEvent: (d) => (d.palco3d === engine.VERSION && d.palco3dEvent === 1 ? 1 : 0),
     told: (r) => (r.palco3d ? { palco3d: r.palco3d } : {}),
     start
   };

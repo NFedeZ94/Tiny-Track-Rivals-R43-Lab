@@ -166,6 +166,92 @@
         "ready": false
       },
       "note": "The frozen no-surfboard shape; C1 finish not approved, not imported."
+    },
+    {
+      "id": "future-squalo-gt",
+      "displayName": "Squalo GT",
+      "revision": "R1",
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "model": "candidates/squalo-gt-r1.glb",
+      "assetStatus": "source-only",
+      "source": "TTR-Nautica-R1.zip:TTR-Nautica-R1/modelli/Squalo-GT-R1.glb",
+      "approval": "candidate-source",
+      "domain": "water",
+      "vehicleType": "speedboat",
+      "runtimeArt": {
+        "outline": "B",
+        "ready": false
+      },
+      "note": "Work Nautica R1 source candidate; previous Scialesto R2 remains an archived alternative, not a second gameplay slot. No choice of final revision, water physics, stats or unlocks yet."
+    },
+    {
+      "id": "future-vortice-hx",
+      "displayName": "Vortice HX",
+      "revision": "R1",
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "model": "candidates/vortice-hx-r1.glb",
+      "assetStatus": "source-only",
+      "source": "TTR-Nautica-R1.zip:TTR-Nautica-R1/modelli/Vortice-HX-R1.glb",
+      "approval": "candidate-source",
+      "domain": "water",
+      "vehicleType": "hovercraft",
+      "runtimeArt": {
+        "outline": "B",
+        "ready": false
+      },
+      "note": "Work Nautica R1 source candidate; previous Cuscino Jet R2 remains an archived alternative, not a second gameplay slot. No choice of final revision, water physics, stats or unlocks yet."
+    },
+    {
+      "id": "future-ellisse16",
+      "displayName": "Ellisse 16",
+      "revision": "Veyron R1",
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "model": "candidates/ellisse-16-veyron-r1.glb",
+      "assetStatus": "source-only",
+      "source": "Ellisse-16-Veyron-R1.glb",
+      "approval": "candidate-source",
+      "domain": "land",
+      "vehicleType": "car",
+      "reference": "Bugatti Veyron 16.4",
+      "scaleReviewPending": true,
+      "runtimeArt": {
+        "outline": "B",
+        "ready": false
+      },
+      "note": "Visual design liked; length explicitly needs review. No agreed final proportions."
+    },
+    {
+      "id": "future-arco40",
+      "displayName": "Arco 40 · Perla",
+      "revision": "R8",
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "model": "candidates/arco-40-r8-perla.glb",
+      "assetStatus": "source-only",
+      "source": "TTR-Arco-40-R8-Perla.zip:TTR-Arco-40-R8-Perla/modelli/Arco-40-R8-Perla.glb",
+      "approval": "approved-visual-source",
+      "domain": "land",
+      "vehicleType": "car",
+      "reference": "Ford GT40 / Le Mans 1966",
+      "scaleReviewPending": true,
+      "runtimeArt": {
+        "outline": "B",
+        "ready": false
+      },
+      "visualProportions": {
+        "scattoLength": 100,
+        "proposedLength": 110,
+        "historicalWidthRelative": 95.5,
+        "finalScaleApproved": false
+      },
+      "note": "Visual design retained, final scale to review. Historical width is not Scatto 100 × 90 normalization. No assignment to the Le Mans 66 Legends reward."
     }
   ],
   "sha256": {
@@ -182,6 +268,10 @@
     "approved/cava-max-studio-r1.glb": "7d6a3d452c3e86834e73a882444666c3bf735ec5f6101ee1a1c104c730fd0fe3",
     "approved/campanella-r2.glb": "619a60ff1d708233732bb5ddd6c58e1f621a4f39b3cb3178b223467504b23273",
     "approved/azzurra-neo-r4.glb": "5ab04296405f5e2835233a7ac07c3609186e47388de6f4c24253530ffadeaf14",
-    "approved/furgosole-senza-tavola.glb": "dc32f100ac69d51cc2cb489f778f5fb87dfa23ef5ab2ed6102848a0fbdc4af9c"
+    "approved/furgosole-senza-tavola.glb": "dc32f100ac69d51cc2cb489f778f5fb87dfa23ef5ab2ed6102848a0fbdc4af9c",
+    "candidates/squalo-gt-r1.glb": "958b41cefd4448b0e2cd2426450df5ea0e28de4219c28a2c9375d21da822f6d4",
+    "candidates/vortice-hx-r1.glb": "66ace169a4d75c784a65f0685bfc0fd6f60cf3e0c782ada20814cc646edbe798",
+    "candidates/ellisse-16-veyron-r1.glb": "a889d124804c3f7e5a47d27bfb6567cc502ec611f3e420d8b9c6b2dc5933f6d8",
+    "candidates/arco-40-r8-perla.glb": "cfd024273df51b2bd95e893d68cbb2c84338f697c7ca08838459d50518c51d12"
   }
 }

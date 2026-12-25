@@ -17,7 +17,8 @@ test('future catalogue: disabled source models, valid GLBs and exact digests',()
   assert.equal(manifest.activeRosterUnchanged,true);
   const known=['future-mini-rally','future-atv-trike','future-rasante','future-cuneo-r',
     'future-fiamma-x','future-cava-max','future-campanella','future-azzurra-neo',
-    'future-furgosole'];
+    'future-furgosole','future-squalo-gt','future-vortice-hx',
+    'future-ellisse16','future-arco40'];
   const ids=new Set(manifest.vehicles.map(v=>v.id));
   assert.equal(ids.size,manifest.vehicles.length);
   for(const id of known)assert(ids.has(id),id);
@@ -45,6 +46,21 @@ test('future catalogue: disabled source models, valid GLBs and exact digests',()
   }
   const rasante=manifest.vehicles.filter(v=>v.reserveId==='rossa');
   assert.equal(rasante.length,1);assert.equal(rasante[0].revision,'R12 · Ametista');
+  const nautical=manifest.vehicles.filter(v=>v.domain==='water');
+  assert.equal(nautical.length,2);
+  assert.deepEqual(nautical.map(v=>v.vehicleType).sort(),['hovercraft','speedboat']);
+  for(const v of nautical){
+    assert.equal(v.approval,'candidate-source',v.id);
+    assert(v.model.startsWith('candidates/'),v.id);
+    assert.equal(v.runtimeArt.ready,false,v.id);
+  }
+  for(const id of ['future-ellisse16','future-arco40']){
+    const v=manifest.vehicles.find(x=>x.id===id);
+    assert.equal(v.scaleReviewPending,true,id);
+    assert.equal(v.runtimeArt.ready,false,id);
+    assert.equal(v.domain,'land',id);
+    assert(v.model.startsWith('candidates/'),id);
+  }
 });
 
 test('actual boot asset loader skips the catalogue and retains 20 active + 6 reserve IDs',async()=>{

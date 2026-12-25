@@ -2,7 +2,7 @@
 // One replay worker. Ordinary career rules, not license groups. Client claims never award progress.
 const {createHash}=require('node:crypto'),{Worker}=require('node:worker_threads'),path=require('node:path');
 const {C,owned}=require('./r45-ownership.cjs'),P=require('./r45-career-proof-policy.cjs'),{validTrace}=require('./r45-license-rules.cjs'),{seed,online}=require('./r45-career-proof-seed.js');
-const Online=require('./r45-career-online.cjs'),{validRuns,validView,validGrid}=require('../../race/r45-career-replay.cjs');
+const Online=require('./r45-career-online.cjs'),{validRuns,validView,validGrid}=require('../../race/r45-career-replay.cjs'),Trial=require('../../race/r45-trial-verifier.cjs');
 // More won races than anybody can drive in an hour: winning the whole Career again must not make the player wait.
 const ONLINE_PER_HOUR=30;
 const LIMIT=360,PER_HOUR=12,MAX_BYTES=240000,TRIES=3,UUID=/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -27,7 +27,7 @@ function install({db,q,run,tx,clock,requireAuth,social,canRun=()=>false,moderati
    if(social.flags().maintenance)return {id,status:'busy'};
    const prior=state(p).state,config=Online.configFor(prior,{index,boss,car,view:screen,grid});
    if(!config)return {id,status:'prerequisite',...state(p)};
-   if(scene){if(!['colazione-turbo','box-di-biliardo'].includes(config.trackId))fail();config.scene=scene;}
+   if(scene){if(!['colazione-turbo','box-di-biliardo','desk-drift'].includes(config.trackId))fail();config.scene=scene;}
    if(Online.complete(prior,config))return {id,status:'already_certified',...state(p)};
    // Races won before having a profile belong to the first profile that sends one from that phone.
    const owner=device&&q("SELECT pilot FROM r45_career_proofs WHERE json_extract(config,'$.device')=? LIMIT 1",device);
@@ -52,7 +52,7 @@ function install({db,q,run,tx,clock,requireAuth,social,canRun=()=>false,moderati
   if(q("SELECT count(*) n FROM r45_career_proofs WHERE status IN ('pending','running')").n>=LIMIT||q("SELECT 1 FROM r45_career_proofs WHERE pilot=? AND status IN ('pending','running')",p)||q('SELECT count(*) n FROM r45_career_proofs WHERE pilot=? AND created>?',p,clock()-3600000).n>=PER_HOUR)return {id,status:'busy'};
   run("INSERT INTO r45_career_proofs VALUES(?,?,?,?,?,?,'pending',?,NULL)",id,p,digest,JSON.stringify(config),seed(p,config),clock(),raw);return {id,status:'pending'};
  });}
- function submitTrial(t,{id,track,car,version,trace,event=null}={}){const p=requireAuth(t);if(!trialEnabled) return {id,status:'disabled'};if(moderation?.blocked(p))return {id,status:'suspended'};if(typeof id!=='string'||!/^[a-f0-9-]{36}$/i.test(id)||version!=='r45-trial-total-v1'||!TRACKS.has(track)||!CARS.has(car)||!validTrace(trace)||trace.some(r=>r[3]&&r[0]!==1)||event!==null&&typeof event!=='string')fail();const raw=JSON.stringify(trace);if(Buffer.byteLength(raw)>MAX_BYTES)fail();const digest=createHash('sha256').update(JSON.stringify(['trial',track,car,version,event,trace])).digest('hex');return tx(()=>{
+ function submitTrial(t,{id,track,car,version,trace,event=null}={}){const p=requireAuth(t);if(!trialEnabled) return {id,status:'disabled'};if(moderation?.blocked(p))return {id,status:'suspended'};if(typeof id!=='string'||!/^[a-f0-9-]{36}$/i.test(id)||!Trial.allowedVersion(track,version)||!TRACKS.has(track)||!CARS.has(car)||(version===Trial.PALCO?(event!==null||!validRuns(trace)):(!validTrace(trace)||trace.some(r=>r[3]&&r[0]!==1)||event!==null&&typeof event!=='string')))fail();const raw=JSON.stringify(trace);if(Buffer.byteLength(raw)>MAX_BYTES)fail();const digest=createHash('sha256').update(JSON.stringify(['trial',track,car,version,event,trace])).digest('hex');return tx(()=>{
  const previous=q('SELECT id,digest,status,result FROM r45_career_proofs WHERE pilot=? AND id=?',p,id);if(previous){if(previous.digest!==digest)fail();return view(p,previous);}const dup=q('SELECT id,status,result FROM r45_career_proofs WHERE pilot=? AND digest=?',p,digest);if(dup)return {...view(p,dup),id};
  if(!owned(state(p).state).includes(car))return {id,status:'prerequisite'};if(social.flags().maintenance||q("SELECT count(*) n FROM r45_career_proofs WHERE status IN ('pending','running')").n>=LIMIT||q("SELECT 1 FROM r45_career_proofs WHERE pilot=? AND status IN ('pending','running')",p)||q('SELECT count(*) n FROM r45_career_proofs WHERE pilot=? AND created>?',p,clock()-3600000).n>=PER_HOUR)return {id,status:'busy'};
  // Events require admission during the event; no client-supplied time or result. Event submissions remain disabled until a dedicated ticket workflow is validated.

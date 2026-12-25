@@ -1,0 +1,931 @@
+{
+  "base": "ed2c44327f99da4141908d8db19f8ef306957a17",
+  "status": "proposal_not_active",
+  "reference": {
+    "id": "scatto",
+    "length": 100,
+    "width": 90
+  },
+  "entries": {
+    "scatto": {
+      "displayName": "Scatto GT",
+      "status": "proposal_not_active",
+      "currentRosterActive": true,
+      "current2D": [
+        100.0,
+        90.0
+      ],
+      "current3D": [
+        100.0,
+        90.0
+      ],
+      "currentPhysicsFootprintCalibrated": [
+        100.0,
+        90.0
+      ],
+      "proposalVisual": {
+        "length": 100,
+        "width": 90
+      },
+      "proposalPhysics": null
+    },
+    "tuono": {
+      "displayName": "Tuono V8",
+      "status": "proposal_not_active",
+      "currentRosterActive": true,
+      "current2D": [
+        120.65217391304348,
+        91.89781652607577
+      ],
+      "current3D": [
+        120.21978021978022,
+        92.08762886597937
+      ],
+      "currentPhysicsFootprintCalibrated": [
+        120.651269755835,
+        91.90012851110703
+      ],
+      "proposalVisual": {
+        "length": 120.7,
+        "width": 91.9
+      },
+      "proposalPhysics": null
+    },
+    "polvere": {
+      "displayName": "Polvere X",
+      "status": "proposal_not_active",
+      "currentRosterActive": true,
+      "current2D": [
+        99.78260869565219,
+        107.08972120553143
+      ],
+      "current3D": [
+        110.54945054945055,
+        110.87628865979381
+      ],
+      "currentPhysicsFootprintCalibrated": [
+        99.7807897440916,
+        107.09031760602167
+      ],
+      "proposalVisual": {
+        "length": 99.8,
+        "width": 107.1
+      },
+      "proposalPhysics": null
+    },
+    "turbovan": {
+      "displayName": "Turbo Van",
+      "status": "proposal_not_active",
+      "currentRosterActive": true,
+      "current2D": [
+        125.0,
+        106.31895964327867
+      ],
+      "current3D": [
+        124.95726495726495,
+        106.40279823269515
+      ],
+      "currentPhysicsFootprintCalibrated": [
+        124.99877672848265,
+        106.32127776757848
+      ],
+      "proposalVisual": {
+        "length": 125,
+        "width": 106.3
+      },
+      "proposalPhysics": null
+    },
+    "aero": {
+      "displayName": "Aero R",
+      "status": "proposal_not_active",
+      "currentRosterActive": true,
+      "current2D": [
+        121.275,
+        91.96292588415247
+      ],
+      "current3D": [
+        110.18315018315019,
+        89.80117820324006
+      ],
+      "currentPhysicsFootprintCalibrated": [
+        115.49897245192543,
+        91.05353038369745
+      ],
+      "proposalVisual": {
+        "length": 115.5,
+        "width": 91.1
+      },
+      "proposalPhysics": null
+    },
+    "enduro": {
+      "displayName": "Enduro SP",
+      "status": "proposal_not_active",
+      "currentRosterActive": true,
+      "current2D": [
+        105.0,
+        94.75673927180046
+      ],
+      "current3D": [
+        104.90842490842492,
+        94.3078055964654
+      ],
+      "currentPhysicsFootprintCalibrated": [
+        104.99828741987571,
+        94.75858270607675
+      ],
+      "proposalVisual": {
+        "length": 105,
+        "width": 94.8
+      },
+      "proposalPhysics": null
+    },
+    "brezza": {
+      "displayName": "Brezza RS",
+      "status": "proposal_not_active",
+      "currentRosterActive": true,
+      "current2D": [
+        108.16304347826089,
+        79.99912082526718
+      ],
+      "current3D": [
+        108.08302808302808,
+        79.26362297496318
+      ],
+      "currentPhysicsFootprintCalibrated": [
+        108.16166756373245,
+        80.00036717459152
+      ],
+      "proposalVisual": {
+        "length": 108.2,
+        "width": 80
+      },
+      "proposalPhysics": null
+    },
+    "volt": {
+      "displayName": "Volt GX",
+      "status": "proposal_not_active",
+      "currentRosterActive": true,
+      "current2D": [
+        119.56521739130434,
+        91.71175533604618
+      ],
+      "current3D": [
+        119.65811965811966,
+        91.32547864506627
+      ],
+      "currentPhysicsFootprintCalibrated": [
+        119.56500464843177,
+        91.71176794565817
+      ],
+      "proposalVisual": {
+        "length": 119.6,
+        "width": 91.7
+      },
+      "proposalPhysics": null
+    },
+    "roccia": {
+      "displayName": "Roccia SUV",
+      "status": "proposal_not_active",
+      "currentRosterActive": true,
+      "current2D": [
+        117.45,
+        98.4263300119702
+      ],
+      "current3D": [
+        145.07936507936506,
+        113.89175257731958
+      ],
+      "currentPhysicsFootprintCalibrated": [
+        130.49933943338064,
+        105.83662933724987
+      ],
+      "proposalVisual": {
+        "length": 130.5,
+        "width": 105.8
+      },
+      "proposalPhysics": null
+    },
+    "martello": {
+      "displayName": "Martello PX",
+      "status": "proposal_not_active",
+      "currentRosterActive": true,
+      "current2D": [
+        130.43478260869566,
+        112.33036143194266
+      ],
+      "current3D": [
+        129.98778998779,
+        112.30117820324006
+      ],
+      "currentPhysicsFootprintCalibrated": [
+        130.43254880853354,
+        112.33229300532405
+      ],
+      "proposalVisual": {
+        "length": 130.4,
+        "width": 112.3
+      },
+      "proposalPhysics": null
+    },
+    "lampo": {
+      "displayName": "Lampo ZX",
+      "status": "proposal_not_active",
+      "currentRosterActive": true,
+      "current2D": [
+        116.699,
+        85.51195247825339
+      ],
+      "current3D": [
+        109.98778998779,
+        85.32768777614137
+      ],
+      "currentPhysicsFootprintCalibrated": [
+        113.2989920242697,
+        85.51239214246374
+      ],
+      "proposalVisual": {
+        "length": 113.3,
+        "width": 85.5
+      },
+      "proposalPhysics": null
+    },
+    "titan": {
+      "displayName": "Titan 4X",
+      "status": "proposal_not_active",
+      "currentRosterActive": true,
+      "current2D": [
+        119.66304347826089,
+        95.0448372102137
+      ],
+      "current3D": [
+        119.56043956043956,
+        94.80486008836525
+      ],
+      "currentPhysicsFootprintCalibrated": [
+        119.66286636981944,
+        95.04608041123555
+      ],
+      "proposalVisual": {
+        "length": 119.7,
+        "width": 95
+      },
+      "proposalPhysics": null
+    },
+    "hotflash": {
+      "displayName": "Hot Flash",
+      "status": "proposal_not_active",
+      "currentRosterActive": true,
+      "current2D": [
+        100.0,
+        83.12292707458964
+      ],
+      "current3D": [
+        100.0,
+        83.80338733431518
+      ],
+      "currentPhysicsFootprintCalibrated": [
+        100.0,
+        83.12318707545438
+      ],
+      "proposalVisual": {
+        "length": 100,
+        "width": 83.1
+      },
+      "proposalPhysics": null
+    },
+    "metrocab": {
+      "displayName": "Metro Cab",
+      "status": "proposal_not_active",
+      "currentRosterActive": true,
+      "current2D": [
+        118.4782608695652,
+        84.5266383722147
+      ],
+      "current3D": [
+        118.43711843711844,
+        84.53240058910161
+      ],
+      "currentPhysicsFootprintCalibrated": [
+        118.47629299799382,
+        84.52762988801176
+      ],
+      "proposalVisual": {
+        "length": 118.5,
+        "width": 84.5
+      },
+      "proposalPhysics": null
+    },
+    "interceptor": {
+      "displayName": "Interceptor",
+      "status": "proposal_not_active",
+      "currentRosterActive": true,
+      "current2D": [
+        119.56521739130434,
+        81.48705699790929
+      ],
+      "current3D": [
+        119.21855921855922,
+        81.48379970544919
+      ],
+      "currentPhysicsFootprintCalibrated": [
+        119.56500464843177,
+        81.4874242702405
+      ],
+      "proposalVisual": {
+        "length": 119.5652,
+        "width": 81.4871
+      },
+      "proposalPhysics": null
+    },
+    "retrosprint": {
+      "displayName": "Retro Sprint",
+      "status": "proposal_not_active",
+      "currentRosterActive": true,
+      "current2D": [
+        108.16304347826087,
+        78.49805831415892
+      ],
+      "current3D": [
+        107.98534798534799,
+        78.07069219440353
+      ],
+      "currentPhysicsFootprintCalibrated": [
+        108.16166756373245,
+        78.50009179364787
+      ],
+      "proposalVisual": {
+        "length": 108.2,
+        "width": 78.5
+      },
+      "proposalPhysics": null
+    },
+    "apex": {
+      "displayName": "Apex 1",
+      "status": "proposal_not_active",
+      "currentRosterActive": true,
+      "current2D": [
+        114.19826112,
+        95.49838178919974
+      ],
+      "current3D": [
+        123.83394383394383,
+        101.46539027982327
+      ],
+      "currentPhysicsFootprintCalibrated": [
+        118.95601115623622,
+        98.45170552597762
+      ],
+      "proposalVisual": {
+        "length": 119,
+        "width": 98.5
+      },
+      "proposalPhysics": null
+    },
+    "tempesta": {
+      "displayName": "Tempesta RX",
+      "status": "proposal_not_active",
+      "currentRosterActive": true,
+      "current2D": [
+        111.19565217391303,
+        85.06743257178523
+      ],
+      "current3D": [
+        111.11111111111111,
+        84.06848306332843
+      ],
+      "currentPhysicsFootprintCalibrated": [
+        111.1953809267505,
+        85.06957958509271
+      ],
+      "proposalVisual": {
+        "length": 105,
+        "width": 90
+      },
+      "proposalPhysics": null
+    },
+    "neon": {
+      "displayName": "Neon EV",
+      "status": "proposal_not_active",
+      "currentRosterActive": true,
+      "current2D": [
+        119.56521739130434,
+        86.28832122109507
+      ],
+      "current3D": [
+        119.78021978021978,
+        85.8578792341679
+      ],
+      "currentPhysicsFootprintCalibrated": [
+        119.56500464843177,
+        86.28896640352488
+      ],
+      "proposalVisual": {
+        "length": 119.6,
+        "width": 86.3
+      },
+      "proposalPhysics": null
+    },
+    "behemoth": {
+      "displayName": "Mini Behemoth",
+      "status": "proposal_not_active",
+      "currentRosterActive": true,
+      "current2D": [
+        147.0130437,
+        148.32937979723502
+      ],
+      "current3D": [
+        140.53724053724054,
+        138.77761413843888
+      ],
+      "currentPhysicsFootprintCalibrated": [
+        144.1285903019034,
+        144.0109050853681
+      ],
+      "proposalVisual": {
+        "length": 138.1,
+        "width": 140
+      },
+      "proposalPhysics": null
+    },
+    "bottone": {
+      "displayName": "Tascorri",
+      "status": "proposal_not_active",
+      "currentRosterActive": false,
+      "current2D": [
+        93,
+        81.03221688619071
+      ],
+      "current3D": null,
+      "currentPhysicsFootprintCalibrated": null,
+      "proposalVisual": {
+        "length": 93,
+        "width": 84.5
+      },
+      "proposalPhysics": {
+        "designStats": {
+          "speed": 5,
+          "acceleration": 7,
+          "steering": 9,
+          "grip": 7,
+          "impact": 2,
+          "stability": 5
+        },
+        "calibrated": {
+          "max": 303.6,
+          "acc": 210.6,
+          "turn": 2.86,
+          "mass": 0.8,
+          "gripFactor": 1.0,
+          "impactFactor": 0.835,
+          "stabilityFactor": 0.87
+        }
+      }
+    },
+    "rovente": {
+      "displayName": "Vampa VX",
+      "status": "proposal_not_active",
+      "currentRosterActive": false,
+      "current2D": [
+        118.3,
+        88.75495964103678
+      ],
+      "current3D": null,
+      "currentPhysicsFootprintCalibrated": null,
+      "proposalVisual": {
+        "length": 118.3,
+        "width": 93.4
+      },
+      "proposalPhysics": {
+        "designStats": {
+          "speed": 9,
+          "acceleration": 9,
+          "steering": 7,
+          "grip": 7,
+          "impact": 4,
+          "stability": 4
+        },
+        "calibrated": {
+          "max": 322.8,
+          "acc": 227.88,
+          "turn": 2.65,
+          "mass": 0.97,
+          "gripFactor": 1.0,
+          "impactFactor": 0.945,
+          "stabilityFactor": 0.805
+        }
+      }
+    },
+    "bolla": {
+      "displayName": "Guscio 63",
+      "status": "proposal_not_active",
+      "currentRosterActive": false,
+      "current2D": [
+        102,
+        81.07176911010824
+      ],
+      "current3D": null,
+      "currentPhysicsFootprintCalibrated": null,
+      "proposalVisual": {
+        "length": 102,
+        "width": 85.5
+      },
+      "proposalPhysics": {
+        "designStats": {
+          "speed": 6,
+          "acceleration": 6,
+          "steering": 6,
+          "grip": 7,
+          "impact": 7,
+          "stability": 8
+        },
+        "calibrated": {
+          "max": 308.4,
+          "acc": 201.96,
+          "turn": 2.545,
+          "mass": 1.08,
+          "gripFactor": 1.0,
+          "impactFactor": 1.11,
+          "stabilityFactor": 1.065
+        }
+      }
+    },
+    "trike3": {
+      "displayName": "Scalcia 3",
+      "status": "proposal_not_active",
+      "currentRosterActive": false,
+      "current2D": [
+        79,
+        67.94041458413501
+      ],
+      "current3D": null,
+      "currentPhysicsFootprintCalibrated": null,
+      "proposalVisual": {
+        "length": 79,
+        "width": 67.9
+      },
+      "proposalPhysics": {
+        "designStats": {
+          "speed": 6,
+          "acceleration": 8,
+          "steering": 10,
+          "grip": 5,
+          "impact": 1,
+          "stability": 3
+        },
+        "calibrated": {
+          "max": 308.4,
+          "acc": 219.24,
+          "turn": 2.965,
+          "mass": 0.72,
+          "gripFactor": 0.93,
+          "impactFactor": 0.82,
+          "stabilityFactor": 0.74
+        }
+      }
+    },
+    "scheggia": {
+      "displayName": "Pugno R",
+      "status": "proposal_not_active",
+      "currentRosterActive": false,
+      "current2D": [
+        89,
+        71.35163572650751
+      ],
+      "current3D": null,
+      "currentPhysicsFootprintCalibrated": null,
+      "proposalVisual": {
+        "length": 89,
+        "width": 71.4
+      },
+      "proposalPhysics": {
+        "designStats": {
+          "speed": 6,
+          "acceleration": 8,
+          "steering": 10,
+          "grip": 9,
+          "impact": 3,
+          "stability": 7
+        },
+        "calibrated": {
+          "max": 308.4,
+          "acc": 219.24,
+          "turn": 2.965,
+          "mass": 0.86,
+          "gripFactor": 1.07,
+          "impactFactor": 0.89,
+          "stabilityFactor": 1.0
+        }
+      }
+    },
+    "rossa": {
+      "displayName": "Rasante 10",
+      "status": "proposal_not_active",
+      "currentRosterActive": false,
+      "current2D": [
+        108.41192513241704,
+        98.87390860032019
+      ],
+      "current3D": null,
+      "currentPhysicsFootprintCalibrated": null,
+      "proposalVisual": {
+        "length": 98.2711,
+        "width": 98.8739
+      },
+      "proposalPhysics": {
+        "designStats": {
+          "speed": 7,
+          "acceleration": 9,
+          "steering": 9,
+          "grip": 8,
+          "impact": 3,
+          "stability": 5
+        },
+        "calibrated": {
+          "max": 313.2,
+          "acc": 227.88,
+          "turn": 2.86,
+          "mass": 0.84,
+          "gripFactor": 1.035,
+          "impactFactor": 0.89,
+          "stabilityFactor": 0.87
+        }
+      }
+    },
+    "future-cuneo-r": {
+      "displayName": "Cuneo R",
+      "status": "proposal_not_active",
+      "currentRosterActive": false,
+      "current2D": null,
+      "current3D": null,
+      "currentPhysicsFootprintCalibrated": null,
+      "proposalVisual": {
+        "length": 96,
+        "width": 93.3319
+      },
+      "proposalPhysics": {
+        "designStats": {
+          "speed": 7,
+          "acceleration": 9,
+          "steering": 9,
+          "grip": 9,
+          "impact": 5,
+          "stability": 6
+        },
+        "calibrated": {
+          "max": 313.2,
+          "acc": 227.88,
+          "turn": 2.86,
+          "mass": 0.97,
+          "gripFactor": 1.07,
+          "impactFactor": 1.0,
+          "stabilityFactor": 0.935
+        }
+      }
+    },
+    "future-fiamma-x": {
+      "displayName": "Fiamma X",
+      "status": "proposal_not_active",
+      "currentRosterActive": false,
+      "current2D": null,
+      "current3D": null,
+      "currentPhysicsFootprintCalibrated": null,
+      "proposalVisual": {
+        "length": 100,
+        "width": 98.5996
+      },
+      "proposalPhysics": {
+        "designStats": {
+          "speed": 9,
+          "acceleration": 9,
+          "steering": 6,
+          "grip": 7,
+          "impact": 4,
+          "stability": 4
+        },
+        "calibrated": {
+          "max": 322.8,
+          "acc": 227.88,
+          "turn": 2.545,
+          "mass": 0.91,
+          "gripFactor": 1.0,
+          "impactFactor": 0.945,
+          "stabilityFactor": 0.805
+        }
+      }
+    },
+    "future-cava-max": {
+      "displayName": "Cava Max",
+      "status": "proposal_not_active",
+      "currentRosterActive": false,
+      "current2D": null,
+      "current3D": null,
+      "currentPhysicsFootprintCalibrated": null,
+      "proposalVisual": {
+        "length": 134,
+        "width": 132
+      },
+      "proposalPhysics": {
+        "designStats": {
+          "speed": 4,
+          "acceleration": 5,
+          "steering": 3,
+          "grip": 6,
+          "impact": 10,
+          "stability": 9
+        },
+        "calibrated": {
+          "max": 300.0,
+          "acc": 193.32,
+          "turn": 2.28,
+          "mass": 1.65,
+          "gripFactor": 0.965,
+          "impactFactor": 1.275,
+          "stabilityFactor": 1.13
+        }
+      }
+    },
+    "future-campanella": {
+      "displayName": "Campanella",
+      "status": "proposal_not_active",
+      "currentRosterActive": false,
+      "current2D": null,
+      "current3D": null,
+      "currentPhysicsFootprintCalibrated": null,
+      "proposalVisual": {
+        "length": 150,
+        "width": 108
+      },
+      "proposalPhysics": {
+        "designStats": {
+          "speed": 5,
+          "acceleration": 5,
+          "steering": 4,
+          "grip": 6,
+          "impact": 9,
+          "stability": 7
+        },
+        "calibrated": {
+          "max": 303.6,
+          "acc": 193.32,
+          "turn": 2.335,
+          "mass": 1.5,
+          "gripFactor": 0.965,
+          "impactFactor": 1.22,
+          "stabilityFactor": 1.0
+        }
+      }
+    },
+    "future-azzurra-neo": {
+      "displayName": "Azzurra Neo",
+      "status": "proposal_not_active",
+      "currentRosterActive": false,
+      "current2D": null,
+      "current3D": null,
+      "currentPhysicsFootprintCalibrated": null,
+      "proposalVisual": {
+        "length": 100,
+        "width": 80.4
+      },
+      "proposalPhysics": {
+        "designStats": {
+          "speed": 7,
+          "acceleration": 7,
+          "steering": 8,
+          "grip": 7,
+          "impact": 3,
+          "stability": 5
+        },
+        "calibrated": {
+          "max": 313.2,
+          "acc": 210.6,
+          "turn": 2.755,
+          "mass": 0.88,
+          "gripFactor": 1.0,
+          "impactFactor": 0.89,
+          "stabilityFactor": 0.87
+        }
+      }
+    },
+    "future-furgosole": {
+      "displayName": "Furgosole",
+      "status": "proposal_not_active",
+      "currentRosterActive": false,
+      "current2D": null,
+      "current3D": null,
+      "currentPhysicsFootprintCalibrated": null,
+      "proposalVisual": {
+        "length": 115,
+        "width": 89
+      },
+      "proposalPhysics": {
+        "designStats": {
+          "speed": 5,
+          "acceleration": 6,
+          "steering": 7,
+          "grip": 7,
+          "impact": 7,
+          "stability": 8
+        },
+        "calibrated": {
+          "max": 303.6,
+          "acc": 201.96,
+          "turn": 2.65,
+          "mass": 1.2,
+          "gripFactor": 1.0,
+          "impactFactor": 1.11,
+          "stabilityFactor": 1.065
+        }
+      }
+    },
+    "future-squalo-gt": {
+      "displayName": "Squalo GT",
+      "status": "proposal_not_active",
+      "currentRosterActive": false,
+      "current2D": null,
+      "current3D": null,
+      "currentPhysicsFootprintCalibrated": null,
+      "proposalVisual": {
+        "length": 112,
+        "width": 82
+      },
+      "proposalPhysics": null,
+      "physicsDomain": "water_only_unimplemented"
+    },
+    "future-vortice-hx": {
+      "displayName": "Vortice HX",
+      "status": "proposal_not_active",
+      "currentRosterActive": false,
+      "current2D": null,
+      "current3D": null,
+      "currentPhysicsFootprintCalibrated": null,
+      "proposalVisual": {
+        "length": 106,
+        "width": 102
+      },
+      "proposalPhysics": null,
+      "physicsDomain": "water_only_unimplemented"
+    },
+    "future-ellisse16": {
+      "displayName": "Ellisse 16",
+      "status": "proposal_not_active",
+      "currentRosterActive": false,
+      "current2D": null,
+      "current3D": null,
+      "currentPhysicsFootprintCalibrated": null,
+      "proposalVisual": {
+        "length": 108,
+        "width": 85
+      },
+      "proposalPhysics": {
+        "designStats": {
+          "speed": 10,
+          "acceleration": 8,
+          "steering": 5,
+          "grip": 8,
+          "impact": 6,
+          "stability": 6
+        },
+        "calibrated": {
+          "max": 327.6,
+          "acc": 219.24,
+          "turn": 2.44,
+          "mass": 1.14,
+          "gripFactor": 1.035,
+          "impactFactor": 1.055,
+          "stabilityFactor": 0.935
+        }
+      }
+    },
+    "future-arco40": {
+      "displayName": "Arco 40 · Perla",
+      "status": "proposal_not_active",
+      "currentRosterActive": false,
+      "current2D": null,
+      "current3D": null,
+      "currentPhysicsFootprintCalibrated": null,
+      "proposalVisual": {
+        "length": 110,
+        "width": 86
+      },
+      "proposalPhysics": {
+        "designStats": {
+          "speed": 9,
+          "acceleration": 8,
+          "steering": 8,
+          "grip": 8,
+          "impact": 5,
+          "stability": 6
+        },
+        "calibrated": {
+          "max": 322.8,
+          "acc": 219.24,
+          "turn": 2.755,
+          "mass": 1.02,
+          "gripFactor": 1.035,
+          "impactFactor": 1.0,
+          "stabilityFactor": 0.935
+        }
+      }
+    }
+  }
+}

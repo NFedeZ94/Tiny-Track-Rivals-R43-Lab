@@ -108,7 +108,7 @@ function verify({config,seed,trace}={}){
  if(!validRuns(trace)||!validView(config?.view)||!Number.isInteger(seed)||seed<0||seed>0xffffffff)return {valid:false,reason:'invalid_input'};
  const e=typeof config.boss==='boolean'?event(config.index,config.boss):null;
  if(!e||!validGrid(config.grid)||Object.keys(e).some(k=>e[k]!==config[k]))return {valid:false,reason:'invalid_config'};
- if(config.scene!==undefined&&(config.scene!=='palco-r4'||!['colazione-turbo','box-di-biliardo'].includes(config.trackId)))return {valid:false,reason:'invalid_config'};
+ if(config.scene!==undefined&&(config.scene!=='palco-r4'||!['colazione-turbo','box-di-biliardo','desk-drift'].includes(config.trackId)))return {valid:false,reason:'invalid_config'};
  const game=open({config,seed});if(!game)return {valid:false,reason:'invalid_config'};
  const {ticks,over}=game.run(trace),record=game.record();
  if(over||!record)return {valid:false,reason:over?'trailing_input':'unfinished',ticks};

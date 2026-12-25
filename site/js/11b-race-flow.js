@@ -32,6 +32,7 @@
   race.careerRecorded=true;
   return keep(race,{mode:'career',finished:true,...(race.careerV2?{careerVersion:2,eventMode:'race'}:{}),laps:c.lapsCompleted,place,racerCount,
    trackIndex:race.trackIndex,trackId:race.trackId,boss:race.careerBoss===true,opponentId:race.cars.find(v=>v!==c)?.profile.id,carId:c.profile.id,respawns:c.shortcutRespawns||0,pickups:race.careerStats?.pickups||0,shortcuts:c.shortcutCompleted||0,boxPasses:c.boxPasses||0,labRack:c.careerLabRack||0,labGlass:c.careerLabGlass||0,clipHits:c.deskClipHits||0,cableHits:c.sofaCableHits||0,coneHits:c.garageConeHits||0,
+   ...(race.trackId==='desk-drift'&&race.scene3d==='palco-r4'?{scene:'palco-r4',deskObstacleHits:c.deskObstacleHits||0}:{}),
    lapRows:(c.careerLapRows||[]).map(r=>({...r})),failed:(c.shortcutFailed||0)+(c.careerBreakfastMisses||0),oilHits:c.oilHits||0,environmentContacts:c.environmentContacts||0,ballHits:c.environmentBallHits||0,turbos:race.careerStats?.turbos||0,oils:race.careerStats?.oils||0,claws:race.careerStats?.claws||0});
  }
  function resultActions(mode,nav){

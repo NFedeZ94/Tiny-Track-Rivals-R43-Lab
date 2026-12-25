@@ -400,12 +400,12 @@ function onlineGuestSendInput(change=false){
 }
 function onlineApplySnapshot(state){
  if(!race||race.mode!=='online'||!state||!Array.isArray(state.cars)||state.trackId!==race.trackId)return;
- const r40Changed=!!state.elimination&&race.r40Elimination?.round!==state.elimination.round;
- if(state.elimination)r40Apply(state.elimination);
- if(r40Changed){for(const c of race.cars){c.netX=undefined;c.netFrames=[];c.netPrediction=null;c.netRender=null;c.netSpecialCorrection=null;c.netRemoteCorrection=null;}onlineItemPending=null;}
-
  const now=performance.now(),n=onlineNetStats,previous=onlineLatest;
  if(!Net.observe(onlineTimeline,state.tick,now))return;
+ const r40Changed=!!state.elimination&&race.r40Elimination?.round!==state.elimination.round;
+ if(state.elimination)r40Apply(state.elimination);
+ if(r40Changed){for(const c of race.cars){c.netX=undefined;c.netFrames=[];c.netPrediction=null;c.netRender=null;c.netSpecialCorrection=null;c.netRemoteCorrection=null;c.netHop=null;}onlineItemPending=null;
+  if(race.palco){race.palco.near=null;race.palco.waiting.length=0;race.palco.last={};}}
  if(n.lastArrival){n.arrivalGapMs=now-n.lastArrival;n.lastSnapshotGapMaxMs=Math.max(n.lastSnapshotGapMaxMs,n.arrivalGapMs);Net.append(n.gaps,n.arrivalGapMs);if(n.arrivalGapMs>90||state.tick-(n.lastTick??state.tick)>5)onlineTrace('snapshotGap',{gapMs:+n.arrivalGapMs.toFixed(1),tickDelta:state.tick-(n.lastTick??state.tick),incomingTick:state.tick,debtMs:state.server?.debtMs??null});}
  if((state.server?.debtMs??0)>100)onlineTrace('serverDebt',{debtMs:+state.server.debtMs.toFixed(1),incomingTick:state.tick},250);
  if(n.firstAt===null){n.firstAt=now;n.firstTick=state.tick;}n.lastArrival=now;n.lastTick=state.tick;n.snapshots++;n.jitterMs=onlineTimeline.jitter;n.server=state.server?{...n.server,...state.server}:n.server;
@@ -477,7 +477,7 @@ function onlineRenderEnvironment(target){
  if(Array.isArray(frame.marketEvents))race.marketEvents=frame.marketEvents;
 }
 function onlineUnsafePrediction(r,cars,nearRadius=155){if(!r||r.swet||r.db||r.gc||r.gfl||r.jm>0||r.sl>0||r.cl>0||r.bt>0||r.tf>0||r.height>8||r.os>0||Math.hypot(r.hvx||0,r.hvy||0)>12)return true;return cars.some(o=>o.i!==r.i&&!o.d&&Math.hypot(o.x-r.x,o.y-r.y)<nearRadius)||props.some(o=>(o.solid||isSeason()&&(o.movable||o.seasonEvent||o.laundrySpill))&&!o.pocketed&&Math.hypot(o.x-r.x,o.y-r.y)<Math.min(190,(o.r||25)+65));}
-function onlineCanPredict(c){return !c.done&&race.countdown<=0&&performance.now()>=(c.netContactUntil||0)&&!(c.tableFalling>0)&&!c.boxTransit&&!c.onBridge&&!c.gardenCandidate&&!c.gardenFallLatched&&!c.rampEntryVisual&&!(c.bridgeExitVisual>0)&&!(c.claw>0)&&!(c.bridgeFalling>0)&&!(c.oilSpin>0)&&!(c.jump>0)&&!(c.deskExitRamp);}
+function onlineCanPredict(c){return !c.done&&(!race.r40Elimination||race.r40Elimination.phase==='race')&&race.countdown<=0&&performance.now()>=(c.netContactUntil||0)&&!(c.tableFalling>0)&&!c.boxTransit&&!c.onBridge&&!c.gardenCandidate&&!c.gardenFallLatched&&!c.rampEntryVisual&&!(c.bridgeExitVisual>0)&&!(c.claw>0)&&!(c.bridgeFalling>0)&&!(c.oilSpin>0)&&!(c.jump>0)&&!(c.deskExitRamp);}
 function onlineAdvanceDrive(p,c,ctl,dt){
  const pr=c.profile,inJam=isBreakfast()&&jamHit(p,jamPatch);p.jam=inJam?.85:Math.max(0,p.jam-dt);
  const seasonSurface=isSeason()?DR.surface({p:p.p,routeStableP:p.p}):{speed:1,grip:1};const vmax=pr.max*seasonSurface.speed,acc=pr.acc*(p.jam>0?.4:1),boost=p.boost>0;p.boost=Math.max(0,p.boost-dt);p.slip=Math.max(0,p.slip-dt);p.miss=Math.max(0,p.miss-dt);
@@ -2584,7 +2584,7 @@ function palcoCan(){
 // The 3D code is read while the pilots are still in the lobby: at the start the others would have to wait for it.
 function palcoAsk(d){
  if(!d.features?.includes('palco3d_v'+PALCO_V)||!palcoCan())return {};
- setTimeout(()=>{if(!race)palcoLoad().catch(()=>{});},1200);return {palco3d:PALCO_V};
+ setTimeout(()=>{if(!race)palcoLoad().catch(()=>{});},1200);return {palco3d:PALCO_V,...(d.features.includes('palco3d_elimination_v1')?{palco3dElimination:1}:{}),...(d.features.includes('palco3d_ranked_v1')?{palco3dRanked:1}:{}),...(d.features.includes('palco3d_event_v1')?{palco3dEvent:1}:{})};
 }
 function palcoFetch(src,ready){return new Promise((resolve,reject)=>{const s=document.createElement('script'),limit=setTimeout(()=>no('timeout'),20000);
  const no=why=>{clearTimeout(limit);s.remove();reject(Error(src+': '+why));};s.src=src;s.onload=()=>{clearTimeout(limit);resolve(ready());};
@@ -2604,7 +2604,10 @@ function palcoView(r){
  const shown=['x','y','a','speed','onBridge','jump','jumpTotal','boost','boxTransit','boxEntryPose','tableFalling','bridgeFalling','oilSpin'],cars=new Map();
  for(const c of r.cars){const o={};for(const k of shown)o[k]={get:()=>c.netRender?.[k]??c[k]};
   o.clawTarget={get:()=>c.clawTarget?cars.get(c.clawTarget):null};o.d4={get:()=>palcoHop(c)};cars.set(c,Object.create(c,o));}
- return Object.create(r,{cars:{value:[...cars.values()]},player:{get:()=>cars.get(r.palco.watched||r.player)},time:{get:()=>r.palco.time??r.time}});
+ return Object.create(r,{cars:{value:[...cars.values()]},player:{get:()=>cars.get(r.palco.watched||r.player)},time:{get:()=>r.palco.time??r.time},
+  mode:{get:()=>r.r40Elimination?'elimination':r.mode},elimVista3d:{get:()=>{const v=r.r40Elimination?.camera;if(!v)return null;
+   const yScale=window.TTRCameraLab?.factor||1,fit=Math.min(innerWidth/(2*v.halfW),innerHeight/(2*v.halfH*yScale));
+   return {...v,halfW:innerWidth/(2*fit),halfH:innerHeight/(2*fit*yScale),yScale};}}});
 }
 function palcoAttach(r,mode){
  if(!palcoWanted(mode))return;
@@ -2644,7 +2647,7 @@ function palcoCar(c,r,prior,ms){
 // What the race tells: the start, the shortcut, the last lap, the kerbs. Kerbs hit by a rival wait until the rival is drawn there.
 function palcoFollow(state){
  const s=state.r3,q=race.palco,now=performance.now();if(!q||!s||s.v!==PALCO_V)return;
- const end=now+(s.i||0)*1000;q.start=q.start===null?end:Math.min(q.start,end);if(!(state.countdown>0))q.offset=state.time-state.tick/60;
+ const end=now+(s.i||0)*1000;q.start=q.start===null?end:Math.min(q.start,end);if(!(state.countdown>0)&&(!state.elimination||state.elimination.phase==='race'))q.offset=state.time-state.tick/60;else if(state.elimination)q.offset=null;
  q.opened=s.m??null;q.rain=s.p??null;const ms=state.tick*1000/60,me=race.player.id;
  for(const row of s.k||[]){if(row[0]<=q.seq)continue;q.seq=row[0];if(row[1]===me)palcoKerb(row,true);else q.waiting.push({ms,row});}
  if(s.z&&s.z[0]!==race.regole3d.pizzico?.t){race.regole3d.pizzico={t:s.z[0],x:s.z[1],y:s.z[2]};if(s.z[3]===me)SND.sfx('elastico');}
@@ -2663,7 +2666,7 @@ function palcoKerb([seq,car,piece,force,side,brush,vx,vz],mine){
 // speed and direction stay those of the server.
 function palcoFeel(c,dt){
  const q=race.palco,p=c.netRender||c,ghost=q.near??={d4:null,width:c.width,length:c.length,profile:c.profile};
- if(race.countdown>0||c.done||c.tableFalling>0||c.onBridge||c.jump>0||c.boxTransit>0||c.respawnGrace>0){
+ if(race.countdown>0||c.done||race.r40Elimination&&race.r40Elimination.phase!=='race'||c.tableFalling>0||c.onBridge||c.jump>0||c.boxTransit>0||c.respawnGrace>0){
   Object.assign(ghost,{d4:null,x:undefined,tocca3d:null});return;}
  const old={x:ghost.x??p.x,y:ghost.y??p.y},far=Math.hypot(p.x-old.x,p.y-old.y)>45;
  Object.assign(ghost,{x:p.x,y:p.y,a:p.a,speed:p.speed??c.speed,hitVX:0,hitVY:0,skidVX:c.skidVX||0,skidVY:c.skidVY||0});
@@ -2677,8 +2680,9 @@ function palcoFrame(dt){
  const r=race,q=r?.palco;if(!q)return;const now=performance.now(),play=onlineTimeline.play;
  r.intro3d=q.start===null?PALCO_INTRO:Math.max(0,(q.start-now)/1000);
  if(q.start!==null&&!(r.intro3d>0)&&!q.begun){q.begun=true;if(r.countdown>0)SND.sfx('count');}
- if(q.offset!==null&&play!==null)q.time=Math.max(q.time??0,play/1000+q.offset);
- q.watched=window.TTRR33Spectator?.target(r,onlineSession?.grid??onlineSession?.members)||null; // whoever has finished can follow the others
+ if(r.r40Elimination&&(r.countdown>0||r.r40Elimination.phase!=='race'))q.time=r.time;
+ else if(q.offset!==null&&play!==null)q.time=Math.max(q.time??0,play/1000+q.offset);
+ q.watched=r.r40Elimination?null:window.TTRR33Spectator?.target(r,onlineSession?.grid??onlineSession?.members)||null; // whoever has finished can follow the others
  q.view??=palcoView(r);window.TTRRegole3D.segui(q.view,q.opened??null,q.rain??null,SND);
  while(q.waiting.length&&(play===null||q.waiting[0].ms<=play))palcoKerb(q.waiting.shift().row,false);
  if(dt>0)palcoFeel(r.player,Math.min(dt,.05));if(!r.palco3d)return;

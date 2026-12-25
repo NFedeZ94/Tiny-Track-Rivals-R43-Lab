@@ -170,6 +170,8 @@ function urto(c, o, race, SND) {
   const suono = MATERIALI[o.type];
   if (!suono || o.movable && o.type !== 'desk-tape' || !o.solid || c.onBridge || c.jump > 0) return undefined;
   const v = Math.abs(c.speed), hit = C.hit(c, o);
+  // S3.1 Career replaces the removed painted paper clips with actual material contacts.
+  if (hit && race.mode === 'career' && c === race.player) c.deskObstacleHits = (c.deskObstacleHits || 0) + 1;
   if (hit && c === race.player && v > 40 && !(race.time - c.suono3d < .25)) SND?.sfx(suono);
   if (hit) c.suono3d = race.time;
   return hit;

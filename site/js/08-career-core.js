@@ -11,11 +11,13 @@ const lapsWith=(r,p)=>Array.isArray(r.lapRows)&&r.lapRows.length===3&&r.lapRows.
 const crossed=(r,n,key='shortcuts')=>lapsWith(r,l=>l[key]>=1)>=n;
 const both=(r,n)=>lapsWith(r,l=>l.labRack>=1&&l.labGlass>=1)>=n;
 const noTurbo=r=>r.turbos===0;
+// Old and fallback 2D replays retain the original criterion; S3.1 counts actual contacts.
+const deskClean=r=>r.scene==='palco-r4'?r.deskObstacleHits===0:r.clipHits===0;
 const mainOnly=r=>r.shortcuts===0&&r.failed===0&&lapsWith(r,l=>l.shortcuts===0)===3;
 const missions=[
  ['Brick in 2 giri distinti e almeno 2 power-up','Brick in tutti e 3 i giri, almeno 3 power-up e nessun turbo',r=>crossed(r,2)&&r.pickups>=2,r=>crossed(r,3)&&r.pickups>=3&&noTurbo(r)],
  ['Buca A–C in 2 giri e nessun impatto con palline dinamiche','Buca A–C in tutti i giri, nessuna pallina dinamica e nessuna macchia d’olio subita',r=>crossed(r,2,'boxPasses')&&r.ballHits===0,r=>crossed(r,3,'boxPasses')&&r.ballHits===0&&r.oilHits===0],
- ['Righello in 2 giri e zero contatti con graffette','Righello in tutti i giri, zero graffette e zero contatti con eventi dinamici',r=>crossed(r,2)&&r.clipHits===0,r=>crossed(r,3)&&r.clipHits===0&&r.environmentContacts===0],
+ ['Righello in 2 giri e zero urti con gomme, nastro e temperini (graffette in 2D)','Righello in tutti i giri, zero urti con gomme, nastro e temperini (graffette in 2D), zero contatti dinamici',r=>crossed(r,2)&&deskClean(r),r=>crossed(r,3)&&deskClean(r)&&r.environmentContacts===0],
  ['Scorciatoia del lavabo in 2 giri, senza subire olio','Scorciatoia del lavabo in tutti i giri, senza turbo né olio subito',r=>crossed(r,2)&&r.oilHits===0,r=>crossed(r,3)&&noTurbo(r)&&r.oilHits===0],
  ['Percorso normale: un power-up per giro, nessun urto con coni','Ponte in tutti i giri, almeno 3 power-up e nessun contatto con coni o eventi dinamici',r=>mainOnly(r)&&crossed(r,3,'pickups')&&r.coneHits===0,r=>crossed(r,3)&&r.pickups>=3&&r.coneHits===0&&r.environmentContacts===0],
  ['Almeno 3 scorciatoie in almeno 2 giri','Almeno 5 scorciatoie, una per giro, senza subire olio',r=>r.shortcuts>=3&&crossed(r,2),r=>r.shortcuts>=5&&crossed(r,3)&&r.oilHits===0],

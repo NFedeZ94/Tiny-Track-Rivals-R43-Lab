@@ -1,7 +1,7 @@
 'use strict';
 // GARE ONLINE IN 3D. Colazione Turbo, Box di Biliardo and Desk Drift, raced online with the rules of the 3D view.
 // The server runs the very files it sends to the phone (../site), without a page, as it already does to certify Career races: rules, maps and drivers
-// online are therefore those of the race on the phone, from one source. The other circuits, eliminations, events and careers keep `engine.cjs`.
+// online are therefore those of the race on the phone, from one source. Elimination, ranked and non-rewarded events negotiate separately; rewarded events and certified careers keep `engine.cjs`.
 // Same interface as `engine.cjs`. The state it sends is the usual one plus `r3` (what the stage needs to know) and a few fields on the rows of the cars.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {browser}=require('./r45-pageless.cjs');
@@ -18,10 +18,30 @@ const EDITS={
  '08a-race-progress-logic.js':[['c.lapsCompleted++;c.flags=','c.lapsCompleted++;(c.r16LapCrossings??=[])[c.lapsCompleted-1]=race.time;c.flags=']],
  '07d-race-safety-logic.js':[['c.lapsCompleted=safe.laps??c.lapsCompleted;',
   'c.lapsCompleted=safe.laps??c.lapsCompleted;if(c.r16LapCrossings)c.r16LapCrossings.length=Math.min(c.r16LapCrossings.length,c.lapsCompleted);']],
+ '07c-race-driver-logic.js':[["if(c===race.player||race.mode==='online'&&getOnlineSession()?.members[c.id])return legacyInputFor(c);",
+  "if(race.r40Network?getOnlineSession()?.members[c.id]:c===race.player||race.mode==='online'&&getOnlineSession()?.members[c.id])return legacyInputFor(c);"]],
+ '09a-race-cpu-logic.js':[["if(race.mode==='online'?session?.members[c.id]:c===race.player)","if((race.mode==='online'||race.r40Network)?session?.members[c.id]:c===race.player)"],
+  ["if(c===race.player||(race.mode==='online'&&onlineSession?.members[c.id])||!c.item)return;","if((race.r40Network?onlineSession?.members[c.id]:c===race.player||(race.mode==='online'&&onlineSession?.members[c.id]))||!c.item)return;"]],
+ '09d-race-collision-logic.js':[["if(race.mode==='online')return;","if(race.mode==='online'||race.r40Network)return;"],
+  ["if(race.mode==='online'){\n  const t=race.onlineContacts", "if(race.mode==='online'||race.r40Network){\n  const t=race.onlineContacts"]],
  [CORE]:[
+  [' if(scene3D){'," if(onlineSession?.r40Elimination){race.mode='elimination';race.r40Network=true;}\n if(scene3D){"],
+  ["if(mode==='elimination')race.elim=window.TTRModeElimination.initialState(num,careerV2?.goal||TTRModeConfigs.elimination.elimGoal,ELIM_RULES_TEST.defaultGoal);",
+   "if(race.r40Network)race.elim=window.TTRModeElimination.initialState(num,3,3);else if(mode==='elimination')race.elim=window.TTRModeElimination.initialState(num,careerV2?.goal||TTRModeConfigs.elimination.elimGoal,ELIM_RULES_TEST.defaultGoal);"],
+  ["if(mode==='elimination'){\n   const placement=eliminationChooseGrid(0,num,true);\n   const slots=careerV2?.boss?[0,1]:window.TTRRaceGrid.startingSlots(num);\n   race.cars.forEach((c,i)=>{const slot=slots[i];",
+   "if(mode==='elimination'||race.r40Network){\n   const placement=eliminationChooseGrid(0,num,true);\n   const roundSlots=race.r40Network?slots:careerV2?.boss?[0,1]:window.TTRRaceGrid.startingSlots(num);\n   race.cars.forEach((c,i)=>{const slot=roundSlots[i];"],
+  ["elimGridCamera=mode==='elimination'?eliminationGridCameraPosition(race.cars):{x:camX,y:camY};","elimGridCamera=(mode==='elimination'||race.r40Network)?eliminationGridCameraPosition(race.cars):{x:camX,y:camY};"],
+  ["if(mode==='elimination'){camX=elimGridCamera.x;camY=elimGridCamera.y;}","if(mode==='elimination'||race.r40Network){camX=elimGridCamera.x;camY=elimGridCamera.y;}"],
+  ["camX=elimGridCamera.x;camY=elimGridCamera.y;\n elimCameraId=null;elimCameraProgress=0;","camX=elimGridCamera.x;camY=elimGridCamera.y;if(race.r40Network)palcoEliminationGridCamera();\n elimCameraId=null;elimCameraProgress=0;"],
+  ["const ctl=inputForBase(c),human=race.mode==='online'?!!onlineSession?.members[c.id]:c===race.player;","const ctl=inputForBase(c),human=(race.mode==='online'||race.r40Network)?!!onlineSession?.members[c.id]:c===race.player;"],
+  ["const human=race.mode==='online'?!!onlineSession?.members[c.id]:c===race.player;return stuck&&human;","const human=(race.mode==='online'||race.r40Network)?!!onlineSession?.members[c.id]:c===race.player;return stuck&&human;"],
+  ["if(race.mode==='online'&&onlineSession?.host&&!onlineSession.allLoaded)","if((race.mode==='online'||race.r40Network)&&onlineSession?.host&&!onlineSession.allLoaded)"],
+  ["if(race.mode==='elimination'){if(race.proof)proofCamera(dt);eliminationEvaluate(dt);syncAudio();}",
+   "if(race.mode==='elimination'){if(race.r40Network)palcoEliminationCamera(dt);else if(race.proof)proofCamera(dt);eliminationEvaluate(dt);syncAudio();}"],
   // the server is the host: it moves the race on, reads the commands of the phones and never draws or sends anything by itself
   ["if(race.mode==='online')return;if(race.paused","if(race.paused"],
   ['function inputForBase(c){const kept=','function inputForBase(c){if(onlineSession?.members[c.id])return onlineHostInput(c);const kept='],
+  ["const carIndex=own?own.car:mode==='online'?i%7:i===0?pr:opponents[i-1];","const carIndex=mode==='online'&&Number.isInteger(onlineSession?.r35Event?.forcedCar)?onlineSession.r35Event.forcedCar:own?own.car:mode==='online'?i%7:i===0?pr:opponents[i-1];"],
   ["function onlineSend(obj){obj.ruleset='R45-DRIVING-C6';if(onlineSocket?.readyState===WebSocket.OPEN)onlineSocket.send(JSON.stringify(obj));}",
    'function onlineSend(){}'],
   ['const members=onlineSession.members.filter(Boolean);const humans=','const members=onlineSession.r16Reserved.filter(Boolean);const humans='],
@@ -33,6 +53,19 @@ const START='onlineWire();worldInit();window.TTRCircuitVisuals?.toastReady.then'
 const HOST=`
 let palcoLog=[],palcoSeq=0,palcoTwang=0;
 const palcoRound=(v,k=100)=>Math.round(v*k)/k;
+// The same fixed authoritative view as online 2D elimination. Only the server may decide who left the view.
+function palcoEliminationGridCamera(){
+ sw=${VIEW.w};sh=${VIEW.h};scale=raceZoom(sw,sh);const v=eliminationViewBounds();
+ camX=v.halfW>=WORLD_W/2?WORLD_W/2:clamp(camX,v.halfW,WORLD_W-v.halfW);
+ camY=v.halfH>=WORLD_H/2?WORLD_H/2:clamp(camY,v.halfH,WORLD_H-v.halfH);
+}
+function palcoEliminationCamera(dt){
+ sw=${VIEW.w};sh=${VIEW.h};scale=raceZoom(sw,sh);const leader=eliminationCameraLeader(),v=eliminationViewBounds(),gap=Math.hypot(leader.x-camX,leader.y-camY),follow=1-Math.exp(-dt*Math.min(15,9+gap/110));
+ camX=v.halfW>=WORLD_W/2?WORLD_W/2:clamp(camX+(leader.x-camX)*follow,v.halfW,WORLD_W-v.halfW);
+ camY=v.halfH>=WORLD_H/2?WORLD_H/2:clamp(camY+(leader.y-camY)*follow,v.halfH,WORLD_H-v.halfH);
+}
+function palcoEliminationState(){const e=race.elim,v=eliminationViewBounds();return {round:e.round,goal:e.goal,points:e.points.slice(),order:e.lastRoundOrder.slice(),phase:e.state,winner:e.winner,active:eliminationActive().map(c=>c.id),leader:elimCameraId??race.player.id,camera:{x:v.x,y:v.y,halfW:v.halfW,halfH:v.halfH}};}
+
 // Kerbs hit in the last seconds, numbered: two states in a row may tell the same hit, the phone counts it once.
 function palcoState(){
  const R=race.regole3d;
@@ -57,14 +90,15 @@ function palcoRow(row,c){
 }
 window.__TTRServer=Object.freeze({
  start(config){
-  if(config.trial||config.career||config.event||config.elimination)throw Error('Only plain races are raced in 3D online');
+  if(config.trial||config.career)throw Error('Certified races require the established scene');
+  if(config.event?.forcedCar!=null&&(!Number.isInteger(config.event.forcedCar)||config.members.some(m=>m.car!==config.event.forcedCar)))throw Error('Invalid event forced car');
   onlineSession={host:true,started:true,trackId:config.track,slot:config.members[0].slot,capacity:config.capacity,members:Array(config.capacity).fill(null),
-   allLoaded:false};
+   allLoaded:false,r40Elimination:config.elimination===true,r35Event:config.event||null};
   for(const m of config.members)onlineSession.members[m.slot]=m;
   onlineSession.r16Reserved=onlineSession.members.slice();onlineSession.grid=onlineSession.members.slice();onlineSession.gridSlots=config.gridSlots;
   // The page is born on Colazione Turbo and would take it for ready: here nobody has put its objects on the table yet (knife, ramp).
   preparedCircuitId=null;
-  onlineRemoteInputs={};selectedTrackId=config.track;initRaceR39Base('online','palco-r4');race.intro3d=${INTRO};
+  onlineRemoteInputs={};selectedTrackId=config.track;initRaceR39Base('online','palco-r4');race.intro3d=${INTRO};if(race.r40Network)palcoEliminationGridCamera();if(config.event?.pure)race.pickups.length=0;
   if(!race?.regole3d)throw Error('No 3D rules for '+config.track);
   race.seasonAuthoritative=true;race.aiFactor=({easy:.8,medium:1,hard:1.2})[config.cpuDifficulty]??1.2;
   if(config.members.some(m=>!profiles[m.car]||race.cars[m.slot]?.profile.id!==profiles[m.car].id))throw Error('Invalid profile');
@@ -72,7 +106,7 @@ window.__TTRServer=Object.freeze({
  loaded(){if(onlineSession)onlineSession.allLoaded=true;},
  input(slot,ctl){if(onlineSession.members[slot])onlineRemoteInputs[slot]={...ctl,at:performance.now()};},
  item(slot,expected){const c=race.cars[slot];
-  if(!onlineSession.allLoaded||!onlineSession.members[slot]||!c||c.done||race.finished||race.countdown>0)return {ok:false,reason:'not_running'};
+  if(!onlineSession.allLoaded||!onlineSession.members[slot]||!c||c.done||race.finished||race.countdown>0||race.r40Network&&race.elim.state!=='race')return {ok:false,reason:'not_running'};
   const item=c.item;if(!item)return {ok:false,reason:'no_item'};if(expected&&expected!==item)return {ok:false,reason:'item_changed',item};
   useItem(c);return {ok:!c.item,item,reason:item==='claw'&&!c.claw?'no_target':c.item?'not_used':'used'};},
  suspend(slot){onlineSession.members[slot]=null;delete onlineRemoteInputs[slot];
@@ -81,7 +115,7 @@ window.__TTRServer=Object.freeze({
   delete onlineRemoteInputs[slot];if(!onlineSession.members[race.player.id])race.player=race.cars[slot];},
  leave(slot){this.suspend(slot);onlineSession.r16Reserved[slot]=null;},
  step(n){let i=0;for(;i<n&&!race.finished;i++){globalThis.__clock+=1000/60;update(1/60,false);globalThis.__tick++;}return i;},
- state(){const s=onlineAuthoritativeState();s.tick=globalThis.__tick;s.collisionCount=race.collisionCount??0;s.r3=palcoState();
+ state(){const s=onlineAuthoritativeState();s.tick=globalThis.__tick;s.collisionCount=race.collisionCount??0;s.r3=palcoState();if(race.r40Network)s.elimination=palcoEliminationState();
   const ct=race.onlineContacts||{seq:0,impulses:0,layerRejected:0,maxDeltaV:0,events:[]};
   s.contacts={seq:ct.seq,impulses:ct.impulses,layerRejected:ct.layerRejected,maxDeltaV:ct.maxDeltaV,events:ct.events.slice(-24)};
   const env=s.environment?window.TTREnvironmentEvents.snapshot(race.environmentEvents):null;
@@ -91,7 +125,7 @@ window.__TTRServer=Object.freeze({
    row.flags=c.flags.slice();row.lapGateBlocked=!!c.lapGateBlocked;row.progress=K.racePosition(c);row.se=c.shortcutEntered||0;row.sc=c.shortcutCompleted||0;
    row.sf=c.shortcutFailed||0;row.oh=c.oilHits||0;row.lt=(c.r16LapCrossings||[]).slice(0,c.lapsCompleted);palcoRow(row,c);}
   return s;},
- diagnostics(){return {palco3d:{versione:${VERSION},conti:race.regole3d.conti,mossa:race.regole3d.mossa},recoveries:race.recoveryHistory||[],
+ diagnostics(){return {elimination:race.r40Network?race.elim.events.slice():undefined,palco3d:{versione:${VERSION},conti:race.regole3d.conti,mossa:race.regole3d.mossa},recoveries:race.recoveryHistory||[],
   recoveriesDropped:race.recoveryHistoryDropped||0,bridgeEvents:race.bridgeEvents||[],bridgeEventsDropped:race.bridgeEventsDropped||0,
   pickupEvents:race.pickupEvents||[],finishGateEvents:race.finishGateEvents||[]};},
  footprints(){return race.cars.map(c=>({id:c.id,model:c.profile.id,width:c.width,length:c.length}));},

@@ -9,7 +9,7 @@
  const validTime=n=>finite(n)&&n>0;
  function pose(t,car){
   if(!car||![t,car.x,car.y,car.a].every(finite)||t<0)return null;
-  return {t,x:car.x,y:car.y,a:car.a,jump:finite(car.jump)?Math.max(0,car.jump):0,jumpTotal:finite(car.jumpTotal)?Math.max(0,car.jumpTotal):.72,onBridge:!!car.onBridge,...(car.gardenBranch?{gardenBranch:car.gardenBranch}:{}),...(car.gardenCandidate?.id?{gardenCandidate:{id:car.gardenCandidate.id}}:{}),rampEntryVisual:!!car.rampEntryVisual,bridgeExitVisual:Math.max(0,car.bridgeExitVisual||0),tableFalling:Math.max(0,car.tableFalling||0),boxTransit:Math.max(0,car.boxTransit||0)};
+  return {t,x:car.x,y:car.y,a:car.a,jump:finite(car.jump)?Math.max(0,car.jump):0,jumpTotal:finite(car.jumpTotal)?Math.max(0,car.jumpTotal):.72,onBridge:!!car.onBridge,...(car.gardenBranch?{gardenBranch:car.gardenBranch}:{}),...(car.gardenCandidate?.id?{gardenCandidate:{id:car.gardenCandidate.id}}:{}),rampEntryVisual:!!car.rampEntryVisual,bridgeExitVisual:Math.max(0,car.bridgeExitVisual||0),tableFalling:Math.max(0,car.tableFalling||0),boxTransit:Math.max(0,car.boxTransit||0),...(car.d4&&finite(car.d4.z)&&finite(car.d4.vz)?{d4:{z:Math.max(0,car.d4.z),vz:car.d4.vz}}:{}),...(finite(car.tuffo3d)&&t>=car.tuffo3d&&t-car.tuffo3d<2?{tuffoAge:t-car.tuffo3d}:{})};
  }
  function formatTime(seconds){
   if(!finite(seconds)||seconds<0)return '—';
@@ -68,7 +68,7 @@
  }
  function validateGhost(g,trackId,carId){
   if(!g||g.version!==1||g.trackId!==trackId||g.carId!==carId||!validTime(g.total)||!Array.isArray(g.frames)||g.frames.length<2||g.frames.length>MAX_FRAMES)return false;
-  return g.frames.every((f,i)=>f&&[f.t,f.x,f.y,f.a,f.jump].every(finite)&&f.jump>=0&&f.t>=0&&(i===0||f.t>g.frames[i-1].t))&&g.frames[0].t===0&&Math.abs(g.frames.at(-1).t-g.total)<1e-6;
+  return g.frames.every((f,i)=>f&&[f.t,f.x,f.y,f.a,f.jump].every(finite)&&f.jump>=0&&(!f.d4||finite(f.d4.z)&&f.d4.z>=0&&finite(f.d4.vz))&&(f.tuffoAge===undefined||finite(f.tuffoAge)&&f.tuffoAge>=0&&f.tuffoAge<2)&&f.t>=0&&(i===0||f.t>g.frames[i-1].t))&&g.frames[0].t===0&&Math.abs(g.frames.at(-1).t-g.total)<1e-6;
  }
  function playback(g,trackId,carId){
   if(!validateGhost(g,trackId,carId))return ()=>null;
@@ -89,7 +89,7 @@
    // Never interpolate across a teleport/recovery or a missing sampling span.
    if(b.cut||b.t-a.t>0.25)return null;
    const u=(t-a.t)/(b.t-a.t),da=((b.a-a.a+Math.PI)%TAU+TAU)%TAU-Math.PI;
-   return {...(u<.5?a:b),t,x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,a:a.a+da*u,jump:a.jump+(b.jump-a.jump)*u,bridgeExitVisual:Math.max(0,(a.bridgeExitVisual||0)*(1-u),(b.bridgeExitVisual||0)*u)};
+   return {...(u<.5?a:b),t,x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,a:a.a+da*u,jump:a.jump+(b.jump-a.jump)*u,...(a.d4||b.d4?{d4:{z:(a.d4?.z||0)*(1-u)+(b.d4?.z||0)*u,vz:(a.d4?.vz||0)*(1-u)+(b.d4?.vz||0)*u}}:{}),bridgeExitVisual:Math.max(0,(a.bridgeExitVisual||0)*(1-u),(b.bridgeExitVisual||0)*u)};
   };
  }
  function extractLap(g,laps,trackId,carId){
