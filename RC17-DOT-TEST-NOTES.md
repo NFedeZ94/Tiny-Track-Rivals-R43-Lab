@@ -1,0 +1,14 @@
+# RC17-DOT — visual proportion candidate and dormant sources
+
+Base remote RC16: d4f37c58f4472a4ca007608a1a78f9ad41f3ac07. Includes the pending approved Rasante R13 source commit 8048c7c77736271ed06b7626ce30810488c7a84c. Owner accepted the R2 visual catalogue review on 25 December; no production deployment authorized.
+
+- 36 visual targets, Scatto = 100 × 90; 20 active vehicles, 16 dormant sources representing 6 existing disabled reserves plus 10 future concepts. Eleven active visual footprints changed; nine retain the exact previous scale. The 2D transforms are shared by both client builds and existing showroom renderer. 3D X/Z transforms are performed once before bounds/wheel anchors; Y and source meshes stay unchanged.
+- Roccia 120 × 100, Martello 123 × 99, Tascorri 93 × 82.5, Vampa 118.3 × 96, Guscio 102 × 84, Pugno 91 × 83. Other targets follow the latest reviewed catalogue; see catalogue/visual-proportions-r2.json.
+- Five exact, previously reviewed 26 R2 GLBs supplied for the dormant catalogue without editing geometry; Mini and Trike retain historical original paths. All six reserve identities already exist in the game code; the catalog adds only hidden source records. New files total 5,529,380 bytes; no preload, garage visibility, unlock, selection, runtime atlas or playable profile added. Rasante R13 also remains hidden. Source-only design records are not a promise of future implementation or water physics.
+- All existing 811 offline files stay on the same list. Hashes and build ID updated; offline download grows by 479 bytes, not by dormant source files. No new workflow or atlas pack.
+- Server, collider dimensions, stats, progression, replay protocol and save data unchanged. The visual-to-hitbox gap can change when visual scale changes; collision perception must be reviewed on the real device before promotion.
+
+## Verification
+- Node 22: 7/7 named tests passed (dormant source integrity and loader, 140 livery mesh variants, duplicate accents, actual 2D render transforms for 20 cars × 4 angles × 2 clients, exact 3D decode bounds for all 20/source Y unchanged, offline cache hashes and target identities). Node 24 same tests passed separately.
+- Local Chromium 158 headless WebGL (SwiftShader), actual root game entry point: renderer prepared and rendered groups of 8/8/4, all 20 active vehicles. Embedded online entry point: Scatto, Roccia, Martello, Volt prepared and rendered. Zero JS page errors, context losses and dormant-source network requests. External requests blocked, no real game accounts or multiplayer server load. Browser in a lab is not a real-phone performance benchmark.
+- No physical iPhone/Android tests or production server play. No main, Altare, Pages or release branch deployment. Rollback before this candidate: exact remote RC16 d4f37c5; live deployment branch left untouched.

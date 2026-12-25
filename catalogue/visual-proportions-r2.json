@@ -1,0 +1,722 @@
+{
+  "base": "d4f37c58f4472a4ca007608a1a78f9ad41f3ac07",
+  "reference": {
+    "id": "scatto",
+    "indices": [
+      100,
+      90
+    ]
+  },
+  "review": "2026-12-25 R2",
+  "physicsChange": false,
+  "entries": {
+    "scatto": {
+      "displayName": "Scatto GT",
+      "variant": "A",
+      "cataloguePrevious": [
+        100,
+        90
+      ],
+      "target": [
+        100,
+        90
+      ],
+      "active": true,
+      "exactPreviousActive": [
+        100,
+        90
+      ],
+      "scale2D": [
+        1.0,
+        1.0
+      ],
+      "scale3D_XZ": [
+        1,
+        1
+      ]
+    },
+    "tuono": {
+      "displayName": "Tuono V8",
+      "variant": "B",
+      "cataloguePrevious": [
+        120.652,
+        91.898
+      ],
+      "target": [
+        116,
+        98
+      ],
+      "active": true,
+      "exactPreviousActive": [
+        120.65217391304348,
+        91.89781652607577
+      ],
+      "scale2D": [
+        0.9614414414414414,
+        1.0664018330859117
+      ],
+      "scale3D_XZ": [
+        0.9648994515539306,
+        1.064203750349846
+      ]
+    },
+    "polvere": {
+      "displayName": "Polvere X",
+      "variant": "A",
+      "cataloguePrevious": [
+        99.783,
+        107.09
+      ],
+      "target": [
+        99.78260869565219,
+        107.08972120553143
+      ],
+      "active": true,
+      "exactPreviousActive": [
+        99.78260869565219,
+        107.08972120553143
+      ],
+      "scale2D": [
+        0.9,
+        0.96
+      ],
+      "scale3D_XZ": [
+        0.9026061025153428,
+        0.9658487175208321
+      ]
+    },
+    "turbovan": {
+      "displayName": "Turbo Van",
+      "variant": "B",
+      "cataloguePrevious": [
+        125,
+        106.319
+      ],
+      "target": [
+        122,
+        103
+      ],
+      "active": true,
+      "exactPreviousActive": [
+        125,
+        106.31895964327867
+      ],
+      "scale2D": [
+        0.976,
+        0.9687829936032628
+      ],
+      "scale3D_XZ": [
+        0.9763337893296854,
+        0.9680196546593307
+      ]
+    },
+    "aero": {
+      "displayName": "Aero R",
+      "variant": "B",
+      "cataloguePrevious": [
+        121.275,
+        91.963
+      ],
+      "target": [
+        116,
+        96
+      ],
+      "active": true,
+      "exactPreviousActive": [
+        121.275,
+        91.96292588415247
+      ],
+      "scale2D": [
+        1.0043290043290043,
+        1.0543379200672935
+      ],
+      "scale3D_XZ": [
+        1.0527925531914892,
+        1.0690282902829027
+      ]
+    },
+    "enduro": {
+      "displayName": "Enduro SP",
+      "variant": "A",
+      "cataloguePrevious": [
+        105,
+        94.757
+      ],
+      "target": [
+        105,
+        94.75673927180046
+      ],
+      "active": true,
+      "exactPreviousActive": [
+        105,
+        94.75673927180046
+      ],
+      "scale2D": [
+        1.0,
+        1.0
+      ],
+      "scale3D_XZ": [
+        1.000872905027933,
+        1.0047603024213712
+      ]
+    },
+    "brezza": {
+      "displayName": "Brezza RS",
+      "variant": "B",
+      "cataloguePrevious": [
+        108.163,
+        79.999
+      ],
+      "target": [
+        106,
+        84
+      ],
+      "active": true,
+      "exactPreviousActive": [
+        108.16304347826089,
+        79.99912082526718
+      ],
+      "scale2D": [
+        0.9800020098482563,
+        1.0500115392951814
+      ],
+      "scale3D_XZ": [
+        0.9807275192046995,
+        1.0597547380156078
+      ]
+    },
+    "volt": {
+      "displayName": "Volt GX",
+      "variant": "B",
+      "cataloguePrevious": [
+        119.565,
+        91.712
+      ],
+      "target": [
+        116,
+        98
+      ],
+      "active": true,
+      "exactPreviousActive": [
+        119.56521739130434,
+        91.71175533604618
+      ],
+      "scale2D": [
+        0.9701818181818183,
+        1.0685653070417496
+      ],
+      "scale3D_XZ": [
+        0.9694285714285715,
+        1.0730849862925336
+      ]
+    },
+    "roccia": {
+      "displayName": "Roccia SUV",
+      "variant": "E",
+      "cataloguePrevious": [
+        117.45,
+        98.426
+      ],
+      "target": [
+        120,
+        100
+      ],
+      "active": true,
+      "exactPreviousActive": [
+        117.45,
+        98.4263300119702
+      ],
+      "scale2D": [
+        0.9195402298850576,
+        0.9448691217958624
+      ],
+      "scale3D_XZ": [
+        0.8271334792122539,
+        0.8780267028739535
+      ]
+    },
+    "martello": {
+      "displayName": "Martello PX",
+      "variant": "E",
+      "cataloguePrevious": [
+        130.435,
+        112.33
+      ],
+      "target": [
+        123,
+        99
+      ],
+      "active": true,
+      "exactPreviousActive": [
+        130.43478260869566,
+        112.33036143194266
+      ],
+      "scale2D": [
+        0.943,
+        0.8813289545051531
+      ],
+      "scale3D_XZ": [
+        0.9462427202705243,
+        0.8815579817055178
+      ]
+    },
+    "lampo": {
+      "displayName": "Lampo ZX",
+      "variant": "A",
+      "cataloguePrevious": [
+        116.699,
+        85.512
+      ],
+      "target": [
+        116.699,
+        85.51195247825339
+      ],
+      "active": true,
+      "exactPreviousActive": [
+        116.699,
+        85.51195247825339
+      ],
+      "scale2D": [
+        1.03,
+        1.0
+      ],
+      "scale3D_XZ": [
+        1.061017773090586,
+        1.0021594948476211
+      ]
+    },
+    "titan": {
+      "displayName": "Titan 4X",
+      "variant": "B",
+      "cataloguePrevious": [
+        119.663,
+        95.045
+      ],
+      "target": [
+        112,
+        99
+      ],
+      "active": true,
+      "exactPreviousActive": [
+        119.66304347826089,
+        95.0448372102137
+      ],
+      "scale2D": [
+        0.9359614860568625,
+        1.0416136521023076
+      ],
+      "scale3D_XZ": [
+        0.9367647058823529,
+        1.0442502621461027
+      ]
+    },
+    "hotflash": {
+      "displayName": "Hot Flash",
+      "variant": "A",
+      "cataloguePrevious": [
+        100,
+        83.123
+      ],
+      "target": [
+        100,
+        83.12292707458964
+      ],
+      "active": true,
+      "exactPreviousActive": [
+        100,
+        83.12292707458964
+      ],
+      "scale2D": [
+        1.0,
+        1.0
+      ],
+      "scale3D_XZ": [
+        1.0,
+        0.9918802773805433
+      ]
+    },
+    "metrocab": {
+      "displayName": "Metro Cab",
+      "variant": "A",
+      "cataloguePrevious": [
+        118.478,
+        84.527
+      ],
+      "target": [
+        118.4782608695652,
+        84.5266383722147
+      ],
+      "active": true,
+      "exactPreviousActive": [
+        118.4782608695652,
+        84.5266383722147
+      ],
+      "scale2D": [
+        1.0,
+        1.0
+      ],
+      "scale3D_XZ": [
+        1.000347377857463,
+        0.9999318342215914
+      ]
+    },
+    "interceptor": {
+      "displayName": "Interceptor",
+      "variant": "A",
+      "cataloguePrevious": [
+        119.565,
+        81.487
+      ],
+      "target": [
+        119.56521739130434,
+        81.48705699790929
+      ],
+      "active": true,
+      "exactPreviousActive": [
+        119.56521739130434,
+        81.48705699790929
+      ],
+      "scale2D": [
+        1.0,
+        1.0
+      ],
+      "scale3D_XZ": [
+        1.0029077534153856,
+        1.0000399747246922
+      ]
+    },
+    "retrosprint": {
+      "displayName": "Retro Sprint",
+      "variant": "A",
+      "cataloguePrevious": [
+        108.163,
+        78.498
+      ],
+      "target": [
+        108.16304347826087,
+        78.49805831415892
+      ],
+      "active": true,
+      "exactPreviousActive": [
+        108.16304347826087,
+        78.49805831415892
+      ],
+      "scale2D": [
+        1.0,
+        1.0
+      ],
+      "scale3D_XZ": [
+        1.0016455518848446,
+        1.0054740915924147
+      ]
+    },
+    "apex": {
+      "displayName": "Apex 1",
+      "variant": "A",
+      "cataloguePrevious": [
+        114.198,
+        95.498
+      ],
+      "target": [
+        114.19826112,
+        95.49838178919974
+      ],
+      "active": true,
+      "exactPreviousActive": [
+        114.19826112,
+        95.49838178919974
+      ],
+      "scale2D": [
+        0.96,
+        0.97
+      ],
+      "scale3D_XZ": [
+        0.9221886793263657,
+        0.941191686404915
+      ]
+    },
+    "tempesta": {
+      "displayName": "Tempesta RX",
+      "variant": "B",
+      "cataloguePrevious": [
+        111.196,
+        85.067
+      ],
+      "target": [
+        108,
+        94
+      ],
+      "active": true,
+      "exactPreviousActive": [
+        111.19565217391303,
+        85.06743257178523
+      ],
+      "scale2D": [
+        0.9712609970674487,
+        1.1050057249662133
+      ],
+      "scale3D_XZ": [
+        0.9719999999999999,
+        1.1181360311829371
+      ]
+    },
+    "neon": {
+      "displayName": "Neon EV",
+      "variant": "B",
+      "cataloguePrevious": [
+        119.565,
+        86.288
+      ],
+      "target": [
+        119.6,
+        92
+      ],
+      "active": true,
+      "exactPreviousActive": [
+        119.56521739130434,
+        86.28832122109507
+      ],
+      "scale2D": [
+        1.0002909090909091,
+        1.0661929528594025
+      ],
+      "scale3D_XZ": [
+        0.9984954128440366,
+        1.0715382306273855
+      ]
+    },
+    "behemoth": {
+      "displayName": "Mini Behemoth",
+      "variant": "B",
+      "cataloguePrevious": [
+        147.013,
+        148.329
+      ],
+      "target": [
+        132,
+        136
+      ],
+      "active": true,
+      "exactPreviousActive": [
+        147.0130437,
+        148.32937979723502
+      ],
+      "scale2D": [
+        0.9158371026910451,
+        0.9443847212972114
+      ],
+      "scale3D_XZ": [
+        0.9392528236316247,
+        0.9799851427358591
+      ]
+    },
+    "bottone": {
+      "displayName": "Tascorri",
+      "variant": "E",
+      "cataloguePrevious": [
+        93,
+        81
+      ],
+      "target": [
+        93,
+        82.5
+      ],
+      "active": false
+    },
+    "rovente": {
+      "displayName": "Vampa VX",
+      "variant": "E",
+      "cataloguePrevious": [
+        118.3,
+        88.8
+      ],
+      "target": [
+        118.3,
+        96
+      ],
+      "active": false
+    },
+    "bolla": {
+      "displayName": "Guscio 63",
+      "variant": "E",
+      "cataloguePrevious": [
+        102,
+        81.1
+      ],
+      "target": [
+        102,
+        84
+      ],
+      "active": false
+    },
+    "trike3": {
+      "displayName": "Scalcia 3",
+      "variant": "A",
+      "cataloguePrevious": [
+        79,
+        67.9
+      ],
+      "target": [
+        79,
+        67.9
+      ],
+      "active": false
+    },
+    "scheggia": {
+      "displayName": "Pugno R",
+      "variant": "E",
+      "cataloguePrevious": [
+        89,
+        71.4
+      ],
+      "target": [
+        91,
+        83
+      ],
+      "active": false
+    },
+    "rossa": {
+      "displayName": "Rasante R13",
+      "variant": "A",
+      "cataloguePrevious": [
+        98.2711,
+        98.8739
+      ],
+      "target": [
+        98.2711,
+        98.8739
+      ],
+      "active": false
+    },
+    "future-cuneo-r": {
+      "displayName": "Cuneo R",
+      "variant": "A",
+      "cataloguePrevious": [
+        96,
+        93.3
+      ],
+      "target": [
+        96,
+        93.3
+      ],
+      "active": false
+    },
+    "future-fiamma-x": {
+      "displayName": "Fiamma X",
+      "variant": "A",
+      "cataloguePrevious": [
+        106,
+        109
+      ],
+      "target": [
+        106,
+        109
+      ],
+      "active": false
+    },
+    "future-cava-max": {
+      "displayName": "Cava Max",
+      "variant": "A",
+      "cataloguePrevious": [
+        134,
+        132
+      ],
+      "target": [
+        134,
+        132
+      ],
+      "active": false
+    },
+    "future-campanella": {
+      "displayName": "Campanella R2",
+      "variant": "B",
+      "cataloguePrevious": [
+        150,
+        108
+      ],
+      "target": [
+        141,
+        99
+      ],
+      "active": false
+    },
+    "future-azzurra-neo": {
+      "displayName": "Azzurra Neo R4",
+      "variant": "A",
+      "cataloguePrevious": [
+        100,
+        80.4
+      ],
+      "target": [
+        100,
+        80.4
+      ],
+      "active": false
+    },
+    "future-furgosole": {
+      "displayName": "Furgosole",
+      "variant": "B",
+      "cataloguePrevious": [
+        115,
+        89
+      ],
+      "target": [
+        114,
+        93
+      ],
+      "active": false
+    },
+    "future-squalo-gt": {
+      "displayName": "Squalo GT",
+      "variant": "A",
+      "cataloguePrevious": [
+        112,
+        82
+      ],
+      "target": [
+        112,
+        82
+      ],
+      "active": false
+    },
+    "future-vortice-hx": {
+      "displayName": "Vortice HX",
+      "variant": "A",
+      "cataloguePrevious": [
+        106,
+        102
+      ],
+      "target": [
+        106,
+        102
+      ],
+      "active": false
+    },
+    "future-ellisse16": {
+      "displayName": "Ellisse 16",
+      "variant": "B",
+      "cataloguePrevious": [
+        108,
+        85
+      ],
+      "target": [
+        112,
+        94
+      ],
+      "active": false
+    },
+    "future-arco40": {
+      "displayName": "Arco 40",
+      "variant": "B",
+      "cataloguePrevious": [
+        110,
+        86
+      ],
+      "target": [
+        112,
+        91
+      ],
+      "active": false
+    }
+  }
+}

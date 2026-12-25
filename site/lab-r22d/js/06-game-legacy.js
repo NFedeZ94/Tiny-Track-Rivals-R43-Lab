@@ -2589,7 +2589,7 @@ function palcoAsk(d){
 function palcoFetch(src,ready){return new Promise((resolve,reject)=>{const s=document.createElement('script'),limit=setTimeout(()=>no('timeout'),20000);
  const no=why=>{clearTimeout(limit);s.remove();reject(Error(src+': '+why));};s.src=src;s.onload=()=>{clearTimeout(limit);resolve(ready());};
  s.onerror=()=>no('error');document.head.append(s);});}
-const palcoLoad=()=>palcoScript??=palcoFetch('../assets/palco3d/palco3d.js?v=rc16-paint',()=>window.TTRPalco3D).catch(e=>{palcoScript=null;throw e;});
+const palcoLoad=()=>palcoScript??=palcoFetch('../assets/palco3d/palco3d.js?v=rc17-size',()=>window.TTRPalco3D).catch(e=>{palcoScript=null;throw e;});
 // Everything the race needs before the start. False: this phone draws the same race in 2D, on the same map.
 async function palcoPrepare(mode,models,step){
  palcoReady=false;if(!palcoWanted(mode)){window.TTRPalco3D?.smonta();return false;}

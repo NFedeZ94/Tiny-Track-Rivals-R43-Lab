@@ -4,19 +4,67 @@
   "vehicles": [
     {
       "id": "future-mini-rally",
-      "revision": "V19",
+      "revision": "26 R2",
       "enabled": false,
       "selectable": false,
       "preload": false,
-      "model": "minis/Mini-Rally.glb"
+      "model": "approved/pugno-r-r2.glb",
+      "historicalSourceModel": "minis/Mini-Rally.glb",
+      "historicalSourceRevision": "V19",
+      "displayName": "Pugno R",
+      "assetStatus": "source-only",
+      "source": "TTR-26-Modellini-R2.zip:studio/uscita/mini/mini.glb",
+      "approval": "consolidated-source",
+      "runtimeArt": {
+        "outline": "B",
+        "ready": false
+      },
+      "reserveId": "scheggia",
+      "note": "Exact reviewed 26 R2 GLB; historical originals retained; not playable or preloaded.",
+      "previousVisualProportions": {},
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 91,
+        "width": 83
+      },
+      "visualScaleReview": {
+        "status": "accepted_catalogue_target",
+        "source": "2026-12-25 R2 proportions review",
+        "notRuntimeArt": true
+      }
     },
     {
       "id": "future-atv-trike",
-      "revision": "V5",
+      "revision": "26 R2",
       "enabled": false,
       "selectable": false,
       "preload": false,
-      "model": "trike/trike_3_v5.glb"
+      "model": "approved/scalcia3-r2.glb",
+      "historicalSourceModel": "trike/trike_3_v5.glb",
+      "historicalSourceRevision": "V5",
+      "displayName": "Scalcia 3",
+      "assetStatus": "source-only",
+      "source": "TTR-26-Modellini-R2.zip:studio/uscita/trike3/trike3.glb",
+      "approval": "consolidated-source",
+      "runtimeArt": {
+        "outline": "B",
+        "ready": false
+      },
+      "reserveId": "trike3",
+      "note": "Exact reviewed 26 R2 GLB; historical originals retained; not playable or preloaded.",
+      "previousVisualProportions": {},
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 79,
+        "width": 67.9
+      },
+      "visualScaleReview": {
+        "status": "accepted_catalogue_target",
+        "source": "2026-12-25 R2 proportions review",
+        "notRuntimeArt": true
+      }
     },
     {
       "id": "future-rasante",
@@ -41,7 +89,12 @@
       },
       "reserveId": "rossa",
       "replacesSourceRevision": "R12",
-      "note": "R13 front dampers only; same reserve identity and proportions. Existing disabled R10 raster exports not replaced."
+      "note": "R13 front dampers only; same reserve identity and proportions. Existing disabled R10 raster exports not replaced.",
+      "visualScaleReview": {
+        "status": "accepted_catalogue_target",
+        "source": "2026-12-25 R2 proportions review",
+        "notRuntimeArt": true
+      }
     },
     {
       "id": "future-cuneo-r",
@@ -61,10 +114,21 @@
       "visualProportions": {
         "scattoLength": 100,
         "scattoWidth": 90,
+        "length": 96,
+        "width": 93.3
+      },
+      "note": "No assignment to Legends reward or a gameplay ID.",
+      "previousVisualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
         "length": 96.0,
         "width": 93.3319
       },
-      "note": "No assignment to Legends reward or a gameplay ID."
+      "visualScaleReview": {
+        "status": "accepted_catalogue_target",
+        "source": "2026-12-25 R2 proportions review",
+        "notRuntimeArt": true
+      }
     },
     {
       "id": "future-fiamma-x",
@@ -83,16 +147,27 @@
       },
       "visualProportions": {
         "scattoLength": 100,
-        "sourceProposedLength": 106,
-        "sourceProposedWidthRelative": 86.8546,
-        "finalScaleApproved": false
+        "scattoWidth": 90,
+        "length": 106,
+        "width": 109
       },
       "sourceGeometryLPH": [
         3.177999,
         2.604,
         1.17301
       ],
-      "note": "Work Fiamma 03 R1 chosen as the source for Fiamma X, retaining the original geometry and colours byte-for-byte. The earlier Dot R9 design remains in the historical collection only. Source-proposed atlas proportions are not approved gameplay dimensions."
+      "note": "Work Fiamma 03 R1 chosen as the source for Fiamma X, retaining the original geometry and colours byte-for-byte. The earlier Dot R9 design remains in the historical collection only. Source-proposed atlas proportions are not approved gameplay dimensions.",
+      "previousVisualProportions": {
+        "scattoLength": 100,
+        "sourceProposedLength": 106,
+        "sourceProposedWidthRelative": 86.8546,
+        "finalScaleApproved": false
+      },
+      "visualScaleReview": {
+        "status": "accepted_catalogue_target",
+        "source": "2026-12-25 R2 proportions review",
+        "notRuntimeArt": true
+      }
     },
     {
       "id": "future-cava-max",
@@ -115,7 +190,18 @@
         "length": 134,
         "width": 132
       },
-      "note": "Studio R1 chosen; supersedes the older R6 design for this concept."
+      "note": "Studio R1 chosen; supersedes the older R6 design for this concept.",
+      "previousVisualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 134,
+        "width": 132
+      },
+      "visualScaleReview": {
+        "status": "accepted_catalogue_target",
+        "source": "2026-12-25 R2 proportions review",
+        "notRuntimeArt": true
+      }
     },
     {
       "id": "future-campanella",
@@ -134,9 +220,20 @@
       },
       "visualProportions": {
         "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 141,
+        "width": 99
+      },
+      "note": "School-bus concept; older Bus Giallo Neo alternative not added as duplicate.",
+      "previousVisualProportions": {
+        "scattoLength": 100,
         "length": 150
       },
-      "note": "School-bus concept; older Bus Giallo Neo alternative not added as duplicate."
+      "visualScaleReview": {
+        "status": "accepted_catalogue_target",
+        "source": "2026-12-25 R2 proportions review",
+        "notRuntimeArt": true
+      }
     },
     {
       "id": "future-azzurra-neo",
@@ -153,7 +250,19 @@
         "outline": "B",
         "ready": false
       },
-      "note": "Retained as the selected hybrid design; not the historical Bugatti alternative."
+      "note": "Retained as the selected hybrid design; not the historical Bugatti alternative.",
+      "previousVisualProportions": {},
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 100,
+        "width": 80.4
+      },
+      "visualScaleReview": {
+        "status": "accepted_catalogue_target",
+        "source": "2026-12-25 R2 proportions review",
+        "notRuntimeArt": true
+      }
     },
     {
       "id": "future-furgosole",
@@ -170,7 +279,19 @@
         "outline": "B",
         "ready": false
       },
-      "note": "The frozen no-surfboard shape; C1 finish not approved, not imported."
+      "note": "The frozen no-surfboard shape; C1 finish not approved, not imported.",
+      "previousVisualProportions": {},
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 114,
+        "width": 93
+      },
+      "visualScaleReview": {
+        "status": "accepted_catalogue_target",
+        "source": "2026-12-25 R2 proportions review",
+        "notRuntimeArt": true
+      }
     },
     {
       "id": "future-squalo-gt",
@@ -189,7 +310,19 @@
         "outline": "B",
         "ready": false
       },
-      "note": "Work Nautica R1 source candidate; previous Scialesto R2 remains an archived alternative, not a second gameplay slot. No choice of final revision, water physics, stats or unlocks yet."
+      "note": "Work Nautica R1 source candidate; previous Scialesto R2 remains an archived alternative, not a second gameplay slot. No choice of final revision, water physics, stats or unlocks yet.",
+      "previousVisualProportions": {},
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 112,
+        "width": 82
+      },
+      "visualScaleReview": {
+        "status": "catalogue_only_water_review_pending",
+        "source": "2026-12-25 R2 proportions review",
+        "notRuntimeArt": true
+      }
     },
     {
       "id": "future-vortice-hx",
@@ -208,7 +341,19 @@
         "outline": "B",
         "ready": false
       },
-      "note": "Work Nautica R1 source candidate; previous Cuscino Jet R2 remains an archived alternative, not a second gameplay slot. No choice of final revision, water physics, stats or unlocks yet."
+      "note": "Work Nautica R1 source candidate; previous Cuscino Jet R2 remains an archived alternative, not a second gameplay slot. No choice of final revision, water physics, stats or unlocks yet.",
+      "previousVisualProportions": {},
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 106,
+        "width": 102
+      },
+      "visualScaleReview": {
+        "status": "catalogue_only_water_review_pending",
+        "source": "2026-12-25 R2 proportions review",
+        "notRuntimeArt": true
+      }
     },
     {
       "id": "future-ellisse16",
@@ -224,12 +369,24 @@
       "domain": "land",
       "vehicleType": "car",
       "reference": "Bugatti Veyron 16.4",
-      "scaleReviewPending": true,
+      "scaleReviewPending": false,
       "runtimeArt": {
         "outline": "B",
         "ready": false
       },
-      "note": "Visual design liked; length explicitly needs review. No agreed final proportions."
+      "note": "Visual design liked; length explicitly needs review. No agreed final proportions.",
+      "previousVisualProportions": {},
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 112,
+        "width": 94
+      },
+      "visualScaleReview": {
+        "status": "accepted_catalogue_target",
+        "source": "2026-12-25 R2 proportions review",
+        "notRuntimeArt": true
+      }
     },
     {
       "id": "future-arco40",
@@ -245,18 +402,119 @@
       "domain": "land",
       "vehicleType": "car",
       "reference": "Ford GT40 / Le Mans 1966",
-      "scaleReviewPending": true,
+      "scaleReviewPending": false,
       "runtimeArt": {
         "outline": "B",
         "ready": false
       },
       "visualProportions": {
         "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 112,
+        "width": 91
+      },
+      "note": "Visual design retained, final scale to review. Historical width is not Scatto 100 × 90 normalization. No assignment to the Le Mans 66 Legends reward.",
+      "previousVisualProportions": {
+        "scattoLength": 100,
         "proposedLength": 110,
         "historicalWidthRelative": 95.5,
         "finalScaleApproved": false
       },
-      "note": "Visual design retained, final scale to review. Historical width is not Scatto 100 × 90 normalization. No assignment to the Le Mans 66 Legends reward."
+      "visualScaleReview": {
+        "status": "accepted_catalogue_target",
+        "source": "2026-12-25 R2 proportions review",
+        "notRuntimeArt": true
+      }
+    },
+    {
+      "id": "future-tascorri",
+      "displayName": "Tascorri",
+      "revision": "26 R2",
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "model": "approved/tascorri-r2.glb",
+      "assetStatus": "source-only",
+      "source": "TTR-26-Modellini-R2.zip:studio/uscita/fiat500/fiat500.glb",
+      "approval": "consolidated-source",
+      "runtimeArt": {
+        "outline": "B",
+        "ready": false
+      },
+      "reserveId": "bottone",
+      "note": "Exact reviewed 26 R2 GLB; historical originals retained; not playable or preloaded.",
+      "previousVisualProportions": {},
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 93,
+        "width": 82.5
+      },
+      "visualScaleReview": {
+        "status": "accepted_catalogue_target",
+        "source": "2026-12-25 R2 proportions review",
+        "notRuntimeArt": true
+      }
+    },
+    {
+      "id": "future-vampa-vx",
+      "displayName": "Vampa VX",
+      "revision": "26 R2",
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "model": "approved/vampa-vx-r2.glb",
+      "assetStatus": "source-only",
+      "source": "TTR-26-Modellini-R2.zip:studio/uscita/f40/f40.glb",
+      "approval": "consolidated-source",
+      "runtimeArt": {
+        "outline": "B",
+        "ready": false
+      },
+      "reserveId": "rovente",
+      "note": "Exact reviewed 26 R2 GLB; historical originals retained; not playable or preloaded.",
+      "previousVisualProportions": {},
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 118.3,
+        "width": 96
+      },
+      "visualScaleReview": {
+        "status": "accepted_catalogue_target",
+        "source": "2026-12-25 R2 proportions review",
+        "notRuntimeArt": true
+      }
+    },
+    {
+      "id": "future-guscio63",
+      "displayName": "Guscio 63",
+      "revision": "26 R2",
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "model": "approved/guscio63-r2.glb",
+      "assetStatus": "source-only",
+      "source": "TTR-26-Modellini-R2.zip:studio/uscita/maggiolino/maggiolino.glb",
+      "approval": "consolidated-source",
+      "runtimeArt": {
+        "outline": "B",
+        "ready": false
+      },
+      "reserveId": "bolla",
+      "note": "Exact reviewed 26 R2 GLB; historical originals retained; not playable or preloaded.",
+      "previousVisualProportions": {},
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 102,
+        "width": 84
+      },
+      "visualScaleReview": {
+        "status": "accepted_catalogue_target",
+        "source": "2026-12-25 R2 proportions review",
+        "notRuntimeArt": true
+      }
     }
   ],
   "sha256": {
@@ -277,6 +535,11 @@
     "candidates/vortice-hx-r1.glb": "66ace169a4d75c784a65f0685bfc0fd6f60cf3e0c782ada20814cc646edbe798",
     "candidates/ellisse-16-veyron-r1.glb": "a889d124804c3f7e5a47d27bfb6567cc502ec611f3e420d8b9c6b2dc5933f6d8",
     "candidates/arco-40-r8-perla.glb": "cfd024273df51b2bd95e893d68cbb2c84338f697c7ca08838459d50518c51d12",
-    "approved/fiamma03-r1.glb": "5679d6003d60f30522dce0ee244b11a988eed9a28576384e6aa98664091e2685"
+    "approved/fiamma03-r1.glb": "5679d6003d60f30522dce0ee244b11a988eed9a28576384e6aa98664091e2685",
+    "approved/tascorri-r2.glb": "bea373f04cbbbe8b4c69bbb53e03748c8d71fb5c61e363bed0e56a57490728c2",
+    "approved/vampa-vx-r2.glb": "50aa7c381181c66326400087ca759940e6938f37f2e6a305f6046360f224835c",
+    "approved/guscio63-r2.glb": "e1d99c05f0b691ecc24c90dcc477669b827f5cf8e7cc6efd2edf072b89b29fdf",
+    "approved/pugno-r-r2.glb": "ec7055ca50686d1d71537754231f926ad6a945832f0581ea5f1cc4fdb3e144b4",
+    "approved/scalcia3-r2.glb": "cee7ef5b78a15003c04ba349e4bfa6ee36ae2bee3bd8bbe5f1a1a86cc9680a5c"
   }
 }

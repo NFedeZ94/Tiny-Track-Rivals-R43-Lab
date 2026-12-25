@@ -18,10 +18,12 @@ test('future catalogue: disabled source models, valid GLBs and exact digests',()
   const known=['future-mini-rally','future-atv-trike','future-rasante','future-cuneo-r',
     'future-fiamma-x','future-cava-max','future-campanella','future-azzurra-neo',
     'future-furgosole','future-squalo-gt','future-vortice-hx',
-    'future-ellisse16','future-arco40'];
+    'future-ellisse16','future-arco40','future-tascorri','future-vampa-vx','future-guscio63'];
   const ids=new Set(manifest.vehicles.map(v=>v.id));
   assert.equal(ids.size,manifest.vehicles.length);
   for(const id of known)assert(ids.has(id),id);
+  assert.equal(ids.size,16);
+  assert.equal(manifest.vehicles.filter(v=>v.reserveId).length,6);
   assert.equal(new Set(manifest.vehicles.map(v=>v.model)).size,manifest.vehicles.length);
   for(const v of manifest.vehicles){
     assert.equal(v.enabled,false,v.id);assert.equal(v.selectable,false,v.id);
@@ -69,7 +71,7 @@ test('future catalogue: disabled source models, valid GLBs and exact digests',()
   }
   for(const id of ['future-ellisse16','future-arco40']){
     const v=manifest.vehicles.find(x=>x.id===id);
-    assert.equal(v.scaleReviewPending,true,id);
+    assert.equal(v.scaleReviewPending,false,id);
     assert.equal(v.runtimeArt.ready,false,id);
     assert.equal(v.domain,'land',id);
     assert(v.model.startsWith('candidates/'),id);
