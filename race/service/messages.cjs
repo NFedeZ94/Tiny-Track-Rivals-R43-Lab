@@ -41,6 +41,7 @@ module.exports = function createMessages(serviceContext) {
         p.palco3dDeskPower = serviceContext.palco.askedDeskPower?.(d) ?? 0;
         p.palco3dClawSurface = serviceContext.palco.askedClawSurface?.(d) ?? 0;
         p.palco3dOverdrive = serviceContext.palco.askedOverdrive?.(d) ?? 0;
+        p.palco3dFixedCurbs = serviceContext.palco.askedFixedCurbs?.(d) ?? 0;
         p.lastWireTick = null;
       }
       return;

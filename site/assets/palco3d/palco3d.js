@@ -6535,7 +6535,10 @@ let a=new Mn(e,t,i.length),s=new _e;return a.castShadow=r,a.receiveShadow=!0,a.f
 rx||0,ry:o.ry||0,rz:o.rz||0,t:-1,volo:null}),rs(o),a.setColorAt(l,s.set(o.c||"#ffffff").multiplyScalar(o.k||1))}),n.S.add(a),i}function as(n,e,t,i,r){
 n.mossi=new Set,n.sponde=e,n.polvere=r,n.portaAperta=!1;for(let a of new Set(e.map(s=>s.tipo)))nc(n,t[a](),i,e.filter(s=>s.tipo===a))}var Vm=(n,e,t,i,r)=>{
 Object.assign(e,{volo:0,dx:0,dy:.05,dz:0,vx:t,vz:r,vy:i,g:0}),n.mossi.add(e)};function Hm(n,e,t,i){for(let r of e.cordoli){let a=n.sponde[r.pezzo];if(!a||
-a.via)continue;if(r.struscia){a.volo==null&&(a.t=0,a.f=.5,n.mossi.add(a));continue}let s=e.cars[r.auto],o=Math.hypot(r.vx,r.vz)||1,l=r.vx/o,c=r.vz/o,h=(a.
+a.via)continue;
+// RC24 fixed curb: dust and the car's normal contact response, never move the curb mesh.
+if(e.fixedCurbs){if(!r.struscia)i.schizzi(a.x,a.y+.15,a.z,3,n.polvere,2.4,2.6);continue}
+if(r.struscia){a.volo==null&&(a.t=0,a.f=.5,n.mossi.add(a));continue}let s=e.cars[r.auto],o=Math.hypot(r.vx,r.vz)||1,l=r.vx/o,c=r.vz/o,h=(a.
 x-s.rx)*-c+(a.z-s.rz)*l,u=(Math.abs(h)<.06?a.i%2-.5:h)<0?-1:1,d=2.6+a.i%3*.6,p=o*1.15+.8;Vm(n,a,l*p-c*u*d,2+a.i*7%5*.3,c*p+l*u*d),i.schizzi(a.x,a.y+.15,
 a.z,3,n.polvere,2.4,2.6)}for(let r of n.mossi){if(r.volo!=null){if(r.volo+=t,r.volo>km){if(r.via){n.mossi.delete(r);continue}let s=Math.min(1,(r.volo-
 km)*4);rs(r,0,.3*(1-s),0,0,s),s>=1&&(r.volo=null,n.mossi.delete(r));continue}if(r.dy>0||r.vy>0)r.vy-=17*t,r.dy+=r.vy*t,r.dy<=0&&(r.dy=0,r.vy=r.vy<-1.6?
@@ -6611,7 +6614,7 @@ geometries,trame:c.info.memory.textures}},chiudi(){de(),u.traverse(pe=>pe.geomet
 t:0,rumore:(o,l,c)=>{t.rumori.length<6&&t.rumori.push([o,l,c])}},i=null;function r(o){i=o;let l=Sr(1+Math.floor((o.time||0)*997)+o.cars.length*13);Object.
 assign(t,{aperta:!0,mossa:1,avanzata:0,pano:1,partita:!1,t:0}),t.io=Math.max(0,o.cars.indexOf(o.player)),t.cordoli.length=0,t.cars=o.cars.map((c,h)=>({
 id:h,modello:c.profile.id,c,rx:c.x/45,rz:c.y/45,ra:c.a,rh:0,vz:0,sh:0,sv:0,prima:{},lungo:(c.length||45)/45,deriva:0,speed:0,sterzo:0})),e.nuova(t,o,l)}
-function a(o,l,c){o!==i&&r(o),t.t+=c,t.partita=o.countdown<=0;let h=o.regole3d,u=o.player;t.primo=Math.max(...o.cars.map(p=>qm.racePosition(p))),t.avanzata=
+function a(o,l,c){o!==i&&r(o),t.t+=c,t.partita=o.countdown<=0,t.fixedCurbs=o.fixedCurbsV1===true;let h=o.regole3d,u=o.player;t.primo=Math.max(...o.cars.map(p=>qm.racePosition(p))),t.avanzata=
 Ce((u.done?3:qm.racePosition(u))/3,0,1),t.via=o.intro3d>0?null:o.countdown>0?o.countdown:performance.now()<(o.startGreenUntil||0)?0:null;let d=o.finished||
 u.done&&o.mode!=="elimination"?null:o.intro3d>0?(window.TTRGameParts?.startCameraWeight?.(o.intro3d)??me((o.intro3d-.20)/2.30)):0;d!=null?(t.pano=d,t.fineDa=0):(t.fineDa=(t.fineDa||0)+c,t.pano=me((t.fineDa-.5)/3.2)),t.
 aperta=h?h.aperto:!0,t.mossa=h?h.mossa==null?null:Ce((o.time-h.mossa)/h.durata,0,1):1,e.quadro(t,o,c),o.cars.forEach((p,m)=>s(t.cars[m],p,l(p),c));

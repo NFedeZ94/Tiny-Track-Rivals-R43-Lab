@@ -293,11 +293,13 @@ function cordolo(c, race, SND) {
       c.hitVY = (c.hitVY || 0) - ny * vn * 1.1;
       rallenta(c, .94, .12);
       R.conti.strusciate++;
-    } else { // di petto: si passa, il pezzo vola via e l'auto sobbalza
+    } else { // di petto: cordolo basso, l'auto sobbalza; il pezzo RC24 rimane ancorato
       c.speed *= .975;
       c.hitYaw = Math.max(-.9, Math.min(.9, (c.hitYaw || 0) - lato * .26 * Math.min(1, forza / 260)));
       rallenta(c, .88, .2);
-      R.via[n] = race.time + VIA;
+      // RC24: a struck curb is still physical for the next vehicle.
+      // Only scheduled gate opening can remove a piece permanently.
+      if (!race.fixedCurbsV1) R.via[n] = race.time + VIA;
       R.conti.scavalcate++;
     }
     if (c === race.player) race.cordoliMiei = (race.cordoliMiei || 0) + 1;

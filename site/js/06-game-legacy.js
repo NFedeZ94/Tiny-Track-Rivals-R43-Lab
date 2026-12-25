@@ -1373,6 +1373,8 @@ function initRaceR39Base(mode,scene=null){
    ttrEliminationMode.recordGrid();
  }
  // Approved Overdrive on ordinary revised circuits; online is fixed for the room by the authoritative server. Certified scenes and cups retain their versioned rules.
+ // RC24: fixed track curbs in ordinary 3D races and driving school, not historical proofs/cups.
+ race.fixedCurbsV1=!!race.regole3d&&(requestedMode==='online'?onlineSession?.fixedCurbsV1===true:!window.TTR_PAGELESS&&['race','elimination'].includes(requestedMode)&&!race.careerV2&&!race.r28?.cup);
  race.drivingV2=!!race.regole3d&&(requestedMode==='online'?onlineSession?.drivingV2===true:!window.TTR_PAGELESS&&['race','elimination'].includes(requestedMode)&&!race.careerV2&&!race.r28?.cup);
  if(race.drivingV2)for(const car of race.cars)car.drivingV2=true;
  race.clawSurfaceV1=!!race.regole3d&&(requestedMode==='online'?onlineSession?.clawSurfaceV1===true:!window.TTR_PAGELESS&&['race','elimination'].includes(requestedMode)&&!race.careerV2&&!race.r28?.cup);

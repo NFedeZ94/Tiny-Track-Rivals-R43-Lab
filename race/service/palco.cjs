@@ -33,6 +33,7 @@ module.exports = function createPalco({ enabled, engine, log = console }) {
     r.deskPowerV1 = false;
     r.clawSurfaceV1 = false;
     r.drivingV2 = false;
+    r.fixedCurbsV1 = false;
     const make = wants(r) && build();
     if (make)
       try {
@@ -40,7 +41,9 @@ module.exports = function createPalco({ enabled, engine, log = console }) {
         const deskPowerV1 = r.track === "desk-drift" && !r.event && [...r.players.values()].every(p => p.palco3dDeskPower === 1);
         const clawSurfaceV1 = !r.event && !r.ranked && [...r.players.values()].every(p => p.palco3dClawSurface === 1);
         const drivingV2 = !r.event && !r.ranked && [...r.players.values()].every(p => p.palco3dOverdrive === 1);
-        const sim = make({...config, deskPowerV1, clawSurfaceV1, drivingV2});
+        const fixedCurbsV1 = !r.event && !r.ranked && [...r.players.values()].every(p => p.palco3dFixedCurbs === 1);
+        const sim = make({...config, deskPowerV1, clawSurfaceV1, drivingV2, fixedCurbsV1});
+        r.fixedCurbsV1 = fixedCurbsV1;
         r.drivingV2 = drivingV2;
         r.clawSurfaceV1 = clawSurfaceV1;
         r.deskPowerV1 = deskPowerV1;
@@ -53,15 +56,16 @@ module.exports = function createPalco({ enabled, engine, log = console }) {
   }
 
   return {
-    feature: () => (broken ? [] : ['palco3d_v' + engine.VERSION, 'palco3d_elimination_v1', 'palco3d_ranked_v1', 'palco3d_event_v1', 'palco3d_desk_powerups_v1', 'palco3d_claw_surface_v1', 'palco3d_overdrive_v1']),
+    feature: () => (broken ? [] : ['palco3d_v' + engine.VERSION, 'palco3d_elimination_v1', 'palco3d_ranked_v1', 'palco3d_event_v1', 'palco3d_desk_powerups_v1', 'palco3d_claw_surface_v1', 'palco3d_overdrive_v1', 'palco3d_fixed_curbs_v1']),
     asked: (d) => (d.palco3d === engine.VERSION ? engine.VERSION : 0),
     askedElimination: (d) => (d.palco3d === engine.VERSION && d.palco3dElimination === 1 ? 1 : 0),
     askedRanked: (d) => (d.palco3d === engine.VERSION && d.palco3dRanked === 1 ? 1 : 0),
     askedEvent: (d) => (d.palco3d === engine.VERSION && d.palco3dEvent === 1 ? 1 : 0),
     askedDeskPower: (d) => (d.palco3d === engine.VERSION && d.palco3dDeskPower === 1 ? 1 : 0),
     askedClawSurface: (d) => (d.palco3d === engine.VERSION && d.palco3dClawSurface === 1 ? 1 : 0),
+    askedFixedCurbs: (d) => (d.palco3d === engine.VERSION && d.palco3dFixedCurbs === 1 ? 1 : 0),
     askedOverdrive: (d) => (d.palco3d === engine.VERSION && d.palco3dOverdrive === 1 ? 1 : 0),
-    told: (r) => (r.palco3d ? { palco3d: r.palco3d, ...(r.deskPowerV1 ? {deskPowerV1:1} : {}), ...(r.clawSurfaceV1 ? {clawSurfaceV1:1} : {}), ...(r.drivingV2 ? {drivingV2:1} : {}) } : {}),
+    told: (r) => (r.palco3d ? { palco3d: r.palco3d, ...(r.deskPowerV1 ? {deskPowerV1:1} : {}), ...(r.clawSurfaceV1 ? {clawSurfaceV1:1} : {}), ...(r.drivingV2 ? {drivingV2:1} : {}), ...(r.fixedCurbsV1 ? {fixedCurbsV1:1} : {}) } : {}),
     start
   };
 };
