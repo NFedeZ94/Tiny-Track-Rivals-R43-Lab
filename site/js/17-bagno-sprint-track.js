@@ -28,6 +28,11 @@
  function brushContact(c){const dx=brush.Q.x-brush.P.x,dy=brush.Q.y-brush.P.y,l=brush.length;const u=((c.x-brush.P.x)*dx+(c.y-brush.P.y)*dy)/(l*l);return {u,side:((c.y-brush.P.y)*dx-(c.x-brush.P.x)*dy)/l,half:brushHalfAt(u)};}
  // Same collision footprint; the raised running surface is a continuous ramp.
  const brushRibs=Object.freeze(Array.from({length:11},(_,i)=>.23+i*.032));
+ // Photo-derived R16 reference: six molded grip ridges and three neck rings, same actual world-space support.
+ const brushReferenceRibs=Object.freeze([...([.399,.424,.448,.472,.495,.510].map(u=>Object.freeze({u,height:2,halfWidth:4.5,kind:'grip'}))),...([.569,.581,.596].map(u=>Object.freeze({u,height:3,halfWidth:5,kind:'neck'})))]);
+ function brushReliefHeight(u){let h=0;for(const r of brushReferenceRibs){const d=Math.abs(u-r.u)*brush.length;if(d<r.halfWidth)h=Math.max(h,r.height*(.5+.5*Math.cos(Math.PI*d/r.halfWidth)));}return h;}
+ function brushReferenceSurfaceHeight(u){return brushHeight(u)+brushReliefHeight(u);}
+
  // Independent ceramic access ramps flank the rigid, horizontal toothbrush.
  const brushStart=.12,brushEnd=.88;
  function brushRampHalf(u){
@@ -35,7 +40,7 @@
   return u<=.10?brushHalfAt(u):brushDeckHalf(u);
  }
  function brushHeight(u){const ramp=t=>{t=K.clamp(t,0,1);const e=.12;return t<e?t*t/(2*e*(1-e)):t>1-e?1-(1-t)*(1-t)/(2*e*(1-e)):(t-e/2)/(1-e);};return 72*ramp(u/brushStart)*ramp((1-u)/(1-brushEnd));}
- function brushPose(c){const q=brushContact(c),p=c.routeStableP??c.p;if(c.onBridge||c.jump>0||q.u<=0||q.u>=1||Math.abs(q.side)>brushLimit(c,q.u)||(Number.isFinite(p)&&(p<brush.start-.018||p>brush.end+.018)))return {height:0,bump:0,above:false};const moving=Math.min(1,Math.abs(c.speed??200)/140);let bump=0;for(const u of brushRibs){const d=Math.abs(q.u-u)*brush.length;if(d<9)bump=Math.max(bump,6*(.5+.5*Math.cos(Math.PI*d/9))*moving);}return {height:brushHeight(q.u),bump,above:true};}
+ function brushPose(c,reference=false){const q=brushContact(c),p=c.routeStableP??c.p;if(c.onBridge||c.jump>0||q.u<=0||q.u>=1||Math.abs(q.side)>brushLimit(c,q.u)||(Number.isFinite(p)&&(p<brush.start-.018||p>brush.end+.018)))return {height:0,bump:0,above:false};const moving=Math.min(1,Math.abs(c.speed??200)/140);let bump=0;if(reference){const relief=brushReliefHeight(q.u);bump=relief*(1+.25*moving);}else for(const u of brushRibs){const d=Math.abs(q.u-u)*brush.length;if(d<9)bump=Math.max(bump,6*(.5+.5*Math.cos(Math.PI*d/9))*moving);}return {height:brushHeight(q.u),bump,above:true};}
  function brushDeckHalf(u){return Math.min(brush.half,brushHalfAt(u));}
  // A body overhang is not a fall. The centre of the supported axle may reach
  // the edge; a small contact tolerance absorbs sampling and collision jitter.
@@ -62,5 +67,5 @@
  // R15M15: move the bridge pickup onto the dry landing, far enough that an immediate oil drop stays off the raised deck.
  const pickupPhases=[.09,.465,.69,.91];
  const sections=[['Sink Start',0],['Splash Zone',phaseAt(1600,390)],['Soap Slalom',phaseAt(2130,470)],['Toothbrush Bridge',brush.start],['Cotton Chaos',phaseAt(3220,1120)],['Basin Dive',entry],['Drain Ring',phaseAt(1840,2070)],['Towel Launch',towel.p],['Mirror Run',phaseAt(330,720)]];
- window.TTRBathTrack=Object.freeze({id:'bagno-sprint',world:{w:W,h:H},laneHalf,length,anchors,points,point,tangent,pickupPhases,props,objects,soaps,bottles,pool,puddles,sponge,towel,drain,entry,exit,shortcutPoint,shortcutSamples,shortcutLength,shortcutTangent,shortcutNearest,bridgeHalf:69,shortcutHalfAt,gate:.10,merge:1,wet,damp,cotton,brush,onBrushPhase,brushHalfAt,brushContact,brushProfile,brushRibs,brushStart,brushEnd,brushRampHalf,brushHeight,brushPose,brushDeckHalf,brushLimit,brushSupported,gradeAt,wetGrip,inEllipse,inSoft,sections,upperDeck:c=>!!c.onBridge});
+ window.TTRBathTrack=Object.freeze({id:'bagno-sprint',world:{w:W,h:H},laneHalf,length,anchors,points,point,tangent,pickupPhases,props,objects,soaps,bottles,pool,puddles,sponge,towel,drain,entry,exit,shortcutPoint,shortcutSamples,shortcutLength,shortcutTangent,shortcutNearest,bridgeHalf:69,shortcutHalfAt,gate:.10,merge:1,wet,damp,cotton,brush,onBrushPhase,brushHalfAt,brushContact,brushProfile,brushRibs,brushReferenceRibs,brushReliefHeight,brushReferenceSurfaceHeight,brushStart,brushEnd,brushRampHalf,brushHeight,brushPose,brushDeckHalf,brushLimit,brushSupported,gradeAt,wetGrip,inEllipse,inSoft,sections,upperDeck:c=>!!c.onBridge});
 })();

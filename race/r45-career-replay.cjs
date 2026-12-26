@@ -6,9 +6,10 @@ const {traceReview}=require('./r45-automation-review.cjs');
 const quicker=require('./r45-rc12-engine-patch.cjs');
 const SITE=path.join(__dirname,'../site'),MAX_TICKS=54000,MAX_RUNS=20000,MAX_STRETCH=600;
 // The scene is part of the proof configuration, not a cosmetic selection.
+const R11='palco-r11-gate-v1',R11_TRACKS=new Set(['bagno-sprint','garage-grid','giardino-mini-gp','market-rush','sofa-loop','playroom-panic','laundry-slide','terrazza-veloce','lab-finale']);
 const CAREER_GATE_SCENE='palco-r4-gate-v2',CAREER_FIXED_SCENE='palco-r4-gate-v3',CAREER_3D_SCENES=new Set(['palco-r4',CAREER_GATE_SCENE,CAREER_FIXED_SCENE]),CAREER_3D_TRACKS=new Set(['colazione-turbo','box-di-biliardo','desk-drift']);
-const isCareer3DScene=scene=>CAREER_3D_SCENES.has(scene);
-const validCareerScene=(scene,track)=>scene===undefined||track==='garage-grid'&&scene===CAREER_FIXED_SCENE||isCareer3DScene(scene)&&CAREER_3D_TRACKS.has(track);
+const isCareer3DScene=scene=>scene===R11||CAREER_3D_SCENES.has(scene);
+const validCareerScene=(scene,track)=>scene===R11?R11_TRACKS.has(track):scene===undefined||track==='garage-grid'&&scene===CAREER_FIXED_SCENE||isCareer3DScene(scene)&&CAREER_3D_TRACKS.has(track);
 // The same words as in the page: the fixed camera decides how much track an elimination screen shows.
 const CAMERA='const angle=70;window.TTRCameraLab=Object.freeze({angle,tilted:true,factor:Math.sin(angle*Math.PI/180),'
  +'heightFactor:Math.cos(angle*Math.PI/180),offline:true});';
@@ -78,17 +79,18 @@ function browser(view){
  document.defaultView=page;return page;
 }
 
-const read=name=>fs.readFileSync(path.join(SITE,name),'utf8');
+const {read}=require('./replay-source.cjs');
 // The race server already searches the track faster in these two files, with exactly the same results.
-const load=name=>new vm.Script(quicker(path.basename(name),read(name)),{filename:name});
+const load=(name,rev='rc33')=>new vm.Script(quicker(path.basename(name),read(name,rev)),{filename:name});
 // Names looked up millions of times: fixed once, they skip the slow door between the two worlds of node:vm. Same objects, same results.
 const NAMES='const '+['Math','Number','Object','Array','Map','Set','WeakMap','JSON','performance'].map(n=>n+'=globalThis.'+n).join()+';';
 // Every script of the page up to the race engine, in the order of the page. What follows is menus and accounts.
-function scripts(){
- const all=[...read('index.html').matchAll(/<script src="(js\/[^"?]+)/g)].map(m=>m[1]),end=all.indexOf('js/06-game-legacy.js');
+function scripts(rev='rc33'){
+ const loadFile=name=>load(name,rev);
+ const all=[...read('index.html',rev).matchAll(/<script src="(js\/[^"?]+)/g)].map(m=>m[1]),end=all.indexOf('js/06-game-legacy.js');
  if(all[0]!=='js/steady-math.js'||end<0)throw Error('Unexpected page');
  const said=(code,filename)=>new vm.Script(code,{filename});
- return [load(all[0]),said(NAMES,'names'),said(CAMERA,'camera'),...all.slice(1,end+1).map(load),load('js/08-career-core.js')];
+ return [loadFile(all[0]),said(NAMES,'names'),said(CAMERA,'camera'),...all.slice(1,end+1).map(loadFile),loadFile('js/08-career-core.js')];
 }
 const everyMedal=()=>({version:3,medals:Object.fromEntries(Array.from({length:36},(_,i)=>[
  Math.floor(i/3)+':'+['race','challenge','mastery'][i%3],true])),finishes:0,podiums:0,wins:0,finalWon:false,pendingUnlocks:[]});
@@ -100,7 +102,7 @@ function event(index,boss=false){
 // "before" is for tests: it runs ahead of the files, for example to give them another browser's rounding.
 function open({config,seed,before=''}){
  const page=browser(config.view);page.TTR_PAGELESS=true;if(before)vm.runInContext(before,page);
- for(const s of scripts())s.runInContext(page,{timeout:20000});
+ for(const s of scripts(config.scene===R11?'r11':'rc33'))s.runInContext(page,{timeout:20000});
  page.TTRCareer={getEvent:()=>config,getState:everyMedal,isUnlocked:()=>true,recordResult:()=>({accepted:true,newMedals:[],newUnlocks:[]})};
  const engine=page.TTRCareerReplay;
  if(!engine.start({seed,event:config,car:config.car,view:config.view,grid:config.grid,scene:config.scene}))return null;
@@ -116,7 +118,7 @@ function verify({config,seed,trace}={}){
  const game=open({config,seed});if(!game)return {valid:false,reason:'invalid_config'};
  const {ticks,over}=game.run(trace),record=game.record();
  if(over||!record)return {valid:false,reason:over?'trailing_input':'unfinished',ticks};
- if(([CAREER_GATE_SCENE,CAREER_FIXED_SCENE].includes(config.scene)||[CAREER_GATE_SCENE,CAREER_FIXED_SCENE].includes(record.scene))&&record.scene!==config.scene)return {valid:false,reason:'scene_mismatch',ticks};
+ if(([CAREER_GATE_SCENE,CAREER_FIXED_SCENE,R11].includes(config.scene)||[CAREER_GATE_SCENE,CAREER_FIXED_SCENE,R11].includes(record.scene))&&record.scene!==config.scene)return {valid:false,reason:'scene_mismatch',ticks};
  return {valid:true,record,ticks,automation:traceReview(trace.map(([n,steer,brake])=>[n,steer/8,brake]))};
 }
 module.exports={CAMERA,event,open,verify,validRuns,validView,validGrid,CAREER_GATE_SCENE,CAREER_FIXED_SCENE,isCareer3DScene,validCareerScene};

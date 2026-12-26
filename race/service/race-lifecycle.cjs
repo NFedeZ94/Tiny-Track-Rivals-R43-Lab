@@ -50,7 +50,16 @@ module.exports = function createRaceLifecycle(serviceContext) {
     (0, serviceContext.closeRoom)(r, 'Errore del motore; sala chiusa.');
   }
 
+  // No simulation steps while preparing the shared view. Monotonic delays, only connected humans.
   function readyToRun(r) {
+    if(r.sharedOverviewV1&&r.sim&&!r.running&&!r.finished){
+      const o=r.overview, peers=[...r.players.values()], now=serviceContext.performance.now();
+      // A detached human still holds a reserved seat until resume expiry or explicit departure.
+      if(!o||!peers.length||!peers.every(p=>p.ws&&p.overviewReady))return;
+      if(o.phase==='waiting'){o.phase='settling';o.until=now+1800;(0,serviceContext.publish)(r);return;}
+      if(o.phase==='settling'){if(now<o.until)return;o.phase='zoom';o.until=now+2800;(0,serviceContext.publish)(r);if(r.palco3d)for(const p of peers)p.loaded=true;else return;}
+      if(!r.palco3d&&(now<o.until||!peers.every(p=>p.loaded)))return;
+    }
     if (
       !r.sim ||
       r.running ||
@@ -140,8 +149,10 @@ module.exports = function createRaceLifecycle(serviceContext) {
       r.samples = { step: [], loop: [], input: [] };
       r.avgStep = 1;
       r.createdSim = now;
+      r.overview=r.sharedOverviewV1?{epoch:1,phase:'waiting',until:0}:null;
       for (const x of r.players.values()) {
         x.loaded = false;
+        x.overviewReady=false;
         x.seq = -1;
         x.appliedSeq = -1;
         x.pendingInput = null;

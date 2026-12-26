@@ -5,9 +5,12 @@
 // Same interface as `engine.cjs`. The state it sends is the usual one plus `r3` (what the stage needs to know) and a few fields on the rows of the cars.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {browser}=require('./r45-pageless.cjs');
+const {read}=require('./replay-source.cjs');
 const quicker=require('./r45-rc12-engine-patch.cjs');
 const SITE=path.join(__dirname,'../site'),TRACKS=['colazione-turbo','box-di-biliardo','desk-drift','garage-grid'],VERSION=1,INTRO=2.8;
 const CORE='06-game-legacy.js',VIEW={w:926,h:428};
+const RANK_HELPER=fs.readFileSync(path.join(SITE,'js/09c-race-pickup-logic.js'),'utf8').split('// RC34_RANK_PICKUP_BEGIN')[1]?.split('// RC34_RANK_PICKUP_END')[0];
+if(!RANK_HELPER)throw Error('Missing rank pickup helper');
 
 // Every change to a file of the site is exact: if the text is not there once and only once, the server says so and races in the usual way.
 function patcher(name,text){
@@ -15,6 +18,7 @@ function patcher(name,text){
  return {change,text:()=>text};
 }
 const EDITS={
+ '09c-race-pickup-logic.js':[["window.TTRRacePickups=Object.freeze({",RANK_HELPER+"window.TTRRacePickups=Object.freeze({rankWeights,rankPickup,"],["getRace,getOnlineSession,circleRotatedRect,pickupType,K,SND","getRace,getOnlineSession,circleRotatedRect,pickupType,K,SND,getRanking"],["(race.shieldV1?window.TTRRacePowerups.shieldPickup(race,pickupType,Math.random()):pickupType(race.mode,Math.random()))","(race.rankPickupV1&&race.shieldV1?rankPickup(race,c,K,Math.random(),getRanking?.()):(race.shieldV1?window.TTRRacePowerups.shieldPickup(race,pickupType,Math.random()):pickupType(race.mode,Math.random())))"]],
  '08a-race-progress-logic.js':[['c.lapsCompleted++;c.flags=','c.lapsCompleted++;(c.r16LapCrossings??=[])[c.lapsCompleted-1]=race.time;c.flags=']],
  '07d-race-safety-logic.js':[['c.lapsCompleted=safe.laps??c.lapsCompleted;',
   'c.lapsCompleted=safe.laps??c.lapsCompleted;if(c.r16LapCrossings)c.r16LapCrossings.length=Math.min(c.r16LapCrossings.length,c.lapsCompleted);']],
@@ -25,6 +29,7 @@ const EDITS={
  '09d-race-collision-logic.js':[["if(race.mode==='online')return;","if(race.mode==='online'||race.r40Network)return;"],
   ["if(race.mode==='online'){\n  const t=race.onlineContacts", "if(race.mode==='online'||race.r40Network){\n  const t=race.onlineContacts"]],
  [CORE]:[
+  ['getRace:()=>race,getOnlineSession:()=>onlineSession,circleRotatedRect,pickupType,K,SND','getRace:()=>race,getOnlineSession:()=>onlineSession,circleRotatedRect,pickupType,K,SND,getRanking:()=>race?.elim?ttrEliminationMode.eliminationRanking():null'],
   [' if(scene3D){'," if(onlineSession?.r40Elimination){race.mode='elimination';race.r40Network=true;}\n if(scene3D){"],
   ["if(mode==='elimination')race.elim=window.TTRModeElimination.initialState(num,careerV2?.goal||TTRModeConfigs.elimination.elimGoal,ELIM_RULES_TEST.defaultGoal);",
    "if(race.r40Network)race.elim=window.TTRModeElimination.initialState(num,3,3);else if(mode==='elimination')race.elim=window.TTRModeElimination.initialState(num,careerV2?.goal||TTRModeConfigs.elimination.elimGoal,ELIM_RULES_TEST.defaultGoal);"],
@@ -108,12 +113,12 @@ window.__TTRServer=Object.freeze({
   if(config.trial||config.career)throw Error('Certified races require the established scene');
   if(config.event?.forcedCar!=null&&(!Number.isInteger(config.event.forcedCar)||config.members.some(m=>m.car!==config.event.forcedCar)))throw Error('Invalid event forced car');
   onlineSession={host:true,started:true,trackId:config.track,slot:config.members[0].slot,capacity:config.capacity,members:Array(config.capacity).fill(null),
-   allLoaded:false,r40Elimination:config.elimination===true,r35Event:config.event||null,deskPowerV1:config.deskPowerV1===true,clawSurfaceV1:config.clawSurfaceV1===true,drivingV2:config.drivingV2===true,fixedCurbsV1:config.fixedCurbsV1===true,powerBalanceV1:config.powerBalanceV1===true&&!config.event,turboSpintaV1:config.turboSpintaV1===true&&!config.event&&!config.career&&!config.ranked,clawRangeV2:config.clawRangeV2===true,clawPassV1:config.clawPassV1===true,clawPassV2:config.clawPassV1===true&&config.clawPassV2===true,multiPickupV1:config.multiPickupV1===true,shieldV1:config.shieldV1===true,clawChargesV1:config.clawChargesV1===true,roadReturnV1:config.roadReturnV1===true};
+   allLoaded:false,r40Elimination:config.elimination===true,r35Event:config.event||null,deskPowerV1:config.deskPowerV1===true,clawSurfaceV1:config.clawSurfaceV1===true,drivingV2:config.drivingV2===true,fixedCurbsV1:config.fixedCurbsV1===true,powerBalanceV1:config.powerBalanceV1===true&&!config.event,turboSpintaV1:config.turboSpintaV1===true&&!config.event&&!config.career&&!config.ranked,clawRangeV2:config.clawRangeV2===true,clawPassV1:config.clawPassV1===true,clawPassV2:config.clawPassV1===true&&config.clawPassV2===true,multiPickupV1:config.multiPickupV1===true,shieldV1:config.shieldV1===true,rankPickupV1:config.rankPickupV1===true&&!config.career&&!config.event&&!config.ranked,clawChargesV1:config.clawChargesV1===true,roadReturnV1:config.roadReturnV1===true};
   for(const m of config.members)onlineSession.members[m.slot]=m;
   onlineSession.r16Reserved=onlineSession.members.slice();onlineSession.grid=onlineSession.members.slice();onlineSession.gridSlots=config.gridSlots;
   // The page is born on Colazione Turbo and would take it for ready: here nobody has put its objects on the table yet (knife, ramp).
   preparedCircuitId=null;
-  onlineRemoteInputs={};selectedTrackId=config.track;initRaceR39Base('online','palco-r4');race.intro3d=${INTRO};if(race.r40Network)palcoEliminationGridCamera();if(config.event?.pure)race.pickups.length=0;
+  onlineRemoteInputs={};selectedTrackId=config.track;initRaceR39Base('online','palco-r4');race.rankPickupV1=race.shieldV1&&onlineSession.rankPickupV1===true;race.intro3d=${INTRO};if(race.r40Network)palcoEliminationGridCamera();if(config.event?.pure)race.pickups.length=0;
   if(!race?.regole3d)throw Error('No 3D rules for '+config.track);
   race.seasonAuthoritative=true;race.aiFactor=({easy:.8,medium:1,hard:1.2})[config.cpuDifficulty]??1.2;
   if(config.members.some(m=>!profiles[m.car]||race.cars[m.slot]?.profile.id!==profiles[m.car].id))throw Error('Invalid profile');
@@ -157,7 +162,7 @@ const QUIET=`{const no=()=>{},mute={sfx:()=>true,music:no,stopMusic:no,syncEngin
  window.TTRSound=new Proxy(mute,{get:(o,k)=>k in o?o[k]:no});window.TTRBoxVisuals={render:no};}`;
 
 function edited(file){
- const name=path.basename(file),p=patcher(name,quicker(name,fs.readFileSync(path.join(SITE,file),'utf8')));
+ const name=path.basename(file),p=patcher(name,quicker(name,read(file,'rc33')));
  for(const [a,b] of EDITS[name]||[])p.change(a,b);
  let text=p.text();
  if(name===CORE){const at=text.split(START);if(at.length!==2)throw Error('Palco adapter: the core does not end as expected');text=at[0]+HOST+'})();';}
@@ -165,7 +170,7 @@ function edited(file){
 }
 // Every script of the page up to the race, in the order of the page. What follows is menus and accounts.
 function loadScripts(){
- const page=fs.readFileSync(path.join(SITE,'index.html'),'utf8'),all=[...page.matchAll(/<script src="(js\/[^"?]+)/g)].map(m=>m[1]),end=all.indexOf('js/'+CORE);
+ const page=read('index.html','rc33'),all=[...page.matchAll(/<script src="(js\/[^"?]+)/g)].map(m=>m[1]),end=all.indexOf('js/'+CORE);
  if(all[0]!=='js/steady-math.js'||end<0)throw Error('Unexpected page');
  const said=(code,filename)=>new vm.Script(code,{filename});
  return [edited(all[0]),said(NAMES,'names'),said(CAMERA,'camera'),...all.slice(1,end).map(edited),said(QUIET,'quiet'),edited(all[end])];

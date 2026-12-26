@@ -103,7 +103,11 @@ function createService({
   soloPrivate = boundedEnv('TTR_SOLO_PRIVATE', 0, 0, 1) === 1,
   palco = createPalco({
     enabled: boundedEnv('TTR_PALCO_ONLINE', 1, 0, 1) === 1,
-    engine: require('./r45-palco-engine.cjs')
+    engine: require('./r45-palco-engine.cjs'),
+    privateRelease: requireRegistered && boundedEnv('TTR_R18_PRIVATE_RELEASE',0,0,1)===1,
+    extraLab: (requireRegistered && boundedEnv('TTR_R18_PRIVATE_RELEASE',0,0,1)===1 || (process.env.TTR_STAGE_LOCAL === '1' && boundedEnv('TTR_EXTRA_R11_LAB',0,0,1)===1 && !requireRegistered && process.env.NODE_ENV!=='production' && process.env.TTR_R45_REAL_PLAY!=='1')) ? require('./r45-bagno-r11-online-lab.cjs') : null,
+    extraElim: (requireRegistered && boundedEnv('TTR_R18_PRIVATE_RELEASE',0,0,1)===1 || (process.env.TTR_STAGE_LOCAL === '1' && boundedEnv('TTR_EXTRA_R18_ELIM_LAB',0,0,1)===1 && !requireRegistered && process.env.NODE_ENV!=='production' && process.env.TTR_R45_REAL_PLAY!=='1')),
+    bagnoLab: (requireRegistered && boundedEnv('TTR_R18_PRIVATE_RELEASE',0,0,1)===1 || (process.env.TTR_STAGE_LOCAL === '1' && boundedEnv('TTR_BAGNO_R11_LAB',0,0,1)===1 && !requireRegistered && process.env.NODE_ENV!=='production' && process.env.TTR_R45_REAL_PLAY!=='1')) ? require('./r45-bagno-r11-online-lab.cjs') : null
   })
 } = {}) {
   if (requireRegistered && !rankedHost) throw Error('Registered online requires cloud bridge');

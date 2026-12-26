@@ -33,7 +33,7 @@ function environment(c,old,dt,race,recover,SND){
  const p=wrap(c.routeStableP??c.p??0),m=distance(c,old),n=roadNear(c,p),nearBranch=!!(c.sofaCandidate||c.sofaBranch||Math.abs(delta(S.entry,p))<.04),b=nearBranch?branchNear(c):null,prev=nearBranch?branchNear(old):null,roadOK=n.distance<=n.halfWidth+22;
  let v=c.sofaCandidate;
  // A candidate is captured at the entrance, never in the middle of the bypass.
- if(!v&&!c.sofaBranch&&nearBranch&&Math.abs(delta(S.entry,p))<.04&&prev.t<.22&&b.t<.25&&entryFit(c,b)&&c.speed>0&&m<40&&b.t>=prev.t-.006&&Math.cos(angle(c.a,b.a))>.10){
+ if(!v&&!c.sofaBranch&&(!race.extraPilot||window.TTRExtraPilot.open(race))&&nearBranch&&Math.abs(delta(S.entry,p))<.04&&prev.t<.22&&b.t<.25&&entryFit(c,b)&&c.speed>0&&m<40&&b.t>=prev.t-.006&&Math.cos(angle(c.a,b.a))>.10){
   const safe=snapshot(c,pre,true);if(Number.isFinite(safe.elimDistance))safe.elimDistance=Math.max(0,safe.elimDistance-Math.max(0,delta(pre,p))*T.length);v=c.sofaCandidate={safe,t:prev.t,travel:0,gate:false,bad:0};
  }
  if(v&&!c.sofaBranch){const continuous=Math.abs(b.t-v.t)*L<=Math.max(14,Math.min(m,40)*2.7+5)&&b.t>=v.t-.025;
@@ -77,7 +77,8 @@ function scatterPopcorn(list,r,d){for(let i=0;i<3;i++){if(list.filter(o=>o.kind=
 function drive(c,race,skill,list=props){const p=wrap(c.routeStableP??c.p??0),speed=Math.max(0,c.speed),look=45+speed*.22;let q=T.point(p+look/T.length);
  // Decide once per lap; reserve a clear approach, and use the same physical path as human drivers.
  const rel=delta(S.entry,p),visit=`${race.elim?.round||0}:${c.lapsCompleted||0}`;
- if(rel>=-.023&&rel<-.008&&c.sofaChoice!==visit){c.sofaChoice=visit;c.sofaTry=Math.random()<(skill?.pace>=.999?.85:skill?.shortcut??0);c.shortcutDecisionCount=(c.shortcutDecisionCount||0)+1;}
+ if(race.extraPilot&&!window.TTRExtraPilot.open(race))c.sofaTry=false;
+ if((!race.extraPilot||window.TTRExtraPilot.open(race))&&rel>=-.023&&rel<-.008&&c.sofaChoice!==visit){c.sofaChoice=visit;c.sofaTry=Math.random()<(skill?.pace>=.999?.85:skill?.shortcut??0);c.shortcutDecisionCount=(c.shortcutDecisionCount||0)+1;}
  if(c.sofaTry&&!c.sofaBranch&&rel>=-.008&&rel<.028){const b=branchNear(c),busy=(race.cars||[]).some(v=>v!==c&&!v.done&&!v.eliminated&&(v.sofaBranch&&distance(v,c)<180||v.sofaTry&&distance(v,c)<130));if(busy||b.distance>120||c.respawnGrace>0)c.sofaTry=false;else if(c.sofaAttempt!==visit){c.sofaAttempt=visit;c.shortcutAttemptCount=(c.shortcutAttemptCount||0)+1;}}
  const use=!!c.sofaBranch||!!c.sofaTry&&rel>=-.008&&rel<.028;
  if(use){const b=branchNear(c);q=shortcutPoint(Math.min(1,b.t+(32+speed*.14)/L));if(b.t>.94)q=T.point(S.exit+.008);}

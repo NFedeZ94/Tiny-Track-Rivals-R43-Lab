@@ -12,18 +12,18 @@ test('the 2D and 3D presentation cameras share a settled, monotonic intro curve'
   let near=g.camera(0,932,430,2000,1100,.94,450,300,.7),far=g.camera(2.8,932,430,2000,1100,.94,450,300,.7);
   assert.equal(near.zoom,.7);assert.equal(near.x,450);assert.equal(far.x,1000);assert(far.zoom<near.zoom*.8);
  }
- const mesh=read('assets/palco3d/palco3d.js');assert.equal((mesh.match(/telecamera:\{gradi:48,distanza:23,campo:28\.300286203955547\}/g)||[]).length,3);
+ const mesh=read('assets/palco3d/palco3d.js');assert(mesh.includes('const TTR_NATIVE_RACE_ELEVATION=50;'));assert.equal((mesh.match(/telecamera:\{gradi:TTR_NATIVE_RACE_ELEVATION,distanza:23,campo:28\.300286203955547\}/g)||[]).length,12);
  assert(Math.abs(Math.tan(31*Math.PI/360)/Math.tan(28.300286203955547*Math.PI/360)-1.10)<1e-10);
  assert(mesh.includes('window.TTRGameParts?.startCameraWeight?.(o.intro3d)'));assert(mesh.includes('t.via=o.intro3d>0?null'));
 });
 test('online 2D delays loaded until panorama has painted and completed; hidden tabs do not deadlock',()=>{
  const s=read('lab-r22d/js/06-game-legacy.js'),start=s.indexOf('function cameraIntroRemaining('),end=s.indexOf('const palcoWanted=',start);assert(start>=0&&end>start);
- let now=0,timers=[],sent=[];const race={cameraIntroPending:true,cameraIntroUntil:0,trackId:'colazione-turbo'},onlineSession={started:true,allLoaded:false},g={PALCO_INTRO:2.8,race,onlineSession,document:{hidden:false},performance:{now:()=>now},setTimeout:(fn,delay)=>{timers.push({fn,delay});return timers.length;},onlineSend:d=>sent.push(d)};
+ let now=0,timers=[],sent=[];const race={cameraIntroPending:true,cameraIntroUntil:0,trackId:'colazione-turbo'},onlineSession={started:true,allLoaded:false},g={PALCO_INTRO:2.8,race,onlineSession,onlineSocket:{localLicense:true,readyState:1},WebSocket:{OPEN:1},document:{hidden:false},performance:{now:()=>now},setTimeout:(fn,delay)=>{timers.push({fn,delay});return timers.length;},onlineSend:d=>sent.push(d)};
  vm.createContext(g);vm.runInContext(s.slice(start,end)+';this.remaining=cameraIntroRemaining;this.notify=cameraNotifyLoaded;',g);
  assert.equal(g.remaining(race),2.8);g.notify(race);assert.equal(sent.length,0);assert.equal(timers.length,0);
  race.cameraIntroPending=false;race.cameraIntroUntil=2800;g.notify(race);assert.equal(timers.length,1);assert.equal(timers[0].delay,2800);
  now=2800;timers[0].fn();assert.equal(sent.length,1);assert.equal(sent[0].type,'loaded');
- race.cameraIntroPending=true;g.document.hidden=true;g.notify(race);assert.equal(race.cameraIntroPending,false);assert.equal(sent.length,2);
+ race.cameraLoadedSignaled=false;race.cameraIntroPending=true;g.document.hidden=true;g.notify(race);assert.equal(race.cameraIntroPending,false);assert.equal(sent.length,2);
  onlineSession.allLoaded=true;g.notify(race);assert.equal(sent.length,2);
 });
 test('online 3D snapshots before all-loaded never spend the panorama; authority ends it before countdown',()=>{

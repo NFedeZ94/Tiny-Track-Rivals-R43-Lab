@@ -5,6 +5,8 @@ const fs=require('node:fs'),path=require('node:path');
 const src=fs.readFileSync(path.join(__dirname,'../site/js/07b-race-powerups-logic.js'),'utf8');
 const visual=src.split('// RC30_CLAW_VISUAL_BEGIN')[1]?.split('// RC30_CLAW_VISUAL_END')[0];
 const helpers=src.split('// RC29_SHIELD_BEGIN')[1]?.split('// RC29_SHIELD_END')[0];
+const rank=fs.readFileSync(path.join(__dirname,'../site/js/09c-race-pickup-logic.js'),'utf8').split('// RC34_RANK_PICKUP_BEGIN')[1]?.split('// RC34_RANK_PICKUP_END')[0];
+if(!rank)throw Error('Missing rank pickup helper');
 if(!helpers||!visual)throw Error('Shield or claw visual helper missing');
 function patch(name,s){
  const rep=(a,b)=>{if(s.split(a).length!==2)throw Error('Shield adapter mismatch: '+name+' '+a.slice(0,100));s=s.replace(a,()=>b);};
@@ -19,7 +21,9 @@ function patch(name,s){
  }else if(name==='09a-race-cpu-logic.js'){
   rep("}else if(c.item==='claw'&&","}else if(c.item==='shield'){if(window.TTRRacePowerups.shieldThreat(c,race,level))useItem(c);\n }else if(c.item==='claw'&&");
  }else if(name==='09c-race-pickup-logic.js'){
-  rep('pickupType(race.mode,Math.random())','(race.shieldV1?window.TTRRacePowerups.shieldPickup(race,pickupType,Math.random()):pickupType(race.mode,Math.random()))');
+  rep('window.TTRRacePickups=Object.freeze({',rank+'window.TTRRacePickups=Object.freeze({rankWeights,rankPickup,');
+  rep('getRace,getOnlineSession,circleRotatedRect,pickupType,K,SND','getRace,getOnlineSession,circleRotatedRect,pickupType,K,SND,getRanking');
+  rep('pickupType(race.mode,Math.random())','(race.rankPickupV1&&race.shieldV1?rankPickup(race,c,K,Math.random(),getRanking?.()):(race.shieldV1?window.TTRRacePowerups.shieldPickup(race,pickupType,Math.random()):pickupType(race.mode,Math.random())))');
  }else if(name==='06-game-legacy.js'){
   rep("function recoverCar(c,reason='edge'){","function recoverCar(c,reason='edge'){window.TTRRacePowerups.shieldReset(race,c);");
   rep('function eliminationApplyGrid(fresh,point,index){','function eliminationApplyGrid(fresh,point,index){window.TTRRacePowerups.shieldReset(race,fresh);');

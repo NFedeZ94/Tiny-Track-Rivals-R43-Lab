@@ -89,6 +89,7 @@ module.exports = function createHttpEndpoints(serviceContext) {
             serviceContext.rankedHost
           ),
           eliminationOnline: serviceContext.eliminationEnabled,
+          privateSceneRevision: serviceContext.palco.privateRevision?.()??null,
           protocol: serviceContext.PROTOCOL,
           engine: serviceContext.BUILD,
           tracks: serviceContext.TRACKS,

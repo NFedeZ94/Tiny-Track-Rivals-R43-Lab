@@ -15,12 +15,14 @@
  function enter(){return false;}
  function transit(){return false;}
  function environment(c,old,dt,race,recover,SND){
+  const foam=window.TTRBathFoamPilot,branchOpen=!race.bathFoamPilot||foam?.open(race);
   const p=K.mod(c.routeStableP??c.p,1),step=K.distance(c,old),physical=step<=40?step:0;
   const b=D.shortcutNearest(c),before=D.shortcutNearest(old),n=K.nearestTrackWindow(c,D.points,p,.032),advance=signed(p,n.p)*D.length;
   const trace=(decision,distance)=>{if(race.time-(c.routeTraceAt??-Infinity)<.099)return;const log=c.routeTrace??=[];log.push({t:+race.time.toFixed(3),x:+c.x.toFixed(2),y:+c.y.toFixed(2),p:c.p,stable:c.routeStableP??p,near:b.p,d:+distance.toFixed(1),branchT:b.t,decision});if(log.length>40)log.shift();c.routeTraceAt=race.time;};
   const fail=reason=>{if(c.onBridge)c.shortcutFailed=(c.shortcutFailed||0)+1;trace(reason,b.distance);c.routeDecision={kind:reason,branch:!!c.onBridge,phase:p,t:b.t,branchDistance:b.distance,normalDistance:n.distance,exitDistance:K.nearestTrackWindow(c,D.points,D.exit,.025).distance,brushU:D.brushContact(c).u,brushSide:D.brushContact(c).side,brushHalf:D.brushDeckHalf(D.brushContact(c).u),brushLimit:D.brushLimit(c,D.brushContact(c).u),brushOffSeconds:c.bathBrushOff||0,oilSpin:c.oilSpin||0,slip:c.slip||0,water:D.wet(c)};if(c===race.player&&reason==='bath-water')SND?.sfx('boxPocket');recover(c,reason);return false;};
+  if(!branchOpen&&foam.contact(c,old,race,SND))return fail('bath-shortcut-fall');
   // The branch is acquired only at the real entrance plane, with forward movement.
-  if(!c.onBridge&&!(c.respawnGrace>0)&&physical>.02&&plane(old,P,axis)<0&&plane(c,P,axis)>=0&&b.t<gate+.03&&b.distance<D.bridgeHalf-15&&Math.abs(signed(D.entry,p))<.043&&Math.cos(K.angleDiff(c.a,axis))>.58&&c.speed>0){c.onBridge=true;c.bridgeOffSeconds=0;c.routePinch=null;c.deskTry=false;c.shortcutEntered=(c.shortcutEntered||0)+1;if(c===race.player)SND?.sfx('oilSkid');}
+  if(branchOpen&&!c.onBridge&&!(c.respawnGrace>0)&&physical>.02&&plane(old,P,axis)<0&&plane(c,P,axis)>=0&&b.t<gate+.03&&b.distance<D.bridgeHalf-15&&Math.abs(signed(D.entry,p))<.043&&Math.cos(K.angleDiff(c.a,axis))>.58&&c.speed>0){c.onBridge=true;c.bridgeOffSeconds=0;c.routePinch=null;c.deskTry=false;c.shortcutEntered=(c.shortcutEntered||0)+1;if(c===race.player)SND?.sfx('oilSkid');}
   if(D.wet(c)&&!(c.jump>0))return fail('bath-water');
   if(c.onBridge){
    // The legal main lane and the shortcut form one continuous surface at the exit.
@@ -68,14 +70,17 @@
   // loss of central support, not an outer wheel or bumper crossing the contour.
   const unsupported=D.onBrushPhase(stable)&&deck.u>.10&&deck.u<1&&!D.brushSupported(c);
   // One light plastic tick per grip rib crossed by the player, never per frame.
-  if(c===race.player&&onBrush&&!unsupported&&!(c.jump>0)&&physical>.02&&Math.abs(c.speed)>30){const prior=D.brushContact(old);for(const u of D.brushRibs)if((prior.u<u&&deck.u>=u)||(prior.u>u&&deck.u<=u)){if((c.bathRibAt??-Infinity)+.075<=race.time){SND?.sfx('bathBrushRib');c.bathRibAt=race.time;c.bathRibHits=(c.bathRibHits||0)+1;}break;}}
+  if(race.bathCottonHops&&onBrush&&!unsupported&&!(c.jump>0)&&physical>.02&&Math.abs(c.speed)>30){const prior=D.brushContact(old);for(const rib of D.brushReferenceRibs){const u=rib.u;if((prior.u<u&&deck.u>=u)||(prior.u>u&&deck.u<=u)){c.bathReferenceRibHits=(c.bathReferenceRibHits||0)+1;c.bathReferenceRibKinds??={grip:0,neck:0};c.bathReferenceRibKinds[rib.kind]++;if(c===race.player&&(c.bathRibAt??-Infinity)+.075<=race.time){SND?.sfx('bathBrushRib');c.bathRibAt=race.time;}}}}
+  else if(!race.bathCottonHops&&c===race.player&&onBrush&&!unsupported&&!(c.jump>0)&&physical>.02&&Math.abs(c.speed)>30){const prior=D.brushContact(old);for(const u of D.brushRibs)if((prior.u<u&&deck.u>=u)||(prior.u>u&&deck.u<=u)){if((c.bathRibAt??-Infinity)+.075<=race.time){SND?.sfx('bathBrushRib');c.bathRibAt=race.time;c.bathRibHits=(c.bathRibHits||0)+1;}break;}}
   c.bathBrushOff=unsupported?(c.bathBrushOff||0)+dt:0;
   if(unsupported&&(Math.abs(deck.side)>D.brushLimit(c,deck.u)+20||c.bathBrushOff>=.14)){
    return fail('bath-toothbrush-fall');
   }
   if(c.offtrackSeconds>.8&&near.distance>D.laneHalf+38&&!(c.respawnGrace>0)){recover(c,'bath-route-cut');return false;}
   if(c.jump<=0&&D.damp(c)){c.speed*=Math.exp(-dt*.32);if(!c.bathDamp&&c===race.player)SND?.sfx('oilSkid');c.bathDamp=true;}else c.bathDamp=false;
-  if(c.jump<=0&&(D.inSoft(c,D.sponge,31)||D.cotton.some(o=>D.inSoft(c,o,18)))){c.speed*=Math.exp(-dt*1.65);if(!c.bathSponge&&c===race.player)SND?.sfx('slowSurface');c.bathSponge=true;}else c.bathSponge=false;
+  if(c.jump<=0&&((D.inSoft(c,D.sponge,31)||(!race.bathCottonHops&&D.cotton.some(o=>D.inSoft(c,o,18)))))){c.speed*=Math.exp(-dt*1.65);if(!c.bathSponge&&c===race.player)SND?.sfx('slowSurface');c.bathSponge=true;}else c.bathSponge=false;
+  // Cotton swabs are low traversable obstacles: brief hop only on entry, not a repeated slow penalty.
+  if(race.bathCottonHops&&c.jump<=0&&!(c.jumpCd>0)&&Math.abs(c.speed)>65&&D.cotton.some(o=>D.inSoft(c,o,18)&&!D.inSoft(old,o,18))){c.jump=.22;c.jumpTotal=.22;c.jumpCd=.46;c.cottonJumps=(c.cottonJumps||0)+1;if(c===race.player)SND?.sfx('ramp');}
   const ramp=D.towel,rx=Math.cos(ramp.a),ry=Math.sin(ramp.a),alongRamp=q=>(q.x-ramp.x)*rx+(q.y-ramp.y)*ry;
   if(c.jump<=0&&!(c.jumpCd>0)&&c.speed>95&&alongRamp(old)<ramp.rx*.56&&alongRamp(c)>=ramp.rx*.56&&Math.abs(-(c.x-ramp.x)*ry+(c.y-ramp.y)*rx)<=ramp.ry&&Math.cos(K.angleDiff(c.a,ramp.a))>.45){c.jump=.55;c.jumpTotal=.55;c.jumpCd=1.1;c.towelJumps=(c.towelJumps||0)+1;if(c===race.player)SND?.sfx('ramp');}
   if(!D.onBrushPhase(stable)&&!c.offtrack&&near.distance<80&&!D.wet(D.point(stable))&&!(c.respawnGrace>0)&&c.speed>=0&&Math.cos(K.angleDiff(c.a,D.tangent(stable)))>.2){c.lastCheckpoint=stable;c.lastValidPosition={...D.point(stable),p:stable,a:D.tangent(stable),laps:c.lapsCompleted,flags:c.flags.slice(),elimDistance:c.elimDistance};const h=c.bathSafeHistory??=[];if(!h.length||h.at(-1).laps!==c.lapsCompleted||K.phaseGap(h.at(-1).p,stable)>.009){h.push({...c.lastValidPosition,flags:c.flags.slice()});if(h.length>16)h.shift();}}
@@ -97,7 +102,8 @@
   if(!c.onBridge&&D.wet(target)){for(const side of [-1,1]){const q={x:normal.x+nx*side*65,y:normal.y+ny*side*65};if(safe(q)){target=q;break;}}}
   if(near.distance>100||c.aiRecoveryUntil>race.time)target=D.point(p+.008);
   const visit=(race.elim?.round||0)+':'+c.lapsCompleted;
-  const decisionZone=p>D.entry-(hard?.060:.035)&&p<D.entry-(hard?.004:.010);
+  const branchOpen=!race.bathFoamPilot||window.TTRBathFoamPilot.open(race);if(!branchOpen){c.deskTry=false;c.bathChoicePending=false;}
+  const decisionZone=branchOpen&&p>D.entry-(hard?.060:.035)&&p<D.entry-(hard?.004:.010);
   if(decisionZone&&c.deskChoiceVisit!==visit){c.deskChoiceVisit=visit;c.deskTry=false;c.bathChoicePending=Math.random()<(s.pace<.9?.12:s.pace<.99?.30:.97);c.shortcutDecisionCount=(c.shortcutDecisionCount||0)+1;}
   if(decisionZone&&c.bathChoicePending&&!c.deskTry){const waterRisk=window.TTREnvironmentEvents.branchHazard(race.environmentEvents,D,speed);const gateBlocked=race.cars.some(o=>o!==c&&!o.done&&!o.eliminated&&K.distance(o,P)<(hard?64:125));const clear=(!waterRisk||hard)&&!gateBlocked; if(hard){const m=c.bathGateStats??={waterBlockedFrames:0,trafficBlockedFrames:0,alignmentBlockedFrames:0};if(waterRisk)m.waterBlockedFrames++;if(gateBlocked)m.trafficBlockedFrames++;if(!waterRisk&&!gateBlocked&&(near.distance>=65||Math.abs(K.angleDiff(c.a,D.tangent(p)))>=.55||speed<=80))m.alignmentBlockedFrames++;}if(clear&&near.distance<(hard?78:65)&&Math.abs(K.angleDiff(c.a,D.tangent(p)))<(hard?.68:.55)&&speed>(hard?68:80)&&(hard||speed<290)&&!(c.respawnGrace>0)&&!(c.aiRecoveryUntil>race.time)){c.deskTry=true;c.bathChoicePending=false;c.shortcutAttemptCount=(c.shortcutAttemptCount||0)+1;}}
   if(!decisionZone)c.bathChoicePending=false;

@@ -9,20 +9,21 @@ const VERSION='r45-trial-palco-r4-v1',FIXED_VERSION='r45-trial-palco-r4-v2',SITE
 const TRACKS=['colazione-turbo','box-di-biliardo','desk-drift'];
 const validScene=(track,version)=>TRACKS.includes(track)||track==='garage-grid'&&version===FIXED_VERSION;
 const seedFor=(track,car,version=VERSION)=>crypto.createHash('sha256').update(JSON.stringify([version,track,car])).digest().readUInt32LE(0);
-const read=name=>fs.readFileSync(path.join(SITE,name),'utf8');
-let compiled;
-function scripts(){
- if(compiled)return compiled;
- const all=[...read('index.html').matchAll(/<script src="(js\/[^"?]+)/g)].map(m=>m[1]),end=all.indexOf('js/06-game-legacy.js');
+const {read}=require('./replay-source.cjs');
+const LOCAL='r45-trial-r11-local-v1',R11_TRACKS=['bagno-sprint','garage-grid','giardino-mini-gp','market-rush','sofa-loop','playroom-panic','laundry-slide','terrazza-veloce','lab-finale'];
+const compiled=new Map();
+function scripts(rev='rc33'){
+ if(compiled.has(rev))return compiled.get(rev);
+ const all=[...read('index.html',rev).matchAll(/<script src="(js\/[^"?]+)/g)].map(m=>m[1]),end=all.indexOf('js/06-game-legacy.js');
  if(all[0]!=='js/steady-math.js'||end<0)throw Error('Unexpected game page');
- const load=name=>new vm.Script(quicker(path.basename(name),read(name)),{filename:name});
+ const load=name=>new vm.Script(quicker(path.basename(name),read(name,rev)),{filename:name});
  const names='const '+['Math','Number','Object','Array','Map','Set','WeakMap','JSON','performance'].map(n=>n+'=globalThis.'+n).join()+';';
- return compiled=[load(all[0]),new vm.Script(names),new vm.Script(CAMERA),...all.slice(1,end+1).map(load)];
+ const allScripts=[load(all[0]),new vm.Script(names),new vm.Script(CAMERA),...all.slice(1,end+1).map(load)];compiled.set(rev,allScripts);return allScripts;
 }
 function open(track,car,view={w:926,h:428},version=VERSION){
- if(![VERSION,FIXED_VERSION].includes(version)||!validScene(track,version)||typeof car!=='string')return null;
+ if((version===LOCAL?!R11_TRACKS.includes(track):![VERSION,FIXED_VERSION].includes(version)||!validScene(track,version))||typeof car!=='string')return null;
  const page=browser(view);page.TTR_PAGELESS=true;
- for(const s of scripts())s.runInContext(page,{timeout:20000});
+ for(const s of scripts(version===LOCAL?'r11':'rc33'))s.runInContext(page,{timeout:20000});
  const engine=page.TTRTrialReplay;
  if(!engine.start({track,car,seed:seedFor(track,car,version),version}))return null;
  return {page,race:engine.race,run:engine.run,result:()=>JSON.parse(JSON.stringify(engine.race().trialSession.result()))};

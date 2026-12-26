@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto'),{gzip}=require('node:zlib');
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg','.svg':'image/svg+xml','.ico':'image/x-icon','.mp3':'audio/mpeg','.ogg':'audio/ogg','.wav':'audio/wav','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8','.wasm':'application/wasm',
- '.bin':'application/octet-stream'};
+ '.bin':'application/octet-stream','.glb':'model/gltf-binary'};
 // RC10: the phone keeps what it already has. Every file carries the fingerprint of its content: when it has not changed the answer is 304 with no
 // body, also after a new release. Text and 3D models travel compressed. Fingerprints and compressed copies are made once per file, in small steps
 // and off the loop that runs the races, and stay in memory (about 3 MB for both clients).

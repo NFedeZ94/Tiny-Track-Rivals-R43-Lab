@@ -48,7 +48,8 @@ module.exports = function createScheduler(serviceContext) {
       return;
     }
     if (!r.running) {
-      if (wall - r.createdSim > 120000)
+      if(r.sharedOverviewV1)(0,serviceContext.readyToRun)(r);
+      if (!r.running && wall - r.createdSim > 120000)
         (0, serviceContext.closeRoom)(r, 'Timeout caricamento piloti.');
       return;
     }

@@ -12,6 +12,9 @@ for(let i=0;i<640;i+=3){
   curbs.push(Object.freeze(o));
  }
 }
+const HG_GARAGE_REMOVED=/*HG_GARAGE_REMOVED*/[];
+const removeSet=new Set();for(const r of HG_GARAGE_REMOVED){const o=curbs[r.index];if(!o||Math.hypot(o.x-r.x,o.y-r.y)>.005||removeSet.has(r.index))throw Error('Garage curb exclusion mismatch '+r.index);removeSet.add(r.index);}
+for(let i=curbs.length-1;i>=0;i--)if(removeSet.has(i))curbs.splice(i,1);
 const grid=new Map;for(const o of curbs){const key=Math.floor(o.x/cell)+','+Math.floor(o.y/cell);if(!grid.has(key))grid.set(key,[]);grid.get(key).push(o);}
 function create(r){r.garagePilot={state:'closed',openingAt:null,openedAt:null,curbContacts:0,gateContacts:0};}
 const open=r=>!r?.garagePilot||r.garagePilot.state==='open';
@@ -34,9 +37,6 @@ function collide(c,r){
  }
 }
 const gateCenter=T.shortcutPoint(.40),angle=T.shortcutTangent(),gatePosts=[-22,0,22].map(d=>({x:gateCenter.x-Math.sin(angle)*d,y:gateCenter.y+Math.cos(angle)*d,r:11,solid:true}));
-function gateCollide(c,r){
- if(open(r)||c.jump>0||c.done||c.eliminated)return;
- for(const o of gatePosts)if(K.resolvePropContact(c,o,{fixed:true,restitution:.1}))r.garagePilot.gateContacts++;
-}
+function gateCollide(c,r){/* Closed route is enforced by original branch entry; no artificial posts. */}
 window.TTRGaragePilot=Object.freeze({curbs,create,step,follow,open,collide,gateCollide,gateCenter,gatePosts,angle});
 })();

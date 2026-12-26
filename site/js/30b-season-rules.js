@@ -18,7 +18,9 @@ function make(d,index){
  function roadNear(q,p,window=.021){let best={distance:Infinity};const i0=Math.floor(wrap(p)*N),span=Math.ceil(window*N);for(let j=i0-span;j<=i0+span;j++){const i=(j%N+N)%N,n=project(q,P[i],P[(i+1)%N]);if(n.distance<best.distance)best={...n,p:wrap((i+n.u)/N),halfWidth:w,z:0};}return best;}
  const shortcuts=d.shortcuts.map((s,k)=>{const samples=s.points.map(([x,y,z])=>({x,y,z})),cum=[0];for(let i=1;i<samples.length;i++)cum.push(cum.at(-1)+dist(samples[i-1],samples[i]));const length=cum.at(-1);
   function near(q){let best={distance:Infinity};for(let i=0;i<samples.length-1;i++){const n=project(q,samples[i],samples[i+1]);if(n.distance<best.distance)best={...n,t:(cum[i]+n.u*(cum[i+1]-cum[i]))/length};}return best;}
-  function at(t){const x=clamp(t,0,1)*length;let i=0;while(i<samples.length-2&&cum[i+1]<x)i++;const a=samples[i],b=samples[i+1],f=(x-cum[i])/(cum[i+1]-cum[i]);return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,z:a.z+(b.z-a.z)*f};}
+  // R16 local optional ironing-board: continuous C² height curve, no sample slope jumps.
+  function laundryRampHeight(t){const u0=.2725,u1=.7275,m=54/length,e=.2,h=15.75,f=clamp(t<u0?(t-u0+m)/m:t>u1?(u1+m-t)/m:1,0,1),u=Math.min(f,1-f),q=u<e?(u/2-e/(2*Math.PI)*Math.sin(Math.PI*u/e))/(1-e):(u-e/2)/(1-e);return h*(f<=.5?q:1-q);}
+  function at(t){const x=clamp(t,0,1)*length;let i=0;while(i<samples.length-2&&cum[i+1]<x)i++;const a=samples[i],b=samples[i+1],f=(x-cum[i])/(cum[i+1]-cum[i]);return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,z:d.id==='laundry-slide'&&s.optionalFork&&s.rampProfile==='cosine-c2-r16'?laundryRampHeight(t):a.z+(b.z-a.z)*f};}
   return Object.freeze({...s,k,samples,s:samples,near,at,length});});
  const closestBranch=q=>shortcuts.reduce((best,s)=>{const n=s.near(q);return n.distance<best.distance?{...n,branch:s}:best;},{distance:Infinity});
  const textureZone=playroom?{from:.20,to:.225,kind:'rails'}:d.theme==='terrace'?{from:.30,to:.325,kind:'hose'}:null;
@@ -37,9 +39,14 @@ function make(d,index){
  function environment(c,old,dt,race,recover,SND){
   c.seasonMud=Math.max(0,(c.seasonMud||0)-dt);if(d.id==='laundry-slide')c.laundryWet=Math.max(0,(c.laundryWet||0)-dt);if(d.id==='terrazza-veloce'||d.variant==='chemical-r1')c.terraceWet=Math.max(0,(c.terraceWet||0)-dt);const p=wrap(c.routeStableP??c.p??0),m=dist(c,old),n=roadNear(c,p),roadOK=n.distance<=w+14;
   c.seasonTextureHop=0;if(d.id==='laundry-slide'&&!c.onBridge&&!c.jump&&!c.jumpCd&&c.speed>75){const roller=d.props.find(o=>o.roller);if(roller){const dx=c.x-roller.x,dy=c.y-roller.y,oldX=old.x-roller.x,lat=dy; if(oldX*dx<=0&&Math.abs(dx-oldX)<45&&lat<-(12+(c.width||36)*.5)&&lat>-(88-(c.width||36)*.35)){c.jump=.38;c.jumpTotal=.38;c.jumpCd=.65;c.rollerJumps=(c.rollerJumps||0)+1;if(c===race.player)SND?.sfx('ramp');}}}if(textureZone&&roadOK&&!c.seasonBranch&&!c.seasonCandidate&&n.p>=textureZone.from&&n.p<=textureZone.to&&n.distance<w&&Math.abs(c.speed)>12){const f=(n.p-textureZone.from)/(textureZone.to-textureZone.from),waves=textureZone.kind==='rails'?7:4;c.seasonTextureHop=7*Math.abs(Math.sin(Math.PI*waves*f));c.speed*=Math.exp(-dt*.12);const k=Math.floor(f*waves);if(c.seasonTextureIndex!==k){c.seasonTextureIndex=k;if(c===race.player)SND?.sfx('impact');}}else c.seasonTextureIndex=-1;
-  let candidate=c.seasonCandidate,active=c.seasonBranch,s=active?.s||candidate?.s||shortcuts.find(s=>Math.abs(delta(s.entry,p))<.035);
+  let candidate=c.seasonCandidate,active=c.seasonBranch,s=active?.s||candidate?.s||shortcuts.find(s=>(!race.extraPilot||window.TTRExtraPilot.open(race,s.id))&&Math.abs(delta(s.entry,p))<.035);
   let b=s?.near(c),prev=s?.near(old);
-  if(!active&&!candidate&&s&&prev.t<(refined?.21:.15)&&b.t<(refined?.24:.19)&&fits(c,b,s,refined?22:12)&&m<45&&c.speed>0&&b.t>=prev.t-.006&&Math.cos(angle(c.a,b.a))>(refined?.30:.45)&&!(c.respawnGrace>0)&&(!refined||roadNear(old,p,.028).distance<=w+14)){
+  const optionalFork=!!(s?.optionalFork&&d.id==='laundry-slide');
+  const roadA=optionalFork?tangent(p):0,dx=c.x-old.x,dy=c.y-old.y,into=optionalFork?Math.sign(Math.sin(angle(b.a,roadA)))*(-Math.sin(roadA)*dx+Math.cos(roadA)*dy):0,along=optionalFork?(Math.cos(b.a)*dx+Math.sin(b.a)*dy):0;
+  const forkIntent=!optionalFork||(m>.12&&into>Math.max(.10,m*.29)&&along>m*.89&&Math.cos(angle(c.a,b.a))>.86);
+  const forkLeftRoad=!optionalFork||(n.distance>w+4&&into>Math.max(.02,m*.10)&&along>m*.70&&Math.cos(angle(c.a,b.a))>.65&&b.distance<=prev.distance+2&&fits(c,b,s,8));
+
+  if(!active&&!candidate&&s&&forkIntent&&prev.t<(refined?.21:.15)&&b.t<(refined?.24:.19)&&fits(c,b,s,refined?22:12)&&m<45&&c.speed>0&&b.t>=prev.t-.006&&Math.cos(angle(c.a,b.a))>(refined?.30:.45)&&!(c.respawnGrace>0)&&(!refined||roadNear(old,p,.028).distance<=w+14)){
     const pre=wrap(s.entry-(refined?400:150)/L),safe=refined?upstream(c,snapshot(c,p),s.entry,400):snapshot(c,pre,true);if(!refined&&Number.isFinite(safe.elimDistance))safe.elimDistance=Math.max(0,safe.elimDistance-Math.max(0,delta(pre,p))*L);
     candidate=c.seasonCandidate={s,safe,t:prev.t,travel:0,gate:false,bad:0};
   }
@@ -47,16 +54,16 @@ function make(d,index){
    const continuous=Math.abs(b.t-candidate.t)*s.length<=Math.max(14,Math.min(m,45)*2.5+5)&&b.t>=candidate.t-.024;
    // Preserve a genuinely acquired approach briefly while still on the entry road.
    const entryFit=fits(c,b,s,refined?22:12),entryGrace=refined&&candidate.t<.30&&b.t<.32&&n.distance<=w+14&&b.distance<=s.halfWidth+26&&continuous;
-   if(!continuous||b.t>.76||(!entryFit&&!entryGrace)){c.seasonCandidate=null;candidate=null;}
+   if(!continuous||b.t>.76||(!entryFit&&!entryGrace)||(optionalFork&&n.distance<w-20&&Math.cos(angle(c.a,b.a))<.78&&into<=m*.10)){c.seasonCandidate=null;candidate=null;}
    else{candidate.travel+=Math.min(m,45);candidate.t=b.t;
-    if(entryFit&&b.t>.13&&n.distance>w-14&&(race.certifiedCareer||race.mode==='trial'||s.id!=='hidden-planter-alley'||(Math.cos(angle(c.a,b.a))>.65&&b.distance<=prev.distance+2&&fits(c,b,s,8)))){active=c.seasonBranch=candidate;c.seasonCandidate=null;c.onBridge=!s.groundPass;c.shortcutEntered=(c.shortcutEntered||0)+1;if(!s.groundPass)SND?.sfx('ramp');}
+    if(entryFit&&b.t>.13&&n.distance>w-14&&forkLeftRoad&&(race.certifiedCareer||race.mode==='trial'||s.id!=='hidden-planter-alley'||(Math.cos(angle(c.a,b.a))>.65&&b.distance<=prev.distance+2&&fits(c,b,s,8)))){active=c.seasonBranch=candidate;c.seasonCandidate=null;c.onBridge=!s.groundPass;c.shortcutEntered=(c.shortcutEntered||0)+1;if(!s.groundPass)SND?.sfx('ramp');}
    }
   }
   if(active){s=active.s;b=s.near(c);
    // A tunnel exit may fan onto the main road after the physical gate has been passed.
    if((playroom&&s.tunnel||refined)&&active.gate&&active.t>=.76&&b.t>=.76&&active.travel>s.length*.68&&m<45&&Math.abs(b.t-active.t)*s.length<=Math.max(14,m*2.5+5)&&c.speed>0){const out=roadNear(c,s.exit,.021);if(out.distance<w+4&&Math.abs(delta(s.exit,out.p))<.019&&Math.cos(angle(c.a,tangent(out.p)))>.20){const gates=[.25,.50,.75];for(let i=0;i<3;i++)if(s.entry<=gates[i]&&out.p>=gates[i]&&(!i||c.flags[i-1]))c.flags[i]=true;c.routeStableP=out.p;c.routeResolvedNear={...out,shortcut:false};c.offtrack=false;c.offtrackSeconds=0;c.routePinch=null;c.lastValidPosition=snapshot(c,out.p);c.lastCheckpoint=out.p;clear(c);c.shortcutCompleted=(c.shortcutCompleted||0)+1;if((race.mode==='career'||race.certifiedCareer)&&d.id==='lab-finale'){const key=s.wetGlass?'careerLabGlass':'careerLabRack';c[key]=(c[key]||0)+1;}if(refined&&!s.groundPass)SND?.sfx('rampDown');return true;}}
    const continuous=Math.abs(b.t-active.t)*s.length<=Math.max(14,Math.min(m,45)*2.5+5),forward=b.t>=active.t-.024;
-   const support=(playroom||d.id==='laundry-slide')?b.distance<=s.halfWidth+(s.tunnel?4:0):fits(c,b,s,refined?14:9);
+   const support=optionalFork?(b.t>=.2725&&b.t<=.7275?fits(c,b,s,12):b.distance<=s.halfWidth+8):(playroom||d.id==='laundry-slide')?b.distance<=s.halfWidth+(s.tunnel?4:0):fits(c,b,s,refined?14:9);
    c.routeDecision=!continuous?'season-branch-discontinuity':!forward?'season-branch-reverse':!support?'season-branch-edge':'season-shortcut';trace(c,race,b,active);
    if(!support||!continuous||!forward){active.bad+=dt;if(!continuous||active.bad>(refined?.32:.24))return fail(c,recover,'season-shortcut-failed',true);}
    else{active.bad=0;active.travel+=Math.min(m,45);if(active.t<.5&&b.t>=.5&&c.speed>0&&Math.cos(angle(c.a,b.a))>.35)active.gate=true;active.t=b.t;}
@@ -183,7 +190,7 @@ function make(d,index){
   const pace=clamp(skill.pace??.95,.75,1),level=pace>.97?2:pace>.88?1:0,boss=d.id==='lab-finale'&&level===2,look=clamp((boss?64:48)+speed*(boss?.31:.28),48,boss?160:145),frontP=wrap(p+look/L),q0=point(frontP),a=tangent(frontP),nx=-Math.sin(a),ny=Math.cos(a),maxOff=w-(c.width||40)/2-12;
   let plan=c.seasonPlan;if(!plan||plan.lap!==lap||plan.round!==round){plan=c.seasonPlan={lap,round,offset:((c.id||0)%5-2)*13,goal:0,until:0,decisions:{},chosen:null};}
   if(c.reverseRecovery>0){const q=point(p+.012),err=angle(Math.atan2(q.y-c.y,q.x-c.x),c.a);return {steer:-clamp(err*3,-1,1)||1,gas:false,brake:true};}
-  let s=c.seasonBranch?.s||c.seasonCandidate?.s||shortcuts.find(s=>delta(s.entry,p)>-.045&&delta(s.entry,p)<.026);
+  let s=c.seasonBranch?.s||c.seasonCandidate?.s||shortcuts.find(s=>(!race.extraPilot||window.TTRExtraPilot.open(race,s.id))&&delta(s.entry,p)>-.045&&delta(s.entry,p)<.026);
   if(s&&!c.seasonBranch&&!c.seasonCandidate){const rel=delta(s.entry,p);if(rel>-.044&&rel<-.008&&plan.decisions[s.id]===undefined){
     const start=s.at(.12),busy=(race.cars||[]).some(v=>v!==c&&!v.done&&!v.eliminated&&(v.seasonBranch?.s===s&&(d.id!=='lab-finale'||v.seasonBranch.t<.30||dist(v,c)<200)||v.seasonAim===s.id&&dist(v,c)<200));
     const heading=angle(tangent(p),c.a),score=s.mainSectionLength-s.length;

@@ -68,14 +68,35 @@ function expandStations(stations,{capacity,K,props=[],race}){
  stations.splice(0,stations.length,...candidates);return stations;
 }
 // RC29_MULTI_PICKUP_END
-window.TTRRacePickups=Object.freeze({expandStations,multiRecharge,respawnSeconds,deskRecharge,competitionRecharge,previewSeconds:.4,create(deps){
- const {getRace,getOnlineSession,circleRotatedRect,pickupType,K,SND}=deps;
+// RC34_RANK_PICKUP_BEGIN
+// Percentages in order turbo, claw, oil, shield. Relative active rank is continuous
+// between leader, midfield and tail; only the item lottery changes.
+function rankWeights(rank,count){
+ if(count<=1)return [100,0,0,0];
+ const q=Math.max(0,Math.min(1,rank/(count-1))),a=q<=.5?[15,5,40,40]:[35,25,20,20],b=q<=.5?[35,25,20,20]:[55,25,10,10],u=q<=.5?q*2:(q-.5)*2;
+ return a.map((v,i)=>v+(b[i]-v)*u);
+}
+function rankPickup(race,c,K,rand,provided=null){
+ if(race.mode==='trial')return 'turbo';
+ const active=race.cars.filter(v=>!v.done&&!v.eliminated),tie=(a,b)=>(a.gridSlot??a.id)-(b.gridSlot??b.id)||a.id-b.id;
+ const progress=race.elim||race.r40Network?v=>v.elimDistance||0:v=>K.racePosition(v);
+ // The exact elimination HUD ranking may be injected by the engine; reject a
+ // stale or incomplete ranking instead of accidentally treating a retired car as active.
+ const valid=Array.isArray(provided)&&provided.length===active.length&&new Set(provided).size===active.length&&provided.every(v=>active.includes(v));
+ const order=valid?provided:active.sort((a,b)=>progress(b)-progress(a)||tie(a,b));
+ const rank=order.indexOf(c),weights=rankWeights(rank<0?0:rank,order.length),items=['turbo','claw','oil','shield'];
+ let draw=Math.max(0,Math.min(1-Number.EPSILON,rand))*100;
+ for(let i=0;i<weights.length;i++){if(draw<weights[i])return items[i];draw-=weights[i];}return 'shield';
+}
+// RC34_RANK_PICKUP_END
+window.TTRRacePickups=Object.freeze({rankWeights,rankPickup,expandStations,multiRecharge,respawnSeconds,deskRecharge,competitionRecharge,previewSeconds:.4,create(deps){
+ const {getRace,getOnlineSession,circleRotatedRect,pickupType,K,SND,getRanking}=deps;
 function sweptHit(p,c,old){if(!old)return false;const d=Math.hypot(c.x-old.x,c.y-old.y);if(d<=0||d>28||Math.hypot(p.x-c.x,p.y-c.y)>p.r+Math.hypot(c.length||65,c.width||42)*.5+d)return false;const steps=Math.ceil(d/3);for(let i=0;i<steps;i++){const u=i/steps;if(circleRotatedRect(p,{a:c.a,length:c.length,width:c.width,x:old.x+(c.x-old.x)*u,y:old.y+(c.y-old.y)*u},p.r))return true;}return false;}
 function collect(c,old=null) {
  const race=getRace();
  if(race.multiPickupV1&&(c.done||c.eliminated||c.boxTransit>0||c.tableFalling>0||c.bridgeFalling>0||c.onBridge||c.deskBridge||c.seasonBranch||c.sofaBranch))return;
  // Pickup collision: a fixed 1.5× visible-box diameter (22 * 1.5 / 2).
- for(const [i,p] of race.pickups.entries()){const sofa=race.trackId==='sofa-loop',hit=circleRotatedRect(p,c,p.r)||(!c.respawnGrace&&sweptHit(p,c,old))||(sofa&&old&&Math.hypot(c.x-old.x,c.y-old.y)<=40&&K.segmentPointDistance(old.x,old.y,c.x,c.y,p.x,p.y)<=p.r+(c.width||28)*.5);if(!hit)continue;const deckHop=sofa&&p.lift>0&&!c.sofaBranch&&Math.abs((c.routeStableP??c.p)-p.segment)<.012&&K.contactHeight(c,0)<=16,airborne=c.jump>0&&!deckHop;if(race.powerBalanceV1||c===race.player||race.mode==='online'||race.r40Network){const why=p.cool>0?'cooldown':c.item?'inventory-full':airborne?'airborne':sofa&&c.sofaBranch?'wrong-layer':'collected',key=i+':'+why;if(c.pickupTraceKey!==key||race.time-(c.pickupTraceAt??-10)>.4){const log=race.pickupEvents??=[];if(log.length<180)log.push({t:+race.time.toFixed(3),car:c.id,...(race.powerBalanceV1?{driver:race.mode==='online'||race.r40Network?(getOnlineSession?.()?.members?.[c.id]?'human':'cpu'):(c===race.player?'human':'cpu'),preview:!race.multiPickupV1&&p.cool>0&&p.cool<=.4}:{}),lap:c.lapsCompleted+1,box:i,reason:why,cool:+p.cool.toFixed(2),item:c.item||null,x:+c.x.toFixed(1),y:+c.y.toFixed(1),speed:+c.speed.toFixed(1),jump:+(c.jump||0).toFixed(3)});c.pickupTraceKey=key;c.pickupTraceAt=race.time;}}if(p.cool>0||c.item||airborne)continue;if(sofa&&c.sofaBranch)continue;{c.item=(race.tutorial&&c===race.player?window.TTRR24Core.forcedItem(race.tutorial):null)||(race.shieldV1?window.TTRRacePowerups.shieldPickup(race,pickupType,Math.random()):pickupType(race.mode,Math.random()));if(race.clawChargesV1)c.clawCharges=c.item==='claw'?3:0;const n=race.cars.filter(o=>!o.eliminated&&!o.done).length;p.cool=race.multiPickupV1?multiRecharge(race.cars.length):race.powerBalanceV1?competitionRecharge(n):race.deskPowerV1?deskRecharge(n):(race.mode==='trial'||race.mode==='online'||race.r40Network)?K.pickupRespawnSeconds(race.cars.length):respawnSeconds(n);c.pickupsCollected=(c.pickupsCollected||0)+1;if(race.deskPowerV1||race.powerBalanceV1){const cov=race.pickupCoverage??={};const key=(race.elim?.round??0)+':'+(c.lapsCompleted+1);if(cov[key]||Object.keys(cov).length<128){const row=cov[key]??=Array(race.cars.length).fill(0);row[c.id]++;}}if(c===race.player){if((race.mode==='career'||race.certifiedCareer)&&race.careerStats)race.careerStats.pickups++;SND.sfx('pickup');}}}
+ for(const [i,p] of race.pickups.entries()){const sofa=race.trackId==='sofa-loop',hit=circleRotatedRect(p,c,p.r)||(!c.respawnGrace&&sweptHit(p,c,old))||(sofa&&old&&Math.hypot(c.x-old.x,c.y-old.y)<=40&&K.segmentPointDistance(old.x,old.y,c.x,c.y,p.x,p.y)<=p.r+(c.width||28)*.5);if(!hit)continue;const deckHop=sofa&&p.lift>0&&!c.sofaBranch&&Math.abs((c.routeStableP??c.p)-p.segment)<.012&&K.contactHeight(c,0)<=16,airborne=c.jump>0&&!deckHop;if(race.powerBalanceV1||c===race.player||race.mode==='online'||race.r40Network){const why=p.cool>0?'cooldown':c.item?'inventory-full':airborne?'airborne':sofa&&c.sofaBranch?'wrong-layer':'collected',key=i+':'+why;if(c.pickupTraceKey!==key||race.time-(c.pickupTraceAt??-10)>.4){const log=race.pickupEvents??=[];if(log.length<180)log.push({t:+race.time.toFixed(3),car:c.id,...(race.powerBalanceV1?{driver:race.mode==='online'||race.r40Network?(getOnlineSession?.()?.members?.[c.id]?'human':'cpu'):(c===race.player?'human':'cpu'),preview:!race.multiPickupV1&&p.cool>0&&p.cool<=.4}:{}),lap:c.lapsCompleted+1,box:i,reason:why,cool:+p.cool.toFixed(2),item:c.item||null,x:+c.x.toFixed(1),y:+c.y.toFixed(1),speed:+c.speed.toFixed(1),jump:+(c.jump||0).toFixed(3)});c.pickupTraceKey=key;c.pickupTraceAt=race.time;}}if(p.cool>0||c.item||airborne)continue;if(sofa&&c.sofaBranch)continue;{c.item=(race.tutorial&&c===race.player?window.TTRR24Core.forcedItem(race.tutorial):null)||(race.rankPickupV1&&race.shieldV1?rankPickup(race,c,K,Math.random(),getRanking?.()):(race.shieldV1?window.TTRRacePowerups.shieldPickup(race,pickupType,Math.random()):pickupType(race.mode,Math.random())));if(race.clawChargesV1)c.clawCharges=c.item==='claw'?3:0;const n=race.cars.filter(o=>!o.eliminated&&!o.done).length;p.cool=race.multiPickupV1?multiRecharge(race.cars.length):race.powerBalanceV1?competitionRecharge(n):race.deskPowerV1?deskRecharge(n):(race.mode==='trial'||race.mode==='online'||race.r40Network)?K.pickupRespawnSeconds(race.cars.length):respawnSeconds(n);c.pickupsCollected=(c.pickupsCollected||0)+1;if(race.deskPowerV1||race.powerBalanceV1){const cov=race.pickupCoverage??={};const key=(race.elim?.round??0)+':'+(c.lapsCompleted+1);if(cov[key]||Object.keys(cov).length<128){const row=cov[key]??=Array(race.cars.length).fill(0);row[c.id]++;}}if(c===race.player){if((race.mode==='career'||race.certifiedCareer)&&race.careerStats)race.careerStats.pickups++;SND.sfx('pickup');}}}
 }
  return Object.freeze({collect});
 }});

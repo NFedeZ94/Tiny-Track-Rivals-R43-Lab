@@ -1,0 +1,26 @@
+'use strict';
+const assert=require('node:assert/strict'),test=require('node:test'),{createService}=require('./race/server.js'),Wire=require('./race/snapshot-wire'),Binary=require('./race/snapshot-binary');
+const cap='palco3d_bagno_r11_lab_v1',track='bagno-sprint';
+function peer(url){const ws=new WebSocket(url);ws.binaryType='arraybuffer';const dec=Wire.decoder(),messages=[],waiters=[];
+ ws.onmessage=e=>{let m=typeof e.data==='string'?JSON.parse(e.data):Binary.decode(e.data);if(m?.type==='snapshot'||m?.type==='snapshot_delta'){m=dec.decode(m);if(!m)return;}if(!m)return;const i=waiters.findIndex(x=>m.type===x.type&&x.fn(m));if(i>=0){const w=waiters.splice(i,1)[0];clearTimeout(w.timer);w.resolve(m);}else{messages.push(m);if(messages.length>800)messages.shift();}};
+ ws.onclose=()=>{for(const w of waiters.splice(0)){clearTimeout(w.timer);w.reject(Error('socket closed'));}};
+ return {ws,messages,send:d=>ws.send(JSON.stringify({...d,ruleset:'R45-DRIVING-C6'})),wait(type,fn=()=>true,timeout=20000){const i=messages.findIndex(x=>x.type===type&&fn(x));if(i>=0)return Promise.resolve(messages.splice(i,1)[0]);return new Promise((resolve,reject)=>{const w={type,fn,resolve,reject,timer:setTimeout(()=>{const i=waiters.indexOf(w);if(i>=0)waiters.splice(i,1);reject(Error('timeout '+type));},timeout)};waiters.push(w);});}};
+}
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+async function room({threeD=false,all=true,capacity=4,reconnect=false}){const svc=createService({allowNoOrigin:true,maxActive:1,resumeMs:45000}),peers=[],track='colazione-turbo';
+ try{await new Promise(r=>svc.server.listen(0,'127.0.0.1',r));const url='ws://127.0.0.1:'+svc.server.address().port+'/ws-r16';
+ async function connect(capable){const p=peer(url);peers.push(p);const h=await p.wait('hello');assert(h.features.includes('shared_overview_v1'));assert.equal(h.protocol,'ttr-r45-1');p.send({type:'snapshot_mode',mode:'binary-v2',...(threeD?{palco3d:1}:{}),...(capable?{sharedOverview:1}:{})});return p;}
+ const a=await connect(true);let b=await connect(all);a.send({type:'create',name:'OverviewQA-A',car:0,capacity,track});const j=await a.wait('joined');b.send({type:'join',name:'OverviewQA-B',car:1,code:j.code});const k=await b.wait('joined');await a.wait('room_state',x=>x.members.length===2);a.send({type:'ready',ready:true});b.send({type:'ready',ready:true});await a.wait('room_state',x=>x.members.length===2&&x.members.every(m=>m.ready));a.send({type:'start'});const [x,y]=await Promise.all([a.wait('start'),b.wait('start')]);assert.equal(x.sharedOverviewV1===1,all);assert.equal(y.sharedOverviewV1===1,all);assert.equal(x.palco3d===1,threeD);
+ if(!all){a.send({type:'loaded',track});b.send({type:'loaded',track});await a.wait('all_loaded');return;}
+ let epoch=(await a.wait('room_state',m=>m.overview?.phase==='waiting')).overview.epoch;
+ a.send({type:'overview_ready',track,epoch});await a.wait('room_state',m=>m.overview?.ready===1);a.send({type:'loaded',track,epoch});await delay(400);assert(!a.messages.some(m=>m.type==='all_loaded'||m.type==='snapshot'||m.overview?.phase==='zoom'));
+ if(reconnect){b.ws.close();await a.wait('player_disconnected');const detached=await a.wait('room_state',m=>m.overview?.epoch>epoch&&m.overview.total===2);a.send({type:'overview_ready',track,epoch:detached.overview.epoch});await delay(1950);assert(!a.messages.some(m=>m.type==='all_loaded'||m.overview?.phase==='zoom'));const older=await connect(false);older.send({type:'resume',code:k.code,token:k.resumeToken});await older.wait('resume_rejected');older.ws.close();b=await connect(true);b.send({type:'resume',code:k.code,token:k.resumeToken});assert.equal((await b.wait('resumed')).sharedOverviewV1,1);epoch=(await a.wait('room_state',m=>m.overview?.epoch>detached.overview.epoch&&m.overview.total===2)).overview.epoch;a.send({type:'overview_ready',track,epoch});}
+ b.send({type:'overview_ready',track,epoch});const s=await a.wait('room_state',m=>m.overview?.phase==='settling'&&m.overview.ready===2);assert.equal(s.overview.total,2);const settling=performance.now();await delay(800);assert(!a.messages.some(m=>m.type==='all_loaded'||m.overview?.phase==='zoom'));
+ await a.wait('room_state',m=>m.overview?.phase==='zoom'&&m.overview.epoch===epoch);assert(performance.now()-settling>=1700);const zoom=performance.now();
+ if(!threeD){a.send({type:'loaded',track,epoch});await delay(2900);assert(!a.messages.some(m=>m.type==='all_loaded'||m.type==='snapshot'));b.send({type:'loaded',track,epoch});}
+ await a.wait('all_loaded');const snap=await a.wait('snapshot',m=>m.state.tick>0);assert.equal(snap.state.cars.length,capacity);assert(snap.state.countdown>0);if(threeD){assert(snap.state.r3?.i>0);const first=await a.wait('snapshot',m=>m.state.r3?.i===0);assert(performance.now()-zoom>=2600);assert(first.state.countdown>0);}console.log('PASS',threeD,capacity,{settle:Math.round(zoom-settling),initial:snap.state.countdown});
+ }finally{for(const p of peers)try{p.ws.close();}catch{}await svc.close();}}
+test('2D delayed peer + reconnect, 4 capacity, CPU excluded',()=>room({reconnect:true}));
+test('native 3D 8 capacity, delayed reconnect and shared countdown after intro',()=>room({threeD:true,capacity:8,reconnect:true}));
+test('2D 2 capacity',()=>room({capacity:2}));
+test('mixed legacy fallback',()=>room({all:false}));

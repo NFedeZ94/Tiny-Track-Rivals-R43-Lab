@@ -18,6 +18,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
         car: p.car,
         ready: p.ready,
         loaded: p.loaded,
+        ...(r.sharedOverviewV1?{overviewReady:!!p.overviewReady}:{}),
         host: p === r.host,
         connected: !!p.ws,
         ...(p.identity ? { cosmetic: p.identity.cosmetic } : {})
@@ -40,6 +41,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
     authority: 'server',
     career: !!r.career,
     members: members(r),
+    ...(r.sharedOverviewV1&&r.overview?{overview:{epoch:r.overview.epoch,phase:r.overview.phase,ready:[...r.players.values()].filter(p=>p.ws&&p.overviewReady).length,total:r.players.size}}:{}),
     vote: r.public && !r.event ? publicVote(r) : null,
     waitingStart: serviceContext.startQueue.includes(r),
     queueLength: serviceContext.queue.filter((q) => q.code === r.code).length
@@ -119,6 +121,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
           ? d.cpuDifficulty
           : 'hard',
       public: publicRoom,
+      privateSceneR18:!publicRoom&&d.privateSceneR18===true,
       ranked: publicRoom && !eventPlan && d.ranked === true,
       event: eventPlan ? serviceContext.Events.start(eventPlan) : null,
       elimination: elimination === true,
@@ -402,6 +405,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
       if (entry) entry.abandoned = true;
     }
     r.players.delete(p.slot);
+    resetOverview(r);
     r.vote?.ballots.delete(p);
     const slot = p.slot;
     serviceContext.sessions.delete(p.token);
@@ -446,6 +450,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
   }
 
   function join(p, r, d) {
+    if(!!r.privateSceneR18!==(p.privateSceneR18===1))return (0,serviceContext.error)(p,'Versione della sala non compatibile. Apri una nuova sala con la stessa versione del gioco.');
     if (!(0, serviceContext.allowedCar)(p.identity, r.event?.plan.forcedCar ?? d.car)) {
       if (!r.players.size) closeRoom(r, 'Vettura non disponibile');
       return (0, serviceContext.error)(p, 'Vettura non sbloccata nel profilo cloud.');
@@ -509,6 +514,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
     }
     if (r.event?.rewarded && r.running && !r.finished) (r.event.assisted ??= new Set()).add(p.slot);
     p.detachedUntil = Date.now() + serviceContext.resumeMs;
+    resetOverview(r);
     p.pendingInput = null;
     if (p.automation) serviceContext.Automation.reset(p.automation);
     p.automationCtl = null;
@@ -534,6 +540,8 @@ module.exports = function createRoomsAndQueue(serviceContext) {
     publish(r);
     (0, serviceContext.readyToRun)(r);
   }
+
+  function resetOverview(r){if(!r.sharedOverviewV1||!r.overview||r.running||r.finished)return;r.overview={epoch:r.overview.epoch+1,phase:'waiting',until:0};for(const p of r.players.values()){p.overviewReady=false;p.loaded=false;}}
 
   function resume(p, d) {
     if (p.room || p.queued)
@@ -565,9 +573,10 @@ module.exports = function createRoomsAndQueue(serviceContext) {
       });
       return;
     }
+    if(!!r.privateSceneR18!==(p.privateSceneR18===1)){(0,serviceContext.send)(p,{type:'resume_rejected',message:'Versione della sala non compatibile.'});return;}
     // A cached client must not resume into a 3D mode it has not negotiated.
     // The existing seat/token are not disturbed; the pilot can retry after loading the new client.
-    if (!r.finished && ((r.turboSpintaV1 && p.turboSpinta !== 1) || (r.powerBalanceV1 && p.powerBalance !== 1) || (r.clawRangeV2 && p.clawRange !== 2) || (r.clawPassV1 && ![1,2].includes(p.clawPass)) || (r.clawPassV2 && p.clawPass !== 2) || (r.multiPickupV1 && p.multiPickup !== 1) || (r.shieldV1 && p.shield !== 1) || (r.clawChargesV1 && p.clawCharges !== 1) || (r.palco3d && ((r.palco3dGarage && p.palco3dGarage!==1) || (r.elimination && p.palco3dElimination !== 1) || (r.ranked && p.palco3dRanked !== 1) || (r.event && p.palco3dEvent !== 1) || (r.deskPowerV1 && p.palco3dDeskPower !== 1) || (r.clawSurfaceV1 && p.palco3dClawSurface !== 1) || (r.drivingV2 && p.palco3dOverdrive !== 1) || (r.fixedCurbsV1 && p.palco3dFixedCurbs !== 1) || (r.roadReturnV1 && p.palco3dRoadReturn !== 1))))) {
+    if (!r.finished && ((r.sharedOverviewV1 && p.sharedOverview!==1) || (r.turboSpintaV1 && p.turboSpinta !== 1) || (r.powerBalanceV1 && p.powerBalance !== 1) || (r.clawRangeV2 && p.clawRange !== 2) || (r.clawPassV1 && ![1,2].includes(p.clawPass)) || (r.clawPassV2 && p.clawPass !== 2) || (r.multiPickupV1 && p.multiPickup !== 1) || (r.shieldV1 && p.shield !== 1) || (r.rankPickupV1 && p.rankPickup !== 1) || (r.clawChargesV1 && p.clawCharges !== 1) || (r.palco3d && ((r.extraElimR18 && p.palco3dExtraElimR18!==1) || (r.extraR11 && p.palco3dExtraR11!==1) || (r.bagnoR11 && p.palco3dBagnoR11!==1) || (r.palco3dGarage && p.palco3dGarage!==1) || (r.elimination && p.palco3dElimination !== 1) || (r.ranked && p.palco3dRanked !== 1) || (r.event && p.palco3dEvent !== 1) || (r.deskPowerV1 && p.palco3dDeskPower !== 1) || (r.clawSurfaceV1 && p.palco3dClawSurface !== 1) || (r.drivingV2 && p.palco3dOverdrive !== 1) || (r.fixedCurbsV1 && p.palco3dFixedCurbs !== 1) || (r.roadReturnV1 && p.palco3dRoadReturn !== 1))))) {
       (0, serviceContext.send)(p, { type: 'resume_rejected', message: 'Aggiorna il gioco per riconnetterti a questa gara.' });
       return;
     }
@@ -585,9 +594,15 @@ module.exports = function createRoomsAndQueue(serviceContext) {
     old.clawPass = p.clawPass;
     old.multiPickup = p.multiPickup;
     old.shield = p.shield;
+    old.rankPickup = p.rankPickup;
+    old.sharedOverview=p.sharedOverview;
     old.clawCharges = p.clawCharges;
     old.palco3d = p.palco3d;
     old.palco3dGarage=p.palco3dGarage;
+    old.palco3dExtraElimR18=p.palco3dExtraElimR18;
+    old.palco3dExtraR11=p.palco3dExtraR11;
+    old.privateSceneR18=p.privateSceneR18;
+    old.palco3dBagnoR11=p.palco3dBagnoR11;
     old.palco3dElimination = p.palco3dElimination;
     old.palco3dRanked = p.palco3dRanked;
     old.palco3dEvent = p.palco3dEvent;
@@ -601,6 +616,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
     old.windowAt = p.windowAt;
     old.count = p.count;
     old.detachedUntil = 0;
+    resetOverview(r);
     old.pendingInput = null;
     if (old.automation) serviceContext.Automation.reset(old.automation);
     old.automationCtl = null;

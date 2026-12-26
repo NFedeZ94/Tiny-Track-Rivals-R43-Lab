@@ -40,9 +40,15 @@ module.exports = function createMessages(serviceContext) {
         p.clawPass = serviceContext.palco.askedClawPass?.(d) ?? 0;
         p.multiPickup = serviceContext.palco.askedMultiPickup?.(d) ?? 0;
         p.shield = serviceContext.palco.askedShield?.(d) ?? 0;
+        p.rankPickup = serviceContext.palco.askedRankPickup?.(d) ?? 0;
+        p.sharedOverview=d.sharedOverview===1?1:0;
         p.clawCharges = serviceContext.palco.askedClawCharges?.(d) ?? 0;
         p.palco3d = serviceContext.palco.asked(d);
         p.palco3dGarage=serviceContext.palco.askedGarage?.(d)??0;
+        p.palco3dExtraElimR18=serviceContext.palco.askedExtraElimR18?.(d)??0;
+        p.palco3dExtraR11=serviceContext.palco.askedExtraR11?.(d)??0;
+        p.privateSceneR18=serviceContext.palco.askedPrivateSceneR18?.(d)??0;
+        p.palco3dBagnoR11=serviceContext.palco.askedBagnoR11?.(d)??0;
         p.palco3dElimination = serviceContext.palco.askedElimination?.(d) ?? 0;
         p.palco3dRanked = serviceContext.palco.askedRanked?.(d) ?? 0;
         p.palco3dEvent = serviceContext.palco.askedEvent?.(d) ?? 0;
@@ -108,6 +114,8 @@ module.exports = function createMessages(serviceContext) {
       (0, serviceContext.unqueue)(p, true);
       return;
     }
+    // A current authored client must never enter a legacy/public/competitive scene.
+    if(p.privateSceneR18===1&&(['find_public','queue_public','find_elimination','find_ranked','find_ranked_elimination','find_event','find_event_rewarded'].includes(d.type)||d.type==='create'&&d.public===true))return error(p,'La versione R18 è disponibile soltanto nelle sale private compatibili.');
     if (d.type === 'career_start') return error(p, 'La Carriera si svolge sul dispositivo.');
     if (
       serviceContext.requireRegistered &&
@@ -218,7 +226,7 @@ module.exports = function createMessages(serviceContext) {
       return (0, serviceContext.join)(
         p,
         (0, serviceContext.createRoom)(
-          { ...d, ranked: false },
+          { ...d, ranked: false, privateSceneR18:p.privateSceneR18===1 },
           d.public === true,
           null,
           d.mode === 'elimination'
@@ -348,7 +356,13 @@ module.exports = function createMessages(serviceContext) {
       (0, serviceContext.processStarts)();
       return;
     }
+    if (d.type==='overview_ready'&&r.sharedOverviewV1&&r.sim&&!r.running&&!r.finished) {
+      if(d.track!==r.track||d.epoch!==r.overview?.epoch||r.overview.phase==='zoom')return;
+      if(!p.overviewReady){p.overviewReady=true;(0,serviceContext.publish)(r);}
+      return (0,serviceContext.readyToRun)(r);
+    }
     if (d.type === 'loaded' && r.sim && !r.running && !r.finished) {
+      if(r.sharedOverviewV1&&(!r.overview||r.overview.phase!=='zoom'||d.epoch!==r.overview.epoch||!p.overviewReady||r.palco3d))return;
       if (d.track !== r.track) return error(p, 'Circuito non corrispondente.');
       p.loaded = true;
       (0, serviceContext.publish)(r);

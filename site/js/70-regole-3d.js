@@ -56,12 +56,14 @@ const CIRCUITI = {
     giro: (B = window.TTRBoxTrack) => ({ lungo: B.length, punto: B.point, verso: B.tangent, mezza: B.laneHalf }),
   },
   'desk-drift': window.TTRScrivania3D?.circuito,
+  'giardino-mini-gp': {durata:1.55, suoni:[],cordolo:['tic','impact'],pioggia:{da:1e9,suoni:[],x:0,y:0},giro:()=>({lungo:window.TTRGardenTrack.length,punto:window.TTRGardenTrack.point,verso:window.TTRGardenTrack.tangent,mezza:window.TTRGardenTrack.laneHalf}),oltre:c=>window.TTRCore.edgeOfTable(c,window.Garden.W,window.Garden.H)},
   'garage-grid': {
     durata:1.5, suoni:[], cordolo:['tic','impact'], pioggia:{da:1e9,suoni:[],x:0,y:0},
     giro:()=>{const G=window.TTRGarageTrack;return {lungo:G.length,punto:G.point,verso:G.tangent,mezza:G.laneHalf};},
     oltre:c=>window.TTRCore.edgeOfTable(c,window.TTRGarageTrack.world.w,window.TTRGarageTrack.world.h),
   },
 };
+for(const id of window.TTRExtraPilot?.ids||[]){CIRCUITI[id]={durata:1.5,suoni:[],cordolo:['tic','impact'],pioggia:{da:1e9,suoni:[],x:0,y:0},giro:()=>{const t=window.TTRExtraPilot.track(id);return {lungo:t.length,punto:t.point,verso:t.tangent,mezza:t.laneHalf};},oltre:c=>{const t=window.TTRExtraPilot.track(id);return window.TTRCore.edgeOfTable(c,t.world.w,t.world.h)}};}
 // Per trovare in fretta i pezzi vicini a un'auto: una griglia di caselle da 64 pixel, costruita una volta sola.
 function griglia(id, pezzi) {
   return griglie[id] ??= pezzi.reduce((g, [x, y], i) => {
@@ -70,15 +72,23 @@ function griglia(id, pezzi) {
     return g;
   }, {});
 }
-const supportato = id => !!(CIRCUITI[id] && (id==='garage-grid'?window.TTRGaragePilot:window.TTRCordoli3D?.[id]));
+const supportato = id => !!(CIRCUITI[id] && (id==='garage-grid'?window.TTRGaragePilot:id==='giardino-mini-gp'?window.TTRGardenPilot:window.TTRExtraPilot?.ids.includes(id)?window.TTRExtraPilot:window.TTRCordoli3D?.[id]));
 
 /* Prepara una gara nuova: mette in pista gli oggetti della scena 3D e chiude la scorciatoia. */
 function crea(race, props) {
   const C = CIRCUITI[race.trackId], D = window.TTRCordoli3D?.[race.trackId];
+  if(window.TTRExtraPilot?.ids.includes(race.trackId)){
+    const E=window.TTRExtraPilot;E.create(race);const pezzi=E.curbs(race.trackId).map(o=>[o.x,o.y,Math.round(-Math.sin(o.a)*o.side*100),Math.round(Math.cos(o.a)*o.side*100)]);
+    return {versione:'extra-pilot-r1',aperto:false,mossa:null,pioggia:null,conti:{strusciate:0,scavalcate:0,fuori:0,bordo:0},pezzi,via:new Array(pezzi.length).fill(-1),celle:griglia(race.trackId,pezzi),oggetti:props,colpi:[],cancello:[],porta:[],suoni:[],tonfi:[]};
+  }
+  if(race.trackId==='giardino-mini-gp'&&window.TTRGardenPilot){
+    const G=window.TTRGardenPilot;G.create(race);const pezzi=G.curbs.map(o=>[o.x,o.y,Math.round(-Math.sin(o.a)*100),Math.round(Math.cos(o.a)*100)]);
+    return {versione:'giardino-r1',aperto:false,mossa:null,pioggia:null,conti:{strusciate:0,scavalcate:0,fuori:0,bordo:0},pezzi,via:new Array(pezzi.length).fill(-1),celle:griglia(race.trackId,pezzi),oggetti:props,colpi:[],cancello:[],porta:[],suoni:[],tonfi:[]};
+  }
   if(race.trackId==='garage-grid'&&window.TTRGaragePilot){
     const G=window.TTRGaragePilot;G.create(race);
     const pezzi=G.curbs.map(o=>[o.x,o.y,Math.round(-Math.sin(o.a)*o.side*100),Math.round(Math.cos(o.a)*o.side*100)]);
-    return {versione:'garage-r2',aperto:false,mossa:null,pioggia:null,conti:{strusciate:0,scavalcate:0,fuori:0,bordo:0},pezzi,via:new Array(pezzi.length).fill(-1),celle:griglia(race.trackId,pezzi),oggetti:props,colpi:[],cancello:G.gatePosts.map(o=>({...o,type:'palco-cancello'})),porta:[],suoni:[],tonfi:[]};
+    return {versione:'garage-r2',aperto:false,mossa:null,pioggia:null,conti:{strusciate:0,scavalcate:0,fuori:0,bordo:0},pezzi,via:new Array(pezzi.length).fill(-1),celle:griglia(race.trackId,pezzi),oggetti:props,colpi:[],cancello:[],porta:[],suoni:[],tonfi:[]};
   }
   if (!C || !D) return null;
   const cancello = D.cancello.map(C.chiuso), restano = C.oggetti(props, D);
@@ -96,6 +106,8 @@ function crea(race, props) {
 
 /* Una volta per passo di gara: quando è il momento comincia l'evento che apre la scorciatoia; alla fine il passaggio è libero. */
 function passo(race, SND) {
+  if(race.extraPilot){window.TTRExtraPilot.step(race,SND);return;}
+  if(race.gardenPilot){window.TTRGardenPilot.step(race,SND);return;}
   if(race.garagePilot){window.TTRGaragePilot.step(race,SND);return;}
   const R = race.regole3d, C = CIRCUITI[race.trackId];
   C.ogni?.(race, R, SND);
@@ -108,6 +120,7 @@ function passo(race, SND) {
 /* Online decide il server: chi gioca riceve l'ora in cui la scorciatoia ha cominciato ad aprirsi (`mossa`) e quella dell'ultimo giro (`pioggia`), e da lì
  * tutto si svolge come sopra. Chi arriva a gara iniziata non sente i suoni già passati. */
 function segui(race, mossa, pioggia, SND) {
+  if(race.extraPilot||race.gardenPilot)return; // offline pilot only; not a network contract
   if(race.garagePilot){window.TTRGaragePilot.follow(race,mossa,SND);return;}
   const R = race.regole3d, C = CIRCUITI[race.trackId];
   C.ogni?.(race, R, SND);
@@ -122,6 +135,7 @@ const ancora = (suoni, da, ora) => suoni.filter(([t]) => da + t > ora - .5);
 function apriCarriera(race) {
   const R=race.regole3d,C=CIRCUITI[race.trackId];
   if(!R||!C)return;
+  if(race.gardenPilot){for(const s of race.gardenPilot.gates){s.state='open';s.openingAt=-10;s.openedAt=-8;}R.aperto=true;return;}
   if(race.garagePilot){window.TTRGaragePilot.follow(race,-10,null);return;}
   R.mossa=-10;R.suoni=[];
   apre(race,R,C,null);
@@ -238,7 +252,7 @@ const ponte = {
  * rallenta e ci finisce dentro lo stesso. Qui la via libera si cerca lungo la strada: per ogni macchia (o biglia) davanti si vede quanta corsia occupa e
  * si sceglie il varco più vicino, da un lato solo finché non è passata. Vale per i piloti medi e bravi. Nessun aiuto alla macchina: solo dove mirare. */
 function schiva(c, race, s, target, ostacoli = []) {
-  if(race.garagePilot)return null;
+  if(race.garagePilot||race.gardenPilot||race.extraPilot)return null;
   if (!(s.pace >= .9) || c.onBridge || c.jump > 0 || c.boxTransit > 0 || c.oilSpin > 0 || c.reverseRecovery > 0 || c.aiRecoveryUntil > race.time) return null;
   const { punto, verso, lungo, mezza: M } = CIRCUITI[race.trackId].giro(), p = c.routeStableP ?? c.p, vista = 120 + Math.max(0, c.speed) * 1.05;
   const lato = (q, f) => { const m = punto(f), a = verso(f); return (q.y - m.y) * Math.cos(a) - (q.x - m.x) * Math.sin(a); };
@@ -288,7 +302,7 @@ const segna = (c, o, race) => {
   R.pizzico = { t: race.time, x: o.x, y: o.y, auto: c.id, mio: c === race.player };
 };
 function libera(c, dt, race) {
-  if(race.garagePilot)return;
+  if(race.garagePilot||race.gardenPilot||race.extraPilot)return;
   if (c.onBridge) return race.trackId === 'colazione-turbo' && ponte.accompagna(c, dt);
   const o = c.tocco3d;
   if (!o || race.time - o.t > .1 || c.jump > 0 || c.onBridge || c.reverseRecovery > 0 || c.done || c.speed < -5 || c.speed > 55) { c.fermo3d = 0; return; }
@@ -300,6 +314,8 @@ function libera(c, dt, race) {
 
 /* I cordoli. `n` guarda verso l'esterno della corsia, quindi il segno di `vn` dice se si esce o si rientra. */
 function cordolo(c, race, SND) {
+  if(race.extraPilot){window.TTRExtraPilot.collide(c,race);return;}
+  if(race.gardenPilot){window.TTRGardenPilot.collide(c,race);return;}
   if(race.garagePilot){window.TTRGaragePilot.collide(c,race);window.TTRGaragePilot.gateCollide(c,race);return;}
   const R = race.regole3d;
   if (c.jump > 0 || c.onBridge || c.bridgeFalling > 0 || c.tableFalling > 0 || c.respawnGrace > 0 || c.done) { c.tocca3d = null; return; }
@@ -366,10 +382,10 @@ function roadReturn(c, dt, distance, limit) {
   const returning=a.turn&&a.elapsed-a.lastGain<=.6;
   return a.elapsed>=3&&(!returning||a.elapsed>=6);
 }
-const ordinaryReturn = race => !!race?.regole3d && !race.garagePilot && race.roadReturnV1===true && !race.tutorial && !race.proof && !race.certifiedCareer && !race.careerV2 && !race.r28?.cup;
+const ordinaryReturn = race => !!race?.regole3d && !race.garagePilot && !race.gardenPilot && !race.extraPilot && race.roadReturnV1===true && !race.tutorial && !race.proof && !race.certifiedCareer && !race.careerV2 && !race.r28?.cup;
 /* Fuori pista: tre secondi per rientrare, uno solo se si è lontani. Il taglio vero e proprio lo giudica il gioco, come sempre. */
 function fuori(c, near, dt, race) {
-  if(race.garagePilot)return false; // original Garage bridge and road audit decide recovery
+  if(race.garagePilot||race.gardenPilot||race.extraPilot)return false; // original circuit bridge and road audit decide recovery
   if(ordinaryReturn(race)){
     const expire=roadReturn(c,dt,near.orangeLine?0:near.distance,150);
     if(expire){c.rc25RoadReturn=null;race.regole3d.conti.fuori++;}
@@ -388,7 +404,7 @@ function fuori(c, near, dt, race) {
 /* Appena ripartita l'auto è protetta per 1,1 secondi e in quel tempo il traguardo non conta. A gas pieno sono 260-290 pixel: chi ripartiva
  * più vicino alla linea perdeva il giro intero. Qui riparte 340 pixel prima. */
 function ripartita(c, race) {
-  if(race.garagePilot)return false;
+  if(race.garagePilot||race.gardenPilot||race.extraPilot)return false;
   const G = CIRCUITI[race.trackId].giro(), p = 1 - RINCORSA / G.lungo;
   if (!(c.p > p) || !c.flags.every(Boolean)) return false;
   const q = G.punto(p);
