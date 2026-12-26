@@ -1107,7 +1107,7 @@ function eliminationLegalMainPosition(c){
 }
 function eliminationPhysicalOvertake(challenger,incumbent){
  if(!challenger||!incumbent||challenger===incumbent)return false;
- const bad=c=>c.done||c.eliminated||c.onBridge||c.bridgeMissActive||c.bridgeLandingActive||
+ const bad=c=>c.done||c.eliminated||c.onBridge||(!race.proof&&!race.certifiedCareer&&!race.careerV2&&(c.seasonBranch||c.sofaBranch))||c.bridgeMissActive||c.bridgeLandingActive||
    c.routePinch||c.tableFalling>0||c.respawnGrace>0||
    ((c.offtrackSeconds||0)>2.2&&!(c.offtrackReturnGrace>0));
  if(bad(challenger)||bad(incumbent))return false;
@@ -1131,7 +1131,7 @@ function eliminationPhysicalOvertake(challenger,incumbent){
 }
 function eliminationProjectedAhead(challenger,incumbent){
  if(!challenger||!incumbent||challenger===incumbent)return false;
- const unsafe=c=>c.eliminated||c.done||c.tableFalling>0||c.routePinch||c.respawnGrace>0||
+ const unsafe=c=>c.eliminated||c.done||c.tableFalling>0||c.routePinch||c.respawnGrace>0||(!race.proof&&!race.certifiedCareer&&!race.careerV2&&(c.seasonBranch||c.sofaBranch))||
   c.bridgeMissActive||c.bridgeLandingActive||((c.offtrackSeconds||0)>2.2&&!(c.offtrackReturnGrace>0));
  if(unsafe(challenger)||unsafe(incumbent))return false;
  const a=nearestTrackWindow(challenger,points,challenger.p,.055);
@@ -1147,8 +1147,11 @@ function eliminationProjectedAhead(challenger,incumbent){
 function eliminationCameraLeader(){
  const active=eliminationActive();if(!active.length)return race.player;
  const ranked=ttrEliminationMode.eliminationRanking();
- const proposed=isBox()?(ranked.find(c=>!(c.boxTransit>0))||ranked[0]):ranked[0];
- const incumbent=active.find(c=>c.id===elimCameraId&&!(isBox()&&c.boxTransit>0));
+ const followShortcut=!race.proof&&!race.certifiedCareer&&!race.careerV2;
+ const incumbent=active.find(c=>c.id===elimCameraId&&(!isBox()||followShortcut||!(c.boxTransit>0)));
+ // The legal tunnel credit arrives at the outlet. Keep the entering leader until
+ // then; the camera travels through the pocket trajectory, not another road car.
+ const proposed=isBox()?(followShortcut?(incumbent?.boxTransit>0?incumbent:ranked[0]):(ranked.find(c=>!(c.boxTransit>0))||ranked[0])):ranked[0];
  let leader=proposed;
  if(incumbent&&proposed!==incumbent){
    const gap=(proposed.elimDistance||0)-(incumbent.elimDistance||0);

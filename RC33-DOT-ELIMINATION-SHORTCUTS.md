@@ -1,0 +1,14 @@
+# RC33 — Eliminazione: progressione della scorciatoia e telecamera
+
+Base immutabile RC32: `0dcd3415f230fe6d0c77f175be75d7428e1b0c20`. Inclinazione nativa 50°, zoom, inquadratura iniziale e fisica invariati. Nessun aggiornamento automatico di Altare.
+
+## Storico utente
+20 gare concluse (14 Carriera, 6 Eliminazione), RC28/29/30, 123729 frame, 7 oltre 40 ms, picco 125 ms; FPS medi per gara fra 62,28 e 88,76. Nessun runtimeFault. P95 input→sim locale 15–25,4 ms; nessuna gara online né RTT misurabile. Tre recovery `garden-route-cut`; non è stabilito se fossero penalità corrette. Il report non contiene Terrazza Veloce. In Box Biliardo le tre entrate in buca del leader a 34,517, 56,867 e 77,183 s coincidono con cambi camera. Nessun dato account nel presente documento.
+
+## Riproduzione e correzione
+- Terrazza Veloce: errore massimo di accredito progressione 698,7 unità, 75 passi senza credito durante la scorciatoia valida; nuovo errore < 1e-6. Stessa classe di errore su Playroom 265,2; Laundry 264,7; Lab open rack 1186,3 (anche errore all'uscita), wet glass 426,5; Sofa 428,2; Garden ponte 263,4 e piattino 130,7. Traiettorie di test campionate ogni 3 unità sulla geometria effettiva e verificate dal rispettivo validatore, non teletrasporti di gioco.
+- Riconoscere il progresso già validato dal circuito durante attraversamento e uscita, non riproiettarlo sulla strada parallela. I recuperi e tagli irregolari non ottengono credito. Evitare confronti geometrici tra ramo attivo e strada e KO durante una transizione; riprendere la selezione normale dopo l'uscita. Il leader in transito nella buca di Biliardo resta il riferimento camera; la posizione di ripresa segue la traiettoria della buca, anche sul server autoritativo.
+- Gara normale, fisica, veicoli, rete e formato snapshot immutati. Moduli client principale ed embedded allineati; motore 2D frozen adattato durante il caricamento dopo verifica degli hash (sorgenti frozen intatti). Le prove Carriera certificate consolidate mantengono le regole storiche: un aggiornamento della loro selezione camera richiederebbe una nuova versione del replay. La correzione è per Eliminazione ordinaria locale e online, non retroattiva.
+
+## Collaudi
+Node 22.24.0: 30/30 controlli mirati (8 scorciatoie × 3 sorgenti, prova storica, input non valido/respawn, 3 selezioni camera Biliardo e proiezione a 50°). 2/2 verifiche WebSocket reali con due client sintetici compatibili/misti; 704 snapshot di regressione nello scenario breve precedente, senza ingressi in scorciatoia. Gara autoritativa sintetica Terrazza 6 CPU completata con 6 manche, 0 recovery. Simulazioni supplementari Biliardo e Lab con limite passi: non completate entro il limite; nessun recovery nel campione. Questi non sono test su iPhone o in produzione. Per collaudo umano: Terrazza Veloce/Biliardo con leader che entra nella scorciatoia, autentico sorpasso al rientro, cambio camera e nessuna eliminazione indebita.

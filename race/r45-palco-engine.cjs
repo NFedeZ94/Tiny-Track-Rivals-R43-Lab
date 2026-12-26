@@ -60,9 +60,9 @@ function palcoEliminationGridCamera(){
  camY=v.halfH>=WORLD_H/2?WORLD_H/2:clamp(camY,v.halfH,WORLD_H-v.halfH);
 }
 function palcoEliminationCamera(dt){
- sw=${VIEW.w};sh=${VIEW.h};scale=raceZoom(sw,sh);const leader=eliminationCameraLeader(),v=eliminationViewBounds(),gap=Math.hypot(leader.x-camX,leader.y-camY),follow=1-Math.exp(-dt*Math.min(15,9+gap/110));
- camX=v.halfW>=WORLD_W/2?WORLD_W/2:clamp(camX+(leader.x-camX)*follow,v.halfW,WORLD_W-v.halfW);
- camY=v.halfH>=WORLD_H/2?WORLD_H/2:clamp(camY+(leader.y-camY)*follow,v.halfH,WORLD_H-v.halfH);
+ sw=${VIEW.w};sh=${VIEW.h};scale=raceZoom(sw,sh);const leader=eliminationCameraLeader(),at=isBox()&&BR.cameraPose(leader)||leader,v=eliminationViewBounds(),gap=Math.hypot(at.x-camX,at.y-camY),follow=1-Math.exp(-dt*Math.min(15,9+gap/110));
+ camX=v.halfW>=WORLD_W/2?WORLD_W/2:clamp(camX+(at.x-camX)*follow,v.halfW,WORLD_W-v.halfW);
+ camY=v.halfH>=WORLD_H/2?WORLD_H/2:clamp(camY+(at.y-camY)*follow,v.halfH,WORLD_H-v.halfH);
 }
 function palcoEliminationState(){const e=race.elim,v=eliminationViewBounds();return {round:e.round,goal:e.goal,points:e.points.slice(),order:e.lastRoundOrder.slice(),phase:e.state,winner:e.winner,active:eliminationActive().map(c=>c.id),leader:elimCameraId??race.player.id,camera:{x:v.x,y:v.y,halfW:v.halfW,halfH:v.halfH}};}
 

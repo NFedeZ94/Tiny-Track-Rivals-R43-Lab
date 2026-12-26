@@ -56,6 +56,33 @@ function awardEliminationPoint(winner){const race=getRace();const I18N=getI18N()
  return true;
 }
 
+// RC33_SHORTCUT_PROGRESS_BEGIN
+// RC33: the track-local verifier already validates approach, branch motion and merge.
+// A legal shortcut maps fewer physical metres to a longer canonical race arc.
+// Do not re-project that arc onto a nearby road. Historical certified proofs retain their rule.
+function shortcutCameraV1(){const r=getRace();return !r.proof&&!r.certifiedCareer&&!r.careerV2;}
+function creditVerifiedShortcut(c,near,prev){
+ if(!shortcutCameraV1())return false;
+ const garden=c.gardenBranch&&window.TTRGardenTrack?.shortcuts.find(b=>b.id===c.gardenBranch),active=c.seasonBranch||c.sofaBranch||garden,prior=c.elimSeasonCredit,completed=c.shortcutCompleted||0,recoveries=c.shortcutRespawns||0;
+ if(active){
+   const s=garden||active.s||window.TTRSofaTrack?.shortcut;
+   if(!s||!near.shortcut||near!==c.routeResolvedNear||(!garden&&c.routeDecision!==(c.seasonBranch?'season-shortcut':'sofa-shortcut')))return true;
+   if(active.bad>0||garden&&(c.gardenFall>0||c.gardenFallLatched||Math.abs(near.p-(s.entry+(s.exit-s.entry)*c.gardenBranchT))>1e-8)||!Number.isFinite(near.p)||Math.abs(near.p-c.routeStableP)>1e-8||near.p<s.entry-1e-8||near.p>s.exit+1e-8||prev<s.entry-.045||prev>s.exit+.022)return true;
+   c.elimSeasonCredit={entry:s.entry,exit:s.exit,completed,recoveries,garden:!!garden};
+ }else{
+   if(!prior)return false;
+   c.elimSeasonCredit=null;
+   // Only the verifier's successful exit, never an abort or respawn, can close the arc.
+   if(recoveries!==prior.recoveries||near.shortcut||near!==c.routeResolvedNear||!Number.isFinite(near.p)||Math.abs(near.p-c.routeStableP)>1e-8)return false;
+   if(prior.garden&&c.routeDecision==='garden-branch-abort-road'){
+     // Verified return to entry road removes any temporary branch advantage.
+     if(near.p>=prev||near.p<prior.entry-.045||near.p>prior.entry+.075)return false;
+   }else if((completed!==prior.completed+1&&!(prior.garden&&c.routeDecision==='garden-branch-exit-road'))||Math.abs(near.p-prior.exit)>(prior.garden?.025:.022)||prev<prior.entry-.045||prev>prior.exit+.025)return false;
+ }
+ c.elimDistance=(c.elimDistance||0)+((K.forwardProgress(prev,near.p)+.5)%1-.5)*TRACK_LENGTH;
+ c.elimPrevP=near.p;c.elimTravelSinceCredit=0;return true;
+}
+// RC33_SHORTCUT_PROGRESS_END
 function eliminationProgressUpdate(c,pr,dt){
  if(c.eliminated||c.done||c.tableFalling>0)return;
  const prev=c.elimPrevP??pr;
@@ -65,6 +92,7 @@ function eliminationProgressUpdate(c,pr,dt){
  // The safety module owns legal route validation; a provisional pinch must never score.
  if(c.routePinch||c.bridgeMissActive)return;
  let near=c.routeResolvedNear||nearestCourse(c,points);
+ if(creditVerifiedShortcut(c,near,prev))return;
  if(c.onBridge&&getRace().trackId==='colazione-turbo'){const bridge=K.shortcutNearest(c);if(bridge.distance<75)near=bridge;}
  else if(near.shortcut&&getRace().trackId==='colazione-turbo'){near=nearestTrackWindow(c,points,prev,.055);}
  const signed=(K.forwardProgress(prev,near.p)+.5)%1-.5;
@@ -83,7 +111,7 @@ function eliminationProgressUpdate(c,pr,dt){
 function eliminationRanking(){
  const active=eliminationActive().sort((a,b)=>(b.elimDistance||0)-(a.elimDistance||0)||a.gridSlot-b.gridSlot||a.id-b.id);
  // Only local, legal, same-direction geometric overtakes can override a close progress ranking.
- for(let i=1;i<active.length;i++){let j=i;while(j>0){const a=active[j],b=active[j-1];if(a.onBridge||b.onBridge||a.deskExitRamp||b.deskExitRamp||a.boxTransit>0||b.boxTransit>0)break;
+ for(let i=1;i<active.length;i++){let j=i;while(j>0){const a=active[j],b=active[j-1];if(a.onBridge||b.onBridge||a.deskExitRamp||b.deskExitRamp||a.boxTransit>0||b.boxTransit>0||shortcutCameraV1()&&(a.seasonBranch||b.seasonBranch||a.sofaBranch||b.sofaBranch))break;
  const gap=(b.elimDistance||0)-(a.elimDistance||0);if(gap>115||(!eliminationPhysicalOvertake(a,b)&&!eliminationProjectedAhead(a,b)))break;
  [active[j-1],active[j]]=[a,b];j--;}}
  return active;
@@ -107,7 +135,7 @@ function eliminationEvaluate(dt){const race=getRace(),e=race.elim;
  const settled=race.time-(e.lastLeaderSwitchTime??-999)>=ELIM_RULES_TEST.leaderSwitchGrace;
  const outside=(c,x,y)=>{const radius=Math.max(c.length||44,c.width||32)/2;return Math.abs(c.x-x)>view.halfW+margin+radius||Math.abs(c.y-y)>view.halfH+margin/(view.yScale||1)+radius;};
  const garden=race.trackId==='giardino-mini-gp';
- const transition=c=>!!(c.onBridge||c.bridgeFalling>0||c.bridgeFallAudit||c.bridgeLandingActive||c.deskExitRamp||c.bridgeExitVisual>0||c.boxTransit>0||c.jump>0||(garden&&(c.gardenBranch||c.gardenExitProtectedUntil>race.time)));
+ const transition=c=>!!(c.onBridge||c.bridgeFalling>0||c.bridgeFallAudit||c.bridgeLandingActive||c.deskExitRamp||c.bridgeExitVisual>0||c.boxTransit>0||c.jump>0||shortcutCameraV1()&&(c.seasonBranch||c.sofaBranch)||(garden&&(c.gardenBranch||c.gardenExitProtectedUntil>race.time)));
  // FIX21: the leader must be on a valid route. A camera following a car
  // sliding off a shortcut cannot knock out its rivals. After a valid merge,
  // require fresh off-screen evidence, not the pre-bridge accumulated timer.
