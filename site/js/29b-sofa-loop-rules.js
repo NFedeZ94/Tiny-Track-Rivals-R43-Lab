@@ -67,6 +67,21 @@ function cableContact(c,old,race,SND){const p=wrap(c.routeStableP??c.p??0);if(p<
  c.sofaCableLatched=true;c.sofaCableBump=.24;c.sofaCableHits=(c.sofaCableHits||0)+1;c.speed*=.965;if(c===race?.player)SND?.sfx('bathBrushRib');return true;}
 function cableLift(c){return c.sofaCableBump>0?Math.sin(Math.PI*clamp(c.sofaCableBump/.24,0,1))*10:0;}
 function magazinePose(c){const p=wrap(c.routeStableP??c.p??0),bridge=T.magazines.find(b=>p>=b.from-.004&&p<=b.to+.004);const height=u=>{const b=T.magazines.find(m=>u>=m.from&&u<=m.to);if(!b)return T.point(u).z;const t=(u-b.from)/(b.to-b.from);return T.point(u).z+15*Math.pow(Math.sin(Math.PI*t),.75);};const z=height(p),step=Math.max(12,(c.length||45)*.5)/T.length;const front=height(p+step),rear=height(p-step);const forward=Math.cos(angle(c.a??T.tangent(p),T.tangent(p)));const slope=(front-rear)/(step*2*T.length)*forward;const pitch=bridge?clamp(slope*2.35,-.28,.28):0;return {bridge:bridge?.id||null,z,pitch,slope};}
+// R19 revised Sofa: the four paper slabs are rigid planes. Each pair spans the
+// complete original footprint from the flat cushion (0) to the tabletop (112).
+// Physical support checks the actual XY footprint, not an arbitrary lap phase.
+const LEVEL_TABLE=112,LEVEL_BOUNDS=[2516,306,3778,1887];
+const levelInside=(x,y,b)=>x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3];
+function levelRamp(x,i=0){const b=T.magazines[i].bounds;return LEVEL_TABLE*clamp((x-b[0])/(b[2]-b[0]),0,1);}
+function levelSupport(x,y){const i=T.magazines.findIndex(m=>levelInside(x,y,m.bounds));if(i>=0)return levelRamp(x,i);return levelInside(x,y,LEVEL_BOUNDS)?LEVEL_TABLE:0;}
+function levelShortcutPoint(t){const q=shortcutPoint(t);return {...q,z:q.z+LEVEL_TABLE-32};}
+function levelPose(c){
+ const p=wrap(c.routeStableP??c.p??0),q=T.point(p),x=Number.isFinite(c.x)?c.x:q.x,y=Number.isFinite(c.y)?c.y:q.y,a=c.a??T.tangent(p),i=T.magazines.findIndex(m=>levelInside(x,y,m.bounds));
+ const step=Math.max(12,(c.length||45)*.5),dx=Math.cos(a)*step,dy=Math.sin(a)*step,front=levelSupport(x+dx,y+dy),rear=levelSupport(x-dx,y-dy);
+ const z=c.sofaBranch?levelShortcutPoint(c.sofaBranch.t).z:levelSupport(x,y),slope=(front-rear)/(step*2);
+ return {bridge:i>=0?T.magazines[i].id:null,z,pitch:c.sofaBranch?0:clamp(slope,-.28,.28),slope};
+}
+function levelRampPose(c){const m=levelPose(c);return {above:!!c.sofaBranch,hop:Math.max(0,m.z*.79),pitch:m.pitch};}
 function magazineStep(c,race,SND){const m=magazinePose(c),key=m.bridge;if(key!==c.sofaMagazine){if(c===race?.player&&key)SND?.sfx('boxWood');if(c===race?.player&&c.sofaMagazine&&!key)SND?.sfx('rampDown');c.sofaMagazine=key;}return m;}
 function renderRampPose(c){const m=magazinePose(c),z=c.sofaBranch?shortcutPoint(c.sofaBranch.t).z:m.z;return {above:!!c.sofaBranch,hop:Math.max(0,z*.79),pitch:c.sofaBranch?0:m.pitch};}
 // Collider circles placed along the shape of the long props. Static geometry is shared; instances are copied per race.
@@ -86,6 +101,6 @@ function drive(c,race,skill,list=props){const p=wrap(c.routeStableP??c.p??0),spe
  const err=angle(Math.atan2(q.y-c.y,q.x-c.x),c.a),pace=clamp(skill?.pace??.95,.8,1),limit=c.profile.max*surface(c).speed,cap=Math.min(limit*pace*(Math.abs(err)>.65?.70:Math.abs(err)>.40?.86:1),use?Math.min(limit,branchNear(c).t>.37&&branchNear(c).t<.70?198:172):Infinity);const brake=speed>cap+12;return {steer:clamp(err*Math.max(2.7,skill?.steer||3.1),-1,1),gas:!brake&&speed<cap,brake};}
 const noop=()=>false;
 const track=Object.freeze({...T,entry:S.entry,exit:S.exit,bridgeHalf:S.halfWidth,shortcutSamples:branch,shortcutPoint,shortcutNearest:branchNear,props,movable:[],clipBump:c=>Math.max(cableLift(c),c.sofaBump>0?Math.sin(Math.PI*c.sofaBump/.18)*5:0)});
-const rules=Object.freeze({roadNear,branchNear,shortcutPoint,gate,pre,fits,surface,hazardAt,hazardStep,environment,cableDistance,cableContact,cableLift,magazinePose,magazineStep,restoreBefore,clear,renderRampPose,contact,drive,enter:noop,transit:noop,exitAssistDuration:.75,resetObjects:noop,stepObjects,scatterPopcorn,hitObject:noop,contactSnapshot:noop,softenContact:noop,markOil:(c,o)=>{o.deskDeck=!!c.onBridge;},sameOilSurface:(c,o)=>!!c.onBridge===!!o.deskDeck,drawDeckOil:(g,o,clock,draw)=>draw(g,o,clock)});
+const rules=Object.freeze({roadNear,branchNear,shortcutPoint,gate,pre,fits,surface,hazardAt,hazardStep,environment,cableDistance,cableContact,cableLift,magazinePose,levelRamp,levelPose,levelRampPose,levelShortcutPoint,LEVEL_TABLE,magazineStep,restoreBefore,clear,renderRampPose,contact,drive,enter:noop,transit:noop,exitAssistDuration:.75,resetObjects:noop,stepObjects,scatterPopcorn,hitObject:noop,contactSnapshot:noop,softenContact:noop,markOil:(c,o)=>{o.deskDeck=!!c.onBridge;},sameOilSurface:(c,o)=>!!c.onBridge===!!o.deskDeck,drawDeckOil:(g,o,clock,draw)=>draw(g,o,clock)});
 if(typeof module==='object'&&module.exports)module.exports={track,rules};else{root.TTRSofaTrack=track;root.TTRSofaRules=rules;}
 })(typeof globalThis!=='undefined'?globalThis:this);

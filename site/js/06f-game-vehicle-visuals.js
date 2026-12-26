@@ -330,6 +330,39 @@ function drawShowroom(canvas,index,view='menu',clock,garageRotationOrigin,profil
    }
  }
 }
-function carSprite(ctx,car,clock){if(!window.TTRAssets?.drawVehicle(ctx,car,clock))window.TTRVehicleArt.draw(ctx,car,clock);if(car.shield>0&&!car.done&&!car.eliminated&&!car.tableFalling){const r=Math.max(car.length||42,car.width||32)*.65;ctx.save();ctx.translate(car.x,car.y-(car.gardenDeckLift||0)-(car.gardenFloorLift||0));ctx.scale(1,1/(window.TTRCameraLab?.factor||1));ctx.globalAlpha*=car.shield<.6?.5+.35*Math.sin(clock*20):.82;ctx.strokeStyle='#7ff5ff';ctx.fillStyle='#34d9ff22';ctx.lineWidth=2.4;ctx.beginPath();ctx.ellipse(0,0,r,r*.75,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}}
+// RC34 visual only: one cached translucent bubble, drawn over the body instead of a ground ring.
+let shieldBubbleStamp=null;
+function makeShieldBubbleStamp(){
+ const c=document.createElement('canvas');c.width=c.height=128;const b=c.getContext('2d');
+ const g=b.createRadialGradient(64,64,5,64,64,59);
+ g.addColorStop(0,'rgba(61,205,252,.035)');g.addColorStop(.68,'rgba(65,216,255,.075)');g.addColorStop(.92,'rgba(70,219,255,.28)');g.addColorStop(1,'rgba(153,248,255,.72)');
+ b.fillStyle=g;b.beginPath();b.arc(64,64,59,0,Math.PI*2);b.fill();
+ b.strokeStyle='rgba(193,253,255,.76)';b.lineWidth=1.6;b.stroke();
+ // A soft reflected highlight makes the enclosure read as a curved shell.
+ const h=b.createRadialGradient(39,30,1,39,30,21);h.addColorStop(0,'rgba(244,255,255,.72)');h.addColorStop(.4,'rgba(192,252,255,.29)');h.addColorStop(1,'rgba(192,252,255,0)');
+ b.save();b.clip();b.fillStyle=h;b.fillRect(0,0,128,128);b.restore();
+ b.strokeStyle='rgba(226,255,255,.85)';b.lineWidth=2.2;b.lineCap='round';b.beginPath();b.arc(64,64,55,Math.PI*1.14,Math.PI*1.48);b.stroke();
+ return c;
+}
+function drawShieldBubble2D(ctx,car,clock,asset){
+ if(!(car.shield>0)||car.done||car.eliminated||car.tableFalling)return;
+ const factor=window.TTRCameraLab?.factor||1,total=car.jumpTotal||.72,t=car.jump>0?Math.max(0,Math.min(1,1-car.jump/total)):0;
+ let x=car.x,y=car.y,lift=0,jump=0;
+ if(asset){
+  lift=Number.isFinite(car.breakfastAirLift)?Math.max(0,Math.min(1,car.breakfastAirLift)):(car.jump>0?Math.sin(Math.PI*t):0);
+  jump=lift*44;y-=(car.gardenDeckLift||0)+(car.gardenFloorLift||0)+jump/factor;
+ }else if(car.jump>0){
+  // The primitive fallback lifts in its local rotated frame, unlike the atlas body.
+  jump=Math.sin(Math.PI*(1-car.jump/.4))*16*(car.mini?.58:.80);const a=(car.a||0)+Math.PI/2;x+=Math.sin(a)*jump;y-=Math.cos(a)*jump;
+ }
+ const r=Math.max(car.length||42,car.width||32,42)*.70*(1+lift*.13),fade=car.shield<.6?.66+.21*Math.sin((clock||0)*20):.94;
+ shieldBubbleStamp??=makeShieldBubbleStamp();ctx.save();ctx.translate(x,y);
+ // Remove the world camera squash and transient ramp shear from the bubble alone.
+ const m=ctx.getTransform(),scale=Math.max(Math.hypot(m.a,m.b),Math.hypot(m.c,m.d));
+ ctx.setTransform(scale,0,0,scale,m.e,m.f);ctx.globalAlpha*=fade;
+ ctx.drawImage(shieldBubbleStamp,-r,-r,2*r,2*r);ctx.restore();
+}
+function carSprite(ctx,car,clock){const asset=!!window.TTRAssets?.drawVehicle(ctx,car,clock);if(!asset)window.TTRVehicleArt.draw(ctx,car,clock);drawShieldBubble2D(ctx,car,clock,asset);}
+
 window.TTRVehicleVisuals=Object.freeze({drawShowroom,drawGarageWait,carSprite,TTRShowroomStarts,TTRShowroom60});
 })();

@@ -78,8 +78,8 @@ const supportato = id => !!(CIRCUITI[id] && (id==='garage-grid'?window.TTRGarage
 function crea(race, props) {
   const C = CIRCUITI[race.trackId], D = window.TTRCordoli3D?.[race.trackId];
   if(window.TTRExtraPilot?.ids.includes(race.trackId)){
-    const E=window.TTRExtraPilot;E.create(race);const pezzi=E.curbs(race.trackId).map(o=>[o.x,o.y,Math.round(-Math.sin(o.a)*o.side*100),Math.round(Math.cos(o.a)*o.side*100)]);
-    return {versione:'extra-pilot-r1',aperto:false,mossa:null,pioggia:null,conti:{strusciate:0,scavalcate:0,fuori:0,bordo:0},pezzi,via:new Array(pezzi.length).fill(-1),celle:griglia(race.trackId,pezzi),oggetti:props,colpi:[],cancello:[],porta:[],suoni:[],tonfi:[]};
+    const E=window.TTRExtraPilot;E.create(race);const pezzi=E.curbs(race.trackId,race.sofaR19V1===true).map(o=>[o.x,o.y,Math.round(-Math.sin(o.a)*o.side*100),Math.round(Math.cos(o.a)*o.side*100)]);
+    return {versione:'extra-pilot-r1',aperto:false,mossa:null,pioggia:null,conti:{strusciate:0,scavalcate:0,fuori:0,bordo:0},pezzi,via:new Array(pezzi.length).fill(-1),celle:griglia(race.trackId+(race.trackId==='sofa-loop'&&race.sofaR19V1===true?':r19':''),pezzi),oggetti:props,colpi:[],cancello:[],porta:[],suoni:[],tonfi:[]};
   }
   if(race.trackId==='giardino-mini-gp'&&window.TTRGardenPilot){
     const G=window.TTRGardenPilot;G.create(race);const pezzi=G.curbs.map(o=>[o.x,o.y,Math.round(-Math.sin(o.a)*100),Math.round(Math.cos(o.a)*100)]);
@@ -301,8 +301,50 @@ const segna = (c, o, race) => {
   c.hitVY = (c.hitVY || 0) + dy / d * 95;
   R.pizzico = { t: race.time, x: o.x, y: o.y, auto: c.id, mio: c === race.player };
 };
+/* R19 ordinary fixed-curb release. A repeated collision can hold the chassis
+ * at walking speed, so the usual speed-scaled steering never gets enough room.
+ * Apply only a bounded inward rotation after actual curb contact and stagnation.
+ * No position/speed boost, no deleted collider, no recovery/checkpoint changes.
+ * Preserve certified career/trial, cups and legacy online physics byte-for-byte. */
+const curbEscapeEnabled = r => !!(r.curbEscapeV1===true && r.fixedCurbsV1 && r.drivingV2 && r.roadReturnV1 && !r.careerV2 && !r.careerScene && !r.proof && !r.tutorial && !r.r28?.cup && ['race','elimination','online'].includes(r.mode));
+function pilotCordoli(c,race,collide){
+  const before=race.regole3d.conti.strusciate;
+  collide(c,race);
+  if(curbEscapeEnabled(race)&&race.regole3d.conti.strusciate>before)c.curbEscapeAt=race.time;
+}
+function curbEscapeStep(c,dt,race) {
+  if(!curbEscapeEnabled(race))return;
+  const R=race.regole3d, K=window.TTRCore, clear=()=>{c.curbEscapeState=null;};
+  if(c.done||c.eliminated||c.onBridge||c.seasonBranch||c.sofaBranch||c.marketState||c.jump>0||c.boxTransit>0||c.tableFalling>0||c.bridgeFalling>0||c.respawnGrace>0||c.reverseRecovery>0||c.oilSpin>0||c.claw>0||!Number.isFinite(c.curbEscapeAt)||race.time-c.curbEscapeAt>.12||c.speed<-5||c.speed>65){clear();return;}
+  let s=c.curbEscapeState;
+  if(!s||Math.hypot(c.x-s.x,c.y-s.y)>10||race.time-s.last>.13){s=c.curbEscapeState={x:c.x,y:c.y,seconds:0,last:race.time,used:false};}
+  s.seconds+=Math.max(0,Math.min(dt,.05));s.last=race.time;
+  if(s.seconds<.28)return;
+  // Fixed pilot curb geometry: same grid actually used to build the scene.
+  const gx=Math.floor(c.x/CELLA),gy=Math.floor(c.y/CELLA),reach=Math.hypot(c.length||45,c.width||28)*.5+17;
+  let q=null,best=reach;
+  for(let i=gx-1;i<=gx+1;i++)for(let j=gy-1;j<=gy+1;j++)for(const n of R.celle[i+':'+j]||[]){
+    const o=R.pezzi[n],d=Math.hypot(c.x-o[0],c.y-o[1]);if(d<best){q=o;best=d;}
+  }
+  if(!q){clear();return;}
+  let nx=-q[2]/100,ny=-q[3]/100,d=Math.hypot(nx,ny);if(d<.8)return;nx/=d;ny/=d;
+  // Garden segments don't encode the signed side; orient its normal toward the
+  // legal current arm (never a distant crossing). Other pilots carry the side.
+  if(race.gardenPilot){
+    const road=CIRCUITI[race.trackId].giro().punto(c.routeStableP??c.p);
+    if((road.x-q[0])*nx+(road.y-q[1])*ny<0){nx=-nx;ny=-ny;}
+  }
+  // Already travelling into the road, or outside trying to re-enter: leave
+  // steering alone. Only an inside vehicle actively pushing out is released.
+  if((c.x-q[0])*nx+(c.y-q[1])*ny<2||Math.cos(c.a)*nx+Math.sin(c.a)*ny>=.05){clear();return;}
+  const heading=Math.atan2(ny,nx),left=K.angleDiff(heading-.62,c.a),right=K.angleDiff(heading+.62,c.a);
+  const steer=c.steer||0, angle=Math.abs(steer)>.3&&Math.sign(left)!==Math.sign(right)?(Math.sign(left)===Math.sign(steer)?left:right):Math.abs(left)<Math.abs(right)?left:right;
+  // Assist shares the existing static-obstacle maximum angular rate.
+  c.a+=Math.max(-2.6*dt,Math.min(2.6*dt,angle));
+  if(!s.used){s.used=true;R.conti.svincoli=(R.conti.svincoli||0)+1;}
+}
 function libera(c, dt, race) {
-  if(race.garagePilot||race.gardenPilot||race.extraPilot)return;
+  if(race.garagePilot||race.gardenPilot||race.extraPilot)return curbEscapeStep(c,dt,race);
   if (c.onBridge) return race.trackId === 'colazione-turbo' && ponte.accompagna(c, dt);
   const o = c.tocco3d;
   if (!o || race.time - o.t > .1 || c.jump > 0 || c.onBridge || c.reverseRecovery > 0 || c.done || c.speed < -5 || c.speed > 55) { c.fermo3d = 0; return; }
@@ -314,9 +356,9 @@ function libera(c, dt, race) {
 
 /* I cordoli. `n` guarda verso l'esterno della corsia, quindi il segno di `vn` dice se si esce o si rientra. */
 function cordolo(c, race, SND) {
-  if(race.extraPilot){window.TTRExtraPilot.collide(c,race);return;}
-  if(race.gardenPilot){window.TTRGardenPilot.collide(c,race);return;}
-  if(race.garagePilot){window.TTRGaragePilot.collide(c,race);window.TTRGaragePilot.gateCollide(c,race);return;}
+  if(race.extraPilot){pilotCordoli(c,race,window.TTRExtraPilot.collide);return;}
+  if(race.gardenPilot){pilotCordoli(c,race,window.TTRGardenPilot.collide);return;}
+  if(race.garagePilot){pilotCordoli(c,race,window.TTRGaragePilot.collide);window.TTRGaragePilot.gateCollide(c,race);return;}
   const R = race.regole3d;
   if (c.jump > 0 || c.onBridge || c.bridgeFalling > 0 || c.tableFalling > 0 || c.respawnGrace > 0 || c.done) { c.tocca3d = null; return; }
   tocchi(c, race, (n, nx, ny, vx, vy, vn, forza, lato, struscia) => {

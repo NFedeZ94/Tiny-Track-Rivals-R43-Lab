@@ -30,7 +30,7 @@ module.exports = function createPalco({ enabled, engine, bagnoLab = null, extraL
       (!r.ranked || p.palco3dRanked === 1) &&
       (!r.event || p.palco3dEvent === 1));
 
-  const revision = () => !broken && privateRelease && extraLab && bagnoLab && extraElim ? 'r18-v1' : null;
+  const revision = () => !broken && privateRelease && extraLab && bagnoLab && extraElim ? 'r19-v1' : null;
   const compatiblePrivate = (p) => p?.privateSceneR18===1 && p.sharedOverview===1 && p.palco3d===engine.VERSION && p.palco3dGarage===1 && p.palco3dExtraR11===1 && p.palco3dBagnoR11===1 && p.palco3dElimination===1 && p.palco3dExtraElimR18===1;
   function start(r, config, usual) {
     r.sharedOverviewV1 = !r.career&&!r.ranked&&!r.event&&r.players.size>0&&[...r.players.values()].every(p=>p.sharedOverview===1);
@@ -56,7 +56,7 @@ module.exports = function createPalco({ enabled, engine, bagnoLab = null, extraL
     const elimLabAllowed=!r.elimination||extraElim&&[...r.players.values()].every(p=>p.palco3dElimination===1&&p.palco3dExtraElimR18===1);
     // A versioned registered room must use the exact current authored engine, not silently fallback.
     if(r.privateSceneR18){
-      if(revision()!=='r18-v1'||r.public||r.ranked||r.event||r.career||!r.players.size||![...r.players.values()].every(compatiblePrivate))throw Error('R18 scene incompatible');
+      if(revision()!=='r19-v1'||r.public||r.ranked||r.event||r.career||!r.players.size||![...r.players.values()].every(compatiblePrivate))throw Error('R19 scene incompatible');
       const deskPowerV1=r.track==='desk-drift'&&[...r.players.values()].every(p=>p.palco3dDeskPower===1);
       const clawSurfaceV1=[...r.players.values()].every(p=>p.palco3dClawSurface===1),drivingV2=[...r.players.values()].every(p=>p.palco3dOverdrive===1),fixedCurbsV1=[...r.players.values()].every(p=>p.palco3dFixedCurbs===1),roadReturnV1=[...r.players.values()].every(p=>p.palco3dRoadReturn===1);
       const bagno=r.track==='bagno-sprint',extra=extraLab.EXTRA_TRACKS.includes(r.track);
@@ -98,8 +98,8 @@ module.exports = function createPalco({ enabled, engine, bagnoLab = null, extraL
 
   return {
     privateRevision: revision,
-    askedPrivateSceneR18: d => revision()==='r18-v1'&&d.privateSceneRevision==='r18-v1'&&d.sharedOverview===1&&d.palco3d===engine.VERSION&&d.palco3dGarage===1&&d.palco3dExtraR11===1&&d.palco3dBagnoR11===1&&d.palco3dElimination===1&&d.palco3dExtraElimR18===1?1:0,
-    feature: () => [...(revision()?['r18_private_scene_v1']:[]),'shared_overview_v1',...(!broken&&extraElim&&(extraLab||bagnoLab)?['palco3d_extra_elimination_r18_lab_v1']:[]),...(!broken&&extraLab?['palco3d_extra_r18_lab_v1']:[]),...(!broken&&bagnoLab?['palco3d_bagno_r11_lab_v1']:[]),'power_balance_v1','turbo_spinta_v1','claw_range_v2','claw_pass_v1','claw_pass_v2','multi_pickup_v1','shield_v1','rank_pickup_v1','claw_charges_v1', ...(broken ? [] : ['palco3d_v' + engine.VERSION, 'palco3d_elimination_v1', 'palco3d_ranked_v1', 'palco3d_event_v1', 'palco3d_desk_powerups_v1', 'palco3d_claw_surface_v1', 'palco3d_overdrive_v1', 'palco3d_fixed_curbs_v1', 'palco3d_road_return_v1','palco3d_garage_r2'])],
+    askedPrivateSceneR18: d => revision()==='r19-v1'&&d.privateSceneRevision==='r19-v1'&&d.sharedOverview===1&&d.palco3d===engine.VERSION&&d.palco3dGarage===1&&d.palco3dExtraR11===1&&d.palco3dBagnoR11===1&&d.palco3dElimination===1&&d.palco3dExtraElimR18===1?1:0,
+    feature: () => [...(revision()?['r19_private_scene_v1']:[]),'shared_overview_v1',...(!broken&&extraElim&&(extraLab||bagnoLab)?['palco3d_extra_elimination_r18_lab_v1']:[]),...(!broken&&extraLab?['palco3d_extra_r18_lab_v1']:[]),...(!broken&&bagnoLab?['palco3d_bagno_r11_lab_v1']:[]),'power_balance_v1','turbo_spinta_v1','claw_range_v2','claw_pass_v1','claw_pass_v2','multi_pickup_v1','shield_v1','rank_pickup_v1','claw_charges_v1', ...(broken ? [] : ['palco3d_v' + engine.VERSION, 'palco3d_elimination_v1', 'palco3d_ranked_v1', 'palco3d_event_v1', 'palco3d_desk_powerups_v1', 'palco3d_claw_surface_v1', 'palco3d_overdrive_v1', 'palco3d_fixed_curbs_v1', 'palco3d_road_return_v1','palco3d_garage_r2'])],
     askedTurboSpinta: d => d.turboSpinta === 1 ? 1 : 0,
     askedPowerBalance: d => d.powerBalance === 1 ? 1 : 0,
     askedClawPass: d => d.clawPass === 2 ? 2 : d.clawPass === 1 ? 1 : 0,
