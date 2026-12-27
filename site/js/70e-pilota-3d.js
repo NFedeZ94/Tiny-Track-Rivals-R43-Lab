@@ -108,9 +108,11 @@ function tende(S, dura, giri = 40) {
 function perLivello(S, n) {
   return (S.livelli ??= [])[n] ??= { ...S, linea: S.linea.map((v, i) => clamp(v * LIVELLI[n].taglio, S.da[i], S.a[i])) };
 }
-function strada(race) {
-  if (STRADE[race.trackId]) return STRADE[race.trackId];
-  const R = race.regole3d, di = nome => window.TTRRegole3D.di(race, nome), G = di('giro')(), S = campiona(G), mio = di('traiettoria') || {};
+function strada(race,c=null) {
+  const wide=race.balanceV1===true&&!!c&&c.width>36&&race.trackId==="colazione-turbo", key=race.trackId+(wide?":wide":"");
+  if (STRADE[key]) return STRADE[key];
+  const R = race.regole3d, di = nome => window.TTRRegole3D.di(race, nome), G = di('giro')(), S = campiona(G), mio = {...(di('traiettoria') || {})};
+  if(wide&&mio.porta)mio.porta={...mio.porta,da:.71,a:.755,oltre:54};
   const fermi = (R.oggetti || []).filter(o => o.solid && !o.movable && !/^(knife|ramp|palco-(ponte|rampa|cancello))$/.test(o.type) || o.resta);
   limiti(S, G, R, fermi, mio);
   S.ritmo = mio.ritmo ?? 1;
@@ -119,7 +121,7 @@ function strada(race) {
   // gioco. Se manca, o se la strada è cambiata, se ne tende una qui: un po' meno veloce, ma buona.
   const pronta = window.TTRTraiettorie3D?.[race.trackId];
   if (pronta?.length === S.N) S.linea = pronta.map((v, i) => clamp(v, S.da[i], S.a[i])); else tende(S, 1);
-  return STRADE[race.trackId] = S;
+  return STRADE[key] = S;
 }
 
 /* --- La guida. */
@@ -248,7 +250,7 @@ function guida(c, race, ctl) {
     c.pilota3d = null;
     return scorcia && !occupato(c) ? aggira(c, race, ctl) : null;
   }
-  const S = perLivello(strada(race), n), q = trova(S, c.x, c.y, Math.round(p * S.N), 18);
+  const S = perLivello(strada(race,c), n), q = trova(S, c.x, c.y, Math.round(p * S.N), 18);
   if (Math.max(q.l - S.a[q.i], S.da[q.i] - q.l) > 60 || q.d > 170) { c.pilota3d = null; return null; } // lontano dalla strada: ci pensa chi sa rientrare
   let st = c.pilota3d;
   if (!st) {

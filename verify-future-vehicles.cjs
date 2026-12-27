@@ -66,8 +66,8 @@ test('future catalogue: disabled source models, valid GLBs and exact digests',()
   assert.equal(fs.existsSync(path.join(dir,'approved/rossa-r12.glb')),false);
   const furgosole=manifest.vehicles.find(v=>v.id==='future-furgosole'),bus=manifest.vehicles.find(v=>v.id==='future-doppio-rosso');
   assert.equal(furgosole.model,'approved/furgosole-r3.glb');assert.equal(furgosole.revision,'R3 · Samba 21 vetri');assert.equal(manifest.sha256[furgosole.model],'4002524d1992ccef5a233f25918e67dc74c7d14c4d80a7cf93b226cf013ab8d6');
-  assert.equal(furgosole.historicalSourceModel,'approved/furgosole-senza-tavola.glb');assert.deepEqual(furgosole.stats,[5,6,7,7,7,8]);
-  assert.equal(bus.model,'approved/doppio-rosso-r7.glb');assert.equal(bus.revision,'R7');assert.equal(manifest.sha256[bus.model],'6a046a13852371dce243aa654a2647ae5ba714eba6581381f811162453448efd');assert.deepEqual(bus.stats,[4,5,4,6,10,6]);
+  assert.equal(furgosole.historicalSourceModel,'approved/furgosole-senza-tavola.glb');assert.deepEqual(furgosole.stats,[5,6,6,7,7,9]);
+  assert.equal(bus.model,'approved/doppio-rosso-r7.glb');assert.equal(bus.revision,'R7');assert.equal(manifest.sha256[bus.model],'6a046a13852371dce243aa654a2647ae5ba714eba6581381f811162453448efd');assert.deepEqual(bus.stats,[4,5,3,6,10,6]);
   const nautical=manifest.vehicles.filter(v=>v.domain==='water');
   assert.equal(nautical.length,2);
   assert.deepEqual(nautical.map(v=>v.vehicleType).sort(),['hovercraft','speedboat']);

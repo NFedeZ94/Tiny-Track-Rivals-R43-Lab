@@ -47,7 +47,7 @@ function clawVisualPose(c,time){
 // RC29_SHIELD_BEGIN
 // Four seconds of race simulation, exactly one valid hostile power-up contact.
 function shieldPickup(race,pickupType,rand){return race.shieldV1?['turbo','oil','claw','shield'][Math.min(3,Math.max(0,Math.floor(rand*4)))]:pickupType(race.mode,rand);}
-function shieldBlock(race,c,SND){if(!race.shieldV1||!(c?.shield>1e-6))return false;c.shield=0;c.shieldBreak=(c.shieldBreak||0)+1;c.shieldBreakAt=race.time;if(c===race.player)SND.sfx('impact');return true;}
+function shieldBlock(race,c,SND){if(!race.shieldV1||!(c?.shield>1e-6))return false;c.shield=0;c.shieldBreak=(c.shieldBreak||0)+1;c.shieldBreakAt=race.time;if(c===race.player)SND.sfx('shieldBreak');return true;}
 function shieldStep(race,dt){if(race.shieldV1)for(const c of race.cars)if(c.shield>0)c.shield=Math.max(0,c.shield-dt-1e-9);}
 function shieldRow(race,c){return race.shieldV1?{...(c.shield>1e-6?{shield:Math.ceil(c.shield*100)/100}:{}),...(c.shieldBreak?{shieldBreak:c.shieldBreak}:{})}:{};}
 function shieldReset(race,c){if(race?.clawChargesV1)c.clawShots=[];if(race?.shieldV1){c.shield=0;c.shieldOil=null;c.shieldBreakAt=null;}}
@@ -73,7 +73,7 @@ if(!c||!c.item||c.done)return;if(c.item==='shield'&&(!race.shieldV1||c.shield>1e
    if(!remaining){c.item=null;return {clawUsed:false,clawCharges:0};}
    c.clawCharges=remaining-1;if(!c.clawCharges)c.item=null;
  }else c.item=null;
- if(type==='shield'){c.shield=4;c.shieldBreakAt=null;if(c===race.player)SND.sfx('pickup');return;}
+ if(type==='shield'){c.shield=4;c.shieldBreakAt=null;if(c===race.player)SND.sfx('shieldOn');return;}
  if(c===race.player&&(race.mode==='career'||race.certifiedCareer)&&race.careerStats&&Object.prototype.hasOwnProperty.call(race.careerStats,{turbo:'turbos',oil:'oils',claw:'claws'}[type]))race.careerStats[{turbo:'turbos',oil:'oils',claw:'claws'}[type]]++;
  if(type==='turbo'){const normal=['race','elimination','online'].includes(race.mode)&&!race.careerV2&&!race.certifiedCareer&&!race.proof&&(!race.tutorial||!!race.regole3d)&&!race.r28?.cup&&!onlineSession?.career&&!onlineSession?.r35Event;c.boost=normal?(race.turboSpintaV1?1.50:race.powerBalanceV1?1.35:1.20):1.05;if(c===race.player)SND.sfx('turbo');}
  if(type==='oil'){let x=c.x-Math.cos(c.a)*56,y=c.y-Math.sin(c.a)*56;race.oils.push({x,y,t:9,r:34,owner:c.id,phase:Math.random()*6.28});if(c===race.player)SND.sfx('oil');}

@@ -117,6 +117,8 @@ module.exports = function createRaceLifecycle(serviceContext) {
         ...(r.event ? { event: serviceContext.Events.config(r.event) } : {})
       };
       r.sim = serviceContext.palco.start(r, config, serviceContext.factory);
+      r.initialGrid=r.privateSceneR18?r.sim.initialGrid?.()??null:null;
+      if(r.privateSceneR18&&!r.initialGrid)throw Error('Missing authoritative R20 grid');
       serviceContext.hostMetrics.raceInitMs += serviceContext.performance.now() - initBegan;
       r.grid = (0, serviceContext.members)(r);
       r.lastWireState = null;
@@ -169,6 +171,7 @@ module.exports = function createRaceLifecycle(serviceContext) {
         capacity: r.capacity,
         members: r.grid,
         gridSlots: r.gridSlots,
+        ...(r.initialGrid?{initialGrid:r.initialGrid}:{}),
         career: r.career?.config,
         engine: serviceContext.BUILD,
         elimination: !!r.elimination,

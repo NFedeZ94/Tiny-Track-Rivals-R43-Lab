@@ -60,12 +60,14 @@
   function sfx(kind){if(!ctx||ctx.state!=='running'||settings.muted)return false;lastSound=kind;const at=ctx.currentTime;
     if(root.TTRSuoni3D?.ha(kind))return root.TTRSuoni3D.suona(kind,ctx,fxBus,at); // 3D tracks: 70b-suoni-3d.js
     if(kind==='pickup'){tone(710,.13,.31,'sine',fxBus,at,1050);tone(1110,.19,.19,'triangle',fxBus,at+.06,1500);}
-    else if(kind==='turbo'){tone(290,.31,.24,'triangle',fxBus,at,870);tone(660,.24,.16,'triangle',fxBus,at+.05,980);}
-    else if(kind==='oil'){tone(180,.20,.25,'triangle',fxBus,at,75);}
+    else if(kind==='turbo'){tone(150,.35,.15,'sawtooth',fxBus,at,560);tone(360,.37,.14,'triangle',fxBus,at+.035,1320);tone(980,.19,.075,'sine',fxBus,at+.14,1680);}
+    else if(kind==='oil'){tone(230,.13,.20,'sine',fxBus,at,70);tone(142,.12,.13,'triangle',fxBus,at+.10,58);tone(94,.11,.08,'sine',fxBus,at+.17,43);}
     else if(kind==='r45Skid'){if(raceAudio?.driftReady())return true;tone(690,.12,.045,'sawtooth',fxBus,at,420);tone(950,.10,.018,'triangle',fxBus,at,610); }
     else if(kind==='oilSkid'){tone(290,.28,.25,'sawtooth',fxBus,at,95);tone(430,.25,.10,'triangle',fxBus,at+.07,145);}
-    else if(kind==='claw'){tone(410,.15,.24,'square',fxBus,at,280);tone(540,.16,.17,'triangle',fxBus,at+.11,710);}
-    else if(kind==='clawFail'){tone(320,.18,.24,'square',fxBus,at,130);tone(220,.20,.18,'triangle',fxBus,at+.09,100);}
+    else if(kind==='shieldOn'){tone(480,.23,.14,'sine',fxBus,at,940);tone(720,.33,.13,'triangle',fxBus,at+.045,1360,true);tone(1510,.19,.07,'sine',fxBus,at+.16,1200);}
+    else if(kind==='shieldBreak'){tone(1660,.055,.16,'triangle',fxBus,at,850);tone(910,.095,.13,'square',fxBus,at+.014,250);tone(310,.22,.11,'sine',fxBus,at+.055,96);}
+    else if(kind==='claw'){tone(690,.06,.18,'square',fxBus,at,330);tone(1060,.10,.10,'triangle',fxBus,at+.045,420);tone(270,.11,.16,'square',fxBus,at+.18,430);}
+    else if(kind==='clawFail'){tone(690,.06,.18,'square',fxBus,at,330);tone(1060,.10,.10,'triangle',fxBus,at+.045,420);tone(340,.17,.13,'triangle',fxBus,at+.18,95);}
     else if(kind==='respawn'){tone(380,.22,.31,'sawtooth',fxBus,at,145);tone(520,.19,.21,'triangle',fxBus,at+.16,310);}
     else if(kind==='elimPoint'){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i===3?.36:.20,.40,'triangle',fxBus,at+.035+i*.15));tone(261.63,.32,.16,'sine',fxBus,at+.035);}
     else if(kind==='elimOut'){tone(420,.16,.11,'triangle',fxBus,at,220);tone(250,.22,.13,'sine',fxBus,at+.09,115);}

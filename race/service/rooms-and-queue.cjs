@@ -642,6 +642,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
         capacity: r.capacity,
         members: r.grid ?? members(r),
         gridSlots: r.gridSlots,
+        ...(r.initialGrid?{initialGrid:r.initialGrid}:{}),
         loaded: old.loaded
       });
       (0, serviceContext.send)(old, roomState(r));
@@ -653,6 +654,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
             capacity: r.capacity,
             members: r.grid,
             gridSlots: r.gridSlots,
+            ...(r.initialGrid?{initialGrid:r.initialGrid}:{}),
             engine: serviceContext.BUILD,
             elimination: !!r.elimination,
             ...serviceContext.palco.told(r),

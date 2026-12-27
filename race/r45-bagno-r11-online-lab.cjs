@@ -33,8 +33,8 @@ const EDITS={
   [' if(scene3D&&!((r11Career||r11Trial)&&isBath())){'," race.nativePhysicsV1=onlineSession?.nativePhysicsV1===true;\n if(onlineSession?.r40Elimination){race.mode='elimination';race.r40Network=true;}\n if(onlineSession?.r11BathLab){race.scene3d=TTR_PALCO_SCENE;race.bathCottonHops=true;window.TTRBathFoamPilot.create(race);}\n else if(scene3D&&!((r11Career||r11Trial)&&isBath())){"],
   ["if(mode==='elimination')race.elim=window.TTRModeElimination.initialState(num,careerV2?.goal||TTRModeConfigs.elimination.elimGoal,ELIM_RULES_TEST.defaultGoal);",
    "if(race.r40Network)race.elim=window.TTRModeElimination.initialState(num,3,3);else if(mode==='elimination')race.elim=window.TTRModeElimination.initialState(num,careerV2?.goal||TTRModeConfigs.elimination.elimGoal,ELIM_RULES_TEST.defaultGoal);"],
-  ["if(mode==='elimination'){\n   const placement=eliminationChooseGrid(0,num,true);\n   const slots=careerV2?.boss?[0,1]:window.TTRRaceGrid.startingSlots(num);\n   race.cars.forEach((c,i)=>{const slot=slots[i];",
-   "if(mode==='elimination'||race.r40Network){\n   const placement=eliminationChooseGrid(0,num,true);\n   const roundSlots=race.r40Network?slots:careerV2?.boss?[0,1]:window.TTRRaceGrid.startingSlots(num);\n   race.cars.forEach((c,i)=>{const slot=roundSlots[i];"],
+  ["if(mode==='elimination'){\n   const placement=eliminationChooseGrid(0,num,true);\n   if(race.balanceV1===true&&placement.gridEnvelope)race.startGridInfo=r10GridInfo(placement);\n   const slots=careerV2?.boss?[0,1]:window.TTRRaceGrid.startingSlots(num);\n   race.cars.forEach((c,i)=>{const slot=slots[i];",
+   "if(mode==='elimination'||race.r40Network){\n   const placement=eliminationChooseGrid(0,num,true);\n   if(race.balanceV1===true&&placement.gridEnvelope)race.startGridInfo=r10GridInfo(placement);\n   const roundSlots=race.r40Network?slots:careerV2?.boss?[0,1]:window.TTRRaceGrid.startingSlots(num);\n   race.cars.forEach((c,i)=>{const slot=roundSlots[i];"],
   ["elimGridCamera=mode==='elimination'?eliminationGridCameraPosition(race.cars):{x:camX,y:camY};","elimGridCamera=(mode==='elimination'||race.r40Network)?eliminationGridCameraPosition(race.cars):{x:camX,y:camY};"],
   ["if(mode==='elimination'){camX=elimGridCamera.x;camY=elimGridCamera.y;}","if(mode==='elimination'||race.r40Network){camX=elimGridCamera.x;camY=elimGridCamera.y;}"],
   ["camX=elimGridCamera.x;camY=elimGridCamera.y;\n elimCameraId=null;elimCameraProgress=0;","camX=elimGridCamera.x;camY=elimGridCamera.y;if(race.r40Network)palcoEliminationGridCamera();\n elimCameraId=null;elimCameraProgress=0;"],
@@ -117,7 +117,7 @@ window.__TTRServer=Object.freeze({
   if(config.trial||config.career)throw Error('Certified races require the established scene');
   if(config.event?.forcedCar!=null&&(!Number.isInteger(config.event.forcedCar)||config.members.some(m=>m.car!==config.event.forcedCar)))throw Error('Invalid event forced car');
   onlineSession={host:true,started:true,trackId:config.track,slot:config.members[0].slot,capacity:config.capacity,members:Array(config.capacity).fill(null),
-   allLoaded:false,nativePhysicsV1:config.r18Private===true,sofaR19V1:config.track==='sofa-loop'&&(config.r18Private===true||config.r11ExtraLab===true),curbEscapeV1:config.r18Private===true||config.r11ExtraLab===true,r40Elimination:config.elimination===true,r35Event:config.event||null,r11BathLab:config.r11BathLab===true,r11ExtraLab:config.r11ExtraLab===true,deskPowerV1:config.deskPowerV1===true,clawSurfaceV1:config.clawSurfaceV1===true,drivingV2:config.drivingV2===true,fixedCurbsV1:config.fixedCurbsV1===true,powerBalanceV1:config.powerBalanceV1===true&&!config.event,turboSpintaV1:config.turboSpintaV1===true&&!config.event&&!config.career&&!config.ranked,clawRangeV2:config.clawRangeV2===true,clawPassV1:config.clawPassV1===true,clawPassV2:config.clawPassV1===true&&config.clawPassV2===true,multiPickupV1:config.multiPickupV1===true,shieldV1:config.shieldV1===true,rankPickupV1:config.rankPickupV1===true&&!config.career&&!config.event&&!config.ranked,clawChargesV1:config.clawChargesV1===true,roadReturnV1:config.roadReturnV1===true};
+   allLoaded:false,nativePhysicsV1:config.r18Private===true,balanceV1:config.r18Private===true&&config.balanceV1===true,sofaR19V1:config.track==='sofa-loop'&&(config.r18Private===true||config.r11ExtraLab===true),curbEscapeV1:config.r18Private===true||config.r11ExtraLab===true,r40Elimination:config.elimination===true,r35Event:config.event||null,r11BathLab:config.r11BathLab===true,r11ExtraLab:config.r11ExtraLab===true,deskPowerV1:config.deskPowerV1===true,clawSurfaceV1:config.clawSurfaceV1===true,drivingV2:config.drivingV2===true,fixedCurbsV1:config.fixedCurbsV1===true,powerBalanceV1:config.powerBalanceV1===true&&!config.event,turboSpintaV1:config.turboSpintaV1===true&&!config.event&&!config.career&&!config.ranked,clawRangeV2:config.clawRangeV2===true,clawPassV1:config.clawPassV1===true,clawPassV2:config.clawPassV1===true&&config.clawPassV2===true,multiPickupV1:config.multiPickupV1===true,shieldV1:config.shieldV1===true,rankPickupV1:config.rankPickupV1===true&&!config.career&&!config.event&&!config.ranked,clawChargesV1:config.clawChargesV1===true,roadReturnV1:config.roadReturnV1===true};
   for(const m of config.members)onlineSession.members[m.slot]=m;
   onlineSession.r16Reserved=onlineSession.members.slice();onlineSession.grid=onlineSession.members.slice();onlineSession.gridSlots=config.gridSlots;
   // The page is born on Colazione Turbo and would take it for ready: here nobody has put its objects on the table yet (knife, ramp).
@@ -150,9 +150,10 @@ window.__TTRServer=Object.freeze({
    row.flags=c.flags.slice();row.lapGateBlocked=!!c.lapGateBlocked;row.progress=K.racePosition(c);row.se=c.shortcutEntered||0;row.sc=c.shortcutCompleted||0;
    row.sf=c.shortcutFailed||0;row.oh=c.oilHits||0;row.lt=(c.r16LapCrossings||[]).slice(0,c.lapsCompleted);palcoRow(row,c);row.cottonJumps=c.cottonJumps||0;if(race.extraPilot||race.gardenPilot){row.gb=c.gardenBranch||null;row.gc=c.gardenCandidate?.id||null;row.gf=c.gardenFall||0;row.gfl=!!c.gardenFallLatched;row.gfh=c.gardenFallStartHeight||0;row.gsb=c.gardenShardBump||0;row.gg=c.gardenGrip??1;row.gs=c.gardenSpeed??1;row.gmat=c.gardenSurface||null;row.srl=isSeason()?+(c.seasonRenderLift??DR.renderRampPose(c).hop).toFixed(3):0;row.r11b={gb:c.gardenBranch||null,gc:c.gardenCandidate?.id||null,gate:!!c.gardenCandidate?.gate,gf:c.gardenFall||0,gfl:!!c.gardenFallLatched,gfh:c.gardenFallStartHeight||0,gsb:c.gardenShardBump||0,hop:c.seasonTextureHop||0,cable:c.sofaCableBump||0,off:!!c.offtrack,sofa:c.sofaBranch?{t:c.sofaBranch.t}:null,market:c.marketState||null,season:c.seasonBranch?{id:c.seasonBranch.s.id,t:c.seasonBranch.t}:null,candidate:c.seasonCandidate?{id:c.seasonCandidate.s.id,t:c.seasonCandidate.t}:null};}}
   return s;},
- diagnostics(){return {drivingLab:race.drivingV2?'rc22-overdrive':'legacy',curbEscapeV1:race.curbEscapeV1===true,sofaR19V1:race.sofaR19V1===true,elimination:race.r40Network?race.elim.events.slice():undefined,palco3d:{versione:${VERSION},conti:race.regole3d?.conti??null,mossa:race.regole3d?.mossa??null,bathFoamPilot:race.bathFoamPilot},recoveries:race.recoveryHistory||[],
+ diagnostics(){return {startGrid:race.startGridInfo??null,drivingLab:race.drivingV2?'rc22-overdrive':'legacy',curbEscapeV1:race.curbEscapeV1===true,sofaR19V1:race.sofaR19V1===true,elimination:race.r40Network?race.elim.events.slice():undefined,palco3d:{versione:${VERSION},conti:race.regole3d?.conti??null,mossa:race.regole3d?.mossa??null,bathFoamPilot:race.bathFoamPilot},recoveries:race.recoveryHistory||[],
   recoveriesDropped:race.recoveryHistoryDropped||0,bridgeEvents:race.bridgeEvents||[],bridgeEventsDropped:race.bridgeEventsDropped||0,
   pickupEvents:race.pickupEvents||[],deskPickupCoverage:deskPickupCoverage(),deskApproach:race.deskApproach||null,finishGateEvents:race.finishGateEvents||[]};},
+ initialGrid(){if(!race.balanceV1||!race.startGridInfo)return null;return {track:race.trackId,info:race.startGridInfo,cars:race.cars.map(c=>({slot:c.gridSlot,x:c.x,y:c.y,a:c.a,p:c.p}))};},
  footprints(){return race.cars.map(c=>({id:c.id,model:c.profile.id,width:c.width,length:c.length}));},
  results(){return race.cars.map(c=>({id:c.id,done:c.done,finishTime:c.finishTime??null,laps:c.lapsCompleted,p:c.p,flags:c.flags.slice(),
   lt:(c.r16LapCrossings||[]).slice(0,c.lapsCompleted)}));}
@@ -167,7 +168,7 @@ const QUIET=`{const no=()=>{},mute={sfx:()=>true,music:no,stopMusic:no,syncEngin
  window.TTRSound=new Proxy(mute,{get:(o,k)=>k in o?o[k]:no});window.TTRBoxVisuals={render:no};}`;
 
 function edited(file){
- const name=path.basename(file),p=patcher(name,read(file,'r19'));
+ const name=path.basename(file),p=patcher(name,read(file,'r20'));
  for(const [a,b] of EDITS[name]||[])p.change(a,b);
  let text=p.text();
  if(name===CORE){const at=text.split(START);if(at.length!==2)throw Error('Palco adapter: the core does not end as expected');text=at[0]+HOST+'})();';}
@@ -175,7 +176,7 @@ function edited(file){
 }
 // Every script of the page up to the race, in the order of the page. What follows is menus and accounts.
 function loadScripts(){
- const page=read('index.html','r19'),all=[...page.matchAll(/<script src="(js\/[^"?]+)/g)].map(m=>m[1]),end=all.indexOf('js/'+CORE);
+ const page=read('index.html','r20'),all=[...page.matchAll(/<script src="(js\/[^"?]+)/g)].map(m=>m[1]),end=all.indexOf('js/'+CORE);
  if(all[0]!=='js/steady-math.js'||end<0)throw Error('Unexpected page');
  const said=(code,filename)=>new vm.Script(code,{filename});
  return [edited(all[0]),said(NAMES,'names'),said(CAMERA,'camera'),...all.slice(1,end).map(edited),said(QUIET,'quiet'),edited(all[end])];
@@ -188,7 +189,7 @@ function makeFactory(scripts=loadScripts()){
   if(first.track!==config.track||first.carCount!==config.capacity)throw Error('Wrong grid');
   return {palco3d:VERSION,labProbe:(kind,slot)=>api.labProbe(kind,slot),loaded:()=>api.loaded(),input:(s,c)=>api.input(s,c),item:(s,e)=>api.item(s,e),leave:s=>api.leave(s),suspend:s=>api.suspend(s),
    resume:s=>api.resume(s),step:n=>{if(!Number.isInteger(n)||n<0||n>10000)throw Error('Invalid step count');return api.step(n);},
-   snapshotState:()=>api.state(),state:()=>plain(api.state()),diagnostics:()=>plain(api.diagnostics()),footprints:()=>plain(api.footprints()),
+   snapshotState:()=>api.state(),state:()=>plain(api.state()),diagnostics:()=>plain(api.diagnostics()),footprints:()=>plain(api.footprints()),initialGrid:()=>plain(api.initialGrid()),
    results:()=>plain(api.results()),careerResult:()=>null,trialResult:()=>null,trialState:()=>{throw Error('Not a trial');}};
  };
 }

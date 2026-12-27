@@ -45,9 +45,9 @@
         10,
         9,
         3,
-        7
+        6
       ],
-      "statsStatus": "land_design_proposal_not_active",
+      "statsStatus": "proposal_not_active",
       "statsDomain": "land",
       "physicsProposal": {
         "revision": "FIS05-R45-design-only",
@@ -58,8 +58,8 @@
           "mass": 0.86,
           "gripFactor": 1.07,
           "impactFactor": 0.89,
-          "stabilityFactor": 1.0,
-          "brakeFactor": 1.018
+          "stabilityFactor": 0.935,
+          "brakeFactor": 1.006
         },
         "runtimeProfile": false,
         "requiresPlaytest": true
@@ -212,19 +212,19 @@
       },
       "stats": [
         7,
-        9,
+        8,
         9,
         9,
         5,
         6
       ],
-      "statsStatus": "land_design_proposal_not_active",
+      "statsStatus": "proposal_not_active",
       "statsDomain": "land",
       "physicsProposal": {
         "revision": "FIS05-R45-design-only",
         "calibrated": {
           "max": 313.2,
-          "acc": 227.88,
+          "acc": 219.24,
           "turn": 2.86,
           "mass": 0.97,
           "gripFactor": 1.07,
@@ -529,24 +529,24 @@
       "stats": [
         5,
         6,
+        6,
         7,
         7,
-        7,
-        8
+        9
       ],
-      "statsStatus": "land_design_proposal_not_active",
+      "statsStatus": "proposal_not_active",
       "statsDomain": "land",
       "physicsProposal": {
         "revision": "FIS05-R45-design-only",
         "calibrated": {
-          "max": 303.6,
+          "max": 303.59999999999997,
           "acc": 201.96,
-          "turn": 2.65,
+          "turn": 2.545,
           "mass": 1.2,
           "gripFactor": 1.0,
           "impactFactor": 1.11,
-          "stabilityFactor": 1.065,
-          "brakeFactor": 0.994
+          "stabilityFactor": 1.13,
+          "brakeFactor": 1.006
         },
         "runtimeProfile": false,
         "requiresPlaytest": true
@@ -672,20 +672,20 @@
         10,
         8,
         5,
-        8,
+        7,
         6,
         6
       ],
-      "statsStatus": "land_design_proposal_not_active",
+      "statsStatus": "proposal_not_active",
       "statsDomain": "land",
       "physicsProposal": {
         "revision": "FIS05-R45-design-only",
         "calibrated": {
-          "max": 327.6,
+          "max": 327.59999999999997,
           "acc": 219.24,
           "turn": 2.44,
           "mass": 1.14,
-          "gripFactor": 1.035,
+          "gripFactor": 1.0,
           "impactFactor": 1.055,
           "stabilityFactor": 0.935,
           "brakeFactor": 0.979
@@ -733,19 +733,19 @@
       },
       "stats": [
         9,
-        8,
+        7,
         8,
         8,
         5,
         6
       ],
-      "statsStatus": "land_design_proposal_not_active",
+      "statsStatus": "proposal_not_active",
       "statsDomain": "land",
       "physicsProposal": {
         "revision": "FIS05-R45-design-only",
         "calibrated": {
           "max": 322.8,
-          "acc": 219.24,
+          "acc": 210.60000000000002,
           "turn": 2.755,
           "mass": 1.02,
           "gripFactor": 1.035,
@@ -897,26 +897,26 @@
         "notRuntimeArt": true
       },
       "stats": [
-        6,
-        6,
+        5,
         6,
         7,
         7,
+        6,
         8
       ],
-      "statsStatus": "land_design_proposal_not_active",
+      "statsStatus": "proposal_not_active",
       "statsDomain": "land",
       "physicsProposal": {
         "revision": "FIS05-R45-design-only",
         "calibrated": {
-          "max": 308.4,
+          "max": 303.59999999999997,
           "acc": 201.96,
-          "turn": 2.545,
+          "turn": 2.65,
           "mass": 1.08,
           "gripFactor": 1.0,
-          "impactFactor": 1.11,
+          "impactFactor": 1.055,
           "stabilityFactor": 1.065,
-          "brakeFactor": 0.994
+          "brakeFactor": 1.0030000000000001
         },
         "runtimeProfile": false,
         "requiresPlaytest": true
@@ -960,19 +960,19 @@
       "stats": [
         4,
         5,
-        4,
+        3,
         6,
         10,
         6
       ],
-      "statsStatus": "land_design_proposal_not_active",
+      "statsStatus": "proposal_not_active",
       "statsDomain": "land",
       "physicsProposal": {
         "revision": "FIS05-R45-design-only",
         "calibrated": {
           "max": 300.0,
-          "acc": 193.32,
-          "turn": 2.335,
+          "acc": 193.32000000000002,
+          "turn": 2.28,
           "mass": 1.55,
           "gripFactor": 0.965,
           "impactFactor": 1.275,

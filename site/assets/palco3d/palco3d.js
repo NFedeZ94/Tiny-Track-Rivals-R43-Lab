@@ -6526,7 +6526,7 @@ A,N>.004?Tr.compose(ea.set(P.x,P.y+N*.5,P.z),Jn.identity(),is.set(N,N*.86,N)):ta
 for(let A of W.cars){if(M(A),A.deriva>.16&&A.speed>95&&!A.aria&&!A.cade&&te>0)for(A.fuma=(A.fuma||0)+te*(14+26*Ce(A.deriva,0,.7));A.fuma>1;){A.fuma--;
 let P=Math.random()>.5?.2:-.2,I=A.rx-Math.cos(A.ra)*.4-Math.sin(A.ra)*P,N=A.rz-Math.sin(A.ra)*.4+Math.cos(A.ra)*P;f(I,A.rh+.05,N,A.vxu*.22+(Math.random()-
 .5),A.vzu*.22+(Math.random()-.5),.13+.16*Ce(A.deriva,0,.8),.5)}if(A.turbo>0&&he<8){let P=1+.25*Math.sin(de*61+A.id),I=me(Math.min(1,A.turbo*5));
-const effect=A.c?.r45Effects?.trail,custom=effect?.color||(A===W.cars[W.io]?globalThis.TTRR29Core?.trailColor(globalThis.TTRR29?.trailId?.(),null):null),hex=(v,f)=>typeof v==="string"&&/^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/i.test(v)?v.slice(0,7):f,outer=hex(custom,"#72e7ff"),inner=hex(effect?.secondary,custom?outer:"#d4f7ff");
+const effect=A.c?.r45Effects?.trail,custom=effect?.color||(A===W.cars[W.io]?globalThis.TTRR29Core?.trailColor(globalThis.TTRR29?.trailId?.(),null):null),hex=(v,f)=>typeof v==="string"&&/^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/i.test(v)?v.slice(0,7):f,outer=hex(custom,"#21cfff"),inner=hex(effect?.secondary,custom?outer:"#c8faff");
 for(let N of[
 .13,-.13]){let w=A.rx-Math.cos(A.ra)*A.lungo*.48-Math.sin(A.ra)*N,G=A.rz-Math.sin(A.ra)*A.lungo*.48+Math.cos(A.ra)*N;Jn.setFromEuler(ec.set(0,-A.ra,A.
 bec||0)),_.setMatrixAt(he*2+(N>0?0:1),Tr.compose(ea.set(w,A.rh+.2,G),Jn,is.set(.95*P*I,1.15,1.15))),S.setMatrixAt(he*2+(N>0?0:1),Tr.compose(ea,Jn,is.set(

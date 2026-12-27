@@ -1,15 +1,19 @@
 'use strict';
-// Versioned source selection for server-side replay. Historical proof code is
-// pinned to RC33 via small changed-source overlays and a complete hash manifest.
+// Historic manifests certify exact source; identical frozen files are reused only on hash match.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const SITE=path.join(__dirname,'../site'),FROZEN=path.join(__dirname,'replay-rc33'),M=require('./replay-rc33/manifest.json');
+const SITE=path.join(__dirname,'../site'),R19=path.join(__dirname,'replay-r19'),ARCHIVE={rc33:'rc33',r11:'rc34',r19:'r19'};
+const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 function read(name,revision='rc33'){
- if(revision==='r19')return fs.readFileSync(path.join(SITE,name),'utf8');
- if(revision==='r11'){const m=require('./replay-rc34/manifest.json'),hash=m.sha256[name],f=path.join(__dirname,'replay-rc34',name);if(!hash)throw Error('Unexpected RC34 replay source: '+name);const bytes=fs.readFileSync(fs.existsSync(f)?f:path.join(SITE,name));if(crypto.createHash('sha256').update(bytes).digest('hex')!==hash)throw Error('RC34 replay source drift: '+name);return bytes.toString('utf8');}
- if(revision!=='rc33')throw Error('Unsupported replay revision: '+revision);
- const hash=M.sha256[name];if(!hash)throw Error('Unexpected legacy replay source: '+name);
- const chosen=path.join(FROZEN,name),bytes=fs.readFileSync(fs.existsSync(chosen)?chosen:path.join(SITE,name));
- if(crypto.createHash('sha256').update(bytes).digest('hex')!==hash)throw Error('Legacy replay source drift: '+name);
- return bytes.toString('utf8');
+ if(revision==='r20')return fs.readFileSync(path.join(SITE,name),'utf8');
+ const dir=ARCHIVE[revision];if(!dir)throw Error('Unsupported replay revision: '+revision);
+ const root=path.join(__dirname,'replay-'+dir),m=require('./replay-'+dir+'/manifest.json'),hash=m.sha256[name];
+ if(!hash)throw Error('Unexpected '+revision+' replay source: '+name);
+ const overlay=path.join(root,name),live=path.join(SITE,name);
+ if(fs.existsSync(overlay)){const bytes=fs.readFileSync(overlay);if(sha(bytes)!==hash)throw Error(revision+' replay source drift: '+name);return bytes.toString('utf8');}
+ const bytes=fs.readFileSync(live);if(sha(bytes)===hash)return bytes.toString('utf8');
+ if(revision!=='r19'&&['js/01-core.js','js/70e-pilota-3d.js','js/03-vehicle-art.js','js/04-assets.js','js/05-audio.js','js/07b-race-powerups-logic.js'].includes(name)){
+  const frozen=fs.readFileSync(path.join(R19,name));if(sha(frozen)===hash)return frozen.toString('utf8');
+ }
+ throw Error(revision+' replay source drift: '+name);
 }
 module.exports={read};

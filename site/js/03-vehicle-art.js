@@ -104,7 +104,7 @@
    ctx.translate(0,-jump);
    (models[car.profile.shape]||hatch)(ctx,p);
    if(car.boost>0&&!mini){
-      const flicker=Math.sin(clock*18)*4;poly(ctx,[[-7,40],[-11,52+flicker],[-2,46]],'#8ef4ff');poly(ctx,[[7,40],[11,52+flicker],[2,46]],'#63d7ff');
+      const flicker=Math.sin(clock*18)*4;poly(ctx,[[-7,40],[-11,52+flicker],[-2,46]],'#c8faff');poly(ctx,[[7,40],[11,52+flicker],[2,46]],'#21cfff');
    }
    ctx.restore();
  }
