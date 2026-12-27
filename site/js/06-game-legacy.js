@@ -1410,7 +1410,7 @@ function initRaceR39Base(mode,scene=null){
  lastRaceSettings={num,pr,aiFactor,auto};
  racedCircuit=true;
  onlineFinishDeadline=0;race={mode,trackId:circuitId,trackIndex:isSeason()?8+Season.ids.indexOf(circuitId):isSofa()?7:isMarket()?6:isGarden()?5:isGarage()?4:isBath()?3:isDesk()?2:isBox()?1:0,cars:[],player:null,pickups:[],oils:[],effects:[],time:0,countdown:3,paused:false,auto,aiFactor,finished:false,pauseOverlay:false,collisionCount:0,lastImpactSound:-10,careerStats:{pickups:0,turbos:0,oils:0,claws:0},careerRecorded:false,careerBoss:mode==='career'&&window.TTRCareer?.getEvent()?.boss===true};
- race.sofaR19V1=isSofa()&&(scene===TTR_CAREER_R19_SCENE||scene===TTR_TRIAL_R19_SCENE||requestedMode==='online'&&onlineSession?.sofaR19V1===true||!window.TTR_PAGELESS&&['race','elimination'].includes(requestedMode)&&!r28Cup);
+ race.sofaR19V1=isSofa()&&(scene===TTR_CAREER_R19_SCENE||scene===TTR_TRIAL_R19_SCENE||requestedMode==='online'&&onlineSession?.sofaR19V1===true||!window.TTR_PAGELESS&&['race','elimination'].includes(requestedMode));
  if(scene3D&&!((r11Career||r11Trial)&&isBath())){
   if(window.TTR_PAGELESS){race.regole3d=window.TTRRegole3D.crea(race,props);if(!race.regole3d)throw Error('Missing 3D race rules');milkCerealSpills.length=0;}
   else ttrPalcoAttach(race,requestedMode);
@@ -1420,7 +1420,8 @@ function initRaceR39Base(mode,scene=null){
  if(r11Trial){race.scene3d=TTR_PALCO_SCENE;race.trialScene=scene;if(isBath()){race.bathCottonHops=true;window.TTRBathFoamPilot.create(race);}}
  if(r11Career){race.scene3d=TTR_PALCO_SCENE;race.careerScene=scene;if(isBath()){race.bathCottonHops=true;window.TTRBathFoamPilot.create(race);}}
  // Bagno R5 uses original route; only an optional local race foam gate.
- if(ttrBathVisualWanted(requestedMode)&&ttrPalcoUsable(requestedMode)&&window.TTRPalco3D?.pronto(race)){race.bathVisual3d=true;race.palco3d=true;race.traccia3d=[];race.intro3d=PALCO_INTRO;if(['race','elimination'].includes(requestedMode)){race.bathCottonHops=true;window.TTRBathFoamPilot.create(race);}}
+ if(ttrBathVisualWanted(requestedMode)&&['race','elimination'].includes(requestedMode)&&ttrPalcoPreparedTrack===selectedTrackId){race.bathCottonHops=true;window.TTRBathFoamPilot.create(race);}
+ if(ttrBathVisualWanted(requestedMode)&&ttrPalcoUsable(requestedMode)&&window.TTRPalco3D?.pronto(race)){race.bathVisual3d=true;race.palco3d=true;race.traccia3d=[];race.intro3d=PALCO_INTRO;}
 
  // Time-trial records and ghosts are local to the actual physical scene, never the requested preview.
  if(mode==='trial')window.TTRModeTrial.setTrack(circuitId,scene3D,fixedScene,r11Trial?(scene===TTR_TRIAL_R19_SCENE?'r19-local-v1':'r11-local-v1'):null);
