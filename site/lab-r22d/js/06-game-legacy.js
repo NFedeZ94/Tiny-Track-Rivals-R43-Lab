@@ -169,7 +169,7 @@ function onlineSend(obj){obj.ruleset='R45-DRIVING-C6';const socket=onlineSocket;
   const cloud=window.TTRR31Cloud.create({url:window.TTR_R31_CONFIG?.url,store:localStorage});const pending=onlineOutstanding===obj;
   cloud.call('race/ticket').then(v=>{if(socket!==onlineSocket||socket.readyState!==WebSocket.OPEN||(pending&&onlineOutstanding!==obj))return;if(!/^[A-Za-z0-9_-]{43}$/.test(v?.ticket))throw Error('Ticket non valido');const {name,...request}=obj;socket.send(JSON.stringify({...request,ticket:v.ticket}));}).catch(e=>{if(socket!==onlineSocket)return;onlineClearAttempt();onlineLobbyPending=false;onlineJoinRequest=null;onlineRefreshRoom();onlineStatus(e.message||'Account online richiesto.');});return;
  }socket.send(JSON.stringify(obj));}
-function onlineCloseConnection(){
+function onlineCloseConnection(){window.TTRPalco3D?.cancelPrecache?.();
  r40Feature=false;r40RankFeature=false;r40Clear();
  r35Feature=false;r35Event=null;r35EventSlot=null;r38Rewards=false;r38Busy=false;r38Generation++;r38Reward=null;
  r34Ranked?.reset();r34Match=null;r34Rating=null;
@@ -358,7 +358,7 @@ function onlineOnMessage(d){if(['joined','resumed'].includes(d.type))r45ApplyOwn
   const arr=Array(d.capacity).fill(null);
   for(const m of d.members)arr[m.slot]=m;
   if(d.overview&&onlineSession.sharedOverviewV1&&!onlineSession.allLoaded)sharedOverviewState(d.overview);
-  onlineSession.members=arr;onlineSession.organizer=!!arr[onlineSession.slot]?.host;if(d.track&&ONLINE_TRACKS.includes(d.track))$('onlineTrack').value=d.track;
+  onlineSession.members=arr;onlineSession.organizer=!!arr[onlineSession.slot]?.host;if(d.track&&ONLINE_TRACKS.includes(d.track)){$('onlineTrack').value=d.track;if(!d.started&&ttrWarmAllowed()&&palcoCan())void palcoLoad().then(P=>{if(onlineSession&&!onlineSession.started&&!race&&$('onlineTrack').value===d.track&&ttrWarmAllowed())void P.precacheScene?.(d.track);}).catch(()=>{});}
   onlineRefreshRoom();return;
  }
  if(d.type==='player_left'&&onlineSession){
@@ -2227,7 +2227,7 @@ function cancelGarageLoad(){SND.fadeMusic?.(1);garageLoadToken++;garageWarmToken
 function garagePaint(){return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));}
 function prefetchGaragePacks(pack){
  const a=window.TTRAssets;if(!a||race||$('garageScreen').hidden||garagePendingPack!==null)return;
- const ids=garagePackIds(pack);if(a.isGarageReady(ids))return;
+ const ids=garagePackIds(pack);a.retainLowGarageAtlases?.(garageKeep(pack));if(!ttrWarmAllowed()||a.isGarageReady(ids))return;
  // Sequential, current pack only. Race preparation invalidates the loader epoch.
  void a.ensureGaragePack(ids,undefined,garageKeep(pack)).catch(()=>{});
 }
@@ -2239,7 +2239,7 @@ async function loadGarageModel(index,enter=false){
  const assets=window.TTRAssets,id=profiles[index]?.id,overlay=$('ttrGarageLoading');if(!id||!overlay||!assets)return;
  if(!enter&&$('garageScreen').hidden)return;if(enter&&$('screen').hidden)return;
  const pack=garagePackOf(index),ids=[id],token=++garageLoadToken;garageWarmToken++;garagePendingPack=pack;
- const oldId=enter?null:profiles[garagePreview]?.id,copy=garageLoadCopy[I18N.getLang()]||garageLoadCopy.it,status=$('ttrGaragePackStatus');
+ const oldId=enter?null:profiles[garagePreview]?.id;assets.retainLowGarageAtlases?.([...garageKeep(pack),oldId].filter(Boolean));const copy=garageLoadCopy[I18N.getLang()]||garageLoadCopy.it,status=$('ttrGaragePackStatus');
  const current=()=>token===garageLoadToken&&(enter?!$('screen').hidden||!$('garageScreen').hidden:!$('garageScreen').hidden);
  const commit=()=>{if(!current()||!assets.isGarageReady(ids))return false;if(enter){SND.music('garage');SND.fadeMusic?.(1);$('screen').hidden=true;$('screen').style.display='none';$('garageScreen').hidden=false;}assets.upgradeShowroom?.(id);garagePendingPack=null;status.textContent='';garagePreview=index;garageRotationOrigin=clock;refreshGarage();ping(enter?650:640,.08,.09);return true;};
  if(!enter&&assets.isGarageReady(ids)){if(commit()){overlay.hidden=true;prefetchGaragePacks(pack);}return;}
@@ -2260,18 +2260,26 @@ async function loadGarageModel(index,enter=false){
    if(!commit())return;await garagePaint();if(token!==garageLoadToken)return;overlay.hidden=true;prefetchGaragePacks(pack);
  }catch(err){if(!current())return;SND.fadeMusic?.(1);garagePendingPack=null;overlay.dataset.failed='true';$('ttrGarageLoadingStatus').textContent=assetCopy()[1];retry.hidden=false;retry.onclick=()=>loadGarageModel(index,enter);}
 }
+function ttrWarmAllowed(){
+ if(window.TTR_PAGELESS||document.hidden||navigator.onLine===false||navigator.connection?.saveData||['slow-2g','2g'].includes(navigator.connection?.effectiveType))return false;
+ try{if(parent!==window&&parent.TTRR33Offline?.preloadAllowed)return parent.TTRR33Offline.preloadAllowed();return localStorage.getItem('ttr_smart_preload_v1')!=='off';}catch(_){return true;}
+}
 let r17GarageWarm=null;
+
 function warmGarageFromMenu(startup=false){
  const id=profiles[selectedCar]?.id,a=window.TTRAssets;
- if(!id||!a||race||(!startup&&$('screen').hidden)||!$('garageScreen').hidden||!$('loadingTrack').hidden)return;
+ if(!id||!a||race||(!startup&&$('screen').hidden)||!$('garageScreen').hidden||!$('loadingTrack').hidden)return Promise.resolve(false);
  SND.preloadStartup?.();
- const pack=garagePackOf(selectedCar),ids=[id,...garagePackIds(pack).filter(m=>m!==id)];
- void a.warmAllShowroom?.(id);
- if(a.isGarageReady(ids)){a.trimGarageAtlases(garageKeep(pack));return;}
- // Do not wait for the whole legacy asset queue. Reuse existing pending loads.
- const key=ids.join(',');if(r17GarageWarm?.key===key)return r17GarageWarm.promise;
- const job={key,promise:null};r17GarageWarm=job;
- job.promise=a.ensureGaragePack(ids,undefined,garageKeep(pack)).catch(()=>false).finally(()=>{if(r17GarageWarm===job)r17GarageWarm=null;});return job.promise;
+ // The selected menu poster is the only critical image. Low-res rotations of this
+ // car alone are optional; the remaining atlas files stay on disk, not decoded RAM.
+ if(r17GarageWarm?.key===id)return r17GarageWarm.promise;
+ const job={key:id,promise:null};r17GarageWarm=job;
+ job.promise=Promise.resolve(a.ensureMenuPoster(id)).catch(()=>false).finally(()=>{if(r17GarageWarm===job)r17GarageWarm=null;});
+ if(ttrWarmAllowed()){
+  a.retainLowGarageAtlases([id]);
+  if(!a.isGarageReady([id]))a.requestTurntable(id);
+ }
+ return job.promise;
 }
 function showGarage(){return loadGarageModel(selectedCar,true);}
 window.TTRVehicleDesignStats=Object.freeze({"scatto":[6,7,7,7,5,7],"tuono":[7,8,5,6,8,6],"polvere":[6,7,8,8,6,7],"lampo":[8,7,8,7,4,5],"aero":[9,8,7,8,4,5],"enduro":[8,7,9,9,3,6],"brezza":[7,8,10,8,2,5],"volt":[9,10,6,7,4,5],"roccia":[6,6,5,7,9,9],"martello":[6,7,5,6,10,7],"turbovan":[6,7,6,7,8,7],"titan":[5,6,6,9,9,8],"hotflash":[8,10,5,5,7,5],"metrocab":[6,7,7,7,6,7],"interceptor":[7,8,7,7,8,6],"retrosprint":[7,6,8,8,5,6],"apex":[10,9,10,9,2,3],"tempesta":[8,9,9,7,5,5],"neon":[10,10,4,5,3,3],"behemoth":[5,6,3,5,10,10]});
@@ -2403,7 +2411,7 @@ TTRStartupEngineSound.preload='auto';TTRStartupEngineSound.playsInline=true;
 
 function startMenuMusic(){if(window.TTRR44Embedded?.enabled)return;SND.fadeMusic?.(1);SND.music('menu');}
 function stopMenuMusic(){SND.stopMusic();}
-function bootLegacy(){I18N.apply();$('loadbar').style.width='100%';$('enterGame').hidden=false;const copy=$('splashLoadingCopy');if(copy)copy.hidden=true;
+function bootLegacy(){I18N.apply();void warmGarageFromMenu(true);$('loadbar').style.width='100%';$('enterGame').hidden=false;const copy=$('splashLoadingCopy');if(copy)copy.hidden=true;
  $('enterGame').addEventListener('click',()=>{
    // Safari/iOS only permits a new AudioContext to start after an actual user tap.
    // Keep the original splash visible while the ignition plays; do not overlap menu music.
@@ -2459,7 +2467,7 @@ function boot(){
   Promise.resolve(unlock).catch(()=>{});
   return allow&&play?{media,play}:null;
  };
- window.TTRIntroR17.init({splash:$('splash'),button:$('enterGame'),preload:()=>warmGarageFromMenu(true),onTap:startAudio,onCancel:()=>{try{media.pause();media.currentTime=0;}catch(_){} stopMenuMusic();$('screen').hidden=true;$('screen').style.display='none';$('languageScreen').hidden=true;},onFinish:()=>{
+ window.TTRIntroR17.init({splash:$('splash'),button:$('enterGame'),preload:()=>warmGarageFromMenu(true),loadingLabel:()=>assetCopy()[0],onTap:startAudio,onCancel:()=>{try{media.pause();media.currentTime=0;}catch(_){} stopMenuMusic();$('screen').hidden=true;$('screen').style.display='none';$('languageScreen').hidden=true;},onFinish:()=>{
   try{media.pause();media.currentTime=0;}catch(_){}
   if(I18N.hasSaved())mainMenu();else showLanguage();
  }});
@@ -2819,10 +2827,10 @@ function palcoAsk(d){
 function palcoFetch(src,ready){return new Promise((resolve,reject)=>{const s=document.createElement('script'),limit=setTimeout(()=>no('timeout'),20000);
  const no=why=>{clearTimeout(limit);s.remove();reject(Error(src+': '+why));};s.src=src;s.onload=()=>{clearTimeout(limit);resolve(ready());};
  s.onerror=()=>no('error');document.head.append(s);});}
-const palcoLoad=()=>palcoScript??=palcoFetch('../assets/palco3d/palco3d.js?v=rc35-r19-fixes-qa',()=>window.TTRPalco3D).catch(e=>{palcoScript=null;throw e;});
+const palcoLoad=()=>palcoScript??=palcoFetch('../assets/palco3d/palco3d.js?v=rc35-art-r6',()=>window.TTRPalco3D).catch(e=>{palcoScript=null;throw e;});
 // Everything the race needs before the start. False: this phone draws the same race in 2D, on the same map.
 async function palcoPrepare(mode,models,step){
- palcoReady=false;if(!palcoWanted(mode)){window.TTRPalco3D?.smonta();return false;}
+ palcoReady=false;if(!palcoWanted(mode)){window.TTRPalco3D?.cancelPrecache?.();window.TTRPalco3D?.smonta();return false;}
  // Only one stage at a time in the memory of the phone: the one of the page behind goes away.
  try{parent!==window&&parent.TTRPalco3D?.smonta();}catch(_){}
  if(onlineSession.trackId==='desk-drift')palcoDesk2D??=palcoFetch('../js/16d-desk-drift-s31-2d.js?v=r45crc11',()=>true).catch(()=>{palcoDesk2D=null;});

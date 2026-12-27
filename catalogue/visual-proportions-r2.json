@@ -7,7 +7,7 @@
       90
     ]
   },
-  "review": "2026-12-25 R2",
+  "review": "2026-12-27 R3 proportions approved by Federico; RC35 candidate; visual only",
   "physicsChange": false,
   "entries": {
     "scatto": {
@@ -487,14 +487,14 @@
     },
     "behemoth": {
       "displayName": "Mini Behemoth",
-      "variant": "B",
+      "variant": "Federico R3",
       "cataloguePrevious": [
-        147.013,
-        148.329
-      ],
-      "target": [
         132,
         136
+      ],
+      "target": [
+        140,
+        144
       ],
       "active": true,
       "exactPreviousActive": [
@@ -502,12 +502,12 @@
         148.32937979723502
       ],
       "scale2D": [
-        0.9158371026910451,
-        0.9443847212972114
+        0.9713423816420175,
+        0.9999367637264591
       ],
       "scale3D_XZ": [
-        0.9392528236316247,
-        0.9799851427358591
+        0.9961772371850565,
+        1.0376313276026743
       ]
     },
     "bottone": {
@@ -564,13 +564,13 @@
     },
     "scheggia": {
       "displayName": "Pugno R",
-      "variant": "E",
+      "variant": "Federico R3",
       "cataloguePrevious": [
-        89,
-        71.4
+        91,
+        83
       ],
       "target": [
-        91,
+        95,
         83
       ],
       "active": false
@@ -603,40 +603,40 @@
     },
     "future-fiamma-x": {
       "displayName": "Fiamma X",
-      "variant": "A",
+      "variant": "Federico R3",
       "cataloguePrevious": [
         106,
         109
       ],
       "target": [
-        106,
-        109
+        102,
+        105
       ],
       "active": false
     },
     "future-cava-max": {
       "displayName": "Cava Max",
-      "variant": "A",
+      "variant": "Federico R3",
       "cataloguePrevious": [
         134,
         132
       ],
       "target": [
-        134,
-        132
+        136,
+        134
       ],
       "active": false
     },
     "future-campanella": {
       "displayName": "Campanella R2",
-      "variant": "B",
+      "variant": "Federico R3",
       "cataloguePrevious": [
-        150,
-        108
-      ],
-      "target": [
         141,
         99
+      ],
+      "target": [
+        150,
+        95
       ],
       "active": false
     },

@@ -28,21 +28,30 @@ const pending=new Map(),queue=[];let active=0;
 const MAX_PARALLEL=4, TIMEOUT=15000;
 const assetUrl=name=>{const target=inlineAssets[name]||'assets/'+name+((name.includes('_concept_')||name.includes('_menu_clean'))?'.jpg':'.png');const revised=/^assets\/(?:garage-r15k\/|showroom-r15i\/|images\/[a-z0-9]+_turntable(?:_compact)?\.webp$)/.test(target);return target+(revised?'?v=dot-b192':name.startsWith('behemoth')?'?v=0.13.6.157':'?v=0.13.6.120');};
 function pump(){while(active<MAX_PARALLEL&&queue.length){const job=queue.shift();active++;run(job).finally(()=>{active--;pending.delete(job.name);job.resolve(status[job.name]==='ready');pump();});}}
-async function run(job){const {name}=job;for(let attempt=0;attempt<2;attempt++){
+async function run(job){const {name}=job;for(let attempt=0;attempt<2&&!job.cancelled;attempt++){
  status[name]='loading';const ok=await new Promise(resolve=>{const img=new Image();let settled=false;const finish=ok=>{if(settled)return;settled=true;clearTimeout(timer);img.onload=img.onerror=null;if(ok&&img.naturalWidth>0&&img.naturalHeight>0){images[name]=img;resolve(true);}else resolve(false);};
- const timer=setTimeout(()=>{finish(false);try{img.src='';}catch(_){}},TIMEOUT);
+ job.cancel=()=>{finish(false);try{img.src='';}catch(_){}};const timer=setTimeout(job.cancel,TIMEOUT);
  img.onload=()=>{if(!(name.endsWith('_turntable')||name.endsWith('_garage80'))||typeof img.decode!=='function'){finish(true);return;}Promise.resolve().then(()=>img.decode()).then(()=>finish(true),()=>finish(false));};img.onerror=()=>finish(false);img.src=assetUrl(name);});
- if(ok){status[name]='ready';return;}if(attempt===0)await new Promise(r=>setTimeout(r,300));
- }status[name]='failed';}
+ if(ok&&!job.cancelled){status[name]='ready';return;}if(attempt===0&&!job.cancelled)await new Promise(r=>setTimeout(r,300));
+ }if(job.cancelled)drop(name);else status[name]='failed';}
 function loadAsset(name,priority=false){if(status[name]==='ready')return Promise.resolve(true);const existing=pending.get(name);if(existing){if(priority){const i=queue.indexOf(existing);if(i>=0){queue.splice(i,1);queue.unshift(existing);}}return existing.promise;}
  let resolve;const promise=new Promise(r=>resolve=r),job={name,promise,resolve};pending.set(name,job);status[name]='queued';if(priority)queue.unshift(job);else queue.push(job);pump();return promise;}
+// Interrupt optional rotation sheets immediately before entering a race, not just
+// discard their late decode. Core sprites and the requested race's art are untouched.
+function cancelOptional(keep=null){
+ for(const [name,job] of pending){
+  if(!/_(?:turntable|garage80)$/.test(name)||keep&&keep.has(name.replace(/_(?:turntable|garage80)$/,'')))continue;
+  job.cancelled=true;
+  const i=queue.indexOf(job);if(i>=0){queue.splice(i,1);pending.delete(name);drop(name);job.resolve(false);}else job.cancel?.();
+ }
+}
 const modelNames=atlasNames.map(n=>n.replace(/_turntable$/,''));
 const raceNames=modelNames.flatMap(id=>[id,id+'_color1',id+'_color2',id+'_color3']);
 function groupReady(keys){return keys.every(k=>status[k]==='ready');}
 async function ensureGroup(keys,limit=45000){let timer;try{return await Promise.race([Promise.all([...keys].reverse().map(k=>loadAsset(k,true))).then(v=>v.every(Boolean)),new Promise(r=>{timer=setTimeout(()=>r(false),limit);})]);}finally{clearTimeout(timer);}}
 const ready=Promise.all([...modelNames,...names.filter(n=>!atlasNames.includes(n)&&!raceNames.includes(n))].map(n=>loadAsset(n)));
 // R15K2: preload every original showroom atlas before entry; retain all until racing.
-let showroomEpoch=0,showroomWanted=new Set(),lowEpoch=0,lowWarm=null;
+let showroomEpoch=0,showroomWanted=new Set(),lowEpoch=0,lowWarm=null,lowKeep=null;
 const highKey=id=>id+'_turntable',lowKey=id=>id+'_garage80';
 for(const id of modelNames)inlineAssets[lowKey(id)]='assets/garage-r15k/'+id+'.webp';
 const getReady=k=>status[k]==='ready'?images[k]:null;
@@ -51,21 +60,31 @@ function ensureTurntable(id){return getReady(highKey(id))||getReady(lowKey(id));
 function isGarageReady(ids=[]){return ids.length>0&&ids.every(id=>!!ensureTurntable(id));}
 function trimGarageAtlases(keep){showroomWanted=new Set(keep);for(const id of modelNames)if(!showroomWanted.has(id)&&getReady(highKey(id)))drop(highKey(id));}
 async function loadHigh(id){const k=highKey(id),ok=await loadAsset(k,true);if(!showroomWanted.has(id)){if(getReady(k))drop(k);return false;}return ok;}
-async function loadLow(id,priority=true){const epoch=lowEpoch,k=lowKey(id),ok=await loadAsset(k,priority);if(epoch!==lowEpoch){if(getReady(k))drop(k);return false;}return ok;}
+function retainLowGarageAtlases(ids){lowKeep=new Set(ids);cancelOptional(lowKeep);for(const id of modelNames)if(!lowKeep.has(id)&&getReady(lowKey(id)))drop(lowKey(id));}
+function ensureMenuPoster(id){return modelNames.includes(id)?loadAsset(id+'_presentation',true):Promise.resolve(false);}
+async function loadLow(id,priority=true){const epoch=lowEpoch,k=lowKey(id),ok=await loadAsset(k,priority);if(epoch!==lowEpoch||(lowKeep&&!lowKeep.has(id))){if(getReady(k))drop(k);return false;}return ok;}
 function upgradeShowroom(id){if(!modelNames.includes(id))return;trimGarageAtlases([id]);if(!getReady(highKey(id)))void loadHigh(id);}
 async function ensureGaragePack(ids,onProgress,retain=[]){
  const order=[...new Set(ids)].filter(id=>modelNames.includes(id));if(!order.length)return false;
  const epoch=++showroomEpoch;
  const report=()=>{if(epoch===showroomEpoch)onProgress?.(order.filter(id=>ensureTurntable(id)).length,order.length);};report();
- for(const id of order){if(epoch!==showroomEpoch)return false;if(!ensureTurntable(id)){let ok=await loadLow(id);if(epoch!==showroomEpoch)return false;if(!ok){showroomWanted.add(id);ok=await loadHigh(id);if(epoch!==showroomEpoch||!ok)return false;}}report();}
+ for(const id of order){if(epoch!==showroomEpoch||(lowKeep&&!lowKeep.has(id)))return false;if(!ensureTurntable(id)){let ok=await loadLow(id);if(epoch!==showroomEpoch||(lowKeep&&!lowKeep.has(id)))return false;if(!ok){showroomWanted.add(id);ok=await loadHigh(id);if(epoch!==showroomEpoch||!ok||(lowKeep&&!lowKeep.has(id)))return false;}}report();}
  return epoch===showroomEpoch&&isGarageReady(order);
 }
-function warmAllShowroom(first){if(lowWarm)return lowWarm;const epoch=lowEpoch;const job=(async()=>{for(const id of [...new Set([first,...modelNames])]){if(epoch!==lowEpoch)return false;if(!modelNames.includes(id)||ensureTurntable(id))continue;await loadLow(id,false);}return epoch===lowEpoch;})();lowWarm=job;job.finally(()=>{if(lowWarm===job)lowWarm=null;});return job;}
-function ensureGarageAll(id,onProgress){return ensureGaragePack([id,...modelNames],onProgress);}
+function warmAllShowroom(first){retainLowGarageAtlases(modelNames);if(lowWarm)return lowWarm;const epoch=lowEpoch;const job=(async()=>{for(const id of [...new Set([first,...modelNames])]){if(epoch!==lowEpoch)return false;if(!modelNames.includes(id)||ensureTurntable(id))continue;await loadLow(id,false);}return epoch===lowEpoch;})();lowWarm=job;job.finally(()=>{if(lowWarm===job)lowWarm=null;});return job;}
+function ensureGarageAll(id,onProgress){retainLowGarageAtlases(modelNames);return ensureGaragePack([id,...modelNames],onProgress);}
 const garageReady=()=>ensureGarageAll(modelNames[0]);
-async function ensureShowroom(id){if(!modelNames.includes(id))return false;if(ensureTurntable(id))return true;return ensureGaragePack([id]);}
-function requestTurntable(id){if(!ensureTurntable(id)&&!pending.has(lowKey(id)))void loadLow(id);}
-function releaseShowroom(){showroomEpoch++;lowEpoch++;lowWarm=null;trimGarageAtlases([]);for(const id of modelNames)if(getReady(lowKey(id)))drop(lowKey(id));}
+// Explicit previews (e.g. a newly unlocked Career reward) are not restricted to
+// the current Garage pack. Admit the requested model on demand, still bounding
+// the optional working set to a pack + current/previous preview.
+function allowShowroomDemand(id){
+ if(!modelNames.includes(id))return false;
+ if(!lowKeep?.has(id)){const ids=[...(lowKeep||[])];ids.push(id);retainLowGarageAtlases(ids.slice(-6));}
+ return true;
+}
+async function ensureShowroom(id){if(!allowShowroomDemand(id))return false;if(ensureTurntable(id))return true;return ensureGaragePack([id]);}
+function requestTurntable(id){if(allowShowroomDemand(id)&&!ensureTurntable(id)&&!pending.has(lowKey(id)))void loadLow(id);}
+function releaseShowroom(){showroomEpoch++;lowEpoch++;lowWarm=null;lowKeep=null;cancelOptional();trimGarageAtlases([]);for(const id of modelNames)if(getReady(lowKey(id)))drop(lowKey(id));}
 function showroomStats(){const keys=modelNames.flatMap(id=>[highKey(id),lowKey(id)]).filter(k=>getReady(k));return {keys,ready:modelNames.filter(id=>ensureTurntable(id)).length,total:modelNames.length,wanted:[...showroomWanted],decodedBytes:keys.reduce((n,k)=>n+images[k].naturalWidth*images[k].naturalHeight*4,0)};}
 async function ensureRaceReady(keys,onProgress){if(!keys)return ensureGroup(modelNames);releaseShowroom();
  const ordinary=keys.filter(k=>!/_color[4-7]$/.test(k));const required=[...new Set([...ordinary,...keys.map(k=>k.replace(/_color[1-7]$/,'')),...names.filter(n=>!atlasNames.includes(n)&&!raceNames.includes(n)&&!n.endsWith('_showroom'))])];
@@ -163,6 +182,6 @@ function drawVehicle(ctx,car,clock){
   ctx.restore();return true;
 }
 const seasonRainbow=['#ff6464','#ffcb59','#a2e665','#63dfff','#bd88ff'];function seasonLine(ctx,x,y,x2,y2){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke();}function seasonDot(ctx,x,y,r,fill){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);fill?ctx.fill():ctx.stroke();}function drawSeasonTrail(ctx,e,clock){const p=e.pattern,t=clock*12;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=2;for(let i=0;i<5;i++){const y=30+i*5.5+(Math.sin(t+i)*1.6),x=Math.sin(t+i*1.4)*7;ctx.globalAlpha=(1-i*.12);ctx.strokeStyle=ctx.fillStyle=i%2?e.secondary:e.color;switch(p){case 'bubbles':seasonDot(ctx,x,y,2+i*.45,false);break;case 'pixel':ctx.fillRect(x-2,y,4,4);break;case 'confetti':ctx.fillRect(x,y,2,5);break;case 'bolt':seasonLine(ctx,x-4,y,x+4,y-2);break;case 'electric':ctx.beginPath();ctx.moveTo(x-3,y-2);ctx.lineTo(x+2,y);ctx.lineTo(x-2,y+3);ctx.stroke();break;case 'cosmic':seasonDot(ctx,x,y,1.4,true);if(i%2===0)seasonLine(ctx,x-4,y,x+4,y);break;case 'gold':ctx.fillRect(x-2,y-2,4,4);seasonLine(ctx,x-4,y,x+4,y);break;case 'spark':seasonLine(ctx,x-2,y,x+2,y);seasonLine(ctx,x,y-2,x,y+2);break;case 'ice':seasonLine(ctx,x-3,y-2,x+3,y+2);seasonLine(ctx,x+3,y-2,x-3,y+2);break;case 'meteor':ctx.fillRect(x-2,y-1,4,3);seasonLine(ctx,x,y,x-5,y-5);break;case 'comet':seasonLine(ctx,x,y-5,x+2,y+2);seasonDot(ctx,x+2,y+2,1.8,true);break;case 'fire':ctx.beginPath();ctx.moveTo(x-4,y-3);ctx.lineTo(x+3,y+5);ctx.lineTo(x+4,y-3);ctx.fill();break;case 'rainbow':ctx.strokeStyle=seasonRainbow[i];seasonLine(ctx,-8,y,8,y);break;case 'aurora':seasonLine(ctx,-8,y,x+8,y+2);break;case 'vortex':ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*1.4);ctx.stroke();break;case 'smoke':seasonDot(ctx,x,y,3+i*.3,true);break;case 'comic':seasonLine(ctx,x-4,y,x+4,y);if(i%2===0)seasonLine(ctx,x,y-2,x,y+2);break;case 'music':seasonDot(ctx,x,y,1.8,true);seasonLine(ctx,x+1,y,x+1,y-5);break;case 'plasma':case 'prism':ctx.beginPath();ctx.moveTo(x,y-3);ctx.lineTo(x+4,y);ctx.lineTo(x,y+3);ctx.lineTo(x-4,y);ctx.closePath();p==='plasma'?ctx.fill():ctx.stroke();break;default:seasonLine(ctx,x-3,y,x+3,y);}}ctx.restore();}
-root.TTRAssets={drawSeasonTrail,images,status,ready,get garageReady(){return garageReady();},isGarageReady,atlasLayouts,reserveModels:ttrReserve26,ensureTurntable,requestTurntable,ensureRaceReady,ensureGarageReady,ensureGaragePack,ensureGarageAll,trimGarageAtlases,ensureShowroom,upgradeShowroom,warmAllShowroom,releaseShowroom,showroomStats,missingRace,has,draw,drawVehicle,raceVisualScale:spriteVisualScale,raceAspect,vehicleLengthRatios};
+root.TTRAssets={drawSeasonTrail,images,status,ready,get garageReady(){return garageReady();},isGarageReady,atlasLayouts,reserveModels:ttrReserve26,ensureTurntable,requestTurntable,ensureRaceReady,ensureGarageReady,ensureGaragePack,ensureGarageAll,trimGarageAtlases,retainLowGarageAtlases,ensureMenuPoster,ensureShowroom,upgradeShowroom,warmAllShowroom,releaseShowroom,showroomStats,missingRace,has,draw,drawVehicle,raceVisualScale:spriteVisualScale,raceAspect,vehicleLengthRatios};
 })(typeof window==='undefined'?globalThis:window);
 

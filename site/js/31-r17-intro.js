@@ -119,12 +119,19 @@
   function dispose(){disposed=true;media?.removeEventListener('ended',onEnded);media?.removeEventListener('error',onError);}
   return {read,dispose};
  }
- function init({splash,button,preload,onTap,onFinish,onCancel=()=>{}}){
+ function init({splash,button,preload,loadingLabel=()=> 'Loading…',onTap,onFinish,onCancel=()=>{}}){
   if(splash.dataset.introBound==='true')return;
   splash.dataset.introBound='true';
   const logo=splash.querySelector('#r17Logo'),canvas=splash.querySelector('#r17Cars'),ctx=canvas.getContext('2d');
   const orientation=root.matchMedia('(orientation: landscape)'),reduced=root.matchMedia('(prefers-reduced-motion: reduce)');
   let prepared=false,revealGeneration=0,launchClock=null;
+  let warmPromise=null,warmSettled=false,warmOk=false;
+  const status=root.document.createElement('p');status.hidden=true;status.setAttribute('role','status');
+  Object.assign(status.style,{position:'absolute',bottom:'8%',left:'10%',right:'10%',zIndex:'12',margin:'0',textAlign:'center',color:'#fff',fontSize:'clamp(12px,3vh,17px)',fontWeight:'bold',textShadow:'0 2px 3px #000'});
+  splash.append(status);
+  function startWarm(){if(!warmPromise){splash.dataset.startupPreload='pending';warmPromise=Promise.resolve().then(preload).then(ok=>{warmOk=ok===true;return warmOk;},()=>false).finally(()=>{warmSettled=true;splash.dataset.startupPreload=warmOk?'ready':'fallback';});}return warmPromise;}
+  async function waitWarm(){if(warmSettled||root.navigator?.onLine===false||root.navigator?.connection?.saveData)return;const start=root.performance.now();status.textContent=loadingLabel();status.hidden=false;splash.dataset.startupPreloadWait='true';let timer;try{await Promise.race([startWarm(),new Promise(resolve=>{timer=setTimeout(resolve,2500);})]);}finally{clearTimeout(timer);status.hidden=true;splash.dataset.startupPreloadWaitMs=String(Math.round(root.performance.now()-start));}}
+
   let phase='portrait',logoTimer=0,raf=0,fadeTimer=0,motionTimer=0,motionGeneration=0,finished=false,assetsReady=false,logoReady=false,visibleFrames=0;
   const setPhase=p=>{phase=p;splash.dataset.introPhase=p;};
   const landscape=()=>orientation.matches&&root.innerWidth>root.innerHeight;
@@ -141,12 +148,12 @@
   }));
   root.document.documentElement.classList.add('fix45-boot-active');splash.classList.add('r17');button.hidden=true;setPhase('portrait');
   function updateButton(){if(phase==='ready'&&landscape()){button.hidden=false;button.disabled=!assetsReady;}}
-  function clearMotion(){launchClock?.dispose();launchClock=null;revealGeneration++;prepared=false;splash.classList.remove('r17-menu-prepared');splash.style.removeProperty('--fix44-title-opacity');logo.style.removeProperty('opacity');logo.style.removeProperty('transform');logoReady=false;motionGeneration++;clearTimeout(motionTimer);clearTimeout(logoTimer);clearTimeout(fadeTimer);cancelAnimationFrame(raf);raf=0;splash.classList.remove('r17-landscape','r17-cars-visible','r17-running','r17-fade');button.hidden=true;button.disabled=true;if(ctx)ctx.clearRect(0,0,canvas.width,canvas.height);}
+  function clearMotion(){status.hidden=true;launchClock?.dispose();launchClock=null;revealGeneration++;prepared=false;splash.classList.remove('r17-menu-prepared');splash.style.removeProperty('--fix44-title-opacity');logo.style.removeProperty('opacity');logo.style.removeProperty('transform');logoReady=false;motionGeneration++;clearTimeout(motionTimer);clearTimeout(logoTimer);clearTimeout(fadeTimer);cancelAnimationFrame(raf);raf=0;splash.classList.remove('r17-landscape','r17-cars-visible','r17-running','r17-fade');button.hidden=true;button.disabled=true;if(ctx)ctx.clearRect(0,0,canvas.width,canvas.height);}
   function syncOrientation(){
    if(finished)return;
    if(!landscape()){
     if(phase==='portrait')return;
-    if(phase==='running'||phase==='fading')try{onCancel();}catch(_){}
+    if(phase==='running'||phase==='warming'||phase==='fading')try{onCancel();}catch(_){}
     clearMotion();setPhase('portrait');return;
    }
    if(phase==='ready'){safePaint(1,'arrival');return;}
@@ -161,8 +168,9 @@
    if(!prepared)return;
    finished=true;setPhase('done');detach();button.removeEventListener('click',launch);button.removeEventListener('touchend',launch);for(const entry of images){entry.im.removeAttribute('src');entry.fallback.removeAttribute('src');}splash.hidden=true;root.document.documentElement.classList.remove('fix45-boot-active');
   }
-  function revealMenu(){
+  async function revealMenu(){
    if(phase!=='running'||!landscape()){syncOrientation();return;}
+   if(!warmSettled){setPhase('warming');const token=++revealGeneration;await waitWarm();if(token!==revealGeneration||phase!=='warming'||!landscape())return;setPhase('running');}
    // First render the real destination behind the still-opaque intro.
    try{onFinish();prepared=true;}catch(e){retryMenu(e);return;}
    splash.classList.add('r17-menu-prepared');setPhase('fading');
@@ -244,7 +252,7 @@
   assetLoad.then(()=>{assetsReady=true;splash.dataset.introAssets=images.every(fullSheet)?'ready':images.every(usable)?'fallback':'degraded';maybeArrival();updateButton();});
   // Non-visual asset preparation only; never start animation/audio in portrait. It waits for the two cars of this screen: twenty megabytes asked
   // together with them kept the start button away for ten seconds on a phone.
-  assetLoad.then(()=>{try{Promise.resolve(preload()).catch(()=>{});}catch(_){}});
+  assetLoad.then(startWarm);
  }
  root.TTRIntroR17=Object.freeze({init,pose,arrivalPose,layout,bodyRect,rearNozzles,wakeDirection,launchEffects,paintEffectsCanvas,createEffectsNode,paintEffectsNode,createLaunchClock,logoDuration,logoReduced,arrivalDuration,duration,fade,watchdogSlack});
  if(typeof module!=='undefined')module.exports=root.TTRIntroR17;
