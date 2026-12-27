@@ -35,9 +35,9 @@ test('actual renderer decode transformation matches physical source bounds; Y un
  const ref=bounds('scatto');
  for(const [id,v] of active){const b=bounds(id);nearly(b[0]/ref[0]*100,v.target[0],.02,id+' 3D length');nearly(b[2]/ref[2]*90,v.target[1],.02,id+' 3D width');}
 });
-test('36 targets, 16 dormant sources, offline manifest exact and excludes dormant sources',()=>{
- assert.equal(Object.keys(entries).length,36);assert.equal(active.length,20);
- const manifest=JSON.parse(read('lab-r22d/assets/future-vehicles/manifest.json'));assert.equal(manifest.vehicles.length,16);
+test('37 targets, 17 dormant sources, offline manifest exact and excludes dormant sources',()=>{
+ assert.equal(Object.keys(entries).length,37);assert.equal(active.length,20);
+ const manifest=JSON.parse(read('lab-r22d/assets/future-vehicles/manifest.json'));assert.equal(manifest.vehicles.length,17);
  const map={ 'future-tascorri':'bottone','future-vampa-vx':'rovente','future-guscio63':'bolla','future-mini-rally':'scheggia','future-atv-trike':'trike3','future-rasante':'rossa'};
  for(const v of manifest.vehicles){const e=entries[map[v.id]||v.id];assert(e);assert.equal(v.enabled,false);assert.equal(v.selectable,false);assert.equal(v.preload,false);assert.deepEqual([v.visualProportions.length,v.visualProportions.width],e.target);}
  const m=JSON.parse(read('r33-offline-manifest.json'));assert.equal(m.files.length,825);let bytes=0;

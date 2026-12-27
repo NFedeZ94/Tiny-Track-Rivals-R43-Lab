@@ -38,7 +38,32 @@
         "source": "2026-12-27 Federico R3 proportions",
         "notRuntimeArt": true
       },
-      "historicalVisualProportions": {}
+      "historicalVisualProportions": {},
+      "stats": [
+        6,
+        8,
+        10,
+        9,
+        3,
+        7
+      ],
+      "statsStatus": "land_design_proposal_not_active",
+      "statsDomain": "land",
+      "physicsProposal": {
+        "revision": "FIS05-R45-design-only",
+        "calibrated": {
+          "max": 308.4,
+          "acc": 219.24,
+          "turn": 2.965,
+          "mass": 0.86,
+          "gripFactor": 1.07,
+          "impactFactor": 0.89,
+          "stabilityFactor": 1.0,
+          "brakeFactor": 1.018
+        },
+        "runtimeProfile": false,
+        "requiresPlaytest": true
+      }
     },
     {
       "id": "future-atv-trike",
@@ -70,6 +95,31 @@
         "status": "accepted_catalogue_target",
         "source": "2026-12-25 R2 proportions review",
         "notRuntimeArt": true
+      },
+      "stats": [
+        6,
+        8,
+        10,
+        5,
+        1,
+        3
+      ],
+      "statsStatus": "land_design_proposal_not_active",
+      "statsDomain": "land",
+      "physicsProposal": {
+        "revision": "FIS05-R45-design-only",
+        "calibrated": {
+          "max": 308.4,
+          "acc": 219.24,
+          "turn": 2.965,
+          "mass": 0.72,
+          "gripFactor": 0.93,
+          "impactFactor": 0.82,
+          "stabilityFactor": 0.74,
+          "brakeFactor": 0.988
+        },
+        "runtimeProfile": false,
+        "requiresPlaytest": true
       }
     },
     {
@@ -100,6 +150,31 @@
         "status": "accepted_catalogue_target",
         "source": "2026-12-25 R2 proportions review",
         "notRuntimeArt": true
+      },
+      "stats": [
+        7,
+        9,
+        9,
+        8,
+        3,
+        5
+      ],
+      "statsStatus": "land_design_proposal_not_active",
+      "statsDomain": "land",
+      "physicsProposal": {
+        "revision": "FIS05-R45-design-only",
+        "calibrated": {
+          "max": 313.2,
+          "acc": 227.88,
+          "turn": 2.86,
+          "mass": 0.84,
+          "gripFactor": 1.035,
+          "impactFactor": 0.89,
+          "stabilityFactor": 0.87,
+          "brakeFactor": 0.994
+        },
+        "runtimeProfile": false,
+        "requiresPlaytest": true
       }
     },
     {
@@ -134,6 +209,31 @@
         "status": "accepted_catalogue_target",
         "source": "2026-12-25 R2 proportions review",
         "notRuntimeArt": true
+      },
+      "stats": [
+        7,
+        9,
+        9,
+        9,
+        5,
+        6
+      ],
+      "statsStatus": "land_design_proposal_not_active",
+      "statsDomain": "land",
+      "physicsProposal": {
+        "revision": "FIS05-R45-design-only",
+        "calibrated": {
+          "max": 313.2,
+          "acc": 227.88,
+          "turn": 2.86,
+          "mass": 0.97,
+          "gripFactor": 1.07,
+          "impactFactor": 1.0,
+          "stabilityFactor": 0.935,
+          "brakeFactor": 0.988
+        },
+        "runtimeProfile": false,
+        "requiresPlaytest": true
       }
     },
     {
@@ -179,6 +279,31 @@
         "sourceProposedLength": 106,
         "sourceProposedWidthRelative": 86.8546,
         "finalScaleApproved": false
+      },
+      "stats": [
+        9,
+        9,
+        6,
+        7,
+        4,
+        4
+      ],
+      "statsStatus": "land_design_proposal_not_active",
+      "statsDomain": "land",
+      "physicsProposal": {
+        "revision": "FIS05-R45-design-only",
+        "calibrated": {
+          "max": 322.8,
+          "acc": 227.88,
+          "turn": 2.545,
+          "mass": 0.91,
+          "gripFactor": 1.0,
+          "impactFactor": 0.945,
+          "stabilityFactor": 0.805,
+          "brakeFactor": 0.973
+        },
+        "runtimeProfile": false,
+        "requiresPlaytest": true
       }
     },
     {
@@ -219,6 +344,31 @@
         "scattoWidth": 90,
         "length": 134,
         "width": 132
+      },
+      "stats": [
+        4,
+        5,
+        3,
+        6,
+        10,
+        9
+      ],
+      "statsStatus": "land_design_proposal_not_active",
+      "statsDomain": "land",
+      "physicsProposal": {
+        "revision": "FIS05-R45-design-only",
+        "calibrated": {
+          "max": 300.0,
+          "acc": 193.32,
+          "turn": 2.28,
+          "mass": 1.65,
+          "gripFactor": 0.965,
+          "impactFactor": 1.275,
+          "stabilityFactor": 1.13,
+          "brakeFactor": 0.979
+        },
+        "runtimeProfile": false,
+        "requiresPlaytest": true
       }
     },
     {
@@ -257,6 +407,31 @@
       "historicalVisualProportions": {
         "scattoLength": 100,
         "length": 150
+      },
+      "stats": [
+        5,
+        5,
+        4,
+        6,
+        9,
+        7
+      ],
+      "statsStatus": "land_design_proposal_not_active",
+      "statsDomain": "land",
+      "physicsProposal": {
+        "revision": "FIS05-R45-design-only",
+        "calibrated": {
+          "max": 303.6,
+          "acc": 193.32,
+          "turn": 2.335,
+          "mass": 1.5,
+          "gripFactor": 0.965,
+          "impactFactor": 1.22,
+          "stabilityFactor": 1.0,
+          "brakeFactor": 0.964
+        },
+        "runtimeProfile": false,
+        "requiresPlaytest": true
       }
     },
     {
@@ -286,24 +461,49 @@
         "status": "accepted_catalogue_target",
         "source": "2026-12-25 R2 proportions review",
         "notRuntimeArt": true
+      },
+      "stats": [
+        7,
+        7,
+        8,
+        7,
+        3,
+        5
+      ],
+      "statsStatus": "land_design_proposal_not_active",
+      "statsDomain": "land",
+      "physicsProposal": {
+        "revision": "FIS05-R45-design-only",
+        "calibrated": {
+          "max": 313.2,
+          "acc": 210.6,
+          "turn": 2.755,
+          "mass": 0.88,
+          "gripFactor": 1.0,
+          "impactFactor": 0.89,
+          "stabilityFactor": 0.87,
+          "brakeFactor": 0.994
+        },
+        "runtimeProfile": false,
+        "requiresPlaytest": true
       }
     },
     {
       "id": "future-furgosole",
       "displayName": "Furgosole",
-      "revision": "Bulli senza tavola",
+      "revision": "R3 · Samba 21 vetri",
       "enabled": false,
       "selectable": false,
       "preload": false,
-      "model": "approved/furgosole-senza-tavola.glb",
+      "model": "approved/furgosole-r3.glb",
       "assetStatus": "source-only",
-      "source": "TTR-Bulli-Senza-Tavola.zip:Bulli-corretto/speciale_bulli/speciale_bulli.glb",
-      "approval": "approved-shape-source",
+      "source": "Furgosole-R3.glb, approved catalogue source 2026-12-27; Higgsfield 3D Jutsu R2 scene",
+      "approval": "approved-source",
       "runtimeArt": {
         "outline": "B",
         "ready": false
       },
-      "note": "The frozen no-surfboard shape; C1 finish not approved, not imported.",
+      "note": "R3 selected as the sole Furgosole source; older no-surfboard geometry retained by digest. No runtime LOD, active slot, unlock, career or online allocation.",
       "previousVisualProportions": {},
       "visualProportions": {
         "scattoLength": 100,
@@ -315,6 +515,41 @@
         "status": "accepted_catalogue_target",
         "source": "2026-12-25 R2 proportions review",
         "notRuntimeArt": true
+      },
+      "historicalSourceModel": "approved/furgosole-senza-tavola.glb",
+      "historicalSourceRevision": "Bulli senza tavola",
+      "domain": "land",
+      "vehicleType": "van",
+      "sourceGeometryLPH": [
+        3.40062,
+        2.044417,
+        1.862
+      ],
+      "sourceTriangles": 49875,
+      "stats": [
+        5,
+        6,
+        7,
+        7,
+        7,
+        8
+      ],
+      "statsStatus": "land_design_proposal_not_active",
+      "statsDomain": "land",
+      "physicsProposal": {
+        "revision": "FIS05-R45-design-only",
+        "calibrated": {
+          "max": 303.6,
+          "acc": 201.96,
+          "turn": 2.65,
+          "mass": 1.2,
+          "gripFactor": 1.0,
+          "impactFactor": 1.11,
+          "stabilityFactor": 1.065,
+          "brakeFactor": 0.994
+        },
+        "runtimeProfile": false,
+        "requiresPlaytest": true
       }
     },
     {
@@ -334,7 +569,7 @@
         "outline": "B",
         "ready": false
       },
-      "note": "Work Nautica R1 source candidate; previous Scialesto R2 remains an archived alternative, not a second gameplay slot. No choice of final revision, water physics, stats or unlocks yet.",
+      "note": "Work Nautica R1 source candidate; previous Scialesto R2 remains an archived alternative, not a second gameplay slot. No choice of final revision, water physics or unlocks yet. Preliminary nautical design scores only; no land-calibrated profile.",
       "previousVisualProportions": {},
       "visualProportions": {
         "scattoLength": 100,
@@ -346,7 +581,18 @@
         "status": "catalogue_only_water_review_pending",
         "source": "2026-12-25 R2 proportions review",
         "notRuntimeArt": true
-      }
+      },
+      "stats": [
+        9,
+        7,
+        6,
+        6,
+        4,
+        6
+      ],
+      "statsStatus": "water_design_proposal_not_active",
+      "statsDomain": "water",
+      "physicsProposal": null
     },
     {
       "id": "future-vortice-hx",
@@ -365,7 +611,7 @@
         "outline": "B",
         "ready": false
       },
-      "note": "Work Nautica R1 source candidate; previous Cuscino Jet R2 remains an archived alternative, not a second gameplay slot. No choice of final revision, water physics, stats or unlocks yet.",
+      "note": "Work Nautica R1 source candidate; previous Cuscino Jet R2 remains an archived alternative, not a second gameplay slot. No choice of final revision, water physics or unlocks yet. Preliminary nautical design scores only; no land-calibrated profile.",
       "previousVisualProportions": {},
       "visualProportions": {
         "scattoLength": 100,
@@ -377,7 +623,18 @@
         "status": "catalogue_only_water_review_pending",
         "source": "2026-12-25 R2 proportions review",
         "notRuntimeArt": true
-      }
+      },
+      "stats": [
+        7,
+        8,
+        7,
+        5,
+        5,
+        5
+      ],
+      "statsStatus": "water_design_proposal_not_active",
+      "statsDomain": "water",
+      "physicsProposal": null
     },
     {
       "id": "future-ellisse16",
@@ -410,6 +667,31 @@
         "status": "accepted_catalogue_target",
         "source": "2026-12-25 R2 proportions review",
         "notRuntimeArt": true
+      },
+      "stats": [
+        10,
+        8,
+        5,
+        8,
+        6,
+        6
+      ],
+      "statsStatus": "land_design_proposal_not_active",
+      "statsDomain": "land",
+      "physicsProposal": {
+        "revision": "FIS05-R45-design-only",
+        "calibrated": {
+          "max": 327.6,
+          "acc": 219.24,
+          "turn": 2.44,
+          "mass": 1.14,
+          "gripFactor": 1.035,
+          "impactFactor": 1.055,
+          "stabilityFactor": 0.935,
+          "brakeFactor": 0.979
+        },
+        "runtimeProfile": false,
+        "requiresPlaytest": true
       }
     },
     {
@@ -448,6 +730,31 @@
         "status": "accepted_catalogue_target",
         "source": "2026-12-25 R2 proportions review",
         "notRuntimeArt": true
+      },
+      "stats": [
+        9,
+        8,
+        8,
+        8,
+        5,
+        6
+      ],
+      "statsStatus": "land_design_proposal_not_active",
+      "statsDomain": "land",
+      "physicsProposal": {
+        "revision": "FIS05-R45-design-only",
+        "calibrated": {
+          "max": 322.8,
+          "acc": 219.24,
+          "turn": 2.755,
+          "mass": 1.02,
+          "gripFactor": 1.035,
+          "impactFactor": 1.0,
+          "stabilityFactor": 0.935,
+          "brakeFactor": 0.988
+        },
+        "runtimeProfile": false,
+        "requiresPlaytest": true
       }
     },
     {
@@ -478,6 +785,31 @@
         "status": "accepted_catalogue_target",
         "source": "2026-12-25 R2 proportions review",
         "notRuntimeArt": true
+      },
+      "stats": [
+        5,
+        7,
+        9,
+        7,
+        2,
+        5
+      ],
+      "statsStatus": "land_design_proposal_not_active",
+      "statsDomain": "land",
+      "physicsProposal": {
+        "revision": "FIS05-R45-design-only",
+        "calibrated": {
+          "max": 303.6,
+          "acc": 210.6,
+          "turn": 2.86,
+          "mass": 0.8,
+          "gripFactor": 1.0,
+          "impactFactor": 0.835,
+          "stabilityFactor": 0.87,
+          "brakeFactor": 1.003
+        },
+        "runtimeProfile": false,
+        "requiresPlaytest": true
       }
     },
     {
@@ -508,6 +840,31 @@
         "status": "accepted_catalogue_target",
         "source": "2026-12-25 R2 proportions review",
         "notRuntimeArt": true
+      },
+      "stats": [
+        9,
+        9,
+        7,
+        7,
+        4,
+        4
+      ],
+      "statsStatus": "land_design_proposal_not_active",
+      "statsDomain": "land",
+      "physicsProposal": {
+        "revision": "FIS05-R45-design-only",
+        "calibrated": {
+          "max": 322.8,
+          "acc": 227.88,
+          "turn": 2.65,
+          "mass": 0.97,
+          "gripFactor": 1.0,
+          "impactFactor": 0.945,
+          "stabilityFactor": 0.805,
+          "brakeFactor": 0.973
+        },
+        "runtimeProfile": false,
+        "requiresPlaytest": true
       }
     },
     {
@@ -538,6 +895,92 @@
         "status": "accepted_catalogue_target",
         "source": "2026-12-25 R2 proportions review",
         "notRuntimeArt": true
+      },
+      "stats": [
+        6,
+        6,
+        6,
+        7,
+        7,
+        8
+      ],
+      "statsStatus": "land_design_proposal_not_active",
+      "statsDomain": "land",
+      "physicsProposal": {
+        "revision": "FIS05-R45-design-only",
+        "calibrated": {
+          "max": 308.4,
+          "acc": 201.96,
+          "turn": 2.545,
+          "mass": 1.08,
+          "gripFactor": 1.0,
+          "impactFactor": 1.11,
+          "stabilityFactor": 1.065,
+          "brakeFactor": 0.994
+        },
+        "runtimeProfile": false,
+        "requiresPlaytest": true
+      }
+    },
+    {
+      "id": "future-doppio-rosso",
+      "displayName": "Doppio Rosso",
+      "revision": "R7",
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "model": "approved/doppio-rosso-r7.glb",
+      "assetStatus": "source-only",
+      "source": "Doppio-Rosso-R7.glb, approved catalogue source 2026-12-27; Higgsfield 3D Jutsu R3 scene",
+      "approval": "approved-source",
+      "domain": "land",
+      "vehicleType": "double-decker-bus",
+      "runtimeArt": {
+        "outline": "B",
+        "ready": false
+      },
+      "sourceGeometryLPH": [
+        4.370095,
+        1.84657,
+        2.27
+      ],
+      "sourceTriangles": 54316,
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 146.5,
+        "width": 84
+      },
+      "visualScaleReview": {
+        "status": "accepted_catalogue_target",
+        "source": "2026-12-27 R7 review",
+        "notRuntimeArt": true
+      },
+      "note": "Single two-deck bus source R7; no active slot, unlock, career or online allocation.",
+      "stats": [
+        4,
+        5,
+        4,
+        6,
+        10,
+        6
+      ],
+      "statsStatus": "land_design_proposal_not_active",
+      "statsDomain": "land",
+      "physicsProposal": {
+        "revision": "FIS05-R45-design-only",
+        "calibrated": {
+          "max": 300.0,
+          "acc": 193.32,
+          "turn": 2.335,
+          "mass": 1.55,
+          "gripFactor": 0.965,
+          "impactFactor": 1.275,
+          "stabilityFactor": 0.935,
+          "brakeFactor": 0.943
+        },
+        "runtimeProfile": false,
+        "requiresPlaytest": true
       }
     }
   ],
@@ -564,6 +1007,23 @@
     "approved/vampa-vx-r2.glb": "50aa7c381181c66326400087ca759940e6938f37f2e6a305f6046360f224835c",
     "approved/guscio63-r2.glb": "e1d99c05f0b691ecc24c90dcc477669b827f5cf8e7cc6efd2edf072b89b29fdf",
     "approved/pugno-r-r2.glb": "ec7055ca50686d1d71537754231f926ad6a945832f0581ea5f1cc4fdb3e144b4",
-    "approved/scalcia3-r2.glb": "cee7ef5b78a15003c04ba349e4bfa6ee36ae2bee3bd8bbe5f1a1a86cc9680a5c"
+    "approved/scalcia3-r2.glb": "cee7ef5b78a15003c04ba349e4bfa6ee36ae2bee3bd8bbe5f1a1a86cc9680a5c",
+    "approved/furgosole-r3.glb": "4002524d1992ccef5a233f25918e67dc74c7d14c4d80a7cf93b226cf013ab8d6",
+    "approved/doppio-rosso-r7.glb": "6a046a13852371dce243aa654a2647ae5ba714eba6581381f811162453448efd"
+  },
+  "statsSchema": {
+    "fields": [
+      "speed",
+      "acceleration",
+      "steering",
+      "grip",
+      "impact",
+      "stability"
+    ],
+    "min": 1,
+    "max": 10,
+    "status": "proposal_not_active",
+    "calibration": "FIS05 / R45 land tuning; water scores are conceptual only",
+    "massUnit": "relative to Scatto GT = 1.0, not kg"
   }
 }

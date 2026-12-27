@@ -7,7 +7,7 @@
       90
     ]
   },
-  "review": "2026-12-27 R3 proportions approved by Federico; RC35 candidate; visual only",
+  "review": "2026-12-27 R3 proportions approved by Federico; RC35 candidate; visual only; Furgosole R3 and Doppio Rosso R7 catalogue-only 2026-12-27",
   "physicsChange": false,
   "entries": {
     "scatto": {
@@ -664,7 +664,8 @@
         114,
         93
       ],
-      "active": false
+      "active": false,
+      "sourceRevision": "R3 · Samba 21 vetri"
     },
     "future-squalo-gt": {
       "displayName": "Squalo GT",
@@ -717,6 +718,20 @@
         91
       ],
       "active": false
+    },
+    "future-doppio-rosso": {
+      "displayName": "Doppio Rosso",
+      "variant": "R7",
+      "cataloguePrevious": [
+        146.5,
+        84
+      ],
+      "target": [
+        146.5,
+        84
+      ],
+      "active": false,
+      "sourceRevision": "R7"
     }
   }
 }

@@ -497,7 +497,8 @@
           "mass": 0.8,
           "gripFactor": 1.0,
           "impactFactor": 0.835,
-          "stabilityFactor": 0.87
+          "stabilityFactor": 0.87,
+          "brakeFactor": 1.003
         }
       },
       "visualReview": "rc17_size_candidate"
@@ -532,7 +533,8 @@
           "mass": 0.97,
           "gripFactor": 1.0,
           "impactFactor": 0.945,
-          "stabilityFactor": 0.805
+          "stabilityFactor": 0.805,
+          "brakeFactor": 0.973
         }
       },
       "visualReview": "rc17_size_candidate"
@@ -567,7 +569,8 @@
           "mass": 1.08,
           "gripFactor": 1.0,
           "impactFactor": 1.11,
-          "stabilityFactor": 1.065
+          "stabilityFactor": 1.065,
+          "brakeFactor": 0.994
         }
       },
       "visualReview": "rc17_size_candidate"
@@ -602,7 +605,8 @@
           "mass": 0.72,
           "gripFactor": 0.93,
           "impactFactor": 0.82,
-          "stabilityFactor": 0.74
+          "stabilityFactor": 0.74,
+          "brakeFactor": 0.988
         }
       },
       "visualReview": "rc17_size_candidate"
@@ -618,7 +622,7 @@
       "current3D": null,
       "currentPhysicsFootprintCalibrated": null,
       "proposalVisual": {
-        "length": 91,
+        "length": 95,
         "width": 83
       },
       "proposalPhysics": {
@@ -637,7 +641,8 @@
           "mass": 0.86,
           "gripFactor": 1.07,
           "impactFactor": 0.89,
-          "stabilityFactor": 1.0
+          "stabilityFactor": 1.0,
+          "brakeFactor": 1.018
         }
       },
       "visualReview": "rc17_size_candidate"
@@ -672,7 +677,8 @@
           "mass": 0.84,
           "gripFactor": 1.035,
           "impactFactor": 0.89,
-          "stabilityFactor": 0.87
+          "stabilityFactor": 0.87,
+          "brakeFactor": 0.994
         }
       },
       "visualReview": "rc17_size_candidate"
@@ -704,7 +710,8 @@
           "mass": 0.97,
           "gripFactor": 1.07,
           "impactFactor": 1.0,
-          "stabilityFactor": 0.935
+          "stabilityFactor": 0.935,
+          "brakeFactor": 0.988
         }
       },
       "visualReview": "rc17_size_candidate"
@@ -717,8 +724,8 @@
       "current3D": null,
       "currentPhysicsFootprintCalibrated": null,
       "proposalVisual": {
-        "length": 106,
-        "width": 109
+        "length": 102,
+        "width": 105
       },
       "proposalPhysics": {
         "designStats": {
@@ -736,7 +743,8 @@
           "mass": 0.91,
           "gripFactor": 1.0,
           "impactFactor": 0.945,
-          "stabilityFactor": 0.805
+          "stabilityFactor": 0.805,
+          "brakeFactor": 0.973
         }
       },
       "sourceRevision": "Fiamma 03 R1",
@@ -764,8 +772,8 @@
       "current3D": null,
       "currentPhysicsFootprintCalibrated": null,
       "proposalVisual": {
-        "length": 134,
-        "width": 132
+        "length": 136,
+        "width": 134
       },
       "proposalPhysics": {
         "designStats": {
@@ -783,7 +791,8 @@
           "mass": 1.65,
           "gripFactor": 0.965,
           "impactFactor": 1.275,
-          "stabilityFactor": 1.13
+          "stabilityFactor": 1.13,
+          "brakeFactor": 0.979
         }
       },
       "visualReview": "rc17_size_candidate"
@@ -796,8 +805,8 @@
       "current3D": null,
       "currentPhysicsFootprintCalibrated": null,
       "proposalVisual": {
-        "length": 141,
-        "width": 99
+        "length": 150,
+        "width": 95
       },
       "proposalPhysics": {
         "designStats": {
@@ -815,7 +824,8 @@
           "mass": 1.5,
           "gripFactor": 0.965,
           "impactFactor": 1.22,
-          "stabilityFactor": 1.0
+          "stabilityFactor": 1.0,
+          "brakeFactor": 0.964
         }
       },
       "visualReview": "rc17_size_candidate"
@@ -847,7 +857,8 @@
           "mass": 0.88,
           "gripFactor": 1.0,
           "impactFactor": 0.89,
-          "stabilityFactor": 0.87
+          "stabilityFactor": 0.87,
+          "brakeFactor": 0.994
         }
       },
       "visualReview": "rc17_size_candidate"
@@ -879,7 +890,8 @@
           "mass": 1.2,
           "gripFactor": 1.0,
           "impactFactor": 1.11,
-          "stabilityFactor": 1.065
+          "stabilityFactor": 1.065,
+          "brakeFactor": 0.994
         }
       },
       "visualReview": "rc17_size_candidate"
@@ -895,7 +907,19 @@
         "length": 112,
         "width": 82
       },
-      "proposalPhysics": null,
+      "proposalPhysics": {
+        "designStats": {
+          "speed": 9,
+          "acceleration": 7,
+          "steering": 6,
+          "grip": 6,
+          "impact": 4,
+          "stability": 6
+        },
+        "calibrated": null,
+        "domain": "water",
+        "note": "Conceptual handling ratings only; nautical physics not implemented."
+      },
       "physicsDomain": "water_only_unimplemented",
       "visualReview": "rc17_size_candidate"
     },
@@ -910,7 +934,19 @@
         "length": 106,
         "width": 102
       },
-      "proposalPhysics": null,
+      "proposalPhysics": {
+        "designStats": {
+          "speed": 7,
+          "acceleration": 8,
+          "steering": 7,
+          "grip": 5,
+          "impact": 5,
+          "stability": 5
+        },
+        "calibrated": null,
+        "domain": "water",
+        "note": "Conceptual handling ratings only; nautical physics not implemented."
+      },
       "physicsDomain": "water_only_unimplemented",
       "visualReview": "rc17_size_candidate"
     },
@@ -941,7 +977,8 @@
           "mass": 1.14,
           "gripFactor": 1.035,
           "impactFactor": 1.055,
-          "stabilityFactor": 0.935
+          "stabilityFactor": 0.935,
+          "brakeFactor": 0.979
         }
       },
       "visualReview": "rc17_size_candidate"
@@ -973,11 +1010,45 @@
           "mass": 1.02,
           "gripFactor": 1.035,
           "impactFactor": 1.0,
-          "stabilityFactor": 0.935
+          "stabilityFactor": 0.935,
+          "brakeFactor": 0.988
         }
       },
       "visualReview": "rc17_size_candidate"
+    },
+    "future-doppio-rosso": {
+      "displayName": "Doppio Rosso",
+      "status": "proposal_not_active",
+      "currentRosterActive": false,
+      "current2D": null,
+      "current3D": null,
+      "currentPhysicsFootprintCalibrated": null,
+      "proposalVisual": {
+        "length": 146.5,
+        "width": 84
+      },
+      "proposalPhysics": {
+        "designStats": {
+          "speed": 4,
+          "acceleration": 5,
+          "steering": 4,
+          "grip": 6,
+          "impact": 10,
+          "stability": 6
+        },
+        "calibrated": {
+          "max": 300.0,
+          "acc": 193.32,
+          "turn": 2.335,
+          "mass": 1.55,
+          "gripFactor": 0.965,
+          "impactFactor": 1.275,
+          "stabilityFactor": 0.935,
+          "brakeFactor": 0.943
+        }
+      },
+      "visualReview": "rc35_catalogue_source_r7"
     }
   },
-  "visualReviewNote": "R2 visual targets accepted for candidate; physics proposals remain dormant and unchanged."
+  "visualReviewNote": "Current catalogue targets synced to accepted 2026-12-27 source review for 17 dormant candidates only; no active roster or simulation changes."
 }

@@ -18,17 +18,20 @@ test('future catalogue: disabled source models, valid GLBs and exact digests',()
   const known=['future-mini-rally','future-atv-trike','future-rasante','future-cuneo-r',
     'future-fiamma-x','future-cava-max','future-campanella','future-azzurra-neo',
     'future-furgosole','future-squalo-gt','future-vortice-hx',
-    'future-ellisse16','future-arco40','future-tascorri','future-vampa-vx','future-guscio63'];
+    'future-ellisse16','future-arco40','future-tascorri','future-vampa-vx','future-guscio63','future-doppio-rosso'];
   const ids=new Set(manifest.vehicles.map(v=>v.id));
   assert.equal(ids.size,manifest.vehicles.length);
   for(const id of known)assert(ids.has(id),id);
-  assert.equal(ids.size,16);
+  assert.equal(ids.size,17);
   assert.equal(manifest.vehicles.filter(v=>v.reserveId).length,6);
   assert.equal(new Set(manifest.vehicles.map(v=>v.model)).size,manifest.vehicles.length);
   for(const v of manifest.vehicles){
     assert.equal(v.enabled,false,v.id);assert.equal(v.selectable,false,v.id);
     assert.equal(v.preload,false,v.id);
-    assert.equal(Object.hasOwn(v,'stats'),false,v.id);assert.equal(Object.hasOwn(v,'unlock'),false,v.id);
+    assert.equal(Object.hasOwn(v,'unlock'),false,v.id);
+    assert.equal(v.stats.length,6,v.id);assert(v.stats.every(x=>Number.isInteger(x)&&x>=1&&x<=10),v.id);
+    assert(v.statsStatus.endsWith('_not_active'),v.id);
+    if(v.statsDomain==='land'){assert.equal(v.physicsProposal.runtimeProfile,false,v.id);assert.equal(v.physicsProposal.requiresPlaytest,true,v.id);assert(Object.values(v.physicsProposal.calibrated).every(Number.isFinite),v.id);assert(v.physicsProposal.calibrated.max<336,v.id);}else{assert.equal(v.statsDomain,'water',v.id);assert.equal(v.physicsProposal,null,v.id);}
     const b=fs.readFileSync(path.join(dir,v.model));
     assert.equal(b.toString('ascii',0,4),'glTF');assert.equal(b.readUInt32LE(4),2);
     assert.equal(b.readUInt32LE(8),b.length);
@@ -61,6 +64,10 @@ test('future catalogue: disabled source models, valid GLBs and exact digests',()
   assert.equal(manifest.sha256[rasante[0].model],'fd7630404c3038724588e246d5e890e4f0545e2f51a77cfdb29c61d41b2c4198');
   assert.deepEqual(rasante[0].visualProportions,{scattoLength:100,scattoWidth:90,length:98.2711,width:98.8739});
   assert.equal(fs.existsSync(path.join(dir,'approved/rossa-r12.glb')),false);
+  const furgosole=manifest.vehicles.find(v=>v.id==='future-furgosole'),bus=manifest.vehicles.find(v=>v.id==='future-doppio-rosso');
+  assert.equal(furgosole.model,'approved/furgosole-r3.glb');assert.equal(furgosole.revision,'R3 · Samba 21 vetri');assert.equal(manifest.sha256[furgosole.model],'4002524d1992ccef5a233f25918e67dc74c7d14c4d80a7cf93b226cf013ab8d6');
+  assert.equal(furgosole.historicalSourceModel,'approved/furgosole-senza-tavola.glb');assert.deepEqual(furgosole.stats,[5,6,7,7,7,8]);
+  assert.equal(bus.model,'approved/doppio-rosso-r7.glb');assert.equal(bus.revision,'R7');assert.equal(manifest.sha256[bus.model],'6a046a13852371dce243aa654a2647ae5ba714eba6581381f811162453448efd');assert.deepEqual(bus.stats,[4,5,4,6,10,6]);
   const nautical=manifest.vehicles.filter(v=>v.domain==='water');
   assert.equal(nautical.length,2);
   assert.deepEqual(nautical.map(v=>v.vehicleType).sort(),['hovercraft','speedboat']);
