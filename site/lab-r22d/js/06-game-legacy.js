@@ -1250,7 +1250,8 @@ function assignDuplicateAccents(){return ttrRaceGrid.assignDuplicateAccents();}
 const TTRLoadingCopy={"it":["CIRCUITO","MAPPA DEL CIRCUITO","PARTENZA","SCORCIATOIA","SCORCIATOIE E OSTACOLI","CIRCUITO PRONTO","AVVIA GARA","TURBO","Aumenta la velocità","OLIO","Fa sbandare chi segue","PINZA","Ti avvicina a chi precede","Non disponibile in Prova a tempo","Rampa sul toast","Allinea la vettura per sfruttare il salto.","Latte e marmellata","Controlla la traiettoria sulle superfici scivolose o appiccicose.","Buca A → C","Entra nel verso corretto; evita le altre buche.","Stecche e biglie","La punta della stecca permette un saltello; evita gli ostacoli.","Record personale"],"en":["TRACK","TRACK MAP","START","SHORTCUT","SHORTCUTS & OBSTACLES","TRACK READY","START RACE","TURBO","Boost your speed","OIL","Makes following cars skid","CLAW","Pulls you toward the car ahead","Unavailable in Time Trial","Toast ramp","Line up the car for the jump.","Milk and jam","Control your line on slippery or sticky surfaces.","Pocket A → C","Enter in the correct direction; avoid other pockets.","Cues and balls","Jump over the cue tip; avoid obstacles.","Personal best"],"es":["CIRCUITO","MAPA DEL CIRCUITO","SALIDA","ATAJO","ATAJOS Y OBSTÁCULOS","CIRCUITO LISTO","INICIAR CARRERA","TURBO","Aumenta la velocidad","ACEITE","Hace derrapar a quien sigue","PINZA","Te acerca al coche de delante","No disponible en contrarreloj","Rampa de tostada","Alinea el coche para saltar.","Leche y mermelada","Controla la trayectoria en superficies resbaladizas o pegajosas.","Tronera A → C","Entra en el sentido correcto; evita las demás.","Tacos y bolas","Salta por la punta del taco; evita obstáculos.","Récord personal"],"de":["STRECKE","STRECKENKARTE","START","ABKÜRZUNG","ABKÜRZUNGEN & HINDERNISSE","STRECKE BEREIT","RENNEN STARTEN","TURBO","Erhöht das Tempo","ÖL","Lässt Verfolger rutschen","GREIFER","Zieht dich zum Vordermann","Im Zeitfahren nicht verfügbar","Toastrampe","Richte das Auto für den Sprung aus.","Milch und Marmelade","Vorsicht auf rutschigen und klebrigen Flächen.","Tasche A → C","Fahre richtig hinein; meide die anderen Taschen.","Queues und Kugeln","Springe über die Queue-Spitze; meide Hindernisse.","Persönliche Bestzeit"],"fr":["CIRCUIT","CARTE DU CIRCUIT","DÉPART","RACCOURCI","RACCOURCIS ET OBSTACLES","CIRCUIT PRÊT","LANCER LA COURSE","TURBO","Augmente la vitesse","HUILE","Fait déraper les poursuivants","PINCE","Te rapproche de la voiture devant","Indisponible en contre-la-montre","Rampe de pain grillé","Aligne la voiture pour sauter.","Lait et confiture","Contrôle la trajectoire sur les surfaces glissantes ou collantes.","Poche A → C","Entre dans le bon sens ; évite les autres poches.","Queues et billes","Saute sur la pointe de la queue ; évite les obstacles.","Record personnel"],"pt":["PISTA","MAPA DA PISTA","PARTIDA","ATALHO","ATALHOS E OBSTÁCULOS","PISTA PRONTA","INICIAR CORRIDA","TURBO","Aumenta a velocidade","ÓLEO","Faz os seguidores derraparem","GARRA","Aproxima-te do carro à frente","Indisponível no contrarrelógio","Rampa de torrada","Alinha o carro para saltar.","Leite e geleia","Controla a trajetória em superfícies escorregadias ou pegajosas.","Caçapa A → C","Entra no sentido correto; evita as outras.","Tacos e bolas","Salta sobre a ponta do taco; evita os obstáculos.","Recorde pessoal"]};
 const TTRLoadText=()=>TTRLoadingCopy[I18N.getLang()]||TTRLoadingCopy.it;
 let loadingToken=0;
-function loadingAssetFailure(mode,token,button){if(token!==loadingToken)return;$('loadingStateLabel').textContent=assetCopy()[1];button.hidden=false;button.disabled=false;button.textContent=assetCopy()[2];button.onclick=()=>openCircuitLoading(mode);}
+const private3DLoadError=()=>({it:'Circuito 3D non pronto. Riprova il caricamento.',en:'3D track not ready. Retry loading.',es:'Circuito 3D no preparado. Reintenta la carga.',de:'3D-Strecke nicht bereit. Erneut laden.',fr:'Circuit 3D non prêt. Réessaie le chargement.',pt:'Pista 3D não pronta. Tenta carregar novamente.'}[I18N.getLang()]||'3D track not ready. Retry loading.');
+function loadingAssetFailure(mode,token,button,scene3D=false){if(token!==loadingToken)return;$('loadingStateLabel').textContent=scene3D?private3DLoadError():assetCopy()[1];button.hidden=false;button.disabled=false;button.textContent=assetCopy()[2];button.onclick=()=>openCircuitLoading(mode);}
 
 async function openCircuitLoading(mode){
  if(mode==='career'){const e=window.TTRCareer?.getEvent();if(!e||!window.TTRCareerCore.event(window.TTRCareer.getState(),e.index,e.boss))return;selectedTrackId=e.trackId;}
@@ -1316,13 +1317,16 @@ async function openCircuitLoading(mode){
  const art=()=>window.TTRAssets.ensureRaceReady(artKeys,(done,total)=>{if(token===loadingToken)target=52+38*done/Math.max(1,total);});
  // A race seen in 3D shows none of the 2D cars: their pictures are fetched only if the stage cannot start, or stops.
  const vista3D=palcoPrepare(mode,models,k=>{if(token===loadingToken)target=Math.max(target,52+38*k);});
- const cars2D=palcoWanted(mode)?vista3D.then(ok=>ok||art()):art();
+ const private3D=window.TTRR18PrivatePage&&mode==='online';
+ const cars2D=private3D?vista3D:palcoWanted(mode)?vista3D.then(ok=>ok||art()):art();
  const [vehiclesReady,deskReady,propsReady]=await Promise.all([cars2D,isDesk()&&!isBath()?(isSeason()?window.TTRSeasonVisuals.ensureReady(circuitId):isSofa()?window.TTRSofaVisuals.ensureReady():isMarket()?window.TTRMarketVisuals.ready:isGarden()?window.TTRGardenVisuals.ready:isGarage()?window.TTRGarageVisuals.ready:window.TTRDeskVisuals.ready):isBath()?window.TTRBathVisuals.ready:true,Promise.all([window.TTRPropArt?.ready??true,isBreakfast()?window.TTRCircuitVisuals?.toastReady??true:true]).then(([props])=>props)]);
   await r37Load;const palcoOk=await vista3D;
-  if(!race&&token===loadingToken)worldInit();
   if(token!==loadingToken){stop();return;}
+  if(private3D&&(!palcoOk||!window.TTRPalco3D?.pronto({trackId:selectedTrackId}))){stop();loadingAssetFailure(mode,token,startButton,true);return;}
+  if(!race)worldInit();
   if(!vehiclesReady||!deskReady||!propsReady||((onlineSession?.bagnoR11||onlineSession?.extraR11)&&!palcoOk)||(window.TTRExtraOnlineLab&&mode==='online'&&(!onlineSession?.palco3d||(['bagno-sprint',...(window.TTRExtraOnlinePresentation?.TRACKS||[])].includes(onlineSession?.trackId)&&!onlineSession?.extraR11&&!onlineSession?.bagnoR11)))||(window.TTRR18PrivatePage&&mode==='online'&&!palcoOk)){stop();loadingAssetFailure(mode,token,startButton);return;}
   target=100;if(!await finished||token!==loadingToken)return;
+  if(private3D&&!window.TTRPalco3D?.pronto({trackId:selectedTrackId})){loadingAssetFailure(mode,token,startButton,true);return;}
   $('loadingStateLabel').textContent=palcoWanted(mode)&&!palcoOk?PALCO_WORDS[I18N.getLang()]||PALCO_WORDS.it:copy[5];startButton.hidden=false;startButton.disabled=false;if(mode==='online'){if(onlineSession?.started&&token===loadingToken){startButton.disabled=true;wrap.hidden=true;initRace(mode);}}
  }catch(err){stop();if(token===loadingToken){console.warn('Track loading failed',selectedTrackId,mode,err);preparedCircuitId=null;loadingAssetFailure(mode,token,startButton);}}
 }
@@ -2786,6 +2790,7 @@ function sharedOverviewState(o){if(!o||!Number.isInteger(o.epoch)||!['waiting','
  if(o.phase==='zoom'&&!race.palco&&!race.cameraIntroUntil&&race.overviewDrawn)race.cameraIntroUntil=performance.now()+PALCO_INTRO*1000;
 }
 function sharedOverviewDrawn(r){if(!r||r!==race||r.finished||r.mode!=='online'||!onlineSession?.sharedOverviewV1||onlineSession.allLoaded||document.hidden||onlineSocket?.readyState!==WebSocket.OPEN)return;
+ if(window.TTRR18PrivatePage&&!r.palco3d)return;
  r.overviewDrawn=true;const o=onlineSession.overview;if(!o)return;
  if(o.phase!=='zoom'&&r.overviewSignaled!==o.epoch){r.overviewSignaled=o.epoch;onlineSend({type:'overview_ready',track:r.trackId,epoch:o.epoch});}
  if(o.phase==='zoom'&&!r.palco){if(!r.cameraIntroUntil)r.cameraIntroUntil=performance.now()+PALCO_INTRO*1000;if(performance.now()>=r.cameraIntroUntil&&!r.cameraLoadedSignaled){r.cameraLoadedSignaled=true;onlineSend({type:'loaded',track:r.trackId,epoch:o.epoch});}}
@@ -2946,7 +2951,9 @@ function loadPalcoFallbackArt(r){
 }
 function palcoRender(){
  const P=window.TTRPalco3D,q=race.palco;q.view??=palcoView(race);
- if(!P?.disegna(q.view,c=>c.netRender||c,1)){race.palco3d=false;leavePalco();palcoIn2D();
+ if(!P?.disegna(q.view,c=>c.netRender||c,1)){
+  if(window.TTRR18PrivatePage&&!onlineSession?.allLoaded&&!race.overviewSignaled){race.palco3d=false;leavePalco();race=null;preparedCircuitId=null;$('loadingTrack').hidden=false;$('hud').style.display='none';$('controls').style.display='none';loadingAssetFailure('online',++loadingToken,$('ttrLaunchRace'),true);return true;}
+  race.palco3d=false;leavePalco();palcoIn2D();
   loadPalcoFallbackArt(race);return false;}
  sw=innerWidth;sh=innerHeight;canvas.style.visibility='hidden';const waiting=!onlineSession?.allLoaded;
  if((waiting&&onlineSession?.sharedOverviewV1&&onlineSession.overview?.phase!=='zoom')||(!(race.intro3d>0)&&(waiting||race.countdown>0||performance.now()<(race.startGreenUntil||0)))){
