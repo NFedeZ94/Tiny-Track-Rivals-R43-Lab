@@ -18,7 +18,7 @@ test('3D elimination camera matches shared native camera angle and same ground r
   A.equal(ctx.elimCam.left,-ctx.elimCam.right);A.equal(ctx.elimCam.bottom,-ctx.elimCam.top);
   ctx.ce=1;script.runInContext(ctx);A.equal(updates,previous+1,'wide intro selects perspective instead');ctx.ce=0;
  }
- A.equal((src.match(/telecamera:\{gradi:TTR_NATIVE_RACE_ELEVATION,distanza:23,campo:28\.300286203955547\}/g)||[]).length,4);
+ A.equal((src.match(/telecamera:\{gradi:TTR_NATIVE_RACE_ELEVATION,distanza:23,campo:28\.300286203955547\}/g)||[]).length,12); // all 12 current native tracks share the same configured angle/zoom
  A.ok(src.includes('const TTR_NATIVE_RACE_ELEVATION=50;'));
  A.ok(src.includes('pe.elimVista&&pe.pano<=0?elimCam:g'),'ordinary/panorama camera untouched');
 });

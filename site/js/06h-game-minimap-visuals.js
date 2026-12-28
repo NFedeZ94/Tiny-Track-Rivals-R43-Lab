@@ -2,62 +2,29 @@
  * Estratto dal legacy senza modificare gli algoritmi di disegno.
  */
 (()=>{'use strict';
-const COLORS=Object.freeze({shortcut:'#46f5e2',pickup:'#26d8f1',entry:'#ffd45b',exit:'#46f5e2'});
-// RC3: Colazione Turbo C3 and Box di Biliardo B1 previews draw a reduced snapshot of the real static world
-// (same world coordinates), so cloth, felt, frame and props match the race. A preview drawn before its
-// image is ready is repainted once, if its canvas is still on screen and was not redrawn meanwhile.
-const ART=Object.freeze({breakfast:{src:'assets/track-previews/colazione-c3.webp?v=rc3',w:2200,h:1450},
-  billiard:{src:'assets/track-previews/box-b1.webp?v=rc3',w:2600,h:1600}});
-const artImages={},artWaiting=new Map();
-function artFor(theme){
- const a=ART[theme];if(!a||typeof Image!=='function')return null;let img=artImages[theme];
- if(!img){img=artImages[theme]=new Image();img.onload=()=>{for(const [canvas,job] of [...artWaiting])if(job.theme===theme){
-   artWaiting.delete(canvas);if(canvas.isConnected)drawTrackPreview(canvas,job.options);}};img.src=a.src;}
- return img.complete&&img.naturalWidth?{img,w:a.w,h:a.h}:null;
-}
-for(const theme of Object.keys(ART))artFor(theme);
+const COLORS=Object.freeze({shortcut:'#46f5e2',pickup:'#ffce4d',entry:'#ffd45b',exit:'#46f5e2'});
+// Schematic previews use the canonical race coordinates with one uniform scale.
 function drawTrackPreview(canvas,options){
- const {points,point,tangent,world,theme='plain',shortcuts=[],pickups=[],pockets=[],selection=false,thumbnail=false}=options||{};
+ const {points,point,tangent,shortcuts=[],pickups=[],pockets=[],pocketPath=[],thumbnail=false,sterile=false}=options||{};
  if(!canvas||!points?.length)return;
- artWaiting.delete(canvas);const art=ART[theme]?artFor(theme):null;if(ART[theme]&&!art)artWaiting.set(canvas,{theme,options});
  const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
- const compact=selection&&thumbnail&&(theme==='breakfast'||theme==='billiard');
- const baseBounds=theme==='billiard'?[...points,...pockets.flatMap(p=>{const r=compact?(p.rimR??p.r):p.r+12;return [{x:p.x-r,y:p.y-r},{x:p.x+r,y:p.y+r}];})]:points;
- const bounds=selection?[...baseBounds,...shortcuts.flat(),...pickups]:baseBounds;
- let x0=Math.min(...bounds.map(p=>p.x)),x1=Math.max(...bounds.map(p=>p.x)),y0=Math.min(...bounds.map(p=>p.y)),y1=Math.max(...bounds.map(p=>p.y));
- // With the real art, frame the whole lane (crumb or cushion edges included) inside the painted world.
- if(art){const m=150;x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(art.w,x1+m);y1=Math.min(art.h,y1+m);}
- const pad=art?0:compact?(theme==='breakfast'?7:3):selection&&theme!=='breakfast'?Math.max(8,Math.min(W,H)*.035):theme==='plain'?24:16;
- const k=Math.min((W-pad*2)/(x1-x0),(H-pad*2)/(y1-y0));
+ const bounds=[...points,...shortcuts.flat(),...pickups,...pockets,...pocketPath].filter(p=>Number.isFinite(p?.x)&&Number.isFinite(p?.y));
+ const x0=Math.min(...bounds.map(p=>p.x)),x1=Math.max(...bounds.map(p=>p.x)),y0=Math.min(...bounds.map(p=>p.y)),y1=Math.max(...bounds.map(p=>p.y));
+ const unit=Math.min(W/440,H/260),pad=thumbnail?8:Math.max(14,18*unit),k=Math.min((W-2*pad)/Math.max(1,x1-x0),(H-2*pad)/Math.max(1,y1-y0));
  const cx=(x0+x1)/2,cy=(y0+y1)/2;
- ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(W/2,H/2);ctx.scale(k,k);ctx.translate(-cx,-cy);
- const left=cx-W/(2*k),top=cy-H/(2*k),right=cx+W/(2*k),bottom=cy+H/(2*k);
- if(art){ctx.fillStyle=theme==='billiard'?'#241a2e':'#6b3a22';ctx.fillRect(left,top,right-left,bottom-top);ctx.drawImage(art.img,0,0,art.w,art.h);}
- else if(theme==='breakfast')window.TTRCircuitVisuals.paintClothPattern(ctx,left,top,right,bottom);
- else {let bg=theme==='desk'?'#956749':theme==='bath'?'#b7dce4':theme==='garage'?'#777c80':theme==='garden'?'#527448':theme==='market'?'#ded8c9':theme==='sofa'?'#66847e':'#111d40';if(theme==='billiard'){bg=ctx.createLinearGradient(250,145,2300,1450);bg.addColorStop(0,'#226d50');bg.addColorStop(.5,'#175b45');bg.addColorStop(1,'#124839');}ctx.fillStyle=bg;ctx.fillRect(left,top,right-left,bottom-top);
-  if(theme==='bath'||theme==='garage'||theme==='market'){
-   const tile=(theme==='bath'?19:39)/k;ctx.beginPath();
-   for(let x=Math.floor(left/tile)*tile;x<right;x+=tile){ctx.moveTo(x,top);ctx.lineTo(x,bottom);}
-   for(let y=Math.floor(top/tile)*tile;y<bottom;y+=tile){ctx.moveTo(left,y);ctx.lineTo(right,y);}
-   ctx.strokeStyle=theme==='bath'?'#eaf5f5':theme==='market'?'#bdb7aa':'#65696d';ctx.lineWidth=1/k;ctx.stroke();
-  }
- }
- ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.clearRect(0,0,W,H);ctx.fillStyle='#18232f';ctx.fillRect(0,0,W,H);
+ ctx.save();ctx.translate(W/2,H/2);ctx.scale(k,k);ctx.translate(-cx,-cy);ctx.lineCap='round';ctx.lineJoin='round';
+ const u=(thumbnail?.74:Math.max(.75,unit))/k;
  function path(list,close=false){ctx.beginPath();list.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));if(close)ctx.closePath();}
- if(art){ctx.restore();return;}
- path(points,true);ctx.strokeStyle=theme==='breakfast'?'#50382f':theme==='billiard'?'#11382d':theme==='bath'?'#31566a':theme==='garage'?'#292f35':'#274f86';ctx.lineWidth=8/k;ctx.stroke();
- ctx.strokeStyle=theme==='breakfast'?'#fff5dd':theme==='billiard'?'#dcefc7':theme==='bath'?'#fff4d5':theme==='garage'?'#f2dfae':'#f2d78e';ctx.lineWidth=3/k;ctx.stroke();
- if(['plain','desk','bath','garage','garden','market','sofa'].includes(theme)){
-  for(const line of shortcuts){path(line);ctx.strokeStyle='#073f61';ctx.lineWidth=6/k;ctx.stroke();ctx.strokeStyle=COLORS.shortcut;ctx.lineWidth=3/k;ctx.stroke();}
-  for(const q of pickups){const r=3.5/k;path([{x:q.x,y:q.y-r},{x:q.x+r,y:q.y},{x:q.x,y:q.y+r},{x:q.x-r,y:q.y}],true);ctx.fillStyle=COLORS.pickup;ctx.fill();}
-  for(const p of pockets){ctx.beginPath();ctx.arc(p.x,p.y,5/k,0,Math.PI*2);ctx.fillStyle=p.role==='entry'?COLORS.entry:COLORS.exit;ctx.fill();}
- }
- if(theme==='billiard'){
-  // All six physical pockets; no labels or additional decorative objects.
-  for(const p of pockets){ctx.beginPath();ctx.arc(p.x,p.y,p.rimR,0,Math.PI*2);ctx.fillStyle='#091512';ctx.fill();ctx.strokeStyle=p.role==='entry'?'#e4b63c':p.role==='exit'?'#52cbdf':'#62462e';ctx.lineWidth=2/k;ctx.stroke();}
- }
+ const stroke=(color,width)=>{ctx.strokeStyle=color;ctx.lineWidth=width*u;ctx.stroke();};
+ path(points,true);stroke('#071019',13);stroke('#8998a7',9);stroke('#c4ced7',2);
+ if(sterile){ctx.restore();return;}
+ for(const line of shortcuts){if(!line?.length)continue;path(line);stroke('#101c25',7);ctx.setLineDash([6*u,5*u]);stroke(COLORS.shortcut,3.8);ctx.setLineDash([]);}
+ if(pockets.length>1){path(pocketPath.length>1?pocketPath:pockets);ctx.setLineDash([3*u,6*u]);stroke(COLORS.shortcut,2.4);ctx.setLineDash([]);}
+ for(const q of pickups){const r=6.7*u;path([{x:q.x,y:q.y-r},{x:q.x+r,y:q.y},{x:q.x,y:q.y+r},{x:q.x-r,y:q.y}],true);ctx.fillStyle=COLORS.pickup;ctx.fill();stroke('#071019',1.7);}
+ for(const p of pockets){const r=7*u;ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fillStyle=p.role==='entry'?COLORS.entry:COLORS.exit;ctx.fill();stroke('#071019',1.6);if(!thumbnail){ctx.fillStyle='#071019';ctx.font='bold '+(10*u)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.role==='entry'?'A':'C',p.x,p.y);}}
  const f=point(0),a=tangent(0);ctx.save();ctx.translate(f.x,f.y);ctx.rotate(a);
- const cell=2.6/k;for(let row=0;row<2;row++)for(let col=0;col<6;col++){ctx.fillStyle=(row+col)%2?'#122239':'#fff';ctx.fillRect((row-1)*cell,(col-3)*cell,cell,cell);}
+ const cell=2.7*u;for(let row=0;row<2;row++)for(let col=0;col<6;col++){ctx.fillStyle=(row+col)%2?'#071019':'#fff';ctx.fillRect((row-1)*cell,(col-3)*cell,cell,cell);}
  ctx.restore();ctx.restore();
 }
 function drawActualMinimap(canvas,points,trackPoint){

@@ -113,7 +113,7 @@ window.__TTRServer=Object.freeze({
   if(config.trial||config.career)throw Error('Certified races require the established scene');
   if(config.event?.forcedCar!=null&&(!Number.isInteger(config.event.forcedCar)||config.members.some(m=>m.car!==config.event.forcedCar)))throw Error('Invalid event forced car');
   onlineSession={host:true,started:true,trackId:config.track,slot:config.members[0].slot,capacity:config.capacity,members:Array(config.capacity).fill(null),
-   allLoaded:false,r40Elimination:config.elimination===true,r35Event:config.event||null,deskPowerV1:config.deskPowerV1===true,clawSurfaceV1:config.clawSurfaceV1===true,drivingV2:config.drivingV2===true,fixedCurbsV1:config.fixedCurbsV1===true,powerBalanceV1:config.powerBalanceV1===true&&!config.event,turboSpintaV1:config.turboSpintaV1===true&&!config.event&&!config.career&&!config.ranked,clawRangeV2:config.clawRangeV2===true,clawPassV1:config.clawPassV1===true,clawPassV2:config.clawPassV1===true&&config.clawPassV2===true,multiPickupV1:config.multiPickupV1===true,shieldV1:config.shieldV1===true,rankPickupV1:config.rankPickupV1===true&&!config.career&&!config.event&&!config.ranked,clawChargesV1:config.clawChargesV1===true,roadReturnV1:config.roadReturnV1===true};
+   allLoaded:false,r40Elimination:config.elimination===true,r35Event:config.event||null,deskPowerV1:config.deskPowerV1===true,clawSurfaceV1:config.clawSurfaceV1===true,drivingV2:config.drivingV2===true,fixedCurbsV1:config.fixedCurbsV1===true,powerBalanceV1:config.powerBalanceV1===true&&!config.event,turboSpintaV1:config.turboSpintaV1===true&&!config.event&&!config.career&&!config.ranked,clawRangeV2:config.clawRangeV2===true,clawPassV1:config.clawPassV1===true,clawPassV2:config.clawPassV1===true&&config.clawPassV2===true,breakfastPickupsV1:config.breakfastPickupsV1===true&&!config.career&&!config.event&&!config.ranked,multiPickupV1:config.multiPickupV1===true,shieldV1:config.shieldV1===true,rankPickupV1:config.rankPickupV1===true&&!config.career&&!config.event&&!config.ranked,clawChargesV1:config.clawChargesV1===true,roadReturnV1:config.roadReturnV1===true};
   for(const m of config.members)onlineSession.members[m.slot]=m;
   onlineSession.r16Reserved=onlineSession.members.slice();onlineSession.grid=onlineSession.members.slice();onlineSession.gridSlots=config.gridSlots;
   // The page is born on Colazione Turbo and would take it for ready: here nobody has put its objects on the table yet (knife, ramp).
@@ -145,7 +145,7 @@ window.__TTRServer=Object.freeze({
    row.flags=c.flags.slice();row.lapGateBlocked=!!c.lapGateBlocked;row.progress=K.racePosition(c);row.se=c.shortcutEntered||0;row.sc=c.shortcutCompleted||0;
    row.sf=c.shortcutFailed||0;row.oh=c.oilHits||0;row.lt=(c.r16LapCrossings||[]).slice(0,c.lapsCompleted);palcoRow(row,c);}
   return s;},
- diagnostics(){return {drivingLab:race.drivingV2?'rc22-overdrive':'legacy',elimination:race.r40Network?race.elim.events.slice():undefined,palco3d:{versione:${VERSION},conti:race.regole3d.conti,mossa:race.regole3d.mossa},recoveries:race.recoveryHistory||[],
+ diagnostics(){return {pickupLayout:race.pickups.map(({x,y,segment,station,lane})=>({x,y,segment,station,lane})),drivingLab:race.drivingV2?'rc22-overdrive':'legacy',elimination:race.r40Network?race.elim.events.slice():undefined,palco3d:{versione:${VERSION},conti:race.regole3d.conti,mossa:race.regole3d.mossa},recoveries:race.recoveryHistory||[],
   recoveriesDropped:race.recoveryHistoryDropped||0,bridgeEvents:race.bridgeEvents||[],bridgeEventsDropped:race.bridgeEventsDropped||0,
   pickupEvents:race.pickupEvents||[],deskPickupCoverage:deskPickupCoverage(),deskApproach:race.deskApproach||null,finishGateEvents:race.finishGateEvents||[]};},
  footprints(){return race.cars.map(c=>({id:c.id,model:c.profile.id,width:c.width,length:c.length}));},
@@ -165,7 +165,7 @@ function edited(file){
  const name=path.basename(file),p=patcher(name,quicker(name,read(file,'rc33')));
  for(const [a,b] of EDITS[name]||[])p.change(a,b);
  let text=p.text();
- if(name===CORE){const at=text.split(START);if(at.length!==2)throw Error('Palco adapter: the core does not end as expected');text=at[0]+HOST+'})();';}
+ if(name===CORE){text=require('./r45-breakfast-pickups-adapter.cjs').adapt(text);const at=text.split(START);if(at.length!==2)throw Error('Palco adapter: the core does not end as expected');text=at[0]+HOST+'})();';}
  return new vm.Script(text,{filename:file});
 }
 // Every script of the page up to the race, in the order of the page. What follows is menus and accounts.

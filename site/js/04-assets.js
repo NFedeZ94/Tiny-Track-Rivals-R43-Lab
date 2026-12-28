@@ -103,7 +103,9 @@ const vehicleLengthRatios=Object.freeze({"scatto":0.92,"polvere":1.02,"enduro":1
 const has=name=>status[name]==='ready';
 const draw=(ctx,name,x,y,w,h)=>{if(!has(name))return false;ctx.drawImage(images[name],x,y,w,h);return true;};
 function drawVehicle(ctx,car,clock){
-  if(!car||!car.profile||!has(car.profile.id))return false;
+  if(!car||!car.profile)return false;
+  if(!car.mini&&car.tableFalling>0&&(car.tableFallImpact===true||car.tableFalling<=.63))return true;
+  if(!has(car.profile.id))return false;
   const art=has(car.variantSprite)?images[car.variantSprite]:images[car.profile.id];
   ctx.save();ctx.translate(car.x,car.y-(car.gardenDeckLift||0));
   const mini=car.mini;
@@ -133,16 +135,22 @@ function drawVehicle(ctx,car,clock){
   const bodyMeta=window.TTRArt70.meta[car.profile.id],bodyLoaded=window.TTRArt70.peek(car.variantSprite||car.profile.id);
   const shadowW=bodyLoaded?(car.physicsModern&&car.width?car.width:bodyMeta.width*.4087359325)*.51/aspectW:20,shadowL=bodyLoaded?(car.physicsModern&&car.length?car.length:bodyMeta.length*.4087359325)*.51/aspectL:32;
   ctx.fillStyle='rgba(23,16,15,.28)';ctx.beginPath();ctx.ellipse(bodyLoaded?2:4,bodyLoaded?4:9,shadowW*(1-lift*.30),shadowL*(1-lift*.30),0,0,Math.PI*2);ctx.fill();
-  if(slipAmt>.12&&!mini){
-    ctx.globalAlpha=.55*slipAmt;
-    ctx.strokeStyle=car.r45Effects?.drift?.color||'rgba(245,245,245,.88)';ctx.lineWidth=5;
-    for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(side*11,22);ctx.quadraticCurveTo(side*18,28+Math.sin(clock*18+side)*4,side*22,37);ctx.stroke();}
-    ctx.globalAlpha=1;
+  if(slipAmt>.14&&rolling&&rollSpeed>.35&&!mini){
+    // Soft, low-opacity rear tyre haze in the 2D fallback; preserve player drift colour.
+    const color=car.r45Effects?.drift?.color||'rgba(238,242,244,.85)';
+    for(const side of [-1,1]){
+      ctx.save();const puffAge=(clock*2.1+(side>0?.47:0))%1;ctx.translate(side*12+Math.sin(clock*11+side)*2,29+puffAge*8);ctx.scale(1.06,1.12);
+      const radius=(10+slipAmt*5)*(1+puffAge*.55),smoke=ctx.createRadialGradient(0,0,1,0,0,radius);
+      smoke.addColorStop(0,color);smoke.addColorStop(.52,color);smoke.addColorStop(1,'rgba(238,242,244,0)');
+      ctx.globalAlpha=.55*Math.min(1,slipAmt)*Math.sin(Math.PI*puffAge);ctx.fillStyle=smoke;ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);ctx.fill();ctx.restore();
+    }
   }
   ctx.restore();
   ctx.translate(0,-jump/(window.TTRCameraLab?.factor||1)-(car.gardenFloorLift||0));
+  if(!mini&&car.tableFalling>0){const p=Math.max(0,Math.min(1,(1.22-car.tableFalling)/.59));ctx.translate(0,28*p*p/(window.TTRCameraLab?.factor||1));}
   ctx.rotate(car.a+Math.PI/2+wobble);
-  if(car.elimCelebration>0&&!mini)ctx.rotate(flip*2*Math.PI);if(car.tableFalling>0){ctx.scale(car.tableFallImpact?.89:1,car.tableFallImpact?.89:1);}
+  
+  if(car.elimCelebration>0&&!mini){const proj=Math.cos(flip*2*Math.PI);ctx.scale(1,(proj<0?-1:1)*Math.max(.18,Math.abs(proj)));}if(car.tableFalling>0){ctx.scale(car.tableFallImpact?.89:1,car.tableFallImpact?.89:1);}
   ctx.scale(aspectW,aspectL);
   if(breakfastArc?lift>0:lift>0.1)ctx.scale(1+lift*.13,1+lift*.13);
   if(rolling&&rollSpeed>.3){
@@ -150,7 +158,7 @@ function drawVehicle(ctx,car,clock){
     ctx.translate(0,bob);
   }
   window.TTRR45Markers?.capture(ctx,car);
-  const bodyAngle=car.a+wobble+(car.elimCelebration>0&&!mini?flip*2*Math.PI:0);
+  const bodyAngle=car.a+wobble;
   ctx.save();ctx.scale(1/aspectW,1/aspectL);ctx.rotate(-bodyAngle-Math.PI/2);const newArt=window.TTRArt70.raceBody(ctx,car,bodyAngle);ctx.restore();
   if(!newArt){const [l,w]=car.profile.id==='polvere'&&car.physicsModern===false?[1,1]:window.TTRSizing.factors(car.profile.id);ctx.drawImage(art,-size*w/2,-size*l/2,size*w,size*l);}
   // RC29: the held claw sits on the nose and follows all vehicle lift/rotation.

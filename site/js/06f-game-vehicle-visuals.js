@@ -364,7 +364,7 @@ function drawShieldBubble2D(ctx,car,clock,asset){
  ctx.setTransform(scale,0,0,scale,m.e,m.f);ctx.globalAlpha*=fade;
  ctx.drawImage(shieldBubbleStamp,-r,-r,2*r,2*r);ctx.restore();
 }
-function carSprite(ctx,car,clock){const asset=!!window.TTRAssets?.drawVehicle(ctx,car,clock);if(!asset)window.TTRVehicleArt.draw(ctx,car,clock);drawShieldBubble2D(ctx,car,clock,asset);}
+function carSprite(ctx,car,clock){if(!car.mini&&car.tableFalling>0&&(car.tableFallImpact===true||car.tableFalling<=.63))return;const asset=!!window.TTRAssets?.drawVehicle(ctx,car,clock);if(!asset)window.TTRVehicleArt.draw(ctx,car,clock);drawShieldBubble2D(ctx,car,clock,asset);}
 
 window.TTRVehicleVisuals=Object.freeze({drawShowroom,drawGarageWait,carSprite,TTRShowroomStarts,TTRShowroom60});
 })();

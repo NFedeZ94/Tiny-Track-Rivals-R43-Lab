@@ -41,6 +41,7 @@ module.exports = function createMessages(serviceContext) {
         p.multiPickup = serviceContext.palco.askedMultiPickup?.(d) ?? 0;
         p.shield = serviceContext.palco.askedShield?.(d) ?? 0;
         p.rankPickup = serviceContext.palco.askedRankPickup?.(d) ?? 0;
+        p.breakfastPickups = serviceContext.palco.askedBreakfastPickups?.(d) ?? 0;
         p.sharedOverview=d.sharedOverview===1?1:0;
         p.clawCharges = serviceContext.palco.askedClawCharges?.(d) ?? 0;
         p.palco3d = serviceContext.palco.asked(d);

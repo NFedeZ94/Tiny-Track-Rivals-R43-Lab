@@ -7,7 +7,7 @@
 .ttr-loading-guide{min-width:0;display:grid;gap:6px;align-content:start}
 .ttr-loading-guide section{padding:6px 8px;border:1px solid #5b8acc;border-radius:5px;background:#081534}
 .ttr-loading-guide h3{font:900 clamp(10px,1.6vw,15px)/1.15 system-ui,sans-serif;color:#ffdb6c;margin:0 0 4px;letter-spacing:.05em}
-#loadingTrack .load-powerups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0;align-items:stretch}
+#loadingTrack .load-powerups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0;align-items:stretch}
 #loadingTrack .power-chip{display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px;min-width:0;text-align:center;line-height:1.12}
 #loadingTrack .power-chip .up-icon svg{display:block;width:clamp(20px,4vw,35px);height:clamp(20px,4vw,35px)}
 #loadingTrack .power-chip strong{display:block;color:#fff;font-size:clamp(9px,1.4vw,12px)}

@@ -135,3 +135,7 @@ html body #onlineModal #onlineChoiceLayer .ttr-online-choice-grid button[aria-pr
 html body #onlineModal button.ttr-online-choice-trigger:is(#onlineTrackArcade,#onlineCarArcade){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23ffe7a4' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 8px center!important;background-size:11px 11px!important;padding-right:27px!important;}
 html body #onlineModal .ttr-online-choice-trigger::after{content:none!important;display:none!important;}
 html body #orientationLock{background:linear-gradient(150deg,#07172d,#164269)!important;opacity:1!important;z-index:2147483647!important;}
+
+/* Shared neutral map and matching legend. */
+#trackSelect .ttr-track-preview canvas{background:#18232f;max-height:70%}
+@media(orientation:portrait){#trackSelect .ttr-track-preview canvas{max-height:60%}}

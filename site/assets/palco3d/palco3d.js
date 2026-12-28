@@ -6497,7 +6497,15 @@ v:0})),o=r(new ht(.1,.1,.1),new je,a),l=0,c=!1;for(let W=0;W<a;W++)o.setColorAt(
 let N=s[l=(l+1)%a],w=Math.random()*6.283,G=Math.random()*E;Object.assign(N,{x:W,y:te,z:de,a:Math.cos(w)*G,b:A*(.4+Math.random()),c:Math.sin(w)*G,v:.55+
 Math.random()*.4,s:.6+Math.random()}),o.setColorAt(l,tc.set(R).multiplyScalar(P))}o.instanceColor.needsUpdate=!0},u=56,d=Array.from({length:u},()=>({t:1})),
 p=r(new ci(1,1),new we({color:"#fffaf2",roughness:1,emissive:"#fff1de",emissiveIntensity:.28,transparent:!0,opacity:.8,depthWrite:!1}),u,{renderOrder:5}),
-m=0,g=!1,f=(W,te,de,he,R,E=.2,A=.55)=>{Object.assign(d[m=(m+1)%u],{x:W,y:te,z:de,vx:he,vz:R,r:E*(.8+Math.random()*.5),t:0,d:A*(.8+Math.random()*.4)})},
+m=0,g=!1,driftRandom=Sr(161616),f=(W,te,de,he,R,E=.2,A=.55,random=Math.random,onset=0)=>{Object.assign(d[m=(m+1)%u],{x:W,y:te,z:de,vx:he,vz:R,r:E*(.8+random()*.5),t:Ce(onset,0,.3),d:A*(.8+random()*.4)})},
+// R18: small view-facing, softly fading smoke sprites. No textures, no simulation randomness, one bounded instanced draw.
+driftLimit=64,driftClouds=Array.from({length:driftLimit},()=>({age:1,life:.5})),
+driftMaterial=new yn({transparent:true,depthWrite:false,depthTest:true,toneMapped:false,
+vertexShader:"varying vec2 driftUV;varying float driftAlpha;void main(){driftUV=uv;driftAlpha=length(instanceMatrix[2].xyz);vec4 center=modelViewMatrix*instanceMatrix*vec4(0.,0.,0.,1.);center.xy+=position.xy*vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz));gl_Position=projectionMatrix*center;}",
+fragmentShader:"varying vec2 driftUV;varying float driftAlpha;void main(){vec2 q=(driftUV-.5)*2.;float a=.50*exp(-dot(q,q)*3.4);vec2 b=q-vec2(-.30,.20),c=q-vec2(.31,-.17),d=q-vec2(.08,.38);a+=.25*exp(-dot(b,b)*8.)+.22*exp(-dot(c,c)*9.)+.16*exp(-dot(d,d)*9.);a*=1.-smoothstep(.58,1.,length(q));gl_FragColor=vec4(.96,.97,.98,a*driftAlpha);}"}),
+driftMesh=r(new tt(1,1),driftMaterial,driftLimit,{renderOrder:4,visible:false}),driftCursor=0,driftVisible=false,
+driftSpawn=(W,side,strength)=>{const back=(W.lungo||1)*.52,offset=Math.max(.15,(W.largo||.55)*.34)*side,along=.055+driftRandom()*.13,P=driftClouds[driftCursor=(driftCursor+1)%driftLimit];Object.assign(P,{x:W.rx-Math.cos(W.ra)*back-Math.sin(W.ra)*offset,y:W.rh+.075,z:W.rz-Math.sin(W.ra)*back+Math.cos(W.ra)*offset,vx:W.vxu*along+(driftRandom()-.5)*.24,vz:W.vzu*along+(driftRandom()-.5)*.24,age:0,life:.48+driftRandom()*.14,r:.30+.16*strength+driftRandom()*.06,rise:.63+.42*strength+driftRandom()*.25,strength:.52+.20*strength});},
+driftStep=dt=>{if(!driftVisible&&!driftClouds.some(P=>P.age<P.life))return;let active=false;for(let i=0;i<driftLimit;i++){const P=driftClouds[i];if(P.age>=P.life){driftMesh.setMatrixAt(i,ta);continue}P.age+=dt;if(P.age>=P.life){driftMesh.setMatrixAt(i,ta);continue}const q=P.age/P.life;P.x+=P.vx*dt;P.z+=P.vz*dt;P.y+=dt*P.rise;P.vx*=Math.exp(-dt*2.8);P.vz*=Math.exp(-dt*2.8);const fade=Math.min(1,q/.13)*Math.pow(1-q,1.3),size=P.r*(1+q*1.05);driftMesh.setMatrixAt(i,Tr.compose(ea.set(P.x,P.y+size*.34,P.z),Jn.identity(),is.set(size*1.18,size*1.24,fade*P.strength)));active=true}if(active||driftVisible)driftMesh.instanceMatrix.needsUpdate=!0;driftVisible=active;driftMesh.visible=active;},
 v=1300,x=r(new tt(.5,.11).rotateX(-Math.PI/2),new je({transparent:!0,opacity:t?.opaco??.32,depthWrite:!1,polygonOffset:!0,polygonOffsetFactor:-2}),v,{
 renderOrder:1}),y=0;for(let W=0;W<v;W++)x.setColorAt(W,tc.set("#fff"));function M(W){let te=W.aria||W.cade||Math.abs(W.speed)<20?null:t?.colore(W);if(!te){
 W.tx=null;return}if(W.tx!=null&&Math.hypot(W.rx-W.tx,W.rz-W.tz)<.4)return;let de=W.tx==null?W.ra:Math.atan2(W.rz-W.tz,W.rx-W.tx),he=W.tx==null;if(W.tx=
@@ -6523,9 +6531,11 @@ sfTondo,color:"#1d3f8a",transparent:!0,opacity:.5,depthWrite:!1});for(let W of k
 Math.max(.01,P.v)*P.s)))):o.setMatrixAt(A,ta)}o.instanceMatrix.needsUpdate=!0}if(g||d.some(A=>A.t<1)){g=!1;for(let A=0;A<u;A++){let P=d[A];if(P.t<1){g=
 !0,P.t+=te/P.d,P.x+=P.vx*te,P.z+=P.vz*te,P.y+=te*.55;let I=Math.exp(-te*3);P.vx*=I,P.vz*=I;let N=P.r*(P.t<.35?me(P.t/.35):1-me((P.t-.35)/.65));p.setMatrixAt(
 A,N>.004?Tr.compose(ea.set(P.x,P.y+N*.5,P.z),Jn.identity(),is.set(N,N*.86,N)):ta)}else p.setMatrixAt(A,ta)}p.instanceMatrix.needsUpdate=!0}let he=0,R=0,Held=0;
-for(let A of W.cars){if(M(A),A.deriva>.16&&A.speed>95&&!A.aria&&!A.cade&&te>0)for(A.fuma=(A.fuma||0)+te*(14+26*Ce(A.deriva,0,.7));A.fuma>1;){A.fuma--;
-let P=Math.random()>.5?.2:-.2,I=A.rx-Math.cos(A.ra)*.4-Math.sin(A.ra)*P,N=A.rz-Math.sin(A.ra)*.4+Math.cos(A.ra)*P;f(I,A.rh+.05,N,A.vxu*.22+(Math.random()-
-.5),A.vzu*.22+(Math.random()-.5),.13+.16*Ce(A.deriva,0,.8),.5)}if(A.turbo>0&&he<8){let P=1+.25*Math.sin(de*61+A.id),I=me(Math.min(1,A.turbo*5));
+// R18 drift: alternating rear tyres, semi-transparent haze, brief lifetime. No emission on airborne/fallen cars or before GO.
+driftStep(Math.max(0,Math.min(te,.10)));
+for(let A of W.cars){M(A);if(W.partita&&!A.via&&!A.c?.done&&A.deriva>.14&&Math.abs(A.speed)>85&&!A.aria&&!A.cade&&!A.dentro&&te>0){
+ const strength=Ce(A.deriva,0,.8);for(A.fuma=(A.fuma||0)+Math.min(te,.10)*(7+11*strength);A.fuma>1;){A.fuma--;A.fumaSide=-(A.fumaSide||1);driftSpawn(A,A.fumaSide,strength);}
+}else A.fuma=0;if(A.turbo>0&&he<8){let P=1+.25*Math.sin(de*61+A.id),I=me(Math.min(1,A.turbo*5));
 const effect=A.c?.r45Effects?.trail,custom=effect?.color||(A===W.cars[W.io]?globalThis.TTRR29Core?.trailColor(globalThis.TTRR29?.trailId?.(),null):null),hex=(v,f)=>typeof v==="string"&&/^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/i.test(v)?v.slice(0,7):f,outer=hex(custom,"#21cfff"),inner=hex(effect?.secondary,custom?outer:"#c8faff");
 for(let N of[
 .13,-.13]){let w=A.rx-Math.cos(A.ra)*A.lungo*.48-Math.sin(A.ra)*N,G=A.rz-Math.sin(A.ra)*A.lungo*.48+Math.cos(A.ra)*N;Jn.setFromEuler(ec.set(0,-A.ra,A.
@@ -6551,7 +6561,7 @@ qx,P.pende)),O.setMatrixAt(A,I>.01?Tr.compose(ea.set(P.x,(P.y??e(P.x,P.z))+.018,
 !0}O.usati=E,O.visible=E>0,j.forEach((A,P)=>{let I=W.scatole[P],N=A.userData;if(A.visible=!!I,!I)return;let w=I.pronta;w&&!N.su&&(N.k=I.instant?1:0),!w&&N.su&&te>
 0&&(h(I.x,.55,I.z,14,"#58d6f4",3.4,4,1.2),h(I.x,.55,I.z,8,"#ffe27a",3,4,1.2)),N.su=w,N.k=Ce(N.k+te*4.5,0,1);let G=w?(I.instant?1:me(N.k)):(I.preview ? .58 : 0),Z=e(I.x,I.z);A.visible=G>
 .01,A.position.set(I.x,Z,I.z),N.m.position.y=.52+Math.sin(de*3.3+I.fase)*.07,N.m.rotation.y=de*1.9+I.fase,N.m.scale.setScalar(G*(1+.12*Math.sin(Math.PI*
-G))),N.o.position.y=.03,N.o.scale.setScalar(G)})}function Q(){for(let W of s)W.v=0;for(let W of d)W.t=1;c=g=!0,Om(x),y=0;for(let W of j)W.userData.k=1,
+G))),N.o.position.y=.03,N.o.scale.setScalar(G)})}function Q(){for(let W of s)W.v=0;for(let W of d)W.t=1;for(let W of driftClouds)W.age=W.life;driftCursor=0;driftVisible=false;driftMesh.visible=false;Om(driftMesh);c=g=!0,Om(x),y=0;for(let W of j)W.userData.k=1,
 W.userData.su=!0}return{schizzi:h,nuvola:f,anima:ee,azzera:Q,mostra(W){for(let te of[_,S,B,F,O,heldClaw])te.visible=W;for(let te of j)te.visible=W}}}const TTR_NATIVE_RACE_ELEVATION=50;
 function Fm({gradi:n=TTR_NATIVE_RACE_ELEVATION,distanza:e=20,campo:t=31,avanti:i=2.2,molla:r=10,svolta:a=4,giu:s=1,massima:o=16}={}){let l={gradi:n,distanza:e,campo:t,giu:s,
 x:0,z:0,px:0,pz:0,vx:0,vz:0,dx:1,dz:0};return l.posa=c=>{l.dx=Math.cos(c.a),l.dz=Math.sin(c.a),l.x=l.px=c.x/45+l.dx*i,l.z=l.pz=c.y/45+l.dz*i,l.vx=l.vz=
@@ -6574,7 +6584,42 @@ km)*4);rs(r,0,.3*(1-s),0,0,s),s>=1&&(r.volo=null,n.mossi.delete(r));continue}if(
 r.g,Math.max(0,Math.min(1,(2.1-r.volo)*3)));continue}if(r.t+=t*2.8,r.t>=1){r.t=-1,rs(r),n.mossi.delete(r);continue}let a=Math.sin(Math.PI*r.t)*r.f;rs(
 r,r.nx*.17*a,.34*a,r.nz*.17*a,Math.sin(r.t*13)*(1-r.t)*r.f*.4)}}function Xm(n,e,t,fixed=false){for(let i of n.sponde)if(i.porta&&!i.via){if(i.via=!0,fixed){i.volo=null;n.mossi.delete(i);rs(i,0,-.8,0,0,0);continue}if(i.volo!=null)
 continue;let r=i.x-e,a=i.z-t,s=Math.hypot(r,a)||1,o=3.4+i.i*7%5*.5;Vm(n,i,r/s*o,4.4+i.i*3%4*.7,a/s*o+1)}}function Wm(n){for(let e of n.sponde)(e.via||
-n.mossi.has(e))&&(e.via=!1,e.t=-1,e.volo=null,rs(e));n.mossi.clear()}function jm(n,e,{radice:t="assets/palco3d/auto/",versione:i="",calmo:r=!1,qualita:a=2}={}){let s=n.scena,{P:o,N:l}=n.T,c=new Ll({canvas:e,antialias:!1,
+n.mossi.has(e))&&(e.via=!1,e.t=-1,e.volo=null,rs(e));n.mossi.clear()}// R15B: an exact closed silhouette of the rotating four-sided pointer in screen pixels.
+// The monotone-chain hull contains every exposed edge, including the point and the base.
+function ttrMarkerConvexHull(points){
+ const p=points.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ const u=[];for(const q of p){if(u.length&&Math.hypot(q[0]-u.at(-1)[0],q[1]-u.at(-1)[1])<1e-5)continue;u.push(q);}
+ if(u.length<3)return [];
+ const lo=[],hi=[];for(const q of u){while(lo.length>=2&&cross(lo.at(-2),lo.at(-1),q)<=1e-7)lo.pop();lo.push(q);}
+ for(let i=u.length-1;i>=0;i--){const q=u[i];while(hi.length>=2&&cross(hi.at(-2),hi.at(-1),q)<=1e-7)hi.pop();hi.push(q);}
+ lo.pop();hi.pop();return lo.concat(hi);
+}
+const ttrMarkerFragmentB=`
+uniform int markerCount;
+uniform vec2 markerHull[8];
+uniform vec4 markerBounds;
+uniform vec2 markerViewport;
+uniform float markerStroke;
+vec3 ttrMarkerOutlineB(vec3 c,vec2 uv){
+ if(markerCount<3)return c;
+ vec2 p=uv*markerViewport;
+ if(p.x<markerBounds.x||p.y<markerBounds.y||p.x>markerBounds.z||p.y>markerBounds.w)return c;
+ float distanceToEdge=1.e5;bool inside=true;
+ for(int i=0;i<8;i++){
+  if(i>=markerCount)break;
+  int j=i+1;if(j>=markerCount)j=0;
+  vec2 a=markerHull[i],d=markerHull[j]-a,v=p-a;
+  inside=inside&&(d.x*v.y-d.y*v.x>=0.);
+  distanceToEdge=min(distanceToEdge,length(v-d*clamp(dot(v,d)/max(dot(d,d),.00001),0.,1.)));
+ }
+ float sd=inside?-distanceToEdge:distanceToEdge;
+ // Equal-width navy stroke on ALL edges, antialiased at both boundaries.
+ float coverage=smoothstep(-.65,-.2,sd)*(1.-smoothstep(markerStroke-.35,markerStroke+.35,sd));
+ return mix(c,vec3(.055,.078,.133),coverage);
+}
+`;
+function jm(n,e,{radice:t="assets/palco3d/auto/",versione:i="",calmo:r=!1,qualita:a=2}={}){let s=n.scena,{P:o,N:l}=n.T,c=new Ll({canvas:e,antialias:!1,
 powerPreference:"high-performance"});c.shadowMap.enabled=!0,c.shadowMap.type=Zf,c.shadowMap.autoUpdate=!1,c.outputColorSpace=br,c.info.autoReset=!1;let h=Sm(
 c,n),u=h.S;h.strada=s.strada,s.costruisci(h),h.chiudi();let d=new jl(s.cielo[0],s.cielo[1],1),p=new ql("#ffffff",2),m={lato:25,su:22,giu:20,...s.ombre};
 p.castShadow=!0,p.shadow.mapSize.set(2048,2048),Object.assign(p.shadow.camera,{left:-m.lato,right:m.lato,top:m.su,bottom:-m.giu,near:5,far:m.lontano||
@@ -6585,23 +6630,61 @@ vec2 u;"+pe,uniforms:Re,depthTest:!1,depthWrite:!1}),b=M("uniform sampler2D t;un
 =vec2(float(i/2)*2.-1.,float(i-(i/2)*2)*2.-1.)*p;vec3 q=min(texture2D(t,u+o).rgb,vec3(6.));float l=max(q.r,max(q.g,q.b));c+=q*smoothstep(s.x,s.y,l);}g\
 l_FragColor=vec4(c*.25,1.);}",{t:{value:null},p:{value:new ae},s:{value:new ae(...f.soglia)}}),_=M("uniform sampler2D t;uniform vec2 d;void main(){vec\
 3 c=texture2D(t,u).rgb*.227;c+=(texture2D(t,u+d*1.385).rgb+texture2D(t,u-d*1.385).rgb)*.316;c+=(texture2D(t,u+d*3.231).rgb+texture2D(t,u-d*3.231).rgb)\
-*.0703;gl_FragColor=vec4(c,1.);}",{t:{value:null},d:{value:new ae}}),S=M("uniform sampler2D t,a,b;uniform float k,e,v0,sa;uniform vec2 bg;vec3 tono(ve\
+*.0703;gl_FragColor=vec4(c,1.);}",{t:{value:null},d:{value:new ae}}),S=M("uniform sampler2D t,a,b;uniform float k,e,v0,sa;uniform vec2 bg;"+ttrMarkerFragmentB+"vec3 tono(ve\
 c3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}void main(){vec3 c=texture2D(t,u).rgb+(texture2D(a,u).rgb*bg.x+texture2D(b,u).rgb*bg.\
 y)*k;c=tono(c*e);c=max(vec3(0.),mix(vec3(dot(c,vec3(.3,.59,.11))),c,sa));vec2 v=u-.5;c*=1.-dot(v,v)*v0;c=mix(c*12.92,1.055*pow(max(c,0.),vec3(.41666))\
--.055,step(.0031308,c));gl_FragColor=vec4(c,1.);}",{t:{value:null},a:{value:null},b:{value:null},k:{value:1},e:{value:f.esposizione},v0:{value:f.vignetta},
-sa:{value:f.colore},bg:{value:new ae(...f.bagliore)}}),T={type:_r,depthBuffer:!1,generateMipmaps:!1},D,O,B,U,F,V=a,H=0,k=0,q=-1,L=1;function j(pe=innerWidth,Re=innerHeight){
+-.055,step(.0031308,c));c=ttrMarkerOutlineB(c,u);gl_FragColor=vec4(c,1.);}",{t:{value:null},a:{value:null},b:{value:null},k:{value:1},e:{value:f.esposizione},v0:{value:f.vignetta},
+sa:{value:f.colore},bg:{value:new ae(...f.bagliore)},markerCount:{value:0},markerHull:{value:new Float32Array(16)},markerBounds:{value:new Float32Array(4)},markerViewport:{value:new ae},markerStroke:{value:0}}),T={type:_r,depthBuffer:!1,generateMipmaps:!1},D,O,B,U,F,V=a,H=0,k=0,q=-1,L=1;function j(pe=innerWidth,Re=innerHeight){
 if(pe===H&&Re===k&&V===q||pe<2||Re<2)return;H=pe,k=Re,q=V,L=Math.min(devicePixelRatio||1,[1,1.35,2][V]);let ke=Math.round(pe*L),Ze=Math.round(Re*L);c.
 setPixelRatio(1),c.setSize(ke,Ze,!1);for(let ve of[D,O,B,U,F])ve?.dispose();D=new Bn(ke,Ze,{type:T.type,samples:V?4:0,stencilBuffer:!0}),c.setRenderTarget(
 D);let be=c.getContext();T.type===_r&&be.checkFramebufferStatus(be.FRAMEBUFFER)!==be.FRAMEBUFFER_COMPLETE&&(T.type=Ai,D.dispose(),D=new Bn(ke,Ze,{samples:V?
 4:0,stencilBuffer:!0}));let Ne=ve=>new Bn(Math.max(8,ke/ve|0),Math.max(8,Ze/ve|0),T);O=Ne(4),B=Ne(4),U=Ne(10),F=Ne(10),g.aspect=pe/Re}let ee=(pe,Re)=>{
-y.material=pe,c.setRenderTarget(Re),c.render(y,x)},Q=[],W=[],te=Bm(h,{quota:n.terreno,tracce:s.tracce}),de=()=>{for(let pe of W){for(const m of pe.userData.fantasmaMat||[])m.dispose();if(pe.userData.shieldBubble){pe.userData.shieldBubble.geometry.dispose();pe.userData.shieldBubble.material.dispose();}pe.userData.libera();}W.length=0};async function he(pe){let Re=await Promise.all(pe.map(ke=>oo(ke,t,i)));return de(),Re.forEach((ke,Ze)=>W.push(Um(h,ke,Ze+1))),Q=Re,s.prepara?.(
+y.material=pe,c.setRenderTarget(Re),c.render(y,x)},Q=[],W=[],te=Bm(h,{quota:n.terreno,tracce:s.tracce}),de=()=>{for(let pe of W){if(pe.userData.r16EdgeMesh)u.remove(pe.userData.r16EdgeMesh);for(const m of pe.userData.fantasmaMat||[])m.dispose();if(pe.userData.shieldBubble){pe.userData.shieldBubble.geometry.dispose();pe.userData.shieldBubble.material.dispose();}pe.userData.libera();}W.length=0};async function he(pe){let Re=await Promise.all(pe.map(ke=>oo(ke,t,i)));return de(),Re.forEach((ke,Ze)=>W.push(Um(h,ke,Ze+1))),Q=Re,s.prepara?.(
 Oe),!0}let R=pe=>pe.forEach((Re,ke)=>Q[ke]&&W[ke]?.userData.vesti(Dm(Q[ke],Re.profile.color,Re.variantAccent,Re.profile.id))),E=new xe(new Zn(.17,.34,
-4),new je({color:new _e(s.freccia||"#5dffd0").multiplyScalar(1.5)}));E.rotation.x=Math.PI,u.add(E);let A=Fm(n.telecamera),P={x:o[0].x,z:o[0].z},I={...s.
+4),new je({color:new _e(s.freccia||"#5dffd0").multiplyScalar(1.5)}));E.rotation.x=Math.PI;E.scale.setScalar(1.15);// This is still the original world-anchored 3D pointer, enlarged by 15%.
+Object.assign(E.material,{depthTest:!1,depthWrite:!1});E.renderOrder=10;
+const markerLocal=[],markerVertexSet=new Set,markerPos=E.geometry.attributes.position,markerVector=new C,markerView=new C;
+for(let j=0;j<markerPos.count;j++){
+ markerVector.fromBufferAttribute(markerPos,j);
+ const key=markerVector.toArray().map(n=>Math.round(n*1e6)).join('/');
+ if(!markerVertexSet.has(key)){markerVertexSet.add(key);markerLocal.push(markerVector.clone());}
+}
+function markerProjection(cam){
+ const m=S.uniforms;m.markerCount.value=0;if(!E.visible||H<2||k<2)return;
+ const points=[];for(const v of markerLocal){
+  markerVector.copy(v).applyMatrix4(E.matrixWorld).project(cam);
+  if(![markerVector.x,markerVector.y,markerVector.z].every(Number.isFinite)||markerVector.z<-1||markerVector.z>1)return;
+  points.push([(markerVector.x+1)*H*.5,(markerVector.y+1)*k*.5]);
+ }
+ const hull=ttrMarkerConvexHull(points);if(hull.length<3||hull.length>8)return;
+ // Same .00175 normalized B width as car outlines, evaluated with the active camera.
+ markerView.copy(E.position).applyMatrix4(cam.matrixWorldInverse);
+ const stroke=Math.max(1.1,Math.min(2.4,.00175*Math.abs(cam.projectionMatrix.elements[5])*k*.5*(cam.isOrthographicCamera?Math.max(.01,-markerView.z):1)));
+ const a=m.markerHull.value,b=m.markerBounds.value;let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+ hull.forEach(([x,y],i)=>{a[2*i]=x;a[2*i+1]=y;minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);});
+ b.set([minX-stroke-1,minY-stroke-1,maxX+stroke+1,maxY+stroke+1]);m.markerViewport.value.set(H,k);m.markerStroke.value=stroke;m.markerCount.value=hull.length;
+}
+u.add(E);let A=Fm(n.telecamera),P={x:o[0].x,z:o[0].z},I={...s.
 luci[0],da:[...s.luci[0].da]},N=new _e(s.luci[0].colore),w=new _e,G=new _e,Z=new _e(s.cielo[0]),oe=s.cieloSera&&new _e(s.cieloSera),Y=new C,le=new C,se=new C,
 ce=1,Ae=0;function Ee(pe,Re){let ke=s.luci.length-1,Ze=Ce(pe,0,1)*ke,be=Math.min(ke,Math.floor(Ze)),Ne=s.luci[be],ve=s.luci[Math.min(ke,be+1)],Vt=Ze-be,
 ut=Re<0?1:1-Math.exp(-Re*1.6);for(let Ye in Ne)typeof Ne[Ye]=="number"&&(I[Ye]=fe(I[Ye],fe(Ne[Ye],ve[Ye],Vt),ut));for(let Ye=0;Ye<3;Ye++)I.da[Ye]=fe(I.
 da[Ye],fe(Ne.da[Ye],ve.da[Ye],Vt),ut);N.lerp(w.set(Ne.colore).lerp(G.set(ve.colore),Vt),ut)}function De(pe,Re,ke){let[Ze,be]=A.dove(ke);P.x=Ze,P.z=be+
-A.giu,ce=pe.pano;let Ne=g.aspect,ve=A.gradi*Math.PI/180,Vt=A.distanza,ut=[P.x,Math.sin(ve)*Vt,P.z+Math.cos(ve)*Vt,P.x,.3,P.z-.2,A.campo],Ye=s.pano.largo;
+A.giu,ce=pe.pano;let Ne=g.aspect,ve=A.gradi*Math.PI/180,Vt=A.distanza;
+ // The actual timed desk fall reaches the floor. Keep the 50-degree
+ // elevation and camera distance, finding a clear sightline through the gap.
+ const fallPilot=pe.cars[pe.io],fallingLocal=!pe.elimVista&&ce<=0&&fallPilot?.r16Fall?.kind==="table";
+ if(pe.elimVista||ce>0){Oe.r18FallCamera=0;Oe.r18FallYaw=0;Oe.r18FallAim=null;}
+ else if(fallingLocal){
+  Oe.r18FallCamera=Math.min(0,fallPilot.rh)*.85;
+  if(Oe.r18FallAim==null){const H=Math.cos(ve)*Vt,Y=Math.sin(ve)*Vt-13*.85,regge=window.TTRScrivania3D?.regge;
+   const outward=Math.cos(fallPilot.r16Fall.startA)>=0?1:-1;
+   const angles=[0,.35*outward,-.35*outward,.6*outward,-.6*outward,.85*outward,-.85*outward,1.2*outward,-1.2*outward];
+   Oe.r18FallAim=angles.find(a=>!regge||[-.4,0,.4,1].every(y=>{const t=(y+13)/(Y+13),x=(fallPilot.rx+Math.sin(a)*H*t)*45,z=(fallPilot.rz+(1+Math.cos(a)*H)*t)*45;return [[0,0],[22,0],[-22,0],[0,22],[0,-22]].every(([dx,dz])=>!regge(x+dx,z+dz));}))??.6*outward;
+  }
+  const w=Ce(fallPilot.r16Fall.p*2,0,1);Oe.r18FallYaw=Oe.r18FallAim*me(w);P.x=fe(P.x,fallPilot.rx,w);P.z=fe(P.z,fallPilot.rz+1,w);
+ }else{Oe.r18FallAim=null;const fade=Math.exp(-Math.max(0,Re)*12);Oe.r18FallCamera=(Oe.r18FallCamera||0)*fade;Oe.r18FallYaw=(Oe.r18FallYaw||0)*fade;if(Math.abs(Oe.r18FallCamera)<.03)Oe.r18FallCamera=0;if(Math.abs(Oe.r18FallYaw)<.003)Oe.r18FallYaw=0;}
+ const fallAltitude=Oe.r18FallCamera||0,fallYaw=Oe.r18FallYaw||0,H=Math.cos(ve)*Vt;
+ let ut=[P.x+Math.sin(fallYaw)*H,Math.sin(ve)*Vt+fallAltitude,P.z+Math.cos(fallYaw)*H,P.x,.3+fallAltitude,P.z-.2,A.campo],Ye=s.pano.largo;
 if(ce>0){let Pt=Ye.angolo+(r?0:Math.sin(Ae*.11)*(Ye.oscilla??.2)),Ma=[Ye.centro[0]+Math.sin(Pt)*Ye.raggio,Ye.quota,Ye.centro[1]+Math.cos(Pt)*Ye.raggio,
 ...Ye.guarda,Ye.campo];for(let sr=0;sr<7;sr++)ut[sr]=fe(ut[sr],Ma[sr],ce)}Oe.vista&&ut.splice(0,7,...Oe.vista),g.position.set(ut[0],ut[1],ut[2]),g.lookAt(
 ut[3],ut[4],ut[5]),g.fov=ut[6],ce>0&&pe.sposta?g.setViewOffset(1e3,1e3/Ne,pe.sposta[0]*ce,pe.sposta[1]/Ne*ce,1e3,1e3/Ne):g.clearViewOffset(),g.updateProjectionMatrix();
@@ -6620,8 +6703,8 @@ set(fe(P.x,Ye.centro[0],ce),0,fe(P.z-2,Ye.centro[1],ce)),se.set(I.da[0],I.da[1],
 cross(Y);let fn=p.target.position,Li=2*m.lato*J/2048;fn.addScaledVector(Y,-di(fn.dot(Y),Li)).addScaledVector(le,-di(fn.dot(le),Li)),p.position.copy(fn),
 p.position.x+=I.da[0],p.position.y+=I.da[1],p.position.z+=2+I.da[2],d.intensity=I.cielo,oe&&d.color.copy(Z).lerp(oe,I.sera),p.intensity=I.sole,p.color.
 copy(N),u.environmentIntensity=I.ambiente,s.accendi?.(h,I)}let Oe={R:c,S:u,W:h,cam:g,cv:P,C:n,corpi:W,freccia:E,E:te,schizzi:te.schizzi,nuvola:te.nuvola,
-tele:A,vicinoA(pe,Re){return Math.max(0,1-Math.hypot(pe-P.x,Re-P.z)/20)}};function rt(pe,Re,ke=1){Ae+=Re,j();let Ze=Ae;pe.cars.forEach((ve,Vt)=>{let ut=W[Vt];
-if(!ut)return;ve.lungo=ut.userData.lungo;let Ye=ut.userData.ruote,Ht=n.stato.suolo?(Pt,Ma)=>n.stato.suolo(Pt,Ma,ve,pe):n.terreno,nn=ve.aTerra||ve.appoggiata,
+tele:A,markerOutlineInfo(){const v=S.uniforms;return {count:v.markerCount.value,viewport:v.markerViewport.value.toArray(),width:v.markerStroke.value,points:Array.from(v.markerHull.value.slice(0,v.markerCount.value*2))}},vicinoA(pe,Re){return Math.max(0,1-Math.hypot(pe-P.x,Re-P.z)/20)}};function rt(pe,Re,ke=1){Ae+=Re,j();let Ze=Ae;pe.cars.forEach((ve,Vt)=>{let ut=W[Vt];
+if(!ut)return;ve.lungo=ut.userData.lungo;ve.largo=ut.userData.largo;let Ye=ut.userData.ruote,Ht=n.stato.suolo?(Pt,Ma)=>n.stato.suolo(Pt,Ma,ve,pe):n.terreno,nn=ve.aTerra||ve.appoggiata,
 J=nn?Am(Ye,Em(Ye,ve.rx,ve.rz,ve.ra,Ht)):{bec:ve.pend||0,rol:ve.piega||0};ve.bec=fe(ve.bec||0,J.bec,1-Math.exp(-Re*14)),ve.rol=fe(ve.rol||0,J.rol-ve.sterzo*
 Ce(ve.speed/300,0,1)*.07+(ve.scuote||0),1-Math.exp(-Re*12));let fn=ve.sotto||ve.via?0:Cm(Ye,ve.rx,ve.rh,ve.rz,ve.ra,ve.rol,ve.bec,Ht),Li=ve.su||0;ve.su=
 Re>0?fn>Li?Math.min(fn,Li+9*Re):Math.max(fn,Li-2.4*Re):fn,ut.position.set(ve.rx,ve.rh+ve.su+.014,ve.rz),ut.rotation.set(ve.rol,-ve.ra,ve.bec,"YXZ"),ut.
@@ -6638,16 +6721,46 @@ if(fantasma){
  fantasma.visible=!!(f&&!f.dentro&&!f.cade&&!f.via);
  if(fantasma.visible){fantasma.position.set(f.rx,f.rh+.018,f.rz);fantasma.rotation.set(f.piega||0,-f.ra,f.pend||0,"YXZ");}
 }
-De(pe,Re,ke),s.anima?.(h,pe,Re,Ze,Oe),h.sponde&&Hm(h,pe,Re,Oe),te.anima(pe,Re,Ze);let be=pe.cars[pe.io];be&&(E.position.set(be.rx,be.rh+1.55+
-Math.sin(Ze*5)*.08,be.rz),E.rotation.y=Ze*2.4),E.visible=!!be&&pe.pano<.6&&!be.via,c.info.reset(),c.shadowMap.needsUpdate=!0,c.setRenderTarget(D),c.render(
-u,pe.elimVista&&pe.pano<=0?elimCam:g);let Ne=V?1:0;if(Ne){b.uniforms.t.value=D.texture,b.uniforms.p.value.set(1/D.width,1/D.height),ee(b,O);let ve=(Vt,ut,Ye,Ht)=>{_.uniforms.t.value=Vt.
+De(pe,Re,ke),s.anima?.(h,pe,Re,Ze,Oe),
+(()=>{for(let v of pe.cars){const car=W[v.id];if(!car)continue;
+ if(v.r16Fall){const q=v.r16Fall;car.rotation.set(0,-(q.startA+q.dir*2*Math.PI*q.p),0,"YXZ");car.userData.ombra.visible=false;if(ttrR18FallImpact(q)){car.visible=false;if(!q.puff){q.puff=true;ttrR16FallBurst(te,car.position.x,car.position.y,car.position.z);}}}
+ else if(v.c?.elimCelebration>0&&!v.via){const q=ttrR16CelebrationPose(v.c.elimCelebration,car.userData.alto);car.rotation.z+=q.theta;car.position.y+=q.lift;car.position.x+=Math.cos(v.ra)*q.offset;car.position.z+=Math.sin(v.ra)*q.offset;car.userData.ombra.visible=false;}
+ // Immediate edge recovery retains the actual car and ranking at the server position. A non-interactive old-pose miniature tumbles and vanishes.
+ const fall=v.r16EdgeGhost;let ghost=car.userData.r16EdgeMesh;
+ if(fall){
+  if(!ghost){ghost=new Mt;const body=car.userData.corpo;const outline=car.children[1];const m=new xe(body.geometry,body.material),o=new xe(outline.geometry,outline.material);m.renderOrder=2;o.renderOrder=2.5;
+   m.onBeforeRender=o.onBeforeRender=(d,p,n,g,f)=>{f.stencilRef=220+v.id};ghost.add(m,o);u.add(ghost);car.userData.r16EdgeMesh=ghost;}
+  ghost.visible=fall.p<.82;ghost.position.set(fall.x+Math.cos(fall.a)*.36*fall.p,fall.y-1.8*fall.p*fall.p,fall.z+Math.sin(fall.a)*.36*fall.p);
+  ghost.rotation.set(0,-(fall.a+fall.dir*2*Math.PI*Math.min(1,fall.p/.82)),0,"YXZ");ghost.scale.setScalar(1);if(fall.p>=.82&&!fall.puff){fall.puff=true;ttrR16FallBurst(te,ghost.position.x,Math.max(fall.y+.05,ghost.position.y),ghost.position.z);}
+ }else if(ghost)ghost.visible=false;
+}})(),h.sponde&&Hm(h,pe,Re,Oe),te.anima(pe,Re,Ze);let be=pe.cars[pe.io];be&&(E.position.set(be.rx,be.rh+1.55+
+Math.sin(Ze*5)*.08,be.rz),E.rotation.y=Ze*2.4),E.visible=!!be&&pe.pano<.6&&!be.via&&!be.c?.done&&!ttrR18FallImpact(be.r16Fall),c.info.reset(),c.shadowMap.needsUpdate=!0,c.setRenderTarget(D),c.render(
+u,pe.elimVista&&pe.pano<=0?elimCam:g);markerProjection(pe.elimVista&&pe.pano<=0?elimCam:g);let Ne=V?1:0;if(Ne){b.uniforms.t.value=D.texture,b.uniforms.p.value.set(1/D.width,1/D.height),ee(b,O);let ve=(Vt,ut,Ye,Ht)=>{_.uniforms.t.value=Vt.
 texture,_.uniforms.d.value.set(Ye/Vt.width,Ht/Vt.height),ee(_,ut)};ve(O,B,1,0),ve(B,O,0,1),ve(O,U,1.4,0),ve(U,F,0,1),ve(F,U,1.5,0),ve(U,F,0,1.5)}S.uniforms.
-t.value=D.texture,S.uniforms.a.value=O.texture,S.uniforms.b.value=F.texture,S.uniforms.k.value=Ne*.95,ee(S,null)}function Qe(pe){te.azzera(),h.sponde&&
+t.value=D.texture,S.uniforms.a.value=O.texture,S.uniforms.b.value=F.texture,S.uniforms.k.value=Ne*.95,ee(S,null)}function Qe(pe){Oe.r18FallCamera=0,Oe.r18FallYaw=0,Oe.r18FallAim=null,te.azzera(),h.sponde&&
 Wm(h),A.posa(pe),s.nuova?.(Oe),Ee(0,-1)}return{app:Oe,R:c,cam:g,tele:A,corpi:W,schiera:he,vernicia:R,disegna:rt,misura:j,nuovaGara:Qe,get qualita(){return V},
 set qualita(pe){V=Ce(pe,0,2)},get dpr(){return L},conto(){return{chiamate:c.info.render.calls,triangoli:c.info.render.triangles,geometrie:c.info.memory.
-geometries,trame:c.info.memory.textures}},chiudi(){de(),u.traverse(pe=>pe.geometry?.dispose());for(let pe of[D,O,B,U,F])pe?.dispose();c.dispose(),c.forceContextLoss()}}}var qm=globalThis.TTRCore;function Ym(n){let e=n.stato,t={cars:[],io:0,aperta:!0,mossa:1,avanzata:0,pano:1,olio:[],scatole:[],cordoli:[],rumori:[],partita:!1,
+geometries,trame:c.info.memory.textures}},chiudi(){de(),u.traverse(pe=>pe.geometry?.dispose());for(let pe of[D,O,B,U,F])pe?.dispose();c.dispose(),c.forceContextLoss()}}}var qm=globalThis.TTRCore;// R16 — use existing authoritative timers, never delay a recovery or an elimination point.
+function ttrR18FallImpact(q){return !!q&&(q.kind==="bridge"?q.left<=.035:q.left<=.63||q.p>=.999);}
+function ttrR16FallBurst(e,x,y,z){
+ // Voluminous two-layer impact cloud, separate from driving smoke. The short
+ // pre-age makes it visible on the same visual frame the miniature disappears.
+ for(let i=0;i<6;i++){const a=i*2*Math.PI/6;e.nuvola(x+.35*Math.cos(a),y+.18,z+.35*Math.sin(a),1.02*Math.cos(a),1.02*Math.sin(a),.48,.94,()=>.5,.16);}
+ for(let i=0;i<3;i++){const a=(i+.5)*2*Math.PI/3;e.nuvola(x+.19*Math.cos(a),y+.40,z+.19*Math.sin(a),.55*Math.cos(a),.55*Math.sin(a),.63,1.02,()=>.5,.16);}
+}
+function ttrR16FallState(previous,table,bridge,height,heading=0,spin=0){
+ table=Math.max(0,Number(table)||0);bridge=Math.max(0,Number(bridge)||0);
+ const kind=table>0?'table':bridge>0?'bridge':'',left=table||bridge;if(!kind)return null;
+ const continues=previous?.kind===kind&&left<=previous.left+.08,total=continues?previous.total:kind==='bridge'?.48:Math.max(left,table>=1.26?1.4:table>=1.08?1.22:1.05);
+ return {kind,left,total,startY:continues?previous.startY:height,startA:continues?previous.startA:heading,dir:continues?previous.dir:(Math.sign(spin)||1),puff:continues&&previous.puff,p:Ce((total-left)/Math.max(.01,total-(kind==='table'?.63:0)),0,1)};
+}
+function ttrR16CelebrationPose(left,alto){
+ const p=Ce(1-left/1.56,0,1),theta=2*Math.PI*me(p),pivot=Ce((alto||.5)*.5,.15,.4);
+ return {p,theta,lift:4*p*(1-p)*1.13+pivot*(1-Math.cos(theta)),offset:Math.sin(theta)*pivot};
+}
+function Ym(n){let e=n.stato,t={cars:[],io:0,aperta:!0,mossa:1,avanzata:0,pano:1,olio:[],scatole:[],cordoli:[],rumori:[],partita:!1,
 t:0,rumore:(o,l,c)=>{t.rumori.length<6&&t.rumori.push([o,l,c])}},i=null;function r(o){i=o;let l=Sr(1+Math.floor((o.time||0)*997)+o.cars.length*13);Object.
-assign(t,{aperta:!0,mossa:1,avanzata:0,pano:1,partita:!1,t:0}),t.io=Math.max(0,o.cars.indexOf(o.player)),t.cordoli.length=0,t.cars=o.cars.map((c,h)=>({
+assign(t,{aperta:!0,mossa:1,avanzata:0,pano:1,partita:!1,t:0}),t.io=o.cars.indexOf(o.player),t.cordoli.length=0,t.cars=o.cars.map((c,h)=>({
 id:h,modello:c.profile.id,c,rx:c.x/45,rz:c.y/45,ra:c.a,rh:0,vz:0,sh:0,sv:0,prima:{},lungo:(c.length||45)/45,deriva:0,speed:0,sterzo:0})),e.nuova(t,o,l)}
 function a(o,l,c){o!==i&&r(o),t.t+=c,t.partita=o.countdown<=0,t.fixedCurbs=o.fixedCurbsV1===true;let h=o.regole3d,u=o.player;t.primo=Math.max(...o.cars.map(p=>qm.racePosition(p))),t.avanzata=
 Ce((u.done?3:qm.racePosition(u))/3,0,1),t.via=o.intro3d>0?null:o.countdown>0?o.countdown:performance.now()<(o.startGreenUntil||0)?0:null;let d=o.finished||
@@ -6664,11 +6777,21 @@ cars){let m=p.c.claw>0&&p.c.clawTarget;p.preda=m?t.cars[o.cars.indexOf(m)]:null;
 slice(-14).map(p=>(p.nata3d??(p.nata3d=o.time),{x:p.x/45,z:p.y/45,r:p.r/45,fase:p.phase||0,resta:Math.max(0,p.t),eta:o.time-p.nata3d+.02,...e.olio?.(p,
 t)})),t.scatole=o.pickups.map(p=>({x:p.x/45,z:p.y/45,fase:p.phase||0,pronta:!(p.cool>0),instant:o.powerBalanceV1===true,preview:o.powerBalanceV1===true&&!o.multiPickupV1&&p.cool>0&&p.cool<=.4})),t.cordoli=h?h.colpi.splice(0):[];for(let p of t.cordoli){let m=t.
 cars[p.auto];m&&!p.struscia&&(m.sv=Math.max(m.sv,1.2+1.1*Ce(p.forza/260,0,1)),m.scossa=.22,m.latoScossa=p.lato)}return t}function s(o,l,c,h,contesto=t){let u=c.x/
-45,d=c.y/45,p=o.prima,m=l.jumpTotal||1.13,g=c.jump>0;Object.assign(o,{rx:u,rz:d,ra:c.a,speed:l.speed,sterzo:l.steer||0,grazia:l.respawnGrace||0,turbo:l.
+45,d=c.y/45,p=o.prima,m=l.jumpTotal||1.13,g=c.jump>0;
+const recovery=Number(l.shortcutRespawns)||0;
+if(o.r16Recovery!=null&&recovery>o.r16Recovery&&l.lastPenaltyReason==='bordo-3d'&&[o.rx,o.rz,o.rh,o.ra].every(Number.isFinite)){
+ o.r16EdgeGhost={x:o.rx,y:o.rh,z:o.rz,a:o.ra,p:0,dir:(o.id%2?1:-1)};
+}
+o.r16Recovery=recovery;
+if(o.r16EdgeGhost){o.r16EdgeGhost.p=Math.min(1,o.r16EdgeGhost.p+h/.58);if(o.r16EdgeGhost.p>=1)o.r16EdgeGhost=null;}
+Object.assign(o,{rx:u,rz:d,ra:c.a,speed:l.speed,sterzo:l.steer||0,grazia:l.respawnGrace||0,turbo:l.
 boost||0,via:!!l.eliminated,aria:g,inAlto:g,cade:!1,dentro:!1,sotto:!1,appoggiata:!1,lama:!1,pend:null,piega:0});let f=-Math.sin(l.a)*(l.skidVX||0)+Math.
 cos(l.a)*(l.skidVY||0);o.vxu=(Math.cos(l.a)*l.speed+(l.hitVX||0)+(l.skidVX||0))/45,o.vzu=(Math.sin(l.a)*l.speed+(l.hitVY||0)+(l.skidVY||0))/45,o.deriva=
 Math.abs(Math.atan2(f,Math.max(60,Math.abs(l.speed))));let v=n.terreno(u,d),x={vola:g,tot:m,u:g?Ce(1-c.jump/m,0,1):0,terra:v};o.volo=x.u,o.durataVolo=
-m;let y=e.quota(o,l,c,x,contesto),M=!g&&!o.inAlto&&!o.cade&&!o.dentro,b=Math.hypot(u-(p.x??u),d-(p.z??d))>1.5;p.x=u,p.z=d,M&&p.libera&&!b&&y<o.rh-o.sh-.001?(o.
+m;let y=e.quota(o,l,c,x,contesto);
+o.r16Fall=ttrR16FallState(o.r16Fall,c.tableFalling??l.tableFalling,c.bridgeFalling??l.bridgeFalling,o.rh,o.ra,c.tableSpin??l.tableSpin);
+if(o.r16Fall&&!o.cade){const q=o.r16Fall;o.cade=o.sotto=o.inAlto=true;y=q.startY-1.6*q.p*q.p;}
+let M=!g&&!o.inAlto&&!o.cade&&!o.dentro,b=Math.hypot(u-(p.x??u),d-(p.z??d))>1.5;p.x=u,p.z=d,M&&p.libera&&!b&&y<o.rh-o.sh-.001?(o.
 giu=(o.giu||0)+ui*h,y=Math.max(y,o.rh-o.sh-o.giu*h)):o.giu=0,p.libera=M,o.sv-=20*h,o.sh=Math.max(0,o.sh+o.sv*h),o.sh<=0&&(o.sv=Math.max(0,o.sv)),M&&(y+=
 o.sh),o.scossa=Math.max(0,(o.scossa||0)-h),o.scuote=o.scossa>0?Math.sin(t.t*46)*.13*o.scossa/.22:0;let _=h>0?Ce((y-o.rh)/h,-9,9):0;o.vz=fe(o.vz,_,.4),
 o.aTerra=M,o.pend??(o.pend=g?o.vz>0?Math.min(.34,o.vz*.05):Math.max(-.24,o.vz*.045)*me((y-v-.12)/.9):0),o.atterra=p.aria&&!o.aria,o.rh=y,p.lama=o.lama,
@@ -7738,8 +7861,7 @@ schermo.color.setScalar(fe(.62,1.15,t)),n.pavimento.color.setScalar(fe(.62,.34,t
 n,e,t,i,r);let a=16+4.5*e.avanzata,[s,o,l]=n.lancette;s.rotation.z=-a/12*Math.PI*2,o.rotation.z=-(a%1)*Math.PI*2,l.rotation.z=-Math.floor(i)/60*Math.PI*
 2;let c=Math.sin(i*1.5);n.gatto.scale.set(1.15+.012*c,1.15+.035*c,1.15+.012*c);for(let h of n.vapore){let u=(h.f+i*.13)%1,d=h.f*9;h.s.position.set(Ss.
 x+Math.sin(d+u*4)*(.3+u*.6),2.4+u*4.6,Ss.z+Math.cos(d*1.7+u*3)*.4),h.s.scale.setScalar(1+u*2.2),h.s.material.opacity=.22*Math.sin(Math.PI*u)}for(let h of e.
-cars){if(h.tonfo){h.tonfo=!1;for(let u=0;u<9;u++)r.nuvola(h.rx+Math.cos(u*.7)*.5,Ft+.2,h.rz+Math.sin(u*.7)*.5,Math.cos(u*.7)*3.4,Math.sin(u*.7)*3.4,.55,
-.8);r.schizzi(h.rx,Ft+.3,h.rz,14,"#e8c79a",5,5)}if(h.tuffa&&(h.tuffa=!1,h.sporca=2.4,Lo(n,h.rx,h.rz,.7),Lo(n,h.rx,h.rz,1),r.schizzi(h.rx,.2,h.rz,26,"#\
+cars){if(h.tonfo){h.tonfo=!1}if(h.tuffa&&(h.tuffa=!1,h.sporca=2.4,Lo(n,h.rx,h.rz,.7),Lo(n,h.rx,h.rz,1),r.schizzi(h.rx,.2,h.rz,26,"#\
 2f4fe0",3.4,6,1.1),r.schizzi(h.rx,.2,h.rz,10,"#a9beff",2.6,5)),h.atterra&&!h.cade&&!h.via)for(let u of[-1,1])r.nuvola(h.rx-Math.sin(h.ra)*u*.3,h.rh+.08,
 h.rz+Math.cos(h.ra)*u*.3,-Math.sin(h.ra)*u*1.4,Math.cos(h.ra)*u*1.4,.13,.34);h.sup!==h.supPrima&&(h.supPrima=h.sup,h.sup==="inchiostro"&&r.schizzi(h.rx,
 h.rh+.15,h.rz,14,"#2f4fe0",3.4,3.4))}}};var Vg=1.4,bM=.63,kg=1.05,SM=Vg-bM;function TM(n,e,t){let i=n.def;return{x:i.x/45,z:i.y/45,a:i.a,rx:i.rx/45,rz:i.ry/45,i:3+(i.p*1e3|0)%17,eta:t-n.at,livello:e?.
