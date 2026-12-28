@@ -52,7 +52,30 @@ window.TTRRaceProgress=Object.freeze({create(deps){
    if(planeCrossed)c.gp1Finish=null;
    if((c===race.player||race.mode==='online'||race.r40Network)&&(recoveredFinish||before<=0&&after>0&&phaseNear)){const log=race.finishGateEvents??=[];if(log.length<80)log.push({car:c.id,time:+race.time.toFixed(3),lap:c.lapsCompleted+1,side:+side(c.x,c.y).toFixed(1),distance:+closest.distance.toFixed(1),offtrack:!!c.offtrack,flags:c.flags.slice(),blocked:!!c.lapGateBlocked,decision:recoveredFinish?'recovered':planeCrossed?'normal':c.gp1Finish?'pending':'rejected'});}
  }
- const crossed=planeCrossed||recoveredFinish;
+ // Garden V2.1: the source has low traversable kerbs and a tight return bend.
+ // A short continuous excursion across the shoulder at the finish is legal only
+ // after the same vehicle, with all checkpoints, physically re-enters the road.
+ // Record the last clear approach, then demand the real plane intersection and
+ // bounded forward travel; teleports, distant arms or sustained excursions fail.
+ let gardenFinish=false;
+ if(race.chatTracksV1===true&&race.trackId==='giardino-mini-gp'){
+   const w=window.TTRGardenTrack.laneHalf,o=trackPoint(0),a=tangent(0),fx=Math.cos(a),fy=Math.sin(a),along=(x,y)=>(x-o.x)*fx+(y-o.y)*fy,side=(x,y)=>Math.abs(-(x-o.x)*fy+(y-o.y)*fx),before=along(oldX,oldY),after=along(c.x,c.y),step=Math.hypot(c.x-oldX,c.y-oldY),route=c.gardenRoute;
+   const legal=gateReady&&c.speed>12&&step>0&&step<=28&&after>before&&!c.gardenBranch&&!c.gardenCandidate&&!c.onBridge&&!c.bridgeMissActive&&!c.respawnGrace&&!c.tableFalling&&route&&!route.penalty&&!route.wrong&&!route.mismatch&&['road','shoulder'].includes(route.status)&&closest.distance<=w+30&&side(c.x,c.y)<=w+30&&(pr>.965||pr<.025)&&(oldP>.965||oldP<.025);
+   let witness=c.gardenFinishV21;
+   if(!legal||planeCrossed){c.gardenFinishV21=null;}
+   else if(clearLane&&!c.lapGateBlocked&&pr>.965&&after<=0){
+     c.gardenFinishV21={lap:c.lapsCompleted,recoveries:c.shortcutRespawns||0,time:race.time,travel:0,crossed:false};
+   }else if(witness){
+     witness.travel+=step;
+     const valid=witness.lap===c.lapsCompleted&&witness.recoveries===(c.shortcutRespawns||0)&&race.time-witness.time<=.9&&witness.travel<=195&&(!witness.crossed||race.time-witness.crossAt<=.65&&witness.travel-witness.crossTravel<=145);
+     if(!valid)c.gardenFinishV21=null;
+     else{
+       if(!witness.crossed&&before<=0&&after>0&&finishLinePlane({x:oldX,y:oldY},c,o,a,w+30,false,true,c.speed)){witness.crossed=true;witness.crossAt=race.time;witness.crossTravel=witness.travel;}
+       if(witness.crossed&&clearLane&&route.status==='road'&&pr<.025&&after>0&&after<=145){gardenFinish=true;c.gardenFinishV21=null;}
+     }
+   }
+ }
+ const crossed=planeCrossed||recoveredFinish||gardenFinish;
  if(crossed){if(race.mode==='trial'&&c===race.player){const lap=race.trialSession?.completeLap(race.time,c);if(lap?.newBest){window.TTRModeTrial.saveLap(race);if(lap.number>1)SND.sfx('pickup');}}c.lapsCompleted++;c.flags=[false,false,false];c.mugApexPassed=false;c.lapGateBlocked=true;
    if(c.lapsCompleted>=3&&race.mode!=='elimination'){c.done=true;c.finishTime=race.time;}
    else if(c===race.player){SND.sfx('lap');}

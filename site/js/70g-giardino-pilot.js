@@ -40,3 +40,31 @@ function collide(c,r){
 }
 window.TTRGardenPilot=Object.freeze({curbs,gates,create,step,open,collide,tangent});
 })();
+
+
+/* Garden V2.1: source SASSI and gate schedule, no artificial solid barrier. */
+(()=>{'use strict';
+ const G=window.GardenV21,V=G.v21,T=window.TTRGardenTrackV21,K=window.TTRCore;
+ const curbs=V.SASSI.map((o,index)=>Object.freeze({x:o.x*45,y:o.z*45,a:o.a,side:o.l,length:.55*45,r:.24*45,solid:false,index}));
+ const tangent=(b,u)=>{const a=b.point(u-.003),z=b.point(u+.003);return Math.atan2(z.y-a.y,z.x-a.x);};
+ const gates=G.shortcuts.map((b,i)=>Object.freeze({id:b.id,trigger:G.phase(i?26.77:3.21),lap:i?2:1,duration:i?2.43:1.46,u:V.RAMI[i].barriera/V.RAMI[i].T.LUNG}));
+ function create(r){r.gardenPilot={v21:true,gates:gates.map(g=>({id:g.id,state:'closed',openingAt:null,openedAt:null,duration:g.duration})),curbContacts:0,gateContacts:0};}
+ const open=(r,id)=>!r?.gardenPilot||r.gardenPilot.gates.find(g=>g.id===id)?.state==='open';
+ function step(r,SND){if(!r.gardenPilot)return;const lead=Math.max(...r.cars.filter(c=>!c.eliminated).map(c=>(c.lapsCompleted||0)+(c.routeStableP??c.p??0)));
+  r.gardenPilot.gates.forEach((s,i)=>{const g=gates[i];if(s.state==='closed'&&lead>=g.lap+g.trigger){s.state='opening';s.openingAt=r.time;SND?.sfx('environmentWarning');}if(s.state==='opening'&&r.time-s.openingAt>=g.duration-1e-8){s.state='open';s.openedAt=s.openingAt+g.duration;SND?.sfx('impact');}});
+  r.regole3d.aperto=r.gardenPilot.gates.every(s=>s.state==='open');}
+ function collide(c,r){if(!r.gardenPilot||c.onBridge||c.done||c.eliminated||c.tableFalling>0||c.respawnGrace>0)return;
+  const n=G.main.nearest(c),a=G.tangent(n.p),transverse=Math.abs(Math.sin(c.a-a))*Math.abs(c.speed)/45;
+  const d=V.contatto(c.x/45,c.y/45);if(d<.025)c.gardenPastCurb=false;
+  if(!c.gardenPastCurb&&d>.31&&c.jump<=0&&Math.abs(c.speed)>1.18*45){c.gardenPastCurb=true;r.gardenPilot.curbContacts++;r.regole3d.conti.scavalcate++;if(transverse>.48){c.jump=c.jumpTotal=.185;}}
+  const s=n.p*V.T.LUNG,last=c.gardenPrevS;c.gardenPrevS=s;
+  if(c.jump<=0&&Math.abs(c.speed)>1.45*45&&Number.isFinite(last)&&Math.abs(s-last)<.37&&r.time>(c.gardenTubeUntil||0)){
+   const tube=V.TUBI.find(t=>(s-t.stacco)*(last-t.stacco)<=0&&Math.abs(s-t.stacco)<.23);
+   if(tube){c.jump=c.jumpTotal=.21;c.gardenTubeUntil=r.time+.361;c.gardenTubeJumps=(c.gardenTubeJumps||0)+1;}
+  }
+ }
+ window.TTRGardenPilotV21=Object.freeze({curbs,gates,create,step,open,collide,tangent});
+ const legacy={Garden:window.Garden,GardenRules:window.GardenRules,TTRGardenTrack:window.TTRGardenTrack,TTRGardenRules:window.TTRGardenRules,TTRGardenPilot:window.TTRGardenPilot};
+ const variant={Garden:G,GardenRules:window.GardenRulesV21,TTRGardenTrack:T,TTRGardenRules:window.TTRGardenRulesV21,TTRGardenPilot:window.TTRGardenPilotV21};
+ window.TTRGardenSelectV21=enabled=>Object.assign(window,enabled?variant:legacy);
+})();

@@ -1,7 +1,7 @@
 'use strict';
 // Historic manifests certify exact source; identical frozen files are reused only on hash match.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const SITE=path.join(__dirname,'../site'),R19=path.join(__dirname,'replay-r19'),ARCHIVE={rc33:'rc33',r11:'rc34',r19:'r19'};
+const SITE=path.join(__dirname,'../site'),R19=path.join(__dirname,'replay-r19'),ARCHIVE={rc33:'rc33',r11:'rc34',r19:'r19',r21:'r21'};
 const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 function read(name,revision='rc33'){
  if(revision==='r20')return fs.readFileSync(path.join(SITE,name),'utf8');

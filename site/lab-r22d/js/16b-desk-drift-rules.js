@@ -4,7 +4,7 @@
  const axis=D.shortcutTangent(),fx=Math.cos(axis),fy=Math.sin(axis),P=D.shortcutPoint(0);
  const garage=D.id==='garage-grid';
  const gate=D.gate,merge=D.merge,gatePhase=K.nearestTrackWindow(D.shortcutPoint(gate),D.points,D.entry,.025).p;
- const along=c=>((c.x-P.x)*fx+(c.y-P.y)*fy)/D.shortcutLength;
+ const along=c=>D.chatV22?D.along(c):((c.x-P.x)*fx+(c.y-P.y)*fy)/D.shortcutLength;
  // Render-only pose: the nose reaches the slope before the centre crosses its gate.
  // An incorrect lateral approach stays on the lower layer. Never change speed/jump/collisions.
  function rampPose(c){
@@ -87,7 +87,7 @@
   // bounded opportunity to rejoin; do not snap progress to a distant arm.
   const priorLocal=K.nearestTrackWindow(old,D.points,p,.032),returning=physical>.02&&n.distance+0.08<priorLocal.distance&&n.distance<=D.laneHalf+82&&Math.abs(signed(p,n.p))<=.022;
   const returnGrace=returning&&c.offtrackSeconds<1.40;
-  const ordinary=window.TTRRegole3D?.ordinaryReturn?.(race)&&D.id==='desk-drift';
+  const ordinary=window.TTRRegole3D?.ordinaryReturn?.(race)&&(D.id==='desk-drift'||D.chatV22);
   const timeout=ordinary?window.TTRRegole3D.roadReturn(c,dt,near.distance,D.laneHalf+38):c.offtrackSeconds>.8&&near.distance>D.laneHalf+38&&!returnGrace;
   // A distant arm is not a valid return. Do not forgive a verified jump to it.
   let remoteCut=false;
@@ -106,7 +106,7 @@
   let target=normal,lead=null,gap=Infinity;
   for(const o of race.cars){if(o===c||o.done||o.eliminated||o.jump>0||!!o.onBridge!==!!c.onBridge)continue;const dx=o.x-c.x,dy=o.y-c.y,f=dx*Math.cos(c.a)+dy*Math.sin(c.a),l=-dx*Math.sin(c.a)+dy*Math.cos(c.a);if(f>10&&f<135&&Math.abs(l)<45&&f<gap){lead=o;gap=f;}}
   const valid=q=>K.nearestTrackWindow(q,D.points,phase,.035).distance<D.laneHalf-(c.width||36)*.5-8;
-  const obstacles=race.deskProps||D.props;
+  const obstacles=D.chatV22?(race.deskProps||D.props).filter(o=>!o.movable):(race.deskProps||D.props);
   const garage=D.id==='garage-grid';const approach=!c.onBridge&&p>D.entry-(garage?.052:.04)&&p<D.entry+.009;
   if(approach||c.onBridge)c.aiPassUntil=0;
   const safe=q=>valid(q)&&!obstacles.some(o=>o.solid&&K.distance(q,o)<o.r+32)&&!race.cars.some(o=>o!==c&&!o.done&&!o.eliminated&&K.distance(q,o)<42);
@@ -155,4 +155,4 @@
  return Object.freeze({renderRampPose,clawProtected,clawCompatible,contactSnapshot,softenContact,environment,drive,enter,transit,exitAssistDuration,rampPose,markOil,sameOilSurface,drawDeckOil,resetObjects,hitObject,stepObjects});}
 // Rules for another map with the same interface (Desk Drift S3.1, 3D races only): see 16c-desk-drift-s31.js in the main client.
  window.TTRDeskRulesFor=create;
- window.TTRDeskRules=create(window.TTRDeskTrack);if(window.TTRGarageTrack)window.TTRGarageRules=create(window.TTRGarageTrack);})();
+ window.TTRDeskRules=create(window.TTRDeskTrack);if(window.TTRGarageTrack)window.TTRGarageRules=create(window.TTRGarageTrack);if(window.TTRGarageChatV22)window.TTRGarageChatRules=create(window.TTRGarageChatV22.track);})();

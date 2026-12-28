@@ -15,6 +15,7 @@
    if(id==='colazione-turbo')return [[.036,-57],[.050,-54],[.065,-50]].map(([p,side])=>({kind:'milk',duration:6,warning:2,p,...offset(T,p,side),rx:98.9,ry:52.9,sourceX:625,sourceY:960}));
    if(id==='bagno-sprint')return [{kind:'water',duration:8,warning:2.2,x:1840,y:1260,rx:88,ry:182,a:0,sourceX:1840,sourceY:801.5}];
    if(id==='desk-drift'){const defs=[];for(const p of [.12,.67,.82])defs.push({kind:'paper',duration:6,warning:2,p,...offset(T,p,0),travel:155,len:0,r:28});for(const [p,side] of [[.16,-57],[.21,57],[.46,-57],[.585,57],[.685,-57],[.785,57],[.885,57]])defs.push({kind:'ink',duration:fixed?17:20,warning:2,p,...offset(T,p,side),rx:90,ry:49});return defs;}
+   if(id==='giardino-mini-gp'&&window.Garden?.v21){const V=window.Garden.v21,p=V.SPRUZZO;return [{kind:'sprinkler',gardenV21:true,duration:6,warning:0,p:window.Garden.phase(8.76),sourceX:p.x*45,sourceY:p.z*45,x:p.x*45,y:(p.z-2.32)*45,rx:25.65,ry:104.4,a:0}];}
    if(id==='giardino-mini-gp')return window.Garden.events.map(e=>e.kind==='sprinkler'?{kind:e.kind,duration:5,warning:2,p:e.p,...offset(T,e.p,e.side*46),rx:72,ry:45,...Object.fromEntries(Object.entries(offset(T,e.p,e.side*(T.laneHalf+34))).filter(([k])=>k!=='a').map(([k,v])=>['source'+k.toUpperCase(),v]))}:{kind:e.kind,duration:6.5,warning:2,p:e.p,...offset(T,e.p,0),travel:112,len:0,r:31,side:e.side});
    if(id==='garage-grid')return (fixed?[.875]:[.875,.155,.48]).map(p=>({kind:'tyre',duration:fixed?4.5:5.5,warning:2,p,...offset(T,p,0),travel:170,len:0,r:36}));
    if(id==='sofa-loop'&&!fixed)return (T.eventPhases?.battery||[.085,.79,.89]).map((p,i)=>({kind:'battery',p,...offset(T,p,0),warning:1.5,duration:4.2,travel:150,r:17,len:52,side:i%2?1:-1})).concat([{kind:'popcorn-shower',p:T.eventPhases?.popcorn??.14,...offset(T,T.eventPhases?.popcorn??.14,0),warning:1.4,duration:2.5,rx:38,ry:27}]);
@@ -39,15 +40,16 @@
    // RC20: Desk 3D uses one event catalogue on both authoritative server and embedded client.
    // The server intentionally loads the root page (no r22-config.js); the embedded page has environmentV2.
    // Snapshot event 'd' is an index, so differing lists made visible paper and physical ink disagree.
+   const garageChat=r.trackId==='garage-grid'&&r.chatTracksV1===true;
    const fixed=r.mode==='trial',box=r.trackId==='box-di-biliardo',desk3d=r.trackId==='desk-drift'&&!!r.regole3d,garage3d=r.trackId==='garage-grid'&&!!r.garagePilot,
      enhanced=!fixed&&(desk3d||garage3d||r.mode!=='online'||window.TTRR22Config?.environmentV2===true)&&['colazione-turbo','desk-drift','garage-grid'].includes(r.trackId),
-     defs=(enhanced||garage3d&&fixed)?enhancedDefs(r.trackId,definitions(r.trackId,fixed)):definitions(r.trackId,fixed);
+     defs=garageChat?window.TTRGarageChatV22.events:(enhanced||garage3d&&fixed)?enhancedDefs(r.trackId,definitions(r.trackId,fixed)):definitions(r.trackId,fixed);
    if(r.trackId==='bagno-sprint'&&!fixed){const T=trackFor(r.trackId);for(const [p,side] of [[.20,-42],[.55,42],[.82,-42]]){const q=offset(T,p,side);if(T.shortcutNearest&&T.shortcutNearest(q).distance<170)continue;const brush=T.brushContact(q);if(brush.u>-.20&&brush.u<1.20&&Math.abs(brush.side)<220)continue;if(T.pool&&dist(T.pool,q)<230)continue;defs.push({kind:'soap',p,...q,warning:1.6,duration:7.5,rx:62,ry:34});}}
    if(fixed&&r.trackId==='colazione-turbo')for(const d of defs){d.duration=15;d.rx=86;d.ry=46;}
    const balls=box?stations.map(q=>({...q,type:'box-ball',r:40,solid:true,movable:true,eventBall:true,homeX:q.x,homeY:q.y,vx:0,vy:0})):[];
    props.push(...balls);
    const order=box?(fixed||random()<.5?[0,1,0,1,0,1]:[1,0,1,0,1,0]):defs.map((_,i)=>i);
-   return {track:r.trackId,fixed,enhanced,garage3d,random,elapsed:0,sugarNext:3+random()*2,sugar:null,sugarDecisions:{avoid:0,slow:0,accept:0},contactsByKind:{},contactSeconds:{},next:fixed?8:r.trackId==='colazione-turbo'?4+random()*2:r.trackId==='bagno-sprint'?2.5+random():r.trackId==='giardino-mini-gp'?2.5+random():r.trackId==='garage-grid'&&enhanced?2.5+random():8+random()*5,index:0,order,defs,balls,lastDeskDef:-1,lastHazardByKind:{},inkDecisions:{avoid:0,slow:0,accept:0},milkDecisions:{avoid:0,slow:0,accept:0},allBalls:props.filter(o=>o.movable&&o.type==='box-ball'),active:null,shots:0,skipped:0,impacts:0,pocketed:0,activations:0,contacts:0,soundAt:-10,log:[],serial:0,lastRemoteSerial:-1};
+   return {track:r.trackId,fixed,enhanced,garage3d,garageChat,random,elapsed:0,sugarNext:3+random()*2,sugar:null,sugarDecisions:{avoid:0,slow:0,accept:0},contactsByKind:{},contactSeconds:{},next:fixed?8:r.trackId==='colazione-turbo'?4+random()*2:r.trackId==='bagno-sprint'?2.5+random():r.trackId==='giardino-mini-gp'?2.5+random():r.trackId==='garage-grid'&&enhanced?2.5+random():8+random()*5,index:0,order,defs,balls,lastDeskDef:-1,lastHazardByKind:{},inkDecisions:{avoid:0,slow:0,accept:0},milkDecisions:{avoid:0,slow:0,accept:0},allBalls:props.filter(o=>o.movable&&o.type==='box-ball'),active:null,shots:0,skipped:0,impacts:0,pocketed:0,activations:0,contacts:0,soundAt:-10,log:[],serial:0,lastRemoteSerial:-1};
  }
  function log(s,kind,b){if(s.log.length<128)s.log.push({seq:s.serial+1,kind,t:+s.elapsed.toFixed(3),subject:b?.n??b?.kind??null,...(Number.isFinite(b?.p)?{phase:b.p,x:+b.x.toFixed(1),y:+b.y.toFixed(1)}:{}),...(b?.eventBall&&Number.isFinite(s.active?.angle)?{angle:+s.active.angle.toFixed(3)}:{})});s.serial++;}
  function audible(r,b){return r.player&&!r.player.boxTransit&&dist(r.player,b)<950;}
@@ -78,6 +80,22 @@
  }
  function step(s,r,props,dt,SND){if(!s||r.paused||r.finished||r.countdown>0)return;
    s.elapsed+=dt;
+   if(s.garageChat){
+    const a=s.active;if(a){let d=a.def,t=s.elapsed-a.at;if(!a.started&&t>=d.warning){a.started=true;s.activations++;log(s,'active',d);sound(s,r,d,SND,d.kind==='tyre'?'rolling':'environmentWarning');}if(t>=d.warning+d.duration){log(s,'ended',d);s.active=null;s.index++;}return;}
+    const d=s.defs[s.index];if(d&&r.cars.some(c=>!c.done&&!c.eliminated&&((c.lapsCompleted||0)>d.lap||((c.lapsCompleted||0)===d.lap&&(c.routeStableP??c.p??0)>=d.p&&(c.routeStableP??c.p??0)<.90)))){
+     s.active={def:d,at:s.elapsed,started:false};log(s,'warning',d);sound(s,r,d,SND,'environmentWarning');
+    }return;
+   }
+   if(s.track==='giardino-mini-gp'&&s.defs[0]?.gardenV21){
+    const d=s.defs[0],cars=(r.cars||[]).filter(c=>!c.done&&!c.eliminated),prev=s.gardenV21Previous??={};
+    // Witness a forward crossing of node 8.76; starting grid behind the line at p≈.99 must not trigger.
+    for(const c of cars){const p=((c.routeStableP??c.p??0)%1+1)%1,old=prev[c.id];if(s.gardenTrigger==null&&Number.isFinite(old)&&old<d.p&&p>=d.p&&p-old<.04&&c.speed>=0)s.gardenTrigger=s.elapsed;prev[c.id]=p;}
+    if(s.gardenTrigger==null)return;
+    const steps=Math.round((s.elapsed-s.gardenTrigger)*60),cycle=Math.floor(steps/600),phase=steps%600;
+    if(phase<360){if(!s.active||s.active.cycle!==cycle){s.active={def:d,at:s.gardenTrigger+cycle*10,started:true,cycle};s.activations++;log(s,'active',d);sound(s,r,d,SND,'waterFlow');}}
+    else if(s.active){log(s,'ended',d);s.active=null;s.index++;}
+    return;
+   }
    if(s.enhanced&&s.track==='colazione-turbo'){
      if(s.sugar){const a=s.sugar,age=s.elapsed-a.at,d=a.def;if(!a.started&&age>=d.warning){a.started=true;s.activations++;log(s,'active',d);sound(s,r,d,SND,'rolling');}if(age>=d.warning+d.duration){log(s,'ended',d);s.sugar=null;}}
      if(!s.sugar&&s.elapsed>=s.sugarNext){const choices=s.defs.filter(d=>d.kind==='sugar'&&d.p!==s.lastSugarPhase),cars=(r.cars||[]).filter(c=>!c.done&&!c.eliminated&&Number.isFinite(c.p));const T=trackFor(s.track),length=T.length??T.TRACK_LENGTH;
@@ -117,6 +135,12 @@
    o.pocketed=true;o.fallFromX=o.x;o.fallFromY=o.y;o.fallAt=s.elapsed;o.fallX=p.x;o.fallY=p.y;o.vx=o.vy=0;o.solid=false;s.pocketed++;log(s,'pocket',o);sound(s,r,p,SND,'boxPocket');return true;
  }
  function zone(s,future=0){const a=s?.active;if(!a?.def)return null;const d=a.def,t=s.elapsed+future-a.at-d.warning;if(t<0||t>=d.duration)return null;
+   if(s.garageChat){const age=t+d.warning;if(d.kind==='tyre'){
+     const shift=(-3.96+smooth((age-.72)/2.05)*7.94+1.39*smooth((age-2.4)/.91))*45;
+     return Math.abs(shift/45)<3.19?{...d,x:d.x-Math.sin(d.a)*shift,y:d.y+Math.cos(d.a)*shift,level:1,roll:smooth((age-.72)/2.05),shift}:null;
+    }const level=smooth((age-.82)/.32)*smooth((2.84-age)/.49);return level>0?{...d,level}:null;
+   }
+   if(d.gardenV21){const level=smooth(t/.55)*smooth((6-t)/.77),oscilla=.88*Math.sin(t*2.7)*level;return {...d,level,oscilla,t,rx:25.65,ry:104.4*level};}
    if(d.kind==='sugar'){const level=Math.min(smooth(t/.65),smooth((d.duration-t)/1.15));return {...d,level,rx:d.rx*(.35+.65*level),ry:d.ry*level,roll:t,r:16*(1-smooth(t/1.6))};}
    if(d.kind==='popcorn-shower')return null;
    const level=Math.min(smooth(t/.85),smooth((d.duration-t)/(d.kind==='milk'?(s.fixed?3:1.6):d.kind==='ink'?2.5:.9)));
@@ -129,16 +153,18 @@
  }
  // Flow reaches the optional ceramic lane, but never applies a positional pull on it.
  function bridgeWaterLevel(s,c){if(!c?.onBridge||c.jump>0||c.done||c.eliminated||c.tableFalling>0)return 0;const z=zone(s);if(z?.kind!=='water'||z.level<.12)return 0;const d=distanceTo(z,c);return z.level*clamp(1-d/Math.max(12,(c.width||36)*.5),0,1);}
- function affected(c,z){if(!z||z.level<.12||c.done||c.eliminated||c.boxTransit>0||c.jump>0||c.tableFalling>0)return false;if(c.onBridge)return false;if(['water','soap'].includes(z.kind)&&window.TTRBathTrack){const q=window.TTRBathTrack.brushContact(c);if(q.u>=-.12&&q.u<=1.05&&Math.abs(q.side)<140)return false;}if(['acorn','paper','tyre'].includes(z.kind))return window.TTRCore.circleRotatedRect(z,{...c,a:c.a||0},z.r);return distanceTo(z,c)<(c.width||36)*.36;}
+ function affected(c,z){if(!z||z.level<.12||c.done||c.eliminated||c.boxTransit>0||c.jump>0||c.tableFalling>0)return false;if(c.onBridge)return false;if(z.gardenV21){const x=c.x/45-z.sourceX/45,d=z.sourceY/45-c.y/45;return d>.14&&d<4.64*z.level&&Math.abs(x-z.oscilla*d*.77)<.57;}if(['water','soap'].includes(z.kind)&&window.TTRBathTrack){const q=window.TTRBathTrack.brushContact(c);if(q.u>=-.12&&q.u<=1.05&&Math.abs(q.side)<140)return false;}if(['acorn','paper','tyre'].includes(z.kind))return window.TTRCore.circleRotatedRect(z,{...c,a:c.a||0},z.r);return distanceTo(z,c)<(c.width||36)*.36;}
  function effect(s,r,c,dt,SND){if(!s)return;
    const sugar=s.sugar?zone({...s,active:s.sugar}):null;
    if(affected(c,sugar)){c.sugarSlow=.16;c.speed*=Math.exp(-dt*.65*sugar.level);s.contactSeconds.sugar=(s.contactSeconds.sugar||0)+dt;if(!c.sugarResidueContact){c.sugarResidueContact=true;s.contacts++;s.contactsByKind.sugar=(s.contactsByKind.sugar||0)+1;c.environmentContacts=(c.environmentContacts||0)+1;if(c===r.player)SND?.sfx('jamSurface');}}else c.sugarResidueContact=false;
    const z=zone(s);if(!affected(c,z)){c.environmentContact=null;return;}
    s.contactSeconds[z.kind]=(s.contactSeconds[z.kind]||0)+dt;
    if(c.environmentContact!==z.kind){c.environmentContact=z.kind;s.contacts++;s.contactsByKind[z.kind]=(s.contactsByKind[z.kind]||0)+1;c.environmentContacts=(c.environmentContacts||0)+1;if(c===r.player)SND?.sfx(z.kind==='water'?'waterFlow':rollingKinds.has(z.kind)?'impact':z.kind==='milk'?'milkFlow':z.kind==='grease-spill'?'greaseSurface':'inkFlow');}
+   if(s.garageChat&&z.kind==='air'){const dx=c.x-z.x,dy=c.y-z.y,off=(-Math.sin(z.a)*dx+Math.cos(z.a)*dy)/45;const f=z.level*smooth((.64-off)/1.2)*45*dt*6;c.hitVX=(c.hitVX||0)-Math.sin(z.a)*f;c.hitVY=(c.hitVY||0)+Math.cos(z.a)*f;return;}
+   if(s.garageChat&&z.kind==='tyre'){window.TTRCore.resolvePropContact(c,{...z,solid:true},{fixed:true,restitution:.12});return;}
    if(z.kind==='soap'){if(!(c.oilSpin>0)&&!(c.oilCooldown>0)){const sign=Math.abs(c.steer)>.16?Math.sign(c.steer):(c.id%2?1:-1);c.slip=Math.max(c.slip||0,1.15);c.oilSpin=1.05;c.oilCooldown=1.55;c.oilSpinDir=sign;c.skidVX=(c.skidVX||0)-Math.sin(c.a)*sign*55;c.skidVY=(c.skidVY||0)+Math.cos(c.a)*sign*55;c.speed*=.84;if(c===r.player)SND?.sfx('oilSkid');}return;}
    if(z.kind==='battery'){for(const k of [-.5,0,.5]){const o={...z,x:z.x+Math.cos(z.a)*z.len*k,y:z.y+Math.sin(z.a)*z.len*k,solid:true};window.TTRCore.resolveCarObstacle(c,o);}c.speed*=Math.exp(-dt*1.6);return;}
-   if(z.kind==='sprinkler'){c.slip=Math.max(c.slip||0,.82);c.dynamicSlowTime=.30;c.dynamicSlowFactor=.96;c.speed*=Math.exp(-dt*.25*z.level);return;}if(['acorn','paper'].includes(z.kind)){const hit=window.TTRCore.resolveCarObstacle(c,{...z,solid:true});if(hit){const nx=c.x-z.x,ny=c.y-z.y,d=Math.hypot(nx,ny)||1,forward=Math.cos(c.a)*nx/d+Math.sin(c.a)*ny/d;if(forward*c.speed<0)c.speed*=.65;}return;}
+   if(z.gardenV21){const k=z.level*45*dt*4.8;c.hitVY=(c.hitVY||0)-k;c.hitVX=(c.hitVX||0)+k*z.oscilla*.8;return;}if(z.kind==='sprinkler'){c.slip=Math.max(c.slip||0,.82);c.dynamicSlowTime=.30;c.dynamicSlowFactor=.96;c.speed*=Math.exp(-dt*.25*z.level);return;}if(['acorn','paper'].includes(z.kind)){const hit=window.TTRCore.resolveCarObstacle(c,{...z,solid:true});if(hit){const nx=c.x-z.x,ny=c.y-z.y,d=Math.hypot(nx,ny)||1,forward=Math.cos(c.a)*nx/d+Math.sin(c.a)*ny/d;if(forward*c.speed<0)c.speed*=.65;}return;}
    if(z.kind==='grease-spill'){window.TTRGarageTrack.applyGrease(c,dt,z.level,r.time??s.elapsed);return;}
    if(z.kind==='tyre'&&(r.mode!=='online'||window.TTRR22Config?.environmentV2===true)){window.TTRCore.resolvePropContact(c,{...z,solid:true,mass:.65},{fixed:true,restitution:.12});return;}
    const drag=z.kind==='water'?.72:z.kind==='milk'?.65:z.kind==='ink'?1.55:2.7;c.speed*=Math.exp(-dt*drag*z.level);

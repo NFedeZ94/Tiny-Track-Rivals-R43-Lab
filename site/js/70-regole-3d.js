@@ -87,8 +87,8 @@ function crea(race, props) {
   }
   if(race.trackId==='garage-grid'&&window.TTRGaragePilot){
     const G=window.TTRGaragePilot;G.create(race);
-    const pezzi=G.curbs.map(o=>[o.x,o.y,Math.round(-Math.sin(o.a)*o.side*100),Math.round(Math.cos(o.a)*o.side*100)]);
-    return {versione:'garage-r2',aperto:false,mossa:null,pioggia:null,conti:{strusciate:0,scavalcate:0,fuori:0,bordo:0},pezzi,via:new Array(pezzi.length).fill(-1),celle:griglia(race.trackId,pezzi),oggetti:props,colpi:[],cancello:[],porta:[],suoni:[],tonfi:[]};
+    const pezzi=G.curbsFor(race).map(o=>[o.x,o.y,Math.round(-Math.sin(o.a)*o.side*100),Math.round(Math.cos(o.a)*o.side*100)]);
+    return {versione:race.chatTracksV1?'garage-chat-v22':'garage-r2',aperto:false,mossa:null,pioggia:null,conti:{strusciate:0,scavalcate:0,fuori:0,bordo:0},pezzi,via:new Array(pezzi.length).fill(-1),celle:griglia(race.trackId+(race.chatTracksV1?':chat-v22':''),pezzi),oggetti:props,colpi:[],cancello:[],porta:[],suoni:[],tonfi:[]};
   }
   if (!C || !D) return null;
   const cancello = D.cancello.map(C.chiuso), restano = C.oggetti(props, D);
@@ -424,7 +424,7 @@ function roadReturn(c, dt, distance, limit) {
   const returning=a.turn&&a.elapsed-a.lastGain<=.6;
   return a.elapsed>=3&&(!returning||a.elapsed>=6);
 }
-const ordinaryReturn = race => !!race?.regole3d && !race.garagePilot && !race.gardenPilot && !race.extraPilot && race.roadReturnV1===true && !race.tutorial && !race.proof && !race.certifiedCareer && !race.careerV2 && !race.r28?.cup;
+const ordinaryReturn = race => !!race?.regole3d && (!race.garagePilot || race.chatTracksV1) && !race.gardenPilot && !race.extraPilot && race.roadReturnV1===true && !race.tutorial && !race.proof && !race.certifiedCareer && !race.careerV2 && !race.r28?.cup;
 /* Fuori pista: tre secondi per rientrare, uno solo se si è lontani. Il taglio vero e proprio lo giudica il gioco, come sempre. */
 function fuori(c, near, dt, race) {
   if(race.garagePilot||race.gardenPilot||race.extraPilot)return false; // original circuit bridge and road audit decide recovery

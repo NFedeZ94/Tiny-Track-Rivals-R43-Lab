@@ -18,7 +18,7 @@ function award(state,config,record){
  if(!now||Object.keys(now).some(k=>JSON.stringify(now[k])!==JSON.stringify(config[k])))return {accepted:false,reason:'prerequisite'};
  const same=record?.careerVersion===2&&record.trackIndex===config.index&&record.boss===config.boss&&record.carId===config.car&&
   validCareerScene(config.scene,config.trackId)&&
-  (!([CAREER_GATE_SCENE,CAREER_FIXED_SCENE,C.R11_SCENE,C.R19_SCENE].includes(config.scene)||[CAREER_GATE_SCENE,CAREER_FIXED_SCENE,C.R11_SCENE,C.R19_SCENE].includes(record.scene)||config.trackId==='desk-drift')||record.scene===config.scene);
+  (!([CAREER_GATE_SCENE,CAREER_FIXED_SCENE,C.R11_SCENE,C.R19_SCENE,C.R21_SCENE].includes(config.scene)||[CAREER_GATE_SCENE,CAREER_FIXED_SCENE,C.R11_SCENE,C.R19_SCENE,C.R21_SCENE].includes(record.scene)||config.trackId==='desk-drift')||record.scene===config.scene);
  const out=same?C.applyResult(state,record):null;if(!out?.accepted)return {accepted:false,reason:'invalid_record'};
  const newMedals=[...out.newMedals],newUnlocks=[...out.newUnlocks],changed=newMedals.length+newUnlocks.length>0;
  const next=changed?C.normalize(out.state):C.normalize(state);next.pendingUnlocks=[];next.lastEarned=[];

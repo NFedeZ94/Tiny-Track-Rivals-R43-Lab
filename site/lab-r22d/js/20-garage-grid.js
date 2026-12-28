@@ -226,3 +226,276 @@
  function isCameraTall(o){return ['garage-cabinet','garage-drum','garage-engine','garage-rack','garage-workstation','garage-tyres'].includes(o.type);}
  window.TTRGarageVisuals=Object.freeze({render,drawHardware,isCameraTall,drawCameraObject:obj,get ready(){return window.TTRCircuitVisuals?.prepareModels?.('garage')?.then(()=>true)??Promise.resolve(true);}});
 })();
+
+/* Chat Garage V2.2: original kit base/tracciato/pista, followed by authority bridge. */
+(()=>{
+'use strict';
+// Misure e funzioni comuni. Una unità = lunghezza di Scatto GT = 45 pixel del gioco.
+// Assi: x verso destra, z verso chi guarda, h (o y) verso l'alto.
+const PX = 45, DT = 1 / 60, GRAVITA = 24;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+const mod = (a, n) => ((a % n) + n) % n;
+const adiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+// Caso ripetibile: stesso seme, stessa gara. Nella fisica non si usa mai Math.random.
+const generatore = seme => { let s = seme >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; };
+// Da pochi nodi [x, z, mezzaCorsia] a molti punti equidistanti con direzione, normale e curvatura.
+
+function campiona(nodi, { punti = 1400, chiuso = true } = {}) {
+ const M = nodi.length, tratti = chiuso ? M : M - 1;
+ const nodo = (i, k) => nodi[chiuso ? mod(i, M) : clamp(i, 0, M - 1)][k];
+ const curva = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+ const valore = (f, k) => { const i = Math.floor(f), t = f - i; return curva(nodo(i - 1, k), nodo(i, k), nodo(i + 1, k), nodo(i + 2, k), t); };
+ const fini = [];
+ for (let i = 0; i < tratti; i++) for (let k = 0; k < 12; k++) { const f = i + k / 12; fini.push({ f, x: valore(f, 0), z: valore(f, 1), w: valore(f, 2) }); }
+ if (!chiuso) fini.push({ f: tratti, x: nodi[M - 1][0], z: nodi[M - 1][1], w: nodi[M - 1][2] });
+ const F = fini.length, cum = [0], ultimo = chiuso ? F : F - 1;
+ for (let i = 1; i <= ultimo; i++) { const a = fini[i - 1], b = fini[i % F]; cum.push(cum[i - 1] + Math.hypot(b.x - a.x, b.z - a.z)); }
+ const LUNG = cum.at(-1), N = punti, P = [];
+ let j = 0;
+ for (let i = 0; i < N; i++) {
+  const s = chiuso ? LUNG * i / N : LUNG * i / (N - 1);
+  while (j < ultimo - 1 && cum[j + 1] < s) j++;
+  const a = fini[j], b = fini[(j + 1) % F], t = (s - cum[j]) / (cum[j + 1] - cum[j]);
+  P.push({ s, i, f: lerp(a.f, j + 1 === F ? M : b.f, t), x: lerp(a.x, b.x, t), z: lerp(a.z, b.z, t), w: lerp(a.w, b.w, t) });
+ }
+ const vicino = i => P[chiuso ? mod(i, N) : clamp(i, 0, N - 1)], passo = LUNG / (chiuso ? N : N - 1);
+ for (const p of P) { const a = vicino(p.i - 2), b = vicino(p.i + 2); p.a = Math.atan2(b.z - a.z, b.x - a.x); p.nx = -Math.sin(p.a); p.nz = Math.cos(p.a); }
+ for (const p of P) p.k = adiff(vicino(p.i + 6).a, vicino(p.i - 6).a) / (12 * passo);
+ const sDi = f => { let lo = 0, hi = N - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (P[m].f < f) lo = m + 1; else hi = m; } return P[lo].s; };
+ const iDi = f => chiuso ? Math.round(sDi(f) / LUNG * N) % N : Math.round(sDi(f) / passo);
+ return { P, N, M, LUNG, passo, chiuso, sDi, iDi };
+}
+
+// Punto del percorso più vicino, cercato attorno a dov'era l'auto. off > 0 = a destra della marcia.
+function vicino(T, x, z, i, finestra = 26) {
+ const { P, N, chiuso } = T;
+ let d0 = 1e9, bi = i;
+ for (let k = -finestra; k <= finestra; k++) {
+  const j = chiuso ? mod(i + k, N) : clamp(i + k, 0, N - 1), p = P[j], d = (p.x - x) ** 2 + (p.z - z) ** 2;
+  if (d < d0) { d0 = d; bi = j; }
+ }
+ const p = P[bi], X = x - p.x, Z = z - p.z;
+ return { i: bi, p, lon: X * Math.cos(p.a) + Z * Math.sin(p.a), off: X * p.nx + Z * p.nz };
+}
+// Le 42 coordinate provengono dal circuito 05 del kit. Unità di Scatto GT.
+
+const NODI = [
+ [18.44,50.71,2.49],[24.45,50.92,2.49],[30.34,50.1,2.49],[35.73,47.87,2.49],[41.01,50.66,2.49],
+ [46.34,48.21,2.49],[51.96,49.3,2.49],[57.64,51.01,2.49],[63.63,50.71,2.49],[69.56,49.71,2.49],
+ [75.33,48.08,2.49],[79.84,44.27,2.49],[81.14,38.53,2.49],[78.25,33.42,2.49],[72.71,31.82,2.49],
+ [66.95,31.18,2.49],[64.15,26.28,2.49],[68.46,22.4,2.49],[74.44,22.7,2.49],[79.58,20.32,2.49],
+ [80.55,14.55,2.49],[77.42,9.63,2.49],[71.79,7.72,2.49],[65.79,7.87,2.49],[59.79,7.85,2.49],
+ [53.78,7.91,2.49],[47.88,8.97,2.49],[43.54,12.85,2.49],[40.81,18.19,2.49],[35.37,19.55,2.49],
+ [29.42,19.62,2.49],[26.35,14.6,2.49],[22.46,10.06,2.49],[16.69,9.91,2.49],[13.69,14.98,2.49],
+ [11.34,19.53,2.49],[6.92,21.86,2.49],[6.27,27.82,2.49],[6.45,33.82,2.49],[6.68,39.82,2.49],
+ [8.65,45.42,2.49],[12.67,49.85,2.49],
+];
+const T=campiona(NODI,{punti:1680}),{N,P,passo}=T;
+const B=campiona([
+ [35.37,19.55,1.63],[32.5,19.83,1.62],[29.2,19.96,1.58],[26.5,20,1.52],
+ [22,20,1.52],[17,20,1.52],[13.2,20,1.57],[11.3,20.08,1.68],[9.3,20.75,1.83],[8.20,21.29,1.91]
+],{chiuso:false,punti:220});
+const settori=[
+ [0,'BANCHI V8'],[5.2,'MOLLE'],[9.4,'GOMMISTA'],[12.6,'COMPRESSORE'],[16.6,'BUSSOLE'],
+ [21.2,'SOTTO IL BANCO'],[26.2,'CRIC'],[30,'UTENSILI'],[35.7,'GRASSO'],[38.5,'BOX']
+];
+const zone=settori.map(([da,nome],i)=>({nome,da,bordo:'libero',vista:[50,22.7,31.8]}));
+function zona(f) {
+ let n=zone.length-1;while(n>0&&zone[n].da>f)n--;
+ // Lo sguardo sale sul rettilineo per mostrare anche le auto sulla corsia vicina al ripiano.
+ if(f>21.8&&f<27.55){
+  const k=smooth((f-21.8)/2.02)*smooth((27.55-f)/1.97);
+  return {...zone[n],vista:[50+3*k,22.7-.55*k,31.8]};
+ }
+ const u=f>39?f-42:f;
+ if(Math.abs(u)>=3)return zone[n];
+ const k=smooth((u+2.8)/2.3)*smooth((3-u)/1.65);
+ return {...zone[n],alza:1.75*k,vista:[50+2*k,22.7+1.8*k,31.8+3.4*k]};
+}
+const punto=f=>P[T.iDi(f)];
+const lato=(p,d)=>({x:p.x+d*p.nx,z:p.z+d*p.nz});
+const MOLLA={id:'M',inizio:43.65,stacco:48.82,cima:1.65,w:2.49,base:0};
+// Il ponte ha un solo profilo continuo. Le due estremità sono tangenti al pavimento.
+const CRIC={id:'B',inizio:8.66,fine:21.34,cima:1.20,w:1.52};
+const RAMPE=[MOLLA,CRIC];
+const BANCO={x:53.49,z:7.93,lungo:8.92,prof:4.08,altezza:4.06};
+function rampa(s,b=false){return !b&&s>38&&s<56.8?MOLLA:null}
+function profilo(r,s) {
+ if(r===CRIC)return r.cima*smooth((s-r.inizio)/4.21)*smooth((r.fine-s)/4.21);
+ if(!r||s<r.inizio||s>r.stacco)return 0;
+ return r.cima*((s-r.inizio)/(r.stacco-r.inizio))**1.84;
+}
+function quota(s,b=false){return profilo(b?CRIC:rampa(s),s)}
+const progressiva=(p,l,d)=>p.s+l/clamp(1-p.k*d,.6,1.5);
+for(const p of P){
+ // Tre leggere rastremazioni per conservare la linea originale senza piegare l'interno.
+ for(const f of [4,16,36])p.w-=.28*smooth((1.06-Math.abs(p.f-f))/.64);
+ p.h=quota(p.s);
+}
+for(const p of B.P){
+ p.secondario=true;p.h=quota(p.s,true);
+ p.bordo='libero';
+}
+function terreno(x,z,q,g) {
+ const p=q.p,b=!!p.secondario;
+ if(x<-.58||x>86.9||z<-1.35||z>59.47)return null;
+ if(Math.abs(q.off)>p.w+.14)return 0;
+ const s=progressiva(p,q.lon,q.off);
+ return quota(s,b)*(b?g.alza:1);
+}
+function linea(i,latoCPU){
+ // Anticipo di 0,74 unità per leggere le curve a esse senza correzioni tardive.
+ const p=P[mod(i+5,N)],f=p.f;
+ let d=latoCPU*.49;
+ if(f>6.8 && f<10.1 || f>23 && f<26.25)d=latoCPU*.35;
+ if(f>13.2 && f<15.2)d=.4+latoCPU*.32;
+ if(f>28.55 && f<31.4)d=.56+latoCPU*.28;
+ if(f>36&&f<37.5)d=.58+latoCPU*.24;
+ if(f>=37.5&&f<38.9)d=-.38+latoCPU*.24;
+ return lato(p,d);
+}
+const GOMMA=punto(10.47),UGELLO=punto(14.25);
+const GRASSO=[[36.92,-1.45,1.32,.81],[38.06,1.46,1.14,.79],[38.32,1.53,.46,.39],
+ [10.98,1.49,1.33,.79],[19.9,-1.54,1.23,.73]].map(([f,d,rx,rz])=>{
+ const p=punto(f);return {...lato(p,d),a:p.a,rx,rz}
+});
+// Stessa curva per il rigagnolo disegnato, le gocce e la superficie di guida.
+// x,z = centro del barile. La bocca è quasi tangente al cemento.
+const FUSTI=[[84.02,48.33,3],[13.62,26.75,0],[1.68,38.52,1]].map(([x,z,id])=>{
+ const fine=GRASSO[id],a=Math.atan2(fine.z-z,fine.x-x);
+ const dx=Math.cos(a),dz=Math.sin(a),l=Math.hypot(fine.z-z,fine.x-x);
+ const traccia=t=>{
+  const u=1.91+t*(l-1.91),v=.15*Math.sin(t*7.2)*Math.sin(t*Math.PI);
+  return {x:x+dx*u-dz*v,z:z+dz*u+dx*v,r:.113+.204*t};
+ };
+ const punti=Array.from({length:29},(_,i)=>traccia(i/28));
+ return {x,z,dx,dz,a,traccia,punti,id};
+});
+const unto={nome:'grasso',presa:.25,vel:.86};
+function superficie(x,z,g,c) {
+ if(c.ramo!=null)return null;
+ for(const o of GRASSO){
+  const u=x-o.x,v=z-o.z;if(Math.abs(u)>1.51||Math.abs(v)>1.51)continue;
+  const co=Math.cos(o.a),si=Math.sin(o.a);
+  if(((u*co+v*si)/o.rx)**2+((v*co-u*si)/o.rz)**2<1)return unto;
+ }
+ if(x>15&&x<78)return null;
+ for(const {punti} of FUSTI)for(const p of punti){
+  if((x-p.x)**2+(z-p.z)**2<=p.r*p.r)return unto;
+ }
+ return null;
+}
+const ostacoli=[
+ [4.4,-3.68,'busso'],[5.86,4.35,'pila'],[11.52,-4.24,'pila'],
+ [15.43,-3.77,'busso'],[17.61,4.23,'pila'],[21.75,3.69,'busso'],
+ [31.93,4.23,'pila'],[33.90,-3.87,'busso'],
+ [39.1,4.23,'pila'],[40.46,-3.68,'busso']
+].map(([f,d,tipo])=>{const p=punto(f);return {...lato(p,d),tipo,r:tipo==='pila'?1.29:.295,i:p.i,h:0};});
+for(const f of FUSTI)for(const u of [-.99,0,.99])
+ ostacoli.push({x:f.x+u*f.dx,z:f.z+u*f.dz,tipo:'barile',r:1.08,h:0});
+for(const x of [-1,1])for(const z of [-1,1])
+ ostacoli.push({x:BANCO.x+x*1.77,z:BANCO.z+z*3.86,tipo:'piede',r:.31,h:0});
+// I giunti di entrata e uscita del cric, il getto e il passaggio della ruota restano liberi.
+const CORDOLI=[];
+// Il centrolinea può essere ambiguo all’interno dei tornanti.
+// Si cerca il dado sotto la vettura nel piano del garage, con celle di un’unità.
+const celle=new Map(), chiave=(x,z)=>Math.floor(x)*128+Math.floor(z);
+for(const d of [-1,1]){
+ let ultimo=null,j=0;
+ for(const p of P){
+  if(p.s>42.98&&p.s<49.2||
+     d<0&&((p.f>29.92&&p.f<30.89)||(p.f>34.26&&p.f<35.18))||
+     Math.abs(p.f-10.47)<.16||(d<0&&Math.abs(p.f-14.25)<.18))continue;
+  const {x,z}=lato(p,d*(p.w+.068));
+  if(ultimo&&Math.hypot(x-ultimo.x,z-ultimo.z)<.658)continue;
+  if(ostacoli.some(o=>(o.x-x)**2+(o.z-z)**2<(o.r+.238)**2))continue;
+  if(FUSTI.some(f=>f.punti.some(t=>(t.x-x)**2+(t.z-z)**2<(t.r+.15)**2)))continue;
+  ultimo={x,z};
+  const n=p.f<5||p.f>39?[1,0,2,0]:p.f<12?[1,1,3,3]:p.f<21?[0,3,2,3]:p.f<30?[2,1,2,0]:[3,1,0,1];
+  CORDOLI.push({x,z,k:n[j++%4]});
+  for(let a=Math.floor(x-.53);a<=Math.floor(x+.53);a++)
+   for(let b=Math.floor(z-.53);b<=Math.floor(z+.53);b++){
+    const id=chiave(a,b);
+    if(!celle.has(id))celle.set(id,[]);
+    celle.get(id).push(ultimo);
+   }
+ }
+}
+// Pressione delle ruote sul dado, senza applicare impulsi al veicolo.
+function vibrazione(c,x,z){
+ if(c.aria||c.cade||c.ramo!=null)return 0;
+ const vicini=celle.get(chiave(x,z));
+ if(!vicini)return 0;
+ let d2=.275;
+ for(const o of vicini)d2=Math.min(d2,(x-o.x)**2+(z-o.z)**2);
+ return smooth(1-d2/.275);
+}
+const CONI=[];
+for(const [f,d] of [[1.73,1],[2.04,1],[3.3,-1],[5.16,1],[5.45,1],[6.36,-1],
+ [9.44,-1],[9.72,-1],[12.89,1],[13.16,1],[13.43,1],[15.1,1],[17.31,-1],
+ [18.71,-1],[18.99,-1],[20.92,1],[21.21,1],[22.08,-1],[22.38,-1],
+ [26.8,1],[27.13,1],[27.46,1],[28.17,-1],[30.97,1],[31.22,1],[32.5,-1],
+ [32.78,-1],[34.13,1],[35.96,1],[37.58,-1],[37.83,-1],[39.43,-1],[40.72,1],[41.07,1]]){
+ const p=punto(f),q=lato(p,d*(p.w+.76));
+ if(ostacoli.every(o=>(o.x-q.x)**2+(o.z-q.z)**2>(o.r+.53)**2)&&
+    CONI.every(o=>(o.x-q.x)**2+(o.z-q.z)**2>1.08))CONI.push(q);
+}
+function mobili(){
+ const dadi=[[1.82,-.68],[2.12,-.49],[3.25,.15],[5.3,-1.3],[6.49,.72],[11.03,-.31],[11.48,.88],
+ [13.27,-1.13],[16.74,.33],[17.04,.89],[18.7,.1],[21.4,-.78],[22.08,.87],[26.19,1.12],[28.3,-1.36],
+ [31.72,.46],[33.5,-.4],[36.42,.15],[38.85,-.73],[39.96,.29],[40.34,1.07]]
+ .map(([f,d],i)=>({...lato(punto(f),d),tipo:'dado',r:.209,attrito:3.85,tinta:i%3}));
+ return dadi.concat(CONI.map(p=>({...p,tipo:'cono',r:.37,attrito:5.2,freno:.016})));
+}
+
+// Physics adapter for the approved kit geometry. The standalone kit's driving
+// loop is deliberately NOT imported; the game's fixed-step authority stays intact.
+const K=window.TTRCore,old=window.TTRGarageTrack;
+const laneHalf=2.49*PX,length=T.LUNG*PX,count=640;
+const at=(track,u)=>{const a=track.P,n=a.length,cl=track.chiuso,f=cl?mod(u,1)*n:clamp(u,0,1)*(n-1),i=Math.floor(f),p=a[i],q=a[cl?(i+1)%n:Math.min(i+1,n-1)],v=f-i;return{x:lerp(p.x,q.x,v)*PX,y:lerp(p.z,q.z,v)*PX};};
+const point=u=>at(T,u),tangent=u=>{const p=point(u-.0006),q=point(u+.0006);return Math.atan2(q.y-p.y,q.x-p.x);};
+const points=Array.from({length:count},(_,i)=>point(i/count)),phaseAt=(x,y)=>K.nearestTrack({x,y},points).p;
+const shortcutPoint=u=>at(B,u),shortcutSamples=Array.from({length:81},(_,i)=>shortcutPoint(i/80)),shortcutLength=B.LUNG*PX;
+const start=shortcutPoint(0),finish=shortcutPoint(1),entry=phaseAt(start.x,start.y),exit=phaseAt(finish.x,finish.y),bridgeHalf=CRIC.w*PX;
+const shortcutTangent=()=>Math.atan2(finish.y-start.y,finish.x-start.x);
+function shortcutNearest(c){let d=Infinity,t=0,x=0,y=0;for(let i=0;i<shortcutSamples.length-1;i++){const a=shortcutSamples[i],b=shortcutSamples[i+1],dx=b.x-a.x,dy=b.y-a.y,f=clamp(((c.x-a.x)*dx+(c.y-a.y)*dy)/(dx*dx+dy*dy),0,1),qx=a.x+dx*f,qy=a.y+dy*f,e=Math.hypot(c.x-qx,c.y-qy);if(e<d){d=e;x=qx;y=qy;t=(i+f)/(shortcutSamples.length-1);}}return {x,y,t,p:entry+(exit-entry)*t,distance:d,shortcut:true};}
+function along(c){const q=shortcutNearest(c);if(q.t>0&&q.t<1)return q.t;const a=q.t===0?shortcutPoint(0):shortcutPoint(1),b=q.t===0?shortcutPoint(.01):shortcutPoint(.99),sg=q.t===0?1:-1,dx=(b.x-a.x)*sg,dy=(b.y-a.y)*sg;return q.t+((c.x-a.x)*dx+(c.y-a.y)*dy)/(Math.hypot(dx,dy)*shortcutLength);}
+// Static contacts are the actual authored obstacle footprints, not former
+// GLB props at different locations. Mobile ordering is also the source order.
+const props=ostacoli.map(o=>({x:o.x*PX,y:o.z*PX,r:o.r*PX,a:0,type:'garage-'+({pila:'tyres',busso:'socket-case',barile:'drum',piede:'post'}[o.tipo]),tall:true,solid:true}));
+const movable=mobili().map(o=>({x:o.x*PX,y:o.z*PX,r:o.r*PX,a:0,type:o.tipo==='cono'?'garage-cone':'garage-hardware',kind:'nut',tinta:o.tinta,homeX:o.x*PX,homeY:o.z*PX,homeA:0,vx:0,vy:0,spin:0,solid:true,movable:true}));
+const curbs=CORDOLI.map(o=>{const p=phaseAt(o.x*PX,o.z*PX),a=tangent(p),v=point(p),side=Math.sign((o.x*PX-v.x)*-Math.sin(a)+(o.z*PX-v.y)*Math.cos(a));return {x:o.x*PX,y:o.z*PX,r:11.2,a,side:side||1,k:o.k,solid:true};});
+const hazards=GRASSO.map(o=>({kind:'grease',x:o.x*PX,y:o.z*PX,a:o.a,rx:o.rx*PX,ry:o.rz*PX}));
+function surfaceAt(c){return c.onBridge||c.deskExitRamp||c.jump>0||c.tableFalling>0||c.done||c.eliminated?null:superficie(c.x/PX,c.y/PX,null,{ramo:null})?.nome==='grasso'?'grease':null;}
+function applySurface(c,dt,race,SND){const k=surfaceAt(c),prev=c.garageSurface;c.garageSurface=k;if(k){old.applyGrease(c,dt,1,race.time);if(prev!==k&&c===race.player)SND?.sfx('greaseSurface');}return k;}
+const gates={p: T.sDi(27.42)/T.LUNG,secondLap:1,duration:1.64};
+const events=[{kind:'tyre',p:T.sDi(8.76)/T.LUNG,x:GOMMA.x*PX,y:GOMMA.z*PX,a:GOMMA.a,warning:.72,duration:2.59,r:.53*PX,travel:7.94*PX,len:0,lap:0},
+ {kind:'air',p:T.sDi(12.99)/T.LUNG,x:UGELLO.x*PX,y:UGELLO.z*PX,a:UGELLO.a,warning:.82,duration:2.02,rx:75,ry:60,lap:2}];
+const phase=u=>mod(u,1),mainHeight=c=>{const p=mod(c.routeStableP??phaseAt(c.x,c.y),1),s=p*T.LUNG;return Math.abs(K.nearestTrackWindow(c,points,p,.02).distance)<laneHalf+4?quota(s):0;};
+function hitHardware(c,o,dt=1/60){
+ if(c.done||c.eliminated||c.jump>0||c.onBridge||c.deskExitRamp||c.tableFalling>0||!K.circleRotatedRect(o,c,o.r))return false;
+ // A loose nut/cone is displaced, not a brake wall. This matches the kit's
+ // low movable mass, with a bounded speed effect in the shared vehicle engine.
+ const dx=o.x-c.x,dy=o.y-c.y,ca=Math.cos(c.a),sa=Math.sin(c.a),lateral=-dx*sa+dy*ca,side=Math.sign(lateral)||((c.id||0)%2?1:-1);
+ const force=Math.min(108,20+Math.abs(c.speed)*.26),nx=ca*.22-sa*side*.78,ny=sa*.22+ca*side*.78;
+ o.vx=(o.vx||0)*.55+nx*force;o.vy=(o.vy||0)*.55+ny*force;o.spin=K.clamp((o.spin||0)+side*2,-5,5);
+ c.speed*=Math.exp(-dt*(o.type==='garage-cone'?.95:.25));return true;
+}
+const track={...old,chatV22:true,world:{w:old.world.w,h:old.world.h},length,laneHalf,points,point,tangent,entry,exit,bridgeHalf,shortcutLength,shortcutPoint,shortcutTangent,shortcutSamples,shortcutNearest,along,gate:.02,merge:.93,props,movable,objects:props,sectors:settori.map(([f,n])=>[n,T.sDi(f)/T.LUNG]),bench:{x:BANCO.x*PX,y:BANCO.z*PX,a:Math.PI/2},hazards,grit:[],greaseTrail:null,surfaceAt,applySurface,hitHardware,paperContact:()=>false,pickupPhases:old.pickupPhases};
+// Safety fallback when WebGL context is lost: identical course and obstacles,
+// no fallback to the old garage image/colliders. The native source remains primary.
+function renderFallback(g,b){
+ g.clearRect(0,0,track.world.w,track.world.h);b.clearRect(0,0,track.world.w,track.world.h);
+ g.fillStyle='#9da1a4';g.fillRect(0,0,track.world.w,track.world.h);
+ g.strokeStyle='#68757b';g.lineWidth=4;g.beginPath();for(let x=0;x<track.world.w;x+=330){g.moveTo(x,0);g.lineTo(x,track.world.h);}for(let y=0;y<track.world.h;y+=330){g.moveTo(0,y);g.lineTo(track.world.w,y);}g.stroke();
+ const road=points;g.beginPath();road.forEach((v,i)=>i?g.lineTo(v.x,v.y):g.moveTo(v.x,v.y));g.closePath();g.strokeStyle='#aeb5b7';g.lineWidth=2*laneHalf;g.stroke();
+ for(const c of curbs){g.fillStyle=['#a9b5c2','#cb9243','#a46c5b','#9db2c5'][c.k];g.beginPath();g.arc(c.x,c.y,c.r,0,Math.PI*2);g.fill();}
+ for(const o of props){g.fillStyle='#4a5058';g.beginPath();g.arc(o.x,o.y,o.r,0,Math.PI*2);g.fill();g.strokeStyle='#262c34';g.lineWidth=2;g.stroke();}
+ for(const o of hazards){g.fillStyle='#342b2c';g.beginPath();g.ellipse(o.x,o.y,o.rx,o.ry,o.a,0,Math.PI*2);g.fill();}
+ b.beginPath();shortcutSamples.forEach((v,i)=>i?b.lineTo(v.x,v.y):b.moveTo(v.x,v.y));b.strokeStyle='#858f9e';b.lineWidth=2*bridgeHalf;b.stroke();
+ const v=point(0),a=tangent(0);g.save();g.translate(v.x,v.y);g.rotate(a);for(let i=0;i<14;i++)for(let j=0;j<2;j++){g.fillStyle=(i+j)%2?'#2d3940':'#f5ead7';g.fillRect(-16+j*16,-laneHalf+i*16,16,16);}g.restore();
+}
+window.TTRGarageChatV22=Object.freeze({track,curbs,events,gates,mainHeight,renderFallback,pista:{T,B,NODI,P,N,passo,settori,punto,lato,CRIC,MOLLA,RAMPE,BANCO,profilo,quota,rampa,progressiva,GOMMA,UGELLO,GRASSO,FUSTI,ostacoli,CORDOLI,CONI,mobili},source:'Garage Grid V2.2 · Chat 28/12/2026'});
+})();
