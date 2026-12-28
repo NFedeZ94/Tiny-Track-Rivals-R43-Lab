@@ -18,7 +18,7 @@ updateGarageCollectionCount();
 window.addEventListener('ttr:career-progress',updateGarageCollectionCount);
 
 const modal=document.createElement('div');modal.id='ttrRosterModal';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Collezione dei 20 veicoli');
-modal.innerHTML=`<div class="ttr-roster-panel"><div class="ttr-roster-head"><div><strong>COLLEZIONE · 20 VEICOLI</strong><div class="ttr-roster-count">4 INIZIALI · 16 SBLOCCABILI · 20 MODELLI GIOCABILI</div></div><button class="ttr-roster-close" id="ttrRosterClose" aria-label="Chiudi collezione">×</button></div><div class="ttr-roster-tabs" id="ttrRosterTabs"><button class="ttr-roster-tab" data-filter="all" aria-pressed="true">TUTTI 20</button><button class="ttr-roster-tab" data-filter="initial" aria-pressed="false">INIZIALI 4</button><button class="ttr-roster-tab" data-filter="unlockable" aria-pressed="false">SBLOCCABILI 16</button><button class="ttr-roster-tab" data-filter="playable" aria-pressed="false">IN PROVA 8</button></div><div class="ttr-roster-body"><div class="ttr-roster-list" id="ttrRosterList"></div><div class="ttr-roster-detail" id="ttrRosterDetail"></div></div><div class="ttr-roster-footer">I prototipi visivi non sono ancora giocabili. Le ricompense della Carriera restano collegate alle medaglie.</div></div>`;
+modal.innerHTML=`<div class="ttr-roster-panel"><div class="ttr-roster-head"><div><strong>COLLEZIONE · 20 VEICOLI</strong><div class="ttr-roster-count">4 INIZIALI · 16 SBLOCCABILI · 20 MODELLI GIOCABILI</div></div><button class="ttr-roster-close" id="ttrRosterClose" aria-label="Chiudi collezione">×</button></div><div class="ttr-roster-tabs" id="ttrRosterTabs"><button class="ttr-roster-tab" data-filter="all" aria-pressed="true">TUTTI 20</button><button class="ttr-roster-tab" data-filter="initial" aria-pressed="false">INIZIALI 4</button><button class="ttr-roster-tab" data-filter="unlockable" aria-pressed="false">SBLOCCABILI 16</button><button class="ttr-roster-tab" data-filter="playable" aria-pressed="false">GIOCABILI 20</button></div><div class="ttr-roster-body"><div class="ttr-roster-list" id="ttrRosterList"></div><div class="ttr-roster-detail" id="ttrRosterDetail"></div></div><div class="ttr-roster-footer">I prototipi visivi non sono ancora giocabili. Le ricompense della Carriera restano collegate alle medaglie.</div></div>`;
 document.body.appendChild(modal);
 let selected='scatto',filter='all';
 const rosterImageCache=new Map();
@@ -85,25 +85,27 @@ function paint(){
    btn.onclick=()=>{selected=v.id;paint();};listing.appendChild(btn);
  }
  const v=vehicles.find(x=>x.id===selected)||filtered()[0];if(!v)return;
- const det=$('ttrRosterDetail');det.replaceChildren();det.classList.toggle('rc25-roster-locked',locked(v));
+ const det=$('ttrRosterDetail');det.replaceChildren();det.scrollTop=0;det.classList.toggle('rc25-roster-locked',locked(v));
  const title=document.createElement('h3');title.textContent=v.name;det.appendChild(title);
  const st=document.createElement('div');st.className='ttr-roster-status';st.textContent=status(v);det.appendChild(st);
  const src=['playable','preview'].includes(v.status)?imageFor(v.id):'';
  if(src){const img=document.createElement('img');img.className='ttr-roster-img';img.src=src;img.alt='Modello 3D di '+v.name;if(v.id!=='neon'||locked(v))det.appendChild(locked(v)?rosterShot(img):img);if(v.id==='neon'&&!locked(v)){const c=document.createElement('canvas');c.width=480;c.height=260;c.className='ttr-roster-unlocked-preview';c.setAttribute('aria-label','Rotazione Neon EV');c.style.cssText='width:100%;max-height:160px;object-fit:contain';det.appendChild(c);const start=performance.now();const tick=()=>{if(!c.isConnected||modal.hidden)return;window.TTRVehicleVisuals?.drawShowroom(c,0,'garage',(performance.now()-start)/1000,0,[{id:v.id}]);requestAnimationFrame(tick);};requestAnimationFrame(tick);}}
- const desc=document.createElement('p');desc.textContent=v.identity;det.appendChild(desc);
- const engine=document.createElement('p');engine.className='ttr-roster-muted';engine.textContent='Motore: '+v.sound;det.appendChild(engine);
+ // The same current balance scores used by Garage, for unlocked AND locked models.
  const vals=window.TTRVehicleDesignStats?.[v.id];
- if(vals){
-  const provenance=document.createElement('p');provenance.className='ttr-roster-muted';provenance.textContent=['scatto','tuono','polvere','apex','tempesta','neon','behemoth'].includes(v.id)?'STATISTICHE · SCHEDA STORICA RECUPERATA':'STATISTICHE · VALORI DA VERIFICARE (NON DEFINITIVI)';det.appendChild(provenance);
+ if(Array.isArray(vals)&&vals.length===6&&vals.every(Number.isFinite)){
+  const provenance=document.createElement('p');provenance.className='ttr-roster-stat-heading';provenance.textContent=window.TTRI18N.ui('STATISTICHE');det.appendChild(provenance);
   const statBox=document.createElement('div');statBox.className='ttr-roster-design-stats';
-  ['Velocità','Accelerazione','Sterzo','Grip','Impatto','Stabilità'].forEach((label,i)=>{
+  const labels=({it:['Velocità','Accelerazione','Sterzo','Grip','Impatto','Stabilità'],en:['Speed','Acceleration','Steering','Grip','Impact','Stability'],es:['Velocidad','Aceleración','Dirección','Agarre','Impacto','Estabilidad'],fr:['Vitesse','Accélération','Direction','Adhérence','Impact','Stabilité'],de:['Tempo','Beschleunigung','Lenkung','Grip','Aufprall','Stabilität'],pt:['Velocidade','Aceleração','Direção','Aderência','Impacto','Estabilidade']})[window.TTRI18N.getLang?.()||'it']||['Velocità','Accelerazione','Sterzo','Grip','Impatto','Stabilità'];
+  labels.forEach((label,i)=>{
    const line=document.createElement('div');line.className='ttr-roster-design-row';
    const lab=document.createElement('span');lab.textContent=label;
    const rail=document.createElement('span');rail.className='ttr-roster-design-rail';rail.setAttribute('role','meter');rail.setAttribute('aria-label',label);rail.setAttribute('aria-valuemin','0');rail.setAttribute('aria-valuemax','10');rail.setAttribute('aria-valuenow',String(vals[i]));
    for(let n=0;n<10;n++){const seg=document.createElement('i');if(n<vals[i])seg.className='filled';rail.appendChild(seg);}
    const value=document.createElement('b');value.textContent=vals[i]+'/10';line.append(lab,rail,value);statBox.appendChild(line);
   });det.appendChild(statBox);
- }
+ }else{const unavailable=document.createElement('p');unavailable.className='ttr-roster-muted';unavailable.textContent=window.TTRI18N.ui('Statistiche non disponibili');det.appendChild(unavailable);}
+ const desc=document.createElement('p');desc.textContent=v.identity;det.appendChild(desc);
+ const engine=document.createElement('p');engine.className='ttr-roster-muted';engine.textContent='Motore: '+v.sound;det.appendChild(engine);
 
  const progress=document.createElement('p');progress.className='ttr-roster-plan';progress.textContent='Livree: Originale e Gold Champion · Missioni attive in Carriera';det.appendChild(progress);
  if(v.status!=='playable'){const warn=document.createElement('p');warn.className='ttr-roster-muted';warn.textContent='Il modello, le prestazioni e lo sblocco saranno verificati prima di rendere il veicolo giocabile.';det.appendChild(warn);}

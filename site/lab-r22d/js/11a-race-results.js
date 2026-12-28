@@ -4,7 +4,8 @@
 (()=>{'use strict';
  function create(deps){
   const {getRace,$,SND,t,fmtTime,hideEliminationUI,profiles,getShowroomStarts,getMembers,flow,navigation}=deps;
-  let resultsMusicTimer=null;
+  let resultsMusicTimer=null,presentedRace=null,presentedPanel=null;
+  const alreadyPresented=r=>presentedRace===r&&presentedPanel?.isConnected;
   function cancelMusicTimer(){window.TTRPodiumR13?.dismiss();SND.stopPresentationCue?.();if(resultsMusicTimer!==null){clearTimeout(resultsMusicTimer);resultsMusicTimer=null;}}
   function resultMusic(completedRace,cue,theme,reward=null){
    cancelMusicTimer();SND.stopMusic();if(cue)SND.sfx(cue);void SND.preloadTheme?.(theme,()=>getRace()===completedRace&&completedRace.finished);
@@ -32,7 +33,7 @@ function ttrRenderResultThumbnails(panel,completedRace){
  for(const id of liveries)void window.TTRR37Livery.previewSkin(id,'garage').then(im=>{if(im&&panel.isConnected&&getRace()===completedRace){goldSheets.set(id,im);paint();}}).catch(()=>{});
 }
 function showEliminationResults(){
- const race=getRace();if(!race||race.mode!=='elimination'&&!race.r40Elimination)return;
+ const race=getRace();if(!race||race.mode!=='elimination'&&!race.r40Elimination)return;if(alreadyPresented(race))return;
  const e=race.r40Elimination||race.elim;const sorted=race.cars.slice().sort((a,b)=>(e.points[b.id]-e.points[a.id])||(race.r40Elimination?e.order.indexOf(b.id)-e.order.indexOf(a.id):a.id-b.id));
  const champion=sorted[0];const won=champion===race.player;
  const completedRace=race,place=sorted.indexOf(race.player)+1;resultMusic(race,won?'victoryJingle':place<=3?'podiumJingle':'defeatJingle','menuCalm');
@@ -44,13 +45,14 @@ function showEliminationResults(){
  $('screen').innerHTML='';$('screen').appendChild(panel);$('screen').hidden=false;$('screen').style.display='flex';
  $('controls').style.display='none';$('hud').style.display='none';hideEliminationUI();
  ttrRenderResultThumbnails(panel,completedRace);
+ presentedRace=race;presentedPanel=panel;
  window.TTRPodiumR13?.decorate(panel,place,false);
  window.TTRPodiumR13?.show({race,order:sorted,panel,getRace,members:getMembers?.()});
  const actions=flow.resultActions(race.r40Elimination?'online':'elimination',navigation);$('again').onclick=actions.again;$('toMenu').onclick=actions.toMenu;
 }
 
 function showResults(){
- const race=getRace();if(!race)return;
+ const race=getRace();if(!race)return;if(alreadyPresented(race))return;
  if(race.mode==='elimination'||race.r40Elimination)return showEliminationResults();const c=race.player,mode=race.mode,classification=window.TTRClassification.freeze(race),finished=classification.map(row=>race.cars.find(car=>car.id===row.id));let best='';
  const format=(n,estimated=false)=>{const scale=estimated?10:1000,ms=Math.round(n*scale);return `${String(Math.floor(ms/(60*scale))).padStart(2,'0')}:${String(Math.floor(ms/scale)%60).padStart(2,'0')}.${String(ms%scale).padStart(estimated?1:3,'0')}`;};
  const estimatedNote=({it:'Tempo / distacco dal primo · ≈ stima',en:'Time / gap to leader · ≈ estimate',es:'Tiempo / diferencia · ≈ estimación',de:'Zeit / Rückstand · ≈ geschätzt',fr:'Temps / écart · ≈ estimation',pt:'Tempo / diferença · ≈ estimativa'})[window.TTRI18N?.getLang?.()]||'≈ Tempo stimato';
@@ -65,6 +67,7 @@ function showResults(){
  const panel=document.createElement('div');if(mode==='trial'){panel.className='panel resultsPanel trial-results';panel.innerHTML=`<h2>${trialRecord?.newRecord?window.TTRPodiumR13?.recordLabel()||t('trialDone'):t('trialDone')}</h2><div class="ttr-trial-feature"><canvas class="result-car-thumb ttr-trial-car-r13" data-racer-id="${c.id}" width="320" height="180" aria-hidden="true"></canvas></div>${window.TTRModeTrial.results(race,profiles,t)}<div class="menu-row"><button class="btn" id="again">${t('again')}</button><button class="btn secondary" id="toMenu">${t('menu')}</button></div>`;$('screen').innerHTML='';$('screen').appendChild(panel);$('screen').hidden=false;$('screen').style.display='flex';$('controls').style.display='none';$('hud').style.display='none';const summary=panel.querySelector('.trial-summary');if(summary)panel.querySelector('.ttr-trial-feature').append(summary);ttrRenderResultThumbnails(panel,completedRace);window.TTRR29?.result(race);window.TTRPodiumR13?.decorate(panel,null,!!trialRecord?.newRecord);const a=flow.resultActions(mode,navigation);$('again').onclick=a.again;$('toMenu').onclick=a.toMenu;return;}panel.className=`panel resultsPanel${compact?' compact':''}`;panel.innerHTML=`<div class="flag-tape"></div><p class="eyebrow">${race.trackId==='box-di-biliardo'?'Box di Biliardo':t('trackName')} · ${t('results')}</p><h2 class="resultTitle">${place===1?window.TTRI18N.ui("VITTORIA!"):place<=3?window.TTRI18N.ui("PODIO"):window.TTRI18N.ui("FINE SFIDA")}</h2><div class="resultSummary"><div class="resultCard"><b>${t('place')}</b>${place}° / ${finished.length}</div><div class="resultCard"><b>${t('yourTime')}</b>${format(c.finishTime??race.time)}</div>${best?`<div class="resultCard" style="grid-column:${compact?'1 / -1':'auto'}"><b>${mode==='trial'?'TIME TRIAL':'INFO'}</b>${best}</div>`:''}</div>${mode==='career'?`<div class="career-result">${careerAward?.newUnlocks?.length?'🏆 MISSIONE COMPLETATA · '+careerAward.newUnlocks.map(id=>(window.TTRVehicleRoster||[]).find(v=>v.id===id)?.name||id).join(', '):careerAward?.newMedals?.length?'🏅 '+careerAward.newMedals.map(id=>id.split(':')[1].toUpperCase()).join(' · ')+' · NUOVE MEDAGLIE':race.careerBoss&&place===1?'⚡ NEON SCONFITTO':'🏁 Progressi Carriera aggiornati'}</div>`:''}<table class="results classified ${compact?'compact':''}"><tbody>${rows}</tbody></table>${classification.some(r=>r.estimated)?`<div class="result-estimate-note">${estimatedNote}</div>`:''}<div class="menu-row"><button class="btn" id="again">${t('again')}</button>${mode==='career'?`<button class="btn secondary" id="resultMissions">${window.TTRI18N.ui("MISSIONI")}</button>`:''}<button class="btn secondary" id="toMenu">${t('menu')}</button></div>${compact?'':`<p class="note">${t('demoNote')}</p>`}`;
  $('screen').innerHTML='';$('screen').appendChild(panel);$('screen').hidden=false;$('screen').style.display='flex';$('controls').style.display='none';$('hud').style.display='none';
  ttrRenderResultThumbnails(panel,completedRace);
+ presentedRace=race;presentedPanel=panel;
  window.TTRPodiumR13?.decorate(panel,place,false);
  window.TTRPodiumR13?.show({race,order:finished,panel,getRace,members:getMembers?.()});
  const actions=flow.resultActions(mode,navigation);$('again').onclick=actions.again;$('toMenu').onclick=actions.toMenu;

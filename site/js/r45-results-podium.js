@@ -46,7 +46,8 @@ function dismiss(){
 }
 function show({race,order,panel,getRace,members}){
  if(!race?.finished||race.tutorial||race.runtimeFault||race.mode==='trial'||window.TTR_PAGELESS||!Array.isArray(order)||order.length<2||order.length>8||!panel?.isConnected||shown.has(race))return false;
- if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||window.TTRR29Core?.load(window.localStorage)?.animation===false)return false;
+ // Reduced-motion / avatar-animation settings suppress movement, not the result screen.
+ const reduced=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||window.TTRR29Core?.load(window.localStorage)?.animation===false;
  const idx=order.findIndex(c=>c===race.player||c?.id===race.player?.id);
  if(idx<0||order.some(c=>!c))return false;
  const drivers=window.TTRR45Drivers;if(!drivers)return false;
@@ -64,7 +65,7 @@ function show({race,order,panel,getRace,members}){
   slot.style.backgroundColor=drivers.backgroundColor(driver.background);
   const img=el('img');img.src=window.TTRR29Core.avatarPath(id);img.alt='';slot.append(img);
   const canvas=el('canvas');canvas.width=canvas.height=128;canvas.hidden=true;canvas.setAttribute('aria-hidden','true');slot.append(canvas);
-  const item=load(id);renderers.push({id,rank,slot,img,canvas,item,frame:-1,usable:null,readyAt:null});return slot;
+  const item=reduced?null:load(id);renderers.push({id,rank,slot,img,canvas,item,frame:-1,usable:reduced?false:null,readyAt:null});return slot;
  }
  function card(car,rank){
   const d=drivers.identity(car,race,members),me=car===race.player||car.id===race.player.id;
@@ -78,23 +79,25 @@ function show({race,order,panel,getRace,members}){
  for(let rank=4;rank<=order.length;rank++)ogrid.append(card(order[rank-1],rank));
  if(order.length<=3){content.classList.add('only-podium');other.hidden=true;}
  if(order.length>3&&(order.length-3)%2)ogrid.lastElementChild?.classList.add('center-last');
- const skip=el('button','ttr-podium-skip',l[6]);skip.type='button';skip.addEventListener('click',dismiss);stage.append(skip);
- stage.addEventListener('click',()=>dismiss());
+ const skip=el('button','ttr-podium-skip',l[6]);skip.type='button';skip.addEventListener('click',e=>{e.stopPropagation();if(current?.race===race&&current.elapsed>=350)dismiss();});stage.append(skip);
+ // A touch that began on an in-race button can end on this layer (iOS). Only the explicit skip button dismisses it.
  stage.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dismiss();}});
- const a={race,panel,stage,previousInert:panel.inert,aria:panel.getAttribute('aria-hidden'),raf:0};current=a;panel.inert=true;panel.setAttribute('aria-hidden','true');panel.classList.add('ttr-podium-covered');panel.parentNode.append(stage);
+ const a={race,panel,stage,previousInert:panel.inert,aria:panel.getAttribute('aria-hidden'),raf:0,elapsed:0,last:null};current=a;panel.inert=true;panel.setAttribute('aria-hidden','true');panel.classList.add('ttr-podium-covered');panel.parentNode.append(stage);
  // Only a translation for the winner's little bounce, never a CSS scale/zoom.
- const start=performance.now();
+ race.podiumDiagnostic={shown:true,reducedMotion:reduced,participants:order.length};
  function tick(now){
   if(current!==a)return;
   if(!stage.isConnected||!panel.isConnected||getRace()!==race){dismiss();return;}
-  const elapsed=now-start;
+  // Count visible animation time, not background time. Safari may suspend RAF while the tab/iframe is hidden.
+  const dt=a.last===null?0:Math.max(0,Math.min(100,now-a.last));a.last=now;
+  if(!document.hidden)a.elapsed+=dt;const elapsed=a.elapsed;
   for(const r of renderers){
-   if(r.usable===null&&(r.item.ready||r.item.failed||elapsed>=2000)){r.usable=r.item.ready;r.readyAt=elapsed;}
+   if(r.usable===null&&r.item&&(r.item.ready||r.item.failed||elapsed>=2000)){r.usable=r.item.ready;r.readyAt=elapsed;}
    if(r.usable){
     const f=frameAt(r.rank,elapsed-r.readyAt);
-    if(f!==r.frame){draw(r.canvas,r.item.image,r.id,f);r.frame=f;r.canvas.hidden=false;r.img.hidden=true;}
+    if(f!==r.frame){try{draw(r.canvas,r.item.image,r.id,f);r.frame=f;r.canvas.hidden=false;r.img.hidden=true;}catch(_){r.usable=false;r.canvas.hidden=true;r.img.hidden=false;}}
    }
-   if(elapsed>=1100&&r.rank===1)r.slot.style.transform='translateY('+(-Math.round(4*Math.abs(Math.sin((elapsed-1100)/1000*Math.PI*1.55))))+'px)';
+   if(!reduced&&elapsed>=1100&&r.rank===1)r.slot.style.transform='translateY('+(-Math.round(4*Math.abs(Math.sin((elapsed-1100)/1000*Math.PI*1.55))))+'px)';
   }
   skip.style.setProperty('--progress',Math.min(1,elapsed/duration)*100+'%');
   if(elapsed>=duration){dismiss();return;}

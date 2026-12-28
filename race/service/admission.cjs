@@ -24,12 +24,19 @@ module.exports = function createAdmission(serviceContext) {
     }
   }
 
-  function allowedCar(identity, index) {
+  // This is a loan for registered casual private QA rooms, never ownership.
+  function qaCarLoan(identity, room) {
+    return !!(identity?.pilot && serviceContext.requireRegistered &&
+      serviceContext.palco.privateAllCars?.() &&
+      room?.privateSceneR18 === true && !room.public && !room.ranked && !room.event && !room.career);
+  }
+
+  function allowedCar(identity, index, room = null) {
     return (
       Number.isInteger(index) &&
       index >= 0 &&
       index < serviceContext.ROSTER.length &&
-      (!serviceContext.requireRegistered ||
+      (!serviceContext.requireRegistered || qaCarLoan(identity, room) ||
         !!identity?.unlockedCars?.includes(serviceContext.ROSTER[index].id))
     );
   }
@@ -114,7 +121,13 @@ module.exports = function createAdmission(serviceContext) {
         const id = serviceContext.Ranked.identity(v);
         if (accountInUse(p, id.pilot))
           return (0, serviceContext.error)(p, 'Account già in una sala o in coda.');
-        if (!allowedCar(id, d.car))
+        // The negotiated peer flag is set by the server; ignore client claims of room type.
+        const candidate = p.privateSceneR18 === 1 && (d.type === 'create' && d.public !== true
+          ? { privateSceneR18: true }
+          : d.type === 'join'
+            ? serviceContext.rooms.get(String(d.code ?? '').trim().toUpperCase())
+            : null);
+        if (!allowedCar(id, d.car, candidate))
           return (0, serviceContext.error)(p, 'Vettura non sbloccata nel profilo cloud.');
         p.identity = id;
         p.rankAdmission = null;
@@ -220,5 +233,5 @@ module.exports = function createAdmission(serviceContext) {
     });
   };
 
-  return { rejectWs, allowedCar, moderationReady, accountInUse, casualAdmission, handleUpgrade };
+  return { rejectWs, allowedCar, qaCarLoan, moderationReady, accountInUse, casualAdmission, handleUpgrade };
 };

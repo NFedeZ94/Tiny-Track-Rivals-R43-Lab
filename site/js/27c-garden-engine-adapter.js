@@ -260,7 +260,22 @@ function hitObject(c,o,resolve){if(!o.gardenObject||c.onBridge||c.jump>0)return 
  if(c.physicsModern===true){const hit=K.resolvePropContact(c,o,{maxObjectSpeed:155});if(hit&&o.gardenObject==='pebble')c.gardenPebbleHits=(c.gardenPebbleHits||0)+1;return hit;}
  const d=Math.hypot(dx,dy)||1,force=Math.min(155,Math.abs(c.speed)*.63+25),nx=d>1?dx/d:fx,ny=d>1?dy/d:fy;
  if(Math.hypot(o.vx,o.vy)<30){o.vx=nx*force;o.vy=ny*force;o.spin=(o.variant%2?1:-1)*force*.045;if(o.gardenObject!=='leaf'){c.speed*=.985;c.gardenPebbleHits=(c.gardenPebbleHits||0)+1;}}return true;}
-function stepObjects(props,dt){for(const o of props){if(!o.gardenObject||!o.movable||Math.hypot(o.vx,o.vy)<.2)continue;const q={x:o.x+o.vx*dt,y:o.y+o.vy*dt};const blocked=G.main.nearest(q).distance>G.half+40||branches.some(b=>b.nearest(q).distance<b.half+o.r+20)||props.some(p=>p!==o&&p.solid&&!p.movable&&G.dist(p,q)<p.r+o.r);if(!blocked){o.x=q.x;o.y=q.y;}else{o.vx*=-.28;o.vy*=-.28;}o.a+=o.spin*dt;const drag=Math.exp(-dt*(o.gardenObject==='leaf'?2.8:4.2));o.vx*=drag;o.vy*=drag;o.spin*=drag;}}
+// Loose V2.1 fruits stay on the main surface, even where an inactive shortcut's
+// enlarged avoidance envelope intersects it. Do not reflect a fruit back into a car
+// just because the nearby shortcut is geometrically close. Certified replay rules
+// retain the original branch exclusion behavior via their frozen source.
+function stepObjects(props,dt,race){
+ const currentProof=race?.r22CurbsV1===true&&(race.careerScene==='palco-r22-low-curbs-v1'||race.trialScene==='palco-r22-low-curbs-v1');
+ const ordinary=currentProof||race?.chatTracksV1===true&&race.roadReturnV1===true&&!race.careerV2&&!race.careerScene&&!race.proof&&!race.certifiedCareer&&!race.tutorial&&!race.r28?.cup&&['race','elimination','online'].includes(race.mode);
+ for(const o of props){
+  if(!o.gardenObject||!o.movable||Math.hypot(o.vx,o.vy)<.2)continue;
+  const q={x:o.x+o.vx*dt,y:o.y+o.vy*dt},roadDistance=G.main.nearest(q).distance;
+  const onMain=ordinary&&!o.solid&&['acorn','berry'].includes(o.gardenObject)&&roadDistance<=G.half-o.r;
+  const blocked=roadDistance>G.half+40||(!onMain&&branches.some(b=>b.nearest(q).distance<b.half+o.r+20))||props.some(p=>p!==o&&p.solid&&!p.movable&&G.dist(p,q)<p.r+o.r);
+  if(!blocked){o.x=q.x;o.y=q.y;}else{o.vx*=-.28;o.vy*=-.28;}
+  o.a+=o.spin*dt;const drag=Math.exp(-dt*(o.gardenObject==='leaf'?2.8:4.2));o.vx*=drag;o.vy*=drag;o.spin*=drag;
+ }
+}
 // Lane-specific stagger on the return bend: maintain real bumper clearance rather than a uniform centreline gap.
 function startGrid(count){const q=G.main.point(0),a=G.tangent(0),fx=Math.cos(a),fy=Math.sin(a);return Array.from({length:count},(_,i)=>{const back=44+80*Math.floor(i/2),side=count===1?0:(i%2?36:-36),center={x:q.x-fx*back,y:q.y-fy*back},p=G.main.nearest(center).p;return {x:center.x-fy*side,y:center.y+fx*side,a,p};});}
 window.TTRGardenRulesV21=Object.freeze({surface,reset,active,environment,drive,cpuThrottle,renderRampPose,floorPose,startGrid,exitAssistDuration:.75,enter:()=>false,transit:()=>false,stepObjects,resetObjects,hitObject,markOil(c,o){o.deskDeck=!!active(c);o.gardenBranch=c.gardenBranch||null;return o;},sameOilSurface(c,o){return (c.gardenBranch||null)===(o.gardenBranch||null);},drawDeckOil(ctx,o,clock,draw){const b=branches.find(s=>s.id===o.gardenBranch);if(!b)return;const lift=renderRampPose({...o,gardenBranch:b.id}).hop;ctx.save();ctx.translate(0,-lift/(window.TTRCameraLab?.factor||1));draw(ctx,o,clock);ctx.restore();},contactSnapshot,softenContact,railContact,saucerSolid});})();

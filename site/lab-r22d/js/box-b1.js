@@ -327,13 +327,13 @@ function chalk(c,o){
  c.restore()
 }
 // Biglie. Area del numero e riflessi sono indipendenti dalla tinta di base.
-const shades=['#fff5de','#ffbf14','#1673ff','#f32942','#9542de','#ff7219','#15ae63','#bb2f4d','#222338'];
+const shades=['#fbf4e2','#f0b81f','#2268d8','#e0342c','#7a45c4','#f07a1c','#1f9a4c','#762143','#15151d'];
 function enamel(c,n){
  const R=40,k=n>8?n-8:n,v=shades[k]||shades[0],ivory='#fff9df';
- disc(c,0,0,R,ink);disc(c,0,-.65,38.3,v);c.save();c.clip();
+ disc(c,0,0,R,ink);disc(c,0,-.65,38.3,n>8?shades[0]:v);c.save();c.clip();
  if(n>8){
   local(c,0,0,[.18,-.21,.23,-.26,.14][(n-9)%5]);c.beginPath();c.moveTo(-44,-19);c.bezierCurveTo(-22,-29,22,-29,44,-19);c.lineTo(44,17);
-   c.bezierCurveTo(23,28,-22,28,-44,17);c.closePath();c.globalAlpha*=.30;brush(c,ivory,'#00031d22',1.4);c.restore()
+   c.bezierCurveTo(23,28,-22,28,-44,17);c.closePath();brush(c,v,'#00031d22',1.4);c.restore()
  }
  disc(c,0,0,43,rad(c,-11,-16,1,1,-1,42,'#fff3c780','#ffc19524','#38225007','#040d3055','#081129bd'));
  c.beginPath();c.moveTo(-38,5);c.bezierCurveTo(-24,43,13,31,37,8);c.lineTo(36,37);c.lineTo(-38,42);c.closePath();brush(c,'#02132955');
@@ -371,7 +371,8 @@ function render(c){
  for(const p of T.pockets)hole(c,p);
  for(const o of T.cues)cue(c,o);
  rack(c,T.rack);for(const o of T.chalks)chalk(c,o);
- for(const o of T.balls)billiard(c,o);
+ // Movable 9–11 are drawn at their live positions by BoxRules, never baked into the felt.
+ for(const o of T.balls)if(![9,10,11].includes(o.n))billiard(c,o);
  c.restore()
 }
 const enhanced=Object.freeze({...base,render}),enamelArt=Object.freeze({...art,billiard});

@@ -105,7 +105,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
     return (
       r.players.size >= (r.career || alone(r) ? 1 : 2) &&
       [...r.players.values()].every(
-        (p) => p.ready && p.ws && (0, serviceContext.allowedCar)(p.identity, p.car)
+        (p) => p.ready && p.ws && (0, serviceContext.allowedCar)(p.identity, p.car, r)
       )
     );
   }
@@ -451,7 +451,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
 
   function join(p, r, d) {
     if(!!r.privateSceneR18!==(p.privateSceneR18===1))return (0,serviceContext.error)(p,'Versione della sala non compatibile. Apri una nuova sala con la stessa versione del gioco.');
-    if (!(0, serviceContext.allowedCar)(p.identity, r.event?.plan.forcedCar ?? d.car)) {
+    if (!(0, serviceContext.allowedCar)(p.identity, r.event?.plan.forcedCar ?? d.car, r)) {
       if (!r.players.size) closeRoom(r, 'Vettura non disponibile');
       return (0, serviceContext.error)(p, 'Vettura non sbloccata nel profilo cloud.');
     }
@@ -489,6 +489,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
     (0, serviceContext.send)(p, {
       type: 'joined',
       unlockedCars: p.identity?.unlockedCars || [],
+      ...(serviceContext.qaCarLoan(p.identity,r)?{qaLoanCars:serviceContext.ROSTER.map(car=>car.id)}:{}),
       code: r.code,
       slot,
       host: r.host === p,
@@ -629,6 +630,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
       (0, serviceContext.send)(old, {
         type: 'resumed',
         unlockedCars: old.identity?.unlockedCars || [],
+        ...(serviceContext.qaCarLoan(old.identity,r)?{qaLoanCars:serviceContext.ROSTER.map(car=>car.id)}:{}),
         code: r.code,
         slot: old.slot,
         host: r.host === old,

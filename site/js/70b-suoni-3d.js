@@ -14,6 +14,19 @@ const tin = (t, v, k = 1) => [campana(t, 3380 * k, .022, .55 * v), campana(t, 56
 const legnetto = (t, v, i) => [campana(t, 1180 + i * 7 % 5 * 95, .012, .6 * v), campana(t, 2260 + i * 3 % 4 * 130, .006, .3 * v),
   soffio(t, .003, .4 * v, 1500, 9000)];
 const RICETTE = {
+  // Ordinary authored shortcut mechanisms. One original, non-musical effect per
+  // activation, using the same materials/noise engine as the first three tracks.
+  scLavabo: {v:.80,colpi:[campana(0,420,.025,.65,.5),...tin(.04,.40,.8),soffio(.10,.36,.95,420,5200,9,1.05),...[.34,.53,.74,.91].map((t,i)=>campana(t,390+i*70,.045,.36,-.5))]},
+  scOfficina: {v:.88,colpi:[...tin(0,.8,.65),soffio(.08,.15,.65,160,2300,13,.65),campana(.12,102,.14,.65,.3),...tin(.45,.65,.55),campana(.58,88,.10,.9,.55)]},
+  scGardenBridge: {v:.76,colpi:[...legnetto(0,.8,1),soffio(.03,.20,.63,250,2900,8,.7),...legnetto(.31,.6,3),...legnetto(.65,.9,2),campana(.65,100,.07,.8,.4)]},
+  scGardenSaucer: {v:.78,colpi:[soffio(0,.20,.75,260,3800,12,.70),campana(.12,540,.07,.65,-.25),...tin(.47,.5,.75),campana(.53,155,.085,.8,.45)]},
+  scMarket: {v:.76,colpi:[campana(0,224,.045,.65,.5),soffio(.07,.22,.85,120,980,18,.75),...[.12,.22,.34,.47,.59].map((t,i)=>campana(t,125+i*12,.036,.47,.25)),...tin(.74,.52,.7)]},
+  scRemote: {v:.76,colpi:[campana(0,660,.025,.62,.7),soffio(.04,.14,.62,260,4200,9,.48),campana(.46,216,.06,.85,.55),campana(.46,1300,.018,.5,.2),campana(.55,155,.045,.36,.3)]},
+  scCastle: {v:.80,colpi:[...legnetto(0,.72,2),...legnetto(.17,.62,3),...legnetto(.36,.75,4),...legnetto(.57,.53,5),campana(.68,115,.07,.81,.45),...legnetto(.68,.75,2)]},
+  scIroning: {v:.86,colpi:[...tin(0,.62,.65),soffio(.04,.23,.65,230,2000,9,.8),campana(.23,190,.05,.6,.35),...tin(.49,.6,.57),soffio(.58,.14,.8,180,3200),campana(.64,93,.09,.9,.5)]},
+  scTerrace: {v:.77,colpi:[soffio(0,.19,.72,230,3000,11,.65),...legnetto(.15,.55,2),...tin(.34,.4,.7),campana(.59,105,.085,.87,.45),...legnetto(.61,.74,4)]},
+  scLabRack: {v:.72,colpi:[...tin(0,.6,.9),campana(.09,930,.055,.52,.35),...tin(.26,.65,.72),campana(.48,510,.10,.63,.1),campana(.56,153,.06,.82,.4)]},
+  scLabTray: {v:.76,colpi:[soffio(0,.16,.68,280,3200,12,.55),...tin(.15,.51,.76),...tin(.39,.66,.63),campana(.57,195,.09,.82,.5)]},
   // Cordoli: cereali che scricchiolano, fiches che ticchettano. Piano, perché tornano spesso.
   cric: { v: .3, colpi: [soffio(0, .006, .7, 1500, 8000), soffio(.018, .004, .4, 2200, 9000)] },
   croc: { v: .5, colpi: [soffio(0, .012, .9, 700, 5200), campana(0, 210, .02, .4, .5), ...[.022, .041, .067, .1].map((t, i) => soffio(t, .006,
@@ -117,4 +130,37 @@ function suona(nome, ctx, uscita, quando = ctx.currentTime) {
 }
 const nomi = Object.freeze(Object.keys(RICETTE));
 window.TTRSuoni3D = Object.freeze({ nomi, ha: nome => Object.hasOwn(RICETTE, nome), onda, suona });
+// Audio-only tracking of the actual authored gate state. No race state writes or
+// network packets. The client follows rendered authoritative timestamps online.
+const openingCues = Object.freeze({
+  'bagno-sprint':['scLavabo'], 'garage-grid':['scOfficina'],
+  'giardino-mini-gp':['scGardenBridge','scGardenSaucer'],
+  'market-rush':['scMarket'], 'sofa-loop':['scRemote'],
+  'playroom-panic':['scCastle'], 'laundry-slide':['scIroning'],
+  'terrazza-veloce':['scTerrace'], 'lab-finale':['scLabRack','scLabTray'],
+});
+const heard = new WeakMap();
+function authored(r) {
+  return !!(openingCues[r?.trackId] && (r.extraPilot || r.gardenPilot || r.garagePilot || r.bathFoamPilot));
+}
+function shortcutStep(r,SND,time=r?.time) {
+  if(!authored(r)||!Number.isFinite(time)||r.countdown>0||r.paused||r.finished)return;
+  const gates=(r.extraPilot||r.gardenPilot)?.gates || [r.garagePilot||r.bathFoamPilot];
+  const round=r.r40Elimination?.round??r.elim?.round??0;
+  let seen=heard.get(r);
+  if(!seen||seen.round!==round){seen={round,keys:new Set};heard.set(r,seen);}
+  for(const [i,g] of gates.entries()){
+    if(!g||!['opening','open'].includes(g.state)||!Number.isFinite(g.openingAt)||g.openingAt<0)continue;
+    const cue=openingCues[r.trackId][i],key=i+':'+g.openingAt;
+    if(!cue||seen.keys.has(key))continue;
+    const age=time-g.openingAt; if(age<-.03)continue;
+    // A delayed snapshot may skip opening: allow an immediately completed
+    // animation, not an old event on resume or a route pre-opened for old Career.
+    const recent=age<=.55||(g.state==='open'&&Number.isFinite(g.openedAt)&&time>=g.openedAt-.03&&time-g.openedAt<=.40);
+    seen.keys.add(key);
+    if(recent)SND?.sfx(cue);
+  }
+}
+window.TTRShortcutAudio=Object.freeze({authored,step:shortcutStep});
+
 })();

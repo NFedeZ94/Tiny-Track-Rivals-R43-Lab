@@ -1,5 +1,5 @@
 /* Optional verified offline snapshot. Static resources only. */
-const BUILD='2f0e3179ece0d5c9b78a',PREFIX='ttr-r33:'+self.registration.scope+':',CACHE=PREFIX+BUILD,BASE=new URL(self.registration.scope),MARK=new URL('r33-offline-ready',BASE).href,LIST=new URL('r33-offline-manifest.json',BASE).href;let busy=false;
+const BUILD='72fa3d606f554cf32fd0',PREFIX='ttr-r33:'+self.registration.scope+':',CACHE=PREFIX+BUILD,BASE=new URL(self.registration.scope),MARK=new URL('r33-offline-ready',BASE).href,LIST=new URL('r33-offline-manifest.json',BASE).href;let busy=false;
 const WARM=CACHE+':garage';let warmController=null,downloadController=null,warmBusy=false,manifestPending=null;
 const sceneEligible=path=>/^assets\/palco3d\/scenes\/[a-z0-9-]+\.glb$/.test(path);
 const stageEligible=path=>/^assets\/palco3d\/(?:palco3d\.js|auto\/[a-z0-9]+\.bin)$/.test(path);

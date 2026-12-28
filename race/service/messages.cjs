@@ -298,7 +298,7 @@ module.exports = function createMessages(serviceContext) {
       if (r.public && r.vote.phase !== 'open') return error(p, 'Votazione in corso.');
       if (!Number.isInteger(d.car) || d.car < 0 || d.car >= serviceContext.ROSTER.length)
         return error(p, 'Vettura non valida.');
-      if (!(0, serviceContext.allowedCar)(p.identity, d.car))
+      if (!(0, serviceContext.allowedCar)(p.identity, d.car, r))
         return error(p, 'Vettura non sbloccata nel profilo cloud.');
       p.car = d.car;
       p.ready = false;

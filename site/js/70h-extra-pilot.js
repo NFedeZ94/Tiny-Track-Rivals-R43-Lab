@@ -28,9 +28,37 @@ function compile(id,sofaR19=true){const key=id==="sofa-loop"&&!sofaR19?id+"-lega
 function create(r){const cfg=compile(r.trackId,r.sofaR19V1===true);r.extraPilot={gates:cfg.gates.map(g=>({id:g.id,u:g.u,state:'closed',openingAt:null,openedAt:null,duration:g.duration})),curbContacts:0,gateContacts:0};}
 function open(r,id=0){if(!r?.extraPilot)return true;const s=typeof id==='number'?r.extraPilot.gates[id]:r.extraPilot.gates.find(g=>g.id===id);return !!s&&s.state==='open';}
 function step(r,SND){const cfg=compile(r.trackId,r.sofaR19V1===true),p=r.extraPilot;let lead=Math.max(...r.cars.filter(c=>!c.eliminated).map(c=>(c.lapsCompleted||0)+K.mod(c.routeStableP??c.p??0,1)));p.gates.forEach((s,i)=>{const g=cfg.gates[i];if(s.state==='closed'&&lead>=1+g.trigger){s.state='opening';s.openingAt=r.time;SND?.sfx('environmentWarning');}if(s.state==='opening'&&r.time-s.openingAt>=s.duration-1e-8){s.state='open';s.openedAt=s.openingAt+s.duration;SND?.sfx('impact');}});r.regole3d.aperto=p.gates.every(g=>g.state==='open');}
+// The new authored scene is a different replay identity. Never opt old proof
+// scenes in merely because a browser is running newer scripts.
+function r22Enabled(r){
+ if(r.r22CurbsV1!==true||r.fixedCurbsV1!==true||r.tutorial||r.r28?.cup)return false;
+ const scene='palco-r22-low-curbs-v1';
+ if((r.mode==='career'||r.mode==='elimination'&&r.careerV2)&&r.careerScene===scene)return true;
+ if(r.mode==='trial'&&r.trialScene===scene)return true;
+ return !r.certifiedCareer&&!r.careerV2&&!r.careerScene&&!r.trialScene&&!r.proof&&['race','elimination','online'].includes(r.mode);
+}
 function collide(c,r){if(c.done||c.eliminated||c.tableFalling>0||c.respawnGrace>0)return;const cfg=compile(r.trackId,r.sofaR19V1===true),p=r.extraPilot;
+ if(r22Enabled(r)){
+  // Immutable low kerbs, like the approved Garage/Garden: wheel contact can
+  // make a brief bump, but never shoves the chassis or locks it against a wall.
+  // This grid contains only decorative kerbs, NOT props, gates, or table edges.
+  if(c.onBridge||c.seasonBranch||c.sofaBranch||c.marketState||c.bridgeFalling>0||c.boxTransit>0){c.r22CurbTouch=false;return;}
+  const ix=Math.floor(c.x/cell),iy=Math.floor(c.y/cell);let touch=false,impact=0;
+  for(let x=ix-1;x<=ix+1;x++)for(let y=iy-1;y<=iy+1;y++)for(const o of cfg.grid.get(x+','+y)||[]){
+   if(!K.circleRotatedRect(o,c,o.r))continue;
+   touch=true;impact=Math.max(impact,Math.abs((Math.cos(c.a)*c.speed+(c.hitVX||0)+(c.skidVX||0))*Math.sin(o.a)-(Math.sin(c.a)*c.speed+(c.hitVY||0)+(c.skidVY||0))*Math.cos(o.a)));
+  }
+  if(touch&&!c.r22CurbTouch&&!(c.jump>0)&&!(c.jumpCd>0)&&impact>45){
+   // Existing jump state can suppress collisions with low props. Do not start it
+   // if the predicted 130ms sweep could reach any real obstacle.
+   const next={x:c.x+.13*(Math.cos(c.a)*c.speed+(c.hitVX||0)+(c.skidVX||0)),y:c.y+.13*(Math.sin(c.a)*c.speed+(c.hitVY||0)+(c.skidVY||0))},radius=Math.hypot(c.width||28,c.length||45)*.5+12;
+   if(!(r.regole3d.oggetti||[]).some(o=>(o.solid||o.movable)&&Number.isFinite(o.r)&&K.segmentCircle(c,next,o,o.r+radius+.13*Math.hypot(o.vx||0,o.vy||0)))){c.jump=c.jumpTotal=.13;c.jumpCd=.24;}
+   c.speed*=.985;p.curbContacts++;r.regole3d.conti.scavalcate++;if(c===r.player)r.cordoliMiei=(r.cordoliMiei||0)+1;
+  }
+  c.r22CurbTouch=touch;return;
+ }
  if(!c.onBridge&&!c.seasonBranch&&!c.sofaBranch&&!c.marketState&&!c.jump){const ix=Math.floor(c.x/cell),iy=Math.floor(c.y/cell);for(let x=ix-1;x<=ix+1;x++)for(let y=iy-1;y<=iy+1;y++)for(const o of cfg.grid.get(x+','+y)||[])if(K.resolvePropContact(c,o,{fixed:true,restitution:.10})){p.curbContacts++;r.regole3d.conti.strusciate++;if(c===r.player)r.cordoliMiei=(r.cordoliMiei||0)+1;}}
  // A closed branch is unavailable via its existing entry validator; no artificial collider post.
 }
-window.TTRExtraPilot=Object.freeze({ids:Object.keys(specs),track,curbs:(id,sofaR19=true)=>compile(id,sofaR19).curbs,gates:id=>compile(id).gates,create,step,open,collide});
+window.TTRExtraPilot=Object.freeze({ids:Object.keys(specs),track,curbs:(id,sofaR19=true)=>compile(id,sofaR19).curbs,gates:id=>compile(id).gates,create,step,open,collide,r22Enabled});
 })();

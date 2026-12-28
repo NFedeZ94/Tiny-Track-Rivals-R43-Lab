@@ -31,14 +31,19 @@ test('ordinary cue is visible during shot, including after the gate has opened, 
   s=h.draw(colpo,null,.5);A.equal(s.chiama.m.visible,false);A.equal(s.stecca.visible,false);
  }
 });
-test('3D atlas paints all numbered balls colored, even poles, with only a translucent stripe',()=>{
+test('3D atlas paints matching opaque single-stripe bands on ivory shells, solids fully colored',()=>{
  const fills=[],ctx={fillStyle:null,globalAlpha:1,save(){},restore(){},beginPath(){},rect(){},clip(){},translate(){},scale(){},arc(){},fill(){},fillText(){},ellipse(){},fillRect(x,y,w,h){fills.push({x,y,w,h,c:this.fillStyle,a:this.globalAlpha})}};
  const palette=clip('Vy=["#fbf4e2"','P0=()=>').replace(/,$/,'');
  const atlas=clip('L0=()=>it(1024,','),D0=()=>').concat(')');
  const c=vm.createContext({it:(w,h,draw)=>draw(ctx),ctx});
  vm.runInContext('var '+palette+';var '+atlas+';L0()',c);
- const full=fills.filter(f=>f.w===256&&f.h===256);A.equal(full.length,16);A.equal(full[0].c,'#fbf4e2');A.equal(full.slice(1).filter(f=>f.c==='#fbf4e2').length,0);
- const stripe=fills.filter(f=>f.w===256&&f.h===96);A.equal(stripe.length,7);A.ok(stripe.every(f=>f.a===.3));
+ const full=fills.filter(f=>f.w===256&&f.h===256);A.equal(full.length,16);A.equal(full[0].c,'#fbf4e2');
+ A.equal(new Set(full.slice(1,9).map(f=>f.c)).size,8);
+ A.ok(full.slice(9).every(f=>f.c==='#fbf4e2'));
+ const stripe=fills.filter(f=>f.w===256&&f.h===96);A.equal(stripe.length,7);
+ stripe.forEach((f,i)=>{A.equal(f.c,full[i+1].c);A.equal(f.a,1);A.equal(f.y,full[i+9].y+80);A.equal(f.x,full[i+9].x);});
+ A.notEqual(full[3].c,full[7].c); // red and burgundy are distinct
+
 });
 test('both 2D client painters keep fixed ball colored and actual cue ball white',()=>{
  for(const root of ['site','site/lab-r22d']){
@@ -52,5 +57,31 @@ test('both 2D client painters keep fixed ball colored and actual cue ball white'
    ctx.o={n:12,color:'#a74ebc'};vm.runInContext('{'+code+'}',ctx);A.equal(ctx.number,12);
   }
   const ev=fs.readFileSync(root+'/js/19-environment-events.js','utf8');A.equal((ev.match(/\{n:0,r:[^}]*color:'#fff'\}/g)||[]).length,2);
+ }
+});
+
+test('native actual Three sphere UVs select the matching stripe tile across both poles and equator',()=>{
+ const E=require('./race/r45-bagno-r11-online-lab.cjs'),{browser}=require('./race/r45-pageless.cjs');
+ const b=browser({w:926,h:428});b.TTR_PAGELESS=true;b.document.baseURI='http://localhost/index.html';
+ for(const script of E.loadScripts())script.runInContext(b,{timeout:20000});
+ const anchor='hgInstall(Ps);const ggLegacyScenes=';A(src.includes(anchor));
+ const code=src.replace(anchor,`window.ballUVs=()=>{const mat=new we({map:L0(),roughness:.1,metalness:.02});return {material:mat.isMeshStandardMaterial,texture:mat.map.isTexture,balls:Array.from({length:16},(_,n)=>{const geo=O0(n,34),v=geo.attributes.uv,p=geo.attributes.position;const bands={upper:0,middle:0,lower:0};for(let k=0;k<v.count;k++){const x=v.getX(k)*4-n%4,y=(1-v.getY(k))*4-(n>>2);if(x<0||x>1||y<0||y>1)throw Error('wrong tile');if(y>=80/256&&y<=176/256)bands.middle++;else if(y<80/256)bands.upper++;else bands.lower++;}return bands;})};};${anchor}`);
+ new vm.Script(code,{filename:'native-stage'}).runInContext(b,{timeout:30000});
+ const a=vm.runInContext('ballUVs()',b,{timeout:30000});
+ A(a.material&&a.texture);A.equal(a.balls.length,16);A.ok(a.balls.every(q=>q.upper>0&&q.middle>0&&q.lower>0));
+});
+test('2D painters use opaque single bands; moving balls never remain painted at their spawn positions',()=>{
+ for(const root of ['site','site/lab-r22d']){
+  const box=fs.readFileSync(root+'/js/box-b1.js','utf8'),prop=fs.readFileSync(root+'/js/22-prop-art-r10.js','utf8'),base=fs.readFileSync(root+'/js/15a-box-biliardo-visuals.js','utf8');
+  A.match(box,/disc\(c,0,-\.65,38\.3,n>8\?shades\[0\]:v\)/);
+  A.match(box,/brush\(c,v,'#00031d22',1\.4\)/);A.doesNotMatch(box,/globalAlpha\*=\.30;brush/);
+  A.match(prop,/fillStyle=n>=9\?colors\[0\]:color/);A.match(prop,/if\(n>=9\)\{c\.save\(\);c\.fillStyle=color/);
+  for(const [text,fn] of [[box,'billiard'],[base,'ball']]){
+   const line=text.split('\n').find(x=>x.includes('for(const o of T.balls)'));
+   const seen=[],T={balls:Array.from({length:12},(_,n)=>({n}))};
+   const p=vm.createContext({T,c:{},b:{},[fn]:(ctx,o)=>seen.push(o.n)});
+   vm.runInContext(line.slice(line.indexOf('for(const o of T.balls)')),p);
+   A.deepEqual(seen,[0,1,2,3,4,5,6,7,8]);
+  }
  }
 });

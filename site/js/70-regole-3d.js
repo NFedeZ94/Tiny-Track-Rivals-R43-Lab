@@ -293,6 +293,8 @@ function schiva(c, race, s, target, ostacoli = []) {
  * o verso quello scelto da chi guida. Vale per tutti, CPU compresa. */
 const segna = (c, o, race) => {
   c.tocco3d = { x: o.x, y: o.y, t: race.time };
+  // R22 report-confirmed fixed obstacles, not arbitrary movable props.
+  if(r22Ordinary(race)&&o.solid&&!o.movable&&((race.trackId==='laundry-slide'&&o.rollerBody)||(race.trackId==='playroom-panic'&&o.colliderOnly&&o.id?.startsWith('tunnel-post-'))))c.r22FixedTouch={o,t:race.time};
   // Un elastico teso ributta indietro chi ci finisce contro e resta lì a vibrare.
   const R = race.regole3d;
   if (o.type !== 'palco-cancello' || race.trackId !== 'desk-drift' || race.time - (R.pizzico?.t ?? -1) < .15) return;
@@ -343,7 +345,34 @@ function curbEscapeStep(c,dt,race) {
   c.a+=Math.max(-2.6*dt,Math.min(2.6*dt,angle));
   if(!s.used){s.used=true;R.conti.svincoli=(R.conti.svincoli||0)+1;}
 }
+const r22Ordinary=r=>window.TTRExtraPilot?.r22Enabled(r)===true;
+function r22ReleaseFixed(c,dt,race){
+  if(!r22Ordinary(race))return;
+  const hit=c.r22FixedTouch,clear=()=>{c.r22FixedState=null;};
+  if(!hit||race.time-hit.t>.12||c.done||c.eliminated||c.jump>0||c.tableFalling>0||c.bridgeFalling>0||c.respawnGrace>0||c.reverseRecovery>0||c.oilSpin>0||c.claw>0||c.speed<-5||c.speed>65){clear();return;}
+  const o=hit.o,dx=o.x-c.x,dy=o.y-c.y,d=Math.hypot(dx,dy),forward=dx*Math.cos(c.a)+dy*Math.sin(c.a);
+  if(d<1||forward<d*.20){clear();return;}
+  let st=c.r22FixedState;
+  if(!st||race.time-st.last>.13||Math.hypot(c.x-st.x,c.y-st.y)>10)st=c.r22FixedState={x:c.x,y:c.y,seconds:0,last:race.time,used:false};
+  st.seconds+=Math.max(0,Math.min(dt,.05));st.last=race.time;if(st.seconds<.28)return;
+  let target;
+  if(race.trackId==='laundry-slide'&&!c.onBridge&&!c.seasonBranch){
+   // The existing thin handle lies north of the three solid roller bodies.
+   const roller=window.TTRExtraPilot.track(race.trackId).props.find(p=>p.roller);
+   if(roller)target={x:c.x,y:roller.y-44};
+  }else if(race.trackId==='playroom-panic'&&c.seasonBranch?.s?.tunnel){
+   // The post is beside the tunnel: turn back into its actual centerline.
+   const b=c.seasonBranch.s,n=b.near(c);target=b.at(n.t);
+  }
+  if(!target||Math.hypot(target.x-c.x,target.y-c.y)<4)return;
+  const heading=Math.atan2(target.y-c.y,target.x-c.x);
+  if(Math.cos(heading)*dx+Math.sin(heading)*dy>d*.25)return;
+  const turn=window.TTRCore.angleDiff(heading,c.a);
+  c.a+=Math.max(-2.6*dt,Math.min(2.6*dt,turn));
+  if(!st.used){st.used=true;race.regole3d.conti.fixedRelease=(race.regole3d.conti.fixedRelease||0)+1;}
+}
 function libera(c, dt, race) {
+  if(race.extraPilot&&r22Ordinary(race)){r22ReleaseFixed(c,dt,race);return;}
   if(race.garagePilot||race.gardenPilot||race.extraPilot)return curbEscapeStep(c,dt,race);
   if (c.onBridge) return race.trackId === 'colazione-turbo' && ponte.accompagna(c, dt);
   const o = c.tocco3d;

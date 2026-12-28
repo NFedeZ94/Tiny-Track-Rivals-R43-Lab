@@ -38,5 +38,5 @@ function render(b){
 
  function ball(c,o){if(window.TTRPropArt?.billiard(c,o))return;c.save();c.shadowColor='#07180dc0';c.shadowBlur=13;c.shadowOffsetY=9;let q=c.createRadialGradient(o.x-o.r*.35,o.y-o.r*.4,3,o.x,o.y,o.r);q.addColorStop(0,'#fff');q.addColorStop(.22,o.color);q.addColorStop(1,'#10191d');c.fillStyle=q;c.beginPath();c.arc(o.x,o.y,o.r,0,Math.PI*2);c.fill();c.shadowBlur=0;c.shadowOffsetY=0;if(o.n){c.fillStyle='#f3eee1';c.beginPath();c.arc(o.x+1,o.y-1,o.r*.43,0,Math.PI*2);c.fill();c.fillStyle='#171c24';c.font=`900 ${Math.round(o.r*.54)}px system-ui`;c.textAlign='center';c.textBaseline='middle';c.fillText(o.n,o.x+1,o.y);}c.restore();}
 
-paint();for(const o of T.balls)ball(b,o);
+paint();for(const o of T.balls)if(![9,10,11].includes(o.n))ball(b,o);
 }window.TTRBoxVisuals=Object.freeze({render});})();
