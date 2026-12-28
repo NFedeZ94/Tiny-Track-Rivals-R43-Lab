@@ -62,5 +62,51 @@ function renderEffect(ctx,e,clamp){ctx.save();const life=clamp(e.t/e.ttl,0,1);
    ctx.restore();return;
  }
  if(e.kind==='poof'){const p=1-life;ctx.globalAlpha=.48*life;for(let i=0;i<6;i++){const ang=i*(Math.PI/3)+p*1.6;ctx.fillStyle=i<3?'rgba(240,242,245,.8)':'rgba(201,176,144,.45)';ctx.beginPath();ctx.arc(e.x+Math.cos(ang)*(12+p*26),e.y+Math.sin(ang*.8)*(10+p*18),8+i+p*7,0,Math.PI*2);ctx.fill();}ctx.restore();return;}ctx.globalAlpha=life;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 19px system-ui';ctx.strokeStyle='#0a1325';ctx.lineWidth=4;ctx.strokeText(e.text,e.x,e.y-30*(1-life));ctx.fillStyle=e.color;ctx.fillText(e.text,e.x,e.y-30*(1-life));ctx.restore();}
-window.TTRGameEffectsVisuals=Object.freeze({drawClawCable,drawClawShot,renderOil,renderEffect});
+// Client-only presentation: never write vehicle coordinates, clocks, race effects or RNG.
+const impactStates=new WeakMap();
+const finite=v=>typeof v==='number'&&Number.isFinite(v);
+const energyOf=h=>Math.max(0,Number(h.deltaA)||0,Number(h.deltaB)||0);
+const kindOf=h=>energyOf(h)>=63?'impactHard':energyOf(h)>=12?'impactLight':null;
+function impactList(race,now=race.time){
+ const state=impactStates.get(race);
+ if(!state||!state.events.length)return [];
+ state.events=state.events.filter(e=>now>=e.time-.05&&now-e.time<e.ttl);
+ return state.events;
+}
+function observeContacts(race,hits,SND,now=race.time){
+ if(!race||race.finished||race.countdown>0||window.TTR_PAGELESS)return false;
+ let state=impactStates.get(race);
+ if(!state||now<(state.lastNow??now)-.1){state={events:[],pairs:new Map(),audioAt:-Infinity};impactStates.set(race,state);}
+ state.lastNow=now;
+ impactList(race,now);
+ let sound=null;
+ for(const h of hits||[]){
+  const kind=kindOf(h),time=finite(h.time)?h.time:now;
+  if(!kind||!finite(h.a)||!finite(h.b)||now-time>.45||time>now+.05)continue;
+  const a=race.cars.find(c=>c.id===h.a),b=race.cars.find(c=>c.id===h.b);
+  if(!a||!b)continue;
+  const hard=kind==='impactHard',energy=Math.min(1,energyOf(h)/115),key=[h.a,h.b].sort((a,b)=>a-b).join(':');
+  const previous=state.pairs.get(key);
+  // One burst per contact episode; let a much harder second impulse replace a light tap.
+  if(previous&&time-previous.time<.25&&(!hard||previous.hard))continue;
+  state.pairs.set(key,{time,hard});
+  const x=finite(h.x)?h.x:(a.x+b.x)*.5,y=finite(h.y)?h.y:(a.y+b.y)*.5;
+  if(!finite(x)||!finite(y))continue;
+  const ttl=hard?.36:.20;
+  if(now-time<ttl){state.events.push({kind:'impactBurst',x,y,time,ttl,a:h.a,b:h.b,hard,intensity:energy});if(state.events.length>8)state.events.shift();}
+  // Local player only, no cacophony from cars across the circuit.
+  if(a===race.player||b===race.player){if(!sound||hard)sound=kind;}
+ }
+ if(sound&&now-state.audioAt>=.20){state.audioAt=now;SND?.sfx(sound);return true;}
+ return false;
+}
+function drawContact(ctx,e,now,clamp){
+ const t=clamp(1-(now-e.time)/e.ttl,0,1),p=1-t;
+ ctx.save();ctx.translate(e.x,e.y);ctx.globalAlpha=t*(e.hard?.93:.76);
+ ctx.strokeStyle=e.hard?'#ffcf6a':'#e6f4ff';ctx.lineCap='round';ctx.lineWidth=e.hard?2.8:1.6;
+ const n=e.hard?7:3;
+ for(let i=0;i<n;i++){const a=i*2*Math.PI/n+.35,r=(e.hard?11:6)+p*(e.hard?24:12),l=(e.hard?12:6)*t;ctx.beginPath();ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r);ctx.lineTo(Math.cos(a)*(r+l),Math.sin(a)*(r+l));ctx.stroke();}
+ ctx.restore();
+}
+window.TTRGameEffectsVisuals=Object.freeze({drawClawCable,drawClawShot,renderOil,renderEffect,observeContacts,impactList,drawContact,kindOf});
 })();

@@ -6506,7 +6506,19 @@ fragmentShader:"varying vec2 driftUV;varying float driftAlpha;void main(){vec2 q
 driftMesh=r(new tt(1,1),driftMaterial,driftLimit,{renderOrder:4,visible:false}),driftCursor=0,driftVisible=false,
 driftSpawn=(W,side,strength)=>{const back=(W.lungo||1)*.52,offset=Math.max(.15,(W.largo||.55)*.34)*side,along=.055+driftRandom()*.13,P=driftClouds[driftCursor=(driftCursor+1)%driftLimit];Object.assign(P,{x:W.rx-Math.cos(W.ra)*back-Math.sin(W.ra)*offset,y:W.rh+.075,z:W.rz-Math.sin(W.ra)*back+Math.cos(W.ra)*offset,vx:W.vxu*along+(driftRandom()-.5)*.24,vz:W.vzu*along+(driftRandom()-.5)*.24,age:0,life:.48+driftRandom()*.14,r:.30+.16*strength+driftRandom()*.06,rise:.63+.42*strength+driftRandom()*.25,strength:.52+.20*strength});},
 driftStep=dt=>{if(!driftVisible&&!driftClouds.some(P=>P.age<P.life))return;let active=false;for(let i=0;i<driftLimit;i++){const P=driftClouds[i];if(P.age>=P.life){driftMesh.setMatrixAt(i,ta);continue}P.age+=dt;if(P.age>=P.life){driftMesh.setMatrixAt(i,ta);continue}const q=P.age/P.life;P.x+=P.vx*dt;P.z+=P.vz*dt;P.y+=dt*P.rise;P.vx*=Math.exp(-dt*2.8);P.vz*=Math.exp(-dt*2.8);const fade=Math.min(1,q/.13)*Math.pow(1-q,1.3),size=P.r*(1+q*1.05);driftMesh.setMatrixAt(i,Tr.compose(ea.set(P.x,P.y+size*.34,P.z),Jn.identity(),is.set(size*1.18,size*1.24,fade*P.strength)));active=true}if(active||driftVisible)driftMesh.instanceMatrix.needsUpdate=!0;driftVisible=active;driftMesh.visible=active;},
-v=1300,x=r(new tt(.5,.11).rotateX(-Math.PI/2),new je({transparent:!0,opacity:t?.opaco??.32,depthWrite:!1,polygonOffset:!0,polygonOffsetFactor:-2}),v,{
+impactMesh=r(new ht(1,1,1),new je({transparent:true,opacity:.94,depthWrite:false}),56,{renderOrder:5,visible:false}),
+ impactStep=W=>{let count=0;for(const hit of W.impactVisuals||[]){
+  if(count>=56)break;const life=Ce(1-(W.raceTime-hit.time)/hit.ttl,0,1);if(life<=0)continue;
+  const a=W.cars[hit.a],b=W.cars[hit.b],hard=hit.hard,height=Math.max(a?.rh||0,b?.rh||0,.05)+(hard?.52:.34),n=hard?7:3;
+  for(let i=0;i<n&&count<56;i++){
+   const ag=i*Math.PI*2/n+.35,reach=(hard?.37:.22)+(1-life)*(hard?.61:.30),length=(hard?.34:.17)*life;
+   const yy=height+(1-life)*(hard?.37:.16)*(i%3+1)/3;
+   Jn.setFromEuler(ec.set(0,-ag,.15*(i%3-1)));
+   impactMesh.setMatrixAt(count,Tr.compose(ea.set(hit.x/45+Math.cos(ag)*reach,yy,hit.y/45+Math.sin(ag)*reach),Jn,is.set(Math.max(.001,length),hard?.075:.047,hard?.075:.047)));
+   impactMesh.setColorAt(count++,tc.set(hard?(i%2?'#ffcd68':'#ff922f'):'#c8edff').multiplyScalar(.75+.5*life));
+  }
+ }if(count||impactMesh.usati){for(let i=count;i<56;i++)impactMesh.setMatrixAt(i,ta);impactMesh.instanceMatrix.needsUpdate=true;impactMesh.instanceColor.needsUpdate=true;}impactMesh.usati=count;impactMesh.visible=count>0;},
+ v=1300,x=r(new tt(.5,.11).rotateX(-Math.PI/2),new je({transparent:!0,opacity:t?.opaco??.32,depthWrite:!1,polygonOffset:!0,polygonOffsetFactor:-2}),v,{
 renderOrder:1}),y=0;for(let W=0;W<v;W++)x.setColorAt(W,tc.set("#fff"));function M(W){let te=W.aria||W.cade||Math.abs(W.speed)<20?null:t?.colore(W);if(!te){
 W.tx=null;return}if(W.tx!=null&&Math.hypot(W.rx-W.tx,W.rz-W.tz)<.4)return;let de=W.tx==null?W.ra:Math.atan2(W.rz-W.tz,W.rx-W.tx),he=W.tx==null;if(W.tx=
 W.rx,W.tz=W.rz,!he){for(let R of[.2,-.2])for(let E of W.deriva>.12?[-.34]:[-.1]){let A=W.rx+Math.cos(W.ra)*E-Math.sin(W.ra)*R,P=W.rz+Math.sin(W.ra)*E+
@@ -6532,7 +6544,7 @@ Math.max(.01,P.v)*P.s)))):o.setMatrixAt(A,ta)}o.instanceMatrix.needsUpdate=!0}if
 !0,P.t+=te/P.d,P.x+=P.vx*te,P.z+=P.vz*te,P.y+=te*.55;let I=Math.exp(-te*3);P.vx*=I,P.vz*=I;let N=P.r*(P.t<.35?me(P.t/.35):1-me((P.t-.35)/.65));p.setMatrixAt(
 A,N>.004?Tr.compose(ea.set(P.x,P.y+N*.5,P.z),Jn.identity(),is.set(N,N*.86,N)):ta)}else p.setMatrixAt(A,ta)}p.instanceMatrix.needsUpdate=!0}let he=0,R=0,Held=0;
 // R18 drift: alternating rear tyres, semi-transparent haze, brief lifetime. No emission on airborne/fallen cars or before GO.
-driftStep(Math.max(0,Math.min(te,.10)));
+driftStep(Math.max(0,Math.min(te,.10)));impactStep(W);
 for(let A of W.cars){M(A);if(W.partita&&!A.via&&!A.c?.done&&A.deriva>.14&&Math.abs(A.speed)>85&&!A.aria&&!A.cade&&!A.dentro&&te>0){
  const strength=Ce(A.deriva,0,.8);for(A.fuma=(A.fuma||0)+Math.min(te,.10)*(7+11*strength);A.fuma>1;){A.fuma--;A.fumaSide=-(A.fumaSide||1);driftSpawn(A,A.fumaSide,strength);}
 }else A.fuma=0;if(A.turbo>0&&he<8){let P=1+.25*Math.sin(de*61+A.id),I=me(Math.min(1,A.turbo*5));
@@ -6561,7 +6573,7 @@ qx,P.pende)),O.setMatrixAt(A,I>.01?Tr.compose(ea.set(P.x,(P.y??e(P.x,P.z))+.018,
 !0}O.usati=E,O.visible=E>0,j.forEach((A,P)=>{let I=W.scatole[P],N=A.userData;if(A.visible=!!I,!I)return;let w=I.pronta;w&&!N.su&&(N.k=I.instant?1:0),!w&&N.su&&te>
 0&&(h(I.x,.55,I.z,14,"#58d6f4",3.4,4,1.2),h(I.x,.55,I.z,8,"#ffe27a",3,4,1.2)),N.su=w,N.k=Ce(N.k+te*4.5,0,1);let G=w?(I.instant?1:me(N.k)):(I.preview ? .58 : 0),Z=e(I.x,I.z);A.visible=G>
 .01,A.position.set(I.x,Z,I.z),N.m.position.y=.52+Math.sin(de*3.3+I.fase)*.07,N.m.rotation.y=de*1.9+I.fase,N.m.scale.setScalar(G*(1+.12*Math.sin(Math.PI*
-G))),N.o.position.y=.03,N.o.scale.setScalar(G)})}function Q(){for(let W of s)W.v=0;for(let W of d)W.t=1;for(let W of driftClouds)W.age=W.life;driftCursor=0;driftVisible=false;driftMesh.visible=false;Om(driftMesh);c=g=!0,Om(x),y=0;for(let W of j)W.userData.k=1,
+G))),N.o.position.y=.03,N.o.scale.setScalar(G)})}function Q(){for(let W of s)W.v=0;for(let W of d)W.t=1;for(let W of driftClouds)W.age=W.life;driftCursor=0;driftVisible=false;driftMesh.visible=false;Om(driftMesh);impactMesh.visible=false;impactMesh.usati=0;Om(impactMesh);c=g=!0,Om(x),y=0;for(let W of j)W.userData.k=1,
 W.userData.su=!0}return{schizzi:h,nuvola:f,anima:ee,azzera:Q,mostra(W){for(let te of[_,S,B,F,O,heldClaw])te.visible=W;for(let te of j)te.visible=W}}}const TTR_NATIVE_RACE_ELEVATION=50;
 function Fm({gradi:n=TTR_NATIVE_RACE_ELEVATION,distanza:e=20,campo:t=31,avanti:i=2.2,molla:r=10,svolta:a=4,giu:s=1,massima:o=16}={}){let l={gradi:n,distanza:e,campo:t,giu:s,
 x:0,z:0,px:0,pz:0,vx:0,vz:0,dx:1,dz:0};return l.posa=c=>{l.dx=Math.cos(c.a),l.dz=Math.sin(c.a),l.x=l.px=c.x/45+l.dx*i,l.z=l.pz=c.y/45+l.dz*i,l.vx=l.vz=
@@ -6766,7 +6778,7 @@ function a(o,l,c){o!==i&&r(o),t.t+=c,t.partita=o.countdown<=0,t.fixedCurbs=o.fix
 Ce((u.done?3:qm.racePosition(u))/3,0,1),t.via=o.intro3d>0?null:o.countdown>0?o.countdown:performance.now()<(o.startGreenUntil||0)?0:null;let d=o.finished||
 u.done&&o.mode!=="elimination"?null:o.intro3d>0?(window.TTRGameParts?.startCameraWeight?.(o.intro3d)??me((o.intro3d-.20)/2.30)):0;d!=null?(t.pano=d,t.fineDa=0):(t.fineDa=(t.fineDa||0)+c,t.pano=me((t.fineDa-.5)/3.2)),t.
 aperta=h?h.aperto:!0,t.mossa=h?h.mossa==null?null:Ce((o.time-h.mossa)/h.durata,0,1):1,e.quadro(t,o,c),o.cars.forEach((p,m)=>s(t.cars[m],p,l(p),c));
-t.elimVista=o.elimVista3d||null;
+t.elimVista=o.elimVista3d||null;t.raceTime=o.impactClock??o.time;t.impactVisuals=o.impactVisuals??(window.TTRGameEffectsVisuals?.impactList(o)||[]);
 t.fantasma=null;
 if(o.renderGhost3d){
  const p={...o.renderGhost3d,id:-1,speed:0,steer:0,profile:o.player.profile},f={id:-1,c:p,prima:{},rh:0,rx:0,rz:0,ra:0,sv:0,sh:0,vz:0};

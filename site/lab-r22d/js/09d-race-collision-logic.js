@@ -49,7 +49,7 @@ function handleCars() {
  for(const c of race.cars)if(!c.done&&!(c.tableFalling>0)&&edgeOfTable(c))startTableFall(c);
  telemetry(race,contacts.details);
  for(const hit of contacts.hits){race.effects.push({kind:'impactBurst',x:hit.x,y:hit.y,t:.32,ttl:.32,nx:hit.nx,ny:hit.ny,intensity:hit.intensity});}
- if(contacts.impacts>0&&contacts.maxImpulse>24&&race.time-race.lastImpactSound>.24){SND.sfx('impact');race.lastImpactSound=race.time;}
+ if(!window.TTR_PAGELESS&&window.TTRGameEffectsVisuals?.observeContacts){window.TTRGameEffectsVisuals.observeContacts(race,contacts.details,SND);}else if(contacts.impacts>0&&contacts.maxImpulse>24&&race.time-race.lastImpactSound>.24){SND.sfx('impact');race.lastImpactSound=race.time;}
 }
  return Object.freeze({handleObstacles, handleCars,noteRecovery});
 }});

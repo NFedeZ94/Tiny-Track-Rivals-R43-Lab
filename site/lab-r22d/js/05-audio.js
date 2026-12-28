@@ -76,6 +76,10 @@
     else if(kind==='podiumJingle'){[[392,493.88,587.33],[440,523.25,659.25],[523.25,659.25,783.99]].forEach((notes,i)=>notes.forEach(f=>tone(f,i===2?.95:.38,.19,'triangle',fxBus,at+i*.48)));}
     else if(kind==='defeatJingle'){[493.88,440,392,329.63,293.66,246.94].forEach((f,i)=>tone(f,i===5?.85:.29,.24,'triangle',fxBus,at+i*.36));[164.81,146.83,130.81].forEach((f,i)=>tone(f,.48,.16,'sine',fxBus,at+i*.64));}
     else if(kind==='jump'){tone(320,.25,.31,'triangle',fxBus,at,810);tone(620,.22,.13,'sine',fxBus,at+.08,1060);}
+    else if(kind==='impactLight'){tone(410,.045,.095,'triangle',fxBus,at,180);tone(185,.065,.09,'triangle',fxBus,at+.009,100);}
+    else if(kind==='impactHard'){tone(205,.095,.25,'sawtooth',fxBus,at,55);tone(110,.18,.23,'triangle',fxBus,at,48);tone(610,.046,.09,'square',fxBus,at+.016,225);}
+    else if(kind==='turboEnd'){tone(490,.075,.07,'triangle',fxBus,at,220);}
+    else if(kind==='shieldEnd'){tone(830,.11,.08,'sine',fxBus,at,430);}
     else if(kind==='impact'){tone(170,.075,.30,'sawtooth',fxBus,at,63);tone(94,.12,.19,'triangle',fxBus,at,47);}
     else if(kind==='record'){[659,784,988,1319].forEach((f,i)=>tone(f,.18,.19,'triangle',fxBus,at+i*.11));}
     else if(kind==='lap'){[440,660,880].forEach((f,i)=>tone(f,.19,.23,'triangle',fxBus,at+i*.10));}

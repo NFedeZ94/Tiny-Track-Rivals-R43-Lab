@@ -750,3 +750,11 @@ html,body,#game,#hud,#hud *,#controls,#controls *{-webkit-user-select:none!impor
 
 /* RC29 shield status stays distinct from a newly held item. */
 #controls #use[data-shield]::after{content:attr(data-shield);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;color:#b8ffff;background:#10394c;border:1px solid #6befff;border-radius:8px;padding:3px 6px;font-size:clamp(9px,2.1vh,13px);font-weight:900;line-height:1;text-shadow:0 1px 2px #061826}
+
+/* R19: compact readable power-up status, separate from the held-item button. */
+#controls #use.gadget-feedback-active[data-shield]::after{display:none}
+#controls #use .gadget-feedback{position:absolute;bottom:calc(100% + 6px);right:0;display:flex;flex-direction:column;align-items:flex-end;gap:3px;pointer-events:none;white-space:nowrap;z-index:2}
+#controls #use .gadget-feedback[hidden]{display:none}
+#controls #use .gadget-chip{--accent:#84dfff;position:relative;overflow:hidden;padding:4px 7px 5px;border:1px solid var(--accent);border-radius:7px;background:#14243bef;color:#fff;font-size:clamp(9px,2.1vh,13px);font-weight:900;line-height:1;text-shadow:0 1px 2px #061826}
+#controls #use .gadget-chip::after{content:'';position:absolute;bottom:0;left:0;height:2px;width:var(--remaining);background:var(--accent)}
+#controls #use .gadget-chip.boost{--accent:#54ceff}#controls #use .gadget-chip.shield{--accent:#69f0e2}#controls #use .gadget-chip.claw{--accent:#ffd36b}#controls #use .gadget-chip.oil{--accent:#c0c7d7}

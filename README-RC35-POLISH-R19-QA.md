@@ -1,0 +1,9 @@
+# R45 RC35 – Polish R19 candidate
+
+Preserves approved R18D effects (drift smoke, fall rotation, impact-only cloud and direct respawn), pointer, maps, tips, 3 pickup zones for compatible ordinary modes, existing shield and all R14 features.
+
+- Contacts: client-only visual observations use real car-contact deltas (12–62 world units/sec = light; >=63 = strong). Three cool rays vs seven warm rays, short durations 0.20s/0.36s. One new instanced draw only while active, bounded at 56 instances, no changes to physics or server. Local player gets distinct short plastic tap or stronger impact cue. No additional downloads, contact event sequence IDs still de-duplicate network events. Lab stage adapter passes the same event list and authoritative timer.
+- Gadget feedback: small noninteractive chips above power button show real remaining seconds and a shrinking bar, simultaneously for Turbo/Shield, plus active Claw and remaining charges already on the existing icon. Oil gets short release feedback, natural expiry and shield break are distinct. No gameplay timing/cooldown changes, no new dependencies or assets.
+- Six language statuses, both live entrypoints, three HTML versions and offline manifest updated. Frozen replay manifests unchanged; exact original collision modules added to replay archives as necessary.
+- Evidence: browser-rendered controlled actual contacts in native Colazione Turbo, DeltaV 30.26 and 141.22, distinct real sound IDs; actual game HUD with simultaneous 1.5s turbo and 4s shield. Chromium software WebGL is not device FPS or latency validation. 12-track 3D preparation checks in each offline mode and server authority checks for quick and elimination; career historical mission source assertion passed after fetching the exact old commit omitted by shallow checkout. Local WebSocket checks pass; live 5G/Wi-Fi and handset collaudo remain pending.
+- No production deploy, merge, or push.
