@@ -1,0 +1,10 @@
+/* Presentation only: IDs are not account identities. */
+(function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.TTRR45Drivers=api;})(globalThis,root=>{'use strict';
+const names=Object.freeze(['Axel Rush','Maya Drift','Nico Dash','Luna Vortex','Kai Blaze','Zoe Sprint','Rex Volt','Ivy Apex','Jett Cross','Nova Swift','Leo Torque','Skye Nitro','Max Rally','Jade Boost','Finn Flash','Echo Gear']);
+const colors=Object.freeze(['#ffbc62','#a4a8ff','#fb8bb7','#73c9ff','#a9e27e','#ff8a70','#e9d47e','#e1b5ff']);
+const index=id=>Number.isSafeInteger(id)&&id>=0?id:0;
+function cpu(id){const i=index(id)%names.length;return {name:names[i],avatar:i,background:i%6,cpu:true};}
+function identity(car,race,members){const id=index(car?.id),me=car===race?.player||id===race?.player?.id;if(race?.mode==='online'){const m=members?.[id];if(m)return {name:String(m.name||root.TTRR45Text?.t('Pilota')||'Pilota').slice(0,40),avatar:Number.isInteger(m.cosmetic?.avatar)?m.cosmetic.avatar:0,cpu:m.connected===false};if(!me)return cpu(id);}if(!me)return cpu(id);let name=root.TTRR45Text?.t('TU')||'TU',avatar=0;try{const profile=root.TTRR29Core?.load(root.localStorage);avatar=profile?.avatar??0;name=root.localStorage?.getItem('ttr_online_name')||name;}catch{}return {name:String(name).slice(0,40),avatar,cpu:false};}
+function escape(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);}
+function color(id,me){return me?'#73efd2':colors[index(id)%8];}
+return Object.freeze({cpu,identity,color,escape});});

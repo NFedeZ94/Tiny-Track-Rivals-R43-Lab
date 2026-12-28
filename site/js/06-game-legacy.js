@@ -47,15 +47,6 @@ function perfCareerRound(session){
 }
 function perfKeepCareerRound(session){const row=perfCareerRound(session);if(!row)return;const rounds=perfCareerRounds.get(session)||[];if(!rounds.some(x=>x.round===row.round)){rounds.push(row);perfCareerRounds.set(session,rounds);}}
 function perfCareerRoundList(session){const rows=perfCareerRounds.get(session)||[],row=perfCareerRound(session);return row&&!rows.some(x=>x.round===row.round)?[...rows,row]:rows.slice();}
-function perfCareerExportButton(session){
- if(window.TTR_PAGELESS||!session?.finished||session.tutorial||session.trialScene||!perfCareerInfo(session))return;
- const panel=$('screen')?.querySelector('.resultsPanel');if(!panel||panel.querySelector('[data-career-diagnostic-export]'))return;
- const label=({it:'ESPORTA REPORT',en:'EXPORT REPORT',es:'EXPORTAR INFORME',fr:'EXPORTER RAPPORT',de:'BERICHT EXPORTIEREN',pt:'EXPORTAR RELATÓRIO'})[window.TTRI18N?.getLang?.()]||'EXPORT REPORT';
- const b=document.createElement('button');b.type='button';b.className='mini-btn';b.dataset.careerDiagnosticExport='1';b.textContent=label;b.setAttribute('aria-label',label);
- b.onclick=()=>{if(race!==session)return;perfArchiveCompleted(session);const report=perfSnapshot(session);const snap={schema:'ttr-diagnostic-history-v1',limit:1,trimmed:0,persistent:false,summary:[],races:[{savedAt:new Date().toISOString(),report}]};return perfShareJSON(snap,'TTR_carriera_'+session.trackId+'_'+new Date().toISOString().replace(/[:.]/g,'-')+'.json',b,label);};
- (panel.querySelector('.career-result')||panel.querySelector('.menu-row')||panel).appendChild(b);
-}
-
 function perfArchiveCompleted(session){if(!session||session.tutorial||window.TTR_PAGELESS||(!session.finished&&session.mode!=='online'&&!perfCareerInfo(session))||!perfTotal.frames||perfArchived.has(session))return;try{if(perfHistory.add(perfSnapshot(session))){perfArchived.add(session);refreshPerfHistoryUI();}}catch(e){console.warn('Diagnostic archive failed',e);}}
 function refreshPerfHistoryUI(){const el=$('ttrPerfHistoryStatus');if(!el)return;const st=perfHistory.status();el.textContent=`Report: ${st.count}/${st.limit}${st.trimmed?' · rimossi: '+st.trimmed:''}${st.persistent?'':' · solo memoria (salvataggio non disponibile)'}`;}
 function recordPerf(bucket,raw,sim,draw,steps,detail=null){bucket.frames++;bucket.elapsed+=raw;bucket.physics+=sim;bucket.render+=draw;bucket.steps+=steps;const ms=raw*1000;bucket.maxFrameMs=Math.max(bucket.maxFrameMs,ms);if(ms>40)bucket.slow++;if(detail&&ms>35){if(bucket.slowFrames.length<160)bucket.slowFrames.push({ms:+ms.toFixed(2),simMs:+sim.toFixed(3),renderJsMs:+draw.toFixed(3),steps,...detail});else bucket.slowFramesDropped++;}bucket.bins[ms<=18?0:ms<=25?1:ms<=35?2:ms<=45?3:ms<=60?4:5]++;}
@@ -2238,7 +2229,7 @@ function update(dt,refreshHud=true){clock+=dt;if(!race)return;if(race.mode==='on
  }else if(race.player.done){if(race.mode==='race'||race.mode==='career')window.TTRClassification.freeze(race);race.finished=true;syncAudio();SND.stopMusic();SND.sfx('finish');const completedRace=race;setTimeout(()=>{if(race===completedRace&&race.finished)showResults();},850);}else syncAudio();
  if(refreshHud)hud();
 }
-function showResults(){window.TTRR33Spectator?.hide();const out=ttrRaceResults.showResults();if(!ttrCircuitDemo(race))perfCareerExportButton(race);if(ttrCircuitDemo(race)||[TTR_TRIAL_R11_SCENE,TTR_TRIAL_R19_SCENE].includes(race?.trialScene))return out;window.TTRR29?.result(race);r28Result();r39Result();proofDone();if(race?.mode==='career'&&race.finished&&!race.runtimeFault&&!race.r34BackupAttempted){race.r34BackupAttempted=true;setTimeout(()=>{if(!window.TTRR42SyncUI?.enabled())window.TTRR34SyncUI?.run();},0);}return out;}
+function showResults(){window.TTRR33Spectator?.hide();const out=ttrRaceResults.showResults();if(!ttrCircuitDemo(race))perfArchiveCompleted(race);if(ttrCircuitDemo(race)||[TTR_TRIAL_R11_SCENE,TTR_TRIAL_R19_SCENE].includes(race?.trialScene))return out;window.TTRR29?.result(race);r28Result();r39Result();proofDone();if(race?.mode==='career'&&race.finished&&!race.runtimeFault&&!race.r34BackupAttempted){race.r34BackupAttempted=true;setTimeout(()=>{if(!window.TTRR42SyncUI?.enabled())window.TTRR34SyncUI?.run();},0);}return out;}
 const I18N=window.TTRI18N;
 const t=I18N.t;
 const ttrRaceResults=window.TTRRaceResults.create({

@@ -40,7 +40,7 @@ test('37 targets, 17 dormant sources, offline manifest exact and excludes dorman
  const manifest=JSON.parse(read('lab-r22d/assets/future-vehicles/manifest.json'));assert.equal(manifest.vehicles.length,17);
  const map={ 'future-tascorri':'bottone','future-vampa-vx':'rovente','future-guscio63':'bolla','future-mini-rally':'scheggia','future-atv-trike':'trike3','future-rasante':'rossa'};
  for(const v of manifest.vehicles){const e=entries[map[v.id]||v.id];assert(e);assert.equal(v.enabled,false);assert.equal(v.selectable,false);assert.equal(v.preload,false);assert.deepEqual([v.visualProportions.length,v.visualProportions.width],e.target);}
- const m=JSON.parse(read('r33-offline-manifest.json'));assert.equal(m.files.length,825);let bytes=0;
+ const m=JSON.parse(read('r33-offline-manifest.json'));assert.equal(m.files.length,847);let bytes=0;
  for(const f of m.files){assert(!f.path.includes('future-vehicles'));const b=fs.readFileSync(path.join(site,f.path));assert.equal(b.length,f.size,f.path);assert.equal(crypto.createHash('sha256').update(b).digest('hex'),f.sha256,f.path);bytes+=b.length;}
  assert.equal(bytes,m.bytes);assert(read('sw-r33.js').includes(m.build));
  assert.deepEqual(entries.roccia.target,[120,100]);assert.deepEqual(entries.martello.target,[123,99]);assert.deepEqual(entries.bolla.target,[102,84]);assert.deepEqual(entries.scheggia.target,[95,83]);assert.deepEqual(entries.behemoth.target,[140,144]);assert.deepEqual(entries["future-fiamma-x"].target,[102,105]);assert.deepEqual(entries["future-campanella"].target,[150,95]);assert.deepEqual(entries["future-cava-max"].target,[136,134]);

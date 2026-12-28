@@ -89,6 +89,9 @@ function tintPixels(rgba,baseHex,targetHex,model){
  }
  return true;
 }
+const TTRResultProjectedWidthsR13=Object.freeze({"scatto":1.0,"tuono":1.1551,"polvere":1.087,"turbovan":1.20732,"aero":1.09902,"enduro":1.10376,"brezza":0.97611,"volt":1.13988,"roccia":1.17992,"martello":1.19385,"lampo":1.06768,"titan":1.0549,"hotflash":0.96505,"metrocab":1.09193,"interceptor":1.08343,"retrosprint":0.96537,"apex":1.12227,"tempesta":1.06733,"neon":1.09203,"behemoth":1.57901});
+function ttrResultDrawRegistered(canvas,ctx,source,id,x,y,bw,bh){const w=canvas.width,h=canvas.height,ratio=TTRResultProjectedWidthsR13[id];if(!ratio)return false;const solo=canvas.classList?.contains('ttr-trial-car-r13');const unit=Math.min(w*.92/1.57901,h*.90/1.15);const size=solo?Math.min(w*.87/bw,h*.87/bh):Math.min(unit*ratio/bw,h*.94/bh);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(source,x,y,bw,bh,(w-bw*size)/2,(h-bh*size)/2,bw*size,bh*size);return true;}
+function ttrResultTrim(source){const sw=source.width,sh=source.height,rgba=source.getContext('2d',{willReadFrequently:true}).getImageData(0,0,sw,sh).data;let x0=sw,y0=sh,x1=-1,y1=-1;for(let y=0;y<sh;y++)for(let x=0;x<sw;x++)if(rgba[(y*sw+x)*4+3]>=18){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}return x1>=x0&&y1>=y0?[x0,y0,x1-x0+1,y1-y0+1]:null;}
 function ttrDrawResultThumbnail(canvas,car,TTRShowroomStarts,goldSheet=null){
  const ctx=canvas.getContext('2d');if(!ctx)return;
  const w=canvas.width,h=canvas.height;
@@ -106,10 +109,10 @@ function ttrDrawResultThumbnail(canvas,car,TTRShowroomStarts,goldSheet=null){
   const g=sample.getContext('2d',{willReadFrequently:true});g.drawImage(goldSheet,(frame%12)*sw,Math.floor(frame/12)*sh,sw,sh,0,0,sw,sh);
   const data=g.getImageData(0,0,sw,sh).data;let x0=sw,y0=sh,x1=-1,y1=-1;
   for(let y=0;y<sh;y++)for(let x=0;x<sw;x++)if(data[(y*sw+x)*4+3]>=18){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}
-  if(x1>=x0&&y1>=y0){const bw=x1-x0+1,bh=y1-y0+1,z=Math.min(w*.68/bw,h*.76/bh);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(sample,x0,y0,bw,bh,(w-bw*z)/2,(h-bh*z)/2,bw*z,bh*z);return;}
+  if(x1>=x0&&y1>=y0){const bw=x1-x0+1,bh=y1-y0+1;if(ttrResultDrawRegistered(canvas,ctx,sample,id,x0,y0,bw,bh))return;const z=Math.min(w*.68/bw,h*.76/bh);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(sample,x0,y0,bw,bh,(w-bw*z)/2,(h-bh*z)/2,bw*z,bh*z);return;}
  }
  const accent=isGold?'#e4b54e':car.variantAccent;
- if(poster?.complete&&poster.naturalWidth){source=document.createElement('canvas');source.width=poster.naturalWidth;source.height=poster.naturalHeight;source.getContext('2d').drawImage(poster,0,0);try{ttrTintResultBody(source,car.profile.color,accent,id);}catch(_){}const z=Math.min(w/480,h/260);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(source,(w-480*z)/2,(h-260*z)/2,480*z,260*z);return;}
+ if(poster?.complete&&poster.naturalWidth){source=document.createElement('canvas');source.width=poster.naturalWidth;source.height=poster.naturalHeight;source.getContext('2d').drawImage(poster,0,0);try{ttrTintResultBody(source,car.profile.color,accent,id);}catch(_){}try{const box=ttrResultTrim(source);if(box&&ttrResultDrawRegistered(canvas,ctx,source,id,...box))return;}catch(_){}const z=Math.min(w/480,h/260);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(source,(w-480*z)/2,(h-260*z)/2,480*z,260*z);return;}
  if(atlas?.complete&&atlas.naturalWidth>=12&&atlas.naturalHeight>=16){
   const columns=12;
   const sw=Math.floor(atlas.naturalWidth/columns),sh=Math.floor(atlas.naturalHeight/16);
@@ -139,6 +142,7 @@ function ttrDrawResultThumbnail(canvas,car,TTRShowroomStarts,goldSheet=null){
   minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);
   maxX=Math.min(source.width-1,maxX+pad);maxY=Math.min(source.height-1,maxY+pad);
   const bw=maxX-minX+1,bh=maxY-minY+1;
+  if(ttrResultDrawRegistered(canvas,ctx,source,id,minX,minY,bw,bh))return;
   const size=(atlas?.complete&&atlas.naturalWidth?window.TTRVehiclePreviewScale?.(id,w,h,'result'):null)??Math.min(w*.86/bw,h*.89/bh);
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   ctx.drawImage(source,minX,minY,bw,bh,(w-bw*size)/2,(h-bh*size)/2,bw*size,bh*size);

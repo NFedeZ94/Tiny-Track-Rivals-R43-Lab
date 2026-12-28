@@ -229,7 +229,7 @@ function drawBaseTurntable(ctx,key,sheet,w,h,clock,origin,menu,drive,hop,view){
   });
   return true;
 }
-function menuStudio(view,canvas){return (view==='garage'&&canvas.id==='garageCanvas')||(view==='menu'&&canvas.id==='menuCar')||canvas.classList?.contains('ttr-roster-unlocked-preview');}
+function menuStudio(view,canvas){return (view==='garage'&&canvas.id==='garageCanvas')||(view==='menu'&&canvas.id==='menuCar')||canvas.classList?.contains('ttr-roster-unlocked-preview')||canvas.classList?.contains('ttr-reward-preview-r13');}
 function drawShowroom(canvas,index,view='menu',clock,garageRotationOrigin,profiles){
  if(!canvas)return;
  if(view==='garage'||view==='menu')ttrSyncGarageCanvasResolution(canvas);
@@ -249,6 +249,8 @@ function drawShowroom(canvas,index,view='menu',clock,garageRotationOrigin,profil
   bg.addColorStop(0,'#473877');bg.addColorStop(.48,'#24265f');bg.addColorStop(1,'#10183e');
   ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
  }
+ // The unlock studio fades from a dark silhouette to the existing garage lighting.
+ if(canvas.classList?.contains('ttr-reward-preview-r13')){const light=Math.max(0,Math.min(1,Number(canvas.dataset.revealLight??1)));if(light<1){ctx.fillStyle='rgba(25,20,43,'+(.94*(1-light))+')';ctx.fillRect(0,0,w,h);ctx.filter='brightness('+light+')';}}
  const sheet=specialSheet||(window.TTRAssets?.ensureTurntable?window.TTRAssets.ensureTurntable(key):assets?.[key+'_turntable']);
  const valid=sheet?.complete && sheet.naturalWidth>=12 && sheet.naturalHeight>=16;
  const menu=view==='menu';

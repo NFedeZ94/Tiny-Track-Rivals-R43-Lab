@@ -49,7 +49,7 @@
   function fadeMusic(value){transitionGain=Math.max(0,Math.min(1,value));if(ctx&&musicBus)musicBus.gain.setTargetAtTime(settings.music*.48*transitionGain,ctx.currentTime,.075);}
   function setLevels(){if(!ctx)return;const at=ctx.currentTime;master.gain.setTargetAtTime(settings.muted?0:settings.master,at,.025);musicBus.gain.setTargetAtTime(settings.music*.48*transitionGain,at,.04);engineBus.gain.setTargetAtTime(settings.engine*.68,at,.08);fxBus.gain.setTargetAtTime(settings.effects*.55,at,.04);}
   function unlock(){if(!initialize())return Promise.resolve(false);const p=ctx.resume();return Promise.resolve(p).then(()=>{unlocked=ctx.state==='running';if(unlocked)lastError='';else lastError='AudioContext: '+ctx.state;return unlocked;}).catch(e=>{lastError=String(e);return false;});}
-  function setMuted(value){settings.muted=!!value;persist();setLevels();if(settings.muted)stopMusic();return settings.muted;}
+  function setMuted(value){settings.muted=!!value;persist();setLevels();if(settings.muted){stopMusic();stopPresentationCue();}return settings.muted;}
   function setVolume(bus,value){if(!['master','music','engine','effects'].includes(bus))return;settings[bus]=Math.max(0,Math.min(1,Number(value)||0));persist();setLevels();}
   function tone(freq,duration=.12,vol=.3,type='triangle',destination=fxBus,when=null,endFreq=null,held=false){if(!ctx||ctx.state!=='running'||settings.muted||!destination)return;
     const start=when===null?ctx.currentTime:when,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(Math.max(20,freq),start);
@@ -386,7 +386,9 @@
     if(context!=='running')return {scheduled:false,reason:'context-not-running',context};
     if(kind!=='elimPoint'&&kind!=='victoryJingle')return {scheduled:false,reason:'invalid-jingle',context};
     syncEngine(null,false);syncRivals([],null);
-    return {scheduled:sampledSfx(kind)===true,reason:'scheduled',context};
+    // The final round celebrates the point; the player's actual finishing position owns the only result fanfare.
+    const played=kind==='victoryJingle'?'elimPoint':kind;
+    return {scheduled:sampledSfx(played)===true,reason:'scheduled',context,played};
   }
   function quietRace(){syncRivals([],null);raceAudio?.silence();if(engine&&ctx)engine.mix.gain.setTargetAtTime(0,ctx.currentTime,.03);}
   function suspend(){quietRace();stopMusic();}
@@ -399,7 +401,17 @@
   // R20 sample soundtrack. The existing synthesizer remains an immediate, offline fallback.
   const sampledFiles=Object.freeze({"breakfast":"01-Colazione-Turbo","billiards":"02-Box-di-Biliardo","desk":"03-Desk-Drift","bath":"04-Bagno-Sprint","workshop":"05-Garage-Grid","garden":"06-Giardino-Mini-GP","market":"07-Market-Rush","sofa":"08-Sofa-Loop","playroom":"09-Playroom-Panic","laundry":"10-Laundry-Slide","terrace":"11-Terrazza-Veloce","lab":"12-Lab-Finale","menu":"M01-Menu-Pocket-Pole-Heritage","menuCalm":"M02-TTR-Soft","garage":"G01-Garage-Officina-Luce","careerBossPrep":"N01-Neon-Pre-Challenge","careerBoss":"N02-Neon-Voltage-Overdrive","deep":"Deep-Start-APPROVATO"});
   const resultFallback=Object.freeze({resultWin:'menuCalm',resultPodium:'menuCalm',resultDefeat:'menuCalm',resultTrial:'menuCalm',resultNeon:'menuCalm'});
-  const cueKeys=new Set(['deep']);
+  // Shared, owner-approved original stingers: one file per outcome, also used by the embedded client.
+  const presentationFiles=Object.freeze({victoryJingle:'victory.mp3',podiumJingle:'podium.mp3',defeatJingle:'outside.mp3',careerUnlock:'unlock.mp3'});
+  const presentationGains=Object.freeze({victoryJingle:1,podiumJingle:.8414,defeatJingle:1,careerUnlock:.8913});
+  const presentationScript=root.document?.currentScript?.src;
+  const presentationBase=presentationScript?new URL(presentationScript.includes('/lab-r22d/js/')?'../../assets/soundtrack-r14/':'../assets/soundtrack-r14/',presentationScript).href:'assets/soundtrack-r14/';
+  const cueKeys=new Set(['deep',...Object.keys(presentationFiles)]);
+  let activePresentation=null,cuePreloadPending=null;
+  function stopPresentationCue(){
+    const a=activePresentation;activePresentation=null;if(!a)return;
+    try{a.gain.gain.setTargetAtTime(0,ctx.currentTime,.018);a.source.stop(ctx.currentTime+.075);}catch(_){try{a.source.disconnect();a.gain.disconnect();}catch(__){}}
+  }
   const menuAliases=new Set(['careerHome','careerRookie','careerPro','careerMaster','quickPrep','trialMenu','trialPocket','elimPrep','elimination','onlineLobby']);
   // Shared sound identity. Never restart a loop when moving between ordinary menu screens.
   function identityTheme(next){return menuAliases.has(next)?'menu':resultFallback[next]?'menuCalm':next;}
@@ -429,13 +441,14 @@
       .then(r=>{if(!r.ok)throw Error('audio HTTP '+r.status);return r.arrayBuffer();}).then(b=>ctx.decodeAudioData(b));
   }
   async function loadTheme(key,signal){
+    if(presentationFiles[key])return root.fetch(presentationBase+presentationFiles[key],{cache:'force-cache',...(signal?{signal}:{})}).then(r=>{if(!r.ok)throw Error('audio HTTP '+r.status);return r.arrayBuffer();}).then(b=>ctx.decodeAudioData(b));
     const name=sampledFiles[key];
     if(!ownThemes.has(key))return themeBuffer(name+'.mp3?v='+(['deep','careerBoss','careerBossPrep'].includes(key)?'r20a':'r20e'),signal);
     if(await readsOpus())try{return await themeBuffer(name+'.ogg?v=r2',signal);}
       catch(e){if(signal?.aborted)throw e;if(e?.name==='EncodingError')opusReady=Promise.resolve(false);}
     return themeBuffer(name+'.mp3?v=r2',signal);
   }
-  function preloadTheme(key,stillNeeded=()=>true){key=identityTheme(key);if(!stillNeeded()||!sampledFiles[key]||settings.muted||!sampleAvailable())return Promise.resolve(null);
+  function preloadTheme(key,stillNeeded=()=>true){key=identityTheme(key);if(!stillNeeded()||!(sampledFiles[key]||presentationFiles[key])||settings.muted||!sampleAvailable())return Promise.resolve(null);
     if(sampleCache.has(key))return Promise.resolve(sampleCache.get(key));if(samplePending.has(key))return samplePending.get(key);
     // Bounded network + decode work, never gates screen transitions. Retry on later entry.
     if(samplePending.size>=2)return Promise.race([...samplePending.values()]).then(()=>stillNeeded()?preloadTheme(key,stillNeeded):null);
@@ -446,10 +459,13 @@
     samplePending.set(key,request);return request;
   }
   function preloadStartup(){void preloadTheme('menu');void preloadTheme('deep');}
-  async function preloadCues(){for(const key of cueKeys){if(settings.muted)return;await preloadTheme(key);}}
+  function preloadCues(){if(cuePreloadPending)return cuePreloadPending;
+    cuePreloadPending=(async()=>{for(const key of cueKeys){if(settings.muted)return;await preloadTheme(key);}})().finally(()=>{cuePreloadPending=null;});
+    return cuePreloadPending;
+  }
   function sampledKey(next){return next==='race'?raceTheme:identityTheme(next);}
   let racePreloadGeneration=0;
-  function preloadRace(track,kind,car=''){if(sampleIntent!=='garage')themeDownloads.get('garage')?.abort();raceAudio?.prepare(car);const request=++racePreloadGeneration,key=kind==='careerBoss'&&track==='lab-finale'?'careerBoss':circuitThemes[track]||'breakfast';void preloadTheme(key,()=>request===racePreloadGeneration);void preloadTheme('deep');}
+  function preloadRace(track,kind,car=''){if(sampleIntent!=='garage')themeDownloads.get('garage')?.abort();raceAudio?.prepare(car);const request=++racePreloadGeneration,key=kind==='careerBoss'&&track==='lab-finale'?'careerBoss':circuitThemes[track]||'breakfast';void preloadTheme(key,()=>request===racePreloadGeneration);void preloadTheme('deep');void preloadCues();}
   function stopSample(){sampleGeneration++;sampleIntent=null;if(!samplePlaying)return;const {source,gain}=samplePlaying;samplePlaying=null;
     try{gain.gain.setTargetAtTime(0,ctx.currentTime,.015);source.stop(ctx.currentTime+.09);}catch(_){try{source.disconnect();gain.disconnect();}catch(__){}}}
   // Useful length of the two themes and their first audible moment, in seconds. A browser that keeps the silent padding of the
@@ -478,11 +494,18 @@
       if(buffer)beginSample(key,next,buffer);else if(key==='garage')sampledMusic('menuCalm');else music(fallback);});
   }
   function sampledSfx(kind){if(!sampleAvailable()||ctx.state!=='running'||settings.muted)return sfx(kind);
-    const key=kind==='count'||kind==='go'?'deep':kind;const buffer=sampleCache.get(key);
+    const key=kind==='count'||kind==='go'?'deep':kind==='careerNeonUnlock'?'careerUnlock':kind;const buffer=sampleCache.get(key);
+    if(presentationFiles[key]){
+      stopPresentationCue();
+      if(!buffer){void preloadTheme(key);return sfx(kind);}
+      try{const source=ctx.createBufferSource(),gain=gainNode(presentationGains[key],fxBus);source.buffer=buffer;source.connect(gain);const active={source,gain};activePresentation=active;
+        source.onended=()=>{if(activePresentation===active)activePresentation=null;source.disconnect();gain.disconnect();};lastSound=kind;source.start();return true;
+      }catch(_){stopPresentationCue();return sfx(kind);}
+    }
     if(!cueKeys.has(key)||!buffer)return sfx(kind);
     try{const source=ctx.createBufferSource();source.buffer=buffer;source.connect(fxBus);source.onended=()=>source.disconnect();lastSound=kind;
       if(key==='deep')source.start(0,kind==='go'?3:0,kind==='go'?.54:.22);else source.start();return true;}catch(_){return sfx(kind);}}
 
-  function cueDuration(kind){return ({victoryJingle:3.01,podiumJingle:1.91,defeatJingle:2.65,record:.51,careerNeonUnlock:1.87,finish:.72}[kind]||.6);}
-  root.TTRSound={fadeMusic,cueDuration,unlock,initialize,music:sampledMusic,stopMusic,suspend,sfx:sampledSfx,preloadTheme,preloadStartup,preloadCues,preloadRace,preloadEngines,playEliminationJingle,introEngines,syncEngine,syncRivals,setMuted,setVolume,status,setRaceContext:identityRaceContext,modeTheme:identityModeTheme,getSettings:()=>({...settings})};
+  function cueDuration(kind){return ({victoryJingle:4.49,podiumJingle:2.93,defeatJingle:2.98,record:.51,careerUnlock:4.11,careerNeonUnlock:4.11,finish:.72}[kind]||.6);}
+  root.TTRSound={fadeMusic,cueDuration,stopPresentationCue,unlock,initialize,music:sampledMusic,stopMusic,suspend,sfx:sampledSfx,preloadTheme,preloadStartup,preloadCues,preloadRace,preloadEngines,playEliminationJingle,introEngines,syncEngine,syncRivals,setMuted,setVolume,status,setRaceContext:identityRaceContext,modeTheme:identityModeTheme,getSettings:()=>({...settings})};
 })(window);
