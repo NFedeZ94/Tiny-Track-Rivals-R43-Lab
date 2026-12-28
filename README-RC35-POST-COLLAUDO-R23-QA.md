@@ -7,7 +7,7 @@ Base R22 `7391956fd3a74104bd19f24845ae9a1ab9d0fa0d`. Test su branch separato; ne
 - Garage: supporto e salto interpolati coerenti con la posizione visualizzata, non usano direttamente lo stato più avanzato del server. Comportamento e protocollo invariati.
 - Apex: corrette 8 superfici ruota con orientamento invertito (1.407 vertici, 2.303 triangoli), nessuna modifica alle posizioni, al contorno B o ai colori.
 - Telecamera: distanza relativa alla quota della pista; in Sofà la dimensione apparente aumentava del 9,01%, Garage 5,53%. Ora scala uniforme nei test, 50° invariati; overview ed Eliminazione dinamica invariati.
-- Sblocco: modello nativo in rotazione 360°, 6,4 s, riuso del WebGL e chiusura pulita. Fallback HD su dispositivi che non possono renderizzare il modello.
+- Sblocco (R23.1 HD, come richiesto dal proprietario): rotazione 360° con atlante garage HD, reveal luminoso originale, nessun WebGL nativo supplementare. Se HD non disponibile, mostra attesa/errore, mai l’atlante 80×60.
 - Sei circuiti DOT: effetto dei cordoli con le sospensioni native dei primi tre, eliminato il salto fisico artificiale; fisicità/immutabilità dei cordoli preservate.
 - Versione scene online private `r23-polish-v1`; sette circuiti con modifiche fisiche usano `palco-r23-polish-v1` in Carriera/Prova a tempo, separando i tempi locali senza riscrivere i manifest/proof R22 precedenti.
 

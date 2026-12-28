@@ -13139,7 +13139,7 @@ scaduto: "+t)),e))]);function qg(){try{let n=document.createElement("canvas"),e=
 co3d",e.setAttribute("aria-hidden","true"),Object.assign(e.style,{position:"fixed",inset:"0",width:"100%",height:"100%",display:"none",touchAction:"no\
 ne",pointerEvents:"none"});let t=document.getElementById("game");t.parentNode.insertBefore(e,t),Mi=e,e.addEventListener("webglcontextlost",i=>{i.preventDefault(),
 e===Mi&&(Is=!0,pn.perdite++,pn.errore="contesto WebGL perso")}),Ut=jm(Ps[n],e,{versione:Ep(),calmo:matchMedia("(prefers-reduced-motion:reduce)").matches,
-qualita:2}),No=Ym(Ps[n]),ya=n,Is=!1}function Ap(){closeRewardPreview();let n=Ut;Mi?.remove(),Ut=No=Mi=ya=zs=null;try{n?.chiudi()}catch{}}async function CM(n,e,t=()=>{},chatTracksV1=false){const chat=chatTracksV1&&["garage-grid","giardino-mini-gp"].includes(n);if((n==="garage-grid"||n==="giardino-mini-gp")){const next=chat?n==="garage-grid"?ggChatScene:typeof gdChatScene!=="undefined"?gdChatScene:null:ggLegacyScenes[n];if(chat&&!next){pn.errore="Chat track source missing "+n;return false;}if(Ps[n]!==next){Ap();hgReleaseAsset();Ps[n]=next;}}let i=performance.
+qualita:2}),No=Ym(Ps[n]),ya=n,Is=!1}function Ap(){let n=Ut;Mi?.remove(),Ut=No=Mi=ya=zs=null;try{n?.chiudi()}catch{}}async function CM(n,e,t=()=>{},chatTracksV1=false){const chat=chatTracksV1&&["garage-grid","giardino-mini-gp"].includes(n);if((n==="garage-grid"||n==="giardino-mini-gp")){const next=chat?n==="garage-grid"?ggChatScene:typeof gdChatScene!=="undefined"?gdChatScene:null:ggLegacyScenes[n];if(chat&&!next){pn.errore="Chat track source missing "+n;return false;}if(Ps[n]!==next){Ap();hgReleaseAsset();Ps[n]=next;}}let i=performance.
 now(),r=()=>Math.round(performance.now()-i);if(pn.errore=null,!Ps[n])return!1;try{let a=Promise.all(e.map(l=>oo(l,jg,Ep())));if(a.catch(()=>{}),!Ut||ya!==
 n||Is){if(!qg())throw Error("WebGL2 assente");if(ya!==n||Is){Ap();hgReleaseAsset();}try{if(!chat)await hgPrepare(n)}catch(err){hgStats[n]={fallback:String(err?.message||err)};hgReleaseAsset();}AM(n)}let s=r();t(.4),await EM(a,2e4,"auto");let o=r();return await Ut.schiera(e),t(.6),Ut.misura(),await PM(
 e.length),t(1),pn.avvii++,pn.caricamentoMs=r(),pn.tappe={scena:s,auto:o-s,immagini:pn.caricamentoMs-o},!0}catch(a){return pn.errore=String(a?.message||
@@ -13152,7 +13152,7 @@ preda=o.cars[n-1],t.posa(i),e.schizzi(a+1,.5,s,4,"#ffffff"),e.nuvola(a+1,.2,s,0,
 e.E.azzera()}function IM(n){zs=n,xt=Wg(),Uo=[],Kc=0,wp=!1,Rs=null,No.nuova(n),Ut.vernicia(n.cars),Ut.nuovaGara(n.player),Mi.style.display="block"}const ggCurrentScene=()=>ya==="garage-grid"&&Ps[ya]===ggChatScene?"garage-grid-v2.2":ya==="giardino-mini-gp"&&Ps[ya]===gdChatScene?"giardino-mini-gp-v2.1":null;var Yg=n=>!!Ut&&
 !Is&&!!n&&n.trackId===ya&&(n.chatTracksV1===undefined||n.chatTracksV1===!!ggCurrentScene());function zM(n,e){zs===n&&Ut&&Ut.tele.passo(Ps[ya].mira?.(n.player)??n.player,e)}function LM(n){let e=Uo.sort((r,a)=>r-a)[60];
 if(Uo=[],wp||e<=.0215)return;let t=Ut.qualita,i=r=>{Ut.qualita=r,xt.cambi.push({t:+n.time.toFixed(1),da:t,a:r,ms:+(e*1e3).toFixed(1)})};t>0?(Rs??(Rs={
-q:t,m:e}),i(t-1)):Rs&&e>Rs.m*.88&&(i(Rs.q),wp=!0)}function DM(n,e,t){if(rewardPreview?.borrowed&&rewardPreview.renderer===Ut?.R)return true;if(!Yg(n))return!1;zs!==n&&IM(n);let i=performance.now(),r=Kc?(i-Kc)/1e3:0,a=Math.
+q:t,m:e}),i(t-1)):Rs&&e>Rs.m*.88&&(i(Rs.q),wp=!0)}function DM(n,e,t){if(!Yg(n))return!1;zs!==n&&IM(n);let i=performance.now(),r=Kc?(i-Kc)/1e3:0,a=Math.
 min(.1,r);Kc=i;try{let s=No.quadro(n,e,n.paused?0:a),o=s.cars[s.io];for(let[c,h,u]of s.rumori.splice(0))o&&Math.hypot(o.rx-h,o.rz-u)<17&&window.TTRSound?.
 sfx?.(c);let submitAt=performance.now();Ut.disegna(s,n.paused?0:a,t);let l=performance.now()-i,stateMs=submitAt-i,submitMs=Math.max(0,l-stateMs);if(n.countdown<=0&&!n.finished&&!n.paused&&r>0&&r<2&&!document.hidden&&(xt.quadri++,xt.
 secondi+=r,xt.disegnoMs+=l,xt.stateMs+=stateMs,xt.stateMaxMs=Math.max(xt.stateMaxMs,stateMs),xt.submitMaxMs=Math.max(xt.submitMaxMs,submitMs),xt.scala[Math.min(11,Math.floor(r*1e3/8.34))]++,r>.034&&xt.lenti++,r>.05&&xt.lentissimi++,Uo.push(r),Uo.length>90&&LM(n),xt.
@@ -13167,66 +13167,6 @@ let n=Ut?.R.getContext(),e=n?.getExtension("WEBGL_debug_renderer_info");return{v
 caricamentoMs,tappe:pn.tappe,scorta:pn.scorta,fotogrammi:xt.quadri,secondi:+xt.secondi.toFixed(1),fps:xt.secondi?+(xt.quadri/xt.secondi).toFixed(1):null,
 oltre34ms:xt.lenti,oltre50ms:xt.lentissimi,distribuzione8ms:xt.scala.slice(),disegnoMs:xt.quadri?+(xt.disegnoMs/xt.quadri).toFixed(2):null,preparazioneMs:xt.quadri?+(xt.stateMs/xt.quadri).toFixed(2):null,preparazioneMaxMs:+xt.stateMaxMs.toFixed(2),submitCpuMaxMs:+xt.submitMaxMs.toFixed(2),picchi40ms:xt.picchi.slice(),inkBursts:ya==="desk-drift"?(No?.g?.inkBursts||0):null,qualita:Ut?.
 qualita??null,cambiQualita:xt.cambi.slice(0,12),chiamate:xt.chiamate,triangoli:xt.triangoli,geometrie:Ut?.conto().geometrie??null,dpr:Ut?.dpr??null,schermo:[
-innerWidth,innerHeight,devicePixelRatio],gpu:e?n.getParameter(e.UNMASKED_RENDERER_WEBGL):n?n.getParameter(n.RENDERER):null}}hgInstall(Ps);const ggLegacyScenes={"garage-grid":Ps["garage-grid"],"giardino-mini-gp":Ps["giardino-mini-gp"]};// Reward-only native turntable. Uses the precise same approved vehicle binary
-// as the race; borrows its renderer until dismissed, never runs two contexts.
-let rewardPreview=null,rewardGeneration=0;
-function closeRewardPreview(){
- rewardGeneration++;const p=rewardPreview;rewardPreview=null;if(!p)return;
- p.close();
-}
-async function createRewardPreview(id,valid=()=>true){
- closeRewardPreview();const token=rewardGeneration;
- if(!Object.hasOwn(TTRNativeWheelBaseCounts,id))return null;
- let renderer=null,borrowed=false,studio=null,body=null,outline=null,shade=null,materials=[],textures=[],geometry=[],hiddenCanvas=null,oldVisibility=null;
- const dispose=()=>{try{for(const t of textures)t.dispose();for(const m of materials)m.dispose();for(const g of geometry)g.dispose();
- if(!borrowed&&renderer){renderer.dispose();renderer.forceContextLoss();}if(hiddenCanvas)hiddenCanvas.style.visibility=oldVisibility;}catch{}};
- try{
-  // CPU geometry is shared with the race cache. Never dispose the cached mesh.
-  const source=await EM(oo(id,jg,Ep()),7000,"reward model");if(token!==rewardGeneration||!valid())return null;
-  borrowed=!!(Ut?.R&&!Is&&!Ut.R.getContext().isContextLost());
-  if(borrowed){renderer=Ut.R;hiddenCanvas=renderer.domElement;oldVisibility=hiddenCanvas.style.visibility;hiddenCanvas.style.visibility='hidden';}
-  else {if(Ut)return null;renderer=new Ll({canvas:document.createElement('canvas'),antialias:true,stencil:true,powerPreference:'low-power'});renderer.setPixelRatio(1);renderer.outputColorSpace=br;}
-  studio=new eo();const group=new Mt(),box=source.boundingBox,center=box.getCenter(new C),size=box.getSize(new C);
-  if(![size.x,size.y,size.z].every(v=>Number.isFinite(v)&&v>0))throw Error('Reward model bounds');
-  body=new xe(source,[new we({vertexColors:true,roughness:.38,metalness:.12}),new we({vertexColors:true,roughness:.75}),new je({vertexColors:true})]);
-  body.position.set(-center.x,-box.min.y,-center.z);body.renderOrder=2;
-  outline=new xe(source,new yn({side:Ot,vertexShader:"attribute vec3 liscia;void main(){vec4 q=modelViewMatrix*vec4(position,1.);q.xyz+=normalize(normalMatrix*liscia)*.00175*length(q.xyz);gl_Position=projectionMatrix*q;}",fragmentShader:"void main(){gl_FragColor=vec4(.009,.011,.03,1.);}"}));
-  outline.position.copy(body.position);outline.renderOrder=2.5;
-  materials.push(...body.material,outline.material);group.add(body,outline);studio.add(group);
-  const shadowTex=Xx(),shadowGeo=new tt(size.x*1.35,size.z*1.35).rotateX(-Math.PI/2),shadowMat=new je({map:shadowTex,color:"#50476e",transparent:true,opacity:.65,depthWrite:false});
-  shade=new xe(shadowGeo,shadowMat);shade.position.y=-.008;shade.renderOrder=1;group.add(shade);textures.push(shadowTex);geometry.push(shadowGeo);materials.push(shadowMat);
-  const backdrop=it(512,256,(g,w,h)=>{const grad=g.createLinearGradient(0,0,w,h);grad.addColorStop(0,'#fcfbff');grad.addColorStop(1,'#c4c6ec');g.fillStyle=grad;g.fillRect(0,0,w,h);
-   g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=2;g.beginPath();g.ellipse(w*.5,h*.67,w*.29,h*.17,0,0,Math.PI*2);g.stroke();});studio.background=backdrop;textures.push(backdrop);
-  const ambient=new jl('#ffffff','#9689c0',2.0),key=new ql('#fff2ed',2.4),fill=new ql('#d0dcff',.85);
-  key.position.set(3,5,4);fill.position.set(-4,2,-3);studio.add(ambient,key,fill);
-  const cam=new Qa(-1,1,1,-1,.01,100),elev=28*Math.PI/180,diag=Math.hypot(size.x,size.z),dist=Math.max(9,diag*4);
-  cam.position.set(Math.cos(elev)*dist*.707,Math.sin(elev)*dist+size.y*.5,Math.cos(elev)*dist*.707);cam.lookAt(0,size.y*.5,0);
-  let closed=false;
-  const p={renderer,borrowed,close(){if(closed)return;closed=true;dispose();if(rewardPreview===p)rewardPreview=null;},
-   draw(canvas,elapsed,light,reduced=false){
-    if(closed||!valid()||renderer.getContext().isContextLost())return false;
-    const rect=canvas.getBoundingClientRect?.(),ratio=Math.min(2,Math.max(1,devicePixelRatio||1)),w=Math.max(2,Math.round((rect?.width||620)*ratio)),h=Math.max(2,Math.round((rect?.height||300)*ratio));
-    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
-    const aspect=w/h,vertical=Math.max((diag*Math.sin(elev)+size.y*Math.cos(elev))/.72,diag/(aspect*.79));
-    Object.assign(cam,{left:-vertical*aspect/2,right:vertical*aspect/2,top:vertical/2,bottom:-vertical/2});cam.updateProjectionMatrix();
-    group.rotation.y=Math.PI/4+(reduced?0:Math.max(0,elapsed-1.4)*Math.PI*2/6.4);group.updateMatrixWorld(true);
-    if(!borrowed)renderer.setSize(w,h,false);
-    const src=renderer.domElement,fitW=Math.max(1,Math.min(src.width,Math.round(src.height*aspect))),fitH=Math.max(1,Math.min(src.height,Math.round(src.width/aspect)));
-    const target=renderer.getRenderTarget(),view=renderer.getViewport(new gt),scissor=renderer.getScissor(new gt),clip=renderer.getScissorTest(),auto=renderer.autoClear,shadow=renderer.shadowMap.enabled;
-    const clear=renderer.getClearColor(new _e),alpha=renderer.getClearAlpha();
-    try{
-     renderer.setRenderTarget(null);renderer.setViewport(0,0,fitW,fitH);renderer.setScissorTest(false);renderer.shadowMap.enabled=false;renderer.autoClear=true;
-     renderer.render(studio,cam);
-     const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)return false;
-     ctx.drawImage(src,0,src.height-fitH,fitW,fitH,0,0,w,h);if(light<1){ctx.fillStyle='rgba(25,20,43,'+(.94*(1-light))+')';ctx.fillRect(0,0,w,h);}
-     return true;
-    }finally{
-     if(borrowed){renderer.setRenderTarget(target);renderer.setViewport(view);renderer.setScissor(scissor);renderer.setScissorTest(clip);renderer.autoClear=auto;renderer.shadowMap.enabled=shadow;renderer.setClearColor(clear,alpha);}
-    }
-   }};
-  rewardPreview=p;return p;
- }catch(err){dispose();console.warn('Native reward preview unavailable:',String(err?.message||err));return null;}
-}
-window.TTRPalco3D=Object.freeze(
-{versione:"R6",circuiti:Object.keys(Ps),supportato:qg,prepara:CM,scorta:RM,precacheScene:hgPrecacheScene,cancelPrecache:hgCancelPrecache,createRewardPreview,closeRewardPreview,pronto:Yg,passo:zM,disegna:DM,esci:Zg,smonta:()=>{Ap();hgReleaseAsset()},diagnosi:UM,get attivo(){return!!zs},
+innerWidth,innerHeight,devicePixelRatio],gpu:e?n.getParameter(e.UNMASKED_RENDERER_WEBGL):n?n.getParameter(n.RENDERER):null}}hgInstall(Ps);const ggLegacyScenes={"garage-grid":Ps["garage-grid"],"giardino-mini-gp":Ps["giardino-mini-gp"]};window.TTRPalco3D=Object.freeze(
+{versione:"R6",circuiti:Object.keys(Ps),supportato:qg,prepara:CM,scorta:RM,precacheScene:hgPrecacheScene,cancelPrecache:hgCancelPrecache,pronto:Yg,passo:zM,disegna:DM,esci:Zg,smonta:()=>{Ap();hgReleaseAsset()},diagnosi:UM,get attivo(){return!!zs},
 get _palco(){return Ut},get _stato(){return No}});})();

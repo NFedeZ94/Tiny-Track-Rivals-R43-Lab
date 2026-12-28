@@ -62,7 +62,7 @@ function getTTRShowroomMetrics(key){
 // Limit the pixel ratio to 2 for mobile performance. RC3: the menu canvas (object-fit:fill) follows its box,
 // so the car is neither stretched nor upscaled by the browser. The race canvas remains unchanged.
 function ttrSyncGarageCanvasResolution(canvas){
- if(canvas.id!=='garageCanvas'&&canvas.id!=='menuCar'||typeof canvas.getBoundingClientRect!=='function')return;
+ if((canvas.id!=='garageCanvas'&&canvas.id!=='menuCar'&&!canvas.classList?.contains('ttr-reward-preview-r13'))||typeof canvas.getBoundingClientRect!=='function')return;
  const rect=canvas.getBoundingClientRect();
  if(!(rect.width>0&&rect.height>0))return;
  const ratio=Math.max(1,Math.min(2,window.devicePixelRatio||1));
@@ -241,7 +241,12 @@ function drawShowroom(canvas,index,view='menu',clock,garageRotationOrigin,profil
  ctx.clearRect(0,0,w,h);
  const key=profiles[index]?.id||'scatto';
  const assets=window.TTRAssets?.images;
- const specialSheet=view==='garage'?window.TTRR37Livery?.showroom(key):null;
+ const reward=canvas.classList?.contains('ttr-reward-preview-r13');
+ const specialSheet=!reward&&view==='garage'?window.TTRR37Livery?.showroom(key):null;
+ const rewardSheet=reward?window.TTRAssets?.rewardShowroomHD?.(key):null;
+ // Do not continue into race sprites, low turntables, livery sheets or
+ // static posters when the high-resolution reward asset is unavailable.
+ if(reward&&!rewardSheet){drawGarageWait(canvas,window.TTRI18N.ui("Caricamento modellino…")+' (HD)');return;}
  // RC19: lo stesso studio chiaro nel menu principale e nel garage, senza cambiare l'arte del veicolo.
  if(menuStudio(view,canvas))drawGarageStudio(ctx,w,h,ttrGarageFloor(key,w,h,specialSheet,view));
  else{
@@ -251,7 +256,7 @@ function drawShowroom(canvas,index,view='menu',clock,garageRotationOrigin,profil
  }
  // The unlock studio fades from a dark silhouette to the existing garage lighting.
  if(canvas.classList?.contains('ttr-reward-preview-r13')){const light=Math.max(0,Math.min(1,Number(canvas.dataset.revealLight??1)));if(light<1){ctx.fillStyle='rgba(25,20,43,'+(.94*(1-light))+')';ctx.fillRect(0,0,w,h);ctx.filter='brightness('+light+')';}}
- const sheet=specialSheet||(window.TTRAssets?.ensureTurntable?window.TTRAssets.ensureTurntable(key):assets?.[key+'_turntable']);
+ const sheet=reward?rewardSheet:specialSheet||(window.TTRAssets?.ensureTurntable?window.TTRAssets.ensureTurntable(key):assets?.[key+'_turntable']);
  const valid=sheet?.complete && sheet.naturalWidth>=12 && sheet.naturalHeight>=16;
  const menu=view==='menu';
  const cycle=TTRShowroom60.menuCycleSeconds;
@@ -271,6 +276,7 @@ function drawShowroom(canvas,index,view='menu',clock,garageRotationOrigin,profil
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  if(menu&&drawMenuPoster(ctx,key,w,h,drive,hop))return;
  if(valid&&!specialSheet&&drawBaseTurntable(ctx,key,sheet,w,h,clock,garageRotationOrigin,menu,drive,hop,view))return;
+ if(reward)return; // only the native 192-frame HD atlas, no generic fallback
  if(menu&&window.TTRShowroomI.draw(ctx,key,sheet,w,h,clock,garageRotationOrigin,menu,drive,hop,TTRShowroom60.drivePixels))return;
  if(menu){const poster=assets?.[key+'_presentation'];if(poster?.complete&&poster.naturalWidth){const z=Math.min(w/480,h/260)*.85;ctx.drawImage(poster,w/2-240*z+drive*TTRShowroom60.drivePixels,h*.585-130*z-hop,480*z,260*z);return;}}
  if(valid){
