@@ -1,6 +1,6 @@
 {
   "schema": "TTR-catalogue-engine-r1",
-  "source": "05b-race-audio.js / 05-audio.js, unchanged race audio recordings",
+  "source": "05b-race-audio.js / 05-audio.js, existing terrestrial recordings plus two original aquatic loops",
   "base": "4c3ccf37ae8593fef3208071792ec29ce622f805",
   "active": [
     {
@@ -472,22 +472,40 @@
     {
       "id": "future-squalo-gt",
       "displayName": "Squalo GT",
-      "status": "water_source_only_pending_recording",
+      "status": "water_proposed_audio_only",
       "approval": "candidate-source",
       "concept": "outboard / planing hull",
-      "recordedLoop": null,
+      "recordedLoop": "outboard_loop.wav",
       "runtimeReady": false,
-      "requiresOwnWaterDriveModel": true
+      "requiresOwnWaterDriveModel": true,
+      "archetype": "outboard",
+      "semitones": 0,
+      "rateIdle": 0.34,
+      "rateTop": 1.02,
+      "localGain": 0.19,
+      "filterIdleHz": 1000,
+      "filterTopHz": 3400,
+      "audioPrepared": true,
+      "source": "original procedural audition, crossfaded high-load plateau"
     },
     {
       "id": "future-vortice-hx",
       "displayName": "Vortice HX",
-      "status": "water_source_only_pending_recording",
+      "status": "water_proposed_audio_only",
       "approval": "candidate-source",
       "concept": "lift fan / thrust propeller",
-      "recordedLoop": null,
+      "recordedLoop": "liftfan_loop.wav",
       "runtimeReady": false,
-      "requiresOwnWaterDriveModel": true
+      "requiresOwnWaterDriveModel": true,
+      "archetype": "liftfan",
+      "semitones": 0,
+      "rateIdle": 0.66,
+      "rateTop": 1.03,
+      "localGain": 0.14,
+      "filterIdleHz": 1550,
+      "filterTopHz": 4900,
+      "audioPrepared": true,
+      "source": "original procedural audition, crossfaded high-load plateau"
     },
     {
       "id": "future-ellisse16",
