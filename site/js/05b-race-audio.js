@@ -25,9 +25,46 @@
  // Same thresholds and intensity as the tyre smoke (28 px/s of slide above 90 px/s, full at 115); lower exit to avoid chatter.
  const SKID=Object.freeze({on:28,off:20,full:115,speed:90,attack:.035,release:.125,chirp:.18,cooldown:.32});
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
- const voiceOf=id=>VOICES[id]||VOICES.scatto;
- function rateOf(id,rpm){const [name,semitones]=voiceOf(id),[low,high]=RATES[name];
+ // Dormant catalogue IDs stay source-only. Reserved aliases retain the exact approved R1 loops.
+ const RESERVE_ALIASES=Object.freeze({
+  'future-mini-rally':'scheggia','future-atv-trike':'trike3','future-rasante':'rossa',
+  'future-tascorri':'bottone','future-vampa-vx':'rovente','future-guscio63':'bolla'});
+ const LAND=Object.freeze({
+  'future-cuneo-r':['rally',.75],'future-fiamma-x':['sport',3.5],
+  'future-cava-max':['heavy',-5],'future-campanella':['heavy',-2],
+  'future-azzurra-neo':['sport',-.75],'future-furgosole':['compact',-3],
+  'future-ellisse16':['muscle',-1],'future-arco40':['sport',-2],
+  'future-doppio-rosso':['heavy',-4]});
+ // No appropriate engine recordings for a planing hull or air-cushion fan are in the package.
+ // Keep these as explicitly unsupported audio concepts rather than passing off a car recording.
+ const WATER=Object.freeze({'future-squalo-gt':'outboard / planing hull','future-vortice-hx':'lift fan / thrust propeller'});
+ const canonicalId=id=>RESERVE_ALIASES[id]||id;
+ const ENGINE_OVERRIDES=Object.freeze({
+  'future-cuneo-r':[1.01,1.05,1.05],'future-fiamma-x':[.98,1.08,1.08],
+  'future-cava-max':[1.05,.82,.78],'future-campanella':[.98,.96,1.02],
+  'future-azzurra-neo':[.96,.97,.94],'future-furgosole':[1.00,.89,.86],
+  'future-ellisse16':[.98,1.08,1.12],'future-arco40':[1.00,1.06,1.03],
+  'future-doppio-rosso':[1.02,.92,.89]});
+ const supported=id=>!Object.hasOwn(WATER,id);
+ const voiceOf=id=>supported(id)?LAND[canonicalId(id)]||VOICES[canonicalId(id)]||VOICES.scatto:null;
+ function mixOf(id){
+  const voice=voiceOf(id);if(!voice)return null;
+  const mix=MIX[voice[0]],scale=ENGINE_OVERRIDES[canonicalId(id)];
+  return scale?mix.map((v,i)=>v*scale[i]):mix;
+ }
+ function rateOf(id,rpm){const voice=voiceOf(id);if(!voice)return null;const [name,semitones]=voice,[low,high]=RATES[name];
   return (low+(high-low)*Math.pow(clamp(rpm,0,1),.92))*Math.pow(2,semitones/12);}
+ // The existing synthesized fallback is derived from a matching tonal archetype for dormant land IDs only.
+ // All original active synthesizer tones and recorded-loop parameters are left unchanged.
+ const FALLBACK_BASE=Object.freeze({compact:'scatto',muscle:'tuono',rally:'polvere',sport:'aero',heavy:'martello',buggy:'enduro',electric:'volt'});
+ function fallbackTone(id,tones){
+  if(tones[id])return tones[id];
+  if(!supported(id))return null;
+  const key=canonicalId(id),voice=LAND[key]||VOICES[key];if(!voice)return tones.scatto;
+  const [name,pitch]=voice,baseId=FALLBACK_BASE[name],base=tones[baseId],reference=VOICES[baseId][1];
+  const factor=Math.pow(2,(pitch-reference)/12),scale=ENGINE_OVERRIDES[key]||[1,1,1];
+  return {...base,base:base.base*factor,range:base.range*factor,filter:base.filter*scale[1],cut:base.cut*scale[2],mix:base.mix*scale[0]};
+ }
 
  // Mono PCM16 reader. decodeAudioData would resample to the device rate and leave a seam at the loop point.
  function parseWav(bytes,ctx){
@@ -121,21 +158,22 @@
    drift.gain.gain.setTargetAtTime(.04+.26*intensity,at,SKID.attack/3);
   }
   // Download and decode ahead of the race, from the circuit and loading screens (after the first user gesture).
-  function prepare(id){load('drift_loop');load('drift_short');if(VOICES[id])load(voiceOf(id)[0]+'_loop');}
+  function prepare(id){if(!supported(id))return;load('drift_loop');load('drift_short');if(VOICES[canonicalId(id)]||LAND[canonicalId(id)])load(voiceOf(id)[0]+'_loop');}
   // Returns true when the recording is playing this car: the caller then mutes its synthesizer voice.
   function engine(car,live,rpm,boost,tunnel){
-   const id=car?.profile?.id,at=ctx.currentTime;if(car)prepare(id);skid(car,live);
-   if(!car){if(local){local.gain.gain.setTargetAtTime(0,at,.05);rest(local);}return false;}
+   const id=car?.profile?.id,at=ctx.currentTime;if(car)prepare(id);skid(car,live&&supported(id));
+   if(!car||!supported(id)){if(local){local.gain.gain.setTargetAtTime(0,at,.05);rest(local);}return false;}
    if(!live){if(local){local.gain.gain.setTargetAtTime(0,at,.05);rest(local);}return false;}
    local??=voice(engineBus);wake(local);
    if(!play(local,voiceOf(id)[0]+'_loop')){local.gain.gain.setTargetAtTime(0,at,.05);return false;}
    local.source.playbackRate.setTargetAtTime(rateOf(id,rpm)*(boost?1.06:1)*(tunnel?.82:1),at,.10);
-   const [level,low,high]=MIX[voiceOf(id)[0]];
+   const [level,low,high]=mixOf(id);
    local.filter.frequency.setTargetAtTime(tunnel?420:low+(high-low)*rpm,at,.15);
    local.gain.gain.setTargetAtTime(level*(.72+.28*rpm+(boost?.06:0))*(tunnel?.32:1),at,.12);return true;
   }
   // The three nearest rivals, nearest first, quieter than the local car. A car keeps its voice while it stays near.
   function rivals(nearest){
+   nearest=nearest.filter(n=>supported(n.c?.profile?.id));
    const at=ctx.currentTime;for(const v of pool)v.want=null;
    for(const n of nearest){const v=pool.find(x=>x.car===n.c.id);if(v)v.want=n;}
    for(const n of nearest){
@@ -148,7 +186,7 @@
     const {c,d}=v.want,id=c.profile?.id,rpm=clamp(Math.abs(c.speed||0)/(c.profile?.max||250),0,1);wake(v);
     if(!play(v,voiceOf(id)[0]+'_loop')){v.gain.gain.setTargetAtTime(0,at,.08);v.want=null;continue;}
     v.source.playbackRate.setTargetAtTime(rateOf(id,rpm)*(c.boost>0?1.06:1),at,.12);
-    const [level,low,high]=MIX[voiceOf(id)[0]],near=Math.pow(1-Math.min(1,d/RIVAL_RANGE),1.5);
+    const [level,low,high]=mixOf(id),near=Math.pow(1-Math.min(1,d/RIVAL_RANGE),1.5);
     v.filter.frequency.setTargetAtTime(low*.85+(high-low)*.8*rpm,at,.15);
     v.gain.gain.setTargetAtTime(level*(RIVAL_LEVELS[nearest.indexOf(v.want)]||0)*near*(c.boxTransit>0?.3:1),at,.15);
    }
@@ -163,5 +201,5 @@
    loaded:[...buffers.keys()],failed:[...retryAt.keys()].filter(k=>!buffers.has(k)),nodes});
   return Object.freeze({prepare,engine,rivals,silence,driftReady,status});
  }
- root.TTRRaceAudio=Object.freeze({create,parseWav,seamless,voiceOf,rateOf,slideOf,VOICES,RATES,MIX,RIVAL_LEVELS,SKID});
+ root.TTRRaceAudio=Object.freeze({create,parseWav,seamless,voiceOf,rateOf,mixOf,fallbackTone,supported,canonicalId,slideOf,VOICES,RATES,MIX,RESERVE_ALIASES,LAND,WATER,ENGINE_OVERRIDES,RIVAL_LEVELS,SKID});
 })(typeof window==='undefined'?globalThis:window);

@@ -136,7 +136,8 @@
     starterNoise(at+.385,.11,.11,470);rev('triangle',at+.36,1.35,76,147,90,.16,740);rev('triangle',at+.74,1.15,131,258,153,.24,1540);tone(580,.06,.046,'triangle',fxBus,at+.40,290);return true;
   }
   function syncEngine(car,playing){
-    if(!engine||!ctx)return;const at=ctx.currentTime;const profile=vehicleTones[car?.profile?.id]||vehicleTones.scatto;
+    if(!engine||!ctx)return;const at=ctx.currentTime;const id=car?.profile?.id,profile=root.TTRRaceAudio?.fallbackTone?root.TTRRaceAudio.fallbackTone(id,vehicleTones):vehicleTones[id]||vehicleTones.scatto;
+    if(!profile){raceAudio?.engine(car,false,0,false,false);engine.mix.gain.setTargetAtTime(0,at,.05);return;}
     const raw=Math.min(1,Math.abs(car?.speed||0)/(car?.profile?.max||250));const dt=Math.max(.008,Math.min(.12,at-(engine.lastSync||at-.016)));engine.lastSync=at;
     const smooth=1-Math.exp(-dt/.18);engine.filteredRpm+=smooth*(raw-engine.filteredRpm);const rpm=Math.max(0,Math.min(1,engine.filteredRpm));
     if(vehicleId!==(car?.profile?.id||'scatto')){vehicleId=car?.profile?.id||'scatto';engine.osc.type=profile.type;engine.sub.type=profile.sub;engine.harm.type=profile.harm;engine.osc.detune.setTargetAtTime(profile.detune,at,.22);}
@@ -160,7 +161,8 @@
     const nearest=near.sort((a,b)=>rivalRank(a)-rivalRank(b)).slice(0,3);heardRivals=nearest.map(n=>n.c.id);
     activeRivals=nearest.length;const recorded=raceAudio?.rivals(nearest);
     for(let i=0;i<Math.max(nearest.length,rivals.length);i++){let v=rivals[i],n=nearest[i];if(!v&&n){const osc=ctx.createOscillator(),sub=ctx.createOscillator(),filter=ctx.createBiquadFilter(),mix=gainNode(0,engineBus),subMix=gainNode(.35,filter);filter.type='lowpass';osc.connect(filter);sub.connect(subMix);filter.connect(mix);osc.start();sub.start();v=rivals[i]={osc,sub,filter,mix,id:null};}if(!v)continue;
-      if(!n){v.mix.gain.setTargetAtTime(0,at,.08);continue;}const c=n.c,p=vehicleTones[c.profile?.id]||vehicleTones.scatto,rpm=Math.min(1,Math.abs(c.speed||0)/(c.profile?.max||250));
+      if(!n){v.mix.gain.setTargetAtTime(0,at,.08);continue;}const c=n.c,id=c.profile?.id,p=root.TTRRaceAudio?.fallbackTone?root.TTRRaceAudio.fallbackTone(id,vehicleTones):vehicleTones[id]||vehicleTones.scatto,rpm=Math.min(1,Math.abs(c.speed||0)/(c.profile?.max||250));
+      if(!p){v.mix.gain.setTargetAtTime(0,at,.05);continue;}
       if(v.id!==c.profile?.id){v.id=c.profile?.id;v.osc.type=p.type;v.sub.type=p.sub;}
       const f=p.base+p.range*Math.pow(rpm,.92)+(c.boost>0?22:0);v.osc.frequency.setTargetAtTime(f,at,.12);v.sub.frequency.setTargetAtTime(f*.5,at,.12);v.filter.frequency.setTargetAtTime(p.filter+p.cut*rpm,at,.15);v.mix.gain.setTargetAtTime(recorded?.(n)?0:.035*Math.pow(1-n.d/340,1.5)*(c.boxTransit>0?.3:1),at,.10);
     }
