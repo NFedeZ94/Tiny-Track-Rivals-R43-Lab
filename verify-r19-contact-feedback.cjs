@@ -29,25 +29,19 @@ for(const base of ['site/','site/lab-r22d/']){
   E.drawContact(ctx,{x:10,y:15,time:1,ttl:.36,hard:true},1.06,(x,a,b)=>Math.max(a,Math.min(x,b)));
   A.equal(counts.length,10);A.equal(counts.at(-1),'#ffcf6a');
  });
- test(base+' concurrent power-up timers use actual remaining time; break differs from expiry; third claw charge stays visible',()=>{
+ test(base+' no visual timers or bars; natural end sound and claw charge retained',()=>{
   const nodes=new Map();
-  function node(){const children=[];return {textContent:'',dataset:{},attrs:{},children,style:{setProperty(k,v){this[k]=v}},classList:{toggle(){}},querySelector(q){return q==='.gadget-feedback'?this.children.find(e=>e.className===q.slice(1))||null:this;},get childElementCount(){return children.length;},append(el){children.push(el)},replaceChildren(...e){children.splice(0,children.length,...e)},setAttribute(k,v){this.attrs[k]=v},getAttribute(k){return this.attrs[k]},set innerHTML(x){this.html=x;children.length=0},get innerHTML(){return this.html||''}};}
-  const document={createElement:node,getElementById(id){if(!nodes.has(id)){const e=node();e.parentElement=e;nodes.set(id,e);}return nodes.get(id)}};
+  function node(){return {textContent:'',dataset:{},attrs:{},classList:{toggle(){}},querySelector(){return this},setAttribute(k,v){this.attrs[k]=v},getAttribute(k){return this.attrs[k]},innerHTML:''};}
+  const document={getElementById(id){if(!nodes.has(id)){const e=node();e.parentElement=e;nodes.set(id,e);}return nodes.get(id)}};
   const window={TTRI18N:{getLang:()=> 'it',t:k=>k}};
   vm.runInNewContext(src(base+'js/06i-game-hud-visuals.js'),{window,document});
-  const H=window.TTRHudVisuals, race={},sounds=[],g={race,active:true,time:0,boost:0,shield:0,claw:0,oilUses:0,SND:{sfx:k=>sounds.push(k)}},typeNames={claw:'PINZA',turbo:'TURBO',oil:'OLIO',shield:'SCUDO'};
-  const show=(extra={})=>{Object.assign(g,extra);H.render({position:1,lap:1,time:'0:00',item:'claw',clawCharges:2,typeNames,shield:g.shield,shieldBroken:g.shieldBroken,gadget:g});const el=document.getElementById('use').querySelector('.gadget-feedback');return el?.hidden?[]:el?.children.map(x=>[x.textContent,x.style['--remaining']])||[]};
-  A.deepEqual(show({boost:1.5,shield:4}),[['TURBO 1.5s','100%'],['SCUDO 4s','100%']]);
-  A.deepEqual(show({time:.8,boost:.7,shield:3.2}),[['TURBO 0.7s','50%'],['SCUDO 3.2s','80%']]);
-  A.deepEqual(show({time:1.95,boost:.1,shield:2.05}),[['TURBO 0.1s','10%'],['SCUDO 2.1s','60%']]);
-  A.deepEqual(show({time:2.1,boost:0,shield:0,shieldBroken:true}),[['PARATO','0%'],['TURBO FINE','0%']]);
-  A.deepEqual(sounds,['turboEnd']);
-  A.deepEqual(show({time:2.9,shieldBroken:false,oilUses:1,shot:{hit:false}}),[['PINZA','0%'],['OLIO RILASCIATO','0%']]);
-  A.match(document.getElementById('use').innerHTML,/>2<\/b>/);
-  A.deepEqual(show({time:3.6,shot:null}),[]);
-  A.deepEqual(show({time:4,shield:4}),[['SCUDO 4s','100%']]);
-  show({time:7.95,shield:.05});A.deepEqual(show({time:8,shield:0}),[['SCUDO FINE','0%']]);A.deepEqual(sounds,['turboEnd','shieldEnd']);
-  A.deepEqual(show({time:8.1,active:false}),[]);
+  const H=window.TTRHudVisuals, race={},sounds=[],g={race,active:true,time:0,boost:0,shield:0,SND:{sfx:k=>sounds.push(k)}},typeNames={claw:'PINZA',turbo:'TURBO',oil:'OLIO',shield:'SCUDO'};
+  const show=(extra={})=>{Object.assign(g,extra);H.render({position:1,lap:1,time:'0:00',item:'claw',clawCharges:2,typeNames,shield:g.shield,shieldBroken:g.shieldBroken,gadget:g});const el=document.getElementById('use');A.equal(el.dataset.shield,undefined);A.doesNotMatch(el.innerHTML,/gadget-feedback|gadget-chip/);A.match(el.innerHTML,/>2<\/b>/);};
+  show({boost:1.5,shield:4});show({time:1.4,boost:.1,shield:2.6});show({time:1.5,boost:0,shield:2.5});A.deepEqual(sounds,['turboEnd']);
+  show({time:2,shield:0,shieldBroken:true});A.deepEqual(sounds,['turboEnd']);
+  show({time:3,shield:4,shieldBroken:false});show({time:6.95,shield:.05});show({time:7,shield:0});A.deepEqual(sounds,['turboEnd','shieldEnd']);
+  show({active:false,time:8});A.deepEqual(sounds,['turboEnd','shieldEnd']);
+  A.doesNotMatch(src(base+'css/00-core.css'),/gadget-feedback|gadget-chip|#use\[data-shield\]::after/);
  });
 }
 test('native contact effect uses bounded 56-instance pool with no visible draws after expiration',()=>{

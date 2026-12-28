@@ -1513,7 +1513,7 @@ function junctionContinuity(c,near,oldX,oldY,dt){return ttrRaceSafety.junctionCo
 function hud(){if(!race)return;const c=race.player;const rank=race.cars.slice().sort((a,b)=>K.racePosition(b)-K.racePosition(a)||(a.gridSlot??a.id)-(b.gridSlot??b.id)).indexOf(c)+1;
  const position=race.r40Elimination?`${race.r40Elimination.active.length} / ${race.cars.length}`:race.mode==='elimination'?`${eliminationActive().length} / ${race.cars.length}`:`${rank} / ${race.cars.length}`;
  const lap=race.r40Elimination?`${race.r40Elimination.round}ª`:race.mode==='elimination'?`${race.elim.round}ª`:`${Math.min(3,c.lapsCompleted+1)} / 3`;
- window.TTRHudVisuals.render({position,lap,time:fmtTime(race.time),item:c.item,typeNames,clawCharges:race.clawChargesV1&&c.item==='claw'?(c.clawCharges??3):null,shield:race.shieldV1?c.shield:0,shieldBroken:!!(race.shieldV1&&c.shieldBreakAt!=null&&race.time-c.shieldBreakAt<.85),trial:race.trialSession?.hud(race.time),gadget:{race,time:race.time,active:!race.finished&&!c.done&&!c.eliminated&&race.countdown<=0,boost:c.boost,shield:race.shieldV1?c.shield:0,shieldBroken:!!(race.shieldV1&&c.shieldBreakAt!=null&&race.time-c.shieldBreakAt<.85),claw:c.claw,shot:window.TTRRacePowerups.clawVisualPose(c,race.time),oilUses:c.items_oil||0,SND}});alignLapHud(innerWidth);const use=$('use');if(use){use.classList.toggle('net-item-pending',race.mode==='online'&&!!onlineItemPending);use.setAttribute('aria-busy',String(race.mode==='online'&&!!onlineItemPending));}
+ window.TTRHudVisuals.render({position,lap,time:fmtTime(race.time),item:c.item,typeNames,clawCharges:race.clawChargesV1&&c.item==='claw'?(c.clawCharges??3):null,shield:race.shieldV1?c.shield:0,shieldBroken:!!(race.shieldV1&&c.shieldBreakAt!=null&&race.time-c.shieldBreakAt<.85),trial:race.trialSession?.hud(race.time),gadget:{race,time:race.time,active:!race.finished&&!c.done&&!c.eliminated&&race.countdown<=0,boost:c.boost,shield:race.shieldV1?c.shield:0,shieldBroken:!!(race.shieldV1&&c.shieldBreakAt!=null&&race.time-c.shieldBreakAt<.85),SND}});alignLapHud(innerWidth);const use=$('use');if(use){use.classList.toggle('net-item-pending',race.mode==='online'&&!!onlineItemPending);use.setAttribute('aria-busy',String(race.mode==='online'&&!!onlineItemPending));}
 }
 function fmtTime(s){const m=Math.floor(s/60).toString().padStart(2,'0'),ss=Math.floor(s%60).toString().padStart(2,'0'),ms=Math.floor(s*10%10);return `${m}:${ss}.${ms}`;}
 function showHint(s,t=1.1){hint=s;lastHint=clock+t;$('hint').textContent=s;$('hint').classList.add('show');}
@@ -2938,7 +2938,7 @@ function palcoAsk(d){
 function palcoFetch(src,ready){return new Promise((resolve,reject)=>{const s=document.createElement('script'),limit=setTimeout(()=>no('timeout'),20000);
  const no=why=>{clearTimeout(limit);s.remove();reject(Error(src+': '+why));};s.src=src;s.onload=()=>{clearTimeout(limit);resolve(ready());};
  s.onerror=()=>no('error');document.head.append(s);});}
-const palcoLoad=()=>palcoScript??=palcoFetch('../assets/palco3d/palco3d.js?v=rc35-r19-contact-feedback',()=>window.TTRPalco3D).catch(e=>{palcoScript=null;throw e;});
+const palcoLoad=()=>palcoScript??=palcoFetch('../assets/palco3d/palco3d.js?v=rc35-r19b-no-timers',()=>window.TTRPalco3D).catch(e=>{palcoScript=null;throw e;});
 // Everything the race needs before the start. False: this phone draws the same race in 2D, on the same map.
 async function palcoPrepare(mode,models,step){
  palcoReady=false;if(!palcoWanted(mode)){window.TTRPalco3D?.cancelPrecache?.();window.TTRPalco3D?.smonta();return false;}
