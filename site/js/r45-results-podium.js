@@ -21,10 +21,10 @@ const validId=id=>Number.isInteger(id)&&id>=0&&id<16?id:0;
 function load(id){
  id=validId(id);
  if(cache.has(id))return cache.get(id);
- const im=new Image();im.decoding='async';const item={image:im,ready:false,failed:false};
+ const im=new Image();im.decoding='async';const url=new URL(String(id).padStart(2,'0')+'.webp',base).href,item={image:im,url,ready:false,failed:false};
  im.onload=()=>{item.ready=im.naturalWidth===640&&im.naturalHeight===128;item.failed=!item.ready;};
  im.onerror=()=>{item.failed=true;cache.delete(id);};
- cache.set(id,item);im.src=new URL(String(id).padStart(2,'0')+'.webp',base).href;
+ cache.set(id,item);im.src=url;
  return item;
 }
 function frameAt(rank,t){
@@ -39,15 +39,26 @@ function draw(canvas,image,id,frame){
  // Fixed 112px silhouette height, centered on same baseline regardless of expression.
  ctx.drawImage(image,frame*128+x,y,w,h,(128-w*s)/2,8,w*s,targetHeight);
 }
+// Render the registered source rectangle directly as a CSS sprite. Safari need
+// not paint an initially-hidden Canvas, and no extra image files are required.
+// Background-position is relative to the remaining space after sizing the image.
+function spriteFrame(sprite,url,id,frame){
+ const [x,y,w,h]=register[id][frame],dw=w*targetHeight/h;
+ Object.assign(sprite.style,{left:((128-dw)/2/128*100)+'%',top:'6.25%',width:(dw/128*100)+'%',height:'87.5%',
+  backgroundImage:'url('+JSON.stringify(url)+')',backgroundSize:(640/w*100)+'% '+(128/h*100)+'%',
+  backgroundPosition:((frame*128+x)/(640-w)*100)+'% '+(y/(128-h)*100)+'%'});
+}
 function dismiss(){
  const a=current;if(!a)return;current=null;cancelAnimationFrame(a.raf);
+ const diagnostic=a.race.podiumDiagnostic;if(diagnostic){diagnostic.dismissed=true;diagnostic.elapsedMs=Math.round(a.elapsed);try{if(typeof CustomEvent==='function')window.dispatchEvent?.(new CustomEvent('ttr:podium-diagnostic',{detail:{race:a.race,diagnostic:{...diagnostic}}}));}catch(_){}}
  a.stage.remove();
  if(a.panel.isConnected){a.panel.inert=a.previousInert;if(a.aria===null)a.panel.removeAttribute('aria-hidden');else a.panel.setAttribute('aria-hidden',a.aria);a.panel.classList.remove('ttr-podium-covered');}
 }
 function show({race,order,panel,getRace,members}){
  if(!race?.finished||race.tutorial||race.runtimeFault||race.mode==='trial'||window.TTR_PAGELESS||!Array.isArray(order)||order.length<2||order.length>8||!panel?.isConnected||shown.has(race))return false;
  // Reduced-motion / avatar-animation settings suppress movement, not the result screen.
- const reduced=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||window.TTRR29Core?.load(window.localStorage)?.animation===false;
+ const systemReduced=!!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches,profileAnimation=window.TTRR29Core?.load(window.localStorage)?.animation!==false;
+ const reduced=systemReduced||!profileAnimation;
  const idx=order.findIndex(c=>c===race.player||c?.id===race.player?.id);
  if(idx<0||order.some(c=>!c))return false;
  const drivers=window.TTRR45Drivers;if(!drivers)return false;
@@ -64,8 +75,8 @@ function show({race,order,panel,getRace,members}){
   const id=validId(driver.avatar),slot=el('div','ttr-podium-portrait');
   slot.style.backgroundColor=drivers.backgroundColor(driver.background);
   const img=el('img');img.src=window.TTRR29Core.avatarPath(id);img.alt='';slot.append(img);
-  const canvas=el('canvas');canvas.width=canvas.height=128;canvas.hidden=true;canvas.setAttribute('aria-hidden','true');slot.append(canvas);
-  const item=reduced?null:load(id);renderers.push({id,rank,slot,img,canvas,item,frame:-1,usable:reduced?false:null,readyAt:null});return slot;
+  const sprite=el('span','ttr-podium-sprite');sprite.hidden=true;sprite.setAttribute('aria-hidden','true');slot.append(sprite);
+  const item=profileAnimation?load(id):null;renderers.push({id,rank,slot,img,sprite,item,frame:-1,changed:0});return slot;
  }
  function card(car,rank){
   const d=drivers.identity(car,race,members),me=car===race.player||car.id===race.player.id;
@@ -84,7 +95,7 @@ function show({race,order,panel,getRace,members}){
  stage.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dismiss();}});
  const a={race,panel,stage,previousInert:panel.inert,aria:panel.getAttribute('aria-hidden'),raf:0,elapsed:0,last:null};current=a;panel.inert=true;panel.setAttribute('aria-hidden','true');panel.classList.add('ttr-podium-covered');panel.parentNode.append(stage);
  // Only a translation for the winner's little bounce, never a CSS scale/zoom.
- race.podiumDiagnostic={shown:true,reducedMotion:reduced,participants:order.length};
+ race.podiumDiagnostic={shown:true,reducedMotion:reduced,systemReducedMotion:systemReduced,profileAnimation,participants:order.length,renderer:'css-registered-sprite',ready:0,animated:0,failed:0,elapsedMs:0};
  function tick(now){
   if(current!==a)return;
   if(!stage.isConnected||!panel.isConnected||getRace()!==race){dismiss();return;}
@@ -92,13 +103,15 @@ function show({race,order,panel,getRace,members}){
   const dt=a.last===null?0:Math.max(0,Math.min(100,now-a.last));a.last=now;
   if(!document.hidden)a.elapsed+=dt;const elapsed=a.elapsed;
   for(const r of renderers){
-   if(r.usable===null&&r.item&&(r.item.ready||r.item.failed||elapsed>=2000)){r.usable=r.item.ready;r.readyAt=elapsed;}
-   if(r.usable){
-    const f=frameAt(r.rank,elapsed-r.readyAt);
-    if(f!==r.frame){try{draw(r.canvas,r.item.image,r.id,f);r.frame=f;r.canvas.hidden=false;r.img.hidden=true;}catch(_){r.usable=false;r.canvas.hidden=true;r.img.hidden=false;}}
+   if(r.item?.ready){
+    // Join the current visible timeline even after a slow load. The old hard
+    // two-second timeout could freeze every portrait despite a later successful load.
+    const f=frameAt(r.rank,elapsed);
+    if(f!==r.frame){spriteFrame(r.sprite,r.item.url,r.id,f);r.frame=f;r.changed++;r.sprite.hidden=false;r.img.hidden=true;}
    }
    if(!reduced&&elapsed>=1100&&r.rank===1)r.slot.style.transform='translateY('+(-Math.round(4*Math.abs(Math.sin((elapsed-1100)/1000*Math.PI*1.55))))+'px)';
   }
+  Object.assign(race.podiumDiagnostic,{ready:renderers.filter(r=>r.item?.ready).length,animated:renderers.filter(r=>r.frame>0).length,failed:renderers.filter(r=>r.item?.failed).length,elapsedMs:Math.round(elapsed)});
   skip.style.setProperty('--progress',Math.min(1,elapsed/duration)*100+'%');
   if(elapsed>=duration){dismiss();return;}
   a.raf=requestAnimationFrame(tick);
@@ -114,5 +127,5 @@ function decorate(panel,rank,newRecord){
  else return;
  h.append(mark);
 }
-window.TTRPodiumR13=Object.freeze({show,dismiss,active:race=>current?.race===race,frameAt,draw,decorate,recordLabel});
+window.TTRPodiumR13=Object.freeze({show,dismiss,active:race=>current?.race===race,frameAt,draw,spriteFrame,decorate,recordLabel});
 })();

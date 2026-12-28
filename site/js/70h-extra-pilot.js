@@ -32,9 +32,9 @@ function step(r,SND){const cfg=compile(r.trackId,r.sofaR19V1===true),p=r.extraPi
 // scenes in merely because a browser is running newer scripts.
 function r22Enabled(r){
  if(r.r22CurbsV1!==true||r.fixedCurbsV1!==true||r.tutorial||r.r28?.cup)return false;
- const scene='palco-r22-low-curbs-v1';
- if((r.mode==='career'||r.mode==='elimination'&&r.careerV2)&&r.careerScene===scene)return true;
- if(r.mode==='trial'&&r.trialScene===scene)return true;
+ const scene=s=>s==='palco-r22-low-curbs-v1'||s==='palco-r23-polish-v1';
+ if((r.mode==='career'||r.mode==='elimination'&&r.careerV2)&&scene(r.careerScene))return true;
+ if(r.mode==='trial'&&scene(r.trialScene))return true;
  return !r.certifiedCareer&&!r.careerV2&&!r.careerScene&&!r.trialScene&&!r.proof&&['race','elimination','online'].includes(r.mode);
 }
 function collide(c,r){if(c.done||c.eliminated||c.tableFalling>0||c.respawnGrace>0)return;const cfg=compile(r.trackId,r.sofaR19V1===true),p=r.extraPilot;
@@ -43,10 +43,22 @@ function collide(c,r){if(c.done||c.eliminated||c.tableFalling>0||c.respawnGrace>
   // make a brief bump, but never shoves the chassis or locks it against a wall.
   // This grid contains only decorative kerbs, NOT props, gates, or table edges.
   if(c.onBridge||c.seasonBranch||c.sofaBranch||c.marketState||c.bridgeFalling>0||c.boxTransit>0){c.r22CurbTouch=false;return;}
-  const ix=Math.floor(c.x/cell),iy=Math.floor(c.y/cell);let touch=false,impact=0;
+  const ix=Math.floor(c.x/cell),iy=Math.floor(c.y/cell);let touch=false,impact=0,hit=null;
+  const vx=Math.cos(c.a)*c.speed+(c.hitVX||0)+(c.skidVX||0),vy=Math.sin(c.a)*c.speed+(c.hitVY||0)+(c.skidVY||0);
   for(let x=ix-1;x<=ix+1;x++)for(let y=iy-1;y<=iy+1;y++)for(const o of cfg.grid.get(x+','+y)||[]){
    if(!K.circleRotatedRect(o,c,o.r))continue;
-   touch=true;impact=Math.max(impact,Math.abs((Math.cos(c.a)*c.speed+(c.hitVX||0)+(c.skidVX||0))*Math.sin(o.a)-(Math.sin(c.a)*c.speed+(c.hitVY||0)+(c.skidVY||0))*Math.cos(o.a)));
+   touch=true;const force=Math.abs(vx*Math.sin(o.a)-vy*Math.cos(o.a));if(!hit||force>impact){impact=force;hit=o;}
+  }
+  if(r.r23CurbPoseV1===true&&(!r.careerScene&&!r.trialScene||r.careerScene==='palco-r23-polish-v1'||r.trialScene==='palco-r23-polish-v1')){
+   // Same event and visual suspension impulse as Colazione/Box/Desk. Never
+   // put the chassis into airborne physics just because a low kerb is touched.
+   if(hit&&!c.r22CurbTouch&&!(c.jump>0)){
+    const brush=impact<50,nx=-Math.sin(hit.a)*hit.side,ny=Math.cos(hit.a)*hit.side,lato=Math.sign(-Math.sin(c.a)*nx+Math.cos(c.a)*ny)||1,R=r.regole3d;
+    if(R.colpi.length<64)R.colpi.push({auto:r.cars.indexOf(c),pezzo:cfg.curbs.indexOf(hit),forza:impact,lato,struscia:brush,vx:vx/45,vz:vy/45});
+    p.curbContacts++;R.conti[brush?'strusciate':'scavalcate']++;if(c===r.player)r.cordoliMiei=(r.cordoliMiei||0)+1;
+    if(!brush)c.speed*=.985;
+   }
+   c.r22CurbTouch=touch;return;
   }
   if(touch&&!c.r22CurbTouch&&!(c.jump>0)&&!(c.jumpCd>0)&&impact>45){
    // Existing jump state can suppress collisions with low props. Do not start it

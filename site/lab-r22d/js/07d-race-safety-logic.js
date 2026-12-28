@@ -27,9 +27,14 @@ window.TTRRaceSafety=Object.freeze({create(deps){
 
 function recoverCar(c,reason='edge'){
  const race=getRace();onRecovery?.(c,reason);
+ // R23 ordinary Market: a failed approach/exit can return a racer to
+ // exactly the same pre-conveyor tangent, yielding a repeated recovery loop.
+ // Keep the penalty but provide a progressively earlier, valid road anchor.
+ const marketRecovery=race?.r23MarketV1===true&&race.trackId==='market-rush'&&
+   ['market-shortcut-failed','bordo-3d','market-route-cut'].includes(reason);
  let reported=null;
  if(race){const log=race.recoveryHistory??=[];if(log.length<512){const entry={car:c.id,reason,time:+race.time.toFixed(3),lap:c.lapsCompleted+1,round:race.mode==='elimination'?race.elim?.round??null:null,x:+c.x.toFixed(2),y:+c.y.toFixed(2),phase:c.p,stablePhase:c.routeStableP,pendingPhase:c.routePinch?.phase??null,orangeState:c.orangeLine?{active:c.orangeLine.active,entryPhase:c.orangeLine.entryPhase,travel:c.orangeLine.travel,u:c.orangeLine.u}:null,trajectory:(c.routeTrace||[]).slice(),decision:c.routeDecision??null};
-  if(breakfastReport(race)){Object.assign(entry,reportDetail(race,c,reason));reported=entry;}log.push(entry);
+  if(breakfastReport(race)){Object.assign(entry,reportDetail(race,c,reason));reported=entry;}else if(marketRecovery){reported=entry;}log.push(entry);
  }else race.recoveryHistoryDropped=(race.recoveryHistoryDropped||0)+1;}
 
  const anchor=c.routePinch?.phase??c.lastCheckpoint??c.lastP??0;
@@ -39,6 +44,21 @@ function recoverCar(c,reason='edge'){
  const laundry=race.trackId==='laundry-slide'&&reason==='stuck'&&Math.abs(p-.341)<.035;
  if((laundry||repeat)&&p>.025){const old=p;p=Math.max(.001,p-(repeat?.035:.024));let retreat=0,last=trackPoint(p);for(let i=1;i<=12;i++){const q=trackPoint(p+(old-p)*i/12);retreat+=Math.hypot(q.x-last.x,q.y-last.y);last=q;}safe={...safe,p,flags:(safe.flags||[]).map((v,i)=>v&&p>=[.25,.50,.75][i]),elimDistance:Number.isFinite(safe.elimDistance)?Math.max(0,safe.elimDistance-retreat):safe.elimDistance};c.fix16Recovery={at:race.time,lap:safe.laps,anchor:old};}
  else c.fix16Recovery={at:race.time,lap:safe.laps,anchor:p};
+ }
+ if(marketRecovery&&safe.laps===c.lapsCompleted){
+   const old=p,round=race.elim?.round??0,prior=c.r23MarketRecovery;
+   const repeat=prior&&prior.lap===safe.laps&&prior.round===round&&
+     race.time>=prior.at&&race.time-prior.at<12&&Math.abs(old-prior.anchor)<.05;
+   const count=repeat?Math.min(4,prior.count+1):1;
+   if(repeat&&old>.025){
+     p=Math.max(.001,old-Math.min(.07,.025+(count-2)*.015));
+     let retreat=0,last=trackPoint(p);
+     for(let i=1;i<=12;i++){const q=trackPoint(p+(old-p)*i/12);retreat+=Math.hypot(q.x-last.x,q.y-last.y);last=q;}
+     // Never credit progress, change the lap, or preserve flags passed after the new anchor.
+     safe={...safe,p,flags:(safe.flags||[]).map((v,i)=>v&&p>=[.25,.50,.75][i]),
+       elimDistance:Number.isFinite(safe.elimDistance)?Math.max(0,safe.elimDistance-retreat):safe.elimDistance};
+   }
+   c.r23MarketRecovery={at:race.time,lap:safe.laps,round,anchor:old,count};
  }const place=trackPoint(p);
  c.x=place.x;c.y=place.y;c.a=tangent(p);c.p=p;c.lastP=p;
  c.lapsCompleted=safe.laps??c.lapsCompleted;c.flags=(safe.flags||c.flags).slice();

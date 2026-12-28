@@ -22,7 +22,7 @@ test('both game clients resolve player identity and use the exact result order, 
   assert.equal(g.TTRR45Drivers.identity(a,{...r,mode:'online'},[null,{name:'Guest'}]).background,4);assert.equal(g.TTRR45Drivers.identity(a,{...r,mode:'online'},[null,{name:'Invalid',cosmetic:{background:66}}]).background,0);assert.equal(g.TTRR45Drivers.cpu(5).background,5);
   assert.equal(g.TTRR45Drivers.identity(a,{...r,mode:'online'},[null,{name:'Registered',cosmetic:{avatar:12}}]).name,'Registered');
   const src=read(prefix+'js/11a-race-results.js');assert(src.includes('background-color:${window.TTRR45Drivers.backgroundColor(d.background)}'));assert(src.includes('order:sorted'));assert(src.includes('order:finished'));assert(src.includes('window.TTRClassification.freeze(race)'));assert(src.includes('TTRPodiumR13?.active(completedRace)'));
-  const html=read(prefix+'index.html');assert(/js\/r45-results-podium\.js\?v=(?:r13|rc35-r22-polish-v1)/.test(html));assert(html.includes('css/r45-results-podium.css?v=r13'));
+  const html=read(prefix+'index.html');assert(/js\/r45-results-podium\.js\?v=(?:r13|rc35-r22-polish-v1|rc35-r23-polish-v1)/.test(html));assert(/css\/r45-results-podium\.css\?v=(?:r13|rc35-r23-polish-v1)/.test(html));
  }
 });
 test('shared native-width calibration scales Brezza below Scatto and Behemoth above it',()=>{

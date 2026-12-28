@@ -48,10 +48,26 @@ window.TTRGardenPilot=Object.freeze({curbs,gates,create,step,open,collide,tangen
  const curbs=V.SASSI.map((o,index)=>Object.freeze({x:o.x*45,y:o.z*45,a:o.a,side:o.l,length:.55*45,r:.24*45,solid:false,index}));
  const tangent=(b,u)=>{const a=b.point(u-.003),z=b.point(u+.003);return Math.atan2(z.y-a.y,z.x-a.x);};
  const gates=G.shortcuts.map((b,i)=>Object.freeze({id:b.id,trigger:G.phase(i?26.77:3.21),lap:i?2:1,duration:i?2.43:1.46,u:V.RAMI[i].barriera/V.RAMI[i].T.LUNG}));
- function create(r){r.gardenPilot={v21:true,gates:gates.map(g=>({id:g.id,state:'closed',openingAt:null,openedAt:null,duration:g.duration})),curbContacts:0,gateContacts:0};}
+ // R23: the prior fixed boulders are restored at their original route-adjacent
+ // sites, with a small inward/backward correction to clear V2.1 kerbs and entry.
+ // Their 46px diameter is smaller than the old 54px, preserving both lanes' total width.
+ const fixedRocks=Object.freeze(window.TTRGardenTrack.movable.filter(o=>o.gardenObject==='rock').map((o,i)=>{
+  const n=G.main.nearest(o),scale=Math.min(1,70/n.distance),a=G.tangent(n.p),back=i===3?16:0,x=n.x+(o.x-n.x)*scale-back*Math.cos(a),y=n.y+(o.y-n.y)*scale-back*Math.sin(a);
+  return Object.freeze({type:'garden-rock',gardenObject:'rock',r23FixedRock:true,solid:true,movable:false,r:23,x,y,homeX:x,homeY:y,homeA:o.a,a:o.a,variant:i,vx:0,vy:0,spin:0});
+ }));
+ // The fastest current boost is 1.60 x vehicle max. Earlier gates had identical
+ // 447px warning distance despite different 1.46s/2.43s animations. Keep the
+ // approved lap numbers, but provide ~0.6/0.8 seconds of steering lead time.
+ const gatesR23=gates.map((g,i)=>Object.freeze({...g,trigger:G.phase(i?22:.65)}));
+
+ function create(r,props){
+  const revised=r.r23GardenV1===true,activeGates=revised?gatesR23:gates;
+  r.gardenPilot={v21:true,r23GardenV1:revised,gates:activeGates.map(g=>({id:g.id,state:'closed',openingAt:null,openedAt:null,duration:g.duration})),curbContacts:0,gateContacts:0};
+  if(revised&&Array.isArray(props)&&!props.some(o=>o.r23FixedRock))props.push(...fixedRocks.map(o=>({...o})));
+ }
  const open=(r,id)=>!r?.gardenPilot||r.gardenPilot.gates.find(g=>g.id===id)?.state==='open';
  function step(r,SND){if(!r.gardenPilot)return;const lead=Math.max(...r.cars.filter(c=>!c.eliminated).map(c=>(c.lapsCompleted||0)+(c.routeStableP??c.p??0)));
-  r.gardenPilot.gates.forEach((s,i)=>{const g=gates[i];if(s.state==='closed'&&lead>=g.lap+g.trigger){s.state='opening';s.openingAt=r.time;SND?.sfx('environmentWarning');}if(s.state==='opening'&&r.time-s.openingAt>=g.duration-1e-8){s.state='open';s.openedAt=s.openingAt+g.duration;SND?.sfx('impact');}});
+  r.gardenPilot.gates.forEach((s,i)=>{const g=(r.gardenPilot.r23GardenV1?gatesR23:gates)[i];if(s.state==='closed'&&lead>=g.lap+g.trigger){s.state='opening';s.openingAt=r.time;SND?.sfx('environmentWarning');}if(s.state==='opening'&&r.time-s.openingAt>=g.duration-1e-8){s.state='open';s.openedAt=s.openingAt+g.duration;SND?.sfx('impact');}});
   r.regole3d.aperto=r.gardenPilot.gates.every(s=>s.state==='open');}
  function collide(c,r){if(!r.gardenPilot||c.onBridge||c.done||c.eliminated||c.tableFalling>0||c.respawnGrace>0)return;
   const n=G.main.nearest(c),a=G.tangent(n.p),transverse=Math.abs(Math.sin(c.a-a))*Math.abs(c.speed)/45;
@@ -63,7 +79,7 @@ window.TTRGardenPilot=Object.freeze({curbs,gates,create,step,open,collide,tangen
    if(tube){c.jump=c.jumpTotal=.21;c.gardenTubeUntil=r.time+.361;c.gardenTubeJumps=(c.gardenTubeJumps||0)+1;}
   }
  }
- window.TTRGardenPilotV21=Object.freeze({curbs,gates,create,step,open,collide,tangent});
+ window.TTRGardenPilotV21=Object.freeze({curbs,gates,gatesR23,fixedRocks,create,step,open,collide,tangent});
  const legacy={Garden:window.Garden,GardenRules:window.GardenRules,TTRGardenTrack:window.TTRGardenTrack,TTRGardenRules:window.TTRGardenRules,TTRGardenPilot:window.TTRGardenPilot};
  const variant={Garden:G,GardenRules:window.GardenRulesV21,TTRGardenTrack:T,TTRGardenRules:window.TTRGardenRulesV21,TTRGardenPilot:window.TTRGardenPilotV21};
  window.TTRGardenSelectV21=enabled=>Object.assign(window,enabled?variant:legacy);

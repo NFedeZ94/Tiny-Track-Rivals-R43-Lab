@@ -82,7 +82,7 @@ function crea(race, props) {
     return {versione:'extra-pilot-r1',aperto:false,mossa:null,pioggia:null,conti:{strusciate:0,scavalcate:0,fuori:0,bordo:0},pezzi,via:new Array(pezzi.length).fill(-1),celle:griglia(race.trackId+(race.trackId==='sofa-loop'&&race.sofaR19V1===true?':r19':''),pezzi),oggetti:props,colpi:[],cancello:[],porta:[],suoni:[],tonfi:[]};
   }
   if(race.trackId==='giardino-mini-gp'&&window.TTRGardenPilot){
-    const G=window.TTRGardenPilot;G.create(race);const pezzi=G.curbs.map(o=>[o.x,o.y,Math.round(-Math.sin(o.a)*100),Math.round(Math.cos(o.a)*100)]);
+    const G=window.TTRGardenPilot;G.create(race,props);const pezzi=G.curbs.map(o=>[o.x,o.y,Math.round(-Math.sin(o.a)*100),Math.round(Math.cos(o.a)*100)]);
     return {versione:'giardino-r1',aperto:false,mossa:null,pioggia:null,conti:{strusciate:0,scavalcate:0,fuori:0,bordo:0},pezzi,via:new Array(pezzi.length).fill(-1),celle:griglia(race.trackId,pezzi),oggetti:props,colpi:[],cancello:[],porta:[],suoni:[],tonfi:[]};
   }
   if(race.trackId==='garage-grid'&&window.TTRGaragePilot){
@@ -309,10 +309,11 @@ const segna = (c, o, race) => {
  * No position/speed boost, no deleted collider, no recovery/checkpoint changes.
  * Preserve certified career/trial, cups and legacy online physics byte-for-byte. */
 const curbEscapeEnabled = r => !!(r.curbEscapeV1===true && r.fixedCurbsV1 && r.drivingV2 && r.roadReturnV1 && !r.careerV2 && !r.careerScene && !r.proof && !r.tutorial && !r.r28?.cup && ['race','elimination','online'].includes(r.mode));
-function pilotCordoli(c,race,collide){
-  const before=race.regole3d.conti.strusciate;
+function pilotCordoli(c,race,collide,SND){
+  const R=race.regole3d,before=R.conti.strusciate,events=R.colpi.length;
   collide(c,race);
-  if(curbEscapeEnabled(race)&&race.regole3d.conti.strusciate>before)c.curbEscapeAt=race.time;
+  if(curbEscapeEnabled(race)&&R.conti.strusciate>before)c.curbEscapeAt=race.time;
+  if(race.r23CurbPoseV1===true&&R.colpi.length>events&&c===race.player&&race.time-(R.suono??-1)>.11){R.suono=race.time;SND?.sfx(rumore(race.trackId,R.colpi.at(-1).struscia));}
 }
 function curbEscapeStep(c,dt,race) {
   if(!curbEscapeEnabled(race))return;
@@ -385,7 +386,7 @@ function libera(c, dt, race) {
 
 /* I cordoli. `n` guarda verso l'esterno della corsia, quindi il segno di `vn` dice se si esce o si rientra. */
 function cordolo(c, race, SND) {
-  if(race.extraPilot){pilotCordoli(c,race,window.TTRExtraPilot.collide);return;}
+  if(race.extraPilot){pilotCordoli(c,race,window.TTRExtraPilot.collide,SND);return;}
   if(race.gardenPilot){pilotCordoli(c,race,window.TTRGardenPilot.collide);return;}
   if(race.garagePilot){pilotCordoli(c,race,window.TTRGaragePilot.collide);window.TTRGaragePilot.gateCollide(c,race);return;}
   const R = race.regole3d;
