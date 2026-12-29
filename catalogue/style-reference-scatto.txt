@@ -1,0 +1,20 @@
+TINY TRACK RIVALS  /  MODELLINI
+Proposta di direzione artistica da affiancare al kit TTR R3-B
+Il testo seguente è riutilizzabile. Le misure della S1 descrivono una prova, senza modificare le specifiche già approvate.
+
+INCARICO
+Lavora su [nome e revisione] come [nuovo modello / variante / ritocco]. Conserva [tratti identificativi e livrea]. Usa [modello reale o fotografie] per studiare la sagoma. Per una variante, assegna un ID separato e conserva la sorgente. Rispetta gli ingombri concordati per i ritocchi.
+
+DIREZIONE
+Prendi Scatto GT R2 come riferimento principale per le proporzioni da modellino e la leggibilità. Affianca Turbo Van R2 per i veicoli alti. Consulta Metro Cab e Interceptor R2 per la pulizia delle finiture. Usa il modello reale per decidere quali forme rendono riconoscibile la vettura. Adatta il volume di cofano, abitacolo, parafanghi e ruote alla sua categoria.
+
+PRIMO CONTROLLO
+Apri le geometrie di riferimento. Identifica tre tratti che devono sopravvivere in una vista piccola. Costruisci prima le masse, con ruote circolari e vetri ben separati. Mostra internamente il profilo, il tre quarti a 22° e la vista gara a 70° insieme a Scatto, con una sola scala per vista. Controlla il risultato anche a 64 px. Se un'auto sembra lunga e schiacciata, prova prima a ridurre gli sbalzi, alzare il tetto e ricalibrare le ruote sui passaruota. Evita di deformare la vettura intera.
+
+MISURE DI CONFRONTO
+Calcola diametro posteriore diviso lunghezza e altezza totale divisa per lunghezza sulle mesh nello stesso sistema di unità. Confronta i dati con il modello di categoria e osserva anche la silhouette. Scatto GT R2 misura 23,1% e 48,7%. Turbo Van R2 misura 19,5% e 50,6%. La prova Tuono S1 misura 21,9% e 40,9%. Questi esempi consentono di conservare un tetto più basso nelle coupé. Un furgone, una sportiva e una compatta richiedono rapporti diversi.
+
+FINITURA E VERIFICA
+Usa colori pieni, superfici satinate, vetri blu scuro, pneumatici opachi, mozzi leggibili e ottiche semplici. Mantieni i dettagli che aiutano a riconoscere il modello. Evita marchi, numeri e testi decorativi salvo richiesta. Segui il profilo contorni B approvato. Mantieni le proporzioni identiche in garage e in gara e controlla che la livrea si interrompa ai vetri.
+
+Per risparmiare lavoro, correggi le proporzioni prima di produrre le finiture e tutte le pose. Esegui le verifiche di geometria, esportazione e confronto indicate nel kit. Mostra l'originale e la variante a luce, scala e posa uguali, segnala gli scostamenti intenzionali e separa le prove offline dai test in gioco. Lascia intatti il catalogo attivo e la fisica salvo incarico esplicito.

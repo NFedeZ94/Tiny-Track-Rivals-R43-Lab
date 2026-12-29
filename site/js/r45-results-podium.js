@@ -83,7 +83,7 @@ function show({race,order,panel,getRace,members}){
   const item=el('article','ttr-podium-card'+(me?' is-me':'')+(rank<=3?' podium-place-'+rank:''));item.dataset.position=rank;
   if(me)item.setAttribute('aria-current','true');
   item.append(portrait(d,rank,me));const info=el('div','ttr-podium-name');
-  info.append(el('strong','',d.name));if(me)info.append(el('small','ttr-podium-mark',l[3]));info.append(el('span','ttr-podium-position',rank+'°'));item.append(info);
+  const name=el('strong','',d.name);if(d.betaTester&&window.TTRBetaBadge)name.append(window.TTRBetaBadge.node(false));info.append(name);if(me)info.append(el('small','ttr-podium-mark',l[3]));info.append(el('span','ttr-podium-position',rank+'°'));item.append(info);
   return item;
  }
  [2,1,3].forEach(rank=>{if(order[rank-1])pgrid.append(card(order[rank-1],rank));});

@@ -24,18 +24,18 @@
       "previousVisualProportions": {
         "scattoLength": 100,
         "scattoWidth": 90,
-        "length": 91,
-        "width": 83
+        "length": 89,
+        "width": 85
       },
       "visualProportions": {
         "scattoLength": 100,
         "scattoWidth": 90,
-        "length": 95,
-        "width": 83
+        "length": 89,
+        "width": 85
       },
       "visualScaleReview": {
         "status": "accepted_catalogue_target",
-        "source": "2026-12-27 Federico R3 proportions",
+        "source": "2026-12-29 Federico 37 approved visual targets",
         "notRuntimeArt": true
       },
       "historicalVisualProportions": {},
@@ -84,16 +84,21 @@
       },
       "reserveId": "trike3",
       "note": "Exact reviewed 26 R2 GLB; historical originals retained; not playable or preloaded.",
-      "previousVisualProportions": {},
+      "previousVisualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 76,
+        "width": 79
+      },
       "visualProportions": {
         "scattoLength": 100,
         "scattoWidth": 90,
-        "length": 79,
-        "width": 67.9
+        "length": 76,
+        "width": 79
       },
       "visualScaleReview": {
         "status": "accepted_catalogue_target",
-        "source": "2026-12-25 R2 proportions review",
+        "source": "2026-12-29 Federico 37 approved visual targets",
         "notRuntimeArt": true
       },
       "stats": [
@@ -140,15 +145,15 @@
       "visualProportions": {
         "scattoLength": 100,
         "scattoWidth": 90,
-        "length": 98.2711,
-        "width": 98.8739
+        "length": 98,
+        "width": 99
       },
       "reserveId": "rossa",
       "replacesSourceRevision": "R12",
       "note": "R13 front dampers only; same reserve identity and proportions. Existing disabled R10 raster exports not replaced.",
       "visualScaleReview": {
         "status": "accepted_catalogue_target",
-        "source": "2026-12-25 R2 proportions review",
+        "source": "2026-12-29 Federico 37 approved visual targets",
         "notRuntimeArt": true
       },
       "stats": [
@@ -175,6 +180,12 @@
         },
         "runtimeProfile": false,
         "requiresPlaytest": true
+      },
+      "previousVisualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 98,
+        "width": 99
       }
     },
     {
@@ -195,19 +206,19 @@
       "visualProportions": {
         "scattoLength": 100,
         "scattoWidth": 90,
-        "length": 96,
-        "width": 93.3
+        "length": 97,
+        "width": 92
       },
       "note": "No assignment to Legends reward or a gameplay ID.",
       "previousVisualProportions": {
         "scattoLength": 100,
         "scattoWidth": 90,
-        "length": 96.0,
-        "width": 93.3319
+        "length": 97,
+        "width": 92
       },
       "visualScaleReview": {
         "status": "accepted_catalogue_target",
-        "source": "2026-12-25 R2 proportions review",
+        "source": "2026-12-29 Federico 37 approved visual targets",
         "notRuntimeArt": true
       },
       "stats": [
@@ -254,8 +265,8 @@
       "visualProportions": {
         "scattoLength": 100,
         "scattoWidth": 90,
-        "length": 102,
-        "width": 105
+        "length": 98,
+        "width": 101
       },
       "sourceGeometryLPH": [
         3.177999,
@@ -266,12 +277,12 @@
       "previousVisualProportions": {
         "scattoLength": 100,
         "scattoWidth": 90,
-        "length": 106,
-        "width": 109
+        "length": 98,
+        "width": 101
       },
       "visualScaleReview": {
         "status": "accepted_catalogue_target",
-        "source": "2026-12-27 Federico R3 proportions",
+        "source": "2026-12-29 Federico 37 approved visual targets",
         "notRuntimeArt": true
       },
       "historicalVisualProportions": {
@@ -331,12 +342,12 @@
       "previousVisualProportions": {
         "scattoLength": 100,
         "scattoWidth": 90,
-        "length": 134,
-        "width": 132
+        "length": 136,
+        "width": 134
       },
       "visualScaleReview": {
         "status": "accepted_catalogue_target",
-        "source": "2026-12-27 Federico R3 proportions",
+        "source": "2026-12-29 Federico 37 approved visual targets",
         "notRuntimeArt": true
       },
       "historicalVisualProportions": {
@@ -390,18 +401,18 @@
         "scattoLength": 100,
         "scattoWidth": 90,
         "length": 150,
-        "width": 95
+        "width": 106
       },
       "note": "School-bus concept; older Bus Giallo Neo alternative not added as duplicate.",
       "previousVisualProportions": {
         "scattoLength": 100,
         "scattoWidth": 90,
-        "length": 141,
-        "width": 99
+        "length": 150,
+        "width": 106
       },
       "visualScaleReview": {
         "status": "accepted_catalogue_target",
-        "source": "2026-12-27 Federico R3 proportions",
+        "source": "2026-12-29 Federico 37 approved visual targets",
         "notRuntimeArt": true
       },
       "historicalVisualProportions": {
@@ -450,16 +461,21 @@
         "ready": false
       },
       "note": "Retained as the selected hybrid design; not the historical Bugatti alternative.",
-      "previousVisualProportions": {},
+      "previousVisualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 100,
+        "width": 80
+      },
       "visualProportions": {
         "scattoLength": 100,
         "scattoWidth": 90,
         "length": 100,
-        "width": 80.4
+        "width": 80
       },
       "visualScaleReview": {
         "status": "accepted_catalogue_target",
-        "source": "2026-12-25 R2 proportions review",
+        "source": "2026-12-29 Federico 37 approved visual targets",
         "notRuntimeArt": true
       },
       "stats": [
@@ -504,16 +520,21 @@
         "ready": false
       },
       "note": "R3 selected as the sole Furgosole source; older no-surfboard geometry retained by digest. No runtime LOD, active slot, unlock, career or online allocation.",
-      "previousVisualProportions": {},
+      "previousVisualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 103,
+        "width": 92
+      },
       "visualProportions": {
         "scattoLength": 100,
         "scattoWidth": 90,
-        "length": 114,
-        "width": 93
+        "length": 103,
+        "width": 92
       },
       "visualScaleReview": {
         "status": "accepted_catalogue_target",
-        "source": "2026-12-25 R2 proportions review",
+        "source": "2026-12-29 Federico 37 approved visual targets",
         "notRuntimeArt": true
       },
       "historicalSourceModel": "approved/furgosole-senza-tavola.glb",
@@ -570,7 +591,12 @@
         "ready": false
       },
       "note": "Work Nautica R1 source candidate; previous Scialesto R2 remains an archived alternative, not a second gameplay slot. No choice of final revision, water physics or unlocks yet. Preliminary nautical design scores only; no land-calibrated profile.",
-      "previousVisualProportions": {},
+      "previousVisualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 112,
+        "width": 82
+      },
       "visualProportions": {
         "scattoLength": 100,
         "scattoWidth": 90,
@@ -579,7 +605,7 @@
       },
       "visualScaleReview": {
         "status": "catalogue_only_water_review_pending",
-        "source": "2026-12-25 R2 proportions review",
+        "source": "2026-12-29 Federico 37 approved visual targets",
         "notRuntimeArt": true
       },
       "stats": [
@@ -612,7 +638,12 @@
         "ready": false
       },
       "note": "Work Nautica R1 source candidate; previous Cuscino Jet R2 remains an archived alternative, not a second gameplay slot. No choice of final revision, water physics or unlocks yet. Preliminary nautical design scores only; no land-calibrated profile.",
-      "previousVisualProportions": {},
+      "previousVisualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 106,
+        "width": 102
+      },
       "visualProportions": {
         "scattoLength": 100,
         "scattoWidth": 90,
@@ -621,7 +652,7 @@
       },
       "visualScaleReview": {
         "status": "catalogue_only_water_review_pending",
-        "source": "2026-12-25 R2 proportions review",
+        "source": "2026-12-29 Federico 37 approved visual targets",
         "notRuntimeArt": true
       },
       "stats": [
@@ -656,16 +687,21 @@
         "ready": false
       },
       "note": "Visual design liked; length explicitly needs review. No agreed final proportions.",
-      "previousVisualProportions": {},
+      "previousVisualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 106,
+        "width": 97
+      },
       "visualProportions": {
         "scattoLength": 100,
         "scattoWidth": 90,
-        "length": 112,
-        "width": 94
+        "length": 106,
+        "width": 97
       },
       "visualScaleReview": {
         "status": "accepted_catalogue_target",
-        "source": "2026-12-25 R2 proportions review",
+        "source": "2026-12-29 Federico 37 approved visual targets",
         "notRuntimeArt": true
       },
       "stats": [
@@ -716,19 +752,19 @@
       "visualProportions": {
         "scattoLength": 100,
         "scattoWidth": 90,
-        "length": 112,
-        "width": 91
+        "length": 102,
+        "width": 92
       },
       "note": "Visual design retained, final scale to review. Historical width is not Scatto 100 × 90 normalization. No assignment to the Le Mans 66 Legends reward.",
       "previousVisualProportions": {
         "scattoLength": 100,
-        "proposedLength": 110,
-        "historicalWidthRelative": 95.5,
-        "finalScaleApproved": false
+        "scattoWidth": 90,
+        "length": 102,
+        "width": 92
       },
       "visualScaleReview": {
         "status": "accepted_catalogue_target",
-        "source": "2026-12-25 R2 proportions review",
+        "source": "2026-12-29 Federico 37 approved visual targets",
         "notRuntimeArt": true
       },
       "stats": [
@@ -774,16 +810,21 @@
       },
       "reserveId": "bottone",
       "note": "Exact reviewed 26 R2 GLB; historical originals retained; not playable or preloaded.",
-      "previousVisualProportions": {},
+      "previousVisualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 88,
+        "width": 83
+      },
       "visualProportions": {
         "scattoLength": 100,
         "scattoWidth": 90,
-        "length": 93,
-        "width": 82.5
+        "length": 88,
+        "width": 83
       },
       "visualScaleReview": {
         "status": "accepted_catalogue_target",
-        "source": "2026-12-25 R2 proportions review",
+        "source": "2026-12-29 Federico 37 approved visual targets",
         "notRuntimeArt": true
       },
       "stats": [
@@ -829,16 +870,21 @@
       },
       "reserveId": "rovente",
       "note": "Exact reviewed 26 R2 GLB; historical originals retained; not playable or preloaded.",
-      "previousVisualProportions": {},
+      "previousVisualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 104,
+        "width": 96
+      },
       "visualProportions": {
         "scattoLength": 100,
         "scattoWidth": 90,
-        "length": 118.3,
+        "length": 104,
         "width": 96
       },
       "visualScaleReview": {
         "status": "accepted_catalogue_target",
-        "source": "2026-12-25 R2 proportions review",
+        "source": "2026-12-29 Federico 37 approved visual targets",
         "notRuntimeArt": true
       },
       "stats": [
@@ -884,16 +930,21 @@
       },
       "reserveId": "bolla",
       "note": "Exact reviewed 26 R2 GLB; historical originals retained; not playable or preloaded.",
-      "previousVisualProportions": {},
+      "previousVisualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 101,
+        "width": 87
+      },
       "visualProportions": {
         "scattoLength": 100,
         "scattoWidth": 90,
-        "length": 102,
-        "width": 84
+        "length": 101,
+        "width": 87
       },
       "visualScaleReview": {
         "status": "accepted_catalogue_target",
-        "source": "2026-12-25 R2 proportions review",
+        "source": "2026-12-29 Federico 37 approved visual targets",
         "notRuntimeArt": true
       },
       "stats": [
@@ -948,12 +999,12 @@
       "visualProportions": {
         "scattoLength": 100,
         "scattoWidth": 90,
-        "length": 146.5,
-        "width": 84
+        "length": 147,
+        "width": 106
       },
       "visualScaleReview": {
         "status": "accepted_catalogue_target",
-        "source": "2026-12-27 R7 review",
+        "source": "2026-12-29 Federico 37 approved visual targets",
         "notRuntimeArt": true
       },
       "note": "Single two-deck bus source R7; no active slot, unlock, career or online allocation.",
@@ -981,6 +1032,12 @@
         },
         "runtimeProfile": false,
         "requiresPlaytest": true
+      },
+      "previousVisualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 147,
+        "width": 106
       }
     }
   ],

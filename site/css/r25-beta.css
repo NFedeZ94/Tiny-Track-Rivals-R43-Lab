@@ -1,0 +1,18 @@
+/* Compact commemorative badge and optional diagnostic consent; existing theme. */
+.ttr-beta-badge{display:inline-flex!important;align-items:center;gap:4px;vertical-align:middle;white-space:nowrap;max-width:100%;font:800 clamp(9px,2.4vh,13px)/1.1 system-ui,sans-serif;color:#ffdd79;letter-spacing:.025em;flex:none}
+.ttr-beta-badge img{display:block;width:clamp(18px,5.4vh,26px)!important;height:clamp(18px,5.4vh,26px)!important;object-fit:contain!important;background:transparent!important;border:0!important;flex:none}
+.ttr-beta-badge span{overflow:hidden;text-overflow:ellipsis}
+.ttr-beta-pref{display:grid;gap:5px;border:1px solid var(--ttr-ui-border,#685096);padding:8px;background:#33264f;color:#fff4db;min-width:0}
+.ttr-beta-pref .ttr-diagnostic-toggle{display:flex;align-items:center;gap:8px;text-align:left;justify-content:flex-start}
+.ttr-beta-pref small{font-size:clamp(11px,2.75vh,14px)!important;line-height:1.28!important}
+.ttr-beta-pref details summary{cursor:pointer;color:#e5d7ff;font-size:12px}
+.ttr-beta-consent{background:#281c44;border:2px solid #7661ae;color:#fff4e5;box-shadow:0 12px 50px #100a22b0;padding:16px;box-sizing:border-box;width:min(92vw,510px);max-height:calc(100dvh - 24px);overflow:auto;border-radius:12px;font:600 clamp(13px,3.8vh,16px)/1.35 system-ui}
+.ttr-beta-consent::backdrop{background:#0b0b1bd9}
+.ttr-beta-consent h2{color:#ffe28c;font-size:clamp(17px,5vh,23px);text-align:center;margin:0 0 8px}
+.ttr-beta-consent p{margin:0 0 14px}
+.ttr-beta-consent .choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ttr-beta-consent button{appearance:none;min-height:44px;background:#49376f;color:#fff4e5;border:2px solid #8e75bc;box-sizing:border-box;border-radius:6px;padding:8px;font:800 13px/1.2 system-ui;cursor:pointer}
+.ttr-beta-consent button:focus-visible{outline:2px solid #ffe28c;outline-offset:3px}
+.ttr-podium-name strong .ttr-beta-badge,.online-member b .ttr-beta-badge{margin-left:4px;vertical-align:middle}
+
+.ttr-beta-profile-slot:empty{display:none!important}.ttr-beta-profile-slot{display:flex;justify-content:center;align-items:center;margin:2px 0}.ttr-beta-profile-slot .ttr-beta-badge{font-size:clamp(12px,3vh,16px)}

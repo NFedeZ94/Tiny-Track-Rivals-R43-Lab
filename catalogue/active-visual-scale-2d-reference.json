@@ -1,6 +1,6 @@
 {
   "base": "e0bb774357dc2baf8cc7104562942b184e2938d2",
-  "status": "user_approved_visual_only",
+  "status": "superseded_2026_12_29_approved_37_targets",
   "scope": "renderer decode only before bounds and wheel anchors; no change in physics, binary source assets, 2D atlases, or height",
   "reference": {
     "id": "scatto",
@@ -20,7 +20,7 @@
     "Polvere 2D legacy when physicsModern=false has historical unscaled exception; approved target is current modern 2D visual.",
     "No active physics, hitbox, stats, gameplay, 2D, garage, reserve models, or network protocol changes."
   ],
-  "maxIndexError": 0.000005495334974625621,
+  "maxIndexError": 5.495334974625621e-06,
   "maxHeightError": 0,
   "entries": [
     {
@@ -463,5 +463,6 @@
       "heightUnchanged": true,
       "status": "user_approved_visual_only"
     }
-  ]
+  ],
+  "currentReference": "catalogue/visual-proportions-r2.json"
 }

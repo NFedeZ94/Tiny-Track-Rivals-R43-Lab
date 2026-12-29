@@ -21,7 +21,7 @@ function duplicateArtPlan(ids){
 // R10 grid revision: a truly rectangular, compact 2-column staging area.
 // All visible envelopes are rounded up from the existing aligned 3D meshes.
 // School bus entries are catalogue estimates only, not a playable profile or hitbox.
-const GRID_VISUAL=Object.freeze(Object.fromEntries(Object.entries({"scatto":[45,30],"tuono":[53,33],"polvere":[45,36],"turbovan":[55,35],"aero":[53,32],"enduro":[48,32],"brezza":[48,28],"volt":[53,33],"roccia":[54,34],"martello":[56,33],"lampo":[53,29],"titan":[51,33],"hotflash":[45,28],"metrocab":[54,29],"interceptor":[54,28],"retrosprint":[49,27],"apex":[52,32],"tempesta":[49,32],"neon":[54,31],"behemoth":[63,48],"future-campanella":[68,32],"campanella":[68,32]}).map(([id,d])=>[id,Object.freeze(d)])));
+const GRID_VISUAL=Object.freeze(Object.fromEntries(Object.entries({"scatto":[45,30],"tuono":[50,31],"polvere":[45,36],"turbovan":[51,33],"aero":[49,32],"enduro":[49,32],"brezza":[46,31],"volt":[50,33],"roccia":[50,32],"martello":[53,32],"lampo":[47,31],"titan":[47,32],"hotflash":[45,28],"metrocab":[50,32],"interceptor":[53,33],"retrosprint":[46,31],"apex":[48,34],"tempesta":[47,31],"neon":[48,33],"behemoth":[63,48],"future-campanella":[68,36],"campanella":[68,36]}).map(([id,d])=>[id,Object.freeze(d)])));
 function gridCorners(p,length,width){const co=Math.cos(p.a),si=Math.sin(p.a),out=[];for(const f of [-length/2,length/2])for(const w of [-width/2,width/2])out.push({x:p.x+co*f-si*w,y:p.y+si*f+co*w,p:p.p});return out;}
 function separatedGridBoxes(a,b,length,width,padding=8){
  const axes=[a.a,a.a+Math.PI/2,b.a,b.a+Math.PI/2],dx=b.x-a.x,dy=b.y-a.y;

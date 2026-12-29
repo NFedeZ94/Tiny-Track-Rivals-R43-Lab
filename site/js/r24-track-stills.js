@@ -1,14 +1,14 @@
 /* R24 selection-only stills from the actual game stage. One shared URL per track. */
 (()=>{'use strict';
  if(window.TTR_PAGELESS||!document.currentScript?.src)return;
- const base=new URL('../assets/track-previews-r24/',document.currentScript.src);
+ const base=new URL('../assets/track-previews-r25-proportions/',document.currentScript.src);
  const ids=new Set(['colazione-turbo','box-di-biliardo','desk-drift','bagno-sprint','garage-grid','giardino-mini-gp','market-rush','sofa-loop','playroom-panic','laundry-slide','terrazza-veloce','lab-finale']);
  const cache=new Map(),paintToken=new WeakMap();
  function load(id){
   if(cache.has(id))return cache.get(id);
   const item=new Promise(resolve=>{const im=new Image();im.decoding='async';
    im.onload=()=>resolve(im.naturalWidth>0&&im.naturalHeight>0?im:null);im.onerror=()=>resolve(null);
-   const url=new URL(id+'.webp',base);if(id==='box-di-biliardo')url.searchParams.set('v','r24-pool-ink');im.src=url.href;
+   const url=new URL(id+'.webp',base);url.searchParams.set('v','r25-proportions-v2');im.src=url.href;
   });cache.set(id,item);return item;
  }
  function cancel(canvas){if(canvas)paintToken.delete(canvas);}

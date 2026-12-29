@@ -6432,7 +6432,7 @@ let a=Math.cos(i),s=Math.sin(i),o=r(e,t);return n.map(({a:l,b:c})=>{let h=r(e+a*
 a+n[1].a-n[2].a-n[3].a)/2,i=(n[0].b-n[1].b+n[2].b-n[3].b)/2;return{bec:Ce(Math.atan2((e[0]+e[1]-e[2]-e[3])/2,t),-.7,.7),rol:Ce(-Math.atan2((e[0]-e[1]+
 e[2]-e[3])/2,i),-.5,.5)}}function Cm(n,e,t,i,r,a,s,o){let l=Math.cos(r),c=Math.sin(r),h=Math.cos(s),u=Math.sin(s),d=Math.cos(a),p=Math.sin(a),m=0;for(let{
 a:g,b:f}of n){let v=g*h,x=g*u*p+f*d,y=o(e+l*v-c*x,i+c*v+l*x),M=y-(t+g*u*d-f*p);M>m&&y-t<Tm&&(m=M)}return m}var Ql=new Map,Rm=52,zm=[1.12,1.25,1.12,1.5,1.12];/* RC17 visual-only calibration: align active 3D meshes to the accepted new 2D race proportions (Scatto 100 × 90). One-time decode before bounds and wheel anchors; no physics or atlas changes. */
-const TTRVisualScale3D=Object.freeze({"tuono":[0.9648994515539306,1.064203750349846],"polvere":[0.9026061025153428,0.9658487175208321],"turbovan":[0.9763337893296854,0.9680196546593307],"aero":[1.0527925531914892,1.0690282902829027],"enduro":[1.000872905027933,1.0047603024213712],"brezza":[0.9807275192046995,1.0597547380156078],"volt":[0.9694285714285715,1.0730849862925336],"roccia":[0.8271334792122539,0.8780267028739535],"martello":[0.9462427202705243,0.8815579817055178],"lampo":[1.061017773090586,1.0021594948476211],"titan":[0.9367647058823529,1.0442502621461027],"hotflash":[1.0,0.9918802773805433],"metrocab":[1.000347377857463,0.9999318342215914],"interceptor":[1.0029077534153856,1.0000399747246922],"retrosprint":[1.0016455518848446,1.0054740915924147],"apex":[0.9221886793263657,0.941191686404915],"tempesta":[0.9719999999999999,1.1181360311829371],"neon":[0.9984954128440366,1.0715382306273855],"behemoth":[0.9961772371850565,1.0376313276026743]});
+const TTRVisualScale3D=Object.freeze({"scatto":[1.0,1.0],"tuono":[0.9066727605118831,1.0099076406381193],"polvere":[0.904572564612326,0.9650395165039517],"turbovan":[0.8963064295485638,0.911630160213156],"aero":[0.9999201277955273,0.9952135577693805],"enduro":[0.9999095636445852,0.9954475308641976],"brezza":[0.9999760593727555,0.9954663160830245],"volt":[0.9998991935483872,0.9954298964059987],"roccia":[0.7582056892778993,0.8429056347589953],"martello":[0.8923915085478114,0.8459394773941838],"lampo":[0.9455595026642984,1.0899158576051782],"titan":[0.8698529411764706,1.002058332362422],"hotflash":[1.0,0.9904134264751111],"metrocab":[0.9287628865979382,1.111999651552768],"interceptor":[0.9730028676771815,1.1904206768785865],"retrosprint":[0.9999760593727555,0.9952245862884163],"apex":[0.847909682508381,0.9855577327817694],"tempesta":[0.927,1.0943459028598956],"neon":[0.8849541284403669,1.1297740040310476],"behemoth":[0.9961772371850565,1.0376313276026743]});
 function TTRAlignVisualMesh(id,position,normal,smooth){
  const factor=TTRVisualScale3D[id];if(!factor)return;
  const [x,z]=factor,ix=1/x,iz=1/z;
@@ -6443,7 +6443,7 @@ function TTRAlignVisualMesh(id,position,normal,smooth){
  }
 }
 /* Wheel details appended after legacy vertex IDs. Preserve the existing visual contact anchors. */
-const TTRNativeWheelBaseCounts=Object.freeze({"aero":4628,"apex":4286,"behemoth":5922,"brezza":5577,"enduro":4607,"hotflash":4998,"interceptor":4847,"lampo":4618,"martello":5285,"metrocab":4940,"neon":4671,"polvere":6289,"retrosprint":4806,"roccia":4823,"scatto":4478,"tempesta":5347,"titan":5402,"tuono":12386,"turbovan":4920,"volt":4523});
+const TTRNativeWheelBaseCounts=Object.freeze({"aero":39714,"apex":4286,"behemoth":5922,"brezza":17304,"enduro":45901,"hotflash":4998,"interceptor":4847,"lampo":4618,"martello":5285,"metrocab":4940,"neon":4671,"polvere":6289,"retrosprint":21497,"roccia":4823,"scatto":4478,"tempesta":5347,"titan":5402,"tuono":28119,"turbovan":10283,"volt":37135});
 // Apex's high-detail wheel replacement on the mirrored (negative Z) side
 // retained the original winding after mirroring. Front-side culling and the
 // B contour therefore saw the inside of these tyres. Repair only its appended
@@ -6493,7 +6493,7 @@ u.computeBoundingSphere(),u.userData.crudi=h,u.userData.ruote=wm(s.subarray(0,(T
 has(t))return a.get(t);let{crudi:s}=n.userData,o=s.slice();if(!r(o,e,t,i))return n;let l=n.attributes.color.array.slice(),c=new _e,h=new Be;for(let d=0;d<
 o.length/4;d++)s[d*4+3]>200&&Lm(l,d,o,zm[255-s[d*4+3]],c);for(let d of["position","normal","liscia"])h.setAttribute(d,n.attributes[d]);h.setAttribute(
 "color",new lt(l,3)),h.setIndex(n.index);for(let d of n.groups)h.addGroup(d.start,d.count,d.materialIndex);return h.boundingBox=n.boundingBox,h.boundingSphere=
-n.boundingSphere,a.set(t,h),h}function oo(n,e,t=""){if(!Ql.has(n)){let i=fetch(`${e}${n}.bin${t&&"?v="+t}`).then(r=>{if(!r.ok)throw Error(`auto ${n}: ${r.
+n.boundingSphere,a.set(t,h),h}function oo(n,e,t=""){if(!Ql.has(n)){let i=fetch(`${e}${n}.bin${t&&"?v="+t+"-r25-catalogue"}`).then(r=>{if(!r.ok)throw Error(`auto ${n}: ${r.
 status}`);return r.arrayBuffer()}).then(data=>Hx(data,n));i.catch(()=>Ql.delete(n)),Ql.set(n,i)}return Ql.get(n)}var Xx=()=>it(64,64,n=>{let e=n.createRadialGradient(
 32,32,0,32,32,32);e.addColorStop(0,"rgba(255,255,255,1)"),e.addColorStop(.55,"rgba(255,255,255,.85)"),e.addColorStop(1,"rgba(255,255,255,0)"),n.fillStyle=
 e,n.fillRect(0,0,64,64)},{srgb:!1});function Wx(n){n.matAuto??(n.matAuto=[new we({vertexColors:!0,roughness:.38,metalness:.12}),

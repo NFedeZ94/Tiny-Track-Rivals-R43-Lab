@@ -28,7 +28,7 @@
         "width": 90
       },
       "proposalPhysics": null,
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "tuono": {
       "displayName": "Tuono V8",
@@ -47,11 +47,11 @@
         91.90012851110703
       ],
       "proposalVisual": {
-        "length": 116,
-        "width": 98
+        "length": 109,
+        "width": 93
       },
       "proposalPhysics": null,
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "polvere": {
       "displayName": "Polvere X",
@@ -70,11 +70,11 @@
         107.09031760602167
       ],
       "proposalVisual": {
-        "length": 99.78260869565219,
-        "width": 107.08972120553143
+        "length": 100,
+        "width": 107
       },
       "proposalPhysics": null,
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "turbovan": {
       "displayName": "Turbo Van",
@@ -93,11 +93,11 @@
         106.32127776757848
       ],
       "proposalVisual": {
-        "length": 122,
-        "width": 103
+        "length": 112,
+        "width": 97
       },
       "proposalPhysics": null,
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "aero": {
       "displayName": "Aero R",
@@ -116,11 +116,11 @@
         91.05353038369745
       ],
       "proposalVisual": {
-        "length": 116,
+        "length": 107,
         "width": 96
       },
       "proposalPhysics": null,
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "enduro": {
       "displayName": "Enduro SP",
@@ -139,11 +139,11 @@
         94.75858270607675
       ],
       "proposalVisual": {
-        "length": 105,
-        "width": 94.75673927180046
+        "length": 108,
+        "width": 95
       },
       "proposalPhysics": null,
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "brezza": {
       "displayName": "Brezza RS",
@@ -162,11 +162,11 @@
         80.00036717459152
       ],
       "proposalVisual": {
-        "length": 106,
-        "width": 84
+        "length": 102,
+        "width": 92
       },
       "proposalPhysics": null,
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "volt": {
       "displayName": "Volt GX",
@@ -185,11 +185,11 @@
         91.71176794565817
       ],
       "proposalVisual": {
-        "length": 116,
+        "length": 109,
         "width": 98
       },
       "proposalPhysics": null,
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "roccia": {
       "displayName": "Roccia SUV",
@@ -208,11 +208,11 @@
         105.83662933724987
       ],
       "proposalVisual": {
-        "length": 120,
-        "width": 100
+        "length": 110,
+        "width": 96
       },
       "proposalPhysics": null,
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "martello": {
       "displayName": "Martello PX",
@@ -231,11 +231,11 @@
         112.33229300532405
       ],
       "proposalVisual": {
-        "length": 123,
-        "width": 99
+        "length": 116,
+        "width": 95
       },
       "proposalPhysics": null,
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "lampo": {
       "displayName": "Lampo ZX",
@@ -254,11 +254,11 @@
         85.51239214246374
       ],
       "proposalVisual": {
-        "length": 116.699,
-        "width": 85.51195247825339
+        "length": 104,
+        "width": 93
       },
       "proposalPhysics": null,
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "titan": {
       "displayName": "Titan 4X",
@@ -277,11 +277,11 @@
         95.04608041123555
       ],
       "proposalVisual": {
-        "length": 112,
-        "width": 99
+        "length": 104,
+        "width": 95
       },
       "proposalPhysics": null,
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "hotflash": {
       "displayName": "Hot Flash",
@@ -301,10 +301,10 @@
       ],
       "proposalVisual": {
         "length": 100,
-        "width": 83.12292707458964
+        "width": 83
       },
       "proposalPhysics": null,
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "metrocab": {
       "displayName": "Metro Cab",
@@ -323,11 +323,11 @@
         84.52762988801176
       ],
       "proposalVisual": {
-        "length": 118.4782608695652,
-        "width": 84.5266383722147
+        "length": 110,
+        "width": 94
       },
       "proposalPhysics": null,
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "interceptor": {
       "displayName": "Interceptor",
@@ -346,11 +346,11 @@
         81.4874242702405
       ],
       "proposalVisual": {
-        "length": 119.56521739130434,
-        "width": 81.48705699790929
+        "length": 116,
+        "width": 97
       },
       "proposalPhysics": null,
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "retrosprint": {
       "displayName": "Retro Sprint",
@@ -369,11 +369,11 @@
         78.50009179364787
       ],
       "proposalVisual": {
-        "length": 108.16304347826087,
-        "width": 78.49805831415892
+        "length": 102,
+        "width": 93
       },
       "proposalPhysics": null,
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "apex": {
       "displayName": "Apex 1",
@@ -392,11 +392,11 @@
         98.45170552597762
       ],
       "proposalVisual": {
-        "length": 114.19826112,
-        "width": 95.49838178919974
+        "length": 105,
+        "width": 100
       },
       "proposalPhysics": null,
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "tempesta": {
       "displayName": "Tempesta RX",
@@ -415,11 +415,11 @@
         85.06957958509271
       ],
       "proposalVisual": {
-        "length": 108,
-        "width": 94
+        "length": 103,
+        "width": 92
       },
       "proposalPhysics": null,
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "neon": {
       "displayName": "Neon EV",
@@ -438,11 +438,11 @@
         86.28896640352488
       ],
       "proposalVisual": {
-        "length": 119.6,
-        "width": 92
+        "length": 106,
+        "width": 97
       },
       "proposalPhysics": null,
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "behemoth": {
       "displayName": "Mini Behemoth",
@@ -461,11 +461,11 @@
         144.0109050853681
       ],
       "proposalVisual": {
-        "length": 132,
-        "width": 136
+        "length": 140,
+        "width": 144
       },
       "proposalPhysics": null,
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "bottone": {
       "displayName": "Tascorri",
@@ -478,8 +478,8 @@
       "current3D": null,
       "currentPhysicsFootprintCalibrated": null,
       "proposalVisual": {
-        "length": 93,
-        "width": 82.5
+        "length": 88,
+        "width": 83
       },
       "proposalPhysics": {
         "designStats": {
@@ -501,7 +501,7 @@
           "brakeFactor": 1.003
         }
       },
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "rovente": {
       "displayName": "Vampa VX",
@@ -514,7 +514,7 @@
       "current3D": null,
       "currentPhysicsFootprintCalibrated": null,
       "proposalVisual": {
-        "length": 118.3,
+        "length": 104,
         "width": 96
       },
       "proposalPhysics": {
@@ -537,7 +537,7 @@
           "brakeFactor": 0.973
         }
       },
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "bolla": {
       "displayName": "Guscio 63",
@@ -550,8 +550,8 @@
       "current3D": null,
       "currentPhysicsFootprintCalibrated": null,
       "proposalVisual": {
-        "length": 102,
-        "width": 84
+        "length": 101,
+        "width": 87
       },
       "proposalPhysics": {
         "designStats": {
@@ -573,7 +573,7 @@
           "brakeFactor": 1.0030000000000001
         }
       },
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "trike3": {
       "displayName": "Scalcia 3",
@@ -586,8 +586,8 @@
       "current3D": null,
       "currentPhysicsFootprintCalibrated": null,
       "proposalVisual": {
-        "length": 79,
-        "width": 67.9
+        "length": 76,
+        "width": 79
       },
       "proposalPhysics": {
         "designStats": {
@@ -609,7 +609,7 @@
           "brakeFactor": 0.988
         }
       },
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "scheggia": {
       "displayName": "Pugno R",
@@ -622,8 +622,8 @@
       "current3D": null,
       "currentPhysicsFootprintCalibrated": null,
       "proposalVisual": {
-        "length": 95,
-        "width": 83
+        "length": 89,
+        "width": 85
       },
       "proposalPhysics": {
         "designStats": {
@@ -645,7 +645,7 @@
           "brakeFactor": 1.006
         }
       },
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "rossa": {
       "displayName": "Rasante 10",
@@ -658,8 +658,8 @@
       "current3D": null,
       "currentPhysicsFootprintCalibrated": null,
       "proposalVisual": {
-        "length": 98.2711,
-        "width": 98.8739
+        "length": 98,
+        "width": 99
       },
       "proposalPhysics": {
         "designStats": {
@@ -681,7 +681,7 @@
           "brakeFactor": 0.994
         }
       },
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "future-cuneo-r": {
       "displayName": "Cuneo R",
@@ -691,8 +691,8 @@
       "current3D": null,
       "currentPhysicsFootprintCalibrated": null,
       "proposalVisual": {
-        "length": 96,
-        "width": 93.3
+        "length": 97,
+        "width": 92
       },
       "proposalPhysics": {
         "designStats": {
@@ -714,7 +714,7 @@
           "brakeFactor": 0.988
         }
       },
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "future-fiamma-x": {
       "displayName": "Fiamma X",
@@ -724,8 +724,8 @@
       "current3D": null,
       "currentPhysicsFootprintCalibrated": null,
       "proposalVisual": {
-        "length": 102,
-        "width": 105
+        "length": 98,
+        "width": 101
       },
       "proposalPhysics": {
         "designStats": {
@@ -762,7 +762,7 @@
         "width": 117.3127
       },
       "note": "Earlier Dot R9 and draft 100×98.5996 superseded by exact Work source selected by owner; dimensions and draft stats still not approved or active.",
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "future-cava-max": {
       "displayName": "Cava Max",
@@ -795,7 +795,7 @@
           "brakeFactor": 0.979
         }
       },
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "future-campanella": {
       "displayName": "Campanella",
@@ -806,7 +806,7 @@
       "currentPhysicsFootprintCalibrated": null,
       "proposalVisual": {
         "length": 150,
-        "width": 95
+        "width": 106
       },
       "proposalPhysics": {
         "designStats": {
@@ -828,7 +828,7 @@
           "brakeFactor": 0.964
         }
       },
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "future-azzurra-neo": {
       "displayName": "Azzurra Neo",
@@ -839,7 +839,7 @@
       "currentPhysicsFootprintCalibrated": null,
       "proposalVisual": {
         "length": 100,
-        "width": 80.4
+        "width": 80
       },
       "proposalPhysics": {
         "designStats": {
@@ -861,7 +861,7 @@
           "brakeFactor": 0.994
         }
       },
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "future-furgosole": {
       "displayName": "Furgosole",
@@ -871,8 +871,8 @@
       "current3D": null,
       "currentPhysicsFootprintCalibrated": null,
       "proposalVisual": {
-        "length": 114,
-        "width": 93
+        "length": 103,
+        "width": 92
       },
       "proposalPhysics": {
         "designStats": {
@@ -894,7 +894,7 @@
           "brakeFactor": 1.006
         }
       },
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "future-squalo-gt": {
       "displayName": "Squalo GT",
@@ -921,7 +921,7 @@
         "note": "Conceptual handling ratings only; nautical physics not implemented."
       },
       "physicsDomain": "water_only_unimplemented",
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "future-vortice-hx": {
       "displayName": "Vortice HX",
@@ -948,7 +948,7 @@
         "note": "Conceptual handling ratings only; nautical physics not implemented."
       },
       "physicsDomain": "water_only_unimplemented",
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "future-ellisse16": {
       "displayName": "Ellisse 16",
@@ -958,8 +958,8 @@
       "current3D": null,
       "currentPhysicsFootprintCalibrated": null,
       "proposalVisual": {
-        "length": 112,
-        "width": 94
+        "length": 106,
+        "width": 97
       },
       "proposalPhysics": {
         "designStats": {
@@ -981,7 +981,7 @@
           "brakeFactor": 0.979
         }
       },
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "future-arco40": {
       "displayName": "Arco 40 · Perla",
@@ -991,8 +991,8 @@
       "current3D": null,
       "currentPhysicsFootprintCalibrated": null,
       "proposalVisual": {
-        "length": 112,
-        "width": 91
+        "length": 102,
+        "width": 92
       },
       "proposalPhysics": {
         "designStats": {
@@ -1014,7 +1014,7 @@
           "brakeFactor": 0.988
         }
       },
-      "visualReview": "rc17_size_candidate"
+      "visualReview": "2026-12-29-approved-target"
     },
     "future-doppio-rosso": {
       "displayName": "Doppio Rosso",
@@ -1024,8 +1024,8 @@
       "current3D": null,
       "currentPhysicsFootprintCalibrated": null,
       "proposalVisual": {
-        "length": 146.5,
-        "width": 84
+        "length": 147,
+        "width": 106
       },
       "proposalPhysics": {
         "designStats": {
@@ -1047,7 +1047,7 @@
           "brakeFactor": 0.943
         }
       },
-      "visualReview": "rc35_catalogue_source_r7"
+      "visualReview": "2026-12-29-approved-target"
     }
   },
   "visualReviewNote": "Current catalogue targets synced to accepted 2026-12-27 source review for 17 dormant candidates only; no active roster or simulation changes."

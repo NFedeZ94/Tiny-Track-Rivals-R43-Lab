@@ -21,7 +21,7 @@ function duplicateArtPlan(ids){
 // R10 grid revision: a truly rectangular, compact 2-column staging area.
 // All visible envelopes are rounded up from the existing aligned 3D meshes.
 // School bus entries are catalogue estimates only, not a playable profile or hitbox.
-const GRID_VISUAL=Object.freeze(Object.fromEntries(Object.entries({"scatto":[45,30],"tuono":[53,33],"polvere":[45,36],"turbovan":[55,35],"aero":[53,32],"enduro":[48,32],"brezza":[48,28],"volt":[53,33],"roccia":[54,34],"martello":[56,33],"lampo":[53,29],"titan":[51,33],"hotflash":[45,28],"metrocab":[54,29],"interceptor":[54,28],"retrosprint":[49,27],"apex":[52,32],"tempesta":[49,32],"neon":[54,31],"behemoth":[63,48],"future-campanella":[68,32],"campanella":[68,32]}).map(([id,d])=>[id,Object.freeze(d)])));
+const GRID_VISUAL=Object.freeze(Object.fromEntries(Object.entries({"scatto":[45,30],"tuono":[50,31],"polvere":[45,36],"turbovan":[51,33],"aero":[49,32],"enduro":[49,32],"brezza":[46,31],"volt":[50,33],"roccia":[50,32],"martello":[53,32],"lampo":[47,31],"titan":[47,32],"hotflash":[45,28],"metrocab":[50,32],"interceptor":[53,33],"retrosprint":[46,31],"apex":[48,34],"tempesta":[47,31],"neon":[48,33],"behemoth":[63,48],"future-campanella":[68,36],"campanella":[68,36]}).map(([id,d])=>[id,Object.freeze(d)])));
 function gridCorners(p,length,width){const co=Math.cos(p.a),si=Math.sin(p.a),out=[];for(const f of [-length/2,length/2])for(const w of [-width/2,width/2])out.push({x:p.x+co*f-si*w,y:p.y+si*f+co*w,p:p.p});return out;}
 function separatedGridBoxes(a,b,length,width,padding=8){
  const axes=[a.a,a.a+Math.PI/2,b.a,b.a+Math.PI/2],dx=b.x-a.x,dy=b.y-a.y;
@@ -250,14 +250,14 @@ const duplicateColourSchemes={
 
 const duplicateColourOffsets={scatto:0,tuono:1,polvere:1,lampo:2};
 
-function createCar(index,p,t=0,slot=index){const base=profiles[((p%profiles.length)+profiles.length)%profiles.length],pr=ttrCalibratedProfile(base,true,getRace()?.balanceV1===true),pos=trackPoint(t),a=tangent(t);const n={x:-Math.sin(a),y:Math.cos(a)};let lane=slot%2===0?-29:29;
- return {id:index,gridSlot:slot,profile:pr,color:index===0?pr.color:pr.color,x:pos.x+n.x*lane,y:pos.y+n.y*lane,a,speed:0,steer:0,physicsModern:true,...window.TTRCore.vehicleFootprint(pr,window.TTRCameraLab?.offline===true,true),boost:0,slip:0,jump:0,jumpTotal:.72,jumpCd:0,rampEntryVisual:false,claw:0,clawTarget:null,item:null,lapsCompleted:0,lastP:t,p:t,flags:[false,false,false],done:false,finishTime:null,lastCheckpoint:0,stuckTime:0,hitVX:0,hitVY:0,reverseRecovery:0,knifeCd:0,offtrack:false,offtrackSeconds:0,mode:'race',mugApexPassed:false,wheelPhase:0,hitYaw:0,impactGrace:0,variantAccent:null,variantLabel:'',variantSprite:null,auditP:mod(t,1),auditTravel:0,auditCleanTime:0,auditBridge:false,auditOutsideTime:0,oilSpin:0,oilSpinDir:1,routeStableP:mod(t,1),routePinch:null,routeResolvedNear:null};
+function createCar(index,p,t=0,slot=index){const base=profiles[((p%profiles.length)+profiles.length)%profiles.length],r=getRace(),modernPhysics=r?.mode!=='online'||r?.nativePhysicsV1===true,pr=ttrCalibratedProfile(base,modernPhysics,r?.balanceV1===true),pos=trackPoint(t),a=tangent(t);const n={x:-Math.sin(a),y:Math.cos(a)};let lane=slot%2===0?-29:29;
+ return {id:index,gridSlot:slot,profile:pr,color:index===0?pr.color:pr.color,x:pos.x+n.x*lane,y:pos.y+n.y*lane,a,speed:0,steer:0,physicsModern:modernPhysics,...window.TTRCore.vehicleFootprint(pr,window.TTRCameraLab?.offline===true,modernPhysics),boost:0,slip:0,jump:0,jumpTotal:.72,jumpCd:0,rampEntryVisual:false,claw:0,clawTarget:null,item:null,lapsCompleted:0,lastP:t,p:t,flags:[false,false,false],done:false,finishTime:null,lastCheckpoint:0,stuckTime:0,hitVX:0,hitVY:0,reverseRecovery:0,knifeCd:0,offtrack:false,offtrackSeconds:0,mode:'race',mugApexPassed:false,wheelPhase:0,hitYaw:0,impactGrace:0,variantAccent:null,variantLabel:'',variantSprite:null,auditP:mod(t,1),auditTravel:0,auditCleanTime:0,auditBridge:false,auditOutsideTime:0,oilSpin:0,oilSpinDir:1,routeStableP:mod(t,1),routePinch:null,routeResolvedNear:null};
 }
 
 function assignDuplicateAccents(){
  const race=getRace();if(!race?.cars)return;
  const cars=[...race.cars].sort((a,b)=>a.id-b.id);
- const keys=race.mode==='online'?duplicateArtPlan(cars.map(c=>c.profile.id)):cars.map(c=>c.profile.id);
+ const keys=(race.mode==='online'||race.careerV2?.forcedCar)?duplicateArtPlan(cars.map(c=>c.profile.id)):cars.map(c=>c.profile.id);
  for(let i=0;i<cars.length;i++){const c=cars[i],id=c.profile.id,requested=keys[i],key=/_color[4-7]$/.test(requested)&&!(race.palco3d&&window.TTRResultVisuals?.paintColor(requested))&&!window.TTRArt70?.peek(requested)?requested.replace(/_color([4-7])$/,(_,n)=>Number(n)===4?'':'_color'+(Number(n)-4)):requested,match=key.match(/_color([1-7])$/);c.variantSprite=match?key:null;c.variantAccent=match?(window.TTRResultVisuals?.paintColor(key)||window.TTRArt70?.paintColor(key)||duplicateColourSchemes[id]?.[Number(match[1])-1]||null):null;c.variantLabel='';}
 }
  return Object.freeze({createCar,assignDuplicateAccents});

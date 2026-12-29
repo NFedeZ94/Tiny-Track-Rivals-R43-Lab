@@ -53,7 +53,9 @@ function imageFor(id){
      const size=window.TTRVehiclePreviewScale?.(id,out.width,out.height,'collection')??Math.min(out.width*.73*relative/bw,out.height*.80*relative/bh,out.width*.88/bw,out.height*.89/bh);
      const dw=bw*size,dh=bh*size;
      // Preserve the source proportions; centre the opaque 3D model on a uniform canvas.
-     g.drawImage(sample,minX,minY,bw,bh,(out.width-dw)/2,(out.height-dh)/2,dw,dh);
+     const factor=window.TTRSizing?.factors(id)?.[0]||1;
+     const draw=()=>g.drawImage(sample,minX,minY,bw,bh,(out.width-dw/factor)/2,(out.height-dh/factor)/2,dw/factor,dh/factor);
+     if(window.TTRSizing)window.TTRSizing.showroom(g,id,0,192,out.width/2,out.height/2,draw);else draw();
      const url=out.toDataURL('image/png');rosterImageCache.set(id,url);return url;
    }catch(err){console.warn('Roster preview fallback:',id,err);}
  }

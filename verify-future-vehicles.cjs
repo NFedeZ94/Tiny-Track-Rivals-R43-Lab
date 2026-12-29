@@ -62,7 +62,7 @@ test('future catalogue: disabled source models, valid GLBs and exact digests',()
   assert.equal(rasante.length,1);assert.equal(rasante[0].revision,'R13 · Ametista');
   assert.equal(rasante[0].model,'approved/rossa-r13.glb');
   assert.equal(manifest.sha256[rasante[0].model],'fd7630404c3038724588e246d5e890e4f0545e2f51a77cfdb29c61d41b2c4198');
-  assert.deepEqual(rasante[0].visualProportions,{scattoLength:100,scattoWidth:90,length:98.2711,width:98.8739});
+  assert.deepEqual(rasante[0].visualProportions,{scattoLength:100,scattoWidth:90,length:98,width:99});
   assert.equal(fs.existsSync(path.join(dir,'approved/rossa-r12.glb')),false);
   const furgosole=manifest.vehicles.find(v=>v.id==='future-furgosole'),bus=manifest.vehicles.find(v=>v.id==='future-doppio-rosso');
   assert.equal(furgosole.model,'approved/furgosole-r3.glb');assert.equal(furgosole.revision,'R3 · Samba 21 vetri');assert.equal(manifest.sha256[furgosole.model],'4002524d1992ccef5a233f25918e67dc74c7d14c4d80a7cf93b226cf013ab8d6');

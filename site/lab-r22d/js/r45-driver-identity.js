@@ -10,7 +10,7 @@ function identity(car,race,members){
  const id=index(car?.id),me=car===race?.player||id===race?.player?.id;
  let profile=null;try{if(me)profile=root.TTRR29Core?.load(root.localStorage);}catch{}
  if(race?.mode==='online'){
-  const m=members?.[id];if(m)return {name:String(m.name||root.TTRR45Text?.t('Pilota')||'Pilota').slice(0,40),avatar:Number.isInteger(m.cosmetic?.avatar)?m.cosmetic.avatar:profile?.avatar??0,background:backgroundIndex(m.cosmetic?.background??profile?.background),cpu:m.connected===false};
+  const m=members?.[id];if(m)return {name:String(m.name||root.TTRR45Text?.t('Pilota')||'Pilota').slice(0,40),avatar:Number.isInteger(m.cosmetic?.avatar)?m.cosmetic.avatar:profile?.avatar??0,background:backgroundIndex(m.cosmetic?.background??profile?.background),cpu:m.connected===false,...(m.connected!==false&&m.cosmetic?.betaTester===true?{betaTester:true}:{})};
   if(!me)return cpu(id);
  }
  if(!me)return cpu(id);
