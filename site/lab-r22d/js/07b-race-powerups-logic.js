@@ -7,7 +7,7 @@
 const CLAW_VISUAL_SECONDS=.52;
 function clawVisualRecord(race,c,target,hit){
  if(!race?.clawChargesV1)return;
- const now=Number(race.time)||0,range=race.clawRangeV2?280:race.powerBalanceV1?184:162;
+ const now=Number(race.time)||0,range=race.clawRangeV2?260:race.powerBalanceV1?184:162;
  const shots=(c.clawShots||[]).filter(s=>s[0]+CLAW_VISUAL_SECONDS>now-1e-8);
  const last=shots.at(-1),start=Math.max(now,last?last[0]+CLAW_VISUAL_SECONDS:now);
  const d=target?Math.hypot(target.x-c.x,target.y-c.y)-(target.length||42)*.42:range-9;
@@ -57,7 +57,7 @@ function shieldReset(race,c){if(race?.clawChargesV1)c.clawShots=[];if(race?.shie
 function shieldThreat(c,race,level){
  if(!race.shieldV1||c.shield>0||c.done||c.eliminated||c.jump>0||c.tableFalling>0||c.boxTransit>0||c.bridgeFalling>0||c.oilSpin>0)return false;
  const fx=Math.cos(c.a),fy=Math.sin(c.a);
- const incoming=race.cars.some(a=>a!==c&&!a.done&&!a.eliminated&&!a.boxTransit&&!!a.onBridge===!!c.onBridge&&(a.claw>0&&a.clawTarget===c||a.item==='claw'&&Math.hypot(a.x-c.x,a.y-c.y)<(race.clawRangeV2?280:184)&&((c.x-a.x)*Math.cos(a.a)+(c.y-a.y)*Math.sin(a.a))>0&&Math.abs((c.x-a.x)*Math.sin(a.a)-(c.y-a.y)*Math.cos(a.a))<60));
+ const incoming=race.cars.some(a=>a!==c&&!a.done&&!a.eliminated&&!a.boxTransit&&!!a.onBridge===!!c.onBridge&&(a.claw>0&&a.clawTarget===c||a.item==='claw'&&Math.hypot(a.x-c.x,a.y-c.y)<(race.clawRangeV2?260:184)&&((c.x-a.x)*Math.cos(a.a)+(c.y-a.y)*Math.sin(a.a))>0&&Math.abs((c.x-a.x)*Math.sin(a.a)-(c.y-a.y)*Math.cos(a.a))<60));
  const oil=race.oils.some(o=>o.owner!==c.id&&(o.t??1)>0&&Math.hypot(o.x-c.x,o.y-c.y)<Math.max(65,(c.speed||0)*[.25,.4,.55][level])&&(o.x-c.x)*fx+(o.y-c.y)*fy>0&&Math.abs(-(o.x-c.x)*fy+(o.y-c.y)*fx)<48);
  return (incoming||oil)&&Math.random()<[.40,.75,.95][level];
 }
@@ -82,7 +82,7 @@ if(!c||!c.item||c.done)return;if(c.item==='shield'&&(!race.shieldV1||c.shield>1e
  if(type==='oil'){let x=c.x-Math.cos(c.a)*56,y=c.y-Math.sin(c.a)*56;race.oils.push({x,y,t:9,r:34,owner:c.id,phase:Math.random()*6.28});if(c===race.player)SND.sfx('oil');}
  if(type==='claw'){
    const audit=race.regole3d&&onlineSession?.host&&onlineSession?.members[c.id]?{}:null;
-   const target=clawTarget(c,race.cars,props,race.clawRangeV2?280:race.powerBalanceV1?184:162,.30,audit);
+   const target=clawTarget(c,race.cars,props,race.clawRangeV2?260:race.powerBalanceV1?184:162,.30,audit);
    if(target&&window.TTRRacePowerups.shieldBlock(race,target,SND)){clawVisualRecord(race,c,target,false);c.claw=0;c.clawTarget=null;if(c===race.player)SND.sfx('clawFail');return {clawEngaged:false,shieldBlocked:true,...(race.clawChargesV1?{clawUsed:true,clawCharges:c.clawCharges||0}:{}),...(audit?{clawCheck:audit}:{})};}
    clawVisualRecord(race,c,target,!!target);
    if(target){c.claw=race.clawPassV1?2.4:1.28;c.clawPassSide=0;c.clawTarget=target;c.clawStartDist=distance(c,target);if(c===race.player)SND.sfx('claw');}

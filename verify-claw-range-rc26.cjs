@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),A=require('node:assert/strict'),vm=require('node:vm');
-for(const [file,track] of [['engine.cjs','market-rush'],['r45-palco-engine.cjs','colazione-turbo']])test('RC26 actual engine range and release '+file,()=>{
+for(const [file,track] of [['engine.cjs','market-rush'],['r45-palco-engine.cjs','colazione-turbo'],['r45-bagno-r11-online-lab.cjs','colazione-turbo']])test('RC26 actual engine range and release '+file,()=>{
  const E=require('./race/'+file),scripts=E.loadScripts();
  const wrap=new vm.Script(`if(window.TTRRacePowerups&&!globalThis.__clawWrapped){globalThis.__clawWrapped=true;let orig=window.TTRRacePowerups;window.TTRRacePowerups={...orig,create(d){globalThis.__clawFixture=d;return orig.create(d)}}}`);
  const all=scripts.flatMap(s=>[s,wrap]);all.push(new vm.Script(`{
@@ -21,15 +21,16 @@ for(const [file,track] of [['engine.cjs','market-rush'],['r45-palco-engine.cjs',
  return orig.item(slot,'claw');
  }};}`));
  const make=E.makeFactory(all);
- for(const [power,extended,event,limit] of [[false,false,false,162],[true,false,false,184],[true,true,false,280],[true,true,true,162]]){
- const sim=make({track,capacity:2,members:[{slot:0,car:0},{slot:1,car:0}],gridSlots:[0,1],powerBalanceV1:power,clawRangeV2:extended,clawSurfaceV1:true,...(event?{event:{forcedCar:0,pure:false}}:{})});sim.loaded();sim.step(420);
+ for(const [power,extended,event,limit] of [[false,false,false,162],[true,false,false,184],[true,true,false,260],[true,true,true,162]]){
+ if(file==='r45-bagno-r11-online-lab.cjs'&&event)continue;
+ const sim=make({track,...(file==='r45-bagno-r11-online-lab.cjs'?{r18Private:true,balanceV1:true}:{}),capacity:2,members:[{slot:0,car:0},{slot:1,car:0}],gridSlots:[0,1],powerBalanceV1:power,clawRangeV2:extended,clawSurfaceV1:true,...(event?{event:{forcedCar:0,pure:false}}:{})});sim.loaded();sim.step(420);
  for(const [distance,want] of [[limit,true],[limit+.01,false],[limit-1,true]]){
   const ack=sim.item(0,'claw:'+distance);A.equal(ack.reason,want?'used':'no_target',file+' '+limit+' '+distance);A.equal(sim.state().cars[0].cl,want?1.28:0);
  }
  if(extended&&!event){
-  for(const cond of ['angle','behind','blocked','air','fall','transit','done'])A.equal(sim.item(0,'claw:270:'+cond).reason,'no_target',cond);
-  const a=sim.item(0,'release:281');A.equal(a.active,true,file+' release 281 '+JSON.stringify(a));A(a.delta>0);
-  A.equal(sim.item(0,'release:283').active,false,file+' release 283');
+  for(const cond of ['angle','behind','blocked','air','fall','transit','done'])A.equal(sim.item(0,'claw:250:'+cond).reason,'no_target',cond);
+  const a=sim.item(0,'release:261');A.equal(a.active,true,file+' release 261 '+JSON.stringify(a));A(a.delta>0);
+  A.equal(sim.item(0,'release:263').active,false,file+' release 263');
  }
  }
 });
@@ -73,13 +74,13 @@ test('both browser clients use exact same acquisition policy for CPU and human',
  for(const prefix of ['site/js/','site/lab-r22d/js/']){
   const page=vm.createContext({window:{},Math:Object.create(Math)});page.Math.random=()=>0;
   for(const name of ['07b-race-powerups-logic.js','09a-race-cpu-logic.js'])vm.runInContext(fs.readFileSync(prefix+name,'utf8'),page);
-  const a={id:0,x:0,y:0,a:0,item:'claw',profile:{}},b={id:1,x:270,y:0,a:Math.PI,item:'claw',profile:{}};
+  const a={id:0,x:0,y:0,a:0,item:'claw',profile:{}},b={id:1,x:250,y:0,a:Math.PI,item:'claw',profile:{}};
   const r={mode:'race',player:a,cars:[a,b],powerBalanceV1:true,clawRangeV2:true,time:5,aiFactor:1};
   const distances=[];let cpuUsed=0;
-  const deps={getRace:()=>r,getOnlineSession:()=>null,distance:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),props:[],clawTarget:(c,cars,props,range)=>{distances.push(range);return range>=270?(c===a?b:a):null;},SND:{sfx(){}},useItem:()=>cpuUsed++};
+  const deps={getRace:()=>r,getOnlineSession:()=>null,distance:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),props:[],clawTarget:(c,cars,props,range)=>{distances.push(range);return range>=250?(c===a?b:a):null;},SND:{sfx(){}},useItem:()=>cpuUsed++};
   page.window.TTRRacePowerups.create(deps).useItem(a);
   page.window.TTRRaceCPU.create(deps).useTacticalPowerup(b);
-  A.equal(a.clawTarget,b);A.equal(cpuUsed,1);A.deepEqual(distances,[280,280]);
+  A.equal(a.clawTarget,b);A.equal(cpuUsed,1);A.deepEqual(distances,[260,260]);
   r.clawRangeV2=false;r.time+=2;a.item='claw';a.clawTarget=null;b.aiItemCheckAt=0;distances.length=0;
   page.window.TTRRacePowerups.create(deps).useItem(a);
   page.window.TTRRaceCPU.create(deps).useTacticalPowerup(b);

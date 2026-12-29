@@ -2080,7 +2080,7 @@ function update(dt,refreshHud=true){clock+=dt;if(!race)return;if(race.mode==='on
    const front=t?Math.abs(angleDiff(Math.atan2(t.y-c.y,t.x-c.x),c.a)):99;
    const obstructed=t?props.some(o=>o.solid&&K.segmentCircle(c,t,o,(o.r||18)+2)):true;
    const rampBlocked=!!t&&!clawLayerCompatible(c,t);
-   if(!t||t.done||t.boxTransit>0||d>(race.clawRangeV2?282:race.powerBalanceV1?186:164)||(!race.clawPassV1&&front>.65)||obstructed||c.jump>0||t.jump>0||rampBlocked){
+   if(!t||t.done||t.boxTransit>0||d>(race.clawRangeV2?262:race.powerBalanceV1?186:164)||(!race.clawPassV1&&front>.65)||obstructed||c.jump>0||t.jump>0||rampBlocked){
      if(rampBlocked){const log=race.bridgeEvents??=[];if(log.length<256)log.push({kind:'claw-release-ramp',car:c.id,target:t.id,t:+race.time.toFixed(3),x:c.x,y:c.y,p:c.p,track:circuitId});else race.bridgeEventsDropped=(race.bridgeEventsDropped||0)+1;}
      c.claw=0;c.clawTarget=null;
    }

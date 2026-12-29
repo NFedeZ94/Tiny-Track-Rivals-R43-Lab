@@ -165,6 +165,11 @@ function edited(file){
  const name=path.basename(file),p=patcher(name,quicker(name,read(file,'rc33')));
  for(const [a,b] of EDITS[name]||[])p.change(a,b);
  let text=p.text();
+ // R25 ordinary races: preserve certified source bytes, adapt only live gameplay.
+ if(['06-game-legacy.js','07b-race-powerups-logic.js','09a-race-cpu-logic.js'].includes(name)){
+  const earlier=text; text=text.replaceAll('clawRangeV2?280','clawRangeV2?260').replaceAll('clawRangeV2?282','clawRangeV2?262');
+  if(earlier===text)throw Error('Missing R25 claw range adapter: '+name);
+ }
  if(name===CORE){text=require('./r45-breakfast-pickups-adapter.cjs').adapt(text);const at=text.split(START);if(at.length!==2)throw Error('Palco adapter: the core does not end as expected');text=at[0]+HOST+'})();';}
  return new vm.Script(text,{filename:file});
 }

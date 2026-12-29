@@ -39,7 +39,7 @@ for(const file of ['engine.cjs','r45-palco-engine.cjs'])test(file+' three real s
  sim.item(0,'fixture_miss');
  for(let i=0;i<3;i++){const a=sim.item(0,'claw');A.equal(a.reason,'no_target');A.equal(a.clawCharges,2-i);}
  const state=sim.state(),r=state.cars[0];A.equal(r.clawCharges,0);A.equal(r.it,null);A.equal(r.uc,3);A.equal(r.cl,0);
- A.equal(r.clawShots.length,3);A.ok(r.clawShots.every(s=>s[1]===271&&s[3]===0));
+ A.equal(r.clawShots.length,3);A.ok(r.clawShots.every(s=>s[1]===251&&s[3]===0));
  const starts=r.clawShots.map(s=>s[0]);
  A.ok(Math.abs(starts[1]-starts[0]-.52)<1e-4);A.ok(Math.abs(starts[2]-starts[1]-.52)<1e-4);
  const c={clawShots:r.clawShots,item:null,clawCharges:0,length:45};
@@ -70,6 +70,6 @@ for(const name of ['site/js/06c-game-effects-visuals.js','site/lab-r22d/js/06c-g
  const ctx={window:{},Math};vm.runInNewContext(fs.readFileSync(name,'utf8'),ctx);const draw=ctx.window.TTRGameEffectsVisuals.drawClawShot;
  const calls=[];const blank=new Proxy({translate:(...a)=>calls.push(a)}, {get:(o,k)=>k in o?o[k]:(()=>{})});
  const car={x:100,y:100,a:0,length:45};
- for(const reach of [0,.5,1,.5,0])draw(blank,car,{reach,distance:271,bearing:0},0);
- A.deepEqual(calls.map(x=>Math.round(x[0])),[127,249,371,249,127]);A.ok(calls.every(x=>x[1]===100));
+ for(const reach of [0,.5,1,.5,0])draw(blank,car,{reach,distance:251,bearing:0},0);
+ A.deepEqual(calls.map(x=>Math.round(x[0])),[127,239,351,239,127]);A.ok(calls.every(x=>x[1]===100));
 });

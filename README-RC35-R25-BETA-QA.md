@@ -18,6 +18,8 @@ Base R24 published 607f111. No driving, physics, race placement or race protocol
 
 ## Approved catalogue and preview update (Dec 29, v2)
 - Final 37 visual L/W targets in catalogue/visual-proportions-r2.json (Scatto 100 × 90; Tuono 109 × 93; Fiamma 98 × 101). Twenty active and seventeen dormant; physical stats unchanged.
-- Seven approved revisions: Tuono S2, Turbo Van S1, Aero/Volt/Enduro approved third studio, Brezza/Retro Sprint S1. Rebuilt native and raster art for five cars, current source Tuono/Van reused. Shared runtime scaling, colour roles, garage/results and two-lane grid envelope use final dimensions. Claw range remains 280 (largest vehicle still Campanella 150), opening matches target visual width.
+- Seven approved revisions: Tuono S2, Turbo Van S1, Aero/Volt/Enduro approved third studio, Brezza/Retro Sprint S1. Rebuilt native and raster art for five cars, current source Tuono/Van reused. Shared runtime scaling, colour roles, garage/results and two-lane grid envelope use final dimensions. Claw acquisition is now 260 in upgraded ordinary races, release tolerance 262; CPU, player and both online authorities use the same range. Legacy/ranked/certified fallback preserved.
 - Twelve authentic WebP stills, 531,912 bytes; all use navy silhouette contour. Ten approved cameras unchanged; Colazione/Lab closely reconstructed. All old selection thumbnails removed from current site and replaced with new path assets/track-previews-r25-proportions, cache build refreshed; missing stills show neutral minimap. Race camera unchanged.
 - 67 integration, 23 R25/diagnostic/outline and further targeted tests; device FPS and live multiplayer validation remain pending. Historical R12 reference commit 47bf7cf unavailable in remotely reachable history; archive source hashes were all verified (888). Deployment is manual.
+
+- Final range QA: 260 world units rather than 280, with three attempts and unchanged visual timing; historical replay bytes retained.

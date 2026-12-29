@@ -18,7 +18,7 @@ function factory(file){
  }};
  }`));return E.makeFactory(all);
 }
-for(const file of ['engine.cjs','r45-palco-engine.cjs'])for(const [phase,gap,speed] of [[.035,.027,160],[.035,.043,230],[.24,.025,160],[.27,.025,120],[.68,.025,100]])test(file+' true longitudinal pass on clear straight, phase '+phase+' gap '+gap+' speed '+speed,()=>{
+for(const file of ['engine.cjs','r45-palco-engine.cjs'])for(const [phase,gap,speed] of [[.035,.027,160],[.035,.039,230],[.24,.025,160],[.27,.025,120],[.68,.025,100]])test(file+' true longitudinal pass on clear straight, phase '+phase+' gap '+gap+' speed '+speed,()=>{
  const sim=factory(file)({track:'colazione-turbo',capacity:2,members:[{slot:0,car:0},{slot:1,car:0}],gridSlots:[0,1],powerBalanceV1:true,clawRangeV2:true,clawPassV1:true,clawPassV2:true,clawSurfaceV1:true,drivingV2:true,roadReturnV1:true,gap,phase,speed});
  sim.loaded();sim.step(410);assert.equal(sim.item(0,'claw').reason,'used');
  let s=sim.state(),a=s.cars[0],b=s.cars[1],maxAhead=-Infinity;const recoveries=[a.sr,b.sr],contactCount=s.collisionCount;
