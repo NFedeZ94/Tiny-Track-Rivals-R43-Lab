@@ -10,7 +10,7 @@ const TRACKS=['colazione-turbo','box-di-biliardo','desk-drift'];
 const validScene=(track,version)=>TRACKS.includes(track)||track==='garage-grid'&&version===FIXED_VERSION;
 const seedFor=(track,car,version=VERSION)=>crypto.createHash('sha256').update(JSON.stringify([version,track,car])).digest().readUInt32LE(0);
 const {read}=require('./replay-source.cjs');
-const LOCAL='r45-trial-r11-local-v1',R19_LOCAL='r45-trial-r19-local-v1',R21_LOCAL='r45-trial-r21-chat-tracks-v1',R22_LOCAL='r45-trial-r22-low-curbs-v1',R23_LOCAL='r45-trial-r23-polish-v1',R22_TRACKS=['giardino-mini-gp','market-rush','sofa-loop','playroom-panic','laundry-slide','terrazza-veloce','lab-finale'],R21_TRACKS=['garage-grid','giardino-mini-gp'],R11_TRACKS=['bagno-sprint','garage-grid','giardino-mini-gp','market-rush','sofa-loop','playroom-panic','laundry-slide','terrazza-veloce','lab-finale'];
+const LOCAL='r45-trial-r11-local-v1',R19_LOCAL='r45-trial-r19-local-v1',R21_LOCAL='r45-trial-r21-chat-tracks-v1',R22_LOCAL='r45-trial-r22-low-curbs-v1',R23_LOCAL='r45-trial-r23-polish-v1',R24_LOCAL='r45-trial-r24-market-cart-v1',R24_CURB_LOCAL='r45-trial-r24-curb-spacing-v1',R24_BOX_LOCAL='r45-trial-r24-billiard-unique-v1',R24_CURB_TRACKS=['sofa-loop','playroom-panic','laundry-slide','terrazza-veloce','lab-finale'],R22_TRACKS=['giardino-mini-gp','market-rush','sofa-loop','playroom-panic','laundry-slide','terrazza-veloce','lab-finale'],R21_TRACKS=['garage-grid','giardino-mini-gp'],R11_TRACKS=['bagno-sprint','garage-grid','giardino-mini-gp','market-rush','sofa-loop','playroom-panic','laundry-slide','terrazza-veloce','lab-finale'];
 const compiled=new Map();
 function scripts(rev='rc33'){
  if(compiled.has(rev))return compiled.get(rev);
@@ -21,9 +21,9 @@ function scripts(rev='rc33'){
  const allScripts=[load(all[0]),new vm.Script(names),new vm.Script(CAMERA),...all.slice(1,end+1).map(load)];compiled.set(rev,allScripts);return allScripts;
 }
 function open(track,car,view={w:926,h:428},version=VERSION){
- if(((version===R22_LOCAL||version===R23_LOCAL)?!R22_TRACKS.includes(track):version===R21_LOCAL?!R21_TRACKS.includes(track):version===R19_LOCAL?track!=='sofa-loop':version===LOCAL?!R11_TRACKS.includes(track):![VERSION,FIXED_VERSION].includes(version)||!validScene(track,version))||typeof car!=='string')return null;
+ if((version===R24_LOCAL?track!=='market-rush':version===R24_CURB_LOCAL?!R24_CURB_TRACKS.includes(track):version===R24_BOX_LOCAL?track!=='box-di-biliardo':(version===R22_LOCAL||version===R23_LOCAL)?!R22_TRACKS.includes(track):version===R21_LOCAL?!R21_TRACKS.includes(track):version===R19_LOCAL?track!=='sofa-loop':version===LOCAL?!R11_TRACKS.includes(track):![VERSION,FIXED_VERSION].includes(version)||!validScene(track,version))||typeof car!=='string')return null;
  const page=browser(view);page.TTR_PAGELESS=true;
- for(const s of scripts(version===R23_LOCAL?'r23':version===R22_LOCAL?'r22':version===R21_LOCAL?'r21':version===R19_LOCAL?'r19':version===LOCAL?'r11':'rc33'))s.runInContext(page,{timeout:20000});
+ for(const s of scripts([R24_LOCAL,R24_CURB_LOCAL,R24_BOX_LOCAL].includes(version)?'r24':version===R23_LOCAL?'r23':version===R22_LOCAL?'r22':version===R21_LOCAL?'r21':version===R19_LOCAL?'r19':version===LOCAL?'r11':'rc33'))s.runInContext(page,{timeout:20000});
  const engine=page.TTRTrialReplay;
  if(!engine.start({track,car,seed:seedFor(track,car,version),version}))return null;
  return {page,race:engine.race,run:engine.run,result:()=>JSON.parse(JSON.stringify(engine.race().trialSession.result()))};

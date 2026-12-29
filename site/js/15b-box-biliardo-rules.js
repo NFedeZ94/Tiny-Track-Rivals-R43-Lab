@@ -2,7 +2,7 @@
 (()=>{'use strict';const B=window.TTRBoxTrack,K=window.TTRCore;
  const signed=(a,b)=>K.mod(b-a+.5,1)-.5;
  const movableBall=o=>[9,10,11].includes(o.n);
- function obstacles(){const out=B.balls.map(o=>({...o,type:'box-ball',solid:true,movable:movableBall(o),homeX:o.x,homeY:o.y,vx:0,vy:0}));
+ function obstacles(unique=false){const out=B.balls.filter(o=>!unique||o.n!==0).map(o=>({...o,type:'box-ball',solid:true,movable:movableBall(o),homeX:o.x,homeY:o.y,vx:0,vy:0}));
   for(const o of B.chalks)out.push({...o,r:Math.hypot(o.w,o.h)/2,type:'box-proxy',solid:true});
   for(const o of B.cues){const end=o.len/2-(o.jump?175:0);for(let x=-o.len/2;x<=end;x+=32)out.push({...B.propWorld(o,x,0),r:o.w/2,type:'box-proxy',cueProxy:true,solid:true});}
   for(let i=0;i<3;i++){const a=B.rack.vertices[i],b=B.rack.vertices[(i+1)%3],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/24);for(let j=0;j<=n;j++){const t=j/n;out.push({...B.propWorld(B.rack,a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t),r:B.rack.w/2,type:'box-proxy',solid:true});}}return out;
@@ -33,7 +33,33 @@
   for(const o of moving){if(o.pocketed)continue;for(const cue of B.cues)resolveBallCue(o,cue,previous.get(o),onImpact);}
  }
 
- function drawBall(c,o){if(o.pocketed)return;if(window.TTRPropArt?.billiard(c,o))return;c.save();c.shadowColor='#07180d99';c.shadowBlur=9;c.shadowOffsetY=6;const g=c.createRadialGradient(o.x-o.r*.35,o.y-o.r*.4,2,o.x,o.y,o.r);g.addColorStop(0,'#fff');g.addColorStop(.25,o.color);g.addColorStop(1,'#10191d');c.fillStyle=g;c.beginPath();c.arc(o.x,o.y,o.r,0,Math.PI*2);c.fill();c.shadowBlur=0;c.shadowOffsetY=0;c.fillStyle='#f3eee1';c.beginPath();c.arc(o.x,o.y,o.r*.42,0,Math.PI*2);c.fill();c.font=`900 ${Math.round(o.r*.5)}px system-ui`;c.fillStyle='#171c24';c.textAlign='center';c.textBaseline='middle';c.fillText(o.n,o.x,o.y);c.restore();}
+ function drawBall(c,o){if(o.pocketed)return;if(window.TTRPropArt?.billiard(c,o))return;c.save();c.shadowColor='#07180d99';c.shadowBlur=9;c.shadowOffsetY=6;const g=c.createRadialGradient(o.x-o.r*.35,o.y-o.r*.4,2,o.x,o.y,o.r);g.addColorStop(0,'#fff');g.addColorStop(.25,o.color);g.addColorStop(1,'#10191d');c.fillStyle=g;c.beginPath();c.arc(o.x,o.y,o.r,0,Math.PI*2);c.fill();c.shadowBlur=0;c.shadowOffsetY=0;c.fillStyle='#f3eee1';c.beginPath();c.arc(o.x,o.y,o.r*.42,0,Math.PI*2);c.fill();window.TTRBoxBallInk.draw(c,o.n,o.x,o.y,o.r*.46,'#17191b');c.restore();}
+ // The two native gate balls are 14/15. During the gate strike, suppress
+ // the independent environmental cue's *picture*; its real physics remains.
+ function gateShot(race){const start=race?.regole3d?.mossa;if(start==null)return false;const h=race.time-start;return h>0&&h<2.35;}
+ function drawGate(g,race){
+  const gate=race?.regole3d?.cancello;if(!gate||gate.length!==2)return;
+  const [target,rest]=gate,start=race.regole3d.mossa,h=start==null?-1:race.time-start;
+  // Match the native animation: white appears only for the gate strike.
+  if(gateShot(race)){
+   const dx=B.entryPocket.x-target.x,dy=B.entryPocket.y-target.y,L=Math.hypot(dx,dy)||1,end={x:target.x-dx/L*80,y:target.y-dy/L*80};
+   let x=rest.x,y=rest.y,lift=0;
+   if(h<.7){
+    const a=Math.atan2(end.y-rest.y,end.x-rest.x),reach=40+100*(1-h/.7);
+    g.save();g.translate(rest.x,rest.y);g.rotate(a);g.strokeStyle='#352216';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(-reach-310,0);g.lineTo(-reach,0);g.stroke();g.strokeStyle='#e2b574';g.lineWidth=4;g.beginPath();g.moveTo(-reach-310,0);g.lineTo(-reach,0);g.stroke();g.restore();
+   }else if(h<1.25){
+    const f=(h-.7)/.55;x=rest.x+(end.x-rest.x)*f;y=rest.y+(end.y-rest.y)*f;lift=7.6*f*(1-f);
+   }else{
+    const f=(h-1.25)/1.10,u=1-Math.pow(1-f,1.7);x=end.x+(rest.x-end.x)*u;y=end.y+(rest.y-end.y)*u;lift=f<.62?5.4*(f/.62)*(1-f/.62):1.6*((f-.62)/.38)*(1-(f-.62)/.38);
+   }
+   drawBall(g,{x,y:y-lift*16.38,r:rest.r,n:0,color:'#fff'});
+  }else if(rest.solid&&!rest.pocketed)drawBall(g,{...rest,n:14,color:'#1f9a4c'});
+  if(h<1.25){if(!target.pocketed)drawBall(g,{...target,n:15,color:'#762143'});}
+  else if(h<1.92){
+   const f=K.clamp((h-1.25)/.17,0,1),sink=K.clamp((h-1.42)/.5,0,1);
+   drawBall(g,{x:target.x+(B.entryPocket.x-target.x)*f,y:target.y+(B.entryPocket.y-target.y)*f,r:Math.max(.1,target.r*(1-sink)),n:15,color:'#762143'});
+  }
+ }
  // Sequence the visible exit animation and outlet in entry order. Waiting cars
  // remain hidden in the tunnel; no collision immunity is added on release.
  const exitDuration=.8,entryDuration=.38,exitAssistDuration=1.05;
@@ -269,4 +295,4 @@
    const t=K.clamp((B.transit-entryDuration-c.boxTransit)/(B.transit-entryDuration-exitDuration),0,1),u=t*t*(3-2*t);
    return {x:B.entryPocket.x+(B.exitPocket.x-B.entryPocket.x)*u,y:B.entryPocket.y+(B.exitPocket.y-B.entryPocket.y)*u};
  }
- window.TTRBoxRules=Object.freeze({obstacles,transit,environment,railContact,cpuTarget,drive,cameraPose,visualScale,exitAssistDuration,movableBall,resetBalls,hitBall,stepBalls,drawBall});})();
+ window.TTRBoxRules=Object.freeze({obstacles,transit,environment,railContact,cpuTarget,drive,cameraPose,visualScale,exitAssistDuration,movableBall,resetBalls,hitBall,stepBalls,drawBall,gateShot,drawGate});})();

@@ -16,7 +16,7 @@ test('idle, initial lap, and already-open gate retain a colored obstacle but no 
  for(const t of [null,-10,0,2.35,3,99]){
   const h=frameHarness(),s=h.draw(t);A.equal(s.riposo.m.visible,true);A.equal(s.riposo.n,14);A.equal(s.bianca.m.visible,false);A.equal(s.chiama.m.visible,false);A.equal(s.stecca.visible,false);A.equal(s.biglie.get(12).m.visible,true);
  }
- A.match(src,/O0\(f\.n===0\?9:f\.n,34\)/);A.match(src,/riposo:o\(14\)/);
+ A.match(src,/ds\.filter\(f=>f\.n!==0\)\.map\(f=>\[O0\(f\.n,34\)/);A.match(src,/rackDuplicate:o\(9\)/);A.match(src,/riposo:o\(14\)/);
 });
 test('gate cue ball appears, moves, returns to colored resting obstacle, never duplicates an overlapping shot',()=>{
  const h=frameHarness(),shot={x:30,z:21,a:0,eta:.8,colpita:false};
@@ -32,11 +32,12 @@ test('ordinary cue is visible during shot, including after the gate has opened, 
  }
 });
 test('3D atlas paints matching opaque single-stripe bands on ivory shells, solids fully colored',()=>{
- const fills=[],ctx={fillStyle:null,globalAlpha:1,save(){},restore(){},beginPath(){},rect(){},clip(){},translate(){},scale(){},arc(){},fill(){},fillText(){},ellipse(){},fillRect(x,y,w,h){fills.push({x,y,w,h,c:this.fillStyle,a:this.globalAlpha})}};
+ const fills=[],ctx={fillStyle:null,globalAlpha:1,save(){},restore(){},beginPath(){},rect(){},clip(){},translate(){},scale(){},arc(){},fill(){},fillText(){},ellipse(){},moveTo(){},lineTo(){},bezierCurveTo(){},quadraticCurveTo(){},stroke(){},fillRect(x,y,w,h){fills.push({x,y,w,h,c:this.fillStyle,a:this.globalAlpha})}};
  const palette=clip('Vy=["#fbf4e2"','P0=()=>').replace(/,$/,'');
  const atlas=clip('L0=()=>it(1024,','),D0=()=>').concat(')');
  const c=vm.createContext({it:(w,h,draw)=>draw(ctx),ctx});
- vm.runInContext('var '+palette+';var '+atlas+';L0()',c);
+ const number=src.slice(src.indexOf('function ttrPoolNumber('),src.indexOf('function ttrClawOutlineNormals('));
+ vm.runInContext(number+';var '+palette+';var '+atlas+';L0()',c);
  const full=fills.filter(f=>f.w===256&&f.h===256);A.equal(full.length,16);A.equal(full[0].c,'#fbf4e2');
  A.equal(new Set(full.slice(1,9).map(f=>f.c)).size,8);
  A.ok(full.slice(9).every(f=>f.c==='#fbf4e2'));

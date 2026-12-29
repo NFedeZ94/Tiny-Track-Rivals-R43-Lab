@@ -340,8 +340,7 @@ function enamel(c,n){
  arc(c,.5,0,35,PI*.04,PI*.71,'#91e0fa66',2.1);
  if(n){
   disc(c,.5,1,16.9,'#19152e60');disc(c,.1,-.8,16.4,lin(c,0,-16,0,17,'#fffffd',ivory,'#fee6c3'),'#27153878',.9);
-  c.fillStyle=ink;c.textAlign='center';c.textBaseline='middle';c.font='900 '+(n>9?19.5:24)+'px Arial, sans-serif';c.fillText(String(n),0,-.55,26);
-  if(n===6||n===9)line(c,[[-4,9.5],[4,9.5]],ink,1.45)
+  window.TTRBoxBallInk.draw(c,n,0,-.8,18,'#17191b');
  }
  // Riflessi dei due punti luce e del panno.
  local(c,-12,-23,-.47);ellipse(c,0,0,16,8,'#fffefa33');

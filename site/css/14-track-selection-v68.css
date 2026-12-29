@@ -139,3 +139,9 @@ html body #orientationLock{background:linear-gradient(150deg,#07172d,#164269)!im
 /* Shared neutral map and matching legend. */
 #trackSelect .ttr-track-preview canvas{background:#18232f;max-height:70%}
 @media(orientation:portrait){#trackSelect .ttr-track-preview canvas{max-height:60%}}
+
+/* R24: photos only inside the circuit picker, not the lobby or vehicle picker. */
+html body #onlineModal .ttr-online-choice-grid:not(.cars) button{display:flex;align-items:center;text-align:left;gap:5px;min-height:clamp(35px,10vh,48px);font-size:clamp(9px,2.7vh,13px)}
+html body #onlineModal .ttr-online-choice-grid:not(.cars) .r24-track-thumb{display:block;width:clamp(40px,7vw,72px);height:auto;max-height:36px;aspect-ratio:180/102;flex:none;border:1px solid currentColor;border-radius:2px;background:#09142d;object-fit:contain;}
+html body #onlineModal .ttr-online-choice-grid:not(.cars) .r24-track-thumb[hidden]{display:none!important;}
+html body #onlineModal .ttr-online-choice-grid:not(.cars) button span{min-width:0;overflow-wrap:anywhere;}

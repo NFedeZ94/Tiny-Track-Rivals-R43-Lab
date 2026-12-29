@@ -169,11 +169,12 @@ function drawVehicle(ctx,car,clock){
   if(!mini&&car.item==='claw'&&car.clawCharges>0&&!car.clawVisualActive&&!(car.claw>0)&&!car.eliminated&&!(car.boxTransit>0)){
     ctx.save();ctx.translate(0,-(newArt?shadowL:size*.43)+1);
     ctx.scale(Math.max(.78,Math.min(1.15,shadowW/18)),1);
+    const clawVisual=window.TTRGameEffectsVisuals;if(clawVisual?.drawClawMount&&clawVisual?.drawClawHead){ctx.rotate(-Math.PI/2);clawVisual.drawClawMount(ctx);ctx.translate(4.05,0);ctx.scale(.59,.29);clawVisual.drawClawHead(ctx,.75);}else{
     ctx.lineJoin='round';ctx.lineCap='round';ctx.fillStyle='#ffcb48';ctx.strokeStyle='#21334a';ctx.lineWidth=1.8;
     ctx.beginPath();ctx.roundRect(-5,-6,10,9,2);ctx.fill();ctx.stroke();
     ctx.fillStyle='#d9e3ec';ctx.strokeStyle='#21334a';ctx.lineWidth=2;
     for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(side*4,-3);ctx.lineTo(side*10,-8);ctx.lineTo(side*11,-15);ctx.lineTo(side*5,-19);ctx.lineTo(side*3,-15);ctx.lineTo(side*7,-13);ctx.lineTo(side*6,-9);ctx.lineTo(side*1,-6);ctx.closePath();ctx.fill();ctx.stroke();}
-    ctx.fillStyle='#f6fafc';ctx.beginPath();ctx.arc(0,-2,2,0,Math.PI*2);ctx.fill();ctx.restore();
+    ctx.fillStyle='#f6fafc';ctx.beginPath();ctx.arc(0,-2,2,0,Math.PI*2);ctx.fill();}ctx.restore();
   }
   // The separate tyres in a 2D sprite cannot rotate in 3D. Short glints run along
   // their visible outside edges, synchronised with speed, so stationary cars remain still.

@@ -71,5 +71,5 @@ for(const name of ['site/js/06c-game-effects-visuals.js','site/lab-r22d/js/06c-g
  const calls=[];const blank=new Proxy({translate:(...a)=>calls.push(a)}, {get:(o,k)=>k in o?o[k]:(()=>{})});
  const car={x:100,y:100,a:0,length:45};
  for(const reach of [0,.5,1,.5,0])draw(blank,car,{reach,distance:271,bearing:0},0);
- A.deepEqual(calls.map(x=>Math.round(x[0])),[123,247,371,247,123]);A.ok(calls.every(x=>x[1]===100));
+ A.deepEqual(calls.map(x=>Math.round(x[0])),[127,249,371,249,127]);A.ok(calls.every(x=>x[1]===100));
 });

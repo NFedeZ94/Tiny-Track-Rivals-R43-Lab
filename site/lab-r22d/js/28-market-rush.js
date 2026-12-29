@@ -29,7 +29,22 @@ function cartLocal(c){const dx=c.x-cart.x,dy=c.y-cart.y,co=Math.cos(cart.a),si=M
 function saucePoint(p,f){const q=point(p),a=tangent(p),v=-width(p)*f;return {x:q.x-Math.sin(a)*v,y:q.y+Math.cos(a)*v};}
 function sauceSpan(f){const u=clamp((f+.5)/1.5,0,1),mid=(sauceStart+sauceEnd)/2,bulge=Math.sqrt(Math.max(0,1-Math.pow(2*u-1,2))),ripple=.92+.08*Math.sin(u*19+.7);return [mid-(sauceEnd-sauceStart)*.5*bulge*ripple,mid+(sauceEnd-sauceStart)*.5*bulge*(.92+.08*Math.cos(u*23))];}
 function sauceContains(c){const q=roadPose(c,(sauceStart+sauceEnd)/2),a=tangent(q.p),v=-((c.x-q.x)*-Math.sin(a)+(c.y-q.y)*Math.cos(a))/width(q.p),span=sauceSpan(v);return v>=-.50&&v<=1&&q.p>=span[0]&&q.p<=span[1];}
-function cartJump(c,old,SND){const a=cartLocal(old),b=cartLocal(c),err=K.angleDiff(c.a,cart.a),extent=Math.abs(Math.cos(err))*(c.width||44)/2+Math.abs(Math.sin(err))*(c.length||59)/2;if(c.jump<=0&&!(c.jumpCd>0)&&!c.marketState&&c.speed>145&&a.u<0&&b.u>=0&&Math.abs(b.v)+extent<=cartHalf&&Math.abs(err)<.32){c.jump=.68;c.jumpTotal=.68;c.jumpCd=1.4;c.marketCartJumps=(c.marketCartJumps||0)+1;SND?.sfx('ramp');}}
+// The authored launch is at U=0. Historic manifests retain the exact full-fit
+// test; R24 accepts a genuine swept contact with the usable tray surface.
+function cartContact(c,old,contactV1=false){
+ const a=cartLocal(old),b=cartLocal(c),err=K.angleDiff(c.a,cart.a),extent=Math.abs(Math.cos(err))*(c.width||44)/2+Math.abs(Math.sin(err))*(c.length||59)/2;
+ if(!(a.u<0&&b.u>=0))return false;
+ if(!contactV1)return Math.abs(b.v)+extent<=cartHalf&&Math.abs(err)<.32;
+ if(K.distance(c,old)>40||Math.abs(err)>=.45)return false;
+ const f=-a.u/(b.u-a.u),v=a.v+(b.v-a.v)*f;
+ const overlap=Math.min(cartHalf,v+extent)-Math.max(-cartHalf,v-extent);
+ return Math.abs(v)<=cartHalf&&overlap>=1.30*extent;
+}
+function cartJump(c,old,SND,race){const revised=race?.marketCartContactV1===true;
+ if(c.jump<=0&&!(c.jumpCd>0)&&!c.marketState&&c.speed>145&&(!revised||!c.offtrack&&!(c.respawnGrace>0))&&cartContact(c,old,revised)){
+  c.jump=.68;c.jumpTotal=.68;c.jumpCd=1.4;c.marketCartJumps=(c.marketCartJumps||0)+1;SND?.sfx('ramp');
+ }
+}
 const pickupPhases=[[6,23],[30,12],[51,30]].map(p=>globalNear(cv(p)).p);const T=window.TTRMarketTrack=Object.freeze({id:'market-rush',world:{w:66*S,h:44*S},laneHalf:roadHalf,length:main.length,points,point,tangent,entry,exit,bridgeHalf:half,shortcutSamples:branch.a,shortcutPoint:branch.point,shortcutNearest,pickupPhases,props,movable,clipBump:()=>0,gate,merge,pre,width,branchAngle,belt:{x:bx,y0,y1,half},branchLength:branch.length,cart:Object.freeze(cart),sauce:Object.freeze({start:sauceStart,end:sauceEnd,point:saucePoint,contains:sauceContains}),roadLimit});
 function snapshot(c,p){return {...point(p),p,a:tangent(p),laps:c.lapsCompleted,flags:(c.flags||[false,false,false]).slice(),elimDistance:c.elimDistance};}
 function clear(c){c.marketState=null;c.marketSafe=null;c.marketT=0;c.marketTravel=0;c.marketBad=0;c.marketRailBad=0;c.marketRejectCount=0;c.marketRejectAt=null;c.marketTry=false;c.marketRoadSafe=null;c.marketOffTravel=0;c.onBridge=false;}
@@ -64,7 +79,7 @@ function environment(c,old,dt,race,recover,SND){const p=mod(c.routeStableP??c.p,
  if(c.offtrack&&!(c.respawnGrace>0)&&((otherArm&&c.offtrackSeconds>.40)||(n.distance>roadLimit(n.p)+62&&c.offtrackSeconds>(returning?1.40:1.10))||(c.offtrackSeconds>(returning?3.15:2.8)&&c.marketOffTravel>240)))return recoverRoad(c,p,recover);
  if(legal&&!otherArm&&n.distance<width(n.p)-25&&Math.abs(delta(phase,n.p))*main.length<28&&c.speed>=0&&Math.cos(K.angleDiff(c.a,tangent(n.p)))>.35&&!(c.respawnGrace>0)){c.lastValidPosition=snapshot(c,phase);c.lastCheckpoint=phase;}
  if((c.marketTraceAt??-1)+.10<race.time){c.marketTraceAt=race.time;(c.routeTrace??=[]).push({x:+c.x.toFixed(1),y:+c.y.toFixed(1),p:+phase.toFixed(5),near:+n.p.toFixed(5),distance:+n.distance.toFixed(1),state:c.routeDecision});if(c.routeTrace.length>24)c.routeTrace.shift();}
- cartJump(c,old,SND);
+ cartJump(c,old,SND,race);
  const carton=props.find(o=>o.kind==='cardboard');if(c.jump<=0&&K.distance(c,carton)<carton.r+(c.width||40)*.3)c.speed*=Math.exp(-dt*.75);return true;
 }
 function resetObjects(list){for(const o of list)if(o.movable)Object.assign(o,{x:o.homeX,y:o.homeY,a:o.homeA,vx:0,vy:0,spin:0});}
@@ -103,7 +118,7 @@ function drive(c,race,s,list){
  if((c.marketPlanAt??-1)+.25<race.time){c.marketPlanAt=race.time;c.aiLinePlans=(c.aiLinePlans||0)+1;const shift=use?0:(c.marketLineOffset||0);c.aiLineOffsetSum=(c.aiLineOffsetSum||0)+Math.abs(shift);const key=shift<-5?'aiLineLeftPlans':shift>5?'aiLineRightPlans':'aiLineCenterPlans';c[key]=(c[key]||0)+1;}c.marketTargetP=p;c.marketDesired=desired;c.marketSteerError=err;
  return {steer,gas:!brake&&(desired>=cap-2||speed<desired+4),brake,marketPace:true};
 }
-const noop=()=>false;window.TTRMarketRules=Object.freeze({environment,drive,enter:noop,transit:noop,renderRampPose,exitAssistDuration:.75,resetObjects,hitObject,stepObjects,restoreBefore,clear,fits,contactSnapshot:noop,softenContact:noop,markOil:(c,o)=>{o.deskDeck=!!c.onBridge;},sameOilSurface:(c,o)=>!!c.onBridge===!!o.deskDeck,drawDeckOil:(g,o,t,draw)=>{g.save();g.beginPath();g.rect(bx-half,y0,2*half,y1-y0);g.clip();draw(g,o,t);g.restore();},beltPush:c=>c.onBridge&&c.y>y0+2.65*S&&c.y<y1-2.65*S?1.04:1});
+const noop=()=>false;window.TTRMarketRules=Object.freeze({environment,drive,enter:noop,transit:noop,renderRampPose,cartContact,exitAssistDuration:.75,resetObjects,hitObject,stepObjects,restoreBefore,clear,fits,contactSnapshot:noop,softenContact:noop,markOil:(c,o)=>{o.deskDeck=!!c.onBridge;},sameOilSurface:(c,o)=>!!c.onBridge===!!o.deskDeck,drawDeckOil:(g,o,t,draw)=>{g.save();g.beginPath();g.rect(bx-half,y0,2*half,y1-y0);g.clip();draw(g,o,t);g.restore();},beltPush:c=>c.onBridge&&c.y>y0+2.65*S&&c.y<y1-2.65*S?1.04:1});
 // 3D meshes projected offline at the same camera elevation used by the game. Images cached once.
 const imgs={};const names=['floor','deck',...Object.keys(G.sprites)];const ready=typeof Image==='undefined'?Promise.resolve(true):Promise.all(names.map(n=>new Promise(resolve=>{let i=new Image();i.onload=()=>resolve(true);i.onerror=()=>resolve(false);i.src='assets/market-r3b/'+n+(['floor','deck'].includes(n)?'.webp':'.png')+'?v=r23-market-curbs1';imgs[n]=i;}))).then(a=>a.every(Boolean));
 function render(g,b){g.clearRect(0,0,T.world.w,T.world.h);g.fillStyle='#ded8c9';g.fillRect(0,0,T.world.w,T.world.h);if(imgs.floor?.complete&&imgs.floor.naturalWidth)g.drawImage(imgs.floor,0,0);b.clearRect(0,0,T.world.w,T.world.h);if(imgs.deck?.complete&&imgs.deck.naturalWidth)b.drawImage(imgs.deck,0,0);}

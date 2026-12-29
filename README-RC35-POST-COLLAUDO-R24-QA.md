@@ -1,0 +1,34 @@
+# R45 RC35 — R24 post-collaudo (candidato privato)
+Base: R23.1 HD, `dccf66578793d844a7e7bf3743ac4b8e348d6005`.
+Nessun merge/deploy. Nessuna modifica alle griglie, ai progressi, al roster o ai controlli.
+
+- Market: scelta B (cartone corrugato piegato), mesh GLB locale 22 KB; il carrello originale rimane in scena. Salto con contatto coerente e progressione naturale della posizione/altezza; sovrapposizione minima del 65%, allineamento e velocità verificati; nessun salto fuori rampa, al contrario o da fermo. La passata resta un ostacolo.
+- Box Biliardo: set unico di numeri 1–15, eliminato il duplicato fuori tracciato; bianca solo nell'evento della stecca. Compatibilità con geometria e regole storiche mantenuta.
+- Sei piste: cordoli differenziati e diradati sui rettilinei sicuri; collisioni e passaggi coerenti con gli ancoraggi visibili. Curva, cavo di Sofà e accessi alle riviste preservati. Mollette originali in Lavanderia e deduplica degli ancoraggi sovrapposti in Lab.
+- Nomi dei circuiti: testo originale di Carriera in selezione locale e lobby online; ID e ordine invariati. Camera di gara 50°, distanza 23, campo visivo 28,3003° per 12 piste e 2 scene alternative; proiezione uniforme verificata.
+- Scelta circuito: anteprime R24 WebP della geometria nativa, inquadrature frontali e d'azione, contorni doppi blu notte uniformati, Turbo Van in ascesa sull’ultimo bordo dell’elastico di Desk Drift; una sola sorgente statica per Carriera, Gara Veloce, Eliminazione, Prova a tempo e Online. Minimappa, legenda e consigli prima della gara restano; nessun caricamento anticipato dell'intera raccolta. Asset richiesti su domanda e memorizzati in cache.
+- Versione privata `r24-polish-v1`; aggiornamento scene di Carriera/Prova a tempo per Market, Box e cordoli. Tempi locali separati dai circuiti storici; manifest delle prove archiviate non riscritti.
+
+Nessun nuovo workflow, nessuna generazione o servizio a pagamento. Collaudi automatici su computer; resa grafica e comportamento online su iPhone/Android da confermare dopo pubblicazione del proprietario.
+
+## Gadget pinza — sola presentazione
+Testa coerente a due ganasce robuste, smussate e rifinite con doppio bordo blu notte (montata/aperta/agganciata), contorno blu notte, perni e supporto compatto; braccio telescopico. Le ganasce semi-chiuse si aprono durante l’estensione, raggiungono quasi il doppio della larghezza del bersaglio, si orientano verso le sue fiancate e si richiudono nei successivi 120 ms adattandosi alla larghezza e lunghezza del veicolo; il tentativo a vuoto torna alla posizione di riposo. Interpolazione visiva per istanza sulla stessa timeline di simulazione, identica in modalità 2D e 3D. Punti fisici, raggio, cariche, tempi, sincronizzazione e potenziamenti invariati; prevista anche la resa 2D di fallback. Nessuna risorsa esterna aggiunta.
+
+## Diagnostica automatica — funzione facoltativa, disabilitata per default
+Lo storico esportabile locale continua a funzionare. Solo dopo consenso in Impostazioni e con diagnostica attiva, i nuovi report minimizzati vengono accodati dopo la gara, inviati in pausa/menu a connessione disponibile; il podio può completare le sue annotazioni. Nessun recupero retroattivo, nessun invio durante la guida, nessun nome/account/chat/token in payload; solo metriche tecniche e coordinate virtuali. Retries limitati, coda massimo 10 elementi/128 KiB/7 giorni; disattivare il consenso rimuove la coda, non lo storico locale. Il server valida una allowlist stretta, accetta fino a 16 KiB per report e limita frequenza, 1000 report/12 MiB di payload, conservazione 14 giorni.
+
+Attivazione **solo su Altare, a cura del proprietario**, dopo collaudo:
+- `TTR_DIAGNOSTICS_UPLOAD=1` abilita la raccolta opt-in; lasciarla assente per mantenere tutto disabilitato.
+- `TTR_DIAGNOSTICS_ADMIN_TOKEN` = segreto casuale dedicato di 43–128 caratteri base64url, impostato privatamente nella configurazione server. Mai inserire credenziali nel repository, nei link o in chat. Un esempio di generazione locale è `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"`; conservarlo privatamente per l'accesso, non condividere il valore del terminale.
+- Area di sola lettura: `https://tiny-track-rivals-online.go.altare.global/v1/diagnostics/dashboard`. Dopo l'accesso autorizzato, filtri per giorno UTC/build/circuito/modalità, pagine di massimo 25 report, export JSON privato. Cookie Secure/HttpOnly/SameSite Strict con scadenza 7 giorni; logout del browser o rotazione chiave. Nessun accesso ad account/progressi mediante questa credenziale. Nessuna raccolta o accesso reale è stato attivato. L'accesso giornaliero di Dot potrà partire dopo verifica della sessione autorizzata.
+
+Verifica sintetica locale: consenso, schema, SQLite temporaneo e limiti, protezione dashboard e gateway HTTP/WS passati; nessun dispositivo fisico o deploy di produzione è stato testato.
+
+### Pinza: bordo esterno definitivo
+Il contorno non è una sfumatura del materiale: è un passaggio silhouette instanced, con identico spessore e colore del bordo delle auto, stencil sul corpo e normali raccordate per tutte le pose. Il contorno condivide matrici e texture morph di ganasce, asta e supporto. Nessun aggiornamento fisico o di rete. Shader con e senza morph compilati in OpenGL ES 3; prova visiva a scala gara ricostruita, collaudo browser/mobile ancora da eseguire.
+
+### Ultime rifiniture Box Biliardo e contatti online
+Numeri 1–15 disegnati con tracciati geometrici classici a spessore regolare, 1 verticale e 6/9 sottolineati (riferimento Aramith Premier). Identici in 3D e fallback 2D; anteprima rigenerata dal nuovo atlas e dalla camera approvata. Nessun numero duplicato e nessuna nuova texture da scaricare.
+Corretto il solo rendering dei contatti online: sagome effettive dal catalogo GRID_VISUAL, separazione bounded e decadimento dolce, rispetto dei livelli verticali ed esclusione di cadute/respawn, posizione autorevole e fisica immutate. Riproduzione di pacchetti 20 Hz reali con transito variabile 55–100 ms: penetrazione visuale precedente massima 27,88 unità, nuova 0 nel caso riprodotto; cinque impulsi autorevoli, penetrazione fisica 0.000. Collo di bottiglia client simulato a otto auto ~1,07 ms/frame in VM Node, non misura mobile. Verifica fisica su iPhone/Android e Altare ancora da eseguire dopo deploy.
+
+Test end-to-end aggiuntivo: `node --test verify-r24-diagnostics-client-to-dashboard.cjs` usa il vero controllo di consenso, i completamenti dei due client, coda condivisa fra root e iframe, HTTP locale reale, database SQLite e filtro dashboard autenticato. Ricevuti cinque report sintetici (gara veloce, carriera, eliminazione, prova a tempo, online), zero invii durante gara o quando offline/nascosto, nessun dato identificativo e podio online annotato. Nessun accesso né invio ad Altare in questo test.

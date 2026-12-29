@@ -41,7 +41,10 @@ function clawVisualPose(c,time){
  const age=Math.max(0,time-shot[0]),attached=shot[3]===1&&c.claw>0&&!!c.clawTarget;
  const ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
  const reach=ease(age/.16)*(attached?1:ease((CLAW_VISUAL_SECONDS-age)/.19));
- return {reach,distance:shot[1],bearing:shot[2],hit:attached};
+ // Folded at rest, open early during extension, then grip smoothly only on contact.
+ const rest=.25,opening=rest+(1-rest)*ease(age/.085);
+ const jawOpen=attached?opening*(1-ease((age-.16)/.12)):rest+(opening-rest)*ease((CLAW_VISUAL_SECONDS-age)/.16);
+ return {reach,distance:shot[1],bearing:shot[2],hit:attached,jawOpen};
 }
 // RC30_CLAW_VISUAL_END
 // RC29_SHIELD_BEGIN

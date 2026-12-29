@@ -1,30 +1,53 @@
 /* Tiny Track Rivals — fase 6.3. Effetti grafici estratti dal legacy senza cambiare gli algoritmi. */
 (()=>{'use strict';
-function drawClawCable(ctx,user,target,clock,reach=1){
- const angle=Math.atan2(target.y-user.y,target.x-user.x),fx=Math.cos(angle),fy=Math.sin(angle);
- const sx=user.x+fx*24,sy=user.y+fy*24,tx=target.x-fx*15,ty=target.y-fy*15;
- const k=Math.max(0,Math.min(1,reach));
- drawClawLine(ctx,sx,sy,sx+(tx-sx)*k,sy+(ty-sy)*k,angle,clock);
+function drawClawCable(ctx,user,target,clock,reach=1,jawOpen=reach>=.999?0:1){
+ const angle=Math.atan2(target.y-user.y,target.x-user.x),fx=Math.cos(angle),fy=Math.sin(angle),ta=Number.isFinite(target.a)?target.a:angle;
+ const k=Math.max(0,Math.min(1,reach)),deploy=Math.min(1,k/.70),smooth=deploy*deploy*(3-2*deploy);
+ const sizeX=.59+(Math.max(.65,Math.min(1.65,(target.length||52.2)/52.2))-.59)*smooth,sizeY=.29+(Math.max(.48,Math.min(2.1,(target.width||32.4)/32.4))-.29)*smooth;
+ const nose=(user.length||45)*.51,sx=user.x+fx*nose,sy=user.y+fy*nose,rear=(target.length||52.2)*.52+6.525*sizeX,tx=target.x-Math.cos(ta)*rear,ty=target.y-Math.sin(ta)*rear;
+ const turn=Math.max(0,Math.min(1,(k-.45)/.55)),rot=angle+Math.atan2(Math.sin(ta-angle),Math.cos(ta-angle))*turn*turn*(3-2*turn);
+ drawClawLine(ctx,sx,sy,sx+(tx-sx)*k+fx*4.05*(1-k),sy+(ty-sy)*k+fy*4.05*(1-k),angle,clock,true,k,jawOpen,sizeX,sizeY,rot);
 }
 function drawClawShot(ctx,user,shot,clock){
  const a=user.a+shot.bearing,fx=Math.cos(a),fy=Math.sin(a);
  const front=Math.max(12,(user.length||45)*.5),d=front+Math.max(0,shot.distance-front)*shot.reach;
  // The pincer moves from the bumper outwards and retracts back into the nose.
- drawClawLine(ctx,user.x+fx*front,user.y+fy*front,user.x+fx*d,user.y+fy*d,a,clock);
+ const u=Math.max(0,Math.min(1,shot.reach/.70)),k=u*u*(3-2*u);
+ drawClawLine(ctx,user.x+fx*front,user.y+fy*front,user.x+fx*(d+4.05*(1-shot.reach)),user.y+fy*(d+4.05*(1-shot.reach)),a,clock,false,shot.reach,shot.jawOpen??1,.59+.41*k,.29+.71*k,a);
 }
-function drawClawLine(ctx,sx,sy,tx,ty,angle,clock){
- ctx.save();ctx.lineCap='round';
- ctx.strokeStyle='#142331';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(tx,ty);ctx.stroke();
- ctx.strokeStyle='#d1e3ec';ctx.lineWidth=3;ctx.setLineDash([7,5]);ctx.lineDashOffset=-clock*37;
- ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(tx,ty);ctx.stroke();ctx.setLineDash([]);
- // A gripping metal claw, with two opposing curved pincers around the rival's bumper.
- ctx.translate(tx,ty);ctx.rotate(angle);ctx.shadowColor='#061222';ctx.shadowBlur=5;
- ctx.fillStyle='#e9eff4';ctx.strokeStyle='#243648';ctx.lineWidth=2.8;
- ctx.beginPath();ctx.moveTo(-13,-7);ctx.lineTo(0,-14);ctx.lineTo(11,-14);ctx.lineTo(16,-7);ctx.lineTo(5,-4);ctx.lineTo(-2,-7);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.beginPath();ctx.moveTo(-13,7);ctx.lineTo(0,14);ctx.lineTo(11,14);ctx.lineTo(16,7);ctx.lineTo(5,4);ctx.lineTo(-2,7);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle='#f6bd4b';ctx.strokeStyle='#1b2737';ctx.beginPath();ctx.roundRect(-16,-6,18,12,3);ctx.fill();ctx.stroke();
- ctx.fillStyle='#a4bbc7';ctx.beginPath();ctx.arc(-8,0,3,0,Math.PI*2);ctx.fill();
- ctx.restore();
+// Shared held/extended 2D head, in the same forward-X axis and palette as
+// the native 3D clamp. The attached pose closes both tips, never a third jaw.
+const clawRim='#192d47',clawGold='#e9b33b',clawSteel='#a8bacb';
+function clawPoly(ctx,points,color,width=1.6){ctx.fillStyle=color;ctx.strokeStyle=clawRim;ctx.lineWidth=width;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill();ctx.stroke();}
+function drawClawMount(ctx){
+ ctx.lineJoin='round';ctx.lineCap='round';clawPoly(ctx,[[-4.5,-4.3],[-3.4,-5.9],[-.8,-5.9],[2,-4.3],[2.7,-3.1],[2.7,3.1],[2,4.3],[-.8,5.9],[-3.4,5.9],[-4.5,4.3]],'#65798f');
+ ctx.fillStyle='#b68126';ctx.beginPath();ctx.roundRect(-3.4,-4.5,4.3,9,1.3);ctx.fill();ctx.fillStyle='#ffdc76';ctx.fillRect(-2.8,-3.4,3.1,1.8);
+ ctx.fillStyle=clawRim;ctx.beginPath();ctx.arc(2.1,0,3.1,0,Math.PI*2);ctx.fill();ctx.fillStyle=clawSteel;ctx.beginPath();ctx.arc(2.6,0,2,0,Math.PI*2);ctx.fill();
+}
+function drawClawHead(ctx,closed=false){
+ const closeBy=typeof closed==='number'?Math.max(0,Math.min(1,closed)):closed?1:0;
+ ctx.lineJoin='round';ctx.lineCap='round';
+ const ribbon=rows=>rows.map(([x,o])=>[x,o]).concat(rows.slice().reverse().map(([x,o,i])=>[x,i]));
+ const opened=ribbon([[.015,.100,.045],[.115,.390,.145],[.250,.710,.490],[.430,.850,.605],[.560,.820,.603],[.603,.762,.615],[.630,.682,.634]]),gripping=ribbon([[.015,.100,.045],[.110,.325,.145],[.240,.550,.360],[.420,.600,.366],[.560,.570,.354],[.603,.505,.355],[.630,.407,.360]]);
+ for(const side of [-1,1]){
+  const jaw=opened.map(([x,y],i)=>[45*(x+(gripping[i][0]-x)*closeBy),45*side*(y+(gripping[i][1]-y)*closeBy)]);clawPoly(ctx,jaw,clawSteel,2.4);
+  // A second fine blue-grey edge, inside the dark outer contour.
+  ctx.strokeStyle='#536983';ctx.lineWidth=.85;ctx.stroke();
+  ctx.strokeStyle='#dce8f0';ctx.lineWidth=1.35;ctx.beginPath();ctx.moveTo(12.15,45*side*(.616-.178*closeBy));ctx.lineTo(21.6,45*side*(.735-.265*closeBy));ctx.stroke();
+ }
+ clawPoly(ctx,[[-3.4,-3.1],[-2.5,-4.7],[3.4,-4.7],[5,-3],[5,3],[3.4,4.7],[-2.5,4.7],[-3.4,3.1]],clawGold,1.5);ctx.fillStyle='#ffdc76';ctx.fillRect(-2,-3.4,4.9,1.7);
+ for(const side of [-1,1]){ctx.fillStyle=clawRim;ctx.beginPath();ctx.arc(2.5,side*4.1,1.65,0,Math.PI*2);ctx.fill();ctx.fillStyle='#dce8f0';ctx.beginPath();ctx.arc(2.5,side*4.1,1.03,0,Math.PI*2);ctx.fill();}
+}
+function drawClawLine(ctx,sx,sy,tx,ty,angle,clock,attached=false,reach=1,jawOpen=attached&&reach>=.999?0:1,sizeX=1,sizeY=1,rotation=angle){
+ ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+ const dx=tx-sx,dy=ty-sy,len=Math.hypot(dx,dy),fx=len>1e-6?dx/len:Math.cos(angle),fy=len>1e-6?dy/len:Math.sin(angle);
+ const endX=tx,endY=ty;
+ // A compact pivot remains at the user's bumper while the shaft extends.
+ ctx.save();ctx.transform(Math.cos(angle),Math.sin(angle),-Math.sin(angle),Math.cos(angle),sx,sy);drawClawMount(ctx);ctx.restore();
+ // Three nested metal sleeves with dark outline and collar transitions.
+ const stroke=(a,b,width,color)=>{ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(sx+(endX-sx)*a,sy+(endY-sy)*a);ctx.lineTo(sx+(endX-sx)*b,sy+(endY-sy)*b);ctx.stroke();};
+ if(len>.7){for(const [a,b,w,col] of [[0,.35,6.6,'#65798f'],[.35,.70,5.3,'#a8bacb'],[.70,1,4.1,'#dce8f0']]){stroke(a,b,w,clawRim);stroke(a,b,Math.max(1,w-2.1),col);}for(const [a,b,w] of [[0,.042,7.3],[.315,.350,7.1],[.665,.700,5.9],[.976,1,4.7]])stroke(a,b,w,clawRim);}
+ ctx.translate(endX,endY);ctx.rotate(rotation);ctx.scale(sizeX,sizeY);drawClawHead(ctx,1-Math.max(0,Math.min(1,jawOpen)));ctx.restore();
 }
 function renderOil(ctx,o,clock){
  ctx.save();ctx.translate(o.x,o.y);ctx.rotate(.14);const b=Math.sin(clock*4+(o.phase||0));
@@ -108,5 +131,5 @@ function drawContact(ctx,e,now,clamp){
  for(let i=0;i<n;i++){const a=i*2*Math.PI/n+.35,r=(e.hard?11:6)+p*(e.hard?24:12),l=(e.hard?12:6)*t;ctx.beginPath();ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r);ctx.lineTo(Math.cos(a)*(r+l),Math.sin(a)*(r+l));ctx.stroke();}
  ctx.restore();
 }
-window.TTRGameEffectsVisuals=Object.freeze({drawClawCable,drawClawShot,renderOil,renderEffect,observeContacts,impactList,drawContact,kindOf});
+window.TTRGameEffectsVisuals=Object.freeze({drawClawCable,drawClawShot,drawClawHead,drawClawMount,renderOil,renderEffect,observeContacts,impactList,drawContact,kindOf});
 })();

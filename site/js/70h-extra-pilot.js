@@ -13,6 +13,36 @@ function filterCurbs(id,curbs,grid,sofaR19){const rows=(HG_CURB_EXCLUSIONS[id]||
 
 function track(id){return id==='market-rush'?window.TTRMarketTrack:id==='sofa-loop'?window.TTRSofaTrack:window.TTRSeason.get(id)?.track;}
 function branches(id,T){if(id==='market-rush')return [{id:'market-conveyor',entry:T.entry,exit:T.exit,halfWidth:T.bridgeHalf,at:T.shortcutPoint,near:T.shortcutNearest}];if(id==='sofa-loop')return [{...T.shortcut,at:T.shortcutPoint,near:T.shortcutNearest}];return T.shortcuts;}
+// R24: intentional gaps only along sustained straight rows. Canonical
+// indices remain unchanged (replay/event IDs); the same mask feeds rendering.
+function spacingMask(id,T,curbs){
+ const removed=new Set(),angleGap=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
+ const sofaProtected=o=>{
+  if(id!=='sofa-loop')return false;
+  const p=K.nearestTrack(o,T.points).p;
+  if((p>.04&&p<.40)||(p>.60&&p<.80))return true;
+  if(T.cable?.points?.some(([x,y])=>Math.hypot(x-o.x,y-o.y)<T.laneHalf+80))return true;
+  return T.magazines?.some(({bounds:b})=>o.x>=b[0]-90&&o.x<=b[2]+90&&o.y>=b[1]-90&&o.y<=b[3]+90);
+ };
+ for(const side of [-1,1]){
+  const row=curbs.filter(o=>o.side===side);let run=[];
+  const flush=()=>{if(run.length>=6)for(let k=side>0?2:1;k<run.length-1;k+=3)removed.add(run[k]);run=[];};
+  for(let i=2;i<row.length-2;i++){
+   const w=row.slice(i-2,i+3),o=row[i],straight=w.every((v,j)=>!sofaProtected(v)&&angleGap(v.a,o.a)<.075&&(!j||(Math.hypot(v.x-w[j-1].x,v.y-w[j-1].y)>2.5&&Math.hypot(v.x-w[j-1].x,v.y-w[j-1].y)<46)));
+   if(straight)run.push(o);else flush();
+  }flush();
+  // Lab's very tight inner bends contain overlapping anchors (centres only
+  // 2–12 units apart for radius 9). Remove only an overlapping middle anchor
+  // flanked by two retained same-side neighbours; their new span stays <=24,
+  // tighter than the normal 34-unit spacing. No curve opening is created.
+  if(id==='lab-finale')for(let i=1;i<row.length-1;i++){
+   const a=row[i-1],b=row[i],c=row[i+1];if(removed.has(a)||removed.has(b)||removed.has(c))continue;
+   const d=Math.hypot(a.x-b.x,a.y-b.y),e=Math.hypot(b.x-c.x,b.y-c.y),span=Math.hypot(a.x-c.x,a.y-c.y);
+   if(Math.min(d,e)<12&&Math.max(d,e)<=16&&span<=24&&angleGap(a.a,b.a)<.4&&angleGap(b.a,c.a)<.4)removed.add(b);
+  }
+ }
+ return removed;
+}
 function compile(id,sofaR19=true){const key=id==="sofa-loop"&&!sofaR19?id+"-legacy":id;if(cache.has(key))return cache.get(key);const T=track(id),bs=branches(id,T),points=T.points,N=Math.max(1,Math.ceil(T.length/34)),width=p=>typeof T.width==='function'?T.width(p):points[Math.floor(K.mod(p,1)*points.length)]?.halfWidth??T.laneHalf,objects=[...(T.props||[]),...(T.movable||[])],curbs=[],grid=new Map;
  const radius=o=>o.r??o.radius??Math.min(140,Math.hypot(o.length||0,o.width||0)/2);
  const road=q=>K.nearestTrack(q,points);
@@ -23,7 +53,7 @@ function compile(id,sofaR19=true){const key=id==="sofa-loop"&&!sofaR19?id+"-lega
  }}
  filterCurbs(id,curbs,grid,sofaR19);
  const gates=bs.map((b,i)=>{const u=specs[id][i],q=b.at(u),before=b.at(u-.003),after=b.at(u+.003),a=Math.atan2(after.y-before.y,after.x-before.x),w=b.halfWidth??T.bridgeHalf,postCount=Math.max(2,Math.ceil(w*2/20)),posts=Array.from({length:postCount+1},(_,j)=>{const d=-w+2*w*j/postCount;return{x:q.x-Math.sin(a)*d,y:q.y+Math.cos(a)*d,r:11,solid:true}}); const clearance=Math.min(...posts.map(o=>{const n=road(o);return n.distance-width(n.p)-o.r;}));if(clearance<8)throw Error(id+' gate conflicts with ordinary road: '+clearance);return Object.freeze({id:b.id,u,q,a,w,posts,clearance,entry:b.entry,exit:b.exit,trigger:id==='laundry-slide'?0:Math.max(.01,b.entry-.075),duration:1.5+i*.1});});
- const v={T,curbs:Object.freeze(curbs),grid,gates};cache.set(key,v);return v;
+ const v={T,curbs:Object.freeze(curbs),grid,gates,spacingRemoved:spacingMask(id,T,curbs)};cache.set(key,v);return v;
 }
 function create(r){const cfg=compile(r.trackId,r.sofaR19V1===true);r.extraPilot={gates:cfg.gates.map(g=>({id:g.id,u:g.u,state:'closed',openingAt:null,openedAt:null,duration:g.duration})),curbContacts:0,gateContacts:0};}
 function open(r,id=0){if(!r?.extraPilot)return true;const s=typeof id==='number'?r.extraPilot.gates[id]:r.extraPilot.gates.find(g=>g.id===id);return !!s&&s.state==='open';}
@@ -32,10 +62,15 @@ function step(r,SND){const cfg=compile(r.trackId,r.sofaR19V1===true),p=r.extraPi
 // scenes in merely because a browser is running newer scripts.
 function r22Enabled(r){
  if(r.r22CurbsV1!==true||r.fixedCurbsV1!==true||r.tutorial||r.r28?.cup)return false;
- const scene=s=>s==='palco-r22-low-curbs-v1'||s==='palco-r23-polish-v1';
+ const scene=s=>s==='palco-r22-low-curbs-v1'||s==='palco-r23-polish-v1'||s==='palco-r24-curb-spacing-v1'||r.trackId==='market-rush'&&s==='palco-r24-market-cart-v1';
  if((r.mode==='career'||r.mode==='elimination'&&r.careerV2)&&scene(r.careerScene))return true;
  if(r.mode==='trial'&&scene(r.trialScene))return true;
  return !r.certifiedCareer&&!r.careerV2&&!r.careerScene&&!r.trialScene&&!r.proof&&['race','elimination','online'].includes(r.mode);
+}
+function r24SpacingEnabled(r){
+ if(r.r24CurbSpacingV1!==true||r.r23CurbPoseV1!==true||!r22Enabled(r))return false;
+ const scene=r.careerScene||r.trialScene;
+ return !scene||scene==='palco-r24-curb-spacing-v1'||r.trackId==='market-rush'&&scene==='palco-r24-market-cart-v1';
 }
 function collide(c,r){if(c.done||c.eliminated||c.tableFalling>0||c.respawnGrace>0)return;const cfg=compile(r.trackId,r.sofaR19V1===true),p=r.extraPilot;
  if(r22Enabled(r)){
@@ -43,13 +78,13 @@ function collide(c,r){if(c.done||c.eliminated||c.tableFalling>0||c.respawnGrace>
   // make a brief bump, but never shoves the chassis or locks it against a wall.
   // This grid contains only decorative kerbs, NOT props, gates, or table edges.
   if(c.onBridge||c.seasonBranch||c.sofaBranch||c.marketState||c.bridgeFalling>0||c.boxTransit>0){c.r22CurbTouch=false;return;}
-  const ix=Math.floor(c.x/cell),iy=Math.floor(c.y/cell);let touch=false,impact=0,hit=null;
+  const ix=Math.floor(c.x/cell),iy=Math.floor(c.y/cell),spacing=r24SpacingEnabled(r);let touch=false,impact=0,hit=null;
   const vx=Math.cos(c.a)*c.speed+(c.hitVX||0)+(c.skidVX||0),vy=Math.sin(c.a)*c.speed+(c.hitVY||0)+(c.skidVY||0);
   for(let x=ix-1;x<=ix+1;x++)for(let y=iy-1;y<=iy+1;y++)for(const o of cfg.grid.get(x+','+y)||[]){
-   if(!K.circleRotatedRect(o,c,o.r))continue;
+   if(spacing&&cfg.spacingRemoved.has(o)||!K.circleRotatedRect(o,c,o.r))continue;
    touch=true;const force=Math.abs(vx*Math.sin(o.a)-vy*Math.cos(o.a));if(!hit||force>impact){impact=force;hit=o;}
   }
-  if(r.r23CurbPoseV1===true&&(!r.careerScene&&!r.trialScene||r.careerScene==='palco-r23-polish-v1'||r.trialScene==='palco-r23-polish-v1')){
+  if(r.r23CurbPoseV1===true&&(!r.careerScene&&!r.trialScene||[r.careerScene,r.trialScene].includes('palco-r23-polish-v1')||[r.careerScene,r.trialScene].includes('palco-r24-curb-spacing-v1')||r.trackId==='market-rush'&&[r.careerScene,r.trialScene].includes('palco-r24-market-cart-v1'))){
    // Same event and visual suspension impulse as Colazione/Box/Desk. Never
    // put the chassis into airborne physics just because a low kerb is touched.
    if(hit&&!c.r22CurbTouch&&!(c.jump>0)){
@@ -72,5 +107,5 @@ function collide(c,r){if(c.done||c.eliminated||c.tableFalling>0||c.respawnGrace>
  if(!c.onBridge&&!c.seasonBranch&&!c.sofaBranch&&!c.marketState&&!c.jump){const ix=Math.floor(c.x/cell),iy=Math.floor(c.y/cell);for(let x=ix-1;x<=ix+1;x++)for(let y=iy-1;y<=iy+1;y++)for(const o of cfg.grid.get(x+','+y)||[])if(K.resolvePropContact(c,o,{fixed:true,restitution:.10})){p.curbContacts++;r.regole3d.conti.strusciate++;if(c===r.player)r.cordoliMiei=(r.cordoliMiei||0)+1;}}
  // A closed branch is unavailable via its existing entry validator; no artificial collider post.
 }
-window.TTRExtraPilot=Object.freeze({ids:Object.keys(specs),track,curbs:(id,sofaR19=true)=>compile(id,sofaR19).curbs,gates:id=>compile(id).gates,create,step,open,collide,r22Enabled});
+window.TTRExtraPilot=Object.freeze({ids:Object.keys(specs),track,curbs:(id,sofaR19=true)=>compile(id,sofaR19).curbs,gates:id=>compile(id).gates,create,step,open,collide,r22Enabled,r24SpacingEnabled,spacingRemoved:(id,sofaR19=true)=>{const a=compile(id,sofaR19);return a.curbs.flatMap((o,i)=>a.spacingRemoved.has(o)?[i]:[]);}});
 })();

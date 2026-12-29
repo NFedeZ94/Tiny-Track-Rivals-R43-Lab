@@ -31,26 +31,84 @@ function decay(c,dt,maxSpeed=78){const elapsed=Math.min(.12,Math.max(0,dt)),alph
 // Keep the visual position continuous, then dissipate the error on render frames.
 function rebase(frames,sample,target,oldCorrection){if(!frames.length||target===null)return null;const before=pose(frames.slice(),target),after=pose([...frames,sample],target);if(!before||!after)return null;const old=oldCorrection||{x:0,y:0,a:0};return correction({x:before.x+old.x,y:before.y+old.y,a:before.a+old.a},after);}
 
-// Near rivals share the local playback horizon. Project only presentation poses,
-// preserving server physics; the authoritative pair gates visual separation.
+// Online rendering only: the aligned art is slightly larger than several
+// historical collision footprints. The grid already exposes measured mesh
+// envelopes; reuse those dimensions without changing the race simulation.
+const CONTACT_OFFSET_LIMIT=42,CONTACT_CLEARANCE=.6;
 function nearWeight(a,b){const d=Math.hypot(a.x-b.x,a.y-b.y);return clamp((210-d)/100,0,1);}
-function groundPair(a,b){return !a.d&&!b.d&&!a.tf&&!b.tf&&!a.bt&&!b.bt&&!!a.db===!!b.db&&(!(a.j>0||b.j>0)||(a.db&&b.db));}
-function visualContact(a,b,pa,pb){
- if(!a.netState||!b.netState||!groundPair(a.netState,b.netState)||!groundPair({d:a.done,j:pa.jump,db:pa.onBridge,tf:pa.tableFalling,bt:pa.boxTransit},{d:b.done,j:pb.jump,db:pb.onBridge,tf:pb.tableFalling,bt:pb.boxTransit}))return null;
- const sa=a.netState,sb=b.netState;if(Math.hypot(sa.x-sb.x,sa.y-sb.y)>130)return null;
- const ca=Math.cos(pa.a),si=Math.sin(pa.a),cb=Math.cos(pb.a),sj=Math.sin(pb.a),dx=pb.x-pa.x,dy=pb.y-pa.y;
- let depth=Infinity,nx=0,ny=0;for(const [ux,uy] of [[ca,si],[-si,ca],[cb,sj],[-sj,cb]]){
- const ra=a.length*.5*Math.abs(ux*ca+uy*si)+a.width*.5*Math.abs(-ux*si+uy*ca),rb=b.length*.5*Math.abs(ux*cb+uy*sj)+b.width*.5*Math.abs(-ux*sj+uy*cb),d=dx*ux+dy*uy,over=ra+rb-Math.abs(d);
- if(over<=0)return null;if(over<depth){depth=over;nx=ux*(d>=0?1:-1);ny=uy*(d>=0?1:-1);}}
- // Bound correction to one body width: large errors remain visible in telemetry.
- const correction=Math.min(depth+.5,42);return {x:nx*correction,y:ny*correction,depth};
+function groundPair(a,b){return !(Number.isFinite(a.height)&&Number.isFinite(b.height)&&Math.abs(a.height-b.height)>15)&&!a.d&&!b.d&&!a.tf&&!b.tf&&!a.bt&&!b.bt&&!!a.db===!!b.db&&(!(a.j>0||b.j>0)||(a.db&&b.db));}
+function visibleFootprint(c){
+ const g=window.TTRRaceGrid?.GRID_VISUAL?.[c.profile?.id];
+ return [Math.max(c.length||0,g?.[0]||0),Math.max(c.width||0,g?.[1]||0)];
 }
-function separateVisual(cars){let count=0,max=0;for(let k=0;k<3;k++)for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){
- const a=cars[i],b=cars[j],pa=a.netRender,pb=b.netRender;if(!pa||!pb||!Number.isFinite(pa.x)||!Number.isFinite(pb.x))continue;
- const hit=visualContact(a,b,pa,pb);if(!hit)continue;const ma=a.profile?.mass||1,mb=b.profile?.mass||1,wa=mb/(ma+mb);pa.x-=hit.x*wa;pa.y-=hit.y*wa;pb.x+=hit.x*(1-wa);pb.y+=hit.y*(1-wa);if(k===0){count++;max=Math.max(max,hit.depth);}}
- return {count,max};}
+const unsupported=(c,p)=>!!(c.done||c.eliminated||c.netState?.bf>0||c.netState?.gfl||p.bridgeFalling>0||p.gardenFallLatched||p.tableFalling||p.boxTransit);
+function visualContact(a,b,pa,pb){
+ if(unsupported(a,pa)||unsupported(b,pb)||!a.netState||!b.netState)return null;
+ const sa=a.netState,sb=b.netState;
+ if(!groundPair(sa,sb)||!groundPair({d:a.done,height:pa.height,j:pa.jump,db:pa.onBridge,tf:pa.tableFalling,bt:pa.boxTransit},{d:b.done,height:pb.height,j:pb.jump,db:pb.onBridge,tf:pb.tableFalling,bt:pb.boxTransit}))return null;
+ const ax=sb.x-sa.x,ay=sb.y-sa.y;if(ax*ax+ay*ay>130*130)return null;
+ const [la,wa]=visibleFootprint(a),[lb,wb]=visibleFootprint(b);if(!(la>0&&wa>0&&lb>0&&wb>0))return null;
+ const ca=Math.cos(pa.a),si=Math.sin(pa.a),cb=Math.cos(pb.a),sj=Math.sin(pb.a),dx=pb.x-pa.x,dy=pb.y-pa.y;
+ const reach=Math.hypot(la,wa)*.5+Math.hypot(lb,wb)*.5+CONTACT_CLEARANCE;if(dx*dx+dy*dy>reach*reach)return null;
+ let contact=null,ordered=null;
+ for(const [ux,uy] of [[ca,si],[-si,ca],[cb,sj],[-sj,cb]]){
+  const ra=la*.5*Math.abs(ux*ca+uy*si)+wa*.5*Math.abs(-ux*si+uy*ca),rb=lb*.5*Math.abs(ux*cb+uy*sj)+wb*.5*Math.abs(-ux*sj+uy*cb),gap=ra+rb+CONTACT_CLEARANCE,d=dx*ux+dy*uy,depth=gap-Math.abs(d);
+  if(depth<=0)return null;
+  if(!contact||depth<contact.depth)contact={nx:ux*(d>=0?1:-1),ny:uy*(d>=0?1:-1),depth};
+  // A delayed rear-end or side contact can put the displayed centres on the
+  // wrong side. Prefer the authority's already-established separating axis
+  // rather than pushing a trailing car sideways through the leader.
+  const ad=ax*ux+ay*uy,score=Math.abs(ad)/gap;
+  if(!ordered||score>ordered.score){const sign=ad>=0?1:-1;ordered={nx:ux*sign,ny:uy*sign,depth:gap-d*sign,score};}
+ }
+ const q=ordered.score>=.72?ordered:contact;
+ return {x:q.nx*q.depth,y:q.ny*q.depth,depth:contact.depth,required:q.depth};
+}
+function projectVisual(slots){
+ // All offsets remain within a fixed world-space radius from the raw render
+ // frame. Resolve actual contacts immediately and distribute any remainder
+ // to the other car only when one car has used its budget.
+ const available=(s,nx,ny)=>{const x=s.p.x-s.x,y=s.p.y-s.y,dot=x*nx+y*ny;
+  return Math.max(0,Math.sqrt(Math.max(0,dot*dot+CONTACT_OFFSET_LIMIT**2-x*x-y*y))-dot);};
+ const shift=(s,nx,ny,amount)=>{s.p.x+=nx*amount;s.p.y+=ny*amount;};
+ for(let k=0;k<6;k++){let changed=false;
+  for(let i=0;i<slots.length;i++)for(let j=i+1;j<slots.length;j++){
+   const a=slots[i],b=slots[j],hit=visualContact(a.c,b.c,a.p,b.p);if(!hit||hit.required<1e-5)continue;
+   const d=hit.required,nx=hit.x/d,ny=hit.y/d,ma=Math.max(.01,a.c.profile?.mass||1),mb=Math.max(.01,b.c.profile?.mass||1);
+   const maxA=available(a,-nx,-ny),maxB=available(b,nx,ny);
+   let da=Math.min(maxA,d*mb/(ma+mb)),db=Math.min(maxB,d-da);da=Math.min(maxA,d-db);
+   if(da+db<1e-5)continue;shift(a,-nx,-ny,da);shift(b,nx,ny,db);changed=true;
+  }
+  if(!changed)break;
+ }
+}
+function smoothVisualSeparation(cars,dt){
+ const slots=[],elapsed=clamp(dt||0,0,.05);
+ for(const c of cars){const p=c.netRender,old=c.netContactVisual;if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)){c.netContactVisual=null;continue;}
+  // A stale render object may be reused. Strip our previous offset exactly.
+  if(old?.render===p){p.x-=old.x;p.y-=old.y;}
+  const key=[!!p.onBridge,p.gardenBranch||'',!!(p.jump>0),!!p.tableFalling,!!p.bridgeFalling,!!p.boxTransit,!!p.gardenFallLatched,!!c.done,!!c.eliminated].join(':');
+  const prior=old?.key===key&&!unsupported(c,p)&&!(p.jump>0&&!p.onBridge)?old:{x:0,y:0};
+  slots.push({c,p,key,x:p.x,y:p.y,prior});
+ }
+ let count=0,max=0,needsProjection=false;
+ for(let i=0;i<slots.length;i++)for(let j=i+1;j<slots.length;j++){
+  const a=slots[i],b=slots[j],hit=visualContact(a.c,b.c,a.p,b.p);if(hit){needsProjection=true;const depth=Math.max(0,hit.depth-CONTACT_CLEARANCE);if(depth>1e-4){count++;max=Math.max(max,depth);}}
+ }
+ // Decay corrections smoothly when the contact ends, but do not ease a new
+ // contact through the other visible body. The render constraint is hard.
+ for(const s of slots){const off=limitOffset({x:s.prior.x*Math.exp(-elapsed*12),y:s.prior.y*Math.exp(-elapsed*12)},CONTACT_OFFSET_LIMIT);s.p.x+=off.x;s.p.y+=off.y;}
+ if(needsProjection||slots.some(s=>Math.hypot(s.prior.x,s.prior.y)>1e-5))projectVisual(slots);
+ let remaining=0,residual=0;
+ for(let i=0;i<slots.length;i++)for(let j=i+1;j<slots.length;j++){
+  const a=slots[i],b=slots[j],hit=visualContact(a.c,b.c,a.p,b.p);if(hit&&hit.depth-CONTACT_CLEARANCE>1e-4){remaining++;residual=Math.max(residual,hit.depth-CONTACT_CLEARANCE);}
+ }
+ for(const s of slots)s.c.netContactVisual={x:s.p.x-s.x,y:s.p.y-s.y,key:s.key,render:s.p};
+ return {count,max,remaining,residual};
+}
+function separateVisual(cars){return smoothVisualSeparation(cars,0);}
 
 function quantile(a,p){if(!a.length)return null;const b=a.slice().sort((x,y)=>x-y);return +b[Math.min(b.length-1,Math.max(0,Math.ceil(b.length*p)-1))].toFixed(2);}
 function append(a,v,limit=512){if(!Number.isFinite(v))return;a.push(v);if(a.length>limit)a.shift();}
-window.TTROnlineNet=Object.freeze({timeline,observe,playback,localPlayback,pose,correction,decay,limitOffset,rebase,replayLead,followPlayback,correctionLimit,nearWeight,groundPair,visualContact,separateVisual,quantile,append});
+window.TTROnlineNet=Object.freeze({timeline,observe,playback,localPlayback,pose,correction,decay,limitOffset,rebase,replayLead,followPlayback,correctionLimit,nearWeight,groundPair,visualContact,separateVisual,smoothVisualSeparation,quantile,append});
 })();
