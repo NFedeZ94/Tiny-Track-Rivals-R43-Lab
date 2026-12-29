@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "activeTrackCatalogueUnchanged": true,
+  "tracks": [
+    {
+      "id": "rooftop-rush",
+      "legendsId": "rooftop_rush",
+      "displayName": "Rooftop Rush",
+      "revision": "V2",
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "visibleInBaseCareer": false,
+      "visibleInBaseOnline": false,
+      "integrated": false,
+      "runtimeReady": false,
+      "sourceRoot": "rooftop-rush",
+      "entry": "rooftop-rush/circuiti/rooftop-rush/circuito.js",
+      "deliveryNotes": "rooftop-rush/CONSEGNA.md",
+      "source": {
+        "archiveName": "Rooftop-Rush-V2-Sorgenti.zip",
+        "archiveSha256": "ffe41a694515730058b569d27ad1e5e580d28f538b05614059ea4ec9f8ebee68",
+        "standaloneName": "Rooftop-Rush-V2.html",
+        "standaloneSha256": "e42838c046820da60350ede56e6e98439ceceef2ee636f848502be9fe47c6011",
+        "revision": "V2 approved in Chat 2026-12-28",
+        "files": {
+          "CONSEGNA.md": {
+            "bytes": 7823,
+            "sha256": "6ef0d83e66ec7837613100d7f0d3a813de0b8ed822468aab2123b25e916484cf"
+          },
+          "circuiti/rooftop-rush/arte.js": {
+            "bytes": 5573,
+            "sha256": "b5ee453fff145cf55ee1be734241973769b5d9a179d99cf11764912c05af1eea"
+          },
+          "circuiti/rooftop-rush/circuito.js": {
+            "bytes": 101,
+            "sha256": "3b3b92a3f662e318aa14a500f97ae0b89eed8b4793b7bf2d15ee3f6a10100639"
+          },
+          "circuiti/rooftop-rush/gara.js": {
+            "bytes": 415,
+            "sha256": "60e5acc151d9b1058e8985ce28cac09d751c9c25ad5798decdcdb50b150ffd2c"
+          },
+          "circuiti/rooftop-rush/mondo.js": {
+            "bytes": 34166,
+            "sha256": "1ed73e922cab44b1743588d8a406ba7dfcfc1b9535d9d483e15b4c8d7771d113"
+          },
+          "circuiti/rooftop-rush/pista.js": {
+            "bytes": 9297,
+            "sha256": "39417456703148629d889c391933a898a4b2e052c28107d213d798cc53a36676"
+          },
+          "circuiti/rooftop-rush/regole.js": {
+            "bytes": 5011,
+            "sha256": "4eeedeeba2f1d56ec3e12784296f5ce84c602349013ad6622646883a51112cbf"
+          },
+          "circuiti/rooftop-rush/scena.js": {
+            "bytes": 13491,
+            "sha256": "9c26786ab1382fb708f7e8fab51630122782132820b24ee3695ff8fa1617d0b0"
+          },
+          "circuiti/rooftop-rush/scheda.json": {
+            "bytes": 767,
+            "sha256": "fdaecc1eb1cc39e69e520162192bcdadde3d4fb1416d6461ddde9b6e7da708dd"
+          }
+        }
+      },
+      "dependencies": [
+        "three@0.170.0",
+        "../../motore/fab.js",
+        "../../motore/base.js",
+        "../../motore/tracciato.js"
+      ],
+      "limitations": "Source-only catalogue record. The original modular kit dependencies are not provided here and the production runtime is not wired to this entry."
+    }
+  ]
+}

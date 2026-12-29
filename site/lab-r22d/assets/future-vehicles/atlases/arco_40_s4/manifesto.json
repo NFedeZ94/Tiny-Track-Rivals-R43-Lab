@@ -1,0 +1,149 @@
+{
+  "nome": "Arco 40",
+  "revisione": "S4",
+  "sha256_S3": "fb749fccb6386d289264e67cb9c8a45eb3de4a906d37131e32226f36a4619575",
+  "id_candidato": "arco_40_s4",
+  "riferimento": "Ford GT40 Mk II · 1966",
+  "sorgente": "S3",
+  "sha256_sorgente": "fb749fccb6386d289264e67cb9c8a45eb3de4a906d37131e32226f36a4619575",
+  "sha256_glb": "97fea7e77c44850924f2e982e3ba28e99d36d8641d9b7e9d678f978ef7c787f4",
+  "stato": "Proposta offline senza integrazione. Ingombri già applicati alle mesh.",
+  "ingombro": [
+    102,
+    92
+  ],
+  "unita_LWH": [
+    3.0426599979400635,
+    2.031836748123169,
+    0.9907077550888062
+  ],
+  "percento_H_L": 32.561,
+  "scala_esterna": [
+    1,
+    1
+  ],
+  "assi": [
+    {
+      "nome": "posteriore",
+      "x": -0.9324543361878619,
+      "carreggiata": 1.5443609508213614,
+      "diametro": 0.6480866074562073,
+      "gomma_percento_L": 21.3,
+      "larghezza_gomma": 0.36466845870018005
+    },
+    {
+      "nome": "anteriore",
+      "x": 0.8460889836846504,
+      "carreggiata": 1.4885646842110412,
+      "diametro": 0.6054893136024475,
+      "gomma_percento_L": 19.9,
+      "larghezza_gomma": 0.2919340431690216
+    }
+  ],
+  "triangoli": 662292,
+  "parti": 109,
+  "materiali": 46,
+  "miniatura": {
+    "file": "miniatura.png",
+    "dimensioni": [
+      128,
+      128
+    ],
+    "sha256": "6600dcd5074f8324605c3543d9ec357c0ee88a626833a9da5f9f6f0957bbaaa8"
+  },
+  "atlanti": [
+    {
+      "file": "gara-70.webp",
+      "cella": [
+        128,
+        128
+      ],
+      "griglia": [
+        8,
+        4
+      ],
+      "dimensioni": [
+        1024,
+        512
+      ],
+      "fotogrammi": 32,
+      "inclinazione_gradi": 70,
+      "angolo_iniziale": -90,
+      "passo_gradi": -11.25,
+      "px_per_unita": 20.2375,
+      "centro_a_terra_px": [
+        64.0,
+        64.0
+      ],
+      "bordo_B_px": 1.75,
+      "sha256": "74d82343a10add519dd098e4e3ff59ada1377cb05a01c03c91cdd56cba4e8ae2",
+      "distinti": 32,
+      "margine_minimo_px": 26,
+      "IoU_ultimo_primo": 0.83404,
+      "IoU_minimo_adiacenti": 0.82995,
+      "RGBA_lossless": true
+    },
+    {
+      "file": "garage.webp",
+      "cella": [
+        80,
+        60
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "dimensioni": [
+        960,
+        960
+      ],
+      "fotogrammi": 192,
+      "inclinazione_gradi": 22,
+      "angolo_iniziale": 45,
+      "passo_gradi": 1.875,
+      "px_per_unita": 20.22572189146152,
+      "centro_a_terra_px": [
+        40.0,
+        38.91777871762321
+      ],
+      "bordo_B_px": 0.4166666666666667,
+      "sha256": "8695638f2b185f0b403a52be7a6c2834a358774b550d2156d190edda5692fbbe",
+      "distinti": 192,
+      "margine_minimo_px": 4,
+      "IoU_ultimo_primo": 0.98227,
+      "IoU_minimo_adiacenti": 0.95209,
+      "RGBA_lossless": true
+    },
+    {
+      "file": "garage-HD.webp",
+      "cella": [
+        192,
+        144
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "dimensioni": [
+        2304,
+        2304
+      ],
+      "fotogrammi": 192,
+      "inclinazione_gradi": 22,
+      "angolo_iniziale": 45,
+      "passo_gradi": 1.875,
+      "px_per_unita": 48.54173253950766,
+      "centro_a_terra_px": [
+        96.0,
+        93.4026689222957
+      ],
+      "bordo_B_px": 1,
+      "sha256": "290812e009c31a75bd08f710a18332f93252bca3a985f6cd46b4da17beee6ebb",
+      "distinti": 192,
+      "margine_minimo_px": 9,
+      "IoU_ultimo_primo": 0.97939,
+      "IoU_minimo_adiacenti": 0.95548,
+      "RGBA_lossless": true
+    }
+  ]
+}

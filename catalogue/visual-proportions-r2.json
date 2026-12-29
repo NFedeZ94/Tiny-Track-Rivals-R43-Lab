@@ -7,7 +7,7 @@
       90
     ]
   },
-  "review": "2026-12-29 Federico: approved 37 visual proportions, Fiamma 98 × 101; preserve active roster, physics & statistics",
+  "review": "2026-12-29 Federico: 37 approved targets unchanged; add Coda RS S2 101 × 90; 20 active unchanged, 18 hidden, no physics change",
   "physicsChange": false,
   "entries": {
     "scatto": {
@@ -731,7 +731,8 @@
       "previousApproved": [
         96,
         93.3
-      ]
+      ],
+      "sourceRevision": "S2"
     },
     "future-fiamma-x": {
       "displayName": "Fiamma X",
@@ -868,7 +869,8 @@
       "previousApproved": [
         112,
         94
-      ]
+      ],
+      "sourceRevision": "S2"
     },
     "future-arco40": {
       "displayName": "Arco 40",
@@ -885,7 +887,8 @@
       "previousApproved": [
         112,
         91
-      ]
+      ],
+      "sourceRevision": "S4"
     },
     "future-doppio-rosso": {
       "displayName": "Doppio Rosso",
@@ -904,6 +907,24 @@
         146.5,
         84
       ]
+    },
+    "future-coda-rs": {
+      "displayName": "Coda RS",
+      "variant": "S2",
+      "cataloguePrevious": [
+        111,
+        85.12
+      ],
+      "target": [
+        101,
+        90
+      ],
+      "active": false,
+      "previousApproved": [
+        111,
+        85.12
+      ],
+      "sourceRevision": "S2"
     }
   }
 }

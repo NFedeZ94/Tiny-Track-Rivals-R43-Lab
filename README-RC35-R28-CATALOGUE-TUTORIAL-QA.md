@@ -1,0 +1,15 @@
+# R28 — deposito riserva e scuola guida
+Base R26 `a4d887460b6584af8e48e2e2447bc0b5483ac59d`. Candidato locale: conservare 20 vetture giocabili e 12 circuiti base. Nessuna assegnazione ricompense, nessuna modifica alle statistiche di gara o al roster, nessun deploy. I nuovi elementi a catalogo non sono precaricati o selezionabili.
+
+## Quattro sportive approvate
+Arco 40 S4 102 × 92, Ellisse 16 S2 106 × 97, Cuneo R S2 97 × 92 e Coda RS S2 101 × 90. Le prime tre sostituiscono le sorgenti riserva precedenti; Coda aggiunge un ID dormiente. I quattro set atlanti B forniti da Chat (32 pose gara, 192 garage e 192 HD, miniatura) restano bit-identici all'export, con i manifest originali. 38 vetture totali, 18 riserve, 16 riserve terrestri e 2 acquatiche.
+
+L'originale di ogni GLB è conservato nell'archivio sorgente e nel commit locale R27 `d823f53d81192fa349387cdaa13b1243eede7e0b`; non duplicarlo nel candidato R28. Il manifest mantiene il SHA256 originale e il SHA256 della geometria alleggerita. Ottimizzazione solo tecnica, senza redesign: Arco 662.292 → 49.167 triangoli; Ellisse 519.933 → 47.196; Cuneo 102.972 → 41.996; Coda resta all'originale 49.201. Spazio GLB da 29,15 MB a 5,44 MB (-81%). Materiali invariati in numero; tre viste comparate con sovrapposizione silhouette ≥ 99,8%; ingombri orizzontali entro 0,1%, verticali entro 0,5%. Le quote di catalogo, i colori base e gli atlanti restano congelati.
+
+Nessuna affermazione di collaudo su iPhone o Android fisici: i sorgenti ottimizzati sono pronti, ma il pacchettizzamento nativo, le varianti colore e il collaudo online/offline restano necessari prima di rendere le quattro vetture giocabili.
+
+## Rooftop Rush V2
+Sorgenti V2 approvati recuperati esattamente da Chat, 9 file per 76.644 byte, manifest dedicato e test. Nessun ZIP, nessuna demo HTML da 1,34 MB o copia del motore nel repository. La pista resta dormiente; Terrazza Veloce e le 12 piste base sono invariate. La demo autonoma e le prove originarie restano conservate separatamente; il collegamento al motore di gioco completo e la prova online non sono ancora eseguiti. Il kit originale è stato collaudato con 192/192 arrivi, ma non equivale a prova in-game.
+
+## Tutorial (client principale)
+La scuola guida rimane sul circuito Colazione Turbo 3D con apertura didattica della scorciatoia al primo giro. Aggiunta l'undicesima lezione: Scudo reale da quattro secondi. Il turbo usa il valore corrente 1,50 s, la Pinza tre tentativi e verifica il sorpasso effettivo (non il solo aggancio). Testo e istruzioni in tutte le sei lingue, normale gameplay invariato. Il lab live non carica la scuola guida: sincronizzate le traduzioni senza inventare un secondo tutorial. Archivio replay preservato con tre file storici byte-identici e verifica SHA a ogni lettura; nessun manifest storico riscritto. Cache offline rigenerata per i file cambiati, zero sorgenti riserva precaricate. Diagnostica identificata come R28; etichetta visibile R45 RC35 Balance R10 invariata. Nessun test su smartphone fisico.

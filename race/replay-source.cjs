@@ -11,7 +11,7 @@ function read(name,revision='rc33'){
  const overlay=path.join(root,name),live=path.join(SITE,name);
  if(fs.existsSync(overlay)){const bytes=fs.readFileSync(overlay);if(sha(bytes)!==hash)throw Error(revision+' replay source drift: '+name);return bytes.toString('utf8');}
  const bytes=fs.readFileSync(live);if(sha(bytes)===hash)return bytes.toString('utf8');
- if(revision!=='r19'&&['js/01-core.js','js/70e-pilota-3d.js','js/03-vehicle-art.js','js/04-assets.js','js/05-audio.js','js/07b-race-powerups-logic.js'].includes(name)){
+ if(revision!=='r19'&&['js/01-core.js','js/70e-pilota-3d.js','js/03-vehicle-art.js','js/04-assets.js','js/05-audio.js','js/07b-race-powerups-logic.js','js/02-i18n.js','js/32-r24-core.js','js/33-r24-ui.js'].includes(name)){
   const frozen=fs.readFileSync(path.join(R19,name));if(sha(frozen)===hash)return frozen.toString('utf8');
  }
  throw Error(revision+' replay source drift: '+name);

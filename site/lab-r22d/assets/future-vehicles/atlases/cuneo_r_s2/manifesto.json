@@ -1,0 +1,149 @@
+{
+  "nome": "Cuneo R",
+  "revisione": "S2",
+  "sha256_S1": "dbe056b42e9c404b93d2fdb19a04c4a5bd798ccb796c4757aa078bc37a250596",
+  "id_candidato": "cuneo_r_s2",
+  "riferimento": "Lancia Stratos HF · Gruppo 4",
+  "sorgente": "Gr. 4 R3",
+  "sha256_sorgente": "1db7b03cdb2e7f1085fd89b321cbc5f7736447244e9778bee3e4dca9cb890750",
+  "sha256_glb": "9213adc2a913a65fb86ed3b7871a6112673d17d7ada100d784be47203e81597c",
+  "stato": "Proposta offline senza integrazione. Ingombri già applicati alle mesh.",
+  "ingombro": [
+    97,
+    92
+  ],
+  "unita_LWH": [
+    2.893510103225708,
+    2.031836748123169,
+    1.1509733200073242
+  ],
+  "percento_H_L": 39.778,
+  "scala_esterna": [
+    1,
+    1
+  ],
+  "assi": [
+    {
+      "nome": "posteriore",
+      "x": -0.8302934907296722,
+      "carreggiata": 1.5890006791259461,
+      "diametro": 0.624998152256012,
+      "gomma_percento_L": 21.6,
+      "larghezza_gomma": 0.2896358370780945
+    },
+    {
+      "nome": "anteriore",
+      "x": 0.8492830772164641,
+      "carreggiata": 1.462808614453034,
+      "diametro": 0.6134241223335266,
+      "gomma_percento_L": 21.2,
+      "larghezza_gomma": 0.21617835760116577
+    }
+  ],
+  "triangoli": 102972,
+  "parti": 43,
+  "materiali": 43,
+  "miniatura": {
+    "file": "miniatura.png",
+    "dimensioni": [
+      128,
+      128
+    ],
+    "sha256": "d3302515f5e1da79160feb5e80f97ef9000b1ee61e3dc15b9acf4b4feecdedb8"
+  },
+  "atlanti": [
+    {
+      "file": "gara-70.webp",
+      "cella": [
+        128,
+        128
+      ],
+      "griglia": [
+        8,
+        4
+      ],
+      "dimensioni": [
+        1024,
+        512
+      ],
+      "fotogrammi": 32,
+      "inclinazione_gradi": 70,
+      "angolo_iniziale": -90,
+      "passo_gradi": -11.25,
+      "px_per_unita": 20.2375,
+      "centro_a_terra_px": [
+        64.0,
+        64.0
+      ],
+      "bordo_B_px": 1.75,
+      "sha256": "69be915c44c0222c82a9d22949915fec5ee326290eb09537bedccdb786e3f145",
+      "distinti": 32,
+      "margine_minimo_px": 27,
+      "IoU_ultimo_primo": 0.84234,
+      "IoU_minimo_adiacenti": 0.84174,
+      "RGBA_lossless": true
+    },
+    {
+      "file": "garage.webp",
+      "cella": [
+        80,
+        60
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "dimensioni": [
+        960,
+        960
+      ],
+      "fotogrammi": 192,
+      "inclinazione_gradi": 22,
+      "angolo_iniziale": 45,
+      "passo_gradi": 1.875,
+      "px_per_unita": 20.9297233905224,
+      "centro_a_terra_px": [
+        40.0,
+        40.72101350741225
+      ],
+      "bordo_B_px": 0.4166666666666667,
+      "sha256": "250530ddd57a08100fdfd76e653674031aa2728a07aaced18948a1e7ef786fbb",
+      "distinti": 192,
+      "margine_minimo_px": 5,
+      "IoU_ultimo_primo": 0.97344,
+      "IoU_minimo_adiacenti": 0.94221,
+      "RGBA_lossless": true
+    },
+    {
+      "file": "garage-HD.webp",
+      "cella": [
+        192,
+        144
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "dimensioni": [
+        2304,
+        2304
+      ],
+      "fotogrammi": 192,
+      "inclinazione_gradi": 22,
+      "angolo_iniziale": 45,
+      "passo_gradi": 1.875,
+      "px_per_unita": 50.23133613725376,
+      "centro_a_terra_px": [
+        96.0,
+        97.7304324177894
+      ],
+      "bordo_B_px": 1,
+      "sha256": "cd41a6d9ba7069856d8b2cf9fd4d8ea52a6950d023e9df3e33102c3daa98cd6a",
+      "distinti": 192,
+      "margine_minimo_px": 13,
+      "IoU_ultimo_primo": 0.97665,
+      "IoU_minimo_adiacenti": 0.94028,
+      "RGBA_lossless": true
+    }
+  ]
+}

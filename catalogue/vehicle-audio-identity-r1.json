@@ -525,7 +525,7 @@
     },
     {
       "id": "future-arco40",
-      "displayName": "Arco 40 · Perla",
+      "displayName": "Arco 40",
       "status": "land_proposed_audio_only",
       "approval": "approved-visual-source",
       "archetype": "sport",
@@ -602,6 +602,23 @@
       "filterTopHz": 3560,
       "runtimeReady": false,
       "alias": null
+    },
+    {
+      "id": "future-coda-rs",
+      "displayName": "Coda RS",
+      "status": "land_proposed_audio_only",
+      "approval": "approved-visual-source",
+      "archetype": "sport",
+      "recordedLoop": "sport_loop.wav",
+      "semitones": 1,
+      "rateIdle": 0.805,
+      "rateTop": 1.94,
+      "localGain": 0.15,
+      "filterIdleHz": 1900,
+      "filterTopHz": 4900,
+      "runtimeReady": false,
+      "alias": null,
+      "note": "Proposed distinct air-cooled sport engine identity; test before activation."
     }
   ]
 }

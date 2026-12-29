@@ -1,0 +1,149 @@
+{
+  "nome": "Coda RS",
+  "revisione": "S2",
+  "sha256_S1": "dd36492760391a1fba8d4dcad87f2eaa45f7486cdd547549969e1feae404fb87",
+  "id_candidato": "coda_rs_s2",
+  "riferimento": "Porsche 911 Carrera RS 2.7 · 1973",
+  "sorgente": "R12",
+  "sha256_sorgente": "ee5ed436b0ccb166bfaee63822a71cabd1a57ed30a9197ce906001f0972af054",
+  "sha256_glb": "25d8f4e25aac580468ff53b61cd2bd4e71e604d01bccc64c49eddb198d88ece7",
+  "stato": "Proposta offline senza integrazione. Ingombri già applicati alle mesh.",
+  "ingombro": [
+    101,
+    90
+  ],
+  "unita_LWH": [
+    3.0128300189971924,
+    1.987666368484497,
+    1.2292346954345703
+  ],
+  "percento_H_L": 40.8,
+  "scala_esterna": [
+    1,
+    1
+  ],
+  "assi": [
+    {
+      "nome": "posteriore",
+      "x": -0.7997285069956694,
+      "carreggiata": 1.5724080989077123,
+      "diametro": 0.6628226041793823,
+      "gomma_percento_L": 22.0,
+      "larghezza_gomma": 0.2703360319137573
+    },
+    {
+      "nome": "anteriore",
+      "x": 0.9169013609428331,
+      "carreggiata": 1.5238086712469516,
+      "diametro": 0.647758424282074,
+      "gomma_percento_L": 21.5,
+      "larghezza_gomma": 0.22781166434288025
+    }
+  ],
+  "triangoli": 49201,
+  "parti": 33,
+  "materiali": 35,
+  "miniatura": {
+    "file": "miniatura.png",
+    "dimensioni": [
+      128,
+      128
+    ],
+    "sha256": "be67025fc019fafd9072732b28552ef22519835948a47060b59960553aece19e"
+  },
+  "atlanti": [
+    {
+      "file": "gara-70.webp",
+      "cella": [
+        128,
+        128
+      ],
+      "griglia": [
+        8,
+        4
+      ],
+      "dimensioni": [
+        1024,
+        512
+      ],
+      "fotogrammi": 32,
+      "inclinazione_gradi": 70,
+      "angolo_iniziale": -90,
+      "passo_gradi": -11.25,
+      "px_per_unita": 20.2375,
+      "centro_a_terra_px": [
+        64.0,
+        64.0
+      ],
+      "bordo_B_px": 1.75,
+      "sha256": "66af84abd344d343d8a83dc9efe5ac345f0d5fe2ade0324f3505fd02265a442f",
+      "distinti": 32,
+      "margine_minimo_px": 29,
+      "IoU_ultimo_primo": 0.83471,
+      "IoU_minimo_adiacenti": 0.83435,
+      "RGBA_lossless": true
+    },
+    {
+      "file": "garage.webp",
+      "cella": [
+        80,
+        60
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "dimensioni": [
+        960,
+        960
+      ],
+      "fotogrammi": 192,
+      "inclinazione_gradi": 22,
+      "angolo_iniziale": 45,
+      "passo_gradi": 1.875,
+      "px_per_unita": 20.50186988275322,
+      "centro_a_terra_px": [
+        40.0,
+        41.21593233513069
+      ],
+      "bordo_B_px": 0.4166666666666667,
+      "sha256": "509a3d1f69fa5e413f2b94ce8f46cb3dc04dece24e0752899c72bd2002581d63",
+      "distinti": 192,
+      "margine_minimo_px": 5,
+      "IoU_ultimo_primo": 0.9843,
+      "IoU_minimo_adiacenti": 0.95642,
+      "RGBA_lossless": true
+    },
+    {
+      "file": "garage-HD.webp",
+      "cella": [
+        192,
+        144
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "dimensioni": [
+        2304,
+        2304
+      ],
+      "fotogrammi": 192,
+      "inclinazione_gradi": 22,
+      "angolo_iniziale": 45,
+      "passo_gradi": 1.875,
+      "px_per_unita": 49.20448771860774,
+      "centro_a_terra_px": [
+        96.0,
+        98.91823760431366
+      ],
+      "bordo_B_px": 1,
+      "sha256": "f01f490c1bb27a1ff6106499bc1f4ad3c533da6816098f776d02ca8e46910317",
+      "distinti": 192,
+      "margine_minimo_px": 13,
+      "IoU_ultimo_primo": 0.9804,
+      "IoU_minimo_adiacenti": 0.9571,
+      "RGBA_lossless": true
+    }
+  ]
+}

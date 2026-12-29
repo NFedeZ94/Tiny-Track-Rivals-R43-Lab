@@ -46,10 +46,10 @@ test('five source revisions: complete 32/192 frame art, unclipped frame bounds a
   for(const name of names){const a=fs.readFileSync('site/'+name),b=fs.readFileSync('site/lab-r22d/'+name);assert(a.equals(b),name);}
  }
 });
-test('all 37 catalogue values, active 20 and hidden 17, conservative grid envelope and pinza at 260',()=>{
- assert.equal(Object.keys(cat).length,37);assert.equal(Object.values(cat).filter(v=>v.active).length,20);assert.deepEqual(cat['future-fiamma-x'].target,[98,101]);
+test('all 38 catalogue values, active 20 and hidden 18, conservative grid envelope and pinza at 260',()=>{
+ assert.equal(Object.keys(cat).length,38);assert.equal(Object.values(cat).filter(v=>v.active).length,20);assert.deepEqual(cat['future-fiamma-x'].target,[98,101]);
  const d=JSON.parse(fs.readFileSync('site/lab-r22d/assets/future-vehicles/manifest.json'));
- assert.equal(d.vehicles.length,17);assert(d.vehicles.every(v=>!v.enabled&&!v.selectable&&!v.preload));
+ assert.equal(d.vehicles.length,18);assert(d.vehicles.every(v=>!v.enabled&&!v.selectable&&!v.preload));
  const g={};g.window=g;vm.createContext(g);vm.runInContext(fs.readFileSync('site/js/07a-race-grid-logic.js','utf8'),g);
  for(const [id,v]of Object.entries(cat).filter(([k,v])=>v.active)){
   const [l,w]=g.TTRRaceGrid.GRID_VISUAL[id];assert(l+1e-5>=45*v.target[0]/100&&w+1e-5>=30*v.target[1]/90);

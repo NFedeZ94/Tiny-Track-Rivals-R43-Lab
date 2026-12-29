@@ -714,7 +714,7 @@
           "brakeFactor": 0.988
         }
       },
-      "visualReview": "2026-12-29-approved-target"
+      "visualReview": "2026-12-29-approved-chat-s2"
     },
     "future-fiamma-x": {
       "displayName": "Fiamma X",
@@ -981,10 +981,10 @@
           "brakeFactor": 0.979
         }
       },
-      "visualReview": "2026-12-29-approved-target"
+      "visualReview": "2026-12-29-approved-chat-s2"
     },
     "future-arco40": {
-      "displayName": "Arco 40 · Perla",
+      "displayName": "Arco 40",
       "status": "proposal_not_active",
       "currentRosterActive": false,
       "current2D": null,
@@ -1014,7 +1014,7 @@
           "brakeFactor": 0.988
         }
       },
-      "visualReview": "2026-12-29-approved-target"
+      "visualReview": "2026-12-29-approved-chat-s4"
     },
     "future-doppio-rosso": {
       "displayName": "Doppio Rosso",
@@ -1048,7 +1048,40 @@
         }
       },
       "visualReview": "2026-12-29-approved-target"
+    },
+    "future-coda-rs": {
+      "displayName": "Coda RS",
+      "status": "proposal_not_active",
+      "currentRosterActive": false,
+      "current2D": null,
+      "current3D": null,
+      "currentPhysicsFootprintCalibrated": null,
+      "proposalVisual": {
+        "length": 101,
+        "width": 90
+      },
+      "proposalPhysics": {
+        "designStats": {
+          "speed": 8,
+          "acceleration": 7,
+          "steering": 8,
+          "grip": 9,
+          "impact": 5,
+          "stability": 6
+        },
+        "calibrated": {
+          "max": 318,
+          "acc": 210.60000000000002,
+          "turn": 2.755,
+          "mass": 0.95,
+          "gripFactor": 1.07,
+          "impactFactor": 1,
+          "stabilityFactor": 0.935,
+          "brakeFactor": 0.988
+        }
+      },
+      "visualReview": "2026-12-29-approved-chat-s2"
     }
   },
-  "visualReviewNote": "Current catalogue targets synced to accepted 2026-12-27 source review for 17 dormant candidates only; no active roster or simulation changes."
+  "visualReviewNote": "R25 approved 37 visual targets remain unchanged; R27 adds Coda RS S2 (101 × 90), 18 dormant candidates, 20 active unchanged, no simulation changes."
 }

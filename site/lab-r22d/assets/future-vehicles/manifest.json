@@ -191,17 +191,28 @@
     {
       "id": "future-cuneo-r",
       "displayName": "Cuneo R",
-      "revision": "R3",
+      "revision": "S2",
       "enabled": false,
       "selectable": false,
       "preload": false,
-      "model": "approved/cuneo-r-r3.glb",
-      "assetStatus": "source-only",
-      "source": "TTR-Vetture-Catalogo-Aggiornato.zip:modelli/cuneo_gr4/cuneo_gr4.glb",
-      "approval": "selected-rally-source",
+      "model": "approved/cuneo-r-s2-opt.glb",
+      "assetStatus": "source-and-approved-raster",
+      "source": "Cuneo-R-S2.glb; TTR-Arco-S4-Ellisse-Cuneo-Coda-S2-Atlanti.zip (Chat, 2026-12-29)",
+      "approval": "approved-visual-source",
       "runtimeArt": {
         "outline": "B",
-        "ready": false
+        "ready": false,
+        "rasterReady": true,
+        "rasterManifest": "atlases/cuneo_r_s2/manifesto.json",
+        "raceAtlas": "atlases/cuneo_r_s2/gara-70.webp",
+        "garageAtlas": "atlases/cuneo_r_s2/garage.webp",
+        "garageHDAtlas": "atlases/cuneo_r_s2/garage-HD.webp",
+        "thumbnail": "atlases/cuneo_r_s2/miniatura.png",
+        "nativeMeshReady": false,
+        "needsNativeOptimization": false,
+        "baseLiveryOnly": true,
+        "optimizedSourceReady": true,
+        "needsNativePacking": true
       },
       "visualProportions": {
         "scattoLength": 100,
@@ -209,16 +220,16 @@
         "length": 97,
         "width": 92
       },
-      "note": "No assignment to Legends reward or a gameplay ID.",
+      "note": "Approved raster B preserved exactly; compact source mesh prepared, native runtime packing, colour variants, in-game QA and progression assignment intentionally pending.",
       "previousVisualProportions": {
         "scattoLength": 100,
         "scattoWidth": 90,
-        "length": 97,
-        "width": 92
+        "length": 96,
+        "width": 93.3
       },
       "visualScaleReview": {
         "status": "accepted_catalogue_target",
-        "source": "2026-12-29 Federico 37 approved visual targets",
+        "source": "Chat 2026-12-29 / Federico confirmed in Dot",
         "notRuntimeArt": true
       },
       "stats": [
@@ -245,7 +256,79 @@
         },
         "runtimeProfile": false,
         "requiresPlaytest": true
-      }
+      },
+      "scaleReviewPending": false,
+      "reference": "Lancia Stratos HF Gr.4",
+      "domain": "land",
+      "vehicleType": "car",
+      "geometryQA": {
+        "kind": "decimated-offline-source",
+        "original": {
+          "bytes": 2537736,
+          "triangles": 102972,
+          "materials": 43,
+          "sha256": "9213adc2a913a65fb86ed3b7871a6112673d17d7ada100d784be47203e81597c"
+        },
+        "optimized": {
+          "bytes": 1588728,
+          "triangles": 41996,
+          "materials": 43,
+          "sha256": "7190f419895794f53614e1995ffcf43bf3f7e74c28250ecd1b9e33dc0b9167f9"
+        },
+        "boundsBefore": [
+          [
+            -1.446755051612854,
+            1.446755051612854
+          ],
+          [
+            -1.0159183740615845,
+            1.0159183740615845
+          ],
+          [
+            0.0,
+            1.1509733200073242
+          ]
+        ],
+        "boundsAfter": [
+          [
+            -1.4468306303024292,
+            1.446488618850708
+          ],
+          [
+            -1.0159183740615845,
+            1.0159183740615845
+          ],
+          [
+            -0.004666060209274292,
+            1.1509733200073242
+          ]
+        ],
+        "renderComparisons": [
+          {
+            "view": "garage",
+            "iou": 0.9988987031667903,
+            "mae": 1.3452959529595296
+          },
+          {
+            "view": "race",
+            "iou": 0.9993535179398771,
+            "mae": 0.6092003593890386
+          },
+          {
+            "view": "rear",
+            "iou": 0.9991199963897288,
+            "mae": 0.8291214044279832
+          }
+        ],
+        "referenceAnglesDegrees": [
+          22,
+          70,
+          22
+        ],
+        "runtimeTested": false,
+        "originalPreservedInSourceArchive": true
+      },
+      "originalSourceSha256": "9213adc2a913a65fb86ed3b7871a6112673d17d7ada100d784be47203e81597c"
     },
     {
       "id": "future-fiamma-x",
@@ -670,28 +753,39 @@
     {
       "id": "future-ellisse16",
       "displayName": "Ellisse 16",
-      "revision": "Veyron R1",
+      "revision": "S2",
       "enabled": false,
       "selectable": false,
       "preload": false,
-      "model": "candidates/ellisse-16-veyron-r1.glb",
-      "assetStatus": "source-only",
-      "source": "Ellisse-16-Veyron-R1.glb",
-      "approval": "candidate-source",
+      "model": "approved/ellisse-16-s2-opt.glb",
+      "assetStatus": "source-and-approved-raster",
+      "source": "Ellisse-16-S2.glb; TTR-Arco-S4-Ellisse-Cuneo-Coda-S2-Atlanti.zip (Chat, 2026-12-29)",
+      "approval": "approved-visual-source",
       "domain": "land",
       "vehicleType": "car",
       "reference": "Bugatti Veyron 16.4",
       "scaleReviewPending": false,
       "runtimeArt": {
         "outline": "B",
-        "ready": false
+        "ready": false,
+        "rasterReady": true,
+        "rasterManifest": "atlases/ellisse_16_s2/manifesto.json",
+        "raceAtlas": "atlases/ellisse_16_s2/gara-70.webp",
+        "garageAtlas": "atlases/ellisse_16_s2/garage.webp",
+        "garageHDAtlas": "atlases/ellisse_16_s2/garage-HD.webp",
+        "thumbnail": "atlases/ellisse_16_s2/miniatura.png",
+        "nativeMeshReady": false,
+        "needsNativeOptimization": false,
+        "baseLiveryOnly": true,
+        "optimizedSourceReady": true,
+        "needsNativePacking": true
       },
-      "note": "Visual design liked; length explicitly needs review. No agreed final proportions.",
+      "note": "Approved raster B preserved exactly; compact source mesh prepared, native runtime packing, colour variants, in-game QA and progression assignment intentionally pending.",
       "previousVisualProportions": {
         "scattoLength": 100,
         "scattoWidth": 90,
-        "length": 106,
-        "width": 97
+        "length": 112,
+        "width": 94
       },
       "visualProportions": {
         "scattoLength": 100,
@@ -701,7 +795,7 @@
       },
       "visualScaleReview": {
         "status": "accepted_catalogue_target",
-        "source": "2026-12-29 Federico 37 approved visual targets",
+        "source": "Chat 2026-12-29 / Federico confirmed in Dot",
         "notRuntimeArt": true
       },
       "stats": [
@@ -728,26 +822,105 @@
         },
         "runtimeProfile": false,
         "requiresPlaytest": true
-      }
+      },
+      "geometryQA": {
+        "kind": "decimated-offline-source",
+        "original": {
+          "bytes": 10609452,
+          "triangles": 519933,
+          "materials": 42,
+          "sha256": "9d0d85dbfec739be534295436853d20543629dd810f9fa54ad5c98f2b0d046b4"
+        },
+        "optimized": {
+          "bytes": 1397768,
+          "triangles": 47196,
+          "materials": 42,
+          "sha256": "99577097c5c3819eb0d2e09ad60cbbe9885ff6bef3f6f3e45762120a8c750126"
+        },
+        "boundsBefore": [
+          [
+            -1.580989956855774,
+            1.580989956855774
+          ],
+          [
+            -1.0711313486099243,
+            1.0711313486099243
+          ],
+          [
+            0.0,
+            1.147798776626587
+          ]
+        ],
+        "boundsAfter": [
+          [
+            -1.5797827243804932,
+            1.5807045698165894
+          ],
+          [
+            -1.0722004175186157,
+            1.0717439651489258
+          ],
+          [
+            0.00010988116264343262,
+            1.1479089260101318
+          ]
+        ],
+        "renderComparisons": [
+          {
+            "view": "garage",
+            "iou": 0.9984025247900878,
+            "mae": 2.214891997892642
+          },
+          {
+            "view": "race",
+            "iou": 0.998569974974562,
+            "mae": 1.7972607015321345
+          },
+          {
+            "view": "rear",
+            "iou": 0.9983114446529081,
+            "mae": 2.042619390674268
+          }
+        ],
+        "referenceAnglesDegrees": [
+          22,
+          70,
+          22
+        ],
+        "runtimeTested": false,
+        "originalPreservedInSourceArchive": true
+      },
+      "originalSourceSha256": "9d0d85dbfec739be534295436853d20543629dd810f9fa54ad5c98f2b0d046b4"
     },
     {
       "id": "future-arco40",
-      "displayName": "Arco 40 · Perla",
-      "revision": "R8",
+      "displayName": "Arco 40",
+      "revision": "S4",
       "enabled": false,
       "selectable": false,
       "preload": false,
-      "model": "candidates/arco-40-r8-perla.glb",
-      "assetStatus": "source-only",
-      "source": "TTR-Arco-40-R8-Perla.zip:TTR-Arco-40-R8-Perla/modelli/Arco-40-R8-Perla.glb",
+      "model": "approved/arco-40-s4-opt.glb",
+      "assetStatus": "source-and-approved-raster",
+      "source": "Arco-40-S4.glb; TTR-Arco-S4-Ellisse-Cuneo-Coda-S2-Atlanti.zip (Chat, 2026-12-29)",
       "approval": "approved-visual-source",
       "domain": "land",
       "vehicleType": "car",
-      "reference": "Ford GT40 / Le Mans 1966",
+      "reference": "Ford GT40 Mk II (1966)",
       "scaleReviewPending": false,
       "runtimeArt": {
         "outline": "B",
-        "ready": false
+        "ready": false,
+        "rasterReady": true,
+        "rasterManifest": "atlases/arco_40_s4/manifesto.json",
+        "raceAtlas": "atlases/arco_40_s4/gara-70.webp",
+        "garageAtlas": "atlases/arco_40_s4/garage.webp",
+        "garageHDAtlas": "atlases/arco_40_s4/garage-HD.webp",
+        "thumbnail": "atlases/arco_40_s4/miniatura.png",
+        "nativeMeshReady": false,
+        "needsNativeOptimization": false,
+        "baseLiveryOnly": true,
+        "optimizedSourceReady": true,
+        "needsNativePacking": true
       },
       "visualProportions": {
         "scattoLength": 100,
@@ -755,16 +928,16 @@
         "length": 102,
         "width": 92
       },
-      "note": "Visual design retained, final scale to review. Historical width is not Scatto 100 × 90 normalization. No assignment to the Le Mans 66 Legends reward.",
+      "note": "Approved raster B preserved exactly; compact source mesh prepared, native runtime packing, colour variants, in-game QA and progression assignment intentionally pending.",
       "previousVisualProportions": {
         "scattoLength": 100,
         "scattoWidth": 90,
-        "length": 102,
-        "width": 92
+        "length": 112,
+        "width": 91
       },
       "visualScaleReview": {
         "status": "accepted_catalogue_target",
-        "source": "2026-12-29 Federico 37 approved visual targets",
+        "source": "Chat 2026-12-29 / Federico confirmed in Dot",
         "notRuntimeArt": true
       },
       "stats": [
@@ -791,7 +964,75 @@
         },
         "runtimeProfile": false,
         "requiresPlaytest": true
-      }
+      },
+      "geometryQA": {
+        "kind": "decimated-offline-source",
+        "original": {
+          "bytes": 15163888,
+          "triangles": 662292,
+          "materials": 46,
+          "sha256": "97fea7e77c44850924f2e982e3ba28e99d36d8641d9b7e9d678f978ef7c787f4"
+        },
+        "optimized": {
+          "bytes": 1614640,
+          "triangles": 49167,
+          "materials": 46,
+          "sha256": "2746fb121d9ff52361e2f94844774306b30cec0a199c0c0061668d759ad5c26a"
+        },
+        "boundsBefore": [
+          [
+            -1.5213299989700317,
+            1.5213299989700317
+          ],
+          [
+            -1.0159183740615845,
+            1.0159183740615845
+          ],
+          [
+            0.0,
+            0.9907077550888062
+          ]
+        ],
+        "boundsAfter": [
+          [
+            -1.5213299989700317,
+            1.5213299989700317
+          ],
+          [
+            -1.0159183740615845,
+            1.0158159732818604
+          ],
+          [
+            0.0,
+            0.9906560182571411
+          ]
+        ],
+        "renderComparisons": [
+          {
+            "view": "garage",
+            "iou": 0.9989095574085952,
+            "mae": 2.0477179163366794
+          },
+          {
+            "view": "race",
+            "iou": 0.998677812846541,
+            "mae": 1.4169881604859182
+          },
+          {
+            "view": "rear",
+            "iou": 0.9987370057320509,
+            "mae": 2.780179961089494
+          }
+        ],
+        "referenceAnglesDegrees": [
+          22,
+          70,
+          22
+        ],
+        "runtimeTested": false,
+        "originalPreservedInSourceArchive": true
+      },
+      "originalSourceSha256": "97fea7e77c44850924f2e982e3ba28e99d36d8641d9b7e9d678f978ef7c787f4"
     },
     {
       "id": "future-tascorri",
@@ -1039,6 +1280,99 @@
         "length": 147,
         "width": 106
       }
+    },
+    {
+      "id": "future-coda-rs",
+      "domain": "land",
+      "vehicleType": "car",
+      "stats": [
+        8,
+        7,
+        8,
+        9,
+        5,
+        6
+      ],
+      "statsStatus": "proposal_not_active",
+      "statsDomain": "land",
+      "physicsProposal": {
+        "revision": "FIS05-R45-design-only",
+        "calibrated": {
+          "max": 318,
+          "acc": 210.60000000000002,
+          "turn": 2.755,
+          "mass": 0.95,
+          "gripFactor": 1.07,
+          "impactFactor": 1,
+          "stabilityFactor": 0.935,
+          "brakeFactor": 0.988
+        },
+        "runtimeProfile": false,
+        "requiresPlaytest": true
+      },
+      "displayName": "Coda RS",
+      "revision": "S2",
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "model": "approved/coda-rs-s2.glb",
+      "assetStatus": "source-and-approved-raster",
+      "source": "Coda-RS-S2.glb; TTR-Arco-S4-Ellisse-Cuneo-Coda-S2-Atlanti.zip (Chat, 2026-12-29)",
+      "approval": "approved-visual-source",
+      "scaleReviewPending": false,
+      "reference": "Porsche 911 Carrera RS 2.7 (1973)",
+      "runtimeArt": {
+        "outline": "B",
+        "ready": false,
+        "rasterReady": true,
+        "rasterManifest": "atlases/coda_rs_s2/manifesto.json",
+        "raceAtlas": "atlases/coda_rs_s2/gara-70.webp",
+        "garageAtlas": "atlases/coda_rs_s2/garage.webp",
+        "garageHDAtlas": "atlases/coda_rs_s2/garage-HD.webp",
+        "thumbnail": "atlases/coda_rs_s2/miniatura.png",
+        "nativeMeshReady": false,
+        "needsNativeOptimization": false,
+        "baseLiveryOnly": true,
+        "optimizedSourceReady": true,
+        "needsNativePacking": true
+      },
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 101,
+        "width": 90
+      },
+      "visualScaleReview": {
+        "status": "accepted_catalogue_target",
+        "source": "Chat 2026-12-29 / Federico confirmed in Dot",
+        "notRuntimeArt": true
+      },
+      "note": "Approved raster B preserved exactly; compact source mesh prepared, native runtime packing, colour variants, in-game QA and progression assignment intentionally pending.",
+      "previousVisualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 111,
+        "width": 85.12
+      },
+      "geometryQA": {
+        "kind": "original-retained",
+        "original": {
+          "bytes": 835424,
+          "triangles": 49201,
+          "materials": 35,
+          "sha256": "25d8f4e25aac580468ff53b61cd2bd4e71e604d01bccc64c49eddb198d88ece7"
+        },
+        "optimized": {
+          "bytes": 835424,
+          "triangles": 49201,
+          "materials": 35,
+          "sha256": "25d8f4e25aac580468ff53b61cd2bd4e71e604d01bccc64c49eddb198d88ece7"
+        },
+        "reason": "The original is already below the 50000 triangle cap; experimental simplification increased file size.",
+        "runtimeTested": false,
+        "originalPreservedInSourceArchive": true
+      },
+      "originalSourceSha256": "25d8f4e25aac580468ff53b61cd2bd4e71e604d01bccc64c49eddb198d88ece7"
     }
   ],
   "sha256": {
@@ -1050,15 +1384,12 @@
     "trike/trike_70.webp": "165735bb05128e92318188cb2c30e841ed6a9e295482c549300fe565aed611a0",
     "trike/trike_garage80.webp": "b92c68c645ec52b80648f922897128645b986b5077c6375614c5a894b41f40f9",
     "approved/rossa-r13.glb": "fd7630404c3038724588e246d5e890e4f0545e2f51a77cfdb29c61d41b2c4198",
-    "approved/cuneo-r-r3.glb": "1db7b03cdb2e7f1085fd89b321cbc5f7736447244e9778bee3e4dca9cb890750",
     "approved/cava-max-studio-r1.glb": "7d6a3d452c3e86834e73a882444666c3bf735ec5f6101ee1a1c104c730fd0fe3",
     "approved/campanella-r2.glb": "619a60ff1d708233732bb5ddd6c58e1f621a4f39b3cb3178b223467504b23273",
     "approved/azzurra-neo-r4.glb": "5ab04296405f5e2835233a7ac07c3609186e47388de6f4c24253530ffadeaf14",
     "approved/furgosole-senza-tavola.glb": "dc32f100ac69d51cc2cb489f778f5fb87dfa23ef5ab2ed6102848a0fbdc4af9c",
     "candidates/squalo-gt-r1.glb": "958b41cefd4448b0e2cd2426450df5ea0e28de4219c28a2c9375d21da822f6d4",
     "candidates/vortice-hx-r1.glb": "66ace169a4d75c784a65f0685bfc0fd6f60cf3e0c782ada20814cc646edbe798",
-    "candidates/ellisse-16-veyron-r1.glb": "a889d124804c3f7e5a47d27bfb6567cc502ec611f3e420d8b9c6b2dc5933f6d8",
-    "candidates/arco-40-r8-perla.glb": "cfd024273df51b2bd95e893d68cbb2c84338f697c7ca08838459d50518c51d12",
     "approved/fiamma03-r1.glb": "5679d6003d60f30522dce0ee244b11a988eed9a28576384e6aa98664091e2685",
     "approved/tascorri-r2.glb": "bea373f04cbbbe8b4c69bbb53e03748c8d71fb5c61e363bed0e56a57490728c2",
     "approved/vampa-vx-r2.glb": "50aa7c381181c66326400087ca759940e6938f37f2e6a305f6046360f224835c",
@@ -1066,7 +1397,31 @@
     "approved/pugno-r-r2.glb": "ec7055ca50686d1d71537754231f926ad6a945832f0581ea5f1cc4fdb3e144b4",
     "approved/scalcia3-r2.glb": "cee7ef5b78a15003c04ba349e4bfa6ee36ae2bee3bd8bbe5f1a1a86cc9680a5c",
     "approved/furgosole-r3.glb": "4002524d1992ccef5a233f25918e67dc74c7d14c4d80a7cf93b226cf013ab8d6",
-    "approved/doppio-rosso-r7.glb": "6a046a13852371dce243aa654a2647ae5ba714eba6581381f811162453448efd"
+    "approved/doppio-rosso-r7.glb": "6a046a13852371dce243aa654a2647ae5ba714eba6581381f811162453448efd",
+    "atlases/arco_40_s4/gara-70.webp": "74d82343a10add519dd098e4e3ff59ada1377cb05a01c03c91cdd56cba4e8ae2",
+    "atlases/arco_40_s4/garage.webp": "8695638f2b185f0b403a52be7a6c2834a358774b550d2156d190edda5692fbbe",
+    "atlases/arco_40_s4/garage-HD.webp": "290812e009c31a75bd08f710a18332f93252bca3a985f6cd46b4da17beee6ebb",
+    "atlases/arco_40_s4/miniatura.png": "6600dcd5074f8324605c3543d9ec357c0ee88a626833a9da5f9f6f0957bbaaa8",
+    "atlases/arco_40_s4/manifesto.json": "762905d3af4e94ba8eb6ead8dfa1a0aaad9b57d1d6368d4f643e78249f7381c5",
+    "atlases/ellisse_16_s2/gara-70.webp": "badef678900cd90107feb1d9ec173aa059b82c88c70a91b2a0b35779179beadc",
+    "atlases/ellisse_16_s2/garage.webp": "96b50e893e67398b7925104f76e161a66f437a0f187f03a3725dfeb0642824f8",
+    "atlases/ellisse_16_s2/garage-HD.webp": "15ee92b376b5116897f00567cd88e2915fd510815c3904b062fee42dac1dc65c",
+    "atlases/ellisse_16_s2/miniatura.png": "5152c88cc85ed706259c944bafdcf224396fba6bd18ff09844f9c2404a933b92",
+    "atlases/ellisse_16_s2/manifesto.json": "e0a96455ff8e09ed1f053ac61f0594cbb8539db8129eabf51cf3ee68064f1622",
+    "atlases/cuneo_r_s2/gara-70.webp": "69be915c44c0222c82a9d22949915fec5ee326290eb09537bedccdb786e3f145",
+    "atlases/cuneo_r_s2/garage.webp": "250530ddd57a08100fdfd76e653674031aa2728a07aaced18948a1e7ef786fbb",
+    "atlases/cuneo_r_s2/garage-HD.webp": "cd41a6d9ba7069856d8b2cf9fd4d8ea52a6950d023e9df3e33102c3daa98cd6a",
+    "atlases/cuneo_r_s2/miniatura.png": "d3302515f5e1da79160feb5e80f97ef9000b1ee61e3dc15b9acf4b4feecdedb8",
+    "atlases/cuneo_r_s2/manifesto.json": "09347a994c4dc2150959ad1a35e9cfecd9dec858c473438c5c12b24d5b1cdd1b",
+    "approved/coda-rs-s2.glb": "25d8f4e25aac580468ff53b61cd2bd4e71e604d01bccc64c49eddb198d88ece7",
+    "atlases/coda_rs_s2/gara-70.webp": "66af84abd344d343d8a83dc9efe5ac345f0d5fe2ade0324f3505fd02265a442f",
+    "atlases/coda_rs_s2/garage.webp": "509a3d1f69fa5e413f2b94ce8f46cb3dc04dece24e0752899c72bd2002581d63",
+    "atlases/coda_rs_s2/garage-HD.webp": "f01f490c1bb27a1ff6106499bc1f4ad3c533da6816098f776d02ca8e46910317",
+    "atlases/coda_rs_s2/miniatura.png": "be67025fc019fafd9072732b28552ef22519835948a47060b59960553aece19e",
+    "atlases/coda_rs_s2/manifesto.json": "77965cbb6e513c2f3ec2f151ba99d61612d53f65e9cc958bfe6f3b40d6bc1263",
+    "approved/cuneo-r-s2-opt.glb": "7190f419895794f53614e1995ffcf43bf3f7e74c28250ecd1b9e33dc0b9167f9",
+    "approved/ellisse-16-s2-opt.glb": "99577097c5c3819eb0d2e09ad60cbbe9885ff6bef3f6f3e45762120a8c750126",
+    "approved/arco-40-s4-opt.glb": "2746fb121d9ff52361e2f94844774306b30cec0a199c0c0061668d759ad5c26a"
   },
   "statsSchema": {
     "fields": [

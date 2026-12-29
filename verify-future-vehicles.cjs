@@ -18,11 +18,11 @@ test('future catalogue: disabled source models, valid GLBs and exact digests',()
   const known=['future-mini-rally','future-atv-trike','future-rasante','future-cuneo-r',
     'future-fiamma-x','future-cava-max','future-campanella','future-azzurra-neo',
     'future-furgosole','future-squalo-gt','future-vortice-hx',
-    'future-ellisse16','future-arco40','future-tascorri','future-vampa-vx','future-guscio63','future-doppio-rosso'];
+    'future-ellisse16','future-arco40','future-tascorri','future-vampa-vx','future-guscio63','future-doppio-rosso','future-coda-rs'];
   const ids=new Set(manifest.vehicles.map(v=>v.id));
   assert.equal(ids.size,manifest.vehicles.length);
   for(const id of known)assert(ids.has(id),id);
-  assert.equal(ids.size,17);
+  assert.equal(ids.size,18);
   assert.equal(manifest.vehicles.filter(v=>v.reserveId).length,6);
   assert.equal(new Set(manifest.vehicles.map(v=>v.model)).size,manifest.vehicles.length);
   for(const v of manifest.vehicles){
@@ -38,7 +38,7 @@ test('future catalogue: disabled source models, valid GLBs and exact digests',()
     assert.equal(b.toString('ascii',16,20),'JSON');
     const g=JSON.parse(b.toString('utf8',20,20+b.readUInt32LE(12)));
     assert.equal(g.asset.version,'2.0');assert(g.meshes.length>0);
-    if(v.assetStatus==='source-only'){
+    if(v.assetStatus==='source-only'||v.assetStatus==='source-and-approved-raster'){
       assert.equal(v.runtimeArt.outline,'B');
       assert.equal(v.runtimeArt.ready,false);
       assert(g.buffers.every(x=>!x.uri||x.uri.startsWith('data:')));
@@ -76,12 +76,12 @@ test('future catalogue: disabled source models, valid GLBs and exact digests',()
     assert(v.model.startsWith('candidates/'),v.id);
     assert.equal(v.runtimeArt.ready,false,v.id);
   }
-  for(const id of ['future-ellisse16','future-arco40']){
+  for(const id of ['future-ellisse16','future-arco40','future-cuneo-r','future-coda-rs']){
     const v=manifest.vehicles.find(x=>x.id===id);
     assert.equal(v.scaleReviewPending,false,id);
     assert.equal(v.runtimeArt.ready,false,id);
     assert.equal(v.domain,'land',id);
-    assert(v.model.startsWith('candidates/'),id);
+    assert(v.model.startsWith('approved/'),id);assert.equal(v.runtimeArt.rasterReady,true,id);assert.equal(v.runtimeArt.nativeMeshReady,false,id);
   }
 });
 

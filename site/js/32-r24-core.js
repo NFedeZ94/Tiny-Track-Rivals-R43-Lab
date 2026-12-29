@@ -7,7 +7,8 @@ const lessons=Object.freeze([
  ['surface','OSTACOLI','Il latte fa sbandare; la marmellata rallenta. Evita le scorze e gli ostacoli dinamici.'],
  ['turbo','TURBO','Raccogli una scatola: in questa prova contiene Turbo. Attivalo con il pulsante power-up, preferibilmente sul rettilineo.'],
  ['oil','OLIO','Raccogli la prossima scatola e attiva Olio: lasci una macchia dietro di te.'],
- ['claw','PINZA','Raccogli la scatola. Avvicinati a un rivale davanti a te, poi usa la Pinza. Se non aggancia, riprova.'],
+ ['claw','PINZA','Raccogli una scatola: hai tre tentativi. Usa la Pinza su un rivale davanti a te, sul rettilineo con spazio libero: ti trascina fino a sorpassarlo. Anche a vuoto consumi un tentativo.'],
+ ['shield','SCUDO','Raccogli la prossima scatola e attiva lo Scudo: ti protegge per quattro secondi o fino al primo colpo di olio o pinza.'],
  ['shortcut','SCORCIATOIA','Allinea l’auto alla fetta di pane. Mantieni la direzione durante il salto e sopra il cartone di succo, poi torna in pista dalla rampa di uscita.'],
  ['limits','LIMITI DEL CIRCUITO','Non tagliare le curve. Il salto autorizzato è una scorciatoia; fuori percorso puoi perdere velocità o essere riposizionato.'],
  ['lap','GIRO FINALE','Completa un giro valido contro le CPU. Il giro inizia al prossimo passaggio sul traguardo.']
@@ -26,13 +27,13 @@ function event(s,e){if(!s||s.complete)return false;const id=lessons[s.index].id;
  if(id==='reverse'&&e.type==='drive'){if(e.brake&&e.speed>45&&Number.isFinite(s.previousSpeed)&&s.previousSpeed-e.speed>0.4)s.braked=true;s.previousSpeed=e.speed;if(s.braked&&e.speed< -5)return advance(s);}
  if(id==='curve'&&e.type==='drive'&&Number.isFinite(e.phase)){if(s.phase!==null){const d=((e.phase-s.phase+1.5)%1)-.5;if(e.speed>0&&d>0&&d<.008)s.distance+=d;}s.phase=e.phase;if(s.distance>=.065)return advance(s);}
  if(id==='surface'&&e.type==='read')return advance(s);
- if(['turbo','oil','claw'].includes(id)&&e.type==='item'&&e.item===id&&e.success)return advance(s);
+ if(['turbo','oil','claw','shield'].includes(id)&&e.type==='item'&&e.item===id&&e.success)return advance(s);
  if(id==='shortcut'&&e.type==='shortcutExit')return advance(s);
  if(id==='limits'&&e.type==='read')return advance(s);
  if(id==='lap'&&e.type==='lap'){if(s.lapStart===null){s.lapStart=e.lap;return false;}if(e.lap>s.lapStart)return advance(s);}
  return false;
 }
-function forcedItem(s){const id=s&&!s.complete&&lessons[s.index].id;return ['turbo','oil','claw'].includes(id)?id:null;}
+function forcedItem(s){const id=s&&!s.complete&&lessons[s.index].id;return ['turbo','oil','claw','shield'].includes(id)?id:null;}
 function newRace(s){s.previousSpeed=null;s.phase=null;s.distance=0;s.lapStart=null;return s;}
 function nickname(v){const n=String(v??'').normalize('NFKC').trim();return /^[\p{L}\p{N}][\p{L}\p{N} _.-]{1,17}$/u.test(n)&&Array.from(n).length<=18?n:null;}
 function pickOptions(ids,previous,random=Math.random){const a=[...new Set(ids)].filter(x=>x!==previous);if(a.length<3)throw Error('At least three eligible tracks');for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,3);}

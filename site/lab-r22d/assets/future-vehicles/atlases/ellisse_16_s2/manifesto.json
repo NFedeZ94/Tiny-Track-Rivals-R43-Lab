@@ -1,0 +1,149 @@
+{
+  "nome": "Ellisse 16",
+  "revisione": "S2",
+  "sha256_S1": "6632d677307e77c6e9dbcb308cd7388c2eadf0689bbc1a1c29b590833b2b26bc",
+  "id_candidato": "ellisse_16_s2",
+  "riferimento": "Bugatti Veyron 16.4",
+  "sorgente": "Veyron R1",
+  "sha256_sorgente": "a889d124804c3f7e5a47d27bfb6567cc502ec611f3e420d8b9c6b2dc5933f6d8",
+  "sha256_glb": "9d0d85dbfec739be534295436853d20543629dd810f9fa54ad5c98f2b0d046b4",
+  "stato": "Proposta offline senza integrazione. Ingombri già applicati alle mesh.",
+  "ingombro": [
+    106,
+    97
+  ],
+  "unita_LWH": [
+    3.161979913711548,
+    2.1422626972198486,
+    1.147798776626587
+  ],
+  "percento_H_L": 36.3,
+  "scala_esterna": [
+    1,
+    1
+  ],
+  "assi": [
+    {
+      "nome": "posteriore",
+      "x": -0.9985657940663448,
+      "carreggiata": 1.5811227235250005,
+      "diametro": 0.654529869556427,
+      "gomma_percento_L": 20.7,
+      "larghezza_gomma": 0.3224402666091919
+    },
+    {
+      "nome": "anteriore",
+      "x": 0.9259670585287778,
+      "carreggiata": 1.619970947690234,
+      "diametro": 0.635558009147644,
+      "gomma_percento_L": 20.1,
+      "larghezza_gomma": 0.2651391327381134
+    }
+  ],
+  "triangoli": 519933,
+  "parti": 94,
+  "materiali": 42,
+  "miniatura": {
+    "file": "miniatura.png",
+    "dimensioni": [
+      128,
+      128
+    ],
+    "sha256": "5152c88cc85ed706259c944bafdcf224396fba6bd18ff09844f9c2404a933b92"
+  },
+  "atlanti": [
+    {
+      "file": "gara-70.webp",
+      "cella": [
+        128,
+        128
+      ],
+      "griglia": [
+        8,
+        4
+      ],
+      "dimensioni": [
+        1024,
+        512
+      ],
+      "fotogrammi": 32,
+      "inclinazione_gradi": 70,
+      "angolo_iniziale": -90,
+      "passo_gradi": -11.25,
+      "px_per_unita": 20.2375,
+      "centro_a_terra_px": [
+        64.0,
+        64.0
+      ],
+      "bordo_B_px": 1.75,
+      "sha256": "badef678900cd90107feb1d9ec173aa059b82c88c70a91b2a0b35779179beadc",
+      "distinti": 32,
+      "margine_minimo_px": 27,
+      "IoU_ultimo_primo": 0.84433,
+      "IoU_minimo_adiacenti": 0.84059,
+      "RGBA_lossless": true
+    },
+    {
+      "file": "garage.webp",
+      "cella": [
+        80,
+        60
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "dimensioni": [
+        960,
+        960
+      ],
+      "fotogrammi": 192,
+      "inclinazione_gradi": 22,
+      "angolo_iniziale": 45,
+      "passo_gradi": 1.875,
+      "px_per_unita": 19.37504313018069,
+      "centro_a_terra_px": [
+        40.0,
+        39.897272626021696
+      ],
+      "bordo_B_px": 0.4166666666666667,
+      "sha256": "96b50e893e67398b7925104f76e161a66f437a0f187f03a3725dfeb0642824f8",
+      "distinti": 192,
+      "margine_minimo_px": 6,
+      "IoU_ultimo_primo": 0.98242,
+      "IoU_minimo_adiacenti": 0.95729,
+      "RGBA_lossless": true
+    },
+    {
+      "file": "garage-HD.webp",
+      "cella": [
+        192,
+        144
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "dimensioni": [
+        2304,
+        2304
+      ],
+      "fotogrammi": 192,
+      "inclinazione_gradi": 22,
+      "angolo_iniziale": 45,
+      "passo_gradi": 1.875,
+      "px_per_unita": 46.500103512433654,
+      "centro_a_terra_px": [
+        96.0,
+        95.75345430245207
+      ],
+      "bordo_B_px": 1,
+      "sha256": "15ee92b376b5116897f00567cd88e2915fd510815c3904b062fee42dac1dc65c",
+      "distinti": 192,
+      "margine_minimo_px": 16,
+      "IoU_ultimo_primo": 0.98174,
+      "IoU_minimo_adiacenti": 0.96113,
+      "RGBA_lossless": true
+    }
+  ]
+}

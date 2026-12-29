@@ -1311,7 +1311,7 @@ async function openCircuitLoading(mode){
  }
  const power=$('loadingPowerups');power.replaceChildren();
  const guideCopy=TTRGuideText();
- const shieldAvailable=mode==='online'?onlineSession?.powerBalanceV1===true&&onlineSession?.shieldV1===true:!window.TTR_PAGELESS&&['race','elimination'].includes(mode)&&!r24Training&&!r28Cup;
+ const shieldAvailable=mode==='online'?onlineSession?.powerBalanceV1===true&&onlineSession?.shieldV1===true:!window.TTR_PAGELESS&&['race','elimination'].includes(mode)&&!r28Cup;
  for(const [i,k] of ['turbo','oil','claw','shield'].entries()){
   const off=(mode==='trial'&&i>0)||(k==='shield'&&!shieldAvailable),chip=document.createElement('div');chip.className='power-chip'+(off?' unavailable':'');
   const ico=document.createElement('span');ico.className='up-icon';ico.innerHTML=window.TTRHudVisuals.icon(k);
@@ -1537,7 +1537,8 @@ function initRaceR39Base(mode,scene=null,balanceV1=false){
  race.drivingV2=!!race.regole3d&&(requestedMode==='online'?onlineSession?.drivingV2===true:!window.TTR_PAGELESS&&['race','elimination'].includes(requestedMode)&&!race.careerV2&&!race.r28?.cup);
  race.curbEscapeV1=!!race.regole3d&&(requestedMode==='online'?onlineSession?.curbEscapeV1===true:!window.TTR_PAGELESS&&['race','elimination'].includes(requestedMode)&&!race.careerV2&&!race.r28?.cup);
  if(race.drivingV2)for(const car of race.cars)car.drivingV2=true;
- race.powerBalanceV1=requestedMode==='online'?onlineSession?.powerBalanceV1===true:!window.TTR_PAGELESS&&['race','elimination'].includes(requestedMode)&&!race.careerV2&&!race.tutorial&&!race.r28?.cup;
+ // Training teaches the same gadgets as the current ordinary race. Rank-based random pickup selection remains disabled.
+ race.powerBalanceV1=requestedMode==='online'?onlineSession?.powerBalanceV1===true:!window.TTR_PAGELESS&&['race','elimination'].includes(requestedMode)&&!race.careerV2&&!race.r28?.cup;
  race.turboSpintaV1=race.powerBalanceV1&&(requestedMode!=='online'||onlineSession?.turboSpintaV1===true)&&!race.certifiedCareer&&!race.proof&&!onlineSession?.career&&!onlineSession?.r35Event;
  race.clawRangeV2=race.powerBalanceV1&&(requestedMode!=='online'||onlineSession?.clawRangeV2===true);
  race.clawPassV1=race.clawRangeV2&&(requestedMode!=='online'||onlineSession?.clawPassV1===true);
@@ -1626,8 +1627,8 @@ function useItem(c){
  if(race?.mode==='online'&&c===race.player&&!onlineSession?.host){onlineRequestItem(c);return;}
  const desk=isDesk()&&!isBath(),bath=isBath(),count=(desk||bath)?race?.oils.length||0:0;
  const item=c?.item;const result=ttrRacePowerups.useItem(c);
- if(item==='shield'&&!c.item&&c.shield>0)c.items_shield=(c.items_shield||0)+1;
- if(item&&(item==='claw'&&race.clawChargesV1?result?.clawUsed===true:!c.item)&&['turbo','oil','claw'].includes(item)){const k='items_'+item;c[k]=(c[k]||0)+1;if(race?.r28&&c===race.player&&!race.tutorial){race.r28.items[item]++;if(window.TTRR28UI.settings().vibration)try{navigator.vibrate?.(25);}catch(_){}}if(race?.tutorial&&c===race.player)r24Emit({type:'item',item,success:item!=='claw'||c.claw>0||c.clawTarget!=null});}
+ if(item==='shield'&&!c.item&&c.shield>0){c.items_shield=(c.items_shield||0)+1;if(race?.tutorial&&c===race.player)r24Emit({type:'item',item,success:true});}
+ if(item&&(item==='claw'&&race.clawChargesV1?result?.clawUsed===true:!c.item)&&['turbo','oil','claw'].includes(item)){const k='items_'+item;c[k]=(c[k]||0)+1;if(race?.r28&&c===race.player&&!race.tutorial){race.r28.items[item]++;if(window.TTRR28UI.settings().vibration)try{navigator.vibrate?.(25);}catch(_){}}if(race?.tutorial&&c===race.player&&(item!=='claw'||!race.clawPassV1))r24Emit({type:'item',item,success:item!=='claw'||c.claw>0||c.clawTarget!=null});}
  if((desk||bath)&&c&&race?.oils.length>count){
   const mark=race.regole3d&&window.TTRRegole3D.di(race,'olio')?.segna||DR.markOil;
   for(let i=count;i<race.oils.length;i++)mark(c,race.oils[i]);
@@ -2090,7 +2091,7 @@ function update(dt,refreshHud=true){clock+=dt;if(!race)return;if(race.mode==='on
    else if(window.TTRRacePowerups.shieldBlock(race,t,SND)){c.claw=0;c.clawTarget=null;}
    else{
      const result=race.clawPassV1?clawOvertakeStep(c,t,dt,ctl):clawPullStep(c,t,dt);
-     if(!result.connected){c.claw=0;c.clawTarget=null;}
+     if(!result.connected){c.claw=0;c.clawTarget=null;if(result.reason==='passed'&&race.tutorial&&c===race.player)r24Emit({type:'item',item:'claw',success:true});}
    }
  }
  const oldX=c.x,oldY=c.y;
@@ -3190,7 +3191,7 @@ window.addEventListener('ttr:career-close',()=>mainMenu());
 function r24Restore(){if(!r24Training)return;window.TTRR24UI.resetHud();window.TTRR24UI.close();if(r24Saved){selectedCar=r24Saved.car;TTRModeConfigs.race=r24Saved.cfg;offlineGridCursor=r24Saved.grid;}r24Saved=null;r24Training=null;}
 function r24Start(dpad=false){if(race||r24Training)return;const car=profiles.findIndex(p=>p.name==='Scatto GT');r24Saved={car:selectedCar,cfg:TTRModeConfigs.race,grid:offlineGridCursor};selectedCar=car>=0?car:0;selectedTrackId='colazione-turbo';TTRModeConfigs.race={...TTRModeDefaults.race,racers:'4',difficulty:'0.8'};r24Training={...window.TTRR24Core.newTutorial(),dpad:dpad===true};SND.unlock();openCircuitLoading('race');}
 function r24Emit(e){if(!race?.tutorial||race.finished)return false;const changed=window.TTRR24Core.event(race.tutorial,e);if(changed)r24LessonChanged();return changed;}
-function r24LessonChanged(){if(!race?.tutorial)return;const item=window.TTRR24Core.forcedItem(race.tutorial);if(item&&race.player.item&&race.player.item!==item)race.player.item=null;if(!race.tutorial.complete)window.TTRR24UI.drawTutorial(race.tutorial);}
+function r24LessonChanged(){if(!race?.tutorial)return;const item=window.TTRR24Core.forcedItem(race.tutorial);if(item&&race.player.item&&race.player.item!==item){race.player.item=null;race.player.clawCharges=0;}if(!race.tutorial.complete)window.TTRR24UI.drawTutorial(race.tutorial);}
 function r24End(interrupted=false){if(!race?.tutorial||race.finished)return;race.finished=true;releaseAllControls();syncAudio();SND.stopMusic();if(!interrupted)SND.sfx('finish');window.TTRR24UI.finish(race.tutorial,interrupted);}
 function r24After(){const s=race.tutorial,c=race.player;if(!s.complete)r24Emit({type:'drive',steer:c.steer||0,speed:c.speed,phase:c.routeStableP??c.p,brake:!!(controls.brake||keyDown("brake"))});if(s.complete){r24End();return true;}if(c.done){r24End(true);return true;}return false;}
 function r24Next(){if(!race?.tutorial||race.finished)return;const s=race.tutorial,id=window.TTRR24Core.lessons[s.index]?.id;if(['surface','limits'].includes(id))r24Emit({type:'read'});else if(window.TTRR24Core.advance(s,false))r24LessonChanged();if(s.complete)r24End();}
