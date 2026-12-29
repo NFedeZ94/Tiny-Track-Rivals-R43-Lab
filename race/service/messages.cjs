@@ -49,7 +49,6 @@ module.exports = function createMessages(serviceContext) {
         p.palco3dExtraElimR18=serviceContext.palco.askedExtraElimR18?.(d)??0;
         p.palco3dExtraR11=serviceContext.palco.askedExtraR11?.(d)??0;
         p.privateSceneR18=serviceContext.palco.askedPrivateSceneR18?.(d)??0;
-        p.palco3dBagnoR11=serviceContext.palco.askedBagnoR11?.(d)??0;
         p.palco3dElimination = serviceContext.palco.askedElimination?.(d) ?? 0;
         p.palco3dRanked = serviceContext.palco.askedRanked?.(d) ?? 0;
         p.palco3dEvent = serviceContext.palco.askedEvent?.(d) ?? 0;

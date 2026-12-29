@@ -105,6 +105,7 @@ if(race?.mode==='online'&&onlineSession?.host&&c.id!==0){const net=onlineHostInp
    const race=getRace();if(c===race.player||race.mode==='online'&&getOnlineSession()?.members[c.id])return legacyInputFor(c);
    const s=skillFor(race),hardLevel=s.curveSpeed>=.999;window.TTRRacingIntelligence?.personality(c,race);
    if(race.trackId==='box-di-biliardo')return window.TTRBoxRules.drive(c,race,s);
+   const own=race.regole3d&&window.TTRRegole3D.di(race,'guida');if(own)return own(c,race,s); // a shortcut that is still shut
    if(race.trackId==='bagno-sprint')return window.TTRBathRules.drive(c,race,s);
    if(race.trackId==='desk-drift')return window.TTRDeskRules.drive(c,race,s);
    if(race.trackId==='garage-grid')return window.TTRGarageRules.drive(c,race,s);

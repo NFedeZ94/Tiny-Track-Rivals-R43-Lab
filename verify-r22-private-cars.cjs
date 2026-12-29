@@ -7,7 +7,7 @@ function peer(url){const ws=new WebSocket(url);ws.binaryType='arraybuffer';const
  return {ws,messages,send:d=>ws.send(JSON.stringify({...d,ruleset:'R45-DRIVING-C6'})),wait(type,fn=()=>true,timeout=20000){const i=messages.findIndex(x=>x.type===type&&fn(x));if(i>=0)return Promise.resolve(messages.splice(i,1)[0]);return new Promise((resolve,reject)=>{const w={type,fn,resolve,reject,timer:setTimeout(()=>{const i=waiters.indexOf(w);if(i>=0)waiters.splice(i,1);reject(Error('timeout '+type));},timeout)};waiters.push(w);});}};
 }
 
-const flags={palco3d:1,palco3dGarage:1,palco3dExtraR11:1,palco3dBagnoR11:1,palco3dElimination:1,palco3dExtraElimR18:1,palco3dDeskPower:1,palco3dClawSurface:1,palco3dOverdrive:1,palco3dFixedCurbs:1,palco3dRoadReturn:1,powerBalance:1,shield:1,rankPickup:1,clawRange:2,clawPass:2};
+const flags={palco3d:1,palco3dGarage:1,palco3dExtraR11:1,palco3dElimination:1,palco3dExtraElimR18:1,palco3dDeskPower:1,palco3dClawSurface:1,palco3dOverdrive:1,palco3dFixedCurbs:1,palco3dRoadReturn:1,powerBalance:1,shield:1,rankPickup:1,clawRange:2,clawPass:2};
 const ticket = c => c.repeat(43);
 async function run(enabled){
  const old=process.env.TTR_R18_PRIVATE_RELEASE,prior=process.env.TTR_R22_PRIVATE_ALL_CARS;
@@ -18,7 +18,7 @@ async function run(enabled){
  await new Promise(r=>svc.server.listen(0,'127.0.0.1',r));
  const url='ws://127.0.0.1:'+svc.server.address().port+'/ws-r16';
  async function connect(revised){const p=peer(url);peers.push(p);const h=await p.wait('hello');assert.equal(h.features.includes(cap),enabled);assert.equal(h.roster.length,20);
- p.send({type:'snapshot_mode',mode:'binary-v2',...flags,...(revised?{privateSceneRevision:'r24-polish-v1',sharedOverview:1}:{})});return [p,h];}
+ p.send({type:'snapshot_mode',mode:'binary-v2',...flags,...(revised?{privateSceneRevision:'r29-bagno-v1',sharedOverview:1}:{})});return [p,h];}
  const [a,h]=await connect(true),[b]=await connect(true),[legacy]=await connect(false);
  const create={type:'create',car:19,capacity:4,track};
  a.send(create);assert.match((await a.wait('error')).message,/Account/);

@@ -33,8 +33,8 @@ function trova(S, x, y, vicino, raggio = 14) {
   return { i, f: i + (dx * S.c[i] + dy * S.s[i]) / S.ds, l: dy * S.c[i] - dx * S.s[i], d: Math.sqrt(d) };
 }
 // Quanto spazio c'è in ogni punto. Le ultime cose le dice il circuito (`traiettoria` in 70-regole-3d.js): che cosa regge un'auto, quanto stare lontani da dove
-// non regge, da che parte si deve passare.
-function limiti(S, G, R, fermi, { regge, sponda = 16, porta }) {
+// non regge, da che parte si deve passare, su che cosa si rallenta.
+function limiti(S, G, pezzi, fermi, { regge, sponda = 16, porta, molli = [] }) {
   const { N, ds } = S, m = G.mezza - AUTO - 4, vicini = (largo, fatto) => { for (let j = -Math.ceil(largo / ds); j <= Math.ceil(largo / ds); j++) fatto(j); };
   S.da = new Array(N).fill(-m);
   S.a = new Array(N).fill(m);
@@ -44,7 +44,7 @@ function limiti(S, G, R, fermi, { regge, sponda = 16, porta }) {
     if (k > 0) S.a[i] = Math.min(S.a[i], .82 / k); else if (k < 0) S.da[i] = Math.max(S.da[i], .82 / k);
   }
   // i cordoli costano velocità: si passa accanto, senza toccarli
-  for (const [x, y] of R.pezzi) {
+  for (const [x, y] of pezzi) {
     const q = trova(S, x, y);
     if (Math.abs(q.l) < G.mezza + 45) vicini(11 + LUNGA, j => {
       const i = mod(q.i + j, N);
@@ -69,8 +69,28 @@ function limiti(S, G, R, fermi, { regge, sponda = 16, porta }) {
   }
   // dove conta da che parte si passa: da `porta.da` a `porta.a` (punti del giro) si sta a destra di `porta.oltre`
   if (porta) for (let i = Math.round(porta.da * N); i <= porta.a * N; i++) S.da[i] = Math.max(S.da[i], porta.oltre);
-  // ci si sposta per tempo: il corridoio si stringe e si allarga con calma
-  const calma = .3 * ds;
+  addolcisci(S);
+  // Fin qui è quello che ferma o fa cadere: `argini` è il limite per cui vale la pena frenare. Le cose stese sulla strada che rallentano (spugna, cotone,
+  // pozza) si evitano passando dal lato dove c'è più posto, ma sfiorarne una costa meno di una frenata.
+  S.argini = [S.da, S.a];
+  if (!molli.length) return;
+  S.da = S.da.slice(); S.a = S.a.slice();
+  for (const o of molli) {
+    const qui = trova(S, o.x, o.y), destra = qui.l < (S.da[qui.i] + S.a[qui.i]) / 2, co = Math.cos(o.a), si = Math.sin(o.a);
+    vicini(o.rx + 30, j => {
+      const i = mod(qui.i + j, N);
+      for (let l = -G.mezza; l <= G.mezza; l += 4) {
+        const dx = S.x[i] - S.s[i] * l - o.x, dy = S.y[i] + S.c[i] * l - o.y;
+        if (Math.abs(dx * co + dy * si) > o.rx || Math.abs(dy * co - dx * si) > o.ry) continue;
+        if (destra) S.da[i] = Math.max(S.da[i], l + 5); else S.a[i] = Math.min(S.a[i], l - 5);
+      }
+    });
+  }
+  addolcisci(S);
+}
+// Ci si sposta per tempo: il corridoio si stringe e si allarga con calma.
+function addolcisci(S) {
+  const { N } = S, calma = .3 * S.ds;
   for (let g = 0; g < 2; g++) for (let k = 0; k < N; k++) {
     const i = (k + 1) % N, z = N - 1 - k, y = (z + 1) % N;
     S.da[i] = Math.max(S.da[i], S.da[k] - calma); S.a[i] = Math.min(S.a[i], S.a[k] + calma);
@@ -108,57 +128,86 @@ function tende(S, dura, giri = 40) {
 function perLivello(S, n) {
   return (S.livelli ??= [])[n] ??= { ...S, linea: S.linea.map((v, i) => clamp(v * LIVELLI[n].taglio, S.da[i], S.a[i])) };
 }
-function strada(race,c=null) {
-  const wide=race.balanceV1===true&&!!c&&c.width>36&&race.trackId==="colazione-turbo", key=race.trackId+(wide?":wide":"");
+/* `corta` è la strada di chi prende la scorciatoia, dove il circuito la dà (`traiettoria.corta`): la guida questo pilota, come tutto il resto. Dove manca
+ * ci pensa quello di sempre. `c` serve alle auto larghe, che sul coltello della colazione passano più a destra. */
+function strada(race, corta = false, c = null) {
+  const wide = !corta && race.balanceV1 === true && !!c && c.width > 36 && race.trackId === 'colazione-turbo';
+  const nome = race.trackId + (corta ? ':corta' : ''), key = nome + (wide ? ':wide' : '');
   if (STRADE[key]) return STRADE[key];
-  const R = race.regole3d, di = nome => window.TTRRegole3D.di(race, nome), G = di('giro')(), S = campiona(G), mio = {...(di('traiettoria') || {})};
+  const R = race.regole3d, di = q => window.TTRRegole3D.di(race, q), tutta = di('traiettoria') || {}, mio = {...(corta ? tutta.corta : tutta)};
+  const G = (corta ? mio.giro : di('giro'))(), S = campiona(G);
   if(wide&&mio.porta)mio.porta={...mio.porta,da:.71,a:.755,oltre:54};
-  const fermi = (R.oggetti || []).filter(o => o.solid && !o.movable && !/^(knife|ramp|palco-(ponte|rampa|cancello))$/.test(o.type) || o.resta);
-  limiti(S, G, R, fermi, mio);
+  if (corta) {
+    S.fase = S.x.map((_, i) => G.fase(i / S.N));
+    S.presa = S.x.map((_, i) => G.presa(i / S.N));
+  }
+  const fermi = (R.oggetti || []).filter(o => o.solid && !o.movable && !/^(knife|ramp|palco-(ponte|rampa|cancello|mobile))$/.test(o.type) || o.resta);
+  // davanti alla scorciatoia aperta la fila di cordoli non c'è più
+  limiti(S, G, corta ? R.pezzi.filter((_, n) => !R.porta.includes(n)) : R.pezzi, fermi, mio);
   S.ritmo = mio.ritmo ?? 1;
   S.orlo = mio.orlo ?? 12; // di quanto si può uscire dal corridoio per schivare qualcosa: si sfiora un cordolo, che è sempre meglio di una macchia
   // La traiettoria di ogni circuito l'ha cercata a tavolino `palco3d/strumenti/traiettorie.cjs`, provando la strada migliaia di volte con la fisica del
   // gioco. Se manca, o se la strada è cambiata, se ne tende una qui: un po' meno veloce, ma buona.
-  const pronta = window.TTRTraiettorie3D?.[race.trackId];
+  const pronta = window.TTRTraiettorie3D?.[nome];
   if (pronta?.length === S.N) S.linea = pronta.map((v, i) => clamp(v, S.da[i], S.a[i])); else tende(S, 1);
   return STRADE[key] = S;
+}
+// Il campione della strada a cui corrisponde un punto del giro.
+function indice(S, p) {
+  if (!S.fase) return Math.round(p * S.N);
+  let a = S.zero ??= S.fase.findIndex((f, i) => f < S.fase[mod(i - 1, S.N)]), b = a + S.N; // da dove il giro ricomincia
+  while (b - a > 1) { const m = (a + b) >> 1; if (S.fase[m % S.N] <= p) a = m; else b = m; }
+  return a % S.N;
 }
 
 /* --- La guida. */
 const tra = (L, f) => { const i = Math.floor(f), u = f - i, n = L.length; return L[mod(i, n)] * (1 - u) + L[mod(i + 1, n)] * u; };
-// Momenti in cui guida il pilota di sempre. Sopra la marmellata no: chi è stato lanciato dal coltello può ancora girare il volante.
-const occupato = c => c.onBridge || c.jump > 0 && !c.knifeRoute || c.deskBridge || c.boxTransit > 0 || c.tableFalling > 0 || c.oilSpin > 0 ||
-  c.slip > .2 || c.reverseRecovery > 0 || c.bridgeMissActive || c.bridgeFalling > 0 || c.bridgeTakeoff || c.bridgeFallAudit || c.boxExitAssist > 0 ||
-  c.deskExitAssist > 0 || c.claw > 0;
+// Momenti in cui guida il pilota di sempre. Sopra la marmellata no: chi è stato lanciato dal coltello può ancora girare il volante. Lo stesso vale nei
+// circuiti che lo dicono (`salti`), dove si salta senza lasciare la strada.
+const occupato = (c, salti, corta) => c.onBridge && !corta || c.jump > 0 && !c.knifeRoute && !salti || c.deskBridge || c.boxTransit > 0 ||
+  c.tableFalling > 0 || c.oilSpin > 0 || c.slip > .2 || c.reverseRecovery > 0 || c.bridgeMissActive || c.bridgeFalling > 0 || c.bridgeTakeoff ||
+  c.bridgeFallAudit || c.boxExitAssist > 0 || c.deskExitAssist > 0 || c.claw > 0;
 
 // Sterzo: si mira un punto della traiettoria poco avanti; il verso in cui si sta scivolando conta un po'.
 function sterza(S, v, f, dev, L, fretta) {
   const passi = (fretta ? 18 + Math.max(0, v.speed) * .12 : 22 + Math.max(0, v.speed) * L.sguardo) / S.ds, m = f + passi;
   const i = mod(Math.round(m), S.N), o = fretta ? S.orlo : 0, l = clamp(tra(S.linea, m) + dev, S.da[i] - o, S.a[i] + o);
   const tx = tra(S.x, m) - S.s[i] * l - v.x, ty = tra(S.y, m) + S.c[i] * l - v.y, mira = Math.atan2(ty, tx);
+  if (v.aria) return controvento(v, mira, L);
   const va = Math.atan2(Math.sin(v.a) * v.speed + v.sy, Math.cos(v.a) * v.speed + v.sx);
   return clamp(angleDiff(mira, v.a) * L.sterzo + (v.speed > 35 ? angleDiff(mira, va) * L.scivola : 0), -1, 1);
 }
+/* Dove l'aria spinge di lato (`deriva` del circuito) si punta un po' controvento, quanto basta per andare dritti; i meno bravi lo fanno meno. */
+function controvento(v, mira, L) {
+  const [wx, wy] = v.aria, lato = Math.cos(mira) * wy - Math.sin(mira) * wx, punta = mira - Math.asin(clamp(lato * L.vento / Math.max(140, v.speed), -.7, .7));
+  const va = Math.atan2(Math.sin(v.a) * v.speed + v.sy + wy, Math.cos(v.a) * v.speed + v.sx + wx);
+  return clamp(angleDiff(punta, v.a) * L.sterzo + (v.speed > 35 ? angleDiff(mira, va) * L.scivola : 0), -1, 1);
+}
+// Quanto soffia sull'auto, o niente.
+const aria = (deriva, x, y, t) => { const w = deriva?.(x, y, t); return w && (w[0] || w[1]) ? w : null; };
 /* Prova la strada a mente: dov'è l'auto fra poco se fa così? Restituisce di quanto esce dal corridoio e fra quanto tempo. */
 function immagina(S, c, st, L, comando, turboSpinta) {
   const pr = c.profile, presa = pr.gripFactor || 1, v = { x: c.x, y: c.y, a: c.a, speed: c.speed, sx: c.skidVX || 0, sy: c.skidVY || 0 };
+  const [da, a] = S.argini;
   let i = st.i, dev = st.dev, peggio = 0, quando = 9;
-  const prima = Math.max(0, st.l - S.a[i], S.da[i] - st.l);
+  const prima = Math.max(0, st.l - a[i], da[i] - st.l);
   for (let k = 0; k < SGUARDO; k++) {
     const dx = v.x - S.x[i], dy = v.y - S.y[i];
     let u = (dx * S.c[i] + dy * S.s[i]) / S.ds;
     while (u > .5) { i = i + 1 < S.N ? i + 1 : 0; u = ((v.x - S.x[i]) * S.c[i] + (v.y - S.y[i]) * S.s[i]) / S.ds; }
-    const l = (v.y - S.y[i]) * S.c[i] - (v.x - S.x[i]) * S.s[i];
-    const esce = Math.max(l - S.a[i], S.da[i] - l) - prima - L.margine - (st.fretta ? S.orlo : 0);
+    const l = (v.y - S.y[i]) * S.c[i] - (v.x - S.x[i]) * S.s[i], tiene = S.presa ? presa * S.presa[i] : presa;
+    const esce = Math.max(l - a[i], da[i] - l) - prima - L.margine - (st.fretta ? S.orlo : 0);
     if (esce > peggio) { peggio = esce; if (quando === 9) quando = k * DT; }
     dev += clamp(st.meta - dev, -4.7, 4.7);
+    if (st.deriva) v.aria = aria(st.deriva, v.x, v.y, st.ora + k * DT);
     const st1 = sterza(S, v, i + u, dev, L, st.fretta && k < 12), spinta = c.boost > k * DT, prima1 = v.a;
     v.speed = K.stepDriveSpeed(v.speed, k * DT < comando.per && !comando.gas ? comando : { gas: v.speed < st.cima || spinta }, DT, pr, spinta, turboSpinta);
-    v.a += st1 * pr.turn * (.24 + clamp(Math.abs(v.speed) / 160, 0, 1) * .76) * presa * DT;
-    const sk = K.r45Skid(v.sx, v.sy, prima1, v.a, v.speed, presa, pr.stabilityFactor, DT, c.drivingV2===true&&!K.arcadeRecoveryProtected(c)&&!c.onBridge&&!c.bridgeFalling&&!c.bridgeFallAudit&&!(c.impactGrace>0),k*DT<comando.per&&comando.pedal===true);
+    v.a += st1 * pr.turn * (.24 + clamp(Math.abs(v.speed) / 160, 0, 1) * .76) * tiene * DT;
+    const sk = K.r45Skid(v.sx, v.sy, prima1, v.a, v.speed, tiene, pr.stabilityFactor, DT, c.drivingV2===true&&!K.arcadeRecoveryProtected(c)&&!c.onBridge&&!c.bridgeFalling&&!c.bridgeFallAudit&&!(c.impactGrace>0),k*DT<comando.per&&comando.pedal===true);
     v.sx = sk.x; v.sy = sk.y;
     v.x += (Math.cos(v.a) * v.speed + sk.x) * DT;
     v.y += (Math.sin(v.a) * v.speed + sk.y) * DT;
+    if (v.aria) { v.x += v.aria[0] * DT; v.y += v.aria[1] * DT; }
   }
   return { peggio, quando };
 }
@@ -171,14 +220,14 @@ const sposta = t => 170 * Math.max(0, t - .1);
 function sceglie(S, c, race, st) {
   const v = Math.max(90, c.speed), mio = st.f, auto = [], ferme = [], EV = window.TTREnvironmentEvents, s = race.environmentEvents;
   const lontano = o => Math.hypot(o.x - c.x, o.y - c.y);
-  const altrove = o => o.done || o.jump > 0 || o.boxTransit > 0 || o.tableFalling > 0 || !!o.onBridge !== !!c.onBridge;
+  const altrove = o => o.done || o.jump > 0 || o.boxTransit > 0 || o.tableFalling > 0 || !st.corta && !!o.onBridge !== !!c.onBridge;
   const vede = (o, vicino) => {
     const q = trova(S, o.x, o.y, vicino, 26), d = q.f - mio;
     return { d: (d - Math.round(d / S.N) * S.N) * S.ds, l: q.l, f: q.f, dist: q.d, i: q.i };
   };
   for (const o of race.cars) {
     if (o === c || altrove(o) || lontano(o) > 260) continue;
-    const q = vede(o, Math.round((o.routeStableP ?? o.p) * S.N));
+    const q = vede(o, indice(S, o.routeStableP ?? o.p));
     if (q.d < -30 || q.d > 230 || q.dist > 150) continue;
     auto.push({ ...q, v: o.speed * Math.max(.2, Math.cos(o.a) * S.c[q.i] + Math.sin(o.a) * S.s[q.i]), dev: q.l - tra(S.linea, q.f),
       lungo: ((c.length || 45) + (o.length || 45)) / 2 + 5, largo: ((c.width || 36) + (o.width || 36)) / 2 + 5 });
@@ -192,8 +241,12 @@ function sceglie(S, c, race, st) {
   };
   for (const o of race.oils || []) if (o.owner !== c.id && (o.t ?? 1) > .25) macchia(o, (o.r || 31) + 11, (o.r || 31) + 12, 150);
   for (const o of race.regole3d.oggetti || []) if (o.movable && o.solid && !o.pocketed && !o.finta) macchia(o, o.r + AUTO + 5, o.r + LUNGA, 110);
-  for (const z of [EV.zone(s, .25), EV.sugarZone(s)]) if (z?.level > .15 && z.rx) macchia(z, Math.min(z.rx, z.ry) + AUTO * .6, Math.max(z.rx, z.ry), 34);
-  const scatole = c.item ? [] : (race.pickups || []).filter(o => (race.powerBalanceV1 ? o.cool <= 1.25 : !(o.cool > .4)) && lontano(o) < 300).map(o => ({...vede(o, Math.round(o.segment * S.N)),cool:o.cool}))
+  for (const z of [EV.zone(s, .25), EV.sugarZone(s)]) if (z?.level > .15 && z.rx) {
+    macchia(z, Math.min(z.rx, z.ry) + AUTO * .6, Math.max(z.rx, z.ry), z.kind === 'soap' ? 150 : 34); // sul sapone si gira come sull'olio
+  }
+  // cose che si spostano sulla strada e rallentano (il dischetto di cotone): le dice il circuito
+  for (const o of window.TTRRegole3D.di(race, 'ingombri')?.(race, c) || []) macchia(o, o.largo ?? o.ry + 5, o.lungo ?? o.rx + 8, o.costo ?? 80);
+  const scatole = c.item ? [] : (race.pickups || []).filter(o => (race.powerBalanceV1 ? o.cool <= 1.25 : !(o.cool > .4)) && lontano(o) < 300).map(o => ({...vede(o, indice(S, o.segment)),cool:o.cool}))
     .filter(q => q.d > 25 && q.d < 280 && (!race.powerBalanceV1 || q.cool <= Math.max(0,(q.d-18)/v)+.10));
   const scarto = st.l - tra(S.linea, st.f);
   const dove = (dev, t) => { // la mia distanza dal centro fra `t` secondi, se da adesso vado verso `dev`
@@ -240,23 +293,26 @@ function sceglie(S, c, race, st) {
 /* Facile, medio, difficile. Cambia come si guida, mai la macchina: `andatura` è quanta della velocità massima si usa, `sparsi` quanto i piloti sono diversi
  * fra loro (il più lento va piano di tanto), `taglio` quanto si stringono le curve rispetto alla traiettoria migliore. */
 const GUIDA = { sguardo: .18, sterzo: 3.1, scivola: .55, margine: 3 };
-const LIVELLI = [{ ...GUIDA, andatura: .885, sparsi: .045, taglio: .8 }, { ...GUIDA, andatura: .945, sparsi: .04, taglio: .92 },
-  { ...GUIDA, andatura: 1, sparsi: .03, taglio: 1 }];
+const LIVELLI = [{ ...GUIDA, andatura: .885, sparsi: .045, taglio: .8, vento: .25 }, { ...GUIDA, andatura: .945, sparsi: .04, taglio: .92, vento: .7 },
+  { ...GUIDA, andatura: 1, sparsi: .03, taglio: 1, vento: 1 }];
 const GUSTI = [0, -6, 6, -3, 3, -9, 9]; // non tutti in fila indiana: ognuno passa un po' più di qua o di là
 function guida(c, race, ctl) {
   const f = race.aiFactor || 1, n = f < .95 ? 0 : f < 1.1 ? 1 : 2, L = LIVELLI[n], altrove = window.TTRRegole3D.di(race, 'altrove');
-  const p = c.routeStableP ?? c.p, scorcia = c.tryShortcut && !(p > .79) || c.boxTryPocket; // il ponte della colazione finisce a .79: da lì si torna a correre
-  if (occupato(c) || c.aiRecoveryUntil > race.time || scorcia || c.deskTry || altrove?.(c, race)) {
+  const via = window.TTRRegole3D.di(race, 'traiettoria') || {}, corta = !!via.corta && race.regole3d.aperto && (!!c.onBridge || !!c.deskTry);
+  const fermo = occupato(c, via.salti, corta), p = c.routeStableP ?? c.p;
+  const scorcia = c.tryShortcut && !(p > .79) || c.boxTryPocket; // il ponte della colazione finisce a .79: da lì si torna a correre
+  if (fermo || c.aiRecoveryUntil > race.time || scorcia || c.deskTry && !corta || altrove?.(c, race)) {
     c.pilota3d = null;
-    return scorcia && !occupato(c) ? aggira(c, race, ctl) : null;
+    return scorcia && !fermo ? aggira(c, race, ctl) : null;
   }
-  const S = perLivello(strada(race,c), n), q = trova(S, c.x, c.y, Math.round(p * S.N), 18);
+  if (c.pilota3d && c.pilota3d.corta !== corta) c.pilota3d = null;
+  const S = perLivello(strada(race, corta, c), n), q = trova(S, c.x, c.y, corta ? c.pilota3d?.i : Math.round(p * S.N), 18);
   if (Math.max(q.l - S.a[q.i], S.da[q.i] - q.l) > 60 || q.d > 170) { c.pilota3d = null; return null; } // lontano dalla strada: ci pensa chi sa rientrare
   let st = c.pilota3d;
   if (!st) {
     const dev = q.l - tra(S.linea, q.f);
-    st = c.pilota3d = { dev, meta: 0, gusto: GUSTI[c.id % 7], pensa: 0, passo: Infinity, guarda: 0, cmd: GAS,
-      cima: c.profile.max * S.ritmo * (L.andatura - L.sparsi * (c.id * 3 % 8) / 7) };
+    st = c.pilota3d = { corta, dev, meta: 0, gusto: GUSTI[c.id % 7], pensa: 0, passo: Infinity, guarda: 0, cmd: GAS,
+      cima: c.profile.max * S.ritmo * (L.andatura - L.sparsi * (c.id * 3 % 8) / 7), deriva: window.TTRRegole3D.di(race, 'deriva') };
   }
   const dt = Math.min(.1, race.time - (st.ora ?? race.time));
   Object.assign(st, { ...q, ora: race.time });
@@ -265,7 +321,8 @@ function guida(c, race, ctl) {
   if (race.time >= st.pensa || nuova > st.macchie) { st.pensa = race.time + .14; sceglie(S, c, race, st); }
   st.macchie = nuova;
   st.dev += clamp(st.meta - st.dev, st.fretta ? -99 : -140 * dt, st.fretta ? 99 : 140 * dt);
-  const sterzo = sterza(S, { x: c.x, y: c.y, a: c.a, speed: c.speed, sx: c.skidVX || 0, sy: c.skidVY || 0 }, st.f, st.dev, L, st.fretta);
+  const sterzo = sterza(S, { x: c.x, y: c.y, a: c.a, speed: c.speed, sx: c.skidVX || 0, sy: c.skidVY || 0, aria: aria(st.deriva, c.x, c.y, race.time) }, st.f,
+    st.dev, L, st.fretta);
   if (race.time >= st.guarda) {
     st.guarda = race.time + .045;
     st.cmd = GAS;

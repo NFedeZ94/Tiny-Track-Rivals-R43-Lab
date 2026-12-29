@@ -5,7 +5,7 @@ test('timed own-car fall camera preserves height angle difference and normal 50-
  const start=src.indexOf('const fallPilot=pe.cars[pe.io]'),end=src.indexOf('if(ce>0){let Pt=',start);
  assert(start>=0&&end>start);
  const script=new vm.Script('{'+src.slice(start,end)+';this.pose=ut;}');
- const ctx=vm.createContext({Math,ce:0,Re:1/60,ve:50*Math.PI/180,Vt:23,P:{x:12,z:25},Oe:{},A:{campo:28.300286203955547},s:{pano:{largo:{}}},pe:{cars:[{}],io:0},window:{TTRScrivania3D:{regge:()=>false}},Ce:(v,a,b)=>Math.max(a,Math.min(v,b)),me:x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},fe:(a,b,t)=>a+(b-a)*t});
+ const ctx=vm.createContext({Math,n:{telecamera:{}},ce:0,Re:1/60,ve:50*Math.PI/180,Vt:23,P:{x:12,z:25},Oe:{},A:{campo:28.300286203955547},s:{pano:{largo:{}}},pe:{cars:[{}],io:0},window:{TTRScrivania3D:{regge:()=>false}},Ce:(v,a,b)=>Math.max(a,Math.min(v,b)),me:x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},fe:(a,b,t)=>a+(b-a)*t});
  const invoke=()=>{ctx.P={x:12,z:25};return script.runInContext(ctx);};
  invoke();const original=Array.from(ctx.pose);
  ctx.pe.cars[0]={rx:9,rz:26,rh:-12.966,r16Fall:{kind:'table',startA:0,p:1}};

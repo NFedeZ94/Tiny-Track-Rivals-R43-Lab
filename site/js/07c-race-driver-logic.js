@@ -108,8 +108,9 @@ if(race?.mode==='online'&&onlineSession?.host&&c.id!==0){const net=onlineHostInp
    // 3D view: while a ball still covers the golden pocket nobody tries it. The decision of this lap counts as already taken.
    if(race.trackId==='box-di-biliardo'&&race.regole3d&&!race.regole3d.aperto){c.boxDecision=(race.elim?.round||0)+':'+c.lapsCompleted;c.boxTryPocket=false;}
    if(race.trackId==='box-di-biliardo')return window.TTRBoxRules.drive(c,race,s);
+   const own=race.regole3d&&window.TTRRegole3D.di(race,'guida');if(own)return own(c,race,s); // a shortcut that is still shut
    if(race.trackId==='bagno-sprint')return window.TTRBathRules.drive(c,race,s);
-   if(race.trackId==='desk-drift')return race.regole3d?window.TTRRegole3D.di(race,'guida')(c,race,s):window.TTRDeskRules.drive(c,race,s);
+   if(race.trackId==='desk-drift')return window.TTRDeskRules.drive(c,race,s);
    if(race.trackId==='garage-grid')return window.TTRGarageRules.drive(c,race,s);
    if(race.trackId==='giardino-mini-gp')return window.TTRGardenRules.drive(c,race,s,props);
    if(race.trackId==='market-rush')return window.TTRMarketRules.drive(c,race,s,props);

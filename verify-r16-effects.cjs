@@ -10,7 +10,7 @@ test('timed table and bridge falls use existing authoritative durations, animate
   f=ctx.fall(f,.63,0,0);assert.equal(f.p,1);assert.equal(f.startY,2);assert.equal(f.startA,.75);assert.equal(f.dir,-1);
  }
  let f=ctx.fall(null,0,.48,1);f=ctx.fall(f,0,.24,.8);assert(Math.abs(f.p-.5)<1e-8);assert.equal(ctx.fall(f,0,0,0),null);
- assert(src.includes('car.rotation.set(0,-(q.startA+q.dir*2*Math.PI*q.p),0'));assert(src.includes('q.puff=true;ttrR16FallBurst'));assert(src.includes('ghost.rotation.set(0,-(fall.a+fall.dir*2*Math.PI'));assert(src.includes('o.r16Fall=ttrR16FallState'));
+ assert(src.includes('car.rotation.set(0,-(q.startA+q.dir*2*Math.PI*q.p),0'));assert(src.includes('q.puff=true;ttrR16FallBurst'));assert(src.includes('ghost.rotation.set(0,-(fall.a+fall.dir*2*Math.PI'));assert(src.includes('o.r16Fall=o.affonda?null:ttrR16FallState'));
 });
 test('elimination winner model backflip is a visual-only full rotation above unchanged position',()=>{
  const a=src.indexOf('function ttrR16FallState('),b=src.indexOf('function Ym(n)',a),ctx=vm.createContext({Ce:(x,a,b)=>Math.max(a,Math.min(b,x)),me:x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}});
