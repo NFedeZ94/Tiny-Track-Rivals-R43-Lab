@@ -1,0 +1,10 @@
+# R26 Beta QA — first diagnostic reports
+Base R25 commit 49ac9be. No change to circuit geometry, vehicle stats, AI difficulty, power-up balance, race camera or protocol. Manual deployment only.
+
+The initial five anonymous R25 race reports showed 10 recoveries (six at Breakfast), all labeled `other`; the CPU item counters were falsely zero. The data did not include enough route context to identify each historical recovery. A controlled repro at a committed finish line identified a separate concrete issue: the previous lap could be revoked when a recovery occurred before the next valid checkpoint. Preserve the committed lap for upgraded ordinary 3D races, respawn just after the finish, reset all checkpoint flags, retain the recovery penalty and never award a shortcut. Mixed/legacy/certified races preserve the original behavior. The native authoritative adapter and embedded client receive the same fix.
+
+Diagnostics preserve fixed, bounded recovery reasons; read actual `items_*` and `pickupsCollected` fields; maintain shield and billiards passage counters in local races; derive Breakfast branch actions from the complete existing event log. Unknown or incomplete data stays null, not zero. No account IDs, raw trajectories, names or tokens enter reports. Consent remains explicit and optional; no change to badge or server retention.
+
+The consent popup uses existing TTR theme tokens, condensed arcade typography for title and buttons, gold borders and neutral equal choices; readable explanatory text and retained translations. The offline cache namespace and changed entry hashes are refreshed. Unsupported browser binary prevented local screenshot verification; real device QA remains pending.
+
+Verification: 17 diagnostics/recovery/CPU-parity and consent tests, 8 targeted road return, authoritative fall and boundary checks; 888 frozen input hashes checked. The CPU propulsion shares the exact profile max and acceleration path, including turbo; the small initial sample does not justify reducing Hard difficulty. Upcoming reports distinguish actual reasons and gadget usage.

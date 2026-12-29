@@ -39,6 +39,14 @@ function recoverCar(c,reason='edge'){
 
  const anchor=c.routePinch?.phase??c.lastCheckpoint??c.lastP??0;
  let safe=c.routePinch?.safe||c.offtrackEntry||c.lastValidPosition||{...trackPoint(anchor),p:anchor,a:tangent(anchor),speed:42,laps:c.lapsCompleted,flags:c.flags.slice(),elimDistance:c.elimDistance};
+ // R26_COMMITTED_LAP_BEGIN
+ // The finish gate has already committed the lap. A stale pre-line safety
+ // snapshot must never undo it; return just after the line with no new flags.
+ // Only upgraded ordinary 3D races; the certified/replay paths stay frozen.
+ if(race?.roadReturnV1===true&&race.regole3d&&!race.tutorial&&!race.proof&&!race.certifiedCareer&&!race.careerV2&& !race.r28?.cup&&race.mode!=='trial'&&Number.isInteger(safe.laps)&&safe.laps<c.lapsCompleted){
+   const start=.002;safe={...safe,...trackPoint(start),p:start,a:tangent(start),laps:c.lapsCompleted,flags:[false,false,false],mugApexPassed:false};
+ }
+ // R26_COMMITTED_LAP_END
  let p=mod(safe.p||0,1);if((reason==='cup-cut'||reason==='junction-cut'||reason==='route-cut')&&c.previousValidPosition&&c.previousValidPosition.laps===safe.laps&&mod(p-c.previousValidPosition.p,1)<.10){p=c.previousValidPosition.p;safe=c.previousValidPosition;}if(reason==='cup-cut'&&!safe.mugApexPassed&&p>.30&&p<.44)p=.21;if(race&&!race.certifiedCareer&&race.mode!=='trial'&&['laundry-slide','giardino-mini-gp','garage-grid','colazione-turbo','terrazza-veloce'].includes(race.trackId)&&safe.laps===c.lapsCompleted){
  const prev=c.fix16Recovery,repeat=prev&&prev.lap===safe.laps&&race.time>=prev.at&&race.time-prev.at<10&&Math.abs(p-prev.anchor)<.045;
  const laundry=race.trackId==='laundry-slide'&&reason==='stuck'&&Math.abs(p-.341)<.035;

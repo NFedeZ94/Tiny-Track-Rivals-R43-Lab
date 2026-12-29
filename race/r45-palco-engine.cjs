@@ -170,6 +170,7 @@ function edited(file){
   const earlier=text; text=text.replaceAll('clawRangeV2?280','clawRangeV2?260').replaceAll('clawRangeV2?282','clawRangeV2?262');
   if(earlier===text)throw Error('Missing R25 claw range adapter: '+name);
  }
+ if(name==='07d-race-safety-logic.js'){const live=fs.readFileSync(path.join(SITE,'js',name),'utf8'),block=live.split('// R26_COMMITTED_LAP_BEGIN')[1]?.split('// R26_COMMITTED_LAP_END')[0],needle=' let p=mod(safe.p||0,1);';if(!block||text.split(needle).length!==2)throw Error('Missing R26 committed lap adapter');text=text.replace(needle,block+needle);}
  if(name===CORE){text=require('./r45-breakfast-pickups-adapter.cjs').adapt(text);const at=text.split(START);if(at.length!==2)throw Error('Palco adapter: the core does not end as expected');text=at[0]+HOST+'})();';}
  return new vm.Script(text,{filename:file});
 }

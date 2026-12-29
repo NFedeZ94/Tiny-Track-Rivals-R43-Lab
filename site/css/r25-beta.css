@@ -6,13 +6,14 @@
 .ttr-beta-pref .ttr-diagnostic-toggle{display:flex;align-items:center;gap:8px;text-align:left;justify-content:flex-start}
 .ttr-beta-pref small{font-size:clamp(11px,2.75vh,14px)!important;line-height:1.28!important}
 .ttr-beta-pref details summary{cursor:pointer;color:#e5d7ff;font-size:12px}
-.ttr-beta-consent{background:#281c44;border:2px solid #7661ae;color:#fff4e5;box-shadow:0 12px 50px #100a22b0;padding:16px;box-sizing:border-box;width:min(92vw,510px);max-height:calc(100dvh - 24px);overflow:auto;border-radius:12px;font:600 clamp(13px,3.8vh,16px)/1.35 system-ui}
+/* R26: use the same condensed arcade language as the main menu. Both options have equal visual weight. */
+.ttr-beta-consent{background:var(--ttr-ui-surface,linear-gradient(155deg,#302659,#20182f));border:2px solid var(--ttr-ui-frame,#ffe04c);color:var(--ttr-ui-text,#fff0b4);box-shadow:0 6px 0 #120d26,0 12px 30px #100a22b0;padding:clamp(12px,3.8vh,19px);box-sizing:border-box;width:min(92vw,535px);max-height:calc(100dvh - 24px);overflow:auto;border-radius:var(--ttr-ui-radius,2px);font:600 clamp(12px,3.35vh,15px)/1.4 Arial,system-ui,sans-serif;touch-action:pan-y}
 .ttr-beta-consent::backdrop{background:#0b0b1bd9}
-.ttr-beta-consent h2{color:#ffe28c;font-size:clamp(17px,5vh,23px);text-align:center;margin:0 0 8px}
-.ttr-beta-consent p{margin:0 0 14px}
-.ttr-beta-consent .choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.ttr-beta-consent button{appearance:none;min-height:44px;background:#49376f;color:#fff4e5;border:2px solid #8e75bc;box-sizing:border-box;border-radius:6px;padding:8px;font:800 13px/1.2 system-ui;cursor:pointer}
-.ttr-beta-consent button:focus-visible{outline:2px solid #ffe28c;outline-offset:3px}
+.ttr-beta-consent h2{color:var(--ttr-ui-frame,#ffe04c);font:900 clamp(19px,5.25vh,26px)/1.12 Impact,'Arial Black','Arial Narrow',system-ui,sans-serif;text-transform:uppercase;letter-spacing:.045em;text-shadow:1px 2px #161026;text-align:center;margin:0 0 11px}
+.ttr-beta-consent p{color:#fff3d4;margin:0 0 14px;text-align:left;overflow-wrap:break-word}
+.ttr-beta-consent .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ttr-beta-consent button{appearance:none;min-height:44px;background:var(--ttr-ui-tile,linear-gradient(#49396e,#30264f));color:var(--ttr-ui-text,#fff0b4);border:2px solid var(--ttr-ui-border,#e4bc62);box-sizing:border-box;border-radius:var(--ttr-ui-radius,2px);padding:8px 6px;font:900 clamp(13px,3.8vh,17px)/1.18 Impact,'Arial Black','Arial Narrow',system-ui,sans-serif;letter-spacing:.055em;text-transform:uppercase;text-shadow:1px 2px #18102d;cursor:pointer;touch-action:manipulation;overflow-wrap:anywhere;box-shadow:0 2px 0 #160f2c}
+.ttr-beta-consent button:is(:focus-visible,:active){background:linear-gradient(#ffeb8e,#e9b64e);color:var(--ttr-ui-selected-text,#241d3d);border-color:#fffad5;text-shadow:none;outline:2px solid var(--ttr-ui-frame,#ffe04c);outline-offset:2px}
 .ttr-podium-name strong .ttr-beta-badge,.online-member b .ttr-beta-badge{margin-left:4px;vertical-align:middle}
 
 .ttr-beta-profile-slot:empty{display:none!important}.ttr-beta-profile-slot{display:flex;justify-content:center;align-items:center;margin:2px 0}.ttr-beta-profile-slot .ttr-beta-badge{font-size:clamp(12px,3vh,16px)}

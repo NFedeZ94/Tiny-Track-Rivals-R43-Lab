@@ -72,6 +72,8 @@ function perfSyncCounters(c,m,session=race){
  m.passAttempts=(m._basePasses||0)+(c.aiPassAttempts||0);
  if(c.lastPenaltyReason){m.lastPenalty=c.lastPenaltyReason;m.reason=c.lastPenaltyReason;}
  for(const k of ['aiOilEncounters','aiOilDetours','aiOilCautions','oilHits','pickupsCollected','items_turbo','items_oil','items_claw','rampBoosts','cupApexVisits','cupGraceFrames','environmentBallHits','environmentContacts','environmentShortcutAvoids','aiReverseStarts','aiReverseSuccess','aiReverseFailures','aiReverseAborted','deskClipHits','garageConeHits','gardenPebbleHits','gardenPotHits','gardenRockHits','gardenShardHits','sofaCableHits','sofaCrumbHits','sofaColaHits','sofaControllerHits','boxEntryRejected','aiPassSuccess','aiLinePlans','aiLineOffsetSum','aiLineLeftPlans','aiLineRightPlans','aiLineCenterPlans']){const v=c[k]||0,prev=m['_last_'+k]||0;m[k]=(m[k]||0)+(v>=prev?v-prev:v);m['_last_'+k]=v;}
+ if(session?.mode!=='online'&&!session?.r40Network){const v=c.items_shield||0,prev=m._last_items_shield||0;m.items_shield=(m.items_shield||0)+(v>=prev?v-prev:v);m._last_items_shield=v;}
+ if(session?.mode!=='online'&&!session?.r40Network&&session?.trackId==='box-di-biliardo'){const v=c.boxPasses||0,prev=m._last_boxPasses||0;m.boxPasses=(m.boxPasses||0)+(v>=prev?v-prev:v);m._last_boxPasses=v;}
  m.personality=c.aiPersonality||null;m.decisions=c.shortcutDecisionCount||0;m.attempts=c.shortcutAttemptCount||0;
  if(c.bathRibHits)m.bathRibHits=c.bathRibHits;
  if(c.bathGateStats)m.bathGate={...c.bathGateStats};
@@ -1624,6 +1626,7 @@ function useItem(c){
  if(race?.mode==='online'&&c===race.player&&!onlineSession?.host){onlineRequestItem(c);return;}
  const desk=isDesk()&&!isBath(),bath=isBath(),count=(desk||bath)?race?.oils.length||0:0;
  const item=c?.item;const result=ttrRacePowerups.useItem(c);
+ if(item==='shield'&&!c.item&&c.shield>0)c.items_shield=(c.items_shield||0)+1;
  if(item&&(item==='claw'&&race.clawChargesV1?result?.clawUsed===true:!c.item)&&['turbo','oil','claw'].includes(item)){const k='items_'+item;c[k]=(c[k]||0)+1;if(race?.r28&&c===race.player&&!race.tutorial){race.r28.items[item]++;if(window.TTRR28UI.settings().vibration)try{navigator.vibrate?.(25);}catch(_){}}if(race?.tutorial&&c===race.player)r24Emit({type:'item',item,success:item!=='claw'||c.claw>0||c.clawTarget!=null});}
  if((desk||bath)&&c&&race?.oils.length>count){
   const mark=race.regole3d&&window.TTRRegole3D.di(race,'olio')?.segna||DR.markOil;
