@@ -1,13 +1,15 @@
-# Palco 3D R6 — Colazione Turbo, Box di Biliardo e Desk Drift in 3D dentro il gioco, anche online
+# Palco 3D R7 — Colazione Turbo, Box di Biliardo, Desk Drift e Bagno Sprint in 3D dentro il gioco, anche online
 
-Stato: **in prova**, da RC8 (Colazione), RC9 (Biliardo) e RC11 (Desk Drift). Le gare veloci su questi tre circuiti sono in 3D, senza niente da scegliere.
+Stato: **in prova**, da RC8 (Colazione), RC9 (Biliardo), RC11 (Desk Drift) e RC14 (Bagno Sprint). Le gare veloci su questi quattro circuiti sono in 3D, senza
+niente da scegliere.
 R4 è la versione di RC11: aggiunge Desk Drift sulla mappa S3.1 e la partenza con la telecamera già ferma sulle auto. R5 è quella di RC12: gli stessi tre
 circuiti si corrono in 3D anche **online**. R6 è quella di RC13: CPU nuova, telecamera più lontana, vetture uguali di colore diverso, i dadi sul biliardo.
+R7 è quella di RC14: Bagno Sprint sulla mappa finale R5-G4.1.
 
 ## La direzione, decisa dal proprietario il 24/12/2026
 
-Il gioco va **tutto in 3D**, senza un'opzione 2D/3D. Non si fa più grafica 2D nuova. Si portano in 3D gli altri nove circuiti, uno alla volta, sui
-tracciati di oggi; poi Carriera, coppe, online e livree speciali passano al 3D insieme e il 2D si toglie. Fino ad allora il 2D resta per quello che non
+Il gioco va **tutto in 3D**, senza un'opzione 2D/3D. Non si fa più grafica 2D nuova. Si portano in 3D gli altri otto circuiti, uno alla volta, sulle mappe
+finali del proprietario (pacchetto dei 16 circuiti, 25/12/2026); poi Carriera, coppe, online e livree speciali passano al 3D insieme e il 2D si toglie. Fino ad allora il 2D resta per quello che non
 è ancora pronto e come ripiego automatico sui telefoni senza WebGL2. I circuiti Legends vengono dopo, direttamente in 3D. L'unica cosa che poteva
 cambiare la direzione era una gara a otto auto non fluida sull'iPhone del proprietario: provata con RC9, 59,3–59,6 fotogrammi al secondo in sei gare.
 
@@ -36,14 +38,15 @@ allenamento, Carriera, prova a tempo, eliminazione, classificate ed eventi resta
    il gioco, come sempre.
 2. **La scorciatoia all'inizio è chiusa** e si apre con un evento che si vede e si sente. La CPU lo sa.
 3. **Fuori pista (Colazione):** tre secondi per rientrare, uno se si è lontani, poi si riparte dalla strada (`fuori-3d`). Oltre l'orlo della tovaglia si
-   riparte subito (`bordo-3d`). Sul biliardo e sulla scrivania ci pensano le regole del gioco: sponde, buche, `box-route-cut`, `desk-route-cut`.
+   riparte subito (`bordo-3d`). Sugli altri circuiti ci pensano le regole del gioco: sponde, buche, `box-route-cut`, `desk-route-cut`, `bath-route-cut`.
 4. **Ripartenza vicino al traguardo:** almeno 340 pixel prima della linea. Vedi "Trovato provando".
 5. **Oggetti solidi:** quelli che si vedono in 3D, ponte della colazione compreso. Vedi "Quello che si vede è quello che vale".
 6. **Appoggiati a un oggetto fermo:** da ferma un'auto sterza pochissimo. Dopo 0,2 s gira da sola verso il lato libero, o verso quello scelto da chi guida
    (`libera`). Vale anche per la CPU.
 7. **All'ultimo giro cade qualcosa** (`pioggia`): quattro mandorle sono già in strada e ne cadono sei (prima sette e undici: la strada si riempiva troppo,
-   dice il proprietario); sul biliardo crolla una pila di dodici fiches; sulla scrivania si rovescia il portapenne e nove matite rotolano attraverso il rettilineo. La regola decide quando e fa il rumore, che sente solo chi
-   è vicino. È scena: le auto le spostano e non rallentano.
+   dice il proprietario); sul biliardo crolla una pila di dodici fiches; sulla scrivania si rovescia il portapenne e nove matite rotolano attraverso il rettilineo; nel bagno si
+   rovescia un barattolo e trentotto perle scendono verso l'acqua. La regola decide quando e fa il rumore, che sente solo chi è vicino. È scena: le auto le
+   spostano e non rallentano.
 8. **La CPU ha un suo pilota.** Vedi "Come guida la CPU". `schiva` resta per i momenti in cui guida quello di sempre.
 9. **Tempi stimati nei risultati:** chi è nel canale del biliardo quando la gara finisce riceve il tempo che farebbe davvero. Prima 12–14 s di troppo.
 
@@ -54,8 +57,9 @@ delle gare veloci, da una sola fonte. Le modifiche che gli servono sono esatte, 
 server lo scrive e corre in 2D. Lo ricorda anche un test, prima del rilascio. Il motore di sempre (`engine.cjs`) non è toccato.
 
 - **Quando.** `race/service/palco.cjs`: gara semplice, circuito 3D, e **tutti** i piloti in sala l'hanno chiesto. Il telefono lo chiede entrando
-  (`palco3d: 1` nel messaggio `snapshot_mode`) se il server offre `palco3d_v1` e lui ha WebGL2. La risposta sta nel messaggio di partenza. Pagine vecchie e
-  server vecchi si capiscono lo stesso, e corrono in 2D.
+  (`palco3d: 2` nel messaggio `snapshot_mode`) se il server offre `palco3d_v2` e lui ha WebGL2. La risposta sta nel messaggio di partenza. Pagine vecchie e
+  server vecchi si capiscono lo stesso, e corrono in 2D. Il numero sale con ogni circuito aggiunto (`VERSION`, `PALCO_V`): una pagina di prima non conosce la
+  strada nuova e la disegnerebbe sbagliata.
 - **Che cosa arriva in più**, in ogni stato: `r3` con quanto manca alla fine della discesa della telecamera (`i`), l'ora in cui si apre la scorciatoia
   (`m`), quella dell'ultimo giro (`p`), i cordoli presi, numerati (`k`). Per auto, solo quando non sono zero: protezione dopo una ripartenza, liquido
   sotto le ruote, saltello, tuffo.
@@ -78,13 +82,13 @@ server lo scrive e corre in 2D. Lo ricorda anche un test, prima del rilascio. Il
   un test guarda ogni auto da otto lati.
 - **Contorno.** Ogni auto lascia il suo numero nella maschera (stencil) e il contorno si disegna solo fuori dalla propria sagoma.
 
-| | Colazione Turbo | Box di Biliardo | Desk Drift |
-|---|---|---|---|
-| Cordoli | 145 pezzi: 77% cereali, poi macaron, chicchi di caffè, frutti di bosco, fettine d'arancia | 159 pezzi: 80% fiches, poi tappi, noccioline, dadi | 228 pezzi: 80% graffette, poi puntine, mollette, gommine, trucioli di matita |
-| Scorciatoia chiusa da | Manca la fetta di pane: il cartone di succo è un muro e i cereali continuano davanti | La biglia 15 in bilico sulla buca d'oro | Un elastico teso: il righello è girato di lato e fra le due rampe c'è un lago d'inchiostro |
-| Si apre | Primo a metà del secondo giro | Primo che comincia il secondo giro | Primo a un quinto del secondo giro, prima del bivio |
-| Come | Il pane salta dal tostapane, atterra e soffia via i cereali | La stecca colpisce la bianca, che salta la corsia, manda in buca la 15 e torna al suo posto | Salta la puntina, l'elastico tira e il righello batte sulle due rampe |
-| Si sente | Molla e campanellino, tonfo e briciole | Colpo di stecca, biglia contro biglia, caduta in buca e rotolio | Schiocco della puntina, elastico, colpo secco del legno sulla gomma |
+| | Colazione Turbo | Box di Biliardo | Desk Drift | Bagno Sprint |
+|---|---|---|---|---|
+| Cordoli | 145 pezzi: 77% cereali, poi macaron, chicchi di caffè, frutti di bosco, fettine d'arancia | 159 pezzi: 80% fiches, poi tappi, noccioline, dadi | 228 pezzi: 80% graffette, poi puntine, mollette, gommine, trucioli di matita | 155 pezzi: 81% bolle di sapone, che scoppiano, poi perle da bagno colorate |
+| Scorciatoia chiusa da | Manca la fetta di pane: il cartone di succo è un muro e i cereali continuano davanti | La biglia 15 in bilico sulla buca d'oro | Un elastico teso: il righello è girato di lato e fra le due rampe c'è un lago d'inchiostro | Una papera di gomma di traverso all'imbocco; dietro c'è solo acqua |
+| Si apre | Primo a metà del secondo giro | Primo che comincia il secondo giro | Primo a un quinto del secondo giro, prima del bivio | Primo in vista del bivio, al secondo giro |
+| Come | Il pane salta dal tostapane, atterra e soffia via i cereali | La stecca colpisce la bianca, che salta la corsia, manda in buca la 15 e torna al suo posto | Salta la puntina, l'elastico tira e il righello batte sulle due rampe | Si apre il rubinetto, la corrente porta via la papera e la schiuma sale fino a fare da ponte |
+| Si sente | Molla e campanellino, tonfo e briciole | Colpo di stecca, biglia contro biglia, caduta in buca e rotolio | Schiocco della puntina, elastico, colpo secco del legno sulla gomma | Manopola e scroscio, la papera che squittisce, la schiuma che frizza |
 
 Prove sulla chiusura del biliardo: 228 tentativi di entrare nella buca d'oro da ogni lato dell'angolo, tirando dritto per tre secondi. Chiusa: nessuno
 entra, il più vicino resta a 89 pixel dal centro. Aperta: 221 entrano.
@@ -108,7 +112,7 @@ Tracciato, buche, stecche, triangolo, gessi, biglie e colpi di stecca sono letti
 
 **La mappa è la S3.1 del proprietario** (`TTR-Desk-Drift-S3.1-per-Claude.zip`), portata com'era in `16c-desk-drift-s31.js`: percorso, larghezze, ripiani,
 passerella, oggetti e contatti. La usano solo le gare in 3D. Le altre modalità restano sulla mappa di prima, che non è stata toccata:
-`TTRScrivania3D.mappa(si)` sceglie, una volta per gara. Le regole che servono solo qui stanno in `70c-scrivania-3d.js`; per gli altri circuiti il gioco non
+`TTRRegole3D.mappa(id, si)` sceglie, una volta per gara, come per il bagno. Le regole che servono solo qui stanno in `70c-scrivania-3d.js`; per gli altri circuiti il gioco non
 le interroga (`TTRRegole3D.di`).
 
 - **Il vuoto.** Due righelli larghi portano a due ripiani uniti da una passerella; in mezzo si vede il pavimento, con tappeto e gatto. Si cade dove finisce il
@@ -130,6 +134,27 @@ le interroga (`TTRRegole3D.di`).
   numeri su righelli, squadre e sveglia ci sono.
 - **Se il telefono perde WebGL** la gara prosegue in 2D sulla stessa mappa, con il disegno del pacchetto (`16d-desk-drift-s31-2d.js`).
 
+## Bagno Sprint
+
+**La mappa è la finale R5-G4.1 del proprietario** (dal pacchetto dei 16 circuiti), portata com'era in `17c-bagno-sprint-g41.js`: percorso, larghezze, spazzolino,
+schiuma, spugna, cotone, asciugamano, saponette. La usano solo le gare in 3D; le altre modalità restano sulla mappa di prima, che non è stata toccata. Le
+regole che servono solo qui stanno in `70f-bagno-3d.js`; il resto della strada lo giudica la mappa (`environment`).
+
+- **Il lavabo** ha una conca vera: la strada scende dal labbro, gira attorno all'acqua e risale sull'asciugamano. Nell'acqua si affonda quando arriva sotto il centro
+  dell'auto (1,05 s); chi ci è caduto dalla schiuma riparte da prima del bivio, gli altri da dove erano usciti di strada.
+- **La scorciatoia** è un ponte di schiuma. La schiuma tiene due terzi dell'asfalto, come sulla mappa. Dai due capi, che poggiano sulla ceramica, si può scendere di
+  lato: in fondo è la via più svelta per tornare in strada, e chi la usa bene guadagna un secondo e un quarto al giro. Finché è chiusa, chi si ferma all'imbocco
+  riparte dopo tre secondi; il giro largo attorno all'acqua resta un taglio.
+- **La papera** è di gomma: ributta indietro chi le va contro, dondola e squittisce. Poi galleggia dietro il ponte.
+- **Lo spazzolino** è un passaggio obbligato, largo quanto si vede. La rampa ha due guide a imbuto che accompagnano al centro; di fianco è una parete. Chi esce di
+  lato cade sulle piastrelle (0,95 s) e riparte da prima della rampa. Una macchia d'olio lì sopra la porta via il primo che ci scivola.
+- **Spugna, cotone e pozza** rallentano, come sulla mappa; il dischetto di mezzo scivola via quando lo si urta (offline: online sta fermo, come decide la mappa). Il
+  bastoncino fa fare un saltello, il bordo arrotolato dell'asciugamano un salto.
+- **Il sapone:** una bolla scende, scoppia e lascia una chiazza su cui si gira. Uno dei due punti del gioco era l'asciugamano: lì ora cade più avanti.
+- **Sotto lo spazzolino** la strada non è disegnata, perché lì non si passa. Le lampade davanti allo specchio restano accese: non fanno da semaforo.
+- **Ultimo giro:** nel barattolo ci sono 58 perle ma ne escono 38, per non riempire la strada.
+- **Se il telefono perde WebGL** la gara prosegue in 2D sulla stessa mappa, con la grafica G3 del proprietario (`17d-bagno-sprint-g41-2d.js`).
+
 ## Come guida la CPU
 
 `70e-pilota-3d.js`, da RC13, in tutte le gare viste in 3D, offline e online. Il proprietario: «controlla i comportamenti della CPU per capire dove frenano e
@@ -149,7 +174,11 @@ chi gioca taglia la curva a gas pieno, e nei suoi storici la velocità è massim
    non ha niente in mano. Se per schivare serve sfiora i cordoli, ma non l'orlo dei tavoli.
 5. **I livelli** cambiano la guida, mai la macchina: quanta della velocità massima si usa e quanto si stringono le curve. I piloti non sono tutti uguali: il più
    lento di ogni gara va dal 3 al 4,5% più piano del più veloce.
-6. **Scorciatoie, salti, cadute, retromarcia e ripartenze** restano al pilota di sempre. Andando verso la buca o verso il pane questo gli fa solo girare
+6. **Le cose che rallentano** (spugna, cotone, pozza: `molli`) la traiettoria le evita, ma per sfiorarne una non si frena: costa meno passarci sopra. Il corridoio
+   per cui vale la pena frenare (`argini`) è solo quello di ciò che ferma o fa cadere.
+7. **La strada della scorciatoia** (`corta`): dove il circuito la dà, chi ha scelto di prenderla la fa con lo stesso pilota e una traiettoria sua. Per ora il
+   bagno. Altrove il pilota di sempre.
+8. **Scorciatoie degli altri circuiti, salti, cadute, retromarcia e ripartenze** restano al pilota di sempre. Andando verso la buca o verso il pane questo gli fa solo girare
    attorno all'olio.
 
 Costa al server circa il 20% in più per gara. Coppe, Carriera, eliminazione e gare in 2D non lo usano: lì la CPU è identica a prima.
@@ -177,15 +206,17 @@ La biglia in buca è il più forte: 0,24 di livello contro 0,04 di un bonus racc
 |---|---|
 | `palco3d/gioco.js` | La porta: `window.TTRPalco3D` (prepara, passo, disegna, esci, smonta, diagnosi) ed elenco dei circuiti |
 | `palco3d/motore/` | Vale per ogni circuito: disegno, luci, telecamera, auto, effetti, cordoli, traduzione della gara (`stato.js`) |
-| `palco3d/colazione-turbo/`, `palco3d/box-di-biliardo/`, `palco3d/desk-drift/` | Un circuito: `pista` misure, `cordoli` bordo, `arte` tele, `mondo` forme, `mosse` animazioni, `scena` luci, `stato` eventi, `circuito` indice |
+| `palco3d/colazione-turbo/`, `box-di-biliardo/`, `desk-drift/`, `bagno-sprint/` | Un circuito: `pista` misure, `cordoli` bordo, `arte` tele, `mondo` forme, `mosse` animazioni, `scena` luci, `stato` eventi, `circuito` indice |
 | `palco3d/strumenti/costruisci.sh` | Fa `assets/main/palco3d/palco3d.js` (serve esbuild e three.js r170) |
 | `palco3d/strumenti/cordoli.mjs` | Fa `70a-cordoli-*.js`: gli stessi cordoli, larghezze e posti per il disegno e per la regola |
 | `palco3d/strumenti/auto/` | Dai modelli dello studio ai file `.bin`. I modelli non stanno nel repository |
 | `assets/main/palco3d/auto/*.bin` | Le 20 vetture dello studio, circa 3.000 triangoli l'una (Tuono 6.600) |
-| `src/client/main/tracks/70-regole-3d.js`, `70b-suoni-3d.js`, `70c-scrivania-3d.js` | Regole di tutti, suoni, regole della sola scrivania |
+| `src/client/main/tracks/70-regole-3d.js`, `70b-suoni-3d.js` | Regole di tutti, scelta della mappa, suoni |
+| `src/client/main/tracks/70c-scrivania-3d.js`, `70f-bagno-3d.js` | Regole della sola scrivania, del solo bagno |
 | `src/client/main/tracks/70e-pilota-3d.js`, `70d-traiettorie.js` | Come guida la CPU nelle gare viste in 3D, e la traiettoria di ogni circuito |
 | `palco3d/strumenti/traiettorie.cjs` | Cerca una traiettoria più veloce e la scrive in `70d-traiettorie.js` (serve `npm run build`) |
 | `src/client/main/tracks/16c-desk-drift-s31.js`, `16d-desk-drift-s31-2d.js` | La mappa S3.1 e il suo disegno in 2D, di riserva |
+| `src/client/main/tracks/17c-bagno-sprint-g41.js`, `17d-bagno-sprint-g41-2d.js` | La mappa R5-G4.1 e il suo disegno in 2D, di riserva |
 | `src/client/r22d/core/06-game-legacy/13b-palco-online.jsfrag` | Il palco nella pagina online. Regole, mappe e suoni li prende da `../js/`: non ce n'è una copia |
 | `src/server/race/r45-palco-engine.cjs`, `r45-pageless.cjs`, `service/palco.cjs` | Il motore del server, la pagina finta in cui gira, la scelta fra 2D e 3D |
 

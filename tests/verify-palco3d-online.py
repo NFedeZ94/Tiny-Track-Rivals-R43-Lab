@@ -20,12 +20,12 @@ PILOT="""async([code,asks,name])=>{
  return new Promise((ok,no)=>{const ws=new WebSocket('ws://'+location.host+'/ws-r16'),p=window.pilot={ws,start:null,errors:[],states:0};ws.binaryType='arraybuffer';
   p.send=d=>ws.send(JSON.stringify({...d,ruleset:'R45-DRIVING-C6'}));setTimeout(()=>no(Error('pilot timeout')),15000);
   ws.onmessage=e=>{if(typeof e.data!=='string'){p.states++;return;}const d=JSON.parse(e.data);
-   if(d.type==='hello'){p.send({type:'snapshot_mode',mode:'binary-v2',...(asks?{palco3d:1}:{})});p.send({type:'join',code,car:0,ticket:ticket.ticket});}
+   if(d.type==='hello'){p.send({type:'snapshot_mode',mode:'binary-v2',...(asks?{palco3d:2}:{})});p.send({type:'join',code,car:0,ticket:ticket.ticket});}
    if(d.type==='joined'){p.send({type:'ready',ready:true});ok(d.slot);}
    if(d.type==='start'){p.start=d;p.send({type:'loaded',track:d.track});}if(d.type==='error')p.errors.push(d.message);};});}"""
 STATE="""()=>{const d=document.getElementById('palco3d'),r=TTRPerformance.snapshot(),s=TTROnlineDebug.state(),c=TTRDebug.getCars?.()||[];
  return {stage:d?d.style.display:'none',game:getComputedStyle(document.getElementById('game')).visibility,on:!!window.TTRPalco3D?.attivo,track:TTRTrackDebug.current(),
- desk:TTRDeskTrack.world.w,mode:s?.raceMode,loaded:!!s?.allLoaded,cars:c.map(q=>[Math.round(q.x),Math.round(q.y)]),view:r.vista3D&&{inVista:r.vista3D.inVista,
+ desk:TTRDeskTrack.world.w,bath:Math.round(TTRBathTrack.length),mode:s?.raceMode,loaded:!!s?.allLoaded,cars:c.map(q=>[Math.round(q.x),Math.round(q.y)]),view:r.vista3D&&{inVista:r.vista3D.inVista,
  errore:r.vista3D.palco?.errore,circuito:r.vista3D.palco?.circuito,aperta:r.vista3D.scorciatoiaAperta},time:document.getElementById('time')?.textContent,fault:r.runtimeFault};}"""
 # Written down at every frame from the start: how high the camera is, whether the lights are on, whether everybody is there.
 WATCH="""()=>{window.__seen=[];const g=()=>{const P=window.TTRPalco3D?._palco;if(P&&TTRPalco3D.attivo)
@@ -81,7 +81,7 @@ with tempfile.TemporaryDirectory(prefix='palco-online-') as tmp, (out/'gateway.l
                 "if(b?.getClientRects().length)b.click();},500);},0);}");page.wait_for_function("!document.querySelector('iframe.r44-live-frame')")
 
         live,second=room('desk-drift',True,'SecondPilot')
-        told=second.evaluate('pilot.start');check('The server says 3D when both phones have asked for it',told.get('palco3d')==1,told)
+        told=second.evaluate('pilot.start');check('The server says 3D when both phones have asked for it',told.get('palco3d')==2,told)
         live.wait_for_function("document.getElementById('time')?.textContent>'00:01'",timeout=90000);page.screenshot(path=str(out/'online-3d.png'),timeout=90000)
         a,b=later(live,4);check('The race is drawn by the stage, on the new map of the desk',b['stage']=='block' and b['game']=='hidden' and b['on'] and
             b['desk']==4300 and b['view']=={'inVista':True,'errore':None,'circuito':'desk-drift','aperta':False},b)
@@ -94,6 +94,11 @@ with tempfile.TemporaryDirectory(prefix='palco-online-') as tmp, (out/'gateway.l
         page.screenshot(path=str(out/'online-2d.png'),timeout=90000)
         check('Without WebGL the same online race goes on in 2D, on the same map',b['mode']=='online' and not b['on'] and b['desk']==4300 and b['fault'] is None and
             b['time']>a['time'] and b['cars']!=a['cars'],[a,b]);second.close();leave(live)
+
+        live,second=room('bagno-sprint',True,'ThirdPilot')
+        live.wait_for_function("document.getElementById('time')?.textContent>'00:01'",timeout=90000);page.screenshot(path=str(out/'online-bathroom.png'),timeout=90000)
+        a,b=later(live,3);check('The last circuit too: the bathroom, on its final map',b['stage']=='block' and b['on'] and b['bath']==7817 and b['desk']==3850 and
+            b['view']=={'inVista':True,'errore':None,'circuito':'bagno-sprint','aperta':False} and b['fault'] is None and b['cars']!=a['cars'],b);second.close();leave(live)
 
         live,second=room('desk-drift',False,'OldPilot')
         told=second.evaluate('pilot.start');check('With somebody who has not asked, the room races as always',told.get('palco3d') is None,told)

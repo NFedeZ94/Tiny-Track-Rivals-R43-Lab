@@ -1,5 +1,6 @@
 // Come si vede Bagno Sprint: luce di mattina da una finestra in alto a sinistra, ceramica lucida, acqua chiara. Durante la gara la luce si fa più calda.
-import { costruisci } from './mondo.js'; import { muovi, nuova, onda } from './mosse.js'; import { LIVELLO } from './pista.js';
+import { costruisci } from './mondo.js'; import { muovi, nuova, onda } from './mosse.js'; import { LIVELLO, ACQUA } from './pista.js';
+import { apriPorta } from '../motore/cordoli.js';
 export const scena = {
  sfondo: '#17323c', strada: '#7fcdc6', nebbia: { colore: '#1d4650', gara: [46, 120], pano: [110, 300] }, cielo: ['#f4fbff', '#7fb9bd'],
  riflessi: { fondo: '#6f9aa6', luci: [[-7, 7, -4, 5, .3, 4, '#ffffff', 7], [3, 8, -5, 6, .3, 1.2, '#fff6e0', 6], [9, 4, -2, .4, 5, 8, '#cdeeff', 2.4], [0, 3, -10, 18, 4, .4, '#dff6ff', 2.2], [0, 4, 11, 16, 3, .4, '#8fd4d2', .9], [0, -4, 0, 20, .4, 20, '#4f9a9c', .8]] },
@@ -13,9 +14,11 @@ export const scena = {
  // Chi passa sulla schiuma o sul sapone lascia due strisce bianche; chi derapa lascia la gomma.
  tracce: { opaco: .34, colore: c => { if (c.sup) c.sporca = 1.5; if (c.sup === 'schiuma') return null; const s = c.sporca || 0; c.sporca = Math.max(0, s - .04); return s > 0 ? '#ffffff' : c.deriva > .12 && c.speed > 90 ? '#27525c' : null; } },
  prepara(app) { const [lucido] = app.W.matAuto; lucido.color.setScalar(.9); lucido.envMapIntensity = .6; lucido.roughness = .3; app.W.contorno.uniforms.s.value = .0021; app.W.contornoForte.uniforms.s.value = .0034; },
- nuova(app) { nuova(app.W); },
+ nuova(app) { nuova(app.W); app.W.portaAperta = false; },
  anima(W, g, dt, t, app) {
   W.onde.value = t; muovi(W, g, dt, t, app);
+  // le bolle in fila davanti ai due imbocchi scoppiano quando il ponte è pronto
+  if (g.aperta && !W.portaAperta) { W.portaAperta = true; for (const o of W.sponde) if (o.porta && o.volo == null) app.schizzi(o.x, o.y + .3, o.z, 7, '#e4faff', 2.6, 3); apriPorta(W, ACQUA.x, ACQUA.z); }
   for (const c of g.cars) {
    if (c.tuffa) { c.tuffa = false; onda(W, c.rx, c.rz, .8); onda(W, c.rx, c.rz, 1.3); app.schizzi(c.rx, LIVELLO + .2, c.rz, 28, '#bdf4ff', 3.6, 6.4, 1.1); app.schizzi(c.rx, LIVELLO + .2, c.rz, 12, '#ffffff', 2.6, 5); }
    if (c.tonfo) { c.tonfo = false; for (let i = 0; i < 7; i++) app.nuvola(c.rx + Math.cos(i * .9) * .4, c.rh + .1, c.rz + Math.sin(i * .9) * .4, Math.cos(i * .9) * 2, Math.sin(i * .9) * 2, .2, .5); }
