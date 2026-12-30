@@ -60,16 +60,16 @@ let palcoLog=[],palcoSeq=0,palcoTwang=0;
 const palcoRound=(v,k=100)=>Math.round(v*k)/k;
 // The same fixed authoritative view as online 2D elimination. Only the server may decide who left the view.
 function palcoEliminationGridCamera(){
- sw=${VIEW.w};sh=${VIEW.h};scale=race.elimNativeCameraV1?sh/(2*23*45*Math.tan(28.300286203955547*Math.PI/360)):raceZoom(sw,sh);const v=eliminationViewBounds();
+ sw=${VIEW.w};sh=${VIEW.h};scale=(race.elimNativeCameraV1?sh/(2*23*45*Math.tan(28.300286203955547*Math.PI/360)):raceZoom(sw,sh))/eliminationNear();const v=eliminationViewBounds();
  camX=v.halfW>=WORLD_W/2?WORLD_W/2:clamp(camX,v.halfW,WORLD_W-v.halfW);
  camY=v.halfH>=WORLD_H/2?WORLD_H/2:clamp(camY,v.halfH,WORLD_H-v.halfH);
 }
 function palcoEliminationCamera(dt){
- sw=${VIEW.w};sh=${VIEW.h};scale=race.elimNativeCameraV1?sh/(2*23*45*Math.tan(28.300286203955547*Math.PI/360)):raceZoom(sw,sh);const leader=eliminationCameraLeader(),at=isBox()&&BR.cameraPose(leader)||leader,v=eliminationViewBounds(),gap=Math.hypot(at.x-camX,at.y-camY),follow=1-Math.exp(-dt*Math.min(15,9+gap/110));
+ sw=${VIEW.w};sh=${VIEW.h};scale=(race.elimNativeCameraV1?sh/(2*23*45*Math.tan(28.300286203955547*Math.PI/360)):raceZoom(sw,sh))/eliminationNear();const leader=eliminationCameraLeader(),at=eliminationAim(leader),v=eliminationViewBounds(),gap=Math.hypot(at.x-camX,at.y-camY),follow=1-Math.exp(-dt*Math.min(15,9+gap/110));
  camX=v.halfW>=WORLD_W/2?WORLD_W/2:clamp(camX+(at.x-camX)*follow,v.halfW,WORLD_W-v.halfW);
  camY=v.halfH>=WORLD_H/2?WORLD_H/2:clamp(camY+(at.y-camY)*follow,v.halfH,WORLD_H-v.halfH);
 }
-function palcoEliminationState(){const e=race.elim,v=eliminationViewBounds();return {round:e.round,goal:e.goal,points:e.points.slice(),order:e.lastRoundOrder.slice(),phase:e.state,winner:e.winner,active:eliminationActive().map(c=>c.id),leader:elimCameraId??race.player.id,camera:{x:v.x,y:v.y,halfW:v.halfW,halfH:v.halfH,...(race.elimNativeCameraV1?{nativeCamera:true,yScale:v.yScale}:{})}};}
+function palcoEliminationState(){const e=race.elim,v=eliminationViewBounds();return {round:e.round,goal:e.goal,points:e.points.slice(),order:e.lastRoundOrder.slice(),phase:e.state,winner:e.winner,active:eliminationActive().map(c=>c.id),leader:elimCameraId??race.player.id,...(e.unattended>0?{unattended:palcoRound(e.unattended)}:e.duel>0?{duel:palcoRound(e.duel)}:{}),camera:{x:v.x,y:v.y,halfW:v.halfW,halfH:v.halfH,...(race.elimNativeCameraV1?{nativeCamera:true,yScale:v.yScale}:{})}};}
 
 // Kerbs hit in the last seconds, numbered: two states in a row may tell the same hit, the phone counts it once.
 function palcoState(){

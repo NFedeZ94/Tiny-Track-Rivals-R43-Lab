@@ -31,7 +31,7 @@ module.exports = function createPalco({ enabled, engine, extraLab = null, extraE
       (!r.ranked || p.palco3dRanked === 1) &&
       (!r.event || p.palco3dEvent === 1));
 
-  const revision = () => !broken && privateRelease && extraLab && extraElim ? 'r39-garage-v1' : null;
+  const revision = () => !broken && privateRelease && extraLab && extraElim ? 'r40-duel-v1' : null;
   const compatiblePrivate = (p) => p?.privateSceneR18===1 && p.sharedOverview===1 && p.palco3d===engine.VERSION && p.palco3dGarage===1 && p.palco3dExtraR11===1 && p.palco3dElimination===1 && p.palco3dExtraElimR18===1;
   const privateAllCars = () => privateAllCarsQA && !!revision();
   function start(r, config, usual) {
@@ -65,7 +65,7 @@ module.exports = function createPalco({ enabled, engine, extraLab = null, extraE
     const elimLabAllowed=!r.elimination||extraElim&&[...r.players.values()].every(p=>p.palco3dElimination===1&&p.palco3dExtraElimR18===1);
     // A versioned registered room must use the exact current authored engine, not silently fallback.
     if(r.privateSceneR18){
-      if(revision()!=='r39-garage-v1'||r.public||r.ranked||r.event||r.career||!r.players.size||![...r.players.values()].every(compatiblePrivate))throw Error('R39 scene incompatible');
+      if(revision()!=='r40-duel-v1'||r.public||r.ranked||r.event||r.career||!r.players.size||![...r.players.values()].every(compatiblePrivate))throw Error('R40 scene incompatible');
       // The engine and every page get the same list: the CPU cars of a private room come from today's garage.
       r.cpuCars=Garage.cpuCars(r.capacity,[...r.players.values()],randomInt);
       const deskPowerV1=r.track==='desk-drift'&&[...r.players.values()].every(p=>p.palco3dDeskPower===1);
@@ -109,7 +109,7 @@ module.exports = function createPalco({ enabled, engine, extraLab = null, extraE
     privateCar: Garage.carId,
     privateCars: () => revision() ? Garage.active.map(c => c.id) : null,
     privateAllCars,
-    askedPrivateSceneR18: d => revision()==='r39-garage-v1'&&d.privateSceneRevision==='r39-garage-v1'&&d.sharedOverview===1&&d.palco3d===engine.VERSION&&d.palco3dGarage===1&&d.palco3dExtraR11===1&&d.palco3dElimination===1&&d.palco3dExtraElimR18===1?1:0,
+    askedPrivateSceneR18: d => revision()==='r40-duel-v1'&&d.privateSceneRevision==='r40-duel-v1'&&d.sharedOverview===1&&d.palco3d===engine.VERSION&&d.palco3dGarage===1&&d.palco3dExtraR11===1&&d.palco3dElimination===1&&d.palco3dExtraElimR18===1?1:0,
     feature: () => [...(privateAllCars()?['qa_private_all_cars_v1']:[]),...(revision()?['r39_garage_v1']:[]),'shared_overview_v1',...(!broken&&extraElim&&extraLab?['palco3d_extra_elimination_r18_lab_v1']:[]),...(!broken&&extraLab?['palco3d_extra_r18_lab_v1']:[]),'power_balance_v1','turbo_spinta_v1','claw_range_v2','claw_pass_v1','claw_pass_v2','multi_pickup_v1','shield_v1','rank_pickup_v1','breakfast_pickups_v1','claw_charges_v1', ...(broken ? [] : ['palco3d_v' + engine.VERSION, 'palco3d_elimination_v1','palco3d_elim_camera_50_v1', 'palco3d_ranked_v1', 'palco3d_event_v1', 'palco3d_desk_powerups_v1', 'palco3d_claw_surface_v1', 'palco3d_overdrive_v1', 'palco3d_fixed_curbs_v1', 'palco3d_road_return_v1','palco3d_garage_r2'])],
     askedElimCamera50: d=>!broken&&d.palco3d===engine.VERSION&&d.palco3dElimination===1&&d.elimCamera50V1===1?1:0,
     askedTurboSpinta: d => d.turboSpinta === 1 ? 1 : 0,

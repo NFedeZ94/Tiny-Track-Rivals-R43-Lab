@@ -901,7 +901,7 @@ function carSprite(ctx,car){if(race?.clawChargesV1&&window.TTRRacePowerups.clawV
 const ELIM_RULES_TEST={defaultGoal:5,minimumRoundSeconds:6,trailGap:320,physicalSeparation:175,sustainedTrailSeconds:.55,respawnProtectionSeconds:2.0,edgeMargin:16,leaderSwitchGrace:.75,recoveryLoopSeconds:16,recoveryLoopCount:3,recoveryLoopProgress:220};
 const elimBoard=document.createElement('div');elimBoard.id='elimBoard';elimBoard.setAttribute('aria-label','Punteggi Eliminazione');document.body.appendChild(elimBoard);
 const elimBanner=document.createElement('div');elimBanner.id='elimBanner';elimBanner.innerHTML='<div class="elim-message"><strong id="elimBannerTitle">PUNTO!</strong><span id="elimBannerSub"></span></div>';document.body.appendChild(elimBanner);
-function hideEliminationUI(){elimBoard.style.display='none';elimBanner.style.display='none';$('hud')?.classList.remove('hud-elimination');}
+function hideEliminationUI(){window.TTRModeElimination.clock(0);elimBoard.style.display='none';elimBanner.style.display='none';$('hud')?.classList.remove('hud-elimination');}
 function elimDisplayName(c){return c.id===race?.player?.id?'TU':'';}
 function elimColor(c){return c.variantAccent||c.profile.color||'#82bfe9';}
 function refreshEliminationBoard(){
@@ -1041,7 +1041,7 @@ function eliminationActive(){return ttrEliminationMode.eliminationActive();}
 function knockOutElimination(c,reason='distacco'){return ttrEliminationMode.knockOutElimination(c,reason);}
 function awardEliminationPoint(winner){return ttrEliminationMode.awardEliminationPoint(winner);}
 function eliminationNewRound(){
- const e=race.elim;if(perfEnabled)for(const c of race.cars){const m=perfCars[c.id];if(m)perfSyncCounters(c,m);}perfKeepCareerRound(race);e.state='race';e.timer=0;e.winner=null;e.round++;e.roundTime=0;
+ const e=race.elim;if(perfEnabled)for(const c of race.cars){const m=perfCars[c.id];if(m)perfSyncCounters(c,m);}perfKeepCareerRound(race);e.state='race';e.timer=0;e.winner=null;e.round++;e.roundTime=0;e.duel=e.aimX=e.aimY=0;
  if(race.chatTracksV1&&race.garagePilot){window.TTRGaragePilot.create(race);race.regole3d.aperto=false;race.regole3d.mossa=null;race.environmentEvents=window.TTREnvironmentEvents.create(race,props);}
  if(race.chatTracksV1&&race.gardenPilot&&!race.r40Network){window.TTRGardenPilot.create(race);race.regole3d.aperto=false;race.regole3d.mossa=null;}
  if(isDesk()&&!isBath())DR.resetObjects(props);
@@ -1069,11 +1069,15 @@ function eliminationProgressUpdate(c,pr,dt){return ttrEliminationMode.eliminatio
 // for a sustained interval. Progress alone and recoveries never knock a car out.
 function eliminationCameraYScale(r){return r?.elimNativeCameraV1?Math.sin(50*Math.PI/180):(window.TTRCameraLab?.factor||1);}
 function nativeEliminationZoom(h){return h/(2*23*45*Math.tan(28.300286203955547*Math.PI/360));}
+// How close the view is now (1 = wide): only a duel closes it.
+const eliminationNear=()=>window.TTRModeElimination.closing(race?.elim?.duel).zoom;
+// Where the view of Elimination looks: the way out of the pocket under the billiard table, otherwise the leader and, in a duel, a bit of the road ahead.
+function eliminationAim(c){return isBox()&&BR.cameraPose(c)||{x:c.x+(race.elim.aimX||0),y:c.y+(race.elim.aimY||0)};}
 function eliminationViewBounds(){
  // Use the ACTUAL camera and zoom used by the renderer, not a second prediction.
  // A kept Career race judges on the screen it started with and on its own camera: see proofCamera().
  const kept=race?.proof,screen=kept?kept.ticket.view:{w:sw||innerWidth,h:sh||innerHeight},eye=kept?.camera||{x:camX,y:camY};
- const zoom=race?.elimNativeCameraV1?nativeEliminationZoom(screen.h):kept?raceZoom(screen.w,screen.h):scale||.65;
+ const near=eliminationNear(),zoom=race?.elimNativeCameraV1?nativeEliminationZoom(screen.h)/near:kept?raceZoom(screen.w,screen.h)/near:scale||.65;
  const yScale=eliminationCameraYScale(race),halfW=screen.w/(2*zoom),halfH=screen.h/(2*zoom*yScale);
  return {x:eye.x,y:eye.y,halfW,halfH,yScale,worldW:WORLD_W,worldH:WORLD_H};
 }
@@ -1215,7 +1219,7 @@ const TTRVista3DCopy={it:'Circuito 3D non pronto. Riprova il caricamento.',en:'3
 const ttrVista3DText=()=>TTRVista3DCopy[I18N.getLang()]||TTRVista3DCopy.it;
 let ttrPalcoScript=null,ttrPalcoReady=false,ttrPalcoLights=null,ttrPalcoPreparedTrack=null,ttrPalcoPrepareSeq=0;
 if(!window.TTR_PAGELESS)window.TTR_R10_BALANCE=document.querySelector('meta[name="ttr-balance-release"]')?.content==='r10-v1';
-const TTR_R35_CAREER_SCENE='palco-r35-career-parity-v1',TTR_R39_CAREER_SCENE='palco-r39-roster-v1';
+const TTR_R35_CAREER_SCENE='palco-r35-career-parity-v1',TTR_R39_CAREER_SCENE='palco-r39-roster-v1',TTR_R40_CAREER_SCENE='palco-r40-duel-v1';
 const TTR_PALCO_SCENE='palco-r4',TTR_CAREER_GATE_SCENE='palco-r4-gate-v2',TTR_CAREER_FIXED_SCENE='palco-r4-gate-v3',TTR_TRIAL_FIXED_SCENE='palco-r4-fixed-v2',TTR_CAREER_R11_SCENE='palco-r11-gate-v1',TTR_CAREER_R19_SCENE='palco-r19-gate-v1',TTR_CHAT_TRACKS_SCENE='palco-r21-chat-tracks-v1',TTR_R22_SCENE='palco-r22-low-curbs-v1',TTR_R23_SCENE='palco-r23-polish-v1',TTR_R24_MARKET_SCENE='palco-r24-market-cart-v1',TTR_R24_CURB_SCENE='palco-r24-curb-spacing-v1',TTR_R24_BOX_SCENE='palco-r24-billiard-unique-v1',TTR_R29_BATH_SCENE='palco-r29-bagno-v1',TTR_R33_MARKET_SCENE='palco-r33-market-v1',TTR_R34_SOFA_SCENE='palco-r34-sofa-v1';
 const ttrR24Curbs=id=>['playroom-panic','laundry-slide','terrazza-veloce','lab-finale'].includes(id);
 const ttrR22Track=id=>['giardino-mini-gp','playroom-panic','laundry-slide','terrazza-veloce','lab-finale'].includes(id);
@@ -1225,12 +1229,12 @@ const ttrChatTracksPreview=(mode,id)=>ttrChatTrack(id)&&(mode==='online'?onlineS
 if(!window.TTR_PAGELESS)window.TTR_R11_CAREER=document.querySelector('meta[name="ttr-circuit-release"]')?.content==='r11-gated-v1'||(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).get('ttrR11Career')==='1');
 const ttrR11CareerTrack=id=>['box-di-biliardo','bagno-sprint','market-rush','sofa-loop','garage-grid','giardino-mini-gp',...(window.TTRExtraPilot?.ids||[])].includes(id);
 const ttrR11CareerWanted=(mode,id=selectedTrackId)=>mode==='career'&&window.TTR_R11_CAREER===true&&!!window.TTRRegole3D?.supportato(id);
-const isCareer3DScene=scene=>[TTR_PALCO_SCENE,TTR_CAREER_GATE_SCENE,TTR_CAREER_FIXED_SCENE,TTR_CAREER_R11_SCENE,TTR_CAREER_R19_SCENE,TTR_CHAT_TRACKS_SCENE,TTR_R22_SCENE,TTR_R23_SCENE,TTR_R24_MARKET_SCENE,TTR_R24_CURB_SCENE,TTR_R24_BOX_SCENE,TTR_R29_BATH_SCENE,TTR_R33_MARKET_SCENE,TTR_R34_SOFA_SCENE,TTR_R35_CAREER_SCENE,TTR_R39_CAREER_SCENE].includes(scene);
+const isCareer3DScene=scene=>[TTR_PALCO_SCENE,TTR_CAREER_GATE_SCENE,TTR_CAREER_FIXED_SCENE,TTR_CAREER_R11_SCENE,TTR_CAREER_R19_SCENE,TTR_CHAT_TRACKS_SCENE,TTR_R22_SCENE,TTR_R23_SCENE,TTR_R24_MARKET_SCENE,TTR_R24_CURB_SCENE,TTR_R24_BOX_SCENE,TTR_R29_BATH_SCENE,TTR_R33_MARKET_SCENE,TTR_R34_SOFA_SCENE,TTR_R35_CAREER_SCENE,TTR_R39_CAREER_SCENE,TTR_R40_CAREER_SCENE].includes(scene);
 const TTR_TRIAL_R11_SCENE='palco-r11-trial-v1',TTR_TRIAL_R19_SCENE='palco-r19-trial-v1';
 if(!window.TTR_PAGELESS)window.TTR_R11_TRIAL=document.querySelector('meta[name="ttr-circuit-release"]')?.content==='r11-gated-v1'||(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).get('ttrR11Trial')==='1');
 const ttrR11TrialWanted=(mode,id=selectedTrackId)=>mode==='trial'&&ttrR11CareerTrack(id)&&window.TTR_R11_TRIAL===true&&!pendingTrialProof&&!r36Ghost&&!r39Pending;
 const isTrial3DScene=scene=>[TTR_PALCO_SCENE,TTR_TRIAL_FIXED_SCENE,TTR_TRIAL_R11_SCENE,TTR_TRIAL_R19_SCENE,TTR_CHAT_TRACKS_SCENE,TTR_R22_SCENE,TTR_R23_SCENE,TTR_R24_MARKET_SCENE,TTR_R24_CURB_SCENE,TTR_R24_BOX_SCENE,TTR_R29_BATH_SCENE,TTR_R33_MARKET_SCENE,TTR_R34_SOFA_SCENE].includes(scene);
-const ttrCurrentCareerScene=id=>window.TTR_R39_ROSTER===true?TTR_R39_CAREER_SCENE:TTR_R35_CAREER_SCENE;
+const ttrCurrentCareerScene=id=>window.TTR_R39_ROSTER===true?TTR_R40_CAREER_SCENE:TTR_R35_CAREER_SCENE;
 const ttrCurrentTrialScene=id=>id==='bagno-sprint'?TTR_R29_BATH_SCENE:id==='box-di-biliardo'?TTR_R24_BOX_SCENE:id==='market-rush'?TTR_R33_MARKET_SCENE:id==='sofa-loop'?TTR_R34_SOFA_SCENE:ttrR24Curbs(id)?TTR_R24_CURB_SCENE:ttrR22Track(id)?TTR_R23_SCENE:ttrChatTrack(id)?TTR_CHAT_TRACKS_SCENE:TTR_TRIAL_R11_SCENE;
 const ttrLocalTrialRevision=id=>id==='bagno-sprint'?'r29-bagno-v1':id==='box-di-biliardo'?'r24-billiard-unique-v1':id==='market-rush'?'r33-market-v1':id==='sofa-loop'?'r34-sofa-v1':ttrR24Curbs(id)?'r24-curb-spacing-v1':ttrR22Track(id)?'r23-polish-v1':ttrChatTrack(id)?'r21-chat-tracks-v1':'r11-local-v1';
 const isTrialFixedVersion=version=>version==='r45-trial-palco-r4-v2';
@@ -1408,7 +1412,7 @@ function proofCamera(dt){
  if(x.round!==e.round){x.round=e.round;x.camera=proofGrid(v);}
  x.before=x.camera;if(e.state!=='race')return;
  const lead=eliminationCameraLeader(),falling=lead.tableFalling>0,extra=falling?105:0;
- const at=isBox()&&BR.cameraPose(lead)||lead,dx=at.x-x.camera.x,dy=at.y-x.camera.y; // Under the billiard table it travels to the exit pocket.
+ const at=eliminationAim(lead),dx=at.x-x.camera.x,dy=at.y-x.camera.y; // Under the billiard table it travels to the exit pocket.
  const follow=falling?.23:1-Math.exp(-dt*Math.min(15,9+Math.hypot(dx,dy)/110));
  x.camera={x:proofInside(x.camera.x+dx*follow,v.halfW,WORLD_W,extra),y:proofInside(x.camera.y+dy*follow,v.halfH,WORLD_H,extra)};
 }
@@ -1478,10 +1482,10 @@ function initRaceR39Base(mode,scene=null,balanceV1=false){
  if(mode==='career'){const e=window.TTRCareer?.getEvent();if(!e||e.trackId!==selectedTrackId||!window.TTRCareerCore.event(window.TTRCareer.getState(),e.index,e.boss)||e.boss&&profiles[selectedCar]?.id==='neon')return;}
  if(mode==='online'&&(!onlineSession?.started||!ONLINE_TRACKS.includes(onlineSession.trackId)))return;
  if(mode==='online')selectedTrackId=onlineSession?.trackId||'colazione-turbo';
- const careerParity=mode==='career'&&[TTR_R35_CAREER_SCENE,TTR_R39_CAREER_SCENE].includes(scene);
+ const careerParity=mode==='career'&&[TTR_R35_CAREER_SCENE,TTR_R39_CAREER_SCENE,TTR_R40_CAREER_SCENE].includes(scene);
  const requestedMode=mode,scene3D=scene===TTR_PALCO_SCENE||mode==='career'&&isCareer3DScene(scene)||mode==='trial'&&isTrial3DScene(scene)||scene===null&&ttrAuthoredUsable(mode);
  // RC29: new local scenes keep solid curbs. Historical proof scene IDs remain bit-for-bit re-playable.
- const r11Career=mode==='career'&&[TTR_CAREER_R11_SCENE,TTR_CAREER_R19_SCENE,TTR_CHAT_TRACKS_SCENE,TTR_R22_SCENE,TTR_R23_SCENE,TTR_R24_MARKET_SCENE,TTR_R24_CURB_SCENE,TTR_R24_BOX_SCENE,TTR_R29_BATH_SCENE,TTR_R33_MARKET_SCENE,TTR_R34_SOFA_SCENE,TTR_R35_CAREER_SCENE,TTR_R39_CAREER_SCENE].includes(scene);
+ const r11Career=mode==='career'&&[TTR_CAREER_R11_SCENE,TTR_CAREER_R19_SCENE,TTR_CHAT_TRACKS_SCENE,TTR_R22_SCENE,TTR_R23_SCENE,TTR_R24_MARKET_SCENE,TTR_R24_CURB_SCENE,TTR_R24_BOX_SCENE,TTR_R29_BATH_SCENE,TTR_R33_MARKET_SCENE,TTR_R34_SOFA_SCENE,TTR_R35_CAREER_SCENE,TTR_R39_CAREER_SCENE,TTR_R40_CAREER_SCENE].includes(scene);
  const r11Trial=mode==='trial'&&[TTR_TRIAL_R11_SCENE,TTR_TRIAL_R19_SCENE,TTR_CHAT_TRACKS_SCENE,TTR_R22_SCENE,TTR_R23_SCENE,TTR_R24_MARKET_SCENE,TTR_R24_CURB_SCENE,TTR_R24_BOX_SCENE,TTR_R29_BATH_SCENE,TTR_R33_MARKET_SCENE,TTR_R34_SOFA_SCENE].includes(scene);
  const fixedScene=scene3D&&(r11Career||r11Trial||scene===TTR_CAREER_FIXED_SCENE||scene===TTR_TRIAL_FIXED_SCENE||scene===null&&(requestedMode==='career'||requestedMode==='trial'&&trialSceneFixed));
  const chatTracksV1=scene3D&&ttrChatTrack(selectedTrackId)&&(careerParity||scene===TTR_CHAT_TRACKS_SCENE||scene===TTR_R22_SCENE||scene===TTR_R23_SCENE||requestedMode==='online'&&onlineSession?.chatTracksV1===true||!window.TTR_PAGELESS&&scene===null&&['race','elimination'].includes(requestedMode));
@@ -1608,7 +1612,7 @@ if(isGarden()&&c!==race.player){c.gardenRetryUntil=race.time+4;c.aiRecoveryUntil
 // An abrupt phase jump is only suspicious at the known adjacent hairpin pair.
 // Legitimate inside lines are allowed until the car physically commits to the other arm.
 function junctionContinuity(c,near,oldX,oldY,dt){return ttrRaceSafety.junctionContinuity(c,near,oldX,oldY,dt);}
-function hud(){if(!race)return;if(race.tutorial&&!race.finished&&!race.paused&&!(race.cameraIntro>0)&&!(race.intro3d>0)){window.TTRR24UI.fadeTutorial(race.player,race.trackId);window.TTRR24UI.drawTutorial(race.tutorial);}else if(race.tutorial)window.TTRR24UI.resetHud();const c=race.player;const rank=race.cars.slice().sort((a,b)=>K.racePosition(b)-K.racePosition(a)||(a.gridSlot??a.id)-(b.gridSlot??b.id)).indexOf(c)+1;
+function hud(){if(!race)return;if(race.mode==='elimination')window.TTRModeElimination.clock(race.elim.state==='race'&&!race.finished?window.TTRModeElimination.minute(race.elim):0,elimBoard);if(race.tutorial&&!race.finished&&!race.paused&&!(race.cameraIntro>0)&&!(race.intro3d>0)){window.TTRR24UI.fadeTutorial(race.player,race.trackId);window.TTRR24UI.drawTutorial(race.tutorial);}else if(race.tutorial)window.TTRR24UI.resetHud();const c=race.player;const rank=race.cars.slice().sort((a,b)=>K.racePosition(b)-K.racePosition(a)||(a.gridSlot??a.id)-(b.gridSlot??b.id)).indexOf(c)+1;
  const position=race.mode==='elimination'?`${eliminationActive().length} / ${race.cars.length}`:`${rank} / ${race.cars.length}`;
  const lap=race.mode==='elimination'?`${race.elim.round}ª`:`${Math.min(3,c.lapsCompleted+1)} / 3`;
  window.TTRHudVisuals.render({position,lap,time:fmtTime(race.time),item:c.item,typeNames,clawCharges:race.clawChargesV1&&c.item==='claw'?(c.clawCharges??3):null,shield:race.shieldV1?c.shield:0,shieldBroken:!!(race.shieldV1&&c.shieldBreakAt!=null&&race.time-c.shieldBreakAt<.85),trial:race.trialSession?.hud(race.time),gadget:{race,time:race.time,active:!race.finished&&!c.done&&!c.eliminated&&race.countdown<=0,boost:c.boost,shield:race.shieldV1?c.shield:0,shieldBroken:!!(race.shieldV1&&c.shieldBreakAt!=null&&race.time-c.shieldBreakAt<.85),SND}});alignLapHud(innerWidth);const use=$('use');if(use){use.classList.toggle('net-item-pending',race.mode==='online'&&!!onlineItemPending);use.setAttribute('aria-busy',String(race.mode==='online'&&!!onlineItemPending));}
@@ -2982,14 +2986,14 @@ function raceCamera(){
  const physicalPlayer=race?.mode==='elimination'?(gridLocked?race.player:race.elim.state==='celebration'?race.cars[race.elim.winner]:race.proof?proofLeader():eliminationCameraLeader()):(window.TTRR33Spectator?.target(race)||race?.player),player=physicalPlayer?visualCar(physicalPlayer):null,playerFalling=!!(player&&player.tableFalling>0);
  const boxLook=isBox()&&physicalPlayer?.boxExitAssist>0?clamp((1.05-physicalPlayer.boxExitAssist)/.55,0,1):1;
  const look=player&&race.countdown<=0&&!playerFalling?(race?.mode==='elimination'?0:85*boxLook):0;
- const groupTarget=race?.mode==='elimination'&&race.elim.state==='race'&&!gridLocked?{x:player.x,y:player.y}:null;
+ const groupTarget=race?.mode==='elimination'&&race.elim.state==='race'&&!gridLocked?{x:player.x+(race.elim.aimX||0),y:player.y+(race.elim.aimY||0)}:null;
  const pocketCamera=isBox()&&player?.boxTransit>0?BR.cameraPose(player):null;
  const targetX=pocketCamera?pocketCamera.x:gridLocked?elimGridCamera.x:groupTarget?groupTarget.x:player?player.x+Math.cos(player.a)*look:WORLD_W/2;
  const targetY=pocketCamera?pocketCamera.y:gridLocked?elimGridCamera.y:groupTarget?groupTarget.y:player?player.y+Math.sin(player.a)*look:WORLD_H/2;
- scale=race?.mode==='elimination'&&race.elimNativeCameraV1?nativeEliminationZoom(sh):sw<sh?Math.min(.85,Math.max(.60,sh/620)):
+ scale=race?.mode==='elimination'&&race.elimNativeCameraV1?nativeEliminationZoom(sh)/eliminationNear():sw<sh?Math.min(.85,Math.max(.60,sh/620)):
    raceZoom(sw,sh);
  // A closer camera is presentation only; keep elimination adjudication and its visible bounds unchanged.
- if(race&&race.mode!=='elimination'&&sw>=sh)scale*=1.177;
+ if(race&&race.mode!=='elimination'&&sw>=sh)scale*=1.177;else if(race?.mode==='elimination'&&!race.elimNativeCameraV1)scale/=eliminationNear();
  const cameraYScale=race?.mode==='elimination'?eliminationCameraYScale(race):(window.TTRCameraLab?.factor||1);const halfW=sw/(2*scale),halfH=sh/(2*scale*cameraYScale);
   // Progressive catch-up replaces the old instantaneous follow=1 branch.
   const gapToTarget=Math.hypot(targetX-camX,targetY-camY);

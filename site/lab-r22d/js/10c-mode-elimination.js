@@ -1,6 +1,29 @@
 /* Tiny Track Rivals — Fase 10c: regole Eliminazione e stato delle manche. */
 (()=>{'use strict';
+ // R40, the owner's rule. With two cars left the view closes in after 15, 30 and 45 seconds; after a minute who is ahead has the point. It depends on the
+ // race clock alone, so that phone, server and replay close together. What the view gives up, it gives up behind the leader: the road ahead stays in sight.
+ const CLOSING=Object.freeze({every:15,ease:1.1,zoom:Object.freeze([1,.88,.78,.69]),ahead:Object.freeze([0,30,55,80])});
+ function closing(duel){
+  const {every,ease,zoom,ahead}=CLOSING,t=duel||0,step=Math.min(zoom.length-1,Math.floor(t/every)),u=Math.min(1,(t-step*every)/ease),s=u*u*(3-2*u);
+  const at=list=>step?list[step-1]+(list[step]-list[step-1])*s:list[0];
+  return {step,zoom:at(zoom),ahead:at(ahead)};
+ }
+ // Four small marks under the points fill up as the minute goes by. The last one always means the same: when it is full, who is ahead has the point. With
+ // only CPU cars left there is just that one to go. No words.
+ const minute=e=>!e?0:e.unattended>0?3*CLOSING.every+e.unattended:e.duel||0;
+ let marks=null,parts=[],shown='';
+ function clock(duel,under){
+  const now=duel>0?Math.min(4,duel/CLOSING.every):0,sign=now?now.toFixed(2):'';if(sign===shown)return;
+  if(!now){shown='';if(marks)marks.style.display='none';return;}
+  if(!marks){marks=document.createElement('div');marks.id='elimClock';marks.setAttribute('aria-hidden','true');
+   Object.assign(marks.style,{position:'fixed',left:'50%',transform:'translateX(-50%)',width:'116px',height:'6px',gap:'4px',zIndex:'10',pointerEvents:'none'});
+   parts=[0,1,2,3].map(i=>{const p=document.createElement('i');Object.assign(p.style,{flex:'1',borderRadius:'3px',boxSizing:'border-box',border:'1px solid #0b1430',backgroundColor:'#0b1430b8',backgroundRepeat:'no-repeat',
+    backgroundImage:i<3?'linear-gradient(#ffdc42,#ffdc42)':'linear-gradient(#ff7a3c,#ff7a3c)'});marks.appendChild(p);return p;});document.body.appendChild(marks);}
+  if(!shown){marks.style.display='flex';marks.style.top=Math.round((under?.getBoundingClientRect?.().bottom||44)+5)+'px';}
+  shown=sign;parts.forEach((p,i)=>{p.style.backgroundSize=(100*Math.max(0,Math.min(1,now-i))).toFixed(1).replace('.0','')+'% 100%';});
+ }
  window.TTRModeElimination=Object.freeze({
+  closing,clock,minute,
   settings(cfg,selectedCar){return {
    num:Number(cfg?.racers||4),pr:selectedCar,
    aiFactor:Number(cfg?.difficulty||1),auto:true

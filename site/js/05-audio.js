@@ -72,6 +72,7 @@
     else if(kind==='clawFail'){tone(690,.06,.18,'square',fxBus,at,330);tone(1060,.10,.10,'triangle',fxBus,at+.045,420);tone(340,.17,.13,'triangle',fxBus,at+.18,95);}
     else if(kind==='respawn'){tone(380,.22,.31,'sawtooth',fxBus,at,145);tone(520,.19,.21,'triangle',fxBus,at+.16,310);}
     else if(kind==='elimPoint'){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i===3?.36:.20,.40,'triangle',fxBus,at+.035+i*.15));tone(261.63,.32,.16,'sine',fxBus,at+.035);}
+    else if(kind==='elimClose'){tone(392,.11,.17,'triangle',fxBus,at,440);tone(523.25,.16,.17,'triangle',fxBus,at+.12,587);tone(174,.42,.13,'sine',fxBus,at,98);}
     else if(kind==='elimOut'){tone(420,.16,.11,'triangle',fxBus,at,220);tone(250,.22,.13,'sine',fxBus,at+.09,115);}
     else if(kind==='careerUnlock'||kind==='careerNeonUnlock'){const special=kind==='careerNeonUnlock';const melody=special?[220,329.63,440,554.37,659.25,880,1108.73,1318.51]:[392,523.25,659.25,783.99,1046.5];melody.forEach((f,i)=>{tone(f,i===melody.length-1?.75:.18,.17,special?'sine':'triangle',fxBus,at+i*.16);tone(f/2,.22,.07,'triangle',fxBus,at+i*.16);});}
     else if(kind==='victoryJingle'){[523.25,659.25,783.99,1046.5,783.99,1046.5,1318.5,1567.98].forEach((f,i)=>tone(f,i===7?1.05:.29,.39,'triangle',fxBus,at+i*.28));[130.81,196,261.63].forEach((f,i)=>tone(f,.30,.26,'sawtooth',fxBus,at+i*.37));}

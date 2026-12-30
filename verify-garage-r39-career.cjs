@@ -2,7 +2,7 @@
 // Career with the garage of R39 on the twelve maps, driven for real by Campanella and Cava Max (four circuits lend everybody the same starting car): the server replays the commands alone and reaches the same
 // record. Older versions of the races do not know the two cars, today's does not know the two that left.
 const {test}=require('node:test'),assert=require('node:assert/strict'),R=require('./race/r45-career-replay.cjs');
-const plain=x=>JSON.parse(JSON.stringify(x)),view={w:926,h:428},scene=R.R39;
+const plain=x=>JSON.parse(JSON.stringify(x)),view={w:926,h:428},scene=R.NOW; // today's version of the races
 // Drives like the CPU where the circuit has its driver, elsewhere along the middle of the road, and keeps the commands the way the phone does.
 function play(g,seconds=700){const r=g.race(),{page}=g,T=[],rules=page.TTRRegole3D,named={'bagno-sprint':'TTRBathTrack','sofa-loop':'TTRSofaTrack','market-rush':'TTRMarketTrack','garage-grid':'TTRGarageTrack','giardino-mini-gp':'TTRGardenTrack'}[r.trackId];
   const D=rules.pista?.(r.trackId,true)||page[named]||page.TTRSeason?.get?.(r.trackId)?.track||null,at=p=>D.point(((p%1)+1)%1);let last=null;
@@ -25,6 +25,7 @@ if(!only||only.includes(12))test('the final duel is still against Neon EV, and C
 test('versions keep to their own cars',()=>{
   const e=R.event(6),ask=(car,s)=>R.verify({config:{...e,car,view,grid:0,scene:s},seed:1,trace:[[1,0,0,0]]}).reason;
   for(const car of ['campanella','cava']){assert.equal(ask(car,scene),'unfinished');for(const old of ['palco-r35-career-parity-v1','palco-r33-market-v1'])assert.equal(ask(car,old),'invalid_config',old);}
+  for(const car of ['campanella','cava','scatto'])assert.equal(ask(car,R.R39),'unfinished','a race of R39 is still judged');for(const car of ['aero','roccia'])assert.equal(ask(car,R.R39),'invalid_config');
   for(const car of ['aero','roccia']){assert.equal(ask(car,scene),'invalid_config');assert.equal(ask(car,'palco-r35-career-parity-v1'),'unfinished');}
 });
 if(!only||only.includes(13))test('time trial: both cars finish their three laps alone, with a ghost that can be raced against',()=>{

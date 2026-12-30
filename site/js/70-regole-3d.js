@@ -37,6 +37,7 @@ const CIRCUITI = {
   // Una biglia sta in bilico sull'orlo della buca d'oro. Appena il primo comincia il secondo giro, la stecca colpisce la bianca, che salta la corsia
   // e la manda in buca; poi la bianca torna dov'era. Gli stessi tempi stanno in `palco3d/box-di-biliardo/pista.js` (COLPO).
   'box-di-biliardo': {
+    online: { recupera: true },
     durata: 1.5, suoni: [[.7, 'stecca'], [1.25, 'biglie'], [1.42, 'buca']], volo: [.7, 2.35], cordolo: ['tic', 'fiches'],
     quando: race => race.cars.some(c => c.lapsCompleted >= 1),
     // Gli oggetti del biliardo sono già grandi come si vedono; in più c'è la pila di fiches, che sta in piedi finché non crolla.

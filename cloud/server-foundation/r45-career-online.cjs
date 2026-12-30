@@ -7,7 +7,7 @@ const RULES='site/js/08-career-core.js',box=vm.createContext({TTR_R39_ROSTER:Ros
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../..',RULES),'utf8'),box,{filename:RULES});
 const C=box.TTRCareerCore,KINDS=['race','challenge','mastery'],plain=x=>JSON.parse(JSON.stringify(x));
 function configFor(state,{index,boss=false,car,view,grid,scene}={},active=Roster.enabled){
- const e=typeof boss==='boolean'?C.event(state,index,boss):null;if(!e||boss&&car==='neon'||scene===Roster.R39&&!active||!validCareerScene(scene,e.trackId))return null;
+ const e=typeof boss==='boolean'?C.event(state,index,boss):null;if(!e||boss&&car==='neon'||Roster.withGarage(scene)&&!active||!validCareerScene(scene,e.trackId))return null;
  return (e.forcedCar?car===e.forcedCar:Roster.proofCars(C,state,scene,e.trackId,active).includes(car))?{...plain(e),car,view:{w:view.w,h:view.h},grid}:null;
 }
 // Nothing more to win in this event.
@@ -18,7 +18,7 @@ function award(state,config,record,active=Roster.enabled){
  if(!now||Object.keys(now).some(k=>JSON.stringify(now[k])!==JSON.stringify(config[k])))return {accepted:false,reason:'prerequisite'};
  const same=record?.careerVersion===2&&record.trackIndex===config.index&&record.boss===config.boss&&record.carId===config.car&&
   validCareerScene(config.scene,config.trackId)&&
-  (!([CAREER_GATE_SCENE,CAREER_FIXED_SCENE,C.R11_SCENE,C.R19_SCENE,C.R21_SCENE,C.R22_SCENE,C.R23_SCENE,C.R24_MARKET_SCENE,C.R24_CURB_SCENE,C.R24_BOX_SCENE,C.R29_BATH_SCENE,C.R33_MARKET_SCENE,C.R34_SOFA_SCENE,C.R35_CAREER_SCENE,C.R39_CAREER_SCENE].includes(config.scene)||[CAREER_GATE_SCENE,CAREER_FIXED_SCENE,C.R11_SCENE,C.R19_SCENE,C.R21_SCENE,C.R22_SCENE,C.R23_SCENE,C.R24_MARKET_SCENE,C.R24_CURB_SCENE,C.R24_BOX_SCENE,C.R29_BATH_SCENE,C.R33_MARKET_SCENE,C.R34_SOFA_SCENE,C.R35_CAREER_SCENE,C.R39_CAREER_SCENE].includes(record.scene)||config.trackId==='desk-drift')||record.scene===config.scene);
+  (!([CAREER_GATE_SCENE,CAREER_FIXED_SCENE,C.R11_SCENE,C.R19_SCENE,C.R21_SCENE,C.R22_SCENE,C.R23_SCENE,C.R24_MARKET_SCENE,C.R24_CURB_SCENE,C.R24_BOX_SCENE,C.R29_BATH_SCENE,C.R33_MARKET_SCENE,C.R34_SOFA_SCENE,C.R35_CAREER_SCENE,C.R39_CAREER_SCENE,C.R40_CAREER_SCENE].includes(config.scene)||[CAREER_GATE_SCENE,CAREER_FIXED_SCENE,C.R11_SCENE,C.R19_SCENE,C.R21_SCENE,C.R22_SCENE,C.R23_SCENE,C.R24_MARKET_SCENE,C.R24_CURB_SCENE,C.R24_BOX_SCENE,C.R29_BATH_SCENE,C.R33_MARKET_SCENE,C.R34_SOFA_SCENE,C.R35_CAREER_SCENE,C.R39_CAREER_SCENE,C.R40_CAREER_SCENE].includes(record.scene)||config.trackId==='desk-drift')||record.scene===config.scene);
  const out=same?C.applyResult(state,record,active):null;if(!out?.accepted)return {accepted:false,reason:'invalid_record'};
  const newMedals=[...out.newMedals],newUnlocks=[...out.newUnlocks],changed=newMedals.length+newUnlocks.length>0;
  const next=changed?C.normalize(out.state,active):C.normalize(state,active);next.pendingUnlocks=[];next.lastEarned=[];

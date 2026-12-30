@@ -1,6 +1,29 @@
 /* Tiny Track Rivals — Fase 10c: regole Eliminazione e stato delle manche. */
 (()=>{'use strict';
+ // R40, the owner's rule. With two cars left the view closes in after 15, 30 and 45 seconds; after a minute who is ahead has the point. It depends on the
+ // race clock alone, so that phone, server and replay close together. What the view gives up, it gives up behind the leader: the road ahead stays in sight.
+ const CLOSING=Object.freeze({every:15,ease:1.1,zoom:Object.freeze([1,.88,.78,.69]),ahead:Object.freeze([0,30,55,80])});
+ function closing(duel){
+  const {every,ease,zoom,ahead}=CLOSING,t=duel||0,step=Math.min(zoom.length-1,Math.floor(t/every)),u=Math.min(1,(t-step*every)/ease),s=u*u*(3-2*u);
+  const at=list=>step?list[step-1]+(list[step]-list[step-1])*s:list[0];
+  return {step,zoom:at(zoom),ahead:at(ahead)};
+ }
+ // Four small marks under the points fill up as the minute goes by. The last one always means the same: when it is full, who is ahead has the point. With
+ // only CPU cars left there is just that one to go. No words.
+ const minute=e=>!e?0:e.unattended>0?3*CLOSING.every+e.unattended:e.duel||0;
+ let marks=null,parts=[],shown='';
+ function clock(duel,under){
+  const now=duel>0?Math.min(4,duel/CLOSING.every):0,sign=now?now.toFixed(2):'';if(sign===shown)return;
+  if(!now){shown='';if(marks)marks.style.display='none';return;}
+  if(!marks){marks=document.createElement('div');marks.id='elimClock';marks.setAttribute('aria-hidden','true');
+   Object.assign(marks.style,{position:'fixed',left:'50%',transform:'translateX(-50%)',width:'116px',height:'6px',gap:'4px',zIndex:'10',pointerEvents:'none'});
+   parts=[0,1,2,3].map(i=>{const p=document.createElement('i');Object.assign(p.style,{flex:'1',borderRadius:'3px',boxSizing:'border-box',border:'1px solid #0b1430',backgroundColor:'#0b1430b8',backgroundRepeat:'no-repeat',
+    backgroundImage:i<3?'linear-gradient(#ffdc42,#ffdc42)':'linear-gradient(#ff7a3c,#ff7a3c)'});marks.appendChild(p);return p;});document.body.appendChild(marks);}
+  if(!shown){marks.style.display='flex';marks.style.top=Math.round((under?.getBoundingClientRect?.().bottom||44)+5)+'px';}
+  shown=sign;parts.forEach((p,i)=>{p.style.backgroundSize=(100*Math.max(0,Math.min(1,now-i))).toFixed(1).replace('.0','')+'% 100%';});
+ }
  window.TTRModeElimination=Object.freeze({
+  closing,clock,minute,
   settings(cfg,selectedCar){return {
    num:Number(cfg?.racers||4),pr:selectedCar,
    aiFactor:Number(cfg?.difficulty||1),auto:true
@@ -117,13 +140,20 @@ function eliminationRanking(){
  [active[j-1],active[j]]=[a,b];j--;}}
  return active;
 }
-// R39. Two equal CPU cars could race each other for minutes with every player already out and waiting. Eight seconds after the last player is out, who is
-// ahead takes the point. A slot stays the player's even while the CPU drives for somebody who lost the connection.
-const UNATTENDED_SECONDS=8;
-function eliminationUnattended(ranked,dt){const race=getRace(),e=race.elim,first=ranked[0];
+// Two ways for a round to end by the clock, both counted in stretches of fifteen seconds (the owner's rule). Four stretches after only two cars are left, the
+// view closing in at each one; one stretch after the last player is out, because nobody should wait for two CPU cars: who is ahead has the point. A slot stays
+// the player's even while the CPU drives for somebody who lost the connection.
+const UNATTENDED_SECONDS=CLOSING.every,DUEL_SECONDS=4*CLOSING.every;
+function eliminationDeadline(ranked,leader,dt){const race=getRace(),e=race.elim,first=ranked[0],before=closing(e.duel).step;
  const human=c=>race.humanSlots?race.humanSlots.includes(c.id):c===race.player;
  e.unattended=ranked.some(human)?0:(e.unattended||0)+dt;
- if(e.unattended<UNATTENDED_SECONDS||e.roundTime<ELIM_RULES_TEST.minimumRoundSeconds)return false;
+ e.duel=ranked.length===2&&!e.unattended?(e.duel||0)+dt:0;
+ const now=closing(e.duel);
+ if(now.step>before){logEvent('closing',{step:now.step});SND.sfx('elimClose');}
+ if(now.ahead>0||e.aimX||e.aimY){ // where the view looks: ahead of the leader along the road, on a branch where the car points
+  const a=leader.onBridge||leader.seasonBranch||leader.sofaBranch||leader.gardenBranch?leader.a:tangent(leader.routeStableP??leader.p),k=1-Math.exp(-dt*4);
+  e.aimX=(e.aimX||0)+(Math.cos(a)*now.ahead-(e.aimX||0))*k;e.aimY=(e.aimY||0)+(Math.sin(a)*now.ahead-(e.aimY||0))*k;}
+ if(e.unattended<UNATTENDED_SECONDS&&e.duel<DUEL_SECONDS||e.roundTime<ELIM_RULES_TEST.minimumRoundSeconds)return false;
  if(first.onBridge||first.bridgeFalling>0||first.bridgeLandingActive||first.boxTransit>0||first.jump>0||first.tableFalling>0||first.routePinch||first.respawnGrace>0||
   first.seasonBranch||first.sofaBranch||first.gardenBranch)return false; // the next round starts from where the winner is: wait until it is on the road
  for(const c of ranked.slice(1).reverse())knockOutElimination(c,'tempo');
@@ -136,7 +166,7 @@ function eliminationEvaluate(dt){const race=getRace(),e=race.elim;
  if(ranked.length===1){awardEliminationPoint(ranked[0]);return;}
  if(!ranked.length){eliminationNewRound();return;}
  const leader=eliminationCameraLeader();
- if(eliminationUnattended(ranked,dt))return;
+ if(eliminationDeadline(ranked,leader,dt))return;
  // A close candidate must be resolved before off-screen timers can accumulate.
  if(e.cameraPending){for(const c of ranked){c.elimLag=0;c.elimProtection=Math.max(0,(c.elimProtection||0)-dt);}return;}
  // A pocket transit temporarily splits the field between distant track arms.
@@ -145,7 +175,7 @@ function eliminationEvaluate(dt){const race=getRace(),e=race.elim;
  const view=eliminationViewBounds(),margin=ELIM_RULES_TEST.edgeMargin;
  // Match renderer world clamping. A car must be ENTIRELY outside both actual and settled camera views.
  const clampCenter=(x,h,w)=>Number.isFinite(w)?(h>=w/2?w/2:Math.max(h,Math.min(w-h,x))):x;
- const targetX=clampCenter(leader.x,view.halfW,view.worldW),targetY=clampCenter(leader.y,view.halfH,view.worldH);
+ const targetX=clampCenter(leader.x+(e.aimX||0),view.halfW,view.worldW),targetY=clampCenter(leader.y+(e.aimY||0),view.halfH,view.worldH);
  const settled=race.time-(e.lastLeaderSwitchTime??-999)>=ELIM_RULES_TEST.leaderSwitchGrace;
  const outside=(c,x,y)=>{const radius=Math.max(c.length||44,c.width||32)/2;return Math.abs(c.x-x)>view.halfW+margin+radius||Math.abs(c.y-y)>view.halfH+margin/(view.yScale||1)+radius;};
  const garden=race.trackId==='giardino-mini-gp';
@@ -154,7 +184,7 @@ function eliminationEvaluate(dt){const race=getRace(),e=race.elim;
  // sliding off a shortcut cannot knock out its rivals. After a valid merge,
  // require fresh off-screen evidence, not the pre-bridge accumulated timer.
  const leaderUnsafe=garden&&(leader.routePinch||leader.offtrack||leader.tableFalling>0||leader.respawnGrace>0||leader.elimProtection>0);
- const minGap=garden?Math.max(320,ELIM_RULES_TEST.trailGap||0):80;
+ const minGap=garden?Math.max(320,ELIM_RULES_TEST.trailGap||0)*closing(e.duel).zoom:80;
  const trailSeconds=garden?Math.max(.85,ELIM_RULES_TEST.sustainedTrailSeconds):ELIM_RULES_TEST.sustainedTrailSeconds;
  const knocked=[];
  for(const c of ranked){

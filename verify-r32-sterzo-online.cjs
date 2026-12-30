@@ -7,7 +7,7 @@ const plain=x=>JSON.parse(JSON.stringify(x));
 function rules(){const w=world();for(const f of ['28-market-rush','70a-cordoli-market','70f-market-3d','29-sofa-loop-track','29b-sofa-loop-rules','70a-cordoli-sofa','70f-sofa-3d','70h-extra-pilot'])vm.runInContext(read('js/'+f+'.js'),w);vm.runInContext(read('js/70-regole-3d.js'),w);return w.TTRRegole3D;}
 const tracks=['colazione-turbo','box-di-biliardo','desk-drift','bagno-sprint','garage-grid','giardino-mini-gp','market-rush','sofa-loop','playroom-panic','laundry-slide','terrazza-veloce','lab-finale'];
 test('all twelve real circuit definitions: predict/recover on eleven, billiard unchanged',()=>{
- const R=rules();for(const id of tracks){const v=R.di({trackId:id},'online');if(id==='box-di-biliardo')assert.equal(v,undefined,id);else assert.deepEqual(plain({prevedi:v.prevedi,recupera:v.recupera}),{prevedi:true,recupera:true},id);}
+ const R=rules();for(const id of tracks){const v=R.di({trackId:id},'online');if(id==='box-di-biliardo')assert.deepEqual(plain(v),{recupera:true},'billiards: steering as before, but a stalled screen catches up too');else assert.deepEqual(plain({prevedi:v.prevedi,recupera:v.recupera}),{prevedi:true,recupera:true},id);}
 });
 test('real attachment path resolves the same flags in extra, standard and disabled modes',()=>{
  const R=rules(),context=vm.createContext({window:{TTRRegole3D:{di:R.di,crea(r){if(r.trackId==='sofa-loop')r.extraPilot=true;if(r.trackId==='giardino-mini-gp')r.gardenPilot=true;return {};}}},palcoWanted:()=>true,onlineSession:{extraR11:true},props:[],PALCO_INTRO:3,palcoReady:false,palcoDrawn:{},palcoIn2D:()=>{}});
