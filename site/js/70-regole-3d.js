@@ -17,6 +17,7 @@ const griglie = {}, solido = { solid: true, scenery: false, interactive: true };
 const CIRCUITI = {
   // La fetta di pane salta dal tostapane quando il primo è a metà del secondo giro e, atterrando, apre la scorciatoia.
   'colazione-turbo': {
+    online: { prevedi: true, recupera: true },
     durata: 1.5, suoni: [[0, 'tostapane'], [1.5, 'fetta']], cordolo: ['cric', 'croc'],
     quando: race => race.cars.some(c => c.lapsCompleted >= 2 || (c.lapsCompleted === 1 && c.p > .45 && c.p < .9)),
     // Restano rampa, coltello e spicchio d'arancia; gli altri oggetti sono quelli della scena.
@@ -56,15 +57,16 @@ const CIRCUITI = {
     giro: (B = window.TTRBoxTrack) => ({ lungo: B.length, punto: B.point, verso: B.tangent, mezza: B.laneHalf }),
   },
   'desk-drift': window.TTRScrivania3D?.circuito,
-  'giardino-mini-gp': {durata:1.55, suoni:[],cordolo:['tic','impact'],pioggia:{da:1e9,suoni:[],x:0,y:0},giro:()=>({lungo:window.TTRGardenTrack.length,punto:window.TTRGardenTrack.point,verso:window.TTRGardenTrack.tangent,mezza:window.TTRGardenTrack.laneHalf}),oltre:c=>window.TTRCore.edgeOfTable(c,window.Garden.W,window.Garden.H)},
+  'giardino-mini-gp': {online: { prevedi: true, recupera: true },durata:1.55, suoni:[],cordolo:['tic','impact'],pioggia:{da:1e9,suoni:[],x:0,y:0},giro:()=>({lungo:window.TTRGardenTrack.length,punto:window.TTRGardenTrack.point,verso:window.TTRGardenTrack.tangent,mezza:window.TTRGardenTrack.laneHalf}),oltre:c=>window.TTRCore.edgeOfTable(c,window.Garden.W,window.Garden.H)},
   'garage-grid': {
+    online: { prevedi: true, recupera: true },
     durata:1.5, suoni:[], cordolo:['tic','impact'], pioggia:{da:1e9,suoni:[],x:0,y:0},
     giro:()=>{const G=window.TTRGarageTrack;return {lungo:G.length,punto:G.point,verso:G.tangent,mezza:G.laneHalf};},
     oltre:c=>window.TTRCore.edgeOfTable(c,window.TTRGarageTrack.world.w,window.TTRGarageTrack.world.h),
   },
   'bagno-sprint': window.TTRBagno3D?.circuito,
 };
-for(const id of window.TTRExtraPilot?.ids||[]){CIRCUITI[id]={durata:1.5,suoni:[],cordolo:['tic','impact'],pioggia:{da:1e9,suoni:[],x:0,y:0},giro:()=>{const t=window.TTRExtraPilot.track(id);return {lungo:t.length,punto:t.point,verso:t.tangent,mezza:t.laneHalf};},oltre:c=>{const t=window.TTRExtraPilot.track(id);return window.TTRCore.edgeOfTable(c,t.world.w,t.world.h)}};}
+for(const id of window.TTRExtraPilot?.ids||[]){CIRCUITI[id]={online: { prevedi: true, recupera: true },durata:1.5,suoni:[],cordolo:['tic','impact'],pioggia:{da:1e9,suoni:[],x:0,y:0},giro:()=>{const t=window.TTRExtraPilot.track(id);return {lungo:t.length,punto:t.point,verso:t.tangent,mezza:t.laneHalf};},oltre:c=>{const t=window.TTRExtraPilot.track(id);return window.TTRCore.edgeOfTable(c,t.world.w,t.world.h)}};}
 // Per trovare in fretta i pezzi vicini a un'auto: una griglia di caselle da 64 pixel, costruita una volta sola.
 function griglia(id, pezzi) {
   return griglie[id] ??= pezzi.reduce((g, [x, y], i) => {

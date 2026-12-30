@@ -216,6 +216,7 @@ function eventi(race) {
 
 const solido = { solid: true, scenery: false, interactive: true };
 const circuito = {
+  online: { prevedi: true, recupera: true },
   mappe,
   // Quando il primo del secondo giro è in vista del bivio salta la puntina che tratteneva il righello: l'elastico lo tira e il righello cade sulle rampe.
   // Gli stessi tempi stanno in `palco3d/desk-drift/pista.js` (SCATTO).

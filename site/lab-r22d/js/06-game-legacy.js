@@ -533,7 +533,7 @@ function onlineRenderEnvironment(target){
  if(Array.isArray(frame.marketEvents))race.marketEvents=frame.marketEvents;
 }
 function onlineUnsafePrediction(r,cars,nearRadius=155){if(!r||r.swet||r.db||r.gc||r.gfl||r.jm>0||r.sl>0||r.cl>0||r.bt>0||r.tf>0||r.height>8&&!race.online3d?.prevedi||r.os>0||Math.hypot(r.hvx||0,r.hvy||0)>12)return true;return cars.some(o=>o.i!==r.i&&!o.d&&Math.hypot(o.x-r.x,o.y-r.y)<nearRadius)||props.some(o=>(o.solid||isSeason()&&(o.movable||o.seasonEvent||o.laundrySpill))&&!o.pocketed&&Math.hypot(o.x-r.x,o.y-r.y)<Math.min(190,(o.r||25)+65));}
-function onlineCanPredict(c){return !race.extraR11&&!c.done&&(!race.r40Elimination||race.r40Elimination.phase==='race')&&race.countdown<=0&&performance.now()>=(c.netContactUntil||0)&&!(c.tableFalling>0)&&!c.boxTransit&&!c.onBridge&&!c.gardenCandidate&&!c.gardenFallLatched&&!c.rampEntryVisual&&!(c.bridgeExitVisual>0)&&!(c.claw>0)&&!(c.bridgeFalling>0)&&!(c.oilSpin>0)&&!(c.jump>0)&&!(c.deskExitRamp);}
+function onlineCanPredict(c){return (!race.extraR11||race.online3d?.prevedi)&&!c.done&&(!race.r40Elimination||race.r40Elimination.phase==='race')&&race.countdown<=0&&performance.now()>=(c.netContactUntil||0)&&!(c.tableFalling>0)&&!c.boxTransit&&!c.onBridge&&!c.gardenCandidate&&!c.gardenFallLatched&&!c.rampEntryVisual&&!(c.bridgeExitVisual>0)&&!(c.claw>0)&&!(c.bridgeFalling>0)&&!(c.oilSpin>0)&&!(c.jump>0)&&!(c.deskExitRamp);}
 function onlineAdvanceDrive(p,c,ctl,dt){
  const pr=c.profile,inJam=isBreakfast()&&jamHit(p,jamPatch);p.jam=inJam?.85:Math.max(0,p.jam-dt);
  const seasonSurface=isSeason()?DR.surface({p:p.p,routeStableP:p.p}):{speed:1,grip:1};const vmax=pr.max*seasonSurface.speed,acc=pr.acc*(p.jam>0?.4:1),boost=p.boost>0;p.boost=Math.max(0,p.boost-dt);p.slip=Math.max(0,p.slip-dt);p.miss=Math.max(0,p.miss-dt);
@@ -3018,7 +3018,7 @@ function palcoView(r){
 }
 function palcoAttach(r,mode){
  if(!palcoWanted(mode))return;
- if(onlineSession.extraR11){r.extraR11=true;r.extraElimR18=!!onlineSession.extraElimR18;r.regole3d=window.TTRRegole3D.crea(r,props);if(!r.extraPilot&&!r.gardenPilot)throw Error('Missing negotiated authored pilot');}else{r.regole3d=window.TTRRegole3D.crea(r,props);if(!r.regole3d)return;r.online3d=window.TTRRegole3D.di(r,'online')||null;}
+ if(onlineSession.extraR11){r.extraR11=true;r.extraElimR18=!!onlineSession.extraElimR18;r.regole3d=window.TTRRegole3D.crea(r,props);if(!r.extraPilot&&!r.gardenPilot)throw Error('Missing negotiated authored pilot');}else{r.regole3d=window.TTRRegole3D.crea(r,props);if(!r.regole3d)return;}r.online3d=window.TTRRegole3D.di(r,'online')||null;
  r.palco={time:null,offset:null,start:null,seq:0,waiting:[],near:null,last:{},ahead:[],told:0};r.intro3d=PALCO_INTRO;
  // The owner explicitly requests this intro; the renderer still suppresses its optional orbit under reduced motion.
  r.calmo3d=false;

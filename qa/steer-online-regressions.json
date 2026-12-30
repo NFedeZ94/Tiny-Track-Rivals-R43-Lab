@@ -1,0 +1,30 @@
+{
+  "allTests": 1007,
+  "passed": 987,
+  "skipped": 1,
+  "failed": 19,
+  "failedNames": [
+    "all 20 active vehicles share FIS05 mass, dimensions and calibrated attributes in each local mode and online client",
+    "verify-camera-engine-parity.cjs",
+    "site canonical coverage, unchanged active and reserve loops, two dormant water loops",
+    "site/lab-r22d canonical coverage, unchanged active and reserve loops, two dormant water loops",
+    "both live audio entrypoints match byte-for-byte, all 3 HTML entries use new cache key; replay source hash exact",
+    "site/js always fixed including persisted follow defaults and optional offline arrows",
+    "site/js real controller cannot follow pointer; releases all ownership including steering caches",
+    "site/lab-r22d/js always fixed including persisted follow defaults and optional offline arrows",
+    "site/lab-r22d/js real controller cannot follow pointer; releases all ownership including steering caches",
+    "preferences no longer offer follow setting",
+    "verify-moving-dpad-parity-rc30.cjs",
+    "both game clients resolve player identity and use the exact result order, no new classification",
+    "verify-r11-start-contacts.cjs",
+    "verify-r12-start-contacts.cjs",
+    "verify-rc25-frozen-parity.cjs",
+    "verify-rc25-single-slot.cjs",
+    "verify-rc29-legacy-parity.cjs",
+    "verify-rc30-turbo-legacy-parity.cjs",
+    "verify-rc31-existing-parity.cjs"
+  ],
+  "sameNamesInR31Baseline": true,
+  "newFailures": [],
+  "note": "Named failed tests rerun on R31; legacy parity scripts may require external historical checkouts."
+}
