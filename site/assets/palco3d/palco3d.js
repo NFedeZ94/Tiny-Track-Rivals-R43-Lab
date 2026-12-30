@@ -6948,7 +6948,9 @@ t.value=D.texture,S.uniforms.a.value=O.texture,S.uniforms.b.value=F.texture,S.un
 Wm(h),A.posa(pe),s.nuova?.(Oe),Ee(0,-1)}return{app:Oe,R:c,cam:g,tele:A,corpi:W,schiera:he,vernicia:R,disegna:rt,misura:j,nuovaGara:Qe,get qualita(){return V},
 set qualita(pe){V=Ce(pe,0,2)},get dpr(){return L},conto(){return{chiamate:c.info.render.calls,triangoli:c.info.render.triangles,geometrie:c.info.memory.
 geometries,trame:c.info.memory.textures}},chiudi(){te.liberaReward?.(),de(),u.traverse(pe=>pe.geometry?.dispose());for(let pe of[D,O,B,U,F])pe?.dispose();c.dispose(),c.forceContextLoss()}}}var qm=globalThis.TTRCore;// R16 — use existing authoritative timers, never delay a recovery or an elimination point.
-function ttrR18FallImpact(q){return !!q&&(q.kind==="bridge"?q.left<=.035:q.left<=.63||q.p>=.999);}
+function ttrR18FallImpact(q){return !!q&&q.kind==="table"&&(q.left<=.63||q.p>=.999);}
+// R31: the lower tabletop is still a surface. A platform descent keeps the vehicle, heading and existing slowdown.
+function ttrSurfaceDropHeight(height,left,duration=.48){const u=Ce(1-Math.max(0,Number(left)||0)/duration,0,1);return Math.max(0,Number(height)||0)*(1-u*u);}
 function ttrR16FallBurst(e,x,y,z){
  // Voluminous two-layer impact cloud, separate from driving smoke. The short
  // pre-age makes it visible on the same visual frame the miniature disappears.
@@ -6957,8 +6959,9 @@ function ttrR16FallBurst(e,x,y,z){
 }
 function ttrR16FallState(previous,table,bridge,height,heading=0,spin=0){
  table=Math.max(0,Number(table)||0);bridge=Math.max(0,Number(bridge)||0);
- const kind=table>0?'table':bridge>0?'bridge':'',left=table||bridge;if(!kind)return null;
- const continues=previous?.kind===kind&&left<=previous.left+.08,total=continues?previous.total:kind==='bridge'?.48:Math.max(left,table>=1.26?1.4:table>=1.08?1.22:1.05);
+ // A bridge/carton drop is rendered by the terrain-specific support, never as a void fall.
+ const kind=table>0?'table':'',left=table;if(!kind)return null;
+ const continues=previous?.kind===kind&&left<=previous.left+.08,total=continues?previous.total:Math.max(left,table>=1.26?1.4:table>=1.08?1.22:1.05);
  return {kind,left,total,startY:continues?previous.startY:height,startA:continues?previous.startA:heading,dir:continues?previous.dir:(Math.sign(spin)||1),puff:continues&&previous.puff,p:Ce((total-left)/Math.max(.01,total-(kind==='table'?.63:0)),0,1)};
 }
 function ttrR16CelebrationPose(left,alto){
@@ -7000,11 +7003,11 @@ if(o.r16Recovery!=null&&recovery>o.r16Recovery&&l.lastPenaltyReason==='bordo-3d'
 o.r16Recovery=recovery;
 if(o.r16EdgeGhost){o.r16EdgeGhost.p=Math.min(1,o.r16EdgeGhost.p+h/.58);if(o.r16EdgeGhost.p>=1)o.r16EdgeGhost=null;}
 Object.assign(o,{rx:u,rz:d,ra:c.a,speed:l.speed,sterzo:l.steer||0,grazia:l.respawnGrace||0,turbo:l.
-boost||0,via:!!l.eliminated,aria:g,inAlto:g,cade:!1,dentro:!1,sotto:!1,appoggiata:!1,lama:!1,pend:null,piega:0});let f=-Math.sin(l.a)*(l.skidVX||0)+Math.
+boost||0,via:!!l.eliminated,aria:g,inAlto:g,cade:!1,dentro:!1,sotto:!1,appoggiata:!1,lama:!1,surfaceDrop:!1,pend:null,piega:0});let f=-Math.sin(l.a)*(l.skidVX||0)+Math.
 cos(l.a)*(l.skidVY||0);o.vxu=(Math.cos(l.a)*l.speed+(l.hitVX||0)+(l.skidVX||0))/45,o.vzu=(Math.sin(l.a)*l.speed+(l.hitVY||0)+(l.skidVY||0))/45,o.deriva=
 Math.abs(Math.atan2(f,Math.max(60,Math.abs(l.speed))));let v=n.terreno(u,d),x={vola:g,tot:m,u:g?Ce(1-c.jump/m,0,1):0,terra:v};o.volo=x.u,o.durataVolo=
 m;let y=e.quota(o,l,c,x,contesto);
-o.r16Fall=o.affonda?null:ttrR16FallState(o.r16Fall,c.tableFalling??l.tableFalling,c.bridgeFalling??l.bridgeFalling,o.rh,o.ra,c.tableSpin??l.tableSpin);
+o.r16Fall=o.affonda||o.surfaceDrop?null:ttrR16FallState(o.r16Fall,c.tableFalling??l.tableFalling,c.bridgeFalling??l.bridgeFalling,o.rh,o.ra,c.tableSpin??l.tableSpin);
 if(o.r16Fall&&!o.cade){const q=o.r16Fall;o.cade=o.sotto=o.inAlto=true;y=q.startY-1.6*q.p*q.p;}
 let M=!g&&!o.inAlto&&!o.cade&&!o.dentro,b=Math.hypot(u-(p.x??u),d-(p.z??d))>1.5;p.x=u,p.z=d,M&&p.libera&&!b&&y<o.rh-o.sh-.001?(o.
 giu=(o.giu||0)+ui*h,y=Math.max(y,o.rh-o.sh-o.giu*h)):o.giu=0,p.libera=M,o.sv-=20*h,o.sh=Math.max(0,o.sh+o.sv*h),o.sh<=0&&(o.sv=Math.max(0,o.sv)),M&&(y+=
@@ -7210,10 +7213,9 @@ n,{latte:null,zucchero:null,pioggia:!1,molla:0,mobili:by(t),caso:t})},quadro(n,e
 latte=r?.active?.def?.kind==="milk"?v0(r.active,i.zone(r),2,r.elapsed):null,n.zucchero=r?.sugar?v0(r.sugar,i.sugarZone(r),1.2,r.elapsed):null,!n.pioggia&&
 e.regole3d?.pioggia!=null){n.pioggia=!0;for(let s=0;s<y0;s++){let o=os(.315+a()*.1),l=(a()-.5)*5.6;n.mobili.push({vx:(a()-.5)*2,vz:(a()-.5)*2,vy:-2,gx:0,
 gz:0,r:.27,x:o.x+o.nx*l,z:o.z+o.nz*l,y:13,attesa:.2+s*.24,tipo:"mandorla",giro:a()*6,colpo:0,attrito:2})}}n.molla=Math.max(0,n.molla-t*.9)},quota(n,e,t,{
-vola:i,u:r,terra:a},s){let o=n.prima,l=a;return n.lama=i&&!e.onBridge,n.cade=e.bridgeFalling>0,n.inAlto=i||e.onBridge,n.lama&&!o.lama&&(n.pieno=e.speed>
+vola:i,u:r,terra:a},s){let o=n.prima,l=a;return n.lama=i&&!e.onBridge,n.cade=(t.bridgeFalling??e.bridgeFalling)>0,n.surfaceDrop=n.cade,n.inAlto=i||e.onBridge,n.lama&&!o.lama&&(n.pieno=e.speed>
 .9*e.profile.max,n.alto0=n.rh,s.molla=1,n.parte=!0),n.capriola=n.lama&&n.pieno,e.onBridge?l=mo.breakfastSurfaceHeight(mo.breakfastProjection(t).t)/45+
-(i?Math.sin(Math.PI*r)*.55:0):n.cade?(l=Math.max(a,mo.breakfastRenderHeight(e)/45),n.pend=.06,n.piega=Math.sign(mo.breakfastProjection(t).lateral)*Math.
-cos(t.a-_y.angle)*.55):n.lama?l=fe(Math.max(n.alto0??a,a),a,r)+4*(n.pieno?2.1:1.75)*r*(1-r):l+=Sy(n.rx,n.rz,s),n.appoggiata=!!e.onBridge&&!i,n.sup=i||
+(i?Math.sin(Math.PI*r)*.55:0):n.cade?(l=Math.max(a,ttrSurfaceDropHeight(e.breakfastFallHeight??mo.breakfastBridge.height,t.bridgeFalling??e.bridgeFalling)/45),n.pend=.08,n.piega=Math.sign(mo.breakfastProjection(t).lateral)*Math.cos(t.a-_y.angle)*.13):n.lama?l=fe(Math.max(n.alto0??a,a),a,r)+4*(n.pieno?2.1:1.75)*r*(1-r):l+=Sy(n.rx,n.rz,s),n.appoggiata=!!e.onBridge&&!i,n.sup=i||
 n.inAlto||n.cade?null:e.wasInJam?"marmellata":e.environmentContact==="milk"?"latte":e.sugarResidueContact?"zucchero":null,l},suolo(n,e,t,i){let r=uo(n,
 e),a=wr(Le,n,e);return Math.abs(a.v)>Le.mezza||a.u<0||a.u>Le.lungo||!t.c.onBridge&&(a.u<Le.fetta?!i.aperta:a.u<Le.fino)?r:oc(a.u)??r},mobili(n,e){for(let t of n.
 mobili){if(t.attesa>0){t.attesa-=e;continue}let i=pt(t.x,t.z);if(t.y??(t.y=i),t.colpo=Math.max(0,t.colpo-e),t.y<i+.6){let a=hs(t,n.cars);a>0&&(t.vy=Math.

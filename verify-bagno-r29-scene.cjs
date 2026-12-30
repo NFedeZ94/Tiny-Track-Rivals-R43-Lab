@@ -47,7 +47,7 @@ test('the circuit is light: two small files read only when one races there, no d
     const b=fs.readFileSync(path.join(SITE,f));assert.ok(listed[f],f+' is in the offline copy');assert.equal(listed[f].sha256,createHash('sha256').update(b).digest('hex'),f);}
   assert.equal(m.files.some(f=>f.path.includes('bagno-r18')),false);
 });
-test('the picture has its own way down: into the water one sinks with a splash and the camera stays still; from the toothbrush the usual spin and cloud',()=>{
-  const stage=read('assets/palco3d/palco3d.js');assert.match(stage,/o\.r16Fall=o\.affonda\?null:ttrR16FallState/);assert.match(stage,/!n\.telecamera\.fissa/);assert.equal(S.telecamera.fissa,true);assert.ok(S.telecamera.sotto<0);
+test('the picture has its own way down: into the water one sinks with a splash and the camera stays still; from the toothbrush a visible dry descent; no void spin',()=>{
+  const stage=read('assets/palco3d/palco3d.js');assert.match(stage,/o\.r16Fall=o\.affonda\|\|o\.surfaceDrop\?null:ttrR16FallState/);assert.match(stage,/!n\.telecamera\.fissa/);assert.equal(S.telecamera.fissa,true);assert.ok(S.telecamera.sotto<0);
   assert.equal(typeof S.stato.quadro,'function');assert.equal(S.scena.musica??null,null);
 });

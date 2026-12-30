@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),test=require('node:test');
 const src=fs.readFileSync('site/assets/palco3d/palco3d.js','utf8');
-test('timed table and bridge falls use existing authoritative durations, animate a complete vertical-axis spin',()=>{
+test('only true table falls animate a full vertical-axis spin; bridge descents remain visible and do not spin',()=>{
  const a=src.indexOf('function ttrR16FallState('),b=src.indexOf('function Ym(n)',a),ctx=vm.createContext({Ce:(x,a,b)=>Math.max(a,Math.min(b,x)),me:x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}});
  vm.runInContext(src.slice(a,b)+';this.fall=ttrR16FallState;this.celebrate=ttrR16CelebrationPose;',ctx);
  for(const duration of [1.22,1.4]){
@@ -9,8 +9,9 @@ test('timed table and bridge falls use existing authoritative durations, animate
   f=ctx.fall(f,(duration+.63)/2,0,1.5);assert(Math.abs(f.p-.5)<1e-8);
   f=ctx.fall(f,.63,0,0);assert.equal(f.p,1);assert.equal(f.startY,2);assert.equal(f.startA,.75);assert.equal(f.dir,-1);
  }
- let f=ctx.fall(null,0,.48,1);f=ctx.fall(f,0,.24,.8);assert(Math.abs(f.p-.5)<1e-8);assert.equal(ctx.fall(f,0,0,0),null);
- assert(src.includes('car.rotation.set(0,-(q.startA+q.dir*2*Math.PI*q.p),0'));assert(src.includes('q.puff=true;ttrR16FallBurst'));assert(src.includes('ghost.rotation.set(0,-(fall.a+fall.dir*2*Math.PI'));assert(src.includes('o.r16Fall=o.affonda?null:ttrR16FallState'));
+ for(const left of [.48,.24,.035,0])assert.equal(ctx.fall(null,0,left,1),null);
+ const start=src.indexOf('function ttrSurfaceDropHeight('),end=src.indexOf('function ttrR16FallBurst(',start);vm.runInContext(src.slice(start,end)+';this.drop=ttrSurfaceDropHeight',ctx);assert.equal(ctx.drop(60,.48),60);assert.equal(ctx.drop(60,.24),45);assert.equal(ctx.drop(60,0),0);assert.equal(ctx.drop(60,-.1),0);
+ assert(src.includes('car.rotation.set(0,-(q.startA+q.dir*2*Math.PI*q.p),0'));assert(src.includes('q.puff=true;ttrR16FallBurst'));assert(src.includes('ghost.rotation.set(0,-(fall.a+fall.dir*2*Math.PI'));assert(src.includes('o.r16Fall=o.affonda||o.surfaceDrop?null:ttrR16FallState'));
 });
 test('elimination winner model backflip is a visual-only full rotation above unchanged position',()=>{
  const a=src.indexOf('function ttrR16FallState('),b=src.indexOf('function Ym(n)',a),ctx=vm.createContext({Ce:(x,a,b)=>Math.max(a,Math.min(b,x)),me:x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}});

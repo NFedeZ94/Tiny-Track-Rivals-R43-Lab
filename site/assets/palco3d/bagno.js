@@ -1384,7 +1384,9 @@ const stato = {
      t / .35) + .14 * Math.sin(t * 9); q.piega = .3 * Math.sin(t * 7) * smooth(t / .3); q.via ||= t > .9;
     return lerp(a.h0, LIVELLO + .02, clamp(t / .16, 0, 1) ** 2) - .72 * smooth((t - .16) / .72); }
    // giù dallo spazzolino, di lato, fino alle piastrelle
-   const t = CADUTA - giu, k = clamp(t / VOLO, 0, 1), l = lungoSpazzola(x, z); if (nuovo) a.lato = Math.sign(l.v) || 1;
+   const t = CADUTA - giu, k = clamp(t / VOLO, 0, 1), l = lungoSpazzola(x, z); if (nuovo) { a.lato = Math.sign(l.v) || 1; a.discesaA = q.ra; }
+   // On the ceramic tiles this is a short support drop, not a spin into the void. Water retains its separate splash.
+   q.surfaceDrop = true; q.ra = a.discesaA ?? q.ra; q.pend = .10 * Math.sin(Math.PI * k); q.piega = .10 * a.lato * Math.sin(Math.PI * k);
    const via = a.lato * Math.max(0, mezzaSpazzola(clamp(l.u, 0, 1)) + .85 - Math.abs(l.v)) * smooth(k * 1.25); q.rx -= Math.sin(SPAZZOLA.a) * via;
      q.rz += Math.cos(SPAZZOLA.a) * via;
    return lerp(a.h0, conca(x, z) + .02, k * k);

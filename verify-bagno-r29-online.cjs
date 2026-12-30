@@ -51,5 +51,5 @@ test('soap and hair dryer are shown at the time of the player\'s own car; rivals
 test('both pages know the new circuit and nobody asks for the old one',()=>{
   for(const f of ['lab-r22d/js/06-game-legacy.js','js/06-game-legacy.js','../race/service/palco.cjs','../race/server.js','../race/r45-bagno-r11-online-lab.cjs'])assert.doesNotMatch(read(f),/bagnoR11|palco3dBagnoR11|TTRBathFoamPilot|r11BathLab/,f);
   for(const f of ['index.html','lab-r22d/index.html','lab-r22d/extra-lab.html']){const h=read(f);assert.doesNotMatch(h,/17c-bagno-foam-pilot/);for(const n of ['17c-bagno-sprint-g41','70a-cordoli-bagno','70f-bagno-3d'])assert.match(h,new RegExp(n+'\\.js\\?v=rc35-r29-bagno-v1'),f+' '+n);assert.ok(h.indexOf('70f-bagno-3d')<h.indexOf('70-regole-3d'),f);}
-  assert.match(page,/palco3d\/palco3d\.js\?v=r30-bagno-rewards-s1'/);assert.match(read('index.html'),/<meta name="ttr-palco3d" content="r30-bagno-rewards-s1">/);
+  assert.match(page,/palco3d\/palco3d\.js\?v=r31-platform-descent'/);assert.match(read('index.html'),/<meta name="ttr-palco3d" content="r31-platform-descent">/);
 });

@@ -14,7 +14,7 @@ for(const base of ['site/js/','site/lab-r22d/js/'])test(base+' 2D impact hides c
 test('native impact disappears car and marker only during active timed fall; cloud survives recovery wait',()=>{
  const s=fs.readFileSync('site/assets/palco3d/palco3d.js','utf8'),start=s.indexOf('function ttrR18FallImpact('),end=s.indexOf('function ttrR16FallState(',start);
  const ctx=vm.createContext({Math});vm.runInContext(s.slice(start,end)+';this.impact=ttrR18FallImpact;this.burst=ttrR16FallBurst;',ctx);
- assert.equal(ctx.impact({kind:'table',left:.64,p:.98}),false);assert.equal(ctx.impact({kind:'table',left:.63,p:1}),true);assert.equal(ctx.impact(null),false);
+ assert.equal(ctx.impact({kind:'table',left:.64,p:.98}),false);assert.equal(ctx.impact({kind:'table',left:.63,p:1}),true);assert.equal(ctx.impact(null),false);assert.equal(ctx.impact({kind:'bridge',left:.01,p:1}),false);
  const p=[];ctx.burst({nuvola:(...a)=>p.push(a)},1,2,3);
  assert.equal(p.length,9);assert(p.every(v=>v[6]*(1-v[8])>.63));assert(p.some(v=>v[5]>.6));assert(p.every(v=>v[8]===.16));
  assert(s.includes('if(ttrR18FallImpact(q)){car.visible=false'));assert(s.includes('!ttrR18FallImpact(be.r16Fall)'));assert(s.includes('ghost.visible=fall.p<.82'));assert(s.includes('visible=!ve.via&&!(ve.grazia>0'));
