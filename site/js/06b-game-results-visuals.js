@@ -117,7 +117,7 @@ function ttrDrawResultThumbnail(canvas,car,TTRShowroomStarts,goldSheet=null){
  // S2/S1: exact material variants from the same GLB, not approximate pixel tinting.
  // One tiny optional sheet per model; every cell shares the registered 3/4 camera.
  const exact=assets[id+'_resultPaints'],paint=PAINT[id],target=String(accent||paintColor(car.variantSprite)||'').replace(/^#/,'').toLowerCase(),variant=paint?.palette.indexOf(target)+1;
- if(!isGold&&variant>0&&(['tuono','turbovan','aero','volt','enduro','brezza','retrosprint'].includes(id))&&exact?.complete&&exact.naturalWidth===768&&exact.naturalHeight===288){
+ if(!isGold&&variant>0&&(['tuono','turbovan','aero','volt','enduro','brezza','retrosprint','behemoth'].includes(id))&&exact?.complete&&exact.naturalWidth===768&&exact.naturalHeight===288){
   const sample=document.createElement('canvas');sample.width=192;sample.height=144;
   sample.getContext('2d',{willReadFrequently:true}).drawImage(exact,variant%4*192,Math.floor(variant/4)*144,192,144,0,0,192,144);
   const box=ttrResultTrim(sample);if(box&&ttrResultDrawRegistered(canvas,ctx,sample,id,...box))return;

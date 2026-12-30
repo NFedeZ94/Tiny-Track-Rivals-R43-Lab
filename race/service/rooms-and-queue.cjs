@@ -577,7 +577,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
     if(!!r.privateSceneR18!==(p.privateSceneR18===1)){(0,serviceContext.send)(p,{type:'resume_rejected',message:'Versione della sala non compatibile.'});return;}
     // A cached client must not resume into a 3D mode it has not negotiated.
     // The existing seat/token are not disturbed; the pilot can retry after loading the new client.
-    if (!r.finished && ((r.sharedOverviewV1 && p.sharedOverview!==1) || (r.turboSpintaV1 && p.turboSpinta !== 1) || (r.powerBalanceV1 && p.powerBalance !== 1) || (r.clawRangeV2 && p.clawRange !== 2) || (r.clawPassV1 && ![1,2].includes(p.clawPass)) || (r.clawPassV2 && p.clawPass !== 2) || (r.multiPickupV1 && p.multiPickup !== 1) || (r.shieldV1 && p.shield !== 1) || (r.rankPickupV1 && p.rankPickup !== 1) || (r.breakfastPickupsV1 && p.breakfastPickups!==1) || (r.clawChargesV1 && p.clawCharges !== 1) || (r.palco3d && ((r.extraElimR18 && p.palco3dExtraElimR18!==1) || (r.extraR11 && p.palco3dExtraR11!==1) || (r.palco3dGarage && p.palco3dGarage!==1) || (r.elimination && p.palco3dElimination !== 1) || (r.ranked && p.palco3dRanked !== 1) || (r.event && p.palco3dEvent !== 1) || (r.deskPowerV1 && p.palco3dDeskPower !== 1) || (r.clawSurfaceV1 && p.palco3dClawSurface !== 1) || (r.drivingV2 && p.palco3dOverdrive !== 1) || (r.fixedCurbsV1 && p.palco3dFixedCurbs !== 1) || (r.roadReturnV1 && p.palco3dRoadReturn !== 1))))) {
+    if (!r.finished && ((r.elimCamera50V1&&p.elimCamera50V1!==1)||(r.sharedOverviewV1 && p.sharedOverview!==1) || (r.turboSpintaV1 && p.turboSpinta !== 1) || (r.powerBalanceV1 && p.powerBalance !== 1) || (r.clawRangeV2 && p.clawRange !== 2) || (r.clawPassV1 && ![1,2].includes(p.clawPass)) || (r.clawPassV2 && p.clawPass !== 2) || (r.multiPickupV1 && p.multiPickup !== 1) || (r.shieldV1 && p.shield !== 1) || (r.rankPickupV1 && p.rankPickup !== 1) || (r.breakfastPickupsV1 && p.breakfastPickups!==1) || (r.clawChargesV1 && p.clawCharges !== 1) || (r.palco3d && ((r.extraElimR18 && p.palco3dExtraElimR18!==1) || (r.extraR11 && p.palco3dExtraR11!==1) || (r.palco3dGarage && p.palco3dGarage!==1) || (r.elimination && p.palco3dElimination !== 1) || (r.ranked && p.palco3dRanked !== 1) || (r.event && p.palco3dEvent !== 1) || (r.deskPowerV1 && p.palco3dDeskPower !== 1) || (r.clawSurfaceV1 && p.palco3dClawSurface !== 1) || (r.drivingV2 && p.palco3dOverdrive !== 1) || (r.fixedCurbsV1 && p.palco3dFixedCurbs !== 1) || (r.roadReturnV1 && p.palco3dRoadReturn !== 1))))) {
       (0, serviceContext.send)(p, { type: 'resume_rejected', message: 'Aggiorna il gioco per riconnetterti a questa gara.' });
       return;
     }
@@ -600,6 +600,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
     old.sharedOverview=p.sharedOverview;
     old.clawCharges = p.clawCharges;
     old.palco3d = p.palco3d;
+    old.elimCamera50V1=p.elimCamera50V1;
     old.palco3dGarage=p.palco3dGarage;
     old.palco3dExtraElimR18=p.palco3dExtraElimR18;
     old.palco3dExtraR11=p.palco3dExtraR11;

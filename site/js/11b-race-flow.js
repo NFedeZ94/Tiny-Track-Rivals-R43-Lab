@@ -18,7 +18,7 @@
   if(race.mode!=='career'||c!==race.player||!Number.isInteger(c.lapsCompleted)||c.lapsCompleted<1||c.lapsCompleted>3)return;
   const rows=c.careerLapRows??=[];if(rows.length!==c.lapsCompleted-1)return;
   const last=c.careerLapTotals??={},now={},row={lap:c.lapsCompleted};
-  for(const [key,field] of Object.entries(lapFields)){now[key]=Math.max(0,c[field]||0);row[key]=Math.max(0,now[key]-(last[key]||0));}
+  for(const [key,field] of Object.entries(race.careerParityV1?{...lapFields,gardenBridge:"careerGardenBridge",gardenSaucer:"careerGardenSaucer"}:lapFields)){now[key]=Math.max(0,c[field]||0);row[key]=Math.max(0,now[key]-(last[key]||0));}
   c.careerLapTotals=now;rows.push(row);
  }
  // The race keeps its own record: the server works out the same one when it replays the commands (07b-career-proof.jsfrag).
@@ -33,7 +33,7 @@
   return keep(race,{mode:'career',finished:true,...(race.careerV2?{careerVersion:2,eventMode:'race'}:{}),laps:c.lapsCompleted,place,racerCount,
    trackIndex:race.trackIndex,trackId:race.trackId,boss:race.careerBoss===true,opponentId:race.cars.find(v=>v!==c)?.profile.id,carId:c.profile.id,respawns:c.shortcutRespawns||0,pickups:race.careerStats?.pickups||0,shortcuts:c.shortcutCompleted||0,boxPasses:c.boxPasses||0,labRack:c.careerLabRack||0,labGlass:c.careerLabGlass||0,clipHits:c.deskClipHits||0,cableHits:c.sofaCableHits||0,coneHits:c.garageConeHits||0,
    ...(race.careerGateV2?{scene:race.careerScene||(race.careerFixedV3?'palco-r4-gate-v3':'palco-r4-gate-v2'),...(race.trackId==='desk-drift'?{deskObstacleHits:c.deskObstacleHits||0}:{})}:race.trackId==='desk-drift'&&race.scene3d==='palco-r4'?{scene:'palco-r4',deskObstacleHits:c.deskObstacleHits||0}:{}),
-   lapRows:(c.careerLapRows||[]).map(r=>({...r})),failed:(c.shortcutFailed||0)+(c.careerBreakfastMisses||0),oilHits:c.oilHits||0,environmentContacts:c.environmentContacts||0,ballHits:c.environmentBallHits||0,turbos:race.careerStats?.turbos||0,oils:race.careerStats?.oils||0,claws:race.careerStats?.claws||0});
+   lapRows:(c.careerLapRows||[]).map(r=>({...r})),failed:(c.shortcutFailed||0)+(c.careerBreakfastMisses||0),oilHits:c.oilHits||0,environmentContacts:c.environmentContacts||0,ballHits:c.environmentBallHits||0,turbos:race.careerStats?.turbos||0,oils:race.careerStats?.oils||0,claws:race.careerStats?.claws||0,...(race.careerParityV1?{shields:race.careerStats.shields||0}:{})});
  }
  function resultActions(mode,nav){
   return {

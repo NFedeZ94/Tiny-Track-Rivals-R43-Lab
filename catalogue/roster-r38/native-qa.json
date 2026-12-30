@@ -1,0 +1,266 @@
+[
+  {
+    "id": "campanella",
+    "source": "site/lab-r22d/assets/future-vehicles/approved/campanella-r2.glb",
+    "sourceSha256": "619a60ff1d708233732bb5ddd6c58e1f621a4f39b3cb3178b223467504b23273",
+    "reducedSha256": "d5fc251302e9d3f7b0cac86e56344246b725c6ba9abd6099f33af93525ffcf70",
+    "binSha256": "a2aab1348bf2ec97fef44bf6fa40bf2b3ae1c9846ffc0cfbaba313962582fdf8",
+    "lengthWidth": [
+      150,
+      106
+    ],
+    "nativeBounds": [
+      [
+        -6144,
+        0,
+        -3199
+      ],
+      [
+        6144,
+        5876,
+        3199
+      ]
+    ],
+    "vertices": 34315,
+    "triangles": 62115,
+    "sourceVertices": 50161,
+    "bytes": 921750,
+    "maxPositionError": 6.1033534244567256e-05,
+    "paint": [
+      [
+        "m_0_bordo_profilo_sole",
+        [
+          255,
+          206,
+          68
+        ]
+      ],
+      [
+        "m_0_ombra_ocra",
+        [
+          217,
+          122,
+          8
+        ]
+      ],
+      [
+        "m_0_sotto_sottoscocca",
+        [
+          158,
+          81,
+          11
+        ]
+      ],
+      [
+        "m_0_vernice_giallo_scuolabus",
+        [
+          255,
+          183,
+          20
+        ]
+      ]
+    ],
+    "shapeQA": [
+      {
+        "az": 0,
+        "el": 0,
+        "iou": 0.9970627927284273
+      },
+      {
+        "az": 90,
+        "el": 0,
+        "iou": 0.9975354665009838
+      },
+      {
+        "az": 180,
+        "el": 0,
+        "iou": 0.9971024847185838
+      },
+      {
+        "az": 270,
+        "el": 0,
+        "iou": 0.9974940976680612
+      },
+      {
+        "az": 45,
+        "el": 30,
+        "iou": 0.9964384961829623
+      },
+      {
+        "az": 135,
+        "el": 30,
+        "iou": 0.9963580140869266
+      },
+      {
+        "az": 225,
+        "el": 50,
+        "iou": 0.9963825642872343
+      },
+      {
+        "az": 315,
+        "el": 50,
+        "iou": 0.9958884438062127
+      }
+    ]
+  },
+  {
+    "id": "cava",
+    "source": "site/lab-r22d/assets/future-vehicles/approved/cava-max-studio-r1.glb",
+    "sourceSha256": "7d6a3d452c3e86834e73a882444666c3bf735ec5f6101ee1a1c104c730fd0fe3",
+    "reducedSha256": "601f6d01cfcb2cd5ee9a0823b0b7ed987588b857ab15576ef2b922f9f5ee4847",
+    "binSha256": "a55a45a57711c9d2b9611c91e40175585ad1f17c8a370c5bdacc52f4e37d1fb3",
+    "lengthWidth": [
+      136,
+      134
+    ],
+    "nativeBounds": [
+      [
+        -5571,
+        0,
+        -4044
+      ],
+      [
+        5571,
+        7180,
+        4044
+      ]
+    ],
+    "vertices": 35962,
+    "triangles": 66728,
+    "sourceVertices": 53310,
+    "bytes": 975780,
+    "maxPositionError": 6.1034820614147556e-05,
+    "paint": [
+      [
+        "m_0_bordo_Luce sugli spigoli",
+        [
+          255,
+          205,
+          66
+        ]
+      ],
+      [
+        "m_0_ombra_Lamiera inferiore",
+        [
+          218,
+          138,
+          13
+        ]
+      ],
+      [
+        "m_0_sotto_Sottoscocca",
+        [
+          175,
+          98,
+          18
+        ]
+      ],
+      [
+        "m_0_vernice_Giallo cava",
+        [
+          255,
+          183,
+          24
+        ]
+      ],
+      [
+        "m_0_vernice_Tappo mozzo",
+        [
+          246,
+          169,
+          9
+        ]
+      ],
+      [
+        "m_4_sotto_Piega",
+        [
+          143,
+          81,
+          12
+        ]
+      ],
+      [
+        "m_5_fondo_Piano di carico",
+        [
+          238,
+          163,
+          41
+        ]
+      ],
+      [
+        "m_6_parete_Sponda interna",
+        [
+          198,
+          126,
+          18
+        ]
+      ],
+      [
+        "m_7_vernice_Visiera",
+        [
+          255,
+          196,
+          37
+        ]
+      ],
+      [
+        "m_8_vernice_Sponda esterna",
+        [
+          244,
+          162,
+          13
+        ]
+      ],
+      [
+        "m_9_bordo_Bordo del cassone",
+        [
+          255,
+          211,
+          87
+        ]
+      ]
+    ],
+    "shapeQA": [
+      {
+        "az": 0,
+        "el": 0,
+        "iou": 0.9991464215364413
+      },
+      {
+        "az": 90,
+        "el": 0,
+        "iou": 0.9950052848645624
+      },
+      {
+        "az": 180,
+        "el": 0,
+        "iou": 0.9991245349091705
+      },
+      {
+        "az": 270,
+        "el": 0,
+        "iou": 0.9948810412003648
+      },
+      {
+        "az": 45,
+        "el": 30,
+        "iou": 0.9976563003026205
+      },
+      {
+        "az": 135,
+        "el": 30,
+        "iou": 0.9972084980237154
+      },
+      {
+        "az": 225,
+        "el": 50,
+        "iou": 0.9966785375972756
+      },
+      {
+        "az": 315,
+        "el": 50,
+        "iou": 0.9980004022859307
+      }
+    ]
+  }
+]

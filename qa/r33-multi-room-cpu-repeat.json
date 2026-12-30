@@ -1,0 +1,354 @@
+{
+  "config": {
+    "rooms": 3,
+    "active": 2,
+    "humanPeers": 4,
+    "simulatedCars": 16,
+    "thirdLobby": 2,
+    "seconds": 60,
+    "tracks": [
+      "bagno-sprint",
+      "lab-finale"
+    ]
+  },
+  "peerStats": {
+    "minSnapshotHz": 29.91580759749597,
+    "minTickHz": 59.998020366151785,
+    "worstP95Gap": 47.268184000000474,
+    "worstP95Rtt": 4.076300000000629,
+    "errors": 0,
+    "disconnections": 0
+  },
+  "host": {
+    "maxCpuMsPerSec": 914.35,
+    "maxEventLoopP95": 19.38,
+    "maxRssMB": 282.67578125,
+    "peakRooms": 2,
+    "peakPlayers": 4,
+    "snapshotMissed": 7,
+    "snapshotDuplicates": 0,
+    "engineErrors": 0,
+    "overloads": 0
+  },
+  "clients": [
+    {
+      "i": 0,
+      "track": "bagno-sprint",
+      "snapshots": 1798,
+      "snapshotHz": 29.965673708946383,
+      "tickHz": 59.99804897317145,
+      "p95Gap": 46.96657699999923,
+      "maxGap": 98.07778800000051,
+      "p95Rtt": 3.61864400000195,
+      "errors": 0,
+      "bytes": 1126164,
+      "closed": false,
+      "gapEvents": []
+    },
+    {
+      "i": 1,
+      "track": "bagno-sprint",
+      "snapshots": 1798,
+      "snapshotHz": 29.965659421338177,
+      "tickHz": 59.998020366151785,
+      "p95Gap": 47.268184000000474,
+      "maxGap": 103.97138300000006,
+      "p95Rtt": 4.020167999995465,
+      "errors": 0,
+      "bytes": 1126164,
+      "closed": false,
+      "gapEvents": []
+    },
+    {
+      "i": 2,
+      "track": "lab-finale",
+      "snapshots": 1795,
+      "snapshotHz": 29.915873535012548,
+      "tickHz": 59.99850221793486,
+      "p95Gap": 38.265167000001384,
+      "maxGap": 90.94788200000039,
+      "p95Rtt": 4.0398369999966235,
+      "errors": 0,
+      "bytes": 2033219,
+      "closed": false,
+      "gapEvents": []
+    },
+    {
+      "i": 3,
+      "track": "lab-finale",
+      "snapshots": 1795,
+      "snapshotHz": 29.91580759749597,
+      "tickHz": 59.99836997535702,
+      "p95Gap": 38.41376699999819,
+      "maxGap": 91.02710999999908,
+      "p95Rtt": 4.076300000000629,
+      "errors": 0,
+      "bytes": 2033219,
+      "closed": false,
+      "gapEvents": []
+    }
+  ],
+  "hostSamples": [
+    {
+      "tick": 770,
+      "loopP95": 15.35,
+      "loopMax": 51.38,
+      "cpuMs": 452.98,
+      "snapshotMissed": 1,
+      "maxGap": 81.69160700000066,
+      "roomSliceMax": 1684.9051229999995
+    },
+    {
+      "tick": 1010,
+      "loopP95": 19.38,
+      "loopMax": 78.84,
+      "cpuMs": 914.35,
+      "snapshotMissed": 3,
+      "maxGap": 98.11859800000093,
+      "roomSliceMax": 1684.9051229999995
+    },
+    {
+      "tick": 1250,
+      "loopP95": 18.61,
+      "loopMax": 32.29,
+      "cpuMs": 705.18,
+      "snapshotMissed": 3,
+      "maxGap": 98.11859800000093,
+      "roomSliceMax": 1684.9051229999995
+    },
+    {
+      "tick": 1490,
+      "loopP95": 19.12,
+      "loopMax": 23.9,
+      "cpuMs": 592.07,
+      "snapshotMissed": 3,
+      "maxGap": 98.11859800000093,
+      "roomSliceMax": 1684.9051229999995
+    },
+    {
+      "tick": 1730,
+      "loopP95": 15.59,
+      "loopMax": 28.26,
+      "cpuMs": 495.73,
+      "snapshotMissed": 3,
+      "maxGap": 98.11859800000093,
+      "roomSliceMax": 1684.9051229999995
+    },
+    {
+      "tick": 1970,
+      "loopP95": 18.4,
+      "loopMax": 58.85,
+      "cpuMs": 478.61,
+      "snapshotMissed": 4,
+      "maxGap": 98.11859800000093,
+      "roomSliceMax": 1684.9051229999995
+    },
+    {
+      "tick": 2210,
+      "loopP95": 17.69,
+      "loopMax": 43.19,
+      "cpuMs": 637.85,
+      "snapshotMissed": 5,
+      "maxGap": 98.11859800000093,
+      "roomSliceMax": 1684.9051229999995
+    },
+    {
+      "tick": 2450,
+      "loopP95": 14.5,
+      "loopMax": 17.94,
+      "cpuMs": 336.13,
+      "snapshotMissed": 5,
+      "maxGap": 98.11859800000093,
+      "roomSliceMax": 1684.9051229999995
+    },
+    {
+      "tick": 2690,
+      "loopP95": 14.39,
+      "loopMax": 17.63,
+      "cpuMs": 292.56,
+      "snapshotMissed": 5,
+      "maxGap": 98.11859800000093,
+      "roomSliceMax": 1684.9051229999995
+    },
+    {
+      "tick": 2930,
+      "loopP95": 16.25,
+      "loopMax": 35.72,
+      "cpuMs": 450.58,
+      "snapshotMissed": 5,
+      "maxGap": 98.11859800000093,
+      "roomSliceMax": 1684.9051229999995
+    },
+    {
+      "tick": 3170,
+      "loopP95": 15.47,
+      "loopMax": 26.57,
+      "cpuMs": 331.99,
+      "snapshotMissed": 5,
+      "maxGap": 98.11859800000093,
+      "roomSliceMax": 1684.9051229999995
+    },
+    {
+      "tick": 3410,
+      "loopP95": 13.43,
+      "loopMax": 33.78,
+      "cpuMs": 272.84,
+      "snapshotMissed": 5,
+      "maxGap": 98.11859800000093,
+      "roomSliceMax": 1684.9051229999995
+    },
+    {
+      "tick": 3650,
+      "loopP95": 15.15,
+      "loopMax": 21.63,
+      "cpuMs": 340.75,
+      "snapshotMissed": 5,
+      "maxGap": 98.11859800000093,
+      "roomSliceMax": 1684.9051229999995
+    },
+    {
+      "tick": 3890,
+      "loopP95": 13.86,
+      "loopMax": 15.79,
+      "cpuMs": 320.55,
+      "snapshotMissed": 5,
+      "maxGap": 98.11859800000093,
+      "roomSliceMax": 1684.9051229999995
+    },
+    {
+      "tick": 4130,
+      "loopP95": 13.36,
+      "loopMax": 16.13,
+      "cpuMs": 338.12,
+      "snapshotMissed": 5,
+      "maxGap": 98.11859800000093,
+      "roomSliceMax": 1684.9051229999995
+    },
+    {
+      "tick": 4370,
+      "loopP95": 13.62,
+      "loopMax": 18.55,
+      "cpuMs": 304.09,
+      "snapshotMissed": 5,
+      "maxGap": 98.11859800000093,
+      "roomSliceMax": 1684.9051229999995
+    },
+    {
+      "tick": 4610,
+      "loopP95": 13.84,
+      "loopMax": 14.2,
+      "cpuMs": 245.85,
+      "snapshotMissed": 5,
+      "maxGap": 98.11859800000093,
+      "roomSliceMax": 1684.9051229999995
+    },
+    {
+      "tick": 4850,
+      "loopP95": 13.54,
+      "loopMax": 13.88,
+      "cpuMs": 241.05,
+      "snapshotMissed": 5,
+      "maxGap": 98.11859800000093,
+      "roomSliceMax": 1684.9051229999995
+    },
+    {
+      "tick": 5090,
+      "loopP95": 13.67,
+      "loopMax": 14.43,
+      "cpuMs": 464.59,
+      "snapshotMissed": 5,
+      "maxGap": 98.11859800000093,
+      "roomSliceMax": 1684.9051229999995
+    },
+    {
+      "tick": 5330,
+      "loopP95": 14.45,
+      "loopMax": 16.77,
+      "cpuMs": 314.72,
+      "snapshotMissed": 5,
+      "maxGap": 98.11859800000093,
+      "roomSliceMax": 1684.9051229999995
+    },
+    {
+      "tick": 5570,
+      "loopP95": 14.84,
+      "loopMax": 24.02,
+      "cpuMs": 361.96,
+      "snapshotMissed": 5,
+      "maxGap": 98.11859800000093,
+      "roomSliceMax": 1684.9051229999995
+    },
+    {
+      "tick": 5810,
+      "loopP95": 13.8,
+      "loopMax": 15.56,
+      "cpuMs": 248.21,
+      "snapshotMissed": 5,
+      "maxGap": 98.11859800000093,
+      "roomSliceMax": 1684.9051229999995
+    },
+    {
+      "tick": 6050,
+      "loopP95": 14.13,
+      "loopMax": 18.78,
+      "cpuMs": 247.42,
+      "snapshotMissed": 5,
+      "maxGap": 98.11859800000093,
+      "roomSliceMax": 1684.9051229999995
+    },
+    {
+      "tick": 6290,
+      "loopP95": 14.43,
+      "loopMax": 20.25,
+      "cpuMs": 268.75,
+      "snapshotMissed": 5,
+      "maxGap": 98.11859800000093,
+      "roomSliceMax": 1684.9051229999995
+    },
+    {
+      "tick": 6530,
+      "loopP95": 13.4,
+      "loopMax": 14.46,
+      "cpuMs": 219.92,
+      "snapshotMissed": 6,
+      "maxGap": 98.11859800000093,
+      "roomSliceMax": 1684.9051229999995
+    },
+    {
+      "tick": 6772,
+      "loopP95": 16.79,
+      "loopMax": 21.43,
+      "cpuMs": 366.85,
+      "snapshotMissed": 6,
+      "maxGap": 98.11859800000093,
+      "roomSliceMax": 1684.9051229999995
+    },
+    {
+      "tick": 7012,
+      "loopP95": 14.47,
+      "loopMax": 20.56,
+      "cpuMs": 486.07,
+      "snapshotMissed": 7,
+      "maxGap": 98.11859800000093,
+      "roomSliceMax": 1684.9051229999995
+    },
+    {
+      "tick": 7252,
+      "loopP95": 13.74,
+      "loopMax": 19.48,
+      "cpuMs": 277.91,
+      "snapshotMissed": 7,
+      "maxGap": 98.11859800000093,
+      "roomSliceMax": 1684.9051229999995
+    },
+    {
+      "tick": 7492,
+      "loopP95": 12.98,
+      "loopMax": 14.18,
+      "cpuMs": 273.72,
+      "snapshotMissed": 7,
+      "maxGap": 98.11859800000093,
+      "roomSliceMax": 1684.9051229999995
+    }
+  ]
+}

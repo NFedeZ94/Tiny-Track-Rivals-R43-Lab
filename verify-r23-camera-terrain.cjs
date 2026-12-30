@@ -22,5 +22,5 @@ test('Support correction is bounded, ignores hop & airborne chassis, preserves e
  const supported=f.step({appoggiata:true,rh:3});A(supported[1]>t&&supported[1]-t<=8/60+1e-8);
  f.ctx.pe.elimVista={};A.deepEqual(f.step({aTerra:true,rh:3}),base);f.ctx.pe.elimVista=null;
  A.deepEqual(f.step({rh:-3,r16Fall:{kind:'bridge',p:1}}),base);
- A(src.includes('if(ce>0){let Pt=Ye.angolo'));A(src.includes('if(pe.elimVista&&ce<=0)'));A(src.includes('Oe.r23SupportY=0,Oe.r18FallCamera=0'));
+ A(src.includes('if(ce>0){let Pt=Ye.angolo'));A(src.includes('if(pe.elimVista&&(pe.elimVista.nativeCamera||ce<=0))'));A(src.includes('Oe.r23SupportY=0,Oe.r18FallCamera=0'));
 });

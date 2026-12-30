@@ -21,7 +21,7 @@ test('Real SQLite: daily/weekly rewards, duplicate points, replay, buy idempoten
  const q=(s,...p)=>db.prepare(s).get(...p),run=(s,...p)=>db.prepare(s).run(...p),all=(s,...p)=>db.prepare(s).all(...p),tx=f=>{db.exec('BEGIN');try{const r=f();db.exec('COMMIT');return r;}catch(e){db.exec('ROLLBACK');throw e;}};
  const at=Date.UTC(2026,11,29);const api=R.install({db,q,run,all,tx,clock:()=>at,requireAuth:t=>{assert.equal(t,'t');return'p';}});
  for(let i=0;i<18;i++)tx(()=>api.raceInside('race',[{id:'p',rank:1,completed:true,clean:true}],at));
- let status=api.status('t');assert.equal(status.chests,4);assert.equal(status.counts.standard,2);assert.equal(status.counts.rare,1);assert.equal(status.counts.elite,1);
+ let status=api.status('t');assert.equal(status.exchange.balance,18*25);assert.equal(status.chests,4);assert.equal(status.counts.standard,2);assert.equal(status.counts.rare,1);assert.equal(status.counts.elite,1);
  for(const x of active)run('INSERT INTO rewards VALUES(?,?)','p',x.id);
  for(const tier of ['common','rare','epic','legendary']){
   const source='qa:'+tier;
@@ -29,6 +29,7 @@ test('Real SQLite: daily/weekly rewards, duplicate points, replay, buy idempoten
   const old=api.status('t').exchange.balance,one=api.open('t',{source}),two=api.open('t',{source});assert.equal(one.pointsEarned,R.POINTS[tier]);assert.equal(one.alreadyOwned,true);assert.equal(two.skin,one.skin);assert.equal(two.duplicate,true);assert.equal(api.status('t').exchange.balance,old+R.POINTS[tier]);
  }
  let old=api.status('t').exchange.balance;const req={tier:'standard',requestId:'a'.repeat(32)},a=api.buy('t',req),b=api.buy('t',req);assert(a.ok&&b.ok&&b.replayed);assert.equal(api.status('t').exchange.balance,old-100);
- const fails=api.buy('t',{tier:'elite',requestId:'b'.repeat(32)});assert.equal(fails.ok,false);assert.equal(api.status('t').exchange.balance,old-100);db.close();
+ const elite=api.buy('t',{tier:'elite',requestId:'b'.repeat(32)});assert( elite.ok);old-=500;
+ const fails=api.buy('t',{tier:'elite',requestId:'c'.repeat(32)});assert.equal(fails.ok,false);assert.equal(api.status('t').exchange.balance,old-100);db.close();
 });
 test('Native trail exposes max 8 active planes and preloads before race, default turbo path retained',()=>{const s=fs.readFileSync('./site/assets/palco3d/palco3d.js','utf8');assert(s.includes('index>=8'));assert(s.includes('art.peek(effect.id+"-loop.webp")'));assert(s.includes('else if(A.turbo>0&&he<8)'));assert(s.includes('liberaReward:releaseRewardPlanes'));assert(s.includes('rewardSmokeColor'));for(const d of ['./site/js','./site/lab-r22d/js'])assert(fs.readFileSync(d+'/55-r37-livery.js','utf8').includes('await Promise.all([...trails]'));});

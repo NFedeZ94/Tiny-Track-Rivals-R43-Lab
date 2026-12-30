@@ -25,7 +25,7 @@ function engine(){
   const text=n=>{let t=quicker(path.basename(n),read(n));if(n!=='js/06-game-legacy.js')return t;
     t=once(t,'function ttrPalcoAttach(r,mode){if(!ttrAuthoredUsable(mode))return;','function ttrPalcoAttach(r,mode){r.regole3d=window.TTRRegole3D.crea(r,props);if(r.regole3d)milkCerealSpills.length=0;return;');
     t=t.replace(/const ttrAuthoredUsable=mode=>.*;/,m=>m.replace('&&ttrPalcoPreparedTrack===selectedTrackId',''));const i=t.lastIndexOf('})();');
-    return t.slice(0,i)+"window.__race={get race(){return race;},props,update,make(track,mode,cfg,car){selectedCar=car;selectedTrackId=track;const k=mode==='elimination'?'elimination':'race';TTRModeConfigs[k]={...TTRModeDefaults[k],racers:String(cfg.n),difficulty:String(cfg.diff)};initRaceR39Base(mode,null,true);return race;}};\n"+t.slice(i);};
+    return t.slice(0,i)+"window.__race={get race(){return race;},props,update,followElimination(){sw=926;sh=428;renderDelta=1/60;return raceCamera()},make(track,mode,cfg,car){selectedCar=car;selectedTrackId=track;const k=mode==='elimination'?'elimination':'race';TTRModeConfigs[k]={...TTRModeDefaults[k],racers:String(cfg.n),difficulty:String(cfg.diff)};initRaceR39Base(mode,null,true);return race;}};\n"+t.slice(i);};
   const names='const '+['Math','Number','Object','Array','Map','Set','WeakMap','JSON','performance'].map(n=>n+'=globalThis.'+n).join()+';';
   return scripts=[new vm.Script(text(all[0]),{filename:all[0]}),new vm.Script(names),new vm.Script(CAMERA),...all.slice(1,end+1).map(n=>new vm.Script(text(n),{filename:n}))];
 }
@@ -38,7 +38,7 @@ function localRace({track='bagno-sprint',mode='race',n=8,diff=1.13,car=0,seed=1}
   const drive=(c=race.player,ahead=80)=>{const u=page.TTRPilota3D.guida(c,race,{steer:0,gas:true});if(u)return {steer:u.steer,gas:u.gas,brake:!!u.pedal};
     const D={'market-rush':page.TTRMarketTrack,'sofa-loop':page.TTRSofaTrack}[track]||page.TTRBathTrack,p=c.routeStableP??c.p,m=c.onBridge?D.shortcutPoint(Math.min(1,D.shortcutNearest(c).t+.09)):D.point((p+ahead/D.length)%1),e=Math.atan2(m.y-c.y,m.x-c.x)-c.a;
     return {steer:Math.max(-1,Math.min(1,Math.atan2(Math.sin(e),Math.cos(e))*2.6)),gas:true,brake:false};};
-  return {page,race,props:g.props,drive,step(k=1,input=null){for(let i=0;i<k&&!race.finished;i++){race.r39={input:input||drive()};g.update(1/60,false);}return race;}};
+  return {page,race,props:g.props,drive,step(k=1,input=null){for(let i=0;i<k&&!race.finished;i++){race.r39={input:input||drive()};g.update(1/60,false);if(race.mode==='elimination')g.followElimination();}return race;}};
 }
 // The kerb file of the race (site/js/70a-cordoli-bagno.js) is written by the scene: `node test-fixtures/bagno-r29.cjs --write` after moving anything.
 function kerbFile(w=world()){

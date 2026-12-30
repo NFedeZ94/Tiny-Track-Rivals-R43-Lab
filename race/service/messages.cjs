@@ -45,6 +45,7 @@ module.exports = function createMessages(serviceContext) {
         p.sharedOverview=d.sharedOverview===1?1:0;
         p.clawCharges = serviceContext.palco.askedClawCharges?.(d) ?? 0;
         p.palco3d = serviceContext.palco.asked(d);
+        p.elimCamera50V1=serviceContext.palco.askedElimCamera50?.(d)??0;
         p.palco3dGarage=serviceContext.palco.askedGarage?.(d)??0;
         p.palco3dExtraElimR18=serviceContext.palco.askedExtraElimR18?.(d)??0;
         p.palco3dExtraR11=serviceContext.palco.askedExtraR11?.(d)??0;

@@ -61,7 +61,7 @@ function awardEliminationPoint(winner){const race=getRace();const I18N=getI18N()
 // RC33: the track-local verifier already validates approach, branch motion and merge.
 // A legal shortcut maps fewer physical metres to a longer canonical race arc.
 // Do not re-project that arc onto a nearby road. Historical certified proofs retain their rule.
-function shortcutCameraV1(){const r=getRace();return !r.proof&&!r.certifiedCareer&&!r.careerV2;}
+function shortcutCameraV1(){const r=getRace();return r.elimNativeCameraV1||!r.proof&&!r.certifiedCareer&&!r.careerV2;}
 function creditVerifiedShortcut(c,near,prev){
  if(!shortcutCameraV1())return false;
  const garden=c.gardenBranch&&window.TTRGardenTrack?.shortcuts.find(b=>b.id===c.gardenBranch),active=c.seasonBranch||c.sofaBranch||garden,prior=c.elimSeasonCredit,completed=c.shortcutCompleted||0,recoveries=c.shortcutRespawns||0;

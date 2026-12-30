@@ -225,7 +225,8 @@ module.exports = function createRankedEvents(serviceContext) {
                   type: 'ranked_result',
                   match,
                   rating: own.rating,
-                  delta: own.delta
+                  delta: own.delta,
+                  psEarned: Number.isSafeInteger(own.psEarned) ? own.psEarned : 0
                 });
               else
                 (0, serviceContext.send)(p, {

@@ -51,5 +51,5 @@ test('tyres hold as little in the prediction as on the server: frost and wet flo
 });
 test('both pages know the new circuit; nobody asks for the old one any more',()=>{
   for(const f of ['index.html','lab-r22d/index.html','lab-r22d/extra-lab.html']){const h=read(f);for(const n of ['70a-cordoli-market','70f-market-3d'])assert.match(h,new RegExp(n+'\\.js\\?v=rc35-r33-market-v1'),f+' '+n);assert.ok(h.indexOf('70f-market-3d')<h.indexOf('70-regole-3d'),f);assert.ok(h.indexOf('28-market-rush')<h.indexOf('70f-market-3d'),f);}
-  assert.match(page,/palco3d\/palco3d\.js\?v=rc35-r34-sofa-v1'/);assert.match(read('index.html'),/<meta name="ttr-palco3d" content="rc35-r34-sofa-v1">/);assert.deepEqual([...E.EXTRA_TRACKS].includes(track),false);assert.ok(E.TRACKS.includes(track));
+  assert.match(page,/palco3d\/palco3d\.js\?v=r38-recovery'/);assert.match(read('index.html'),/<meta name="ttr-palco3d" content="r38-recovery">/);assert.deepEqual([...E.EXTRA_TRACKS].includes(track),false);assert.ok(E.TRACKS.includes(track));
 });

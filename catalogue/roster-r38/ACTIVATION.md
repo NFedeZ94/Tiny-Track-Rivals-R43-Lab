@@ -1,0 +1,3 @@
+# R38 roster staging only
+The two appended IDs never replace numeric 4/9. An active selection pool may contain 20, but authoritative indices remain at least 22. Aero and Roccia persist as historical-only for saves and replays. Use an opt-in laboratory candidate first with temporary profiles and networking disabled. 
+Before release, version the client/server wire protocol and reject incompatible peers; migrate ownership by stable IDs and never reset existing data. The same shared physics profile must feed all modes. Activate lazy per-vehicle loading rather than full-catalogue pre-decode. The original source GLBs are unchanged. Existing archived manifest bytes must remain intact.

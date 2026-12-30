@@ -2,7 +2,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),A=require('node:assert/strict'),test=require('node:test');
 const src=fs.readFileSync('site/assets/palco3d/palco3d.js','utf8');
 test('3D elimination camera matches shared native camera angle and same ground rectangle at every aspect ratio/viewport',()=>{
- const start=src.indexOf('if(pe.elimVista&&ce<=0){'),end=src.indexOf('let Ht=s.nebbia;',start);
+ const start=src.indexOf('if(pe.elimVista&&(pe.elimVista.nativeCamera||ce<=0)){'),end=src.indexOf('let Ht=s.nebbia;',start);
  A.ok(start>0&&end>start);
  let pos,look,updates=0;
  const ctx=vm.createContext({Math,ce:0,A:{gradi:50},P:{},elimCam:{position:{set(...p){pos=p}},lookAt(...p){look=p},updateProjectionMatrix(){updates++}}});
@@ -22,5 +22,5 @@ test('3D elimination camera matches shared native camera angle and same ground r
  for(const n of ['market','sofa'])A.equal((fs.readFileSync('site/assets/palco3d/'+n+'.js','utf8').match(/telecamera: \{ gradi: 50, distanza: 23, campo: 28\.300286203955547 \}/g)||[]).length,1);
  A.equal((fs.readFileSync('site/assets/palco3d/bagno.js','utf8').match(/telecamera: \{ gradi: 50, distanza: 23, campo: 28\.300286203955547,/g)||[]).length,1);
  A.ok(src.includes('const TTR_NATIVE_RACE_ELEVATION=50;'));
- A.ok(src.includes('pe.elimVista&&pe.pano<=0?elimCam:g'),'ordinary/panorama camera untouched');
+ A.ok(src.includes('pe.elimVista&&(pe.elimVista.nativeCamera||pe.pano<=0)?elimCam:g'),'ordinary/panorama camera untouched');
 });

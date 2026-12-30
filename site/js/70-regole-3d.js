@@ -350,7 +350,7 @@ const segna = (c, o, race) => {
  * Apply only a bounded inward rotation after actual curb contact and stagnation.
  * No position/speed boost, no deleted collider, no recovery/checkpoint changes.
  * Preserve certified career/trial, cups and legacy online physics byte-for-byte. */
-const curbEscapeEnabled = r => !!(r.curbEscapeV1===true && r.fixedCurbsV1 && r.drivingV2 && r.roadReturnV1 && !r.careerV2 && !r.careerScene && !r.proof && !r.tutorial && !r.r28?.cup && ['race','elimination','online'].includes(r.mode));
+const curbEscapeEnabled = r => !!(r.curbEscapeV1===true && r.fixedCurbsV1 && r.drivingV2 && r.roadReturnV1 && (r.careerParityV1||!r.careerV2 && !r.careerScene && !r.proof) && !r.tutorial && !r.r28?.cup && ['race','elimination','online','career'].includes(r.mode));
 function pilotCordoli(c,race,collide,SND){
   const R=race.regole3d,before=R.conti.strusciate,events=R.colpi.length;
   collide(c,race);
@@ -496,7 +496,7 @@ function roadReturn(c, dt, distance, limit) {
   const returning=a.turn&&a.elapsed-a.lastGain<=.6;
   return a.elapsed>=3&&(!returning||a.elapsed>=6);
 }
-const ordinaryReturn = race => !!race?.regole3d && (!race.garagePilot || race.chatTracksV1) && !race.gardenPilot && !race.extraPilot && race.roadReturnV1===true && !race.tutorial && !race.proof && !race.certifiedCareer && !race.careerV2 && !race.r28?.cup;
+const ordinaryReturn = race => !!race?.regole3d && (!race.garagePilot || race.chatTracksV1) && !race.gardenPilot && !race.extraPilot && race.roadReturnV1===true && !race.tutorial && (race.careerParityV1||!race.proof && !race.certifiedCareer && !race.careerV2) && !race.r28?.cup;
 /* Fuori pista: tre secondi per rientrare, uno solo se si è lontani. Il taglio vero e proprio lo giudica il gioco, come sempre. */
 function fuori(c, near, dt, race) {
   if(race.garagePilot||race.gardenPilot||race.extraPilot)return false; // original circuit bridge and road audit decide recovery

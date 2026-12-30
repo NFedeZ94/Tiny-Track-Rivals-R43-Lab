@@ -29,8 +29,11 @@ const EDITS={
  '09d-race-collision-logic.js':[["if(race.mode==='online')return;","if(race.mode==='online'||race.r40Network)return;"],
   ["if(race.mode==='online'){\n  const t=race.onlineContacts", "if(race.mode==='online'||race.r40Network){\n  const t=race.onlineContacts"]],
  [CORE]:[
+  ['const zoom=kept?raceZoom(screen.w,screen.h):scale||.65;','const zoom=race?.elimNativeCameraV1?screen.h/(2*23*45*Math.tan(28.300286203955547*Math.PI/360)):kept?raceZoom(screen.w,screen.h):scale||.65;'],
+  ['const yScale=window.TTRCameraLab?.factor||1,halfW=screen.w','const yScale=race?.elimNativeCameraV1?Math.sin(50*Math.PI/180):(window.TTRCameraLab?.factor||1),halfW=screen.w'],
+  ['const followShortcut=!race.proof&&!race.certifiedCareer&&!race.careerV2;','const followShortcut=race.elimNativeCameraV1||!race.proof&&!race.certifiedCareer&&!race.careerV2;'],
   ['getRace:()=>race,getOnlineSession:()=>onlineSession,circleRotatedRect,pickupType,K,SND','getRace:()=>race,getOnlineSession:()=>onlineSession,circleRotatedRect,pickupType,K,SND,getRanking:()=>race?.elim?ttrEliminationMode.eliminationRanking():null'],
-  [' if(scene3D){'," if(onlineSession?.r40Elimination){race.mode='elimination';race.r40Network=true;}\n if(scene3D){"],
+  [' if(scene3D){'," if(onlineSession?.r40Elimination){race.mode='elimination';race.r40Network=true;race.elimNativeCameraV1=onlineSession.elimCamera50V1===true;}\n if(scene3D){"],
   ["if(mode==='elimination')race.elim=window.TTRModeElimination.initialState(num,careerV2?.goal||TTRModeConfigs.elimination.elimGoal,ELIM_RULES_TEST.defaultGoal);",
    "if(race.r40Network)race.elim=window.TTRModeElimination.initialState(num,3,3);else if(mode==='elimination')race.elim=window.TTRModeElimination.initialState(num,careerV2?.goal||TTRModeConfigs.elimination.elimGoal,ELIM_RULES_TEST.defaultGoal);"],
   ["if(mode==='elimination'){\n   const placement=eliminationChooseGrid(0,num,true);\n   const slots=careerV2?.boss?[0,1]:window.TTRRaceGrid.startingSlots(num);\n   race.cars.forEach((c,i)=>{const slot=slots[i];",
@@ -60,16 +63,16 @@ let palcoLog=[],palcoSeq=0,palcoTwang=0;
 const palcoRound=(v,k=100)=>Math.round(v*k)/k;
 // The same fixed authoritative view as online 2D elimination. Only the server may decide who left the view.
 function palcoEliminationGridCamera(){
- sw=${VIEW.w};sh=${VIEW.h};scale=raceZoom(sw,sh);const v=eliminationViewBounds();
+ sw=${VIEW.w};sh=${VIEW.h};scale=race.elimNativeCameraV1?sh/(2*23*45*Math.tan(28.300286203955547*Math.PI/360)):raceZoom(sw,sh);const v=eliminationViewBounds();
  camX=v.halfW>=WORLD_W/2?WORLD_W/2:clamp(camX,v.halfW,WORLD_W-v.halfW);
  camY=v.halfH>=WORLD_H/2?WORLD_H/2:clamp(camY,v.halfH,WORLD_H-v.halfH);
 }
 function palcoEliminationCamera(dt){
- sw=${VIEW.w};sh=${VIEW.h};scale=raceZoom(sw,sh);const leader=eliminationCameraLeader(),at=isBox()&&BR.cameraPose(leader)||leader,v=eliminationViewBounds(),gap=Math.hypot(at.x-camX,at.y-camY),follow=1-Math.exp(-dt*Math.min(15,9+gap/110));
+ sw=${VIEW.w};sh=${VIEW.h};scale=race.elimNativeCameraV1?sh/(2*23*45*Math.tan(28.300286203955547*Math.PI/360)):raceZoom(sw,sh);const leader=eliminationCameraLeader(),at=isBox()&&BR.cameraPose(leader)||leader,v=eliminationViewBounds(),gap=Math.hypot(at.x-camX,at.y-camY),follow=1-Math.exp(-dt*Math.min(15,9+gap/110));
  camX=v.halfW>=WORLD_W/2?WORLD_W/2:clamp(camX+(at.x-camX)*follow,v.halfW,WORLD_W-v.halfW);
  camY=v.halfH>=WORLD_H/2?WORLD_H/2:clamp(camY+(at.y-camY)*follow,v.halfH,WORLD_H-v.halfH);
 }
-function palcoEliminationState(){const e=race.elim,v=eliminationViewBounds();return {round:e.round,goal:e.goal,points:e.points.slice(),order:e.lastRoundOrder.slice(),phase:e.state,winner:e.winner,active:eliminationActive().map(c=>c.id),leader:elimCameraId??race.player.id,camera:{x:v.x,y:v.y,halfW:v.halfW,halfH:v.halfH}};}
+function palcoEliminationState(){const e=race.elim,v=eliminationViewBounds();return {round:e.round,goal:e.goal,points:e.points.slice(),order:e.lastRoundOrder.slice(),phase:e.state,winner:e.winner,active:eliminationActive().map(c=>c.id),leader:elimCameraId??race.player.id,camera:{x:v.x,y:v.y,halfW:v.halfW,halfH:v.halfH,...(race.elimNativeCameraV1?{nativeCamera:true,yScale:v.yScale}:{})}};}
 
 // Kerbs hit in the last seconds, numbered: two states in a row may tell the same hit, the phone counts it once.
 function palcoState(){
@@ -113,7 +116,7 @@ window.__TTRServer=Object.freeze({
   if(config.trial||config.career)throw Error('Certified races require the established scene');
   if(config.event?.forcedCar!=null&&(!Number.isInteger(config.event.forcedCar)||config.members.some(m=>m.car!==config.event.forcedCar)))throw Error('Invalid event forced car');
   onlineSession={host:true,started:true,trackId:config.track,slot:config.members[0].slot,capacity:config.capacity,members:Array(config.capacity).fill(null),
-   allLoaded:false,r40Elimination:config.elimination===true,r35Event:config.event||null,deskPowerV1:config.deskPowerV1===true,clawSurfaceV1:config.clawSurfaceV1===true,drivingV2:config.drivingV2===true,fixedCurbsV1:config.fixedCurbsV1===true,powerBalanceV1:config.powerBalanceV1===true&&!config.event,turboSpintaV1:config.turboSpintaV1===true&&!config.event&&!config.career&&!config.ranked,clawRangeV2:config.clawRangeV2===true,clawPassV1:config.clawPassV1===true,clawPassV2:config.clawPassV1===true&&config.clawPassV2===true,breakfastPickupsV1:config.breakfastPickupsV1===true&&!config.career&&!config.event&&!config.ranked,multiPickupV1:config.multiPickupV1===true,shieldV1:config.shieldV1===true,rankPickupV1:config.rankPickupV1===true&&!config.career&&!config.event&&!config.ranked,clawChargesV1:config.clawChargesV1===true,roadReturnV1:config.roadReturnV1===true};
+   allLoaded:false,elimCamera50V1:config.elimCamera50V1===true,r40Elimination:config.elimination===true,r35Event:config.event||null,deskPowerV1:config.deskPowerV1===true,clawSurfaceV1:config.clawSurfaceV1===true,drivingV2:config.drivingV2===true,fixedCurbsV1:config.fixedCurbsV1===true,powerBalanceV1:config.powerBalanceV1===true&&!config.event,turboSpintaV1:config.turboSpintaV1===true&&!config.event&&!config.career&&!config.ranked,clawRangeV2:config.clawRangeV2===true,clawPassV1:config.clawPassV1===true,clawPassV2:config.clawPassV1===true&&config.clawPassV2===true,breakfastPickupsV1:config.breakfastPickupsV1===true&&!config.career&&!config.event&&!config.ranked,multiPickupV1:config.multiPickupV1===true,shieldV1:config.shieldV1===true,rankPickupV1:config.rankPickupV1===true&&!config.career&&!config.event&&!config.ranked,clawChargesV1:config.clawChargesV1===true,roadReturnV1:config.roadReturnV1===true};
   for(const m of config.members)onlineSession.members[m.slot]=m;
   onlineSession.r16Reserved=onlineSession.members.slice();onlineSession.grid=onlineSession.members.slice();onlineSession.gridSlots=config.gridSlots;
   // The page is born on Colazione Turbo and would take it for ready: here nobody has put its objects on the table yet (knife, ramp).

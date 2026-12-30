@@ -50,6 +50,7 @@ function step(r,SND){const cfg=compile(r.trackId),p=r.extraPilot;let lead=Math.m
 // scenes in merely because a browser is running newer scripts.
 function r22Enabled(r){
  if(r.r22CurbsV1!==true||r.fixedCurbsV1!==true||r.tutorial||r.r28?.cup)return false;
+ if(r.careerParityV1===true)return true;
  const scene=s=>s==='palco-r22-low-curbs-v1'||s==='palco-r23-polish-v1'||s==='palco-r24-curb-spacing-v1';
  if((r.mode==='career'||r.mode==='elimination'&&r.careerV2)&&scene(r.careerScene))return true;
  if(r.mode==='trial'&&scene(r.trialScene))return true;
@@ -58,7 +59,7 @@ function r22Enabled(r){
 function r24SpacingEnabled(r){
  if(r.r24CurbSpacingV1!==true||r.r23CurbPoseV1!==true||!r22Enabled(r))return false;
  const scene=r.careerScene||r.trialScene;
- return !scene||scene==='palco-r24-curb-spacing-v1';
+ return r.careerParityV1||!scene||scene==='palco-r24-curb-spacing-v1';
 }
 function collide(c,r){if(c.done||c.eliminated||c.tableFalling>0||c.respawnGrace>0)return;const cfg=compile(r.trackId),p=r.extraPilot;
  if(r22Enabled(r)){
@@ -72,7 +73,7 @@ function collide(c,r){if(c.done||c.eliminated||c.tableFalling>0||c.respawnGrace>
    if(spacing&&cfg.spacingRemoved.has(o)||!K.circleRotatedRect(o,c,o.r))continue;
    touch=true;const force=Math.abs(vx*Math.sin(o.a)-vy*Math.cos(o.a));if(!hit||force>impact){impact=force;hit=o;}
   }
-  if(r.r23CurbPoseV1===true&&(!r.careerScene&&!r.trialScene||[r.careerScene,r.trialScene].includes('palco-r23-polish-v1')||[r.careerScene,r.trialScene].includes('palco-r24-curb-spacing-v1'))){
+  if(r.r23CurbPoseV1===true&&(r.careerParityV1||!r.careerScene&&!r.trialScene||[r.careerScene,r.trialScene].includes('palco-r23-polish-v1')||[r.careerScene,r.trialScene].includes('palco-r24-curb-spacing-v1'))){
    // Same event and visual suspension impulse as Colazione/Box/Desk. Never
    // put the chassis into airborne physics just because a low kerb is touched.
    if(hit&&!c.r22CurbTouch&&!(c.jump>0)){

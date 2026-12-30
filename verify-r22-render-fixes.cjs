@@ -38,5 +38,5 @@ test('all 12 configured native tracks and 2 exact Chat replacements preserve sna
  assert.ok(proof.hose.tris>100&&proof.hose.tris<3000);console.log(JSON.stringify({tracks:proof.results.map(v=>v.id),hose:proof.hose,paint:proof.paint}));
 });
 test('native marker uses one fixed mint color independent of circuit; approved size and closed stroke remain',()=>{
- const s=fs.readFileSync('site/assets/palco3d/palco3d.js','utf8');assert.ok(s.includes('new _e("#62f5d2").multiplyScalar(1.5)'));assert.ok(!s.includes('new _e(s.freccia||'));assert.ok(s.includes('E.scale.setScalar(1.15)'));assert.ok(s.includes('markerProjection(pe.elimVista&&pe.pano<=0?elimCam:g)'));
+ const s=fs.readFileSync('site/assets/palco3d/palco3d.js','utf8');assert.ok(s.includes('new _e("#62f5d2").multiplyScalar(1.5)'));assert.ok(!s.includes('new _e(s.freccia||'));assert.ok(s.includes('E.scale.setScalar(1.15)'));assert.ok(s.includes('markerProjection(pe.elimVista&&(pe.elimVista.nativeCamera||pe.pano<=0)?elimCam:g)'));
 });

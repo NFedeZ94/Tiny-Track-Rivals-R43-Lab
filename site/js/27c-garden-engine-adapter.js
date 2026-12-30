@@ -61,7 +61,7 @@ function environment(c,old,dt,race,recover,SND){let p=G.mod(c.routeStableP??c.p,
   let advance=0;if(legal){if(Math.abs(delta)<=allowance)advance=delta;else if(moved>.05)advance=Math.sign(delta)*Math.min(Math.abs(delta),allowance);}
   const committed=clamp(prior+advance,0,1),lag=Math.abs(q.p-committed)*b.length;
   c.gardenBranchCredit=Math.max(0,credit-Math.abs(advance)*b.length);
-  if((q.p>=.94&&q.distance<=b.half+15&&exitOk&&committed>=.92)||(prior>.85&&q.distance>b.half+8&&exitOk&&Math.abs(R.diff(exitNear.p,p))<.035)){const id=b.id;c.onBridge=false;c.gardenBranch=null;c.gardenAim=null;c.gardenRoute=null;c.gardenBranchSample=null;c.gardenBranchCredit=0;c.gardenFall=0;c.offtrack=false;c.routePinch=null;c.routeStableP=exitNear.p;c.routeResolvedNear={...exitNear,p:exitNear.p,shortcut:false};c.shortcutCompleted=(c.shortcutCompleted||0)+1;log(race,c,'exit',id);finishHandoff(c,race,exitNear.p);if(c===race.player)SND.sfx('landing');return true;}
+  if((q.p>=.94&&q.distance<=b.half+15&&exitOk&&committed>=.92)||(prior>.85&&q.distance>b.half+8&&exitOk&&Math.abs(R.diff(exitNear.p,p))<.035)){const id=b.id;c.onBridge=false;c.gardenBranch=null;c.gardenAim=null;c.gardenRoute=null;c.gardenBranchSample=null;c.gardenBranchCredit=0;c.gardenFall=0;c.offtrack=false;c.routePinch=null;c.routeStableP=exitNear.p;c.routeResolvedNear={...exitNear,p:exitNear.p,shortcut:false};c.shortcutCompleted=(c.shortcutCompleted||0)+1;if(race.careerParityV1){const k=id==='upper-bridge'?'careerGardenBridge':'careerGardenSaucer';c[k]=(c[k]||0)+1;}log(race,c,'exit',id);finishHandoff(c,race,exitNear.p);if(c===race.player)SND.sfx('landing');return true;}
   // R22E-E: a low exit ramp can merge laterally into the same valid road.
   // Use previously credited deck progress and continuous local road motion,
   // never the untrusted nearest-deck projection alone. A latched fall is
@@ -191,7 +191,7 @@ function environment(c,old,dt,race,recover,SND){let p=G.mod(c.routeStableP??c.p,
   let advance=0;if(legal){if(Math.abs(delta)<=allowance)advance=delta;else if(moved>.05)advance=Math.sign(delta)*Math.min(Math.abs(delta),allowance);}
   const committed=clamp(prior+advance,0,1),lag=Math.abs(q.p-committed)*b.length;
   c.gardenBranchCredit=Math.max(0,credit-Math.abs(advance)*b.length);
-  if((q.p>=.94&&q.distance<=b.half+15&&exitOk&&committed>=.92)||(prior>.85&&q.distance>b.half+8&&exitOk&&Math.abs(R.diff(exitNear.p,p))<.035)){const id=b.id;c.onBridge=false;c.gardenBranch=null;c.gardenAim=null;c.gardenRoute=null;c.gardenBranchSample=null;c.gardenBranchCredit=0;c.gardenFall=0;c.offtrack=false;c.routePinch=null;c.routeStableP=exitNear.p;c.routeResolvedNear={...exitNear,p:exitNear.p,shortcut:false};c.shortcutCompleted=(c.shortcutCompleted||0)+1;log(race,c,'exit',id);finishHandoff(c,race,exitNear.p);if(c===race.player)SND.sfx('landing');return true;}
+  if((q.p>=.94&&q.distance<=b.half+15&&exitOk&&committed>=.92)||(prior>.85&&q.distance>b.half+8&&exitOk&&Math.abs(R.diff(exitNear.p,p))<.035)){const id=b.id;c.onBridge=false;c.gardenBranch=null;c.gardenAim=null;c.gardenRoute=null;c.gardenBranchSample=null;c.gardenBranchCredit=0;c.gardenFall=0;c.offtrack=false;c.routePinch=null;c.routeStableP=exitNear.p;c.routeResolvedNear={...exitNear,p:exitNear.p,shortcut:false};c.shortcutCompleted=(c.shortcutCompleted||0)+1;if(race.careerParityV1){const k=id==='upper-bridge'?'careerGardenBridge':'careerGardenSaucer';c[k]=(c[k]||0)+1;}log(race,c,'exit',id);finishHandoff(c,race,exitNear.p);if(c===race.player)SND.sfx('landing');return true;}
   // R22E-E: a low exit ramp can merge laterally into the same valid road.
   // Use previously credited deck progress and continuous local road motion,
   // never the untrusted nearest-deck projection alone. A latched fall is
@@ -266,7 +266,7 @@ function hitObject(c,o,resolve){if(!o.gardenObject||c.onBridge||c.jump>0)return 
 // retain the original branch exclusion behavior via their frozen source.
 function stepObjects(props,dt,race){
  const currentProof=race?.r22CurbsV1===true&&(['palco-r22-low-curbs-v1','palco-r23-polish-v1'].includes(race.careerScene)||['palco-r22-low-curbs-v1','palco-r23-polish-v1'].includes(race.trialScene));
- const ordinary=currentProof||race?.chatTracksV1===true&&race.roadReturnV1===true&&!race.careerV2&&!race.careerScene&&!race.proof&&!race.certifiedCareer&&!race.tutorial&&!race.r28?.cup&&['race','elimination','online'].includes(race.mode);
+ const ordinary=race?.careerParityV1===true||currentProof||race?.chatTracksV1===true&&race.roadReturnV1===true&&!race.careerV2&&!race.careerScene&&!race.proof&&!race.certifiedCareer&&!race.tutorial&&!race.r28?.cup&&['race','elimination','online'].includes(race.mode);
  for(const o of props){
   if(!o.gardenObject||!o.movable||Math.hypot(o.vx,o.vy)<.2)continue;
   const q={x:o.x+o.vx*dt,y:o.y+o.vy*dt},roadDistance=G.main.nearest(q).distance;

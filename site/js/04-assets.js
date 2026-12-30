@@ -22,12 +22,12 @@ const images={}; const status={};
 // One lossless atlas per model. Only transparent margins are removed.
 const atlasLayouts=Object.freeze({"bottone":[0,0,192,144,192,144],"rovente":[0,0,192,144,192,144],"bolla":[0,0,192,144,192,144],"trike3":[0,0,192,144,192,144],"scheggia":[0,0,192,144,192,144],"rossa":[0,0,192,144,192,144],"aero":[24,54,144,87,192,192],"apex":[34,73,188,124,256,256],"behemoth":[15,48,226,153,256,256],"brezza":[19,78,218,119,256,256],"enduro":[17,7,158,108,192,128],"hotflash":[52,88,152,99,256,256],"interceptor":[43,92,170,99,256,256],"lampo":[15,26,162,92,192,144],"martello":[16,60,224,142,256,256],"metrocab":[43,80,170,109,256,256],"neon":[6,27,244,179,256,256],"polvere":[20,27,152,98,192,144],"retrosprint":[46,95,164,92,256,256],"roccia":[21,55,214,145,256,256],"tempesta":[41,61,174,132,256,256],"titan":[48,60,160,128,256,256],"tuono":[0,0,192,144,192,144],"turbovan":[0,0,192,144,192,144],"volt":[4,35,248,172,256,256]});
 const atlasNames=names.filter(name=>name.endsWith('_turntable'));
-for(const id of ['tuono','turbovan','aero','volt','enduro','brezza','retrosprint'])inlineAssets[id+'_resultPaints']='assets/vehicles-r15/'+id+'-result-paints.webp';
+for(const id of ['tuono','turbovan','aero','volt','enduro','brezza','retrosprint','behemoth'])inlineAssets[id+'_resultPaints']='assets/vehicles-r15/'+id+'-result-paints.webp';
 for(const id of Object.keys(atlasLayouts))inlineAssets[id+'_turntable']='assets/images/'+id+'_turntable_compact.webp';
 // .153: bounded loading, retryable failures, and explicit readiness by asset group.
 const pending=new Map(),queue=[];let active=0;
 const MAX_PARALLEL=4, TIMEOUT=15000;
-const assetUrl=name=>{const target=inlineAssets[name]||'assets/'+name+((name.includes('_concept_')||name.includes('_menu_clean'))?'.jpg':'.png');const revised=/^assets\/(?:garage-r15k\/|showroom-r15i\/|images\/[a-z0-9]+_turntable(?:_compact)?\.webp$)/.test(target);return target+(/^(tuono|turbovan|aero|volt|enduro|brezza|retrosprint)(?:_|$)/.test(name)?'?v=r25-catalogue':revised?'?v=r25-catalogue':name.startsWith('behemoth')?'?v=0.13.6.157':'?v=0.13.6.120');};
+const assetUrl=name=>{const target=inlineAssets[name]||'assets/'+name+((name.includes('_concept_')||name.includes('_menu_clean'))?'.jpg':'.png');const revised=/^assets\/(?:garage-r15k\/|showroom-r15i\/|images\/[a-z0-9]+_turntable(?:_compact)?\.webp$)/.test(target);return target+(/^behemoth(?:_|$)/.test(name)?'?v=r38-flame-r4':/^(tuono|turbovan|aero|volt|enduro|brezza|retrosprint)(?:_|$)/.test(name)?'?v=r25-catalogue':revised?'?v=r25-catalogue':name.startsWith('behemoth')?'?v=0.13.6.157':'?v=0.13.6.120');};
 function pump(){while(active<MAX_PARALLEL&&queue.length){const job=queue.shift();active++;run(job).finally(()=>{active--;pending.delete(job.name);job.resolve(status[job.name]==='ready');pump();});}}
 async function run(job){const {name}=job;for(let attempt=0;attempt<2&&!job.cancelled;attempt++){
  status[name]='loading';const ok=await new Promise(resolve=>{const img=new Image();let settled=false;const finish=ok=>{if(settled)return;settled=true;clearTimeout(timer);img.onload=img.onerror=null;if(ok&&img.naturalWidth>0&&img.naturalHeight>0){images[name]=img;resolve(true);}else resolve(false);};
@@ -96,7 +96,7 @@ async function ensureRaceReady(keys,onProgress){if(!keys)return ensureGroup(mode
  const [art,legacy]=await Promise.all([window.TTRArt70.prepareRace(keys,onProgress),ensureGroup(required)]);
  if(!art||!legacy)return false;const decoded=await Promise.all(required.map(k=>{const im=images[k];return im?.decode?im.decode().then(()=>true,()=>false):Promise.resolve(!!im);}));return decoded.every(Boolean);
 }
-function prepareResultPaints(ids){return Promise.all([...new Set(ids)].filter(id=>['tuono','turbovan','aero','volt','enduro','brezza','retrosprint'].includes(id)).map(id=>loadAsset(id+'_resultPaints')));}
+function prepareResultPaints(ids){return Promise.all([...new Set(ids)].filter(id=>['tuono','turbovan','aero','volt','enduro','brezza','retrosprint','behemoth'].includes(id)).map(id=>loadAsset(id+'_resultPaints')));}
 function ensureGarageReady(id){return ensureShowroom(id);}
 function missingRace(){return modelNames.filter(k=>status[k]!=='ready');}
 // v0.13.6.34: visual-only race scale, measured from the opaque footprint of each top-down sprite.

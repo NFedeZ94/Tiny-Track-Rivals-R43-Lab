@@ -36,6 +36,9 @@ module.exports = function createPalco({ enabled, engine, extraLab = null, extraE
   function start(r, config, usual) {
     r.sharedOverviewV1 = !r.career&&!r.ranked&&!r.event&&r.players.size>0&&[...r.players.values()].every(p=>p.sharedOverview===1);
     r.palco3d = 0;
+    r.elimCamera50V1=false;
+    const camera50=!!r.elimination&&!r.career&&!r.ranked&&!r.event&&r.players.size>0&&[...r.players.values()].every(p=>p.elimCamera50V1===1);
+    const cameraReady=sim=>{r.elimCamera50V1=camera50;return sim;};
     r.palco3dGarage = false;
     r.chatTracksV1 = false;
     r.r22CurbsV1 = false;r.r23SceneV1=false;r.marketCartContactV1=false;r.r24CurbSpacingV1=false;r.r24BilliardUniqueV1=false;
@@ -65,12 +68,12 @@ module.exports = function createPalco({ enabled, engine, extraLab = null, extraE
       const clawSurfaceV1=[...r.players.values()].every(p=>p.palco3dClawSurface===1),drivingV2=[...r.players.values()].every(p=>p.palco3dOverdrive===1),fixedCurbsV1=[...r.players.values()].every(p=>p.palco3dFixedCurbs===1),roadReturnV1=[...r.players.values()].every(p=>p.palco3dRoadReturn===1);
       const extra=extraLab.EXTRA_TRACKS.includes(r.track);
       const chatTracksV1=r.track==='garage-grid'||r.track==='giardino-mini-gp';
-      extraFactory??=extraLab.makeFactory();const sim=extraFactory({...config,r18Private:true,balanceV1:true,chatTracksV1,r22CurbsV1:true,r23SceneV1:true,marketCartContactV1:r.track==='market-rush',r24CurbSpacingV1:['playroom-panic','laundry-slide','terrazza-veloce','lab-finale'].includes(r.track),r24BilliardUniqueV1:r.track==='box-di-biliardo',r11ExtraLab:extra,r18ElimLab:r.elimination===true,deskPowerV1,clawSurfaceV1,drivingV2,fixedCurbsV1,roadReturnV1});
-      Object.assign(r,{chatTracksV1,r22CurbsV1:true,r23SceneV1:true,marketCartContactV1:r.track==='market-rush',r24CurbSpacingV1:['playroom-panic','laundry-slide','terrazza-veloce','lab-finale'].includes(r.track),r24BilliardUniqueV1:r.track==='box-di-biliardo',palco3d:engine.VERSION,palco3dGarage:r.track==='garage-grid',extraR11:extra,extraElimR18:r.elimination===true&&extra,deskPowerV1,clawSurfaceV1,drivingV2,fixedCurbsV1,roadReturnV1});return sim;
+      extraFactory??=extraLab.makeFactory();const sim=extraFactory({...config,elimCamera50V1:camera50,r18Private:true,balanceV1:true,chatTracksV1,r22CurbsV1:true,r23SceneV1:true,marketCartContactV1:r.track==='market-rush',r24CurbSpacingV1:['playroom-panic','laundry-slide','terrazza-veloce','lab-finale'].includes(r.track),r24BilliardUniqueV1:r.track==='box-di-biliardo',r11ExtraLab:extra,r18ElimLab:r.elimination===true,deskPowerV1,clawSurfaceV1,drivingV2,fixedCurbsV1,roadReturnV1});
+      Object.assign(r,{chatTracksV1,r22CurbsV1:true,r23SceneV1:true,marketCartContactV1:r.track==='market-rush',r24CurbSpacingV1:['playroom-panic','laundry-slide','terrazza-veloce','lab-finale'].includes(r.track),r24BilliardUniqueV1:r.track==='box-di-biliardo',palco3d:engine.VERSION,palco3dGarage:r.track==='garage-grid',extraR11:extra,extraElimR18:r.elimination===true&&extra,deskPowerV1,clawSurfaceV1,drivingV2,fixedCurbsV1,roadReturnV1});return cameraReady(sim);
     }
     // Isolated local ordinary private games only. No ranked/events/career/legacy changes.
     if(!privateRelease&&!broken&&extraLab&&extraLab.EXTRA_TRACKS.includes(r.track)&&!r.public&&elimLabAllowed&&!r.ranked&&!r.event&&!r.career&&r.players.size>0&&[...r.players.values()].every(p=>p.palco3d===engine.VERSION&&p.palco3dExtraR11===1)){
-      try{extraFactory??=extraLab.makeFactory();const sim=extraFactory({...config,r11ExtraLab:true,r18ElimLab:r.elimination===true});r.palco3d=engine.VERSION;r.extraR11=true;r.extraElimR18=r.elimination===true;return sim;}
+      try{extraFactory??=extraLab.makeFactory();const sim=extraFactory({...config,elimCamera50V1:camera50,r11ExtraLab:true,r18ElimLab:r.elimination===true});r.palco3d=engine.VERSION;r.extraR11=true;r.extraElimR18=r.elimination===true;return cameraReady(sim);}
       catch(e){log.error('[extra-r11-lab]',e);throw e;}
     }
     const make = wants(r) && build();
@@ -82,7 +85,7 @@ module.exports = function createPalco({ enabled, engine, extraLab = null, extraE
         const drivingV2 = !r.event && !r.ranked && [...r.players.values()].every(p => p.palco3dOverdrive === 1);
         const fixedCurbsV1 = !r.event && !r.ranked && [...r.players.values()].every(p => p.palco3dFixedCurbs === 1);
         const roadReturnV1 = !r.event && !r.ranked && [...r.players.values()].every(p => p.palco3dRoadReturn === 1);
-        const sim = make({...config, deskPowerV1, clawSurfaceV1, drivingV2, fixedCurbsV1, roadReturnV1});
+        const sim = make({...config,elimCamera50V1:camera50, deskPowerV1, clawSurfaceV1, drivingV2, fixedCurbsV1, roadReturnV1});
         r.roadReturnV1 = roadReturnV1;
         r.fixedCurbsV1 = fixedCurbsV1;
         r.drivingV2 = drivingV2;
@@ -90,7 +93,7 @@ module.exports = function createPalco({ enabled, engine, extraLab = null, extraE
         r.deskPowerV1 = deskPowerV1;
         r.palco3d = engine.VERSION;
         r.palco3dGarage = r.track==='garage-grid';
-        return sim;
+        return cameraReady(sim);
       } catch (e) {
         log.error('[palco]', r.track, e);
       }
@@ -101,7 +104,8 @@ module.exports = function createPalco({ enabled, engine, extraLab = null, extraE
     privateRevision: revision,
     privateAllCars,
     askedPrivateSceneR18: d => revision()==='r34-sofa-v1'&&d.privateSceneRevision==='r34-sofa-v1'&&d.sharedOverview===1&&d.palco3d===engine.VERSION&&d.palco3dGarage===1&&d.palco3dExtraR11===1&&d.palco3dElimination===1&&d.palco3dExtraElimR18===1?1:0,
-    feature: () => [...(privateAllCars()?['qa_private_all_cars_v1']:[]),...(revision()?['r34_sofa_scene_v1']:[]),'shared_overview_v1',...(!broken&&extraElim&&extraLab?['palco3d_extra_elimination_r18_lab_v1']:[]),...(!broken&&extraLab?['palco3d_extra_r18_lab_v1']:[]),'power_balance_v1','turbo_spinta_v1','claw_range_v2','claw_pass_v1','claw_pass_v2','multi_pickup_v1','shield_v1','rank_pickup_v1','breakfast_pickups_v1','claw_charges_v1', ...(broken ? [] : ['palco3d_v' + engine.VERSION, 'palco3d_elimination_v1', 'palco3d_ranked_v1', 'palco3d_event_v1', 'palco3d_desk_powerups_v1', 'palco3d_claw_surface_v1', 'palco3d_overdrive_v1', 'palco3d_fixed_curbs_v1', 'palco3d_road_return_v1','palco3d_garage_r2'])],
+    feature: () => [...(privateAllCars()?['qa_private_all_cars_v1']:[]),...(revision()?['r34_sofa_scene_v1']:[]),'shared_overview_v1',...(!broken&&extraElim&&extraLab?['palco3d_extra_elimination_r18_lab_v1']:[]),...(!broken&&extraLab?['palco3d_extra_r18_lab_v1']:[]),'power_balance_v1','turbo_spinta_v1','claw_range_v2','claw_pass_v1','claw_pass_v2','multi_pickup_v1','shield_v1','rank_pickup_v1','breakfast_pickups_v1','claw_charges_v1', ...(broken ? [] : ['palco3d_v' + engine.VERSION, 'palco3d_elimination_v1','palco3d_elim_camera_50_v1', 'palco3d_ranked_v1', 'palco3d_event_v1', 'palco3d_desk_powerups_v1', 'palco3d_claw_surface_v1', 'palco3d_overdrive_v1', 'palco3d_fixed_curbs_v1', 'palco3d_road_return_v1','palco3d_garage_r2'])],
+    askedElimCamera50: d=>!broken&&d.palco3d===engine.VERSION&&d.palco3dElimination===1&&d.elimCamera50V1===1?1:0,
     askedTurboSpinta: d => d.turboSpinta === 1 ? 1 : 0,
     askedPowerBalance: d => d.powerBalance === 1 ? 1 : 0,
     askedClawPass: d => d.clawPass === 2 ? 2 : d.clawPass === 1 ? 1 : 0,
@@ -123,7 +127,7 @@ module.exports = function createPalco({ enabled, engine, extraLab = null, extraE
     askedFixedCurbs: (d) => (d.palco3d === engine.VERSION && d.palco3dFixedCurbs === 1 ? 1 : 0),
     askedRoadReturn: (d) => (d.palco3d === engine.VERSION && d.palco3dRoadReturn === 1 ? 1 : 0),
     askedOverdrive: (d) => (d.palco3d === engine.VERSION && d.palco3dOverdrive === 1 ? 1 : 0),
-    told: (r) => ({...(r.r22CurbsV1?{r22CurbsV1:1}:{}),...(r.r23SceneV1?{r23SceneV1:1}:{}),...(r.marketCartContactV1?{marketCartContactV1:1}:{}),...(r.r24CurbSpacingV1?{r24CurbSpacingV1:1}:{}),...(r.r24BilliardUniqueV1?{r24BilliardUniqueV1:1}:{}),...(r.chatTracksV1?{chatTracksV1:1}:{}),...(r.sharedOverviewV1?{sharedOverviewV1:1}:{}),...(r.powerBalanceV1?{powerBalanceV1:1}:{}), ...(r.turboSpintaV1?{turboSpintaV1:1}:{}), ...(r.clawRangeV2?{clawRangeV2:1}:{}), ...(r.clawPassV1?{clawPassV1:1}:{}), ...(r.clawPassV2?{clawPassV2:1}:{}), ...(r.multiPickupV1?{multiPickupV1:1}:{}), ...(r.shieldV1?{shieldV1:1}:{}), ...(r.rankPickupV1?{rankPickupV1:1}:{}), ...(r.breakfastPickupsV1?{breakfastPickupsV1:1}:{}), ...(r.clawChargesV1?{clawChargesV1:1}:{}), ...(r.palco3d ? { palco3d: r.palco3d, ...(r.palco3dGarage?{palco3dGarage:1}:{}), ...(r.extraR11?{palco3dExtraR11:1}:{}), ...(r.extraElimR18?{palco3dExtraElimR18:1}:{}), ...(r.deskPowerV1 ? {deskPowerV1:1} : {}), ...(r.clawSurfaceV1 ? {clawSurfaceV1:1} : {}), ...(r.drivingV2 ? {drivingV2:1} : {}), ...(r.fixedCurbsV1 ? {fixedCurbsV1:1} : {}), ...(r.roadReturnV1 ? {roadReturnV1:1} : {}) } : {})}),
+    told: (r) => ({...(r.elimCamera50V1?{elimCamera50V1:1,initialElimCamera:r.sim?.state()?.elimination?.camera}:{}),...(r.r22CurbsV1?{r22CurbsV1:1}:{}),...(r.r23SceneV1?{r23SceneV1:1}:{}),...(r.marketCartContactV1?{marketCartContactV1:1}:{}),...(r.r24CurbSpacingV1?{r24CurbSpacingV1:1}:{}),...(r.r24BilliardUniqueV1?{r24BilliardUniqueV1:1}:{}),...(r.chatTracksV1?{chatTracksV1:1}:{}),...(r.sharedOverviewV1?{sharedOverviewV1:1}:{}),...(r.powerBalanceV1?{powerBalanceV1:1}:{}), ...(r.turboSpintaV1?{turboSpintaV1:1}:{}), ...(r.clawRangeV2?{clawRangeV2:1}:{}), ...(r.clawPassV1?{clawPassV1:1}:{}), ...(r.clawPassV2?{clawPassV2:1}:{}), ...(r.multiPickupV1?{multiPickupV1:1}:{}), ...(r.shieldV1?{shieldV1:1}:{}), ...(r.rankPickupV1?{rankPickupV1:1}:{}), ...(r.breakfastPickupsV1?{breakfastPickupsV1:1}:{}), ...(r.clawChargesV1?{clawChargesV1:1}:{}), ...(r.palco3d ? { palco3d: r.palco3d, ...(r.palco3dGarage?{palco3dGarage:1}:{}), ...(r.extraR11?{palco3dExtraR11:1}:{}), ...(r.extraElimR18?{palco3dExtraElimR18:1}:{}), ...(r.deskPowerV1 ? {deskPowerV1:1} : {}), ...(r.clawSurfaceV1 ? {clawSurfaceV1:1} : {}), ...(r.drivingV2 ? {drivingV2:1} : {}), ...(r.fixedCurbsV1 ? {fixedCurbsV1:1} : {}), ...(r.roadReturnV1 ? {roadReturnV1:1} : {}) } : {})}),
     start
   };
 };

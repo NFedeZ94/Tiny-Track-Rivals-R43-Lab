@@ -20,7 +20,7 @@ for(const prefix of ['', 'lab-r22d/'])test(prefix+' only active own car can capt
 test('native 3D uses one closed, post-lighting silhouette, equal B width on all edges',()=>{
  const s=fs.readFileSync('site/assets/palco3d/palco3d.js','utf8');
  assert(s.includes('E.scale.setScalar(1.15)'));
- assert(s.includes('markerProjection(pe.elimVista&&pe.pano<=0?elimCam:g)'));
+ assert(s.includes('markerProjection(pe.elimVista&&(pe.elimVista.nativeCamera||pe.pano<=0)?elimCam:g)'));
  assert(s.includes('c=ttrMarkerOutlineB(c,u)'));
  assert(s.includes('ttrMarkerConvexHull(points)'));
  assert(s.includes('markerCount.value=hull.length'));

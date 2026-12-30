@@ -1,0 +1,87 @@
+{
+  "config": {
+    "rooms": 3,
+    "active": 2,
+    "humanPeers": 4,
+    "simulatedCars": 16,
+    "thirdLobby": 2,
+    "seconds": 60,
+    "tracks": [
+      "bagno-sprint",
+      "lab-finale"
+    ]
+  },
+  "peerStats": {
+    "minSnapshotHz": 29.663457670014196,
+    "minTickHz": 59.993884596240065,
+    "worstP95Gap": 49.42343699999765,
+    "worstP95Rtt": 2.0528919999997015,
+    "errors": 0,
+    "disconnections": 0
+  },
+  "host": {
+    "maxCpuMsPerSec": 958.58,
+    "maxEventLoopP95": 24.58,
+    "maxRssMB": 300.328125,
+    "peakRooms": 2,
+    "peakPlayers": 4,
+    "snapshotMissed": 37,
+    "snapshotDuplicates": 3,
+    "engineErrors": 0,
+    "overloads": 0
+  },
+  "clients": [
+    {
+      "i": 0,
+      "track": "bagno-sprint",
+      "snapshots": 1780,
+      "snapshotHz": 29.671640621894557,
+      "tickHz": 60.010434489925025,
+      "p95Gap": 49.42343699999765,
+      "maxGap": 528.602589999995,
+      "p95Rtt": 1.3666290000001027,
+      "errors": 0,
+      "bytes": 1183343,
+      "closed": false
+    },
+    {
+      "i": 1,
+      "track": "bagno-sprint",
+      "snapshots": 1780,
+      "snapshotHz": 29.671639442575827,
+      "tickHz": 60.01043210477112,
+      "p95Gap": 49.105249000000185,
+      "maxGap": 528.6787729999996,
+      "p95Rtt": 1.356553999998141,
+      "errors": 0,
+      "bytes": 1183343,
+      "closed": false
+    },
+    {
+      "i": 2,
+      "track": "lab-finale",
+      "snapshots": 1780,
+      "snapshotHz": 29.66357983803756,
+      "tickHz": 59.99413167917883,
+      "p95Gap": 41.34706499999811,
+      "maxGap": 535.6401449999976,
+      "p95Rtt": 1.4200980000023264,
+      "errors": 0,
+      "bytes": 1882345,
+      "closed": false
+    },
+    {
+      "i": 3,
+      "track": "lab-finale",
+      "snapshots": 1780,
+      "snapshotHz": 29.663457670014196,
+      "tickHz": 59.993884596240065,
+      "p95Gap": 41.447125999999116,
+      "maxGap": 535.7686150000009,
+      "p95Rtt": 2.0528919999997015,
+      "errors": 0,
+      "bytes": 1882345,
+      "closed": false
+    }
+  ]
+}
