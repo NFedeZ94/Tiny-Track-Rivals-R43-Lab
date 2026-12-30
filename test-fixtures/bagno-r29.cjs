@@ -1,5 +1,5 @@
 'use strict';
-// Tools for the tests of the 3D bathroom (verify-bagno-r29-*.cjs). Nothing here is shipped.
+// Tools for the tests of the 3D bathroom (verify-bagno-r29-*.cjs); `localRace` and `built` also serve the supermarket (market-r33.cjs). Nothing here is shipped.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const ROOT=path.join(__dirname,'..'),SITE=path.join(ROOT,'site'),read=f=>fs.readFileSync(path.join(SITE,f),'utf8');
 // The rules alone, in an empty window: tracks, kerbs, sounds, circuits. No engine, no page.
@@ -36,7 +36,7 @@ function localRace({track='bagno-sprint',mode='race',n=8,diff=1.13,car=0,seed=1}
   const g=page.__race,race=g.make(track,mode,{n,diff},car);if(!race)throw Error('no race');race.cameraIntro=0;race.intro3d=0;
   // whoever plays is driven here: like the CPU, or as `steer` says
   const drive=(c=race.player,ahead=80)=>{const u=page.TTRPilota3D.guida(c,race,{steer:0,gas:true});if(u)return {steer:u.steer,gas:u.gas,brake:!!u.pedal};
-    const D=page.TTRBathTrack,p=c.routeStableP??c.p,m=c.onBridge?D.shortcutPoint(Math.min(1,D.shortcutNearest(c).t+.09)):D.point((p+ahead/D.length)%1),e=Math.atan2(m.y-c.y,m.x-c.x)-c.a;
+    const D=track==='market-rush'?page.TTRMarketTrack:page.TTRBathTrack,p=c.routeStableP??c.p,m=c.onBridge?D.shortcutPoint(Math.min(1,D.shortcutNearest(c).t+.09)):D.point((p+ahead/D.length)%1),e=Math.atan2(m.y-c.y,m.x-c.x)-c.a;
     return {steer:Math.max(-1,Math.min(1,Math.atan2(Math.sin(e),Math.cos(e))*2.6)),gas:true,brake:false};};
   return {page,race,props:g.props,drive,step(k=1,input=null){for(let i=0;i<k&&!race.finished;i++){race.r39={input:input||drive()};g.update(1/60,false);}return race;}};
 }
@@ -64,14 +64,14 @@ ${Object.entries(more).map(([k,v])=>`  ${k}: ${v},\n`).join('')}};
 `;
 }
 // The scene as it is drawn: real three.js, real geometry, no graphics card. `seen(x,z,below)` is the height of the topmost triangle at a point.
-function built(){
+function built(file='bagno.js',id='bagno-sprint'){
   const {browser}=require(path.join(ROOT,'race/r45-pageless.cjs')),E=require(path.join(ROOT,'race/r45-bagno-r11-online-lab.cjs')),page=browser({w:926,h:428});
   page.TTR_PAGELESS=true;page.document.baseURI='http://localhost/index.html';for(const s of E.loadScripts())s.runInContext(page,{timeout:20000});
-  for(const f of ['assets/palco3d/attrezzi.js','assets/palco3d/bagno.js'])vm.runInContext(read(f),page,{filename:f});
+  for(const f of ['attrezzi.js',file])vm.runInContext(read('assets/palco3d/'+f),page,{filename:f});
   const anchor='hgInstall(Ps);const ggLegacyScenes=';
   vm.runInContext(once(read('assets/palco3d/palco3d.js'),anchor,`window.__stage={three:ttrTre,prepare:Sm,wheels:wm,ground:Em,tilt:Am,lift:Cm,scenes:Ps};${anchor}`),page,{filename:'palco3d.js',timeout:30000});
   const Z=page.__stage;page.document.createElement=()=>nothing;page.matchMedia=()=>({matches:false});
-  const S=page.TTRScene3D['bagno-sprint'](Z.three,page.TTRAttrezzi3D(Z.three)),h=Z.prepare(nothing,S);h.strada=S.scena.strada;S.scena.costruisci(h);h.chiudi();h.S.updateMatrixWorld(true);
+  const S=page.TTRScene3D[id](Z.three,page.TTRAttrezzi3D(Z.three)),h=Z.prepare(nothing,S);h.strada=S.scena.strada;S.scena.costruisci(h);h.chiudi();h.S.updateMatrixWorld(true);
   const CELL=.5,grid=new Map(),key=(i,j)=>i*4096+j,v=new Z.three.Vector3();let triangles=0,meshes=0;
   h.S.traverse(o=>{if(!o.isMesh)return;meshes++;const p=o.geometry.attributes.position,ix=o.geometry.index,n=ix?ix.count:p.count;triangles+=n/3*(o.isInstancedMesh?o.count:1);
     let q=o;while(q){if(q.visible===false)return;q=q.parent;}if(o.isInstancedMesh||!/Standard|Physical/.test(o.material.type)||o.material.transparent&&o.material.opacity<.5)return;

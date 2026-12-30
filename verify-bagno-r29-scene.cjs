@@ -40,7 +40,7 @@ test('everything solid is drawn where the race holds it, and nothing tall is dra
 test('the circuit is light: two small files read only when one races there, no downloaded model, a third of the triangles of the scene it replaces',()=>{
   const size=n=>fs.statSync(path.join(SITE,'assets/palco3d',n)).size;assert.ok(size('bagno.js')+size('attrezzi.js')<160e3);assert.equal(fs.existsSync(path.join(SITE,'assets/palco3d/scenes/bagno-r18.glb')),false);
   assert.ok(B.triangles<240e3,'triangles '+B.triangles);assert.ok(B.meshes<75,'draw calls '+B.meshes);
-  const stage=read('assets/palco3d/palco3d.js');assert.match(stage,/const ttrSceneFiles=\{"bagno-sprint":"bagno\.js"\}/);assert.doesNotMatch(stage,/bagno-r18/);
+  const stage=read('assets/palco3d/palco3d.js');assert.match(stage,/const ttrSceneFiles=\{"bagno-sprint":"bagno\.js"[,}]/);assert.doesNotMatch(stage,/bagno-r18/);
   for(const f of ['index.html','lab-r22d/index.html','lab-r22d/extra-lab.html'])assert.doesNotMatch(read(f),/palco3d\/(?:bagno|attrezzi)\.js/,f+' does not read them by itself');
   const m=JSON.parse(read('r33-offline-manifest.json')),listed=Object.fromEntries(m.files.map(f=>[f.path,f]));assert.match(read('sw-r33.js'),new RegExp("const BUILD='"+m.build+"'"));
   for(const f of ['assets/palco3d/attrezzi.js','assets/palco3d/bagno.js','js/17c-bagno-sprint-g41.js','js/17d-bagno-sprint-g41-2d.js','js/70a-cordoli-bagno.js','js/70f-bagno-3d.js','assets/track-previews-r25-proportions/bagno-sprint.webp']){

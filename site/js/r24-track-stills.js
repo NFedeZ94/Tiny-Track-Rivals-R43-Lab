@@ -3,12 +3,13 @@
  if(window.TTR_PAGELESS||!document.currentScript?.src)return;
  const base=new URL('../assets/track-previews-r25-proportions/',document.currentScript.src);
  const ids=new Set(['colazione-turbo','box-di-biliardo','desk-drift','bagno-sprint','garage-grid','giardino-mini-gp','market-rush','sofa-loop','playroom-panic','laundry-slide','terrazza-veloce','lab-finale']);
+ const redone={'bagno-sprint':'r30-bagno-preview-v3','market-rush':'r33-market-preview-v1'}; // a redrawn picture needs a new address
  const cache=new Map(),paintToken=new WeakMap();
  function load(id){
   if(cache.has(id))return cache.get(id);
   const item=new Promise(resolve=>{const im=new Image();im.decoding='async';
    im.onload=()=>resolve(im.naturalWidth>0&&im.naturalHeight>0?im:null);im.onerror=()=>resolve(null);
-   const url=new URL(id+'.webp',base);url.searchParams.set('v',id==='bagno-sprint'?'r30-bagno-preview-v3':'r25-proportions-v2');im.src=url.href;
+   const url=new URL(id+'.webp',base);url.searchParams.set('v',redone[id]||'r25-proportions-v2');im.src=url.href;
   });cache.set(id,item);return item;
  }
  function cancel(canvas){if(canvas)paintToken.delete(canvas);}

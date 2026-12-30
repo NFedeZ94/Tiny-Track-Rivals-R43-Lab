@@ -1,5 +1,5 @@
 /* Tiny Track Rivals — attrezzi per costruire un circuito in 3D: misure, modelli fatti di facce colorate, forme comuni, cordoli, liquidi, percorso.
- * Servono alle scene che stanno in un file loro (bagno.js): il palco li carica insieme alla scena, solo quando si corre lì.
+ * Servono alle scene che stanno in un file loro (bagno.js, market.js): il palco li carica insieme alla scena, solo quando si corre lì.
  * `T` sono le classi di three.js r170 (MIT) che il palco ha già dentro (palco3d.js): così nel telefono ce n'è una copia sola. */
 window.TTRAttrezzi3D = T => {
 'use strict';
@@ -42,7 +42,7 @@ class Fab{constructor(){this.p=[];this.n=[];this.c=[];this.uv=[];}
    this.tri(A,C,B,q,c,q,na,nb,nb);this.tri(A,D,C,q,c,c,na,na,nb);if(tappo)this.tri(this.v3(m,[0,y0+h,0]),C,D,t);}return this;}
  sfera(m,r,c,seg=14,{y=0,ao=.7}={}){const nm=new T.Matrix3().setFromMatrix4(m||I),R=Math.ceil(seg*.6),pt=(
    i,j)=>{const a=j/seg*Math.PI*2,b=i/R*Math.PI,n=[Math.sin(b)*Math.cos(a),Math.cos(b),Math.sin(b)*Math.sin(a)],k=c.map(q=>q*(ao+(1-ao)*(
-   n[1]*.5+.5)));v.set(...n).applyMatrix3(nm).normalize();return [this.v3(m,[n[0]*r,n[1]*r+y,n[2]*r]),k,[v.x,v.y,v.z]];};
+   n[1]*.5+.5)));v.set(...n).applyMatrix3(nm).normalize();const N=[v.x,v.y,v.z];return [this.v3(m,[n[0]*r,n[1]*r+y,n[2]*r]),k,N];};
   for(let i=0;i<R;i++)for(let j=0;j<seg;j++){const a=pt(i,j),b=pt(i+1,j),d=pt(i+1,j+1),e=pt(i,j+1);
     if(i)this.tri(a[0],e[0],d[0],a[1],e[1],d[1],a[2],e[2],d[2]);if(i<R-1)this.tri(a[0],d[0],b[0],a[1],d[1],b[1],a[2],d[2],b[2]);}return this;}
  // Profilo (x,y) estruso lungo z, larghezza w. I punti girano in senso antiorario visti da +z.
@@ -262,6 +262,70 @@ function stendi(orlo, scegli, pezzi = []) {
  return pezzi;
 }
 return { RADO, FITTO, passoIn, stendi };
+})();
+
+A.vetro = (() => {
+// Le bolle: solo un orlo azzurro, un filo iridescente e un riflesso di finestra. Trasparenti, quindi si disegnano dopo il resto e non fanno ombra.
+function materialeBolle({ orlo = '#0f5a82', dentro = '#9fe6f8', velo = .74, pieno = .98 } = {}) {
+ return new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { orlo: { value: new T.Color(orlo) }, dentro: { value: new T.Color(dentro) },
+  k: { value: new T.Vector2(velo, pieno) } },
+  vertexShader: `varying vec3 vn,vv;varying vec3 vt;void main(){vec4 p=vec4(position,1.);vec3 n=normal;vt=vec3(1.);
+#ifdef USE_INSTANCING
+p=instanceMatrix*p;n=mat3(instanceMatrix)*n;
+#endif
+#ifdef USE_INSTANCING_COLOR
+vt=instanceColor;
+#endif
+vec4 q=viewMatrix*modelMatrix*p;vn=normalize(mat3(viewMatrix)*mat3(modelMatrix)*n);vv=normalize(-q.xyz);gl_Position=projectionMatrix*q;}`,
+  fragmentShader: `uniform vec3 orlo,dentro;uniform vec2 k;varying vec3 vn,vv,vt;void main(){vec3 n=normalize(vn),v=normalize(vv);float f=1.-abs(dot(n,v));
+vec3 i=.5+.5*cos(vec3(0.,2.1,4.2)+f*9.+n.x*2.);vec3 c=mix(dentro*vt,mix(vec3(1.05),i,.3),smoothstep(.38,.66,f));c=mix(c,orlo,smoothstep(.56,.74,f));
+float a=mix(k.x,k.y,smoothstep(.3,.72,f));vec3 r=reflect(-v,n);
+float l=smoothstep(.84,.9,dot(r,normalize(vec3(-.45,.72,.5))))+.6*smoothstep(.92,.96,dot(r,normalize(vec3(.5,-.35,.75))));
+c=mix(c,vec3(1.7),min(1.,l));a=max(a,min(1.,l)*.95);gl_FragColor=vec4(c,a);}` });
+}
+return { materialeBolle };
+})();
+
+A.celle = (() => {
+// La scena a riquadri. Il costruttore raccoglie tutto in quattro geometrie grandi come il circuito: qui si dividono per zona, così i riquadri fuori
+// dall'inquadratura, e fuori dalla luce che fa le ombre, non si disegnano. Si chiama per ultimo, quando ogni oggetto è già al suo posto.
+// La telecamera guarda sempre verso nord, dall'alto: le facce che da lì non si possono vedere mai (dietro e sotto le cose) non serve tenerle. Le direzioni
+// provate sono quelle dai quattro angoli dello schermo più largo, per una cosa a terra e per una alta due metri; l'ombra non cambia, la fanno le altre facce.
+const VERSO = [[8, 1.3], [14.8, .95], [25, .7]].flatMap(([z, k]) => [12, 17.6].flatMap(y => [-1, 1].map(s => [s * k * z, y, z])));
+const siVede = (x, y, z) => VERSO.some(d => x * d[0] + y * d[1] + z * d[2] > 0);
+// Le facce di uno stampo che si vedono in almeno una delle pose date (angoli intorno alla verticale).
+function soloVisibili(g, angoli) {
+ const p = g.attributes.position.array, n = g.attributes.normal.array, c = g.attributes.color.array, tieni = [], giri = angoli.map(a => [Math.cos(a),
+   Math.sin(a)]);
+ for (let i = 0; i < p.length; i += 9) if ([0, 3, 6].some(j => giri.some(([C, S]) => siVede(n[i + j] * C + n[i + j + 2] * S, n[i + j + 1], n[i + j + 2] * C -
+   n[i + j] * S)))) tieni.push(i);
+ const q = new T.BufferGeometry(); for (const [nome, v] of [['position', p], ['normal', n], ['color', c]]) { const a = new Float32Array(tieni.length * 9);
+   tieni.forEach((i, j) => a.set(v.subarray(i, i + 9), j * 9)); q.setAttribute(nome, new T.BufferAttribute(a, 3)); }
+ return q;
+}
+// Gli stampi ripetuti che la scena tiene in un pezzo solo (i cordoli): divisi per zona si saltano anche loro quando sono lontani. `aria` = quanto volano.
+const zonaDi = (o, lato = 12) => Math.floor(o.x / lato) + ',' + Math.floor(o.z / lato);
+function saltabili(pezzi, aria = 2) { for (const m of new Set(pezzi.map(o => o.m))) { m.computeBoundingSphere(); m.boundingSphere.radius += aria;
+  m.frustumCulled = true; m.name = 'cordoli'; } }
+function spezza(W, lato = 14) {
+ const m = W.mat, buio = { ombra: false, riceve: false };
+ for (const [f, materiale, opz] of [[W.FO, m.opaco], [W.FL, m.lucido], [W.FC, m.cromo], [W.FN, m.luce, buio]]) {
+  const celle = new Map(), { p, n, c } = f, k = 1 / 3 / lato;
+  for (let i = 0; i < p.length; i += 9) {
+   if (![0, 3, 6].some(j => siVede(n[i + j], n[i + j + 1], n[i + j + 2]))) continue;
+   const nome = Math.floor((p[i] + p[i + 3] + p[i + 6]) * k) + ',' + Math.floor((p[i + 2] + p[i + 5] + p[i + 8]) * k);
+   let q = celle.get(nome); if (!q) celle.set(nome, q = []); q.push(i);
+  }
+  for (const q of celle.values()) {
+   const g = new T.BufferGeometry(), dati = v => { const a = new Float32Array(q.length * 9); q.forEach((i, j) => { for (let u = 0; u < 9; u++) a[j * 9 + u] =
+     v[i + u]; }); return a; };
+   for (const [nome, v] of [['position', p], ['normal', n], ['color', c]]) g.setAttribute(nome, new T.BufferAttribute(dati(v), 3));
+   g.computeBoundingSphere(); W.metti(g, materiale, opz).name = 'riquadro';
+  }
+  f.p = []; f.n = []; f.c = []; f.uv = [];
+ }
+}
+return { siVede, soloVisibili, zonaDi, saltabili, spezza };
 })();
 
 return A;

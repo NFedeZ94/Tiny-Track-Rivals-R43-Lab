@@ -25,7 +25,7 @@ test('two real connections see the same basin all along; who drops out and comes
   const host={admit:async t=>({pilot:t,admission:'a'+t,name:'Synthetic '+t[0],unlockedCars:['scatto','tuono']}),moderationCheck:async()=>({blocked:[]})},svc=createService({allowNoOrigin:true,requireRegistered:true,rankedHost:host,maxActive:1,eliminationEnabled:true,resumeMs:45000});
   const flags={palco3d:1,palco3dGarage:1,palco3dExtraR11:1,palco3dElimination:1,palco3dExtraElimR18:1,palco3dDeskPower:1,palco3dClawSurface:1,palco3dOverdrive:1,palco3dFixedCurbs:1,palco3dRoadReturn:1,powerBalance:1,shield:1,rankPickup:1,clawRange:2,clawPass:2,sharedOverview:1};
   try{await new Promise(r=>svc.server.listen(0,'127.0.0.1',r));const url='ws://127.0.0.1:'+svc.server.address().port+'/ws-r16';
-    const connect=async(revision='r29-bagno-v1')=>{const p=peer(url);peers.push(p);const h=await p.wait('hello');assert.ok(h.features.includes('r29_bagno_scene_v1'));p.send({type:'snapshot_mode',mode:'binary-v2',...flags,privateSceneRevision:revision});return p;};
+    const connect=async(revision='r33-market-v1')=>{const p=peer(url);peers.push(p);const h=await p.wait('hello');assert.ok(h.features.includes('r33_market_scene_v1'));p.send({type:'snapshot_mode',mode:'binary-v2',...flags,privateSceneRevision:revision});return p;};
     const a=await connect(),b=await connect();a.send({type:'create',ticket:ticket('a'),car:0,capacity:4,track});const j=await a.wait('joined');
     const old=await connect('r24-polish-v1');old.send({type:'join',ticket:ticket('c'),car:0,code:j.code});assert.match((await old.wait('error')).message,/Versione della sala/);old.ws.close();
     b.send({type:'join',ticket:ticket('b'),car:0,code:j.code});const k=await b.wait('joined');await a.wait('room_state',x=>x.members.length===2);for(const p of [a,b])p.send({type:'ready',ready:true});await a.wait('room_state',x=>x.members.length===2&&x.members.every(m=>m.ready));a.send({type:'start'});
@@ -51,5 +51,5 @@ test('soap and hair dryer are shown at the time of the player\'s own car; rivals
 test('both pages know the new circuit and nobody asks for the old one',()=>{
   for(const f of ['lab-r22d/js/06-game-legacy.js','js/06-game-legacy.js','../race/service/palco.cjs','../race/server.js','../race/r45-bagno-r11-online-lab.cjs'])assert.doesNotMatch(read(f),/bagnoR11|palco3dBagnoR11|TTRBathFoamPilot|r11BathLab/,f);
   for(const f of ['index.html','lab-r22d/index.html','lab-r22d/extra-lab.html']){const h=read(f);assert.doesNotMatch(h,/17c-bagno-foam-pilot/);for(const n of ['17c-bagno-sprint-g41','70a-cordoli-bagno','70f-bagno-3d'])assert.match(h,new RegExp(n+'\\.js\\?v=rc35-r29-bagno-v1'),f+' '+n);assert.ok(h.indexOf('70f-bagno-3d')<h.indexOf('70-regole-3d'),f);}
-  assert.match(page,/palco3d\/palco3d\.js\?v=r31-platform-descent'/);assert.match(read('index.html'),/<meta name="ttr-palco3d" content="r31-platform-descent">/);
+  assert.match(page,/palco3d\/palco3d\.js\?v=rc35-r33-market-v1'/);assert.match(read('index.html'),/<meta name="ttr-palco3d" content="rc35-r33-market-v1">/);
 });

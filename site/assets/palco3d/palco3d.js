@@ -6974,7 +6974,7 @@ function ttrOilVisualRadius(p){return p.resta>0?p.r*Math.max(.9,me(p.eta/.12)):0
 function ttrOilVisualPose(p,n,t){
  const x=p.x/45,z=p.y/45,resta=Math.max(0,p.t),eta=Math.max(.02,9-resta);
  const explicit=n.stato.olio?.(p,t);
- const floor=(x,z)=>n===lsPilotScene?lsWedgeHeight(x*45,z*45):n===mrPilotScene?mrCartHeight(x,z):n.terreno(x,z);
+ const floor=(x,z)=>n===lsPilotScene?lsWedgeHeight(x*45,z*45):n.terreno(x,z);
  const y=floor(x,z);
  return {x,z,r:p.r/45,fase:p.phase||0,resta,eta,y:Number.isFinite(y)?y:0,...explicit};
 }
@@ -8684,529 +8684,6 @@ const gdState={
 };
 const gdPilotScene={T:gdT,terreno:()=>0,scena:gdScene,stato:gdState,telecamera:{gradi:TTR_NATIVE_RACE_ELEVATION,distanza:23,campo:28.300286203955547},prova:{da:{...GD.main.point(0),a:GD.tangent(0)},stato:{gdGate:[0,0],gdLoose:[],gdZone:null,gdActive:null}}};
 
-
-/* Market Rush native 3D R2 premium retail props and printed packaging.
- * Exact RC33 Market circuit: 1024 centreline samples, variable widths, original checkout
- * conveyor at x=3205.8, raised 42 px. All units /45. No geometry/physics mutation.
- * Scene uses bounded mesh pools for the real scripted bananas, eggs and movable props. */
-const MR=window.TTRMarketTrack, mrU=n=>n/45, mrS=52/45;
-const mrP=MR.points.map((q,i)=>{let p=i/MR.points.length,a=MR.tangent(p);return{x:mrU(q.x),z:mrU(q.y),a,nx:-Math.sin(a),nz:Math.cos(a),w:mrU(MR.width(p)),h:0,i,s:p*mrU(MR.length)};});
-const mrT={P:mrP,N:mrP.length,LUNG:mrU(MR.length),passo:mrU(MR.length)/mrP.length,sDi:p=>p*mrU(MR.length)};
-const mrB=MR.belt,mrBX=mrU(mrB.x),mrY0=mrU(mrB.y0),mrY1=mrU(mrB.y1),mrHalf=mrU(mrB.half),mrRun=mrU(2.65*52),mrRise=mrU(42);
-const mrH=y=>mrRise*Ce(Math.min((y-mrY0)/mrRun,(mrY1-y)/mrRun),0,1);
-const mrColors={grey:X('#697980'),silver:X('#aab7bf'),dark:X('#33434b'),white:X('#e8e5d7'),black:X('#283234'),red:X('#b74331'),blue:X('#457a9c'),green:X('#638a57'),brown:X('#b48b60'),gold:X('#dbae49')};
-const mrPalette=['#bf5b39','#315e7c','#dbbc58','#bc383d','#7f9257','#b8a599','#496d68','#a57c51','#775c98','#d27841'].map(c=>X(c));
-const mrWorld={w:mrU(MR.world.w),h:mrU(MR.world.h)};
-function mrBox(z,m,x,y,d,w,h,l,c){z.box(Me(m,x,y,d),w,h,l,c,{ao:.78,su:1.04});}
-function mrRound(z,m,x,y,d,w,h,l,c,corner=.06){
- const r=Math.min(corner,w*.24,l*.24),b=Math.min(.025,h*.18,r*.44);
- if(Math.min(w,h,l)<.025)mrBox(z,m,x,y,d,w,h,l,c);
- else z.da(Me(m,x,y,d),vt(w,l,h,r,b,3),c,{ao:.81,su:1.04});
-}
-function mrCyl(z,m,x,y,d,r,h,c,r2=r,n=16){z.cil(Me(m,x,y,d),r,r2,h,n,c,{ao:.76,su:1.08});}
-function mrRod(z,m,a,b,r,c,rr=r,n=8){
- const v=new C(...b).sub(new C(...a)),p=new C(...a).addScaledVector(v,.5),q=new ct().setFromUnitVectors(new C(0,1,0),v.clone().normalize()),t=new Pe().compose(p,q,new C(1,1,1));
- z.da(m?m.clone().multiply(t):t,new Ve(rr,r,v.length(),n,1),c,{ao:.84,su:1.03});
-}
-function mrFloor(){
- return it(2048,1536,(c,w,h)=>{
-  const W=MR.world.w,H=MR.world.h,rnd=Sr(23711),tile=104;
-  c.scale(w/W,h/H);c.fillStyle='#b8b2a1';c.fillRect(0,0,W,H);
-  // Same real ceramic floor throughout. Subtle polish differences define frequently
-  // used supermarket aisles; no painted track ribbons, arrows or fake lane stripes.
-  for(let y=0;y<H;y+=tile)for(let x=0;x<W;x+=tile){
-   const q={x:x+tile/2,y:y+tile/2};let n=window.TTRCore.nearestTrack(q,MR.points),lane=n.distance<MR.width(n.p)+22;
-   let a=((x/tile+y/tile)%2|0),v=(a?197:216)+(lane?3:-4)+(rnd()-.5)*8;
-   c.fillStyle='rgb('+Math.round(v)+','+Math.round(v-3)+','+Math.round(v-12)+')';c.fillRect(x+1.6,y+1.6,tile-3.2,tile-3.2);
-   c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=1.6;c.beginPath();c.moveTo(x+2,y+tile-2);c.lineTo(x+2,y+2);c.lineTo(x+tile-2,y+2);c.stroke();
-   for(let j=0;j<20;j++){c.fillStyle=j%2?'#f4f3e91b':'#555b5313';c.fillRect(x+4+rnd()*(tile-8),y+4+rnd()*(tile-8),.6+rnd()*3,.8+rnd()*2);}
-   for(let j=0;j<2;j++){let sx=x+5+rnd()*(tile-10),sy=y+5+rnd()*(tile-10);c.strokeStyle='#7b7f6d10';c.lineWidth=1;c.beginPath();c.moveTo(sx,sy);c.lineTo(sx+7+rnd()*10,sy+3);c.stroke();}
-  }
-  // Start/finish is the original start coordinate, not displaced by camera.
-  const p=MR.point(0),a=MR.tangent(0),hw=MR.width(0),n=14,d=hw*2/n;
-  c.save();c.translate(p.x,p.y);c.rotate(a);
-  for(let i=0;i<n;i++)for(let j=0;j<2;j++){c.fillStyle=(i+j)%2?'#333836':'#fff9e8';c.fillRect(-d+j*d,-hw+i*d,d+.3,d+.3);}
-  c.restore();
-  // Only the surface at the actual conveyor approach is brushed metal.
-  for(let y of [mrB.y0,mrB.y1]){c.fillStyle='#909490';c.fillRect(mrB.x-mrB.half-3,y-3,2*mrB.half+6,6);}
- });
-}
-function mrFruit(z,m,kind,r){
- const col=kind==='apple'?'#bc3d29':kind==='lime'?'#708d43':kind==='lemon'?'#d8bf42':'#dc8b37',c=X(col);
- // Fruit is a lobed sphere, with short stalk and a tiny leaf instead of a colored toy cube.
- let g=new At(r,12,8);g.scale(kind==='lemon'?1.13:1,kind==='lemon'?.79:.93,kind==='lemon'?.83:1);z.da(Me(m,0,r*.91,0),g,c,{ao:.87,su:1.06});
- if(kind==='apple'){mrRod(z,m,[0,1.66*r,0],[.12*r,2.01*r,0],.07*r,X('#69422a'),.055*r,6);
- z.tri(z.v3(m,[.02*r,1.91*r,0]),z.v3(m,[.38*r,2.01*r,.11*r]),z.v3(m,[.13*r,1.91*r,.28*r]),mrColors.green);}
- else{mrCyl(z,m,0,r*1.79,0,r*.11,r*.028,X('#697b48'),r*.08,8);}
-}
-// A small palette of fictional product graphics, printed as batched low-detail
-// polygons. No external textures, no brands, no transparent mesh per package.
-function mrLabel(z,m,y,w,d,k,c){
- const ink=X('#25384a'),paper=X('#e9e9d8'),accent=[X('#c94731'),X('#e9b64c'),X('#33846a'),X('#526ea3')][k%4];
- mrBox(z,m,0,y,0,w,.006,d,paper);
- mrBox(z,m,0,y+.004,-d*.36,w*.93,.007,d*.20,c);
- mrBox(z,m,-w*.22,y+.005,d*.03,w*.30,.007,d*.36,accent);
- for(let j=0;j<3;j++)mrBox(z,m,w*.21,y+.006,-d*.13+j*d*.14,w*(j===2?.22:.36),.006,d*.04,ink);
- // barcode edge and a colored flavor indicator
- for(let j=0;j<5;j++)mrBox(z,m,-w*.35+j*w*.10,y+.005,d*.39,w*.028,.006,d*.08,ink);
-}
-function mrPackage(z,m,w,d,h,i,hero=false){
- const colors=['#be4832','#356f92','#d1a42b','#a92f40','#53763b','#927961','#267c78','#a25e31','#65559b','#c35f2d'].map(c=>X(c)),c=colors[i%colors.length],white=mrColors.white,accent=colors[(i+4)%colors.length];
- const t=i%6;
- if(t===0||t===5){
-   const r=Math.min(w,d)*.38;mrCyl(z,m,0,0,0,r,h,c,r,10);
-   mrCyl(z,m,0,h-.024,0,r*1.025,.035,mrColors.silver,r*1.025,10);mrCyl(z,m,0,.005,0,r*1.02,.024,mrColors.silver,r*1.02,10);
-   mrCyl(z,m,0,h+.012,0,r*.78,.009,t===5?mrColors.gold:c,r*.78,10);
-   mrCyl(z,m,0,h*.36,0,r*1.005,h*.25,white,r*1.005,10);
-   if(hero){mrBox(z,m,0,h+.024,0,r*.80,.022,r*.28,mrColors.dark);mrBox(z,m,0,h+.035,0,r*.53,.012,r*.13,mrColors.silver);mrCyl(z,m,0,h*.21,0,r*1.01,.028,accent,r*1.01,10);}
- } else if(t===1){
-   const r=Math.min(w,d)*.35;
-   z.tornio(m,[[r*.88,0],[r,.04],[r,h*.60],[r*.75,h*.76],[r*.43,h*.81],[r*.42,h*.94]],10,c,{ao:.8,su:1.05});
-   mrCyl(z,m,0,h*.91,0,r*.52,.065,accent,r*.52,10);
-   mrCyl(z,m,0,h*.28,0,r*1.01,h*.30,white,r*1.01,10);
-   if(hero){for(let j of [.12,.18,.65])mrCyl(z,m,0,h*j,0,r*1.015,.014,c,r*1.015,10);for(let j=0;j<8;j++){let a=j*Math.PI/4;mrBox(z,Me(m,Math.cos(a)*r*.49,h*.922,Math.sin(a)*r*.49,-a),0,0,0,.016,.045,.009,mrColors.white);}}
- }else if(t===2){
-   // Real gable-top milk/juice carton, rather than a plain cuboid.
-   const W=w*.79,D=d*.76,H=h*.78;mrBox(z,m,0,0,0,W,H,D,c);
-   const top=[[-W/2,H,-D/2],[W/2,H,-D/2],[W/2,h,0],[-W/2,h,0]],bottom=[[-W/2,H,D/2],[W/2,H,D/2],[W/2,h,0],[-W/2,h,0]];
-   z.quad(...top.map(v=>z.v3(m,v)),white);z.quad(...bottom.reverse().map(v=>z.v3(m,v)),accent);
-   for(let side of [-1,1])z.tri(z.v3(m,[side*W/2,H,-D/2]),z.v3(m,[side*W/2,H,D/2]),z.v3(m,[side*W/2,h,0]),c);
-   mrBox(z,m,0,h,0,W,.025,.028,c);mrBox(z,m,0,H*.35,-D*.508,W*.70,H*.33,.008,white);mrBox(z,m,0,H*.69,-D*.509,W*.73,H*.10,.008,accent);
- }else{
-   const W=w*.83,D=d*.80;
-   mrBox(z,m,0,0,0,W,h,D,c);
-   for(let side of [-1,1]){
-    mrBox(z,m,side*W*.502,h*.31,0,.009,h*.32,D*.70,white);
-    mrBox(z,m,side*W*.508,h*.52,0,.011,h*.12,D*.58,accent);
-    mrBox(z,m,side*W*.510,h*.19,0,.011,h*.055,D*.38,mrColors.dark);
-   }
-   if(hero)mrLabel(z,m,h+.005,W*.92,D*.90,i,c);else mrBox(z,m,0,h+.003,0,W*.78,.009,D*.30,white);
-   // Folded carton flaps visible on the open top tier.
-   if(hero)mrBox(z,m,0,h+.017,0,.013,.008,D*.98,accent);
- }
-}
-function mrShelf(z,metal,x,y,w,d,index){
- let m=K(x*mrS,0,y*mrS),W=w*mrS,D=d*mrS,H=2.47;
- mrRound(z,m,0,0,0,W,.19,D,mrColors.dark,.065);
- mrRound(metal,m,0,.16,0,W-.08,.085,D-.06,mrColors.silver,.025);
- mrBox(z,m,0,.22,0,.16,H-.17,D-.12,mrColors.grey);
- for(let zz of [-D/2+.10,D/2-.10])for(let xx of [-W/2+.12,W/2-.12]){
-  mrRound(metal,m,xx,.15,zz,.11,H,.11,mrColors.silver,.018);
-  mrBox(z,m,xx,.19,zz,.17,.10,.17,mrColors.dark);
- }
- const n=Math.max(3,Math.floor(D/.62)),pitch=(D-.35)/n;
- for(let tier=0;tier<3;tier++){
-  let h=.22+tier*.82;
-  mrRound(metal,m,0,h,0,W-.06,.072,D-.08,mrColors.silver,.025);
-  for(let side of [-1,1]){
-   const face=side*(W/2-.035);mrBox(z,m,face,h+.045,0,.07,.07,D-.12,mrColors.blue);
-   for(let i=0;i<n;i++){
-    let zz=-D/2+.175+(i+.5)*pitch;
-    // Tiny white paper price tags on the metal lip are fixed parts of the miniature shelf.
-    if(i%3===0)mrBox(z,m,face+side*.036,h+.04,zz,.012,.054,pitch*.68,mrColors.white);
-    const k=index*41+Math.floor(i/2)*3+tier*5+(side+1)*7,hh=.34+((k*13)%7)*.043;
-    mrPackage(z,Me(m,side*W*.27,h+.08,zz),W*.36,pitch*.90,hh,k,tier===2);
-   }
-  }
- }
- // Open upper merchandise shelf: no opaque roof. A narrow central support
- // and low lips leave every colored package visible from the 50-degree race camera.
- for(let side of [-1,1])mrRound(metal,m,side*(W/2-.055),1.96,0,.088,.15,D-.10,mrColors.silver,.020);
- mrRound(metal,m,0,2.35,0,.19,.075,D-.08,mrColors.grey,.020);
- // Colored endcap strip, shelf depth and recessed inspection panel.
- for(let side of [-1,1]){
-  const end=side*(D/2+.015);mrBox(z,m,0,2.23,end,W*.72,.13,.05,mrColors.blue);
-  mrBox(z,m,0,.25,end,W*.66,.14,.045,mrColors.dark);
-  mrBox(z,m,0,2.24,end+side*.029,W*.60,.092,.008,mrColors.white);
-  for(let j=0;j<3;j++)mrBox(z,m,(j-1)*W*.15,2.267,end+side*.035,W*.10,.023,.009,mrColors.dark);
-  // Industrial side-stanchion holes and boxed price/section tag, all inside rack outline.
-  for(let j=0;j<5;j++)for(let xx of [-W*.43,W*.43])mrBox(z,m,xx,.48+j*.31,end,.039,.037,.008,mrColors.dark);
- }
-}
-function mrProduce(z,metal,x,y,r,kind){
- const m=K(x*mrS,0,y*mrS),R=r*mrS,W=R*1.86,D=R*1.78;
- mrRound(z,m,0,0,0,W,.30,D,X('#9c744b'),.055);
- for(let xx of [-W*.41,W*.41])for(let zz of [-D*.41,D*.41])mrRound(z,m,xx,.24,zz,.20,.63,.18,mrColors.brown,.03);
- for(let side of [-1,1]){
-  mrRound(z,m,side*(W*.46),.32,0,W*.08,.59,D,mrColors.brown,.04);
-  mrRound(z,m,0,.32,side*(D*.46),W*.86,.59,D*.09,mrColors.brown,.04);
-  for(let j=0;j<4;j++)mrBox(z,m,side*W*.472,.44+j*.12,0,.028,.018,D*.89,X('#805d3e'));
- }
- mrBox(z,m,0,.52,0,W*.87,.14,D*.86,X('#74543a'));
- let rnd=Sr(811+Math.round(x*11));
- for(let side of [-1,1]){for(let j=0;j<3;j++)mrBox(z,m,(j-1)*W*.25,.39,side*D*.474,W*.20,.037,.018,X('#805d3e'));for(let xx of [-W*.38,W*.38])mrRound(z,m,xx,.70,side*D*.43,.065,.028,.065,mrColors.silver,.01);}
- for(let row=0;row<4;row++)for(let col=0;col<4;col++){
-  const rr=Math.min(W,D)*(.090+rnd()*.012),xx=(col-1.5)*W*.205,zz=(row-1.5)*D*.205;
-  mrFruit(z,Me(m,xx,.66,zz,0),kind,rr);
- }
- mrRound(metal,m,0,.77,D*.49,W*.55,.16,.042,mrColors.dark,.02);
- mrBox(z,m,0,.81,D*.511,W*.44,.07,.012,mrColors.white);
-}
-function mrWheel(z,m,x,y,d,r){
- z.da(Me(m,x,y,d,0,0,Math.PI/2),new Ve(r,r,.085,14,1),mrColors.black,{ao:.8});
- z.da(Me(m,x+.049,y,d,0,0,Math.PI/2),new Ve(r*.55,r*.55,.014,12,1),mrColors.silver,{ao:.85});
-}
-function mrTrolley(z,m,R,col=mrColors.red,cartRamp=false){
- // Actual wire basket, rounded steel chassis and four wheels; R radial footprint.
- const w=R*1.32,l=R*1.55,h=R*1.05,rr=R*.065,base=.16*R,upper=h*.98;
- const margin=cartRamp?.10:0;
- for(let x of [-w*.40,w*.40])for(let d of [-l*.36,l*.37])mrWheel(z,m,x,.13*R,d,.12*R);
- for(let side of [-1,1]){
-  mrRod(z,m,[side*w*.40,base,-l*.38],[side*w*.35,h*.60,l*.32],rr,mrColors.silver);
-  mrRod(z,m,[side*w*.40,base,l*.37],[side*w*.49,upper,l*.42],rr,mrColors.silver);
-  mrRod(z,m,[side*w*.47,upper,-l*.47],[side*w*.49,upper,l*.44],rr,mrColors.silver);
-  mrRod(z,m,[side*w*.34,h*.44,-l*.33],[side*w*.37,h*.44,l*.32],rr,mrColors.grey);
-  for(let j=0;j<7;j++){
-   let t=j/6,dd=-l*.43+t*l*.84;
-   mrRod(z,m,[side*w*.34,h*.44,dd*.76],[side*w*.47,upper,dd],rr*.39,mrColors.silver);
-  }
-  for(let j=0;j<3;j++){let f=j/3;mrRod(z,m,[side*w*(.34+.13*f),h*(.44+.52*f),-l*(.33+.10*f)],[side*w*(.37+.10*f),h*(.44+.52*f),l*(.32+.10*f)],rr*.32,mrColors.silver);}
- }
- for(let side of [-1,1]){
-  for(let j=0;j<5;j++){let xx=(j-2)*w*.19;mrRod(z,m,[xx*.74,h*.44,side*l*.32],[xx,upper,side*l*.43],rr*.38,mrColors.silver);}
-  mrRod(z,m,[-w*.47,upper,side*l*.43],[w*.47,upper,side*l*.43],rr*.8,mrColors.grey);
- }
- // Basket floor and fine cross-wires: goods could genuinely sit in this trolley.
- for(let j=0;j<6;j++){let xx=(j-2.5)*w*.12;mrRod(z,m,[xx,h*.43,-l*.31],[xx,h*.43,l*.31],rr*.34,mrColors.silver);}
- for(let j=0;j<7;j++){let dd=(j-3)*l*.095;mrRod(z,m,[-w*.33,h*.43,dd],[w*.33,h*.43,dd],rr*.34,mrColors.silver);}
- mrRound(z,m,0,h*.42,l*.25,w*.70,.090*R,l*.17,col,.032);
- // Lower luggage tray, wheel forks and red swing-out child flap.
- for(let j=0;j<5;j++){let xx=(j-2)*w*.15;mrRod(z,m,[xx,base,-l*.32],[xx,base,l*.32],rr*.37,mrColors.silver);}
- for(let x of [-w*.40,w*.40])for(let d of [-l*.36,l*.37])mrRod(z,m,[x,.14*R,d],[x,.27*R,d],rr*.64,mrColors.grey);
- mrRound(z,m,0,h*.69,l*.40,w*.56,.22*R,.065*R,col,.025);
- mrRod(z,m,[-w*.49,h*1.04,l*.44],[w*.49,h*1.04,l*.44],rr*1.1,col);
-}
-function mrCheckout(z,metal,x,y){
- const m=K(x*mrS,0,y*mrS),W=2.33*mrS,D=4.25*mrS,H=1.54;
- mrRound(z,m,0,0,0,W*.95,.18,D*.96,mrColors.dark,.055);
- mrRound(metal,m,0,.18,0,W*.98,H-.18,D*.96,mrColors.silver,.075);
- mrRound(z,m,0,H,0,W*.72,.085,D*.63,mrColors.dark,.045);
- for(let side of [-1,1])mrRound(metal,m,side*W*.435,H-.04,0,W*.10,.16,D*.90,mrColors.white,.035);
- for(let j=0;j<12;j++)mrBox(z,m,0,H+.071,-D*.28+j*D*.050,W*.68,.012,.018,mrColors.grey);
- mrRound(z,m,0,H, -D*.37,W*.80,.10,D*.18,mrColors.grey,.035);
- mrBox(z,m,0,H+.115,-D*.36,W*.47,.019,D*.12,mrColors.black);
- // Inclined cashier monitor and scanner over the counter's anchored side.
- mrRound(z,m,W*.34,H,-D*.25,.15,.45,.17,mrColors.grey,.045);
- const monitor=Me(m,W*.34,H+.44,-D*.31,0,.15,0);
- mrRound(z,monitor,0,0,0,.48,.33,.13,mrColors.dark,.028);
- mrBox(z,monitor,0,.045,-.076,.37,.22,.022,X('#73b2b6'));
- for(let i=0;i<3;i++)mrBox(z,monitor,0,.071+i*.042,-.089,.26-i*.03,.016,.009,X('#cbede0'));
- mrRound(z,m,-W*.28,H+.05,-D*.34,.27,.12,.28,mrColors.black,.025);
- mrBox(z,m,-W*.28,H+.173,-D*.34,.18,.012,.17,X('#cf6652'));
- // Low payment pad and protective stainless kickplate at each checkout.
- mrRound(z,m,W*.35,H+.02,D*.280,.32,.13,.36,mrColors.dark,.025);
- mrRound(z,m,W*.35,H+.15,D*.19,.28,.036,.13,mrColors.grey,.016);
- mrBox(z,m,W*.35,H+.192,D*.19,.22,.006,.09,X('#70c5b1'));
- mrBox(z,m,W*.35,H+.158,D*.39,.23,.012,.025,mrColors.black);
- // Brushed kick plates, scanner slot and checkout status strip.
- for(let side of [-1,1]){mrBox(z,m,side*W*.494,.31,0,.016,.15,D*.85,mrColors.dark);mrBox(z,m,side*W*.493,.62,D*.29,.016,.32,D*.24,mrColors.grey);}
- mrBox(z,m,-W*.28,H+.187,-D*.34,.16,.008,.025,X('#e5b763'));
- for(let j=0;j<4;j++)for(let i=0;i<3;i++)mrBox(z,m,W*.35+(i-1)*.063,H+.155,D*.280+(j-1.5)*.064,.045,.009,.043,j===3?[mrColors.red,mrColors.gold,mrColors.green][i]:mrColors.white);
-}
-function mrProp(z,o,m){
- const r=mrU(o.r),kind=o.kind,p=mrColors;
- if(kind==='apple'){mrFruit(z,m,'apple',r*.92);return;}
- if(kind==='can'){
-  // Rolled metal rim, cylindrical body and pull-tab, colored wrap.
-  mrCyl(z,m,0,0,0,r*.92,r*1.56,p.red,r*.91,24);mrCyl(z,m,0,r*1.52,0,r*.98,.045,p.silver,r*.98,24);
-  mrCyl(z,m,0,.015,0,r*.95,.055,p.silver,r*.95,24);mrCyl(z,m,0,r*.43,0,r*.931,r*.53,p.white,r*.931,24);
-  mrRound(z,m,0,r*1.58,0,r*.43,.035,r*.23,p.grey,.022);return;
- }
- if(kind==='detergent'){
-  // Rounded plastic detergent flask, capped nozzle and real handle aperture.
-  mrRound(z,m,0,0,0,r*1.45,r*1.26,r*.98,p.blue,.12*r);mrRound(z,m,0,r*1.20,0,r*1.01,r*.34,r*.76,p.blue,.09*r);
-  mrCyl(z,m,r*.20,r*1.5,0,r*.35,.16*r,p.white,r*.35,14);
-  const x=-r*.51;for(let zz of [-r*.20,r*.20])mrRod(z,m,[x,r*.72,zz],[x-r*.28,r*1.3,zz],r*.12,p.blue);
-  mrRod(z,m,[x-r*.28,r*1.3,-r*.20],[x-r*.28,r*1.3,r*.20],r*.11,p.blue);
-  mrBox(z,m,0,r*.53,-r*.494,r*.98,r*.43,.009,p.white);mrBox(z,m,0,r*.61,-r*.506,r*.63,r*.10,.01,p.gold);return;
- }
- if(kind==='jar'){
-  z.tornio(m,[[r*.78,0],[r,.045],[r,r*1.25],[r*.82,r*1.43],[r*.71,r*1.49]],24,X('#a84730'),{ao:.79,su:1.08});
-  mrCyl(z,m,0,r*.43,0,r*1.008,r*.56,p.white,r*1.008,20);mrCyl(z,m,0,r*1.48,0,r*.78,r*.17,p.gold,r*.78,20);
-  for(let i=0;i<16;i++){let a=i*Math.PI/8;mrBox(z,Me(m,Math.cos(a)*r*.77,r*1.50,Math.sin(a)*r*.77,-a),0,0,0,.015,r*.13,.018,p.brown);}return;
- }
- if(kind==='basket'){
-  const W=r*1.56,D=r*1.35,H=r*.92;
-  mrRound(z,m,0,0,0,W*.75,.10*r,D*.75,p.red,.05);
-  for(let side of [-1,1]){
-   for(let i=0;i<6;i++){let d=(i-2.5)*D*.16;mrRod(z,m,[side*W*.38,.10*r,d*.75],[side*W*.49,H,d],r*.055,p.red);}
-   for(let i=0;i<5;i++){let x=(i-2)*W*.18;mrRod(z,m,[x*.75,.10*r,side*D*.38],[x,H,side*D*.49],r*.055,p.red);}
-   mrRod(z,m,[side*W*.49,H,-D*.49],[side*W*.49,H,D*.49],r*.10,p.red);
-   mrRod(z,m,[-W*.49,H,side*D*.49],[W*.49,H,side*D*.49],r*.095,p.red);
-  }
-  // Folded carry handle lies across the lip, not a blocking arch.
-  mrRod(z,m,[-W*.47,H+r*.04,0],[W*.47,H+r*.04,0],r*.065,p.black);return;
- }
- if(kind==='water'){
-  let W=r*1.4,D=r*1.4;
-  mrRound(z,m,0,0,0,W,.075,D,p.blue,.035);
-  for(let x of [-W*.24,W*.24])for(let d of [-D*.24,D*.24]){
-   const R=r*.33;
-   z.tornio(Me(m,x,.075,d),[[R*.93,0],[R,.04],[R,R*2.7],[R*.83,R*2.86],[R*.48,R*3.18],[R*.48,R*3.40]],16,X('#99c5c8'),{ao:.82,su:1.12});
-   mrCyl(z,m,x,.075+R*1.3,d,R*1.01,R*.64,p.white,R*1.01,14);
-   mrCyl(z,m,x,.075+R*3.38,d,R*.58,R*.18,p.blue,R*.58,12);
-  }
-  mrBox(z,m,0,.24,-D*.51,W,.13,.024,X('#6ba2ba'));return;
- }
- if(kind==='crate'){
-  const W=r*1.5,D=r*1.35,H=.84*r;
-  mrRound(z,m,0,0,0,W,.1*r,D,p.brown,.04);
-  for(let side of [-1,1]){
-   for(let j=0;j<3;j++){const h=.13*r+j*.23*r;mrBox(z,m,side*W*.46,h,0,.09*r,.17*r,D,p.brown);mrBox(z,m,0,h,side*D*.46,W,.17*r,.09*r,p.brown);}
-   for(let zz of [-D*.44,D*.44])mrRound(z,m,side*W*.44,.08*r,zz,.13*r,H,.13*r,p.brown,.02);
-  }return;
- }
- if(kind==='cardboard'){
-  // A crushed carton is the existing non-solid slowdown, not a new wall.
-  const W=r*1.58,D=r*1.35;
-  mrRound(z,m,0,.008,0,W,.04,D,X('#b99565'),.043);
-  for(let i=0;i<4;i++){let xx=(i-1.5)*W*.19;mrBox(z,m,xx,.052,0,.015,.008,D*.84,X('#8e704c'));}
-  z.tri(z.v3(m,[-W*.48,.05,-D*.45]),z.v3(m,[W*.25,.055,-D*.45]),z.v3(m,[-W*.16,.10,0]),X('#d0b386'));return;
- }
-}
-function mrConveyor(h){
- const F=h.FO,M=h.FL,x=mrBX,y0=mrY0,y1=mrY1,b=mrHalf;
- // Actual belt top and metal tray, with continuous side rails and gentle ramps.
- for(let i=0;i<64;i++){
-  const z0=y0+(y1-y0)*i/64,z1=y0+(y1-y0)*(i+1)/64,H0=mrH(z0),H1=mrH(z1),c=X(i%2?'#576267':'#535e64');
-  // Flat portion will receive a separate moving rubber texture; leave structural backing below it.
-  const h0=H0+(z0>=y0+mrRun&&z1<=y1-mrRun?-.009:.006),h1=H1+(z0>=y0+mrRun&&z1<=y1-mrRun?-.009:.006);
-  F.quad([x-b+.022,h0,z0],[x-b+.022,h1,z1],[x+b-.022,h1,z1],[x+b-.022,h0,z0],c);
-  for(let side of [-1,1]){
-   const Xp=x+side*b,off=side*.095;
-   const a=[Xp,H0-.02,z0],q=[Xp,H1-.02,z1],r=[Xp+off,H1-.02,z1],s=[Xp+off,H0-.02,z0];
-   M.quad(side>0?a:s,side>0?q:r,side>0?r:q,side>0?s:a,mrColors.silver);
-   const p0=[Xp+off,Math.max(0,H0-.15),z0],p1=[Xp+off,Math.max(0,H1-.15),z1];
-   M.quad(p0,p1,r,s,mrColors.grey);
-   // Thin side rail around the same existing physically guided belt footprint.
-   if(H0>.04&&H1>.04){
-    const R=side*.057,m0=[Xp+R,H0+.055,z0],m1=[Xp+R,H1+.055,z1];
-    mrRod(M,null,m0,m1,.032,mrColors.silver,.032,5);
-   }
-  }
-  if(H0<mrRise-.06||H1<mrRise-.06)mrBox(F,K(x,H0+.012,z0),0,0,0,b*1.88,.015,.025,mrColors.grey);
- }
- const flatLen=y1-y0-2*mrRun;
- const tex=it(128,128,(c,w,q)=>{c.fillStyle='#424e52';c.fillRect(0,0,w,q);c.fillStyle='#637173';c.fillRect(0,3,w,2);c.fillStyle='#293538';c.fillRect(0,0,w,3);for(let i=0;i<20;i++){c.fillStyle=i%2?'#6c77751d':'#2b36361d';c.fillRect(i*6,7,2,q-7);}}, {rep:true});
- tex.repeat.set(1,Math.max(1,flatLen/(15/45)));
- h.mrBeltTexture=tex;
- const belt=new xe(new tt(2*b-.045,flatLen).rotateX(-Math.PI/2),new we({map:tex,color:'#b9c9c4',roughness:.72,metalness:.1}));
- belt.position.set(x,mrRise+.017,(y0+y1)/2);belt.receiveShadow=true;h.S.add(belt);
- // Visible legs under raised conveyor (the shortcut exists above this structure).
- for(let z=y0+mrRun;z<y1-mrRun;z+=2.25)for(let side of [-1,1]){
-  const m=K(x+side*(b-.095),0,z);
-  mrRound(M,m,0,0,0,.14,mrRise-.14,.18,mrColors.grey,.022);
-  mrRound(F,m,0,0,0,.25,.07,.29,mrColors.dark,.035);
-  mrBox(M,m,0,mrRise-.20,0,.27,.12,.19,mrColors.silver);
-  mrBox(M,m,0,.11,0,.15,.13,.19,mrColors.dark);
-  mrCyl(M,m,0,.075,0,.10,.045,mrColors.silver,.10,8);
- }
- // Nose and tail rollers, recessed from the drive surface.
- for(let z of [y0+.10,y1-.10]){
-  const H=mrH(z)-.055;
-  mrRod(M,null,[x-b-.065,H,z],[x+b+.065,H,z],.085,mrColors.grey,.085,14);
-  for(let side of [-1,1])mrCyl(M,K(x+side*(b+.07),Math.max(0,H-.025),z),0,0,0,.08,.07,mrColors.silver,.08,10);
- }
- // The only new gate is visual: a checkout barrier at exactly MR.gate.
- let root=new Mt;const at=MR.shortcutPoint(MR.gate),gx=mrU(at.x)+mrU(mrB.half+7)+.18,gz=mrU(at.y);
- root.position.set(gx,0,gz);h.S.add(root);
- let stem=new ze;mrRound(stem,null,0,0,0,.31,.16,.34,mrColors.dark,.065);
- mrRound(stem,null,0,.14,0,.21,.56,.23,mrColors.grey,.045);mrRound(stem,null,0,.57,0,.28,.18,.27,mrColors.red,.044);
- let body=new xe(stem.geo(),h.mat.opaco);body.castShadow=true;root.add(body);
- let pivot=new Mt;pivot.position.set(-.04,.60,0);root.add(pivot);let arm=new ze;
- const L=mrU(2*(mrB.half+7))+.22;
- mrRound(arm,null,-L/2,0,0,L,.13,.115,mrColors.white,.040);
- for(let i=0;i<5;i++){let x=-.13-i*(L-.20)/5;mrBox(arm,null,x,.005,0,.13,.123,.119,mrColors.red);}
- let aw=new xe(arm.geo(),h.mat.opaco);aw.castShadow=true;pivot.add(aw);h.mrGate=pivot;
- const signal=new xe(new At(.09,10,8),new we({color:'#e84c36',emissive:'#6f2620',emissiveIntensity:.65,roughness:.24}));signal.position.set(0,.82,0);root.add(signal);h.mrSignal=signal;
-}
-function mrCartHeight(x,z){
- const p=MR.cart,dx=x-mrU(p.x),dz=z-mrU(p.y),co=Math.cos(p.a),si=Math.sin(p.a),u=dx*co+dz*si,v=-dx*si+dz*co;
- const L=mrU(53),W=mrU(p.half);return Math.abs(u)<=L&&Math.abs(v)<W?.16*Ce(1+u/L,0,1)*Ce(1-u/L,0,1):0;
-}
-function mrCartRamp(z,m,half){
- const L=mrU(53),W=mrU(half),H=u=>.03+.16*Ce(1+u/L,0,1)*Ce(1-u/L,0,1);
- // A tipped wire-basket trolley lies on its side across the actual jumping lane.
- // Its narrow edge rises into the existing crest at the jump trigger.
- for(let side of [-1,1]){
-  const d=side*(W+.05);
-  mrRod(z,m,[-L,H(-L),d],[0,H(0),d],.045,mrColors.grey);
-  mrRod(z,m,[0,H(0),d],[L,H(L),d],.045,mrColors.grey);
-  for(let x of [-.68,.74])mrWheel(z,Me(m,0,0,0,Math.PI/2),d,.12,x,.12);
- }
- for(let i=0;i<=12;i++){const u=-L+2*L*i/12;
-  mrRod(z,m,[u,H(u),-W],[u,H(u),W],.022,mrColors.silver,.022,6);
- }
- for(let i=0;i<=8;i++){const v=-W+2*W*i/8;
-  mrRod(z,m,[-L,H(-L),v],[0,H(0),v],.019,mrColors.silver,.019,6);
-  mrRod(z,m,[0,H(0),v],[L,H(L),v],.019,mrColors.silver,.019,6);
- }
- mrRound(z,m,-L,.015,0,.14,.12,W*2+.07,mrColors.red,.025);
- mrRound(z,m,L,.015,0,.12,.076,W*2+.05,mrColors.grey,.022);
- // Thin backing prevents z-fighting and shows the mesh is a real structure, not a painted ramp.
- for(let u of [-.55,.55]){let h=H(u)-.027;mrBox(z,m,u,Math.max(0,h),0,.41,.018,W*1.92,X('#929c9d'));}
-}
-function mrBanana(z,m,r=.53){
- // Four individual curled peel leaves, convex shiny exterior and ivory interior.
- for(let side=0;side<4;side++){
-  const a=side*Math.PI/2+.24,mm=Me(m,0,0,0,-a),pts=[
-   [0,.16,.0],[r*.24,.08,0],[r*.49,.04,0],[r*.79,.10,0],[r*.96,.045,0]];
-  for(let i=0;i<pts.length-1;i++){
-   let f=i/(pts.length-1),g=(i+1)/(pts.length-1),w=r*(.10+.16*Math.sin(f*Math.PI)),q=r*(.10+.16*Math.sin(g*Math.PI)),
-     [x,y]=pts[i],[x2,y2]=pts[i+1];
-   let A=z.v3(mm,[x,y,-w]),B=z.v3(mm,[x2,y2,-q]),C0=z.v3(mm,[x2,y2+.035,q]),D=z.v3(mm,[x,y+.035,w]);
-   z.quad(A,B,C0,D,X('#edc73a'),X('#f7dc66'));
-   let E=z.v3(mm,[x,y+.018,0]),F=z.v3(mm,[x2,y2+.018,0]);
-   z.tri(A,E,B,X('#e7aa20'));z.tri(B,E,F,X('#ffe7a0'));
-   z.tri(E,D,F,X('#f2c740'));z.tri(D,C0,F,X('#e4ad27'));
-  }
-  mrCyl(z,mm,r*.94,.035,0,.042,.024,X('#6d4a2d'),.032,8);
-  // Organic peel ridge and brown freckles along each curved petal.
-  for(let j=1;j<pts.length;j++){let p=pts[j-1],q=pts[j];mrRod(z,mm,[p[0],p[1]+.026,0],[q[0],q[1]+.026,0],.014,X('#ffe594'),.011,5);}
-  for(let j=0;j<3;j++){let x=r*(.55+j*.12);mrBox(z,mm,x,.092,(j%2?-.08:.07)*r,.014,.006,.020,X('#ac7930'));}
- }
- mrRound(z,m,0,.09,0,.12,.16,.11,X('#d6a53c'),.03);
- mrRod(z,m,[0,.23,0],[.035,.34,.025],.045,X('#7d653a'),.035,8);
-}
-function mrEgg(z,m,r=.34){
- z.tornio(m,[[0,0],[r*.48,r*.06],[r*.76,r*.20],[r*.94,r*.46],[r,r*.80],[r*.92,r*1.10],[r*.71,r*1.39],[r*.38,r*1.61],[0,r*1.68]],24,X('#ece2c6'),{ao:.90,su:1.04});
-}
-function mrBrokenEgg(z,m,r=.36){
- // Broken shell pieces are genuine hollow chipped bowls, plus yolk on tile.
- const white=X('#e4e6d4'),yolk=X('#e2aa30'),shell=X('#f0e2c6');
- for(let i=0;i<21;i++){let a=2*Math.PI*i/21,b=2*Math.PI*(i+1)/21,rad=r*(.92+.19*Math.sin(i*2.7)),rad2=r*(.92+.19*Math.sin((i+1)*2.7));z.tri(z.v3(m,[0,.02,0]),z.v3(m,[Math.cos(b)*rad2,.017,Math.sin(b)*rad2]),z.v3(m,[Math.cos(a)*rad,.017,Math.sin(a)*rad]),white);}
- z.da(Me(m,r*.04,.024,0),new At(r*.35,16,10).scale(1,.31,1),yolk,{ao:.91,su:1.08});
- z.da(Me(m,r*.10,.105,-r*.10),new At(r*.09,8,6).scale(1,.09,1),X('#ffde81'),{ao:1,su:1.14});
- for(let side of [-1,1]){
-  const mm=Me(m,side*r*.56,.027,r*.14,side*.6,side*.20,side*.14),rr=r*.75,segments=12,start=side<0?-1.5:1.1;
-  for(let i=0;i<segments;i++){
-   let a=start+i/segments*3.4,b=start+(i+1)/segments*3.4,y=.10+(i%3)*.035,yy=.10+((i+1)%3)*.035;
-   let A=z.v3(mm,[Math.cos(a)*rr*.68,.03,Math.sin(a)*rr*.68]),B=z.v3(mm,[Math.cos(b)*rr*.68,.03,Math.sin(b)*rr*.68]),C0=z.v3(mm,[Math.cos(b)*rr,yy,Math.sin(b)*rr]),D=z.v3(mm,[Math.cos(a)*rr,y,Math.sin(a)*rr]);
-   z.quad(A,B,C0,D,shell,X('#c9b797'));z.quad(D,C0,B,A,X('#ffefcf'));
-  }
- }
-}
-function mrEventMesh(h,kind){
- let z=new ze;kind==='banana'?mrBanana(z,null):kind==='egg'?mrEgg(z,null):mrBrokenEgg(z,null);
- const mesh=h.metti(z.geo(),h.mat.opaco);mesh.visible=false;return mesh;
-}
-function mrSauceMesh(h){
- // Match the exact physics region, not a decorative generic disk.
- const start=MR.sauce.start,end=MR.sauce.end,mid=(start+end)/2,outline=[],n=48;
- const span=f=>{let u=Ce((f+.5)/1.5,0,1),bulge=Math.sqrt(Math.max(0,1-(2*u-1)**2)),r=.92+.08*Math.sin(u*19+.7);return[mid-(end-start)*.5*bulge*r,mid+(end-start)*.5*bulge*(.92+.08*Math.cos(u*23))];};
- for(let i=0;i<=n;i++){let f=-.5+1.5*i/n;outline.push(MR.sauce.point(span(f)[0],f));}
- for(let i=n;i>=0;i--){let f=-.5+1.5*i/n;outline.push(MR.sauce.point(span(f)[1],f));}
- const center=MR.sauce.point(mid,.25),z=new ze;
- for(let i=0;i<outline.length;i++){let p=outline[i],q=outline[(i+1)%outline.length];z.tri([mrU(center.x),.020,mrU(center.y)],[mrU(q.x),.014,mrU(q.y)],[mrU(p.x),.014,mrU(p.y)],X('#b94127'),X('#8d2d20'),X('#b53521'));}
- const mesh=h.metti(z.geo(),new we({vertexColors:true,roughness:.24,metalness:.08,side:Ot}));mesh.visible=false;
- return mesh;
-}
-function mrBuild(h){
- const {S,FO:F,FL:metal}=h;
- const base=h.metti(new tt(mrWorld.w,mrWorld.h).rotateX(-Math.PI/2),new we({map:mrFloor(),color:'#f9f5e8',roughness:.87}),{ombra:false});base.position.set(mrWorld.w/2,0,mrWorld.h/2);
- // All five original shelf footprints, copied from the original S3.1 file's geometry.
- [[12.5,16.3,2.8,13.2],[24.6,15.2,2.65,10.5],[35.9,17.4,2.8,13],[12.6,27,2.35,3.8],[37.1,30.4,2.15,3.8]].forEach((a,i)=>mrShelf(F,metal,...a,i));
- for(const [x,y,r,k] of [[13,32,1.3,'apple'],[16.3,32,1.3,'orange'],[23,32,1.3,'lime'],[26.4,32,1.3,'lemon']])mrProduce(F,metal,x,y,r,k);
- mrCheckout(F,metal,44.3,13.2);mrCheckout(F,metal,49,13.2);
- for(const [x,y,angle] of [[29.6,32.8,-.13],[33,32.4,0]])mrTrolley(metal,K(x*mrS,0,y*mrS,angle),1.05*mrS);
- const register=K(18.9*mrS,0,32.2*mrS);mrRound(F,register,0,0,0,1.45,.78,1.05,mrColors.grey,.10);mrRound(metal,register,0,.78,0,1.32,.15,.96,mrColors.white,.045);
- mrRound(F,register,0,.93,-.21,.65,.23,.42,mrColors.dark,.045);mrBox(F,register,0,1.17,-.21,.51,.026,.29,X('#83b7b9'));mrRound(F,register,0,.95,.25,.73,.11,.48,mrColors.grey,.035);
- for(let j=0;j<3;j++)for(let i=0;i<5;i++)mrBox(F,register,(i-2)*.116,1.07,.20+(j-1)*.09,.078,.016,.06,mrColors.white);
- // Exact auxiliary water pack and stack of jars from the old static proxy list.
- mrProp(F,{kind:'water',r: .8*52},K(42.9*mrS,0,10.65*mrS));
- const jar=K(50.6*mrS,0,25.6*mrS);mrRound(F,jar,0,0,0,1.03,.12,.99,mrColors.dark,.065);
- mrProp(F,{kind:'jar',r:22},Me(jar,0,.12,0));mrProp(F,{kind:'jar',r:17},Me(jar,0,1.0,0));
- for(const o of MR.props.filter(o=>o.kind))mrProp(F,o,K(mrU(o.x),0,mrU(o.y),-(o.a||0)));
- // Dynamic collision proxies stay where the actual physics puts them, never baked into the floor atlas.
- h.mrMov=[];for(const o of MR.movable){let z=new ze;mrProp(z,o,null);let mesh=h.metti(z.geo(),h.mat.opaco);mesh.position.set(mrU(o.x),0,mrU(o.y));mesh.rotation.y=-(o.a||0);h.mrMov.push({kind:o.kind,mesh});}
- // Common pilot curb contract: compact supermarket rubber floor-protectors, exactly
- // at the non-movable curb collider positions. Do not infer new collisions.
- const cb=window.TTRExtraPilot?.curbs?.('market-rush')||[];
- for(let i=0;i<cb.length;i++){let o=cb[i],L=mrU(o.length),r=mrU(o.r),m=K(mrU(o.x),0,mrU(o.y),-(o.a||0));
-  // Anchored shop-floor protector: durable teal plastic, inset ivory
-  // price-tag face and dark barcode. Geometry stays within the collider.
-  const W=Math.max(.15,r*1.55),ink=X('#263b3d');
-  mrRound(F,m,0,0,0,L*.95,.105,W,X(i%4===0?'#6c876d':'#3e777b'),.045);
-  mrRound(F,m,0,.088,0,L*.74,.032,Math.max(.09,r*.96),X('#f0e2b9'),.030);
-  for(let j=0;j<3;j++)mrBox(F,m,-L*.20+j*L*.055,.12,0,L*.022,.006,W*.39,ink);
-  mrBox(F,m,L*.12,.12,0,L*.18,.006,W*.16,X('#b55736'));
- }
- mrCartRamp(metal,K(mrU(MR.cart.x),0,mrU(MR.cart.y),-MR.cart.a),MR.cart.half);
- mrConveyor(h);
- // Miniature supermarket perimeter: staggered matte wall cladding beyond the
- // actual course, low display shelving on the distant edge, no artificial road.
- for(let x=.7;x<mrWorld.w;x+=1.55){mrRound(F,K(x,0,-.46),0,0,0,1.46,2.9,.18,mrColors.white,.055);mrBox(F,K(x,0,-.32),0,.10,0,1.46,.17,.10,mrColors.grey);}
- for(let z=.8;z<mrWorld.h;z+=1.70){mrRound(F,K(-.50,0,z),0,0,0,.18,2.8,1.60,mrColors.white,.055);mrBox(F,K(-.36,0,z),0,.10,0,.10,.18,1.60,mrColors.grey);}
- // High fascia uses separate cool green/teal material, warehouse quiet and believable.
- mrRound(F,K(mrWorld.w/2,2.62,-.31),0,0,0,mrWorld.w,.27,.13,X('#53756f'),.055);
- for(let x of [4,18,32,46,60,74])if(x<mrWorld.w-2){const m=K(x,0,-.13);mrRound(F,m,0,1.9,0,1.65,.42,.09,X('#65817a'),.04);mrBox(F,m,0,2.00,.054,1.18,.18,.017,mrColors.white);}
- // Eight reusable event objects (4 banana, 4 egg slots), no new object or
- // allocation when the simulation advances. Sauce is one actual hazard area.
- h.mrBananas=Array.from({length:4},()=>mrEventMesh(h,'banana'));
- h.mrEggs=Array.from({length:4},()=>({egg:mrEventMesh(h,'egg'),broken:mrEventMesh(h,'shell')}));
- h.mrSauce=mrSauceMesh(h);
-}
-const mrScene={
- sfondo:'#c7c5b7',strada:'#c8c5b3',nebbia:{colore:'#c7c8b9',gara:[35,105],pano:[125,230]},
- cielo:['#f5f8ee','#b2b7a3'],riflessi:{fondo:'#bbc1b5',luci:[[-8,10,-3,8,.35,6,'#eff7f3',5],[9,8,3,7,.35,7,'#fff0d3',4],[0,-3,0,20,.4,20,'#a8b4ac',1.0]]},
- immagine:{soglia:[1.22,2.4],bagliore:[.10,.13],esposizione:.84,vignetta:.29,colore:1.12},
- ombre:{lato:22,su:22,giu:22,lontano:140,pano:2.6},freccia:'#fcdb72',
- luci:[{cielo:.80,sole:3.0,colore:'#fff4df',da:[-26,32,-21],ambiente:.30,sera:0}],
- pano:{largo:{centro:[mrWorld.w/2,mrWorld.h/2],raggio:64,quota:70,angolo:.025,oscilla:0,guarda:[mrWorld.w/2,0,mrWorld.h/2],campo:43}},
- costruisci:mrBuild,tracce:{opaco:.21,colore:n=>n.deriva>.18&&n.speed>95?'#777a70':null},
- prepara(n){n.W.contorno.uniforms.s.value=.00175;n.W.contornoForte.uniforms.s.value=.00175;},
- anima(h,p,dt,t){
-  const k=p.mrGate??1;h.mrGate.rotation.z=-Math.PI*.52*k;h.mrSignal.material.color.set(k>.999?'#54e18b':k>0?'#ffd66e':'#df5034');h.mrSignal.material.emissive.set(k>.999?'#296c40':k>0?'#785622':'#682414');
-  h.mrBeltTexture.offset.y=((p.mrTime??0)*85/15)%1;
-  for(const a of h.mrMov){let o=p.mrMov?.find(q=>q.kind===a.kind);if(o){a.mesh.position.set(mrU(o.x),0,mrU(o.y));a.mesh.rotation.y=-(o.a||0);}}
-  const events=p.mrEvents||[];
-  for(let i=0;i<4;i++){let a=events.find(o=>o.id===('banana-'+String.fromCharCode(97+i))),mesh=h.mrBananas[i];mesh.visible=!!a?.active;if(mesh.visible){mesh.position.set(mrU(a.x),.018,mrU(a.y));mesh.rotation.y=-(a.a||0);}
-   let e=events.find(o=>o.id===('egg-'+String.fromCharCode(97+i))),pair=h.mrEggs[i];
-   pair.egg.visible=!!e?.active&&!e.broken;pair.broken.visible=!!e?.active&&!!e.broken;
-   if(e?.active){const fall=Ce(e.fall||0,0,1),x=mrU(e.x),z=mrU(e.y);pair.egg.position.set(x,mrU(72)*(1-fall*fall)+.018,z);pair.egg.rotation.set(.30*fall,-(e.a||0),.24*fall);pair.broken.position.set(x,.012,z);pair.broken.rotation.y=-(e.a||0);}
-  }
-  h.mrSauce.visible=events.some(e=>e.kind==='sauce'&&e.active);
- }
-};
-const mrState={
- nuova(n,r){n.mrGate=1;n.mrMov=[];n.mrEvents=[];n.mrTime=0;n.mrContactV1=!!r.marketCartContactV1;},
- quadro(n,r){let g=r.extraPilot?.gates?.[0];n.mrGate=!g||g.state==='open'?1:g.state==='opening'?me((r.time-g.openingAt)/(g.duration||1.5)):0;n.mrMov=(r.deskProps||[]).filter(o=>o.movable&&o.kind);n.mrEvents=r.marketEvents||[];n.mrTime=r.time||0;},
- quota(n,c,v,{vola,u,tot},state){
-  const x=v.x/45,z=v.y/45,speed=v.speed??c.speed,deck=!!(v.onBridge??c.onBridge)||v.marketState==='deck';
-  n.mrVisualDeck=deck;const onDeck=deck&&z>=mrY0-.05&&z<=mrY1+.05,ground=onDeck?mrH(z):mrCartHeight(x,z),cartJump=vola&&Math.abs(tot-.68)<.005&&!deck;
-  n.appoggiata=(onDeck||ground>.001)&&!vola;n.inAlto=onDeck||vola;
-  // The actual .16-unit cart crest is the launch point; a .68s flight
-  // never drops to floor height at the first airborne frame.
-  if(c.netState&&Number.isFinite(state?.t)){
-   const dt=Ce(state.t-(n.mrClock??state.t),0,.10),prior=n.mrPrev;
-   const teleported=n.mrRecovery!==undefined&&n.mrRecovery!==(c.shortcutRespawns||0)||prior&&Math.hypot(v.x-prior.x,v.y-prior.y)>100;
-   n.mrClock=state.t;n.mrPrev={x:v.x,y:v.y};n.mrRecovery=c.shortcutRespawns||0;
-   if(teleported||deck||v.tableFalling>0||c.done||c.eliminated)n.mrFlight=null;
-   else{
-    let f=n.mrFlight;
-    if(f){
-     f.age=Math.min(.68,f.age+dt);
-     if(cartJump){f.confirmed=true;f.age=Math.min(.68,Math.max(f.age,Math.min(u*.68,f.age+dt*.45)));}
-     if(!f.confirmed&&f.age>.22&&f.abort==null){const arc=ttrR22LaunchPose(.16,.70,f.age/.68,.68,speed);f.abort={at:state.t,height:arc.height};}
-     if(f.abort&&cartJump)f.abort=null;
-     if(f.age>=.68&&!cartJump||f.abort&&state.t-f.abort.at>=.16){n.mrFlight=null;f=null;}
-    }
-    const contact=prior&&Math.abs(v.x-MR.cart.x)<110&&Math.abs(v.y-MR.cart.y)<110&&speed>145&&!(c.respawnGrace>0)&&(!vola||cartJump)&&window.TTRMarketRules.cartContact({...v,width:c.width,length:c.length,a:v.a??c.a},prior,state.mrContactV1);
-    if(!f&&(cartJump||contact))f=n.mrFlight={age:contact?0:Ce(u*.68,0,.68),confirmed:cartJump,abort:null};
-    if(f){
-     const phase=f.age/.68,arc=ttrR22LaunchPose(.16,.70,phase,.68,speed),height=f.abort?f.abort.height*(1-me((state.t-f.abort.at)/.16)):arc.height;
-     n.aria=phase<1;n.inAlto=phase<1||onDeck;n.appoggiata=false;n.volo=phase;n.durataVolo=.68;n.pend=f.abort?0:arc.pitch;
-     return Math.max(ground,height);
-    }
-   }
-  }else n.mrFlight=null;
-  if(cartJump){const arc=ttrR22LaunchPose(.16,.70,u,tot,speed);n.pend=arc.pitch;return Math.max(ground,arc.height);}
-  return ground+(vola?Math.sin(u*Math.PI)*.78:0);
- },
- suolo(x,z,n){if((n.mrVisualDeck??(n.c?.onBridge||n.c?.marketState==='deck'))&&Math.abs(x-mrBX)<=mrHalf+.14&&z>=mrY0-.05&&z<=mrY1+.05)return mrH(z);return mrCartHeight(x,z);},
- olio(o){return o.deskDeck?{y:mrH(mrU(o.y))+.025}:null;}
-};
-const mrPilotScene={T:mrT,terreno:()=>0,scena:mrScene,stato:mrState,telecamera:{gradi:TTR_NATIVE_RACE_ELEVATION,distanza:23,campo:28.300286203955547},prova:{da:{...MR.point(0),a:MR.tangent(0)},stato:{mrGate:0,mrMov:[],mrEvents:[],mrTime:0}}};
 
 /* Sofa Loop native 3D R2 premium objects — exact SL1/RC33 route, cushions, magazines and remote.
    Pilot presentation only; no collider, event, route, timing or progression changes.
@@ -10985,9 +10462,9 @@ const lfPilotScene={T:lfT,terreno:()=>0,scena:lfScene,stato:lfState,telecamera:{
  * hgPrepare(track) before AM(track). No physics, routes, cars or server mutations.
  * Only explicitly staged, validated manifests are enabled (Terrazza in R1).
  */
-const hgFiles=Object.fromEntries(['garage-grid','giardino-mini-gp','playroom-panic','laundry-slide','terrazza-veloce','sofa-loop'].map(id=>[id,id+'-r5.glb']).concat(['market-rush','lab-finale'].map(id=>[id,id+'-r4.glb'])));
+const hgFiles=Object.fromEntries(['garage-grid','giardino-mini-gp','playroom-panic','laundry-slide','terrazza-veloce','sofa-loop'].map(id=>[id,id+'-r5.glb']).concat([['lab-finale','lab-finale-r4.glb']]));
 hgFiles['sofa-loop']='sofa-loop-r10.glb';hgFiles['playroom-panic']='playroom-panic-r7.glb';hgFiles['terrazza-veloce']='terrazza-veloce-r6.glb';hgFiles['laundry-slide']='laundry-slide-night-r17b.glb';
-hgFiles['garage-grid']='garage-grid-night-r6-curb-r10.glb';hgFiles['giardino-mini-gp']='giardino-mini-gp-night-r7.glb';hgFiles['market-rush']='market-rush-night-r6.glb';hgFiles['playroom-panic']='playroom-panic-night-r8.glb';hgFiles['terrazza-veloce']='terrazza-veloce-night-r10.glb';hgFiles['lab-finale']='lab-finale-night-r5-curb-r10.glb';hgFiles['sofa-loop']='sofa-loop-night-r23.glb';
+hgFiles['garage-grid']='garage-grid-night-r6-curb-r10.glb';hgFiles['giardino-mini-gp']='giardino-mini-gp-night-r7.glb';hgFiles['playroom-panic']='playroom-panic-night-r8.glb';hgFiles['terrazza-veloce']='terrazza-veloce-night-r10.glb';hgFiles['lab-finale']='lab-finale-night-r5-curb-r10.glb';hgFiles['sofa-loop']='sofa-loop-night-r23.glb';
 const hgStats={};let hgAsset=null;
 function hgReleaseAsset(){if(hgAsset){for(const x of hgAsset.textures||[])try{x?.close?.()}catch{}hgAsset=null;}}
 function hgAssert(v,msg){if(!v)throw Error('GLB scene: '+msg);}
@@ -11061,14 +10538,13 @@ function hgAssertUniqueSemanticNodes(a){
  return new Set();
 }
 const R24_CURB_THEMES=Object.freeze({
- 'market-rush':{name:'Cartoni della spesa',pattern:[1,0,0,1,0]},
  'sofa-loop':{name:'Briciole di biscotto',pattern:[0,1,0,0,1]},
  'playroom-panic':{name:'Mattoncini e tessere',pattern:[1,0,1,0,0]},
  'laundry-slide':{name:'Mollette di legno',pattern:[1,0,0,1,0]},
  'terrazza-veloce':{name:'Frammenti di cotto',pattern:[0,1,0,1,0]},
  'lab-finale':{name:'Tamponi da banco',pattern:[1,0,0,1]}
 });
-function hgCurbSourcePattern(track){return track==='sofa-loop'?/^Fixed sofa R4 natural micro crumbs/i:track==='laundry-slide'?/^CURB \|/i:track==='market-rush'?/^FIXED_price_label_curbs/i:track==='playroom-panic'?/^Fixed curb bricks/i:track==='lab-finale'?/^Fixed rack anti-slip curb batch/i:/immovable fired-clay curb modules/i;}
+function hgCurbSourcePattern(track){return track==='sofa-loop'?/^Fixed sofa R4 natural micro crumbs/i:track==='laundry-slide'?/^CURB \|/i:track==='playroom-panic'?/^Fixed curb bricks/i:track==='lab-finale'?/^Fixed rack anti-slip curb batch/i:/immovable fired-clay curb modules/i;}
 function hgValidateExtraCurbs(track,a,sgn){
  const curbs=window.TTRExtraPilot.curbs(track),pattern=hgCurbSourcePattern(track);
  const rows=curbs.map(({x,y})=>({x:x/45,z:sgn*y/45,count:0,far:0,x0:Infinity,x1:-Infinity,y0:Infinity,z0:Infinity,z1:-Infinity})),grid=new Map(),cell=.6;
@@ -11079,7 +10555,7 @@ function hgValidateExtraCurbs(track,a,sgn){
 }
 function hgRegister(track,asset){
  if(hgHybrid(track))return hgHybridRegister(track,asset);
- const T=track==='market-rush'?window.TTRMarketTrack:track==='sofa-loop'?window.TTRSofaTrack:window.TTRSeason?.get(track)?.track;
+ const T=track==='sofa-loop'?window.TTRSofaTrack:window.TTRSeason?.get(track)?.track;
  hgAssert(T,'missing authoritative TTRSeason');
  const props=new Map([...(T.props||[]),...(T.movable||[])].map((o,i)=>[o.id??'market#'+i,o])),rows=[];for(const [i,w] of asset.matrices.world){if(asset.drops?.has(i))continue;const n=asset.doc.nodes[i],id=hgId(n,props);if(!id||n.mesh===undefined||n.extras?.runtime_visible===false||n.extras?.replace_race_prop_id)continue;const o=props.get(id),v=new C().setFromMatrixPosition(w);if(track==='sofa-loop'&&o.kind==='popcorn'&&!n.translation)continue;rows.push({id,x:v.x,z:v.z,sourceX:o.x/45,sourceZ:o.y/45});}
  hgAssert(rows.length>=(track==='sofa-loop'?4:6),'not enough exact anchors to register');
@@ -11098,29 +10574,16 @@ function hgPrecacheScene(track){
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hgCancelPrecache();});
 window.addEventListener('pagehide',()=>hgCancelPrecache());
-// Optional tiny accepted Market ramp object. Local GLB replaces only the
-// JUMP_EXISTING visual; physics, road and approved R5 trolley stay unchanged.
-const hgMarketJumpFile='market-jump-object-r24.glb';
-function hgValidateMarketJump(a){
- let tris=0;const L=53/45,W=45.6/45;hgAssert(!(a.doc.textures||[]).length,'Market ramp texture budget');
- const v=new C();for(const [id,m] of a.matrices.world){const n=a.doc.nodes[id];if(n.mesh==null)continue;for(const p of a.doc.meshes[n.mesh].primitives){const q=hgPrimitive(a,p);tris+=q.I.length/3;for(let i=0;i<q.P.length;i+=3){v.fromArray(q.P,i).applyMatrix4(m);hgAssert(Math.abs(v.x)<=L+.0001&&Math.abs(v.z)<=W+.0001&&v.y>=-.0001&&v.y<=.019+.16*Math.max(0,1-Math.abs(v.x)/L),'Market ramp fit');}}}
- hgAssert(tris>0&&tris<=1000,'Market ramp triangle budget');return tris;
-}
-async function hgPrepareMarketJump(){const controller=new AbortController(),limit=setTimeout(()=>controller.abort(),4000);
- try{const response=await fetch(new URL('../scenes/'+hgMarketJumpFile,jg).href,{signal:controller.signal});hgAssert(response.ok,'Market ramp '+response.status);const bytes=await response.arrayBuffer();hgAssert(bytes.byteLength<64000,'Market ramp bytes');const a=hgReadGLB(bytes);a.track='market-jump-r24';a.matrices=hgWorldMatrices(a);a.textures=[];a.triangles=hgValidateMarketJump(a);return a;}catch(_){return null;}finally{clearTimeout(limit);}
-}
 async function hgPrepare(track){
  hgCancelPrecache(track);const file=hgFiles[track];if(!file){hgAsset=null;return;}
  if(hgPrecache?.track===track)await hgPrecache.promise;
  if(hgAsset?.track===track)return;
- const marketJump=track==='market-rush'?hgPrepareMarketJump():null;
  const start=performance.now(),controller=new AbortController(),limit=setTimeout(()=>controller.abort(),60000);let bytes;try{const res=await fetch(new URL('../scenes/'+file,jg).href,{signal:controller.signal});hgAssert(res.ok,'fetch '+res.status);bytes=await res.arrayBuffer();}finally{clearTimeout(limit);}
  const a=hgReadGLB(bytes);a.track=track;a.matrices=hgWorldMatrices(a);a.drops=hgAssertUniqueSemanticNodes(a);a.reg=hgRegister(track,a);
  a.textures=[];for(const tex of a.doc.textures||[]){
   const img=a.doc.images?.[tex.source],view=a.doc.bufferViews?.[img?.bufferView];hgAssert(img&&!img.uri&&view&&['image/png','image/jpeg','image/webp'].includes(img.mimeType),'external/unsupported texture');
   const blob=new Blob([a.bin.subarray(view.byteOffset||0,(view.byteOffset||0)+view.byteLength)],{type:img.mimeType});if(track==='giardino-mini-gp'){const url=URL.createObjectURL(blob);try{const image=new Image();image.src=url;await image.decode();a.textures.push(image);}finally{URL.revokeObjectURL(url);}}else a.textures.push(await createImageBitmap(blob));
  }
- if(marketJump)a.marketJump=await marketJump;
  hgAsset=a;hgStats[track]={file,loadMs:Math.round(performance.now()-start),anchorCount:a.reg.anchors,maxAnchorError:a.reg.error,zSign:a.reg.sign,sourcePrimitiveCount:a.doc.meshes.reduce((s,m)=>s+m.primitives.length,0),semanticDuplicatesOmitted:a.drops.size,curbMode:a.reg.curbMode,maxMetadataError:a.reg.maxMetadataError,curbAudit:a.reg.curbAudit};
 }
 function hgMaterial(a,i,cache,textureCache){
@@ -11164,7 +10627,7 @@ function hgActivationFraction(h,p,act){
  const ids=track==='giardino-mini-gp'?window.TTRGardenPilot.gates:track==='garage-grid'?[{id:'garage-lift'}]:window.TTRExtraPilot.gates(track);
  const i=Number.isInteger(act.index)?act.index:ids.findIndex(g=>g.id===act.id);
  if(i<0||i>=ids.length)throw Error('environment activation branch missing: '+track+' '+act.id);
- const states=track==='giardino-mini-gp'?p.gdGate:track==='garage-grid'?[p.ggGate]:track==='playroom-panic'?[p.ppGate]:track==='laundry-slide'?[p.lsGate]:track==='lab-finale'?p.lfGate:track==='terrazza-veloce'?[p.tvGate]:track==='market-rush'?[p.mrGate]:[p.slGate];
+ const states=track==='giardino-mini-gp'?p.gdGate:track==='garage-grid'?[p.ggGate]:track==='playroom-panic'?[p.ppGate]:track==='laundry-slide'?[p.lsGate]:track==='lab-finale'?p.lfGate:track==='terrazza-veloce'?[p.tvGate]:[p.slGate];
  const k=states?.[i];return {i,k:Math.max(0,Math.min(1,Number.isFinite(k)?k:0))};
 }
 function hgEnvironmentAnim(h,p){
@@ -11212,34 +10675,6 @@ function hgEnvironmentAnim(h,p){
 }
 function hgEventKind(n){if(hgActivation(n))return null;const e=n.extras||{};return e.event||e.runtime_kind||e.ttr_event||e.event_kind||(n.name==='BATTERY_EVENT_DYNAMIC'?'battery':null)||(e.runtime_pose&&n.name?.startsWith('EVENT | ')?n.name.split(' | ')[1]:null);}
 function hgGateKind(a,n,i){if(hgActivation(n))return false;const e=n.extras||{},parent=a.doc.nodes[a.matrices.parents.get(i)],p=parent?.extras||{};return e.open_rotation_x!==undefined||e.ttr_open_x_radians!==undefined||e.runtime_opening_rad!==undefined||e.role==='GATE_PIVOT'||n.name==='REMOTE_GATE_ARM_DYNAMIC'||(p.open_rotation_x!==undefined&&/animated.*arm/i.test(n.name||''));}
-// The baked Market jump cart has one misoriented primitive: its source steel
-// basket was exported in the XY plane instead of the driving XZ plane. Rubber
-// wheels and the red push handle are already aligned. Correct only the faulty
-// basket, preserving the original cart marker, lane, wheel and handle geometry.
-function hgMarketCartCorrection(a,n,p){
- if(a.track!=='market-rush'||n.name!=='STATIC_cart_jump'||n.extras?.role!=='JUMP_EXISTING'||a.doc.materials?.[p.material]?.name!=='steel')return null;
- const b=a.doc.accessors[p.attributes.POSITION],lo=b?.min,hi=b?.max;
- // Do not rotate a future, already aligned source asset a second time.
- if(!lo||!hi||lo[1]>-.8||hi[1]<.8||hi[2]-lo[2]>.5)return null;
- return new Pe().makeScale(1,.72,1).multiply(new Pe().makeRotationX(-Math.PI/2)).setPosition(new C(0,.026,0));
-}
-// The exact R5 shopping cart from the Dec 26 studio comparison is already
-// embedded at the fruit stands. Reuse its unscaled mesh as a roadside landmark
-// beside the existing low jump cart; never flatten it into an artificial ramp.
-function hgMarketRoadsideCart(a,axis,batches,matCache,texCache){
- if(a.track!=='market-rush')return null;
- const node=a.doc.nodes.find(n=>n.name==='STATIC_trolley_00'&&n.extras?.kind==='trolley');const mesh=node?.mesh==null?null:a.doc.meshes[node.mesh];
- if(!mesh?.primitives.some(p=>a.doc.materials?.[p.material]?.name==='R5 shopping trolley chrome'))return null;
- // A 56-world-unit circle encloses the full upright source footprint. This
- // shoulder position is outside every retained road, curb and prop envelope.
- const x=510,y=650,r=56,T=MR,road=Math.min(...T.points.map((q,i)=>Math.hypot(x-q.x,y-q.y)-T.roadLimit(i/T.points.length))),prop=Math.min(...[...T.props,...T.movable].map(o=>Math.hypot(x-o.x,y-o.y)-(o.r||0))),curb=Math.min(...window.TTRExtraPilot.curbs('market-rush').map(o=>Math.hypot(x-o.x,y-o.y)-(o.r||0)));
- if(Math.min(road,prop,curb)<r+7)return null; // safe fallback for a future track revision
- const placement=new Pe().multiplyMatrices(axis,new Pe().makeRotationY(.13).setPosition(new C(x/45,0,a.reg.sign*y/45)));let triangles=0;
- for(const p of mesh.primitives){const q=hgPrimitive(a,p),key=p.material??-1,material=hgMaterial(a,key,matCache,texCache);triangles+=q.I.length/3;
-  if(!batches.has(key))batches.set(key,{material,b:hgBatch()});hgAppend(batches.get(key).b,q,placement);
- }
- return {source:'Dot R5 STATIC_trolley_00',x,y,r,scale:1,road,prop,curb,triangles};
-}
 // R24: visually staggered, theme-specific, low and fixed kerb pieces. All
 // canonical anchors are still covered by physical-looking solid shapes; the
 // original GLB is validated unchanged first and supplies every exact base Y.
@@ -11260,13 +10695,7 @@ function hgR24CurbArt(track,a){
   const side=o.side||1,last=seq.get(side),next=!last||Math.hypot(o.x-last.x,o.y-last.y)>64?0:last.step+1;seq.set(side,{x:o.x,y:o.y,step:next});
   const raised=!!theme.pattern[(next+(side>0?2:0))%theme.pattern.length],m=K(o.x/45,bases[i]+.006,o.y/45,-o.a),l=o.length/45,w=o.r*2/45;
   F=gaps.has(i)?Fgap:Fkeep;const start=F.p.length;raisedCount+=Number(raised);
-  if(track==='market-rush'){
-   const palette=['#d9a65a','#729b80','#a95f54','#608d9b'],col=palette[(i>>>1)%palette.length];
-   // Carton base/flaps with a cream folded paper band, never localized writing.
-   round(m,0,0,0,l,.044,w,raised?'#966f45':'#ae9a7e',.025);
-   if(raised){round(m,0,.043,0,l*.95,.126,w*.93,col,.022);box(m,0,.168,0,l*.92,.012,w*.29,'#e8d9b3');box(m,-l*.31,.166,0,l*.16,.023,w*.91,'#b78e58');box(m,l*.30,.166,0,l*.16,.023,w*.91,'#b78e58');box(m,0,.044,w*.469,l*.60,.085,.006,'#e9d8b8');}
-   else{round(m,0,.043,0,l*.93,.021,w*.91,'#d7cdb5',.022);box(m,l*.26,.063,0,l*.28,.010,w*.69,col);}
-  }else if(track==='sofa-loop'){
+  if(track==='sofa-loop'){
    // Organic broken biscuit/popcorn crumb clusters; pale shallow crumbs
    // remain visible on both cable sides without adding a wall on magazines.
    const col=['#c08c57','#d0a76e','#aa7443','#b88e61'][(i>>>1)%4];
@@ -11307,10 +10736,6 @@ function hgR24CurbArt(track,a){
  }
  return {F:Fkeep,Fgap,rows,raisedCount,gaps:gaps.size,triangles:(Fkeep.p.length+Fgap.p.length)/9,theme:theme.name};
 }
-function hgAppendMarketJump(a,world,axis,batches){const src=a.marketJump,placement=new Pe().multiplyMatrices(axis,world),materials=new Map(),textures=new Map();let total=0;
- for(const [id,w] of src.matrices.world){const n=src.doc.nodes[id];if(n.mesh==null)continue;for(const p of src.doc.meshes[n.mesh].primitives){const q=hgPrimitive(src,p),id=p.material??-1,key='market-jump-r24-'+id;total+=q.I.length/3;if(!batches.has(key)){const material=hgMaterial(src,id,materials,textures);material.name='Market R24 · '+material.name;batches.set(key,{material,b:hgBatch()});}hgAppend(batches.get(key).b,q,new Pe().multiplyMatrices(placement,w));}}
- hgAssert(total===src.triangles,'Market ramp mesh accounting');return total;
-}
 // Laundry's authored source clips already have better open jaws and real
 // springs than the generic low-poly replacement. Preserve their exact source
 // vertices/materials, separating only the triangles of R24 gap anchors.
@@ -11350,7 +10775,6 @@ function hgBuild(h,track){
   if(curbPattern?.test(n.name||'')){curbSources++;continue;}
   if(a.reg.hybrid&&!hgActivation(n)&&(/^DYNAMIC_|^MOVABLE_|^EVENT_/.test(n.name||'')&&(track==='garage-grid'||!/^EVENT_green_garden_hose/.test(n.name||''))||track==='garage-grid'&&(/^PROP_cone_/.test(n.name||'')||/^SHORTCUT_steel_jack_ramp/.test(n.name||'')))){hybridExcluded++;continue;}
   if(/AUTHORITATIVE|reference path|collision proxy|centerline/i.test(n.name||'')){hidden++;continue;}
-  if(track==='market-rush'&&a.marketJump&&n.name==='STATIC_cart_jump'&&ex.role==='JUMP_EXISTING'){const added=hgAppendMarketJump(a,world,axis,batches);totalTriangles+=added;hgAssert(totalTriangles<=900000,'triangle budget');hgStats[track].marketJumpSource=hgMarketJumpFile;hgStats[track].marketJumpTriangles=added;continue;}
   const dynamic=dynamicIndex.has(i),mesh=a.doc.meshes[n.mesh],pid=hgId(n,props);hgAssert(mesh,'mesh missing');
   let group=null,localGroups=new Map(),localTransform=new Pe();
   if(dynamic){group=new Mt;group.name=n.name||'GLB dynamic '+i;world.decompose(group.position,group.quaternion,group.scale);root.add(group);group.userData={...ex};items.set(i,group);group.visible=ex.runtime_visible!==false;
@@ -11358,12 +10782,10 @@ function hgBuild(h,track){
   }
   for(const p of mesh.primitives){
    const q=hgPrimitive(a,p);totalTriangles+=q.I.length/3;hgAssert(totalTriangles<=900000,'triangle budget');
-   const key=p.material??-1,cartCorrection=hgMarketCartCorrection(a,n,p),dest=dynamic?localGroups:batches;
-   let material=hgMaterial(a,key,matCache,texCache),transform=dynamic?localTransform:new Pe().multiplyMatrices(axis,world);
-   // A satin steel basket remains legible against beige tiles without relying on specular highlights.
-   if(cartCorrection){const cartKey='market-jump-cart-steel';if(!matCache.has(cartKey)){const m=material.clone();m.name='Market cart satin basket';m.color.set('#8296a3');m.metalness=.22;m.roughness=.47;matCache.set(cartKey,m);}material=matCache.get(cartKey);transform=transform.clone().multiply(cartCorrection);}
+   const key=p.material??-1,dest=dynamic?localGroups:batches;
+   const material=hgMaterial(a,key,matCache,texCache),transform=dynamic?localTransform:new Pe().multiplyMatrices(axis,world);
    // Transparent static pieces retain separate per-node depth ordering.
-   const k=cartCorrection?'market-jump-cart-steel':!dynamic&&material.transparent?key+':'+i:key;
+   const k=!dynamic&&material.transparent?key+':'+i:key;
    if(!dest.has(k))dest.set(k,{material,b:hgBatch()});hgAppend(dest.get(k).b,q,transform);
   }
   if(dynamic){for(const {material,b} of localGroups.values()){const mesh=new xe(hgGeom(b),material);mesh.castShadow=!material.transparent;mesh.receiveShadow=true;group.add(mesh);drawNodes++;}
@@ -11380,7 +10802,6 @@ function hgBuild(h,track){
    else if(pid){if(!moves.has(pid))moves.set(pid,[]);moves.get(pid).push({group,originY:group.position.y,scale:group.scale.x});}
   }
  }
- const roadside=hgMarketRoadsideCart(a,axis,batches,matCache,texCache);if(roadside){totalTriangles+=roadside.triangles;hgAssert(totalTriangles<=900000,'triangle budget');hgStats[track].marketRoadsideCart=roadside;}
  for(const {material,b} of batches.values()){h.metti(hgGeom(b),material,{ombra:!material.transparent,riceve:true});drawNodes++;}
  if(laundryArt){hgAssert(curbSources===laundryArt.sourceNodes,'Laundry source clip nodes duplicated');const build=(groups,name)=>{const g=new Mt;g.name=name;for(const {material,b} of groups.values()){const mesh=new xe(hgGeom(b),material);mesh.castShadow=!material.transparent;mesh.receiveShadow=true;g.add(mesh);drawNodes++;}S.add(g);return g;};build(laundryArt.keep,'R24 retained original laundry clips');h.r24CurbGapMesh=build(laundryArt.optional,'R24 optional straight kerbs');totalTriangles+=laundryArt.triangles;hgAssert(totalTriangles<=900000,'Laundry original clip triangle budget');hgStats[track].r24Curbs={theme:'Mollette originali con molla',anchors:laundryArt.anchors,spacingGaps:laundryArt.gaps,sourceNodes:curbSources,triangles:laundryArt.triangles,drawnWithSpacing:laundryArt.keptTriangles,optionalTriangles:laundryArt.gapTriangles,originalGeometry:true};}
  if(curbArt){hgAssert(curbSources>0,'R24 fixed source curbs not replaced');const mat=h.mat?.opaco||new we({vertexColors:true,roughness:.65}),mesh=h.metti(curbArt.F.geo(),mat,{ombra:true,riceve:true});if(mesh)mesh.name='R24 fixed low theme curbs';drawNodes++;if(curbArt.Fgap.p.length){const gapMesh=h.metti(curbArt.Fgap.geo(),mat,{ombra:true,riceve:true});if(gapMesh){gapMesh.name='R24 optional straight kerbs';h.r24CurbGapMesh=gapMesh;}drawNodes++;}totalTriangles+=curbArt.triangles;hgAssert(totalTriangles<=900000,'R24 curb triangle budget');hgStats[track].r24Curbs={theme:curbArt.theme,anchors:curbArt.rows.length,raised:curbArt.raisedCount,low:curbArt.rows.length-curbArt.raisedCount,spacingGaps:curbArt.gaps,sourceNodes:curbSources,triangles:curbArt.triangles};}
@@ -11388,7 +10809,6 @@ function hgBuild(h,track){
  {const activeBranches=track==='giardino-mini-gp'?window.TTRGardenPilot.gates:track==='garage-grid'?[{id:'garage-lift'}]:window.TTRExtraPilot.gates(track);
  const bound=new Set(activations.map(a=>Number.isInteger(a.act.index)?a.act.index:activeBranches.findIndex(b=>b.id===a.act.id)));
  hgAssert(gates.length===0&&bound.size===activeBranches.length&&activeBranches.every((_,i)=>bound.has(i)),'incomplete environmental activation branch binding '+track);}
- if(track==='market-rush')for(const [kind,list] of eventTemplates){if(kind==='sauce')continue;while(list.length<4){const g=list[0].clone(true);g.visible=false;root.add(g);list.push(g);}}
  const warn=new xe(new Lt(.48,.032,5,32).rotateX(-Math.PI/2),new je({color:'#e4ae48',transparent:true,opacity:.75}));warn.visible=false;S.add(warn);
  h.hg={track,root,props,moves,replacements,eventTemplates,gates,activations,warn,sign:a.reg.sign,hybrid:!!a.reg.hybrid};
  Object.assign(hgStats[track],{triangles:totalTriangles,drawMeshNodes:drawNodes,staticBatches:batches.size,movableIds:[...moves.keys()],gateNodes:gates.length,environmentalNodes:activations.length,eventKinds:[...eventTemplates.keys()],ignoredReferenceNodes:hidden,hybridExcluded,hybrid:!!a.reg.hybrid});
@@ -11433,18 +10853,15 @@ function hgFrameSync(h,p,dt,t){
  }
  hgStats[track].dynamicFrame={gateFraction:uf,gateRelativeAngles:gateOrder.map(q=>q.group.quaternion.angleTo(q.closed)),visibleEvents:[...eventTemplates].flatMap(([kind,list])=>list.filter(g=>g.visible).map(g=>({kind,x:g.position.x,z:g.position.z*sign,y:g.position.y})))};
 }
-function hgMarketSofaAnim(h,p,dt,t){
- const v=h.hg,{props,moves,eventTemplates,gates,sign,track}=v,isMarket=track==='market-rush',k=isMarket?(p.mrGate??1):(p.slGate??1);
+function hgSofaAnim(h,p,dt,t){
+ const v=h.hg,{props,moves,eventTemplates,gates,sign,track}=v,k=p.slGate??1;
  for(const q of gates){q.group.quaternion.copy(q.closed);if(q.axis==='lift')q.group.position.y=q.baseY+2.25*k;else if(q.axis==='z')q.group.rotateZ(q.angle*k);else q.group.rotateX(q.angle*k);}
- const list=isMarket?(p.mrMov||[]):(p.slLoose||[]);
- for(const [id,arr] of moves){const original=props.get(id);if(!original)continue;const q=list.find(o=>isMarket?o.kind===original.kind:o.id===id)||original;
-  for(const r of arr){const y=isMarket?0:slGround(q.x,q.y)+.013+Math.max(0,q.drop||0)*165/45;hgMoveGroup(r.group,q,sign,y);}
+ const list=p.slLoose||[];
+ for(const [id,arr] of moves){const original=props.get(id);if(!original)continue;const q=list.find(o=>o.id===id)||original;
+  for(const r of arr){const y=slGround(q.x,q.y)+.013+Math.max(0,q.drop||0)*165/45;hgMoveGroup(r.group,q,sign,y);}
  }
  for(const list of eventTemplates.values())for(const g of list)g.visible=false;
- if(isMarket){
-  const events=p.mrEvents||[],used={};
-  for(const e of events){if(!e.active)continue;const kind=e.kind==='egg'&&e.broken?'shell':e.kind,list=eventTemplates.get(kind);if(!list)continue;const i=used[kind]||0;used[kind]=i+1;const g=list[i];if(!g)continue;g.visible=true;if(kind==='sauce')continue;const fall=Math.max(0,Math.min(1,e.fall||0)),y=kind==='egg'?72/45*(1-fall*fall)+.018:.018;hgMoveGroup(g,e,sign,y);}
- }else{
+ {
   let q=p.slZone,a=p.slEvent;const g=eventTemplates.get('battery')?.[0];if(g&&(q?.kind==='battery'||a?.kind==='battery'&&p.slAge>=0&&p.slAge<a.warning)){if(!q){const side=a.side||1;q={...a,x:a.x+Math.sin(a.a)*a.travel*side,y:a.y-Math.cos(a.a)*a.travel*side,roll:0};}g.visible=true;hgMoveGroup(g,q,sign,slGround(q.x,q.y)+(q.r||17)/45);g.rotateX((q.roll||0)*(q.side||1)*4);}
  }
  hgStats[track].dynamicFrame={gateFraction:k,gateAngles:gates.map(q=>q.group.quaternion.angleTo(q.closed)),gateVerticalLift:gates.map(q=>q.group.position.y-q.baseY),visibleEvents:[...eventTemplates.values()].flat().filter(g=>g.visible).map(g=>g.name),moving:moves.size};
@@ -11505,7 +10922,7 @@ function ttrTerraceHoseEnds(h){
 function hgInstall(scenes){for(const track of Object.keys(hgFiles)){
  const s=scenes[track];hgAssert(s,'missing native configuration '+track);
  const old=s.scena,oc=old.costruisci,oa=old.anima;
- s.scena={...old,costruisci(h){if(hgAsset?.track!==track)throw Error('Environment GLB unavailable for '+track);const before=new Set(h.S.children);try{hgBuild(h,track);if(track==='terrazza-veloce')ttrTerraceHoseEnds(h);if(h.hg?.hybrid)hgKeepNativeDynamic(h,track,oc);}catch(err){for(const x of h.S.children.slice())if(!before.has(x)){h.S.remove(x);x.traverse?.(m=>{m.geometry?.dispose();m.material?.dispose?.()});}h.hg=null;h.FO=new ze;h.FL=new ze;h.FC=new ze;h.FN=new ze;hgStats[track]={fallback:String(err?.message||err)};throw err;}},anima(h,p,dt,t){if(h.hg){if(h.r24CurbGapMesh)h.r24CurbGapMesh.visible=p.r24CurbSpacingV1!==true;if(h.hg.hybrid){oa?.(h,p,dt,t);hgStats[track].dynamicFrame={native:true,gateFraction:p.ggGate??p.gdGate,gateRotations:track==='garage-grid'?[h.ggBarrier.rotation.x]:h.gdGates.map(g=>g.rotation.x)};}else if(track==='terrazza-veloce')hgTerrazzaAnim(h,p,dt,t);else if(track==='market-rush'||track==='sofa-loop')hgMarketSofaAnim(h,p,dt,t);else hgFrameSync(h,p,dt,t);hgEnvironmentAnim(h,p);}else oa?.(h,p,dt,t);}};
+ s.scena={...old,costruisci(h){if(hgAsset?.track!==track)throw Error('Environment GLB unavailable for '+track);const before=new Set(h.S.children);try{hgBuild(h,track);if(track==='terrazza-veloce')ttrTerraceHoseEnds(h);if(h.hg?.hybrid)hgKeepNativeDynamic(h,track,oc);}catch(err){for(const x of h.S.children.slice())if(!before.has(x)){h.S.remove(x);x.traverse?.(m=>{m.geometry?.dispose();m.material?.dispose?.()});}h.hg=null;h.FO=new ze;h.FL=new ze;h.FC=new ze;h.FN=new ze;hgStats[track]={fallback:String(err?.message||err)};throw err;}},anima(h,p,dt,t){if(h.hg){if(h.r24CurbGapMesh)h.r24CurbGapMesh.visible=p.r24CurbSpacingV1!==true;if(h.hg.hybrid){oa?.(h,p,dt,t);hgStats[track].dynamicFrame={native:true,gateFraction:p.ggGate??p.gdGate,gateRotations:track==='garage-grid'?[h.ggBarrier.rotation.x]:h.gdGates.map(g=>g.rotation.x)};}else if(track==='terrazza-veloce')hgTerrazzaAnim(h,p,dt,t);else if(track==='sofa-loop')hgSofaAnim(h,p,dt,t);else hgFrameSync(h,p,dt,t);hgEnvironmentAnim(h,p);}else oa?.(h,p,dt,t);}};
 }}
 window.TTRHiggsGLBQA=Object.freeze({get tracks(){return Object.keys(hgFiles)},diagnostics:()=>JSON.parse(JSON.stringify(hgStats))});
 
@@ -13337,19 +12754,19 @@ const adaptScene={...scena,tracce:{opaco:.36,colore:c=>c.c?.gardenSurface==='dam
 }};
 return {T:pista,terreno:()=>0,scena:adaptScene,stato:state,telecamera:{gradi:TTR_NATIVE_RACE_ELEVATION,distanza:23,campo:28.300286203955547},prova:{da:{...G.main.point(0),a:G.tangent(0)},stato:{apri:[0,0],acqua:0,oscilla:0,mobili:mobili().map(o=>({...o,gx:0,gz:0}))}}};
 })():null;
-/* Scenes that live in their own readable files, next to this one: bagno.js, plus the shared attrezzi.js. They are downloaded only when that circuit is
+/* Scenes that live in their own readable files, next to this one: bagno.js and market.js, plus the shared attrezzi.js. They are downloaded only when that circuit is
  * chosen and are built with the three.js classes of this bundle, so the phone holds a single copy. A failed download can be tried again. */
 const ttrTre=Object.freeze({Vector2:ae,Vector3:C,Vector4:gt,Matrix3:We,Matrix4:Pe,Quaternion:ct,Euler:Tt,Color:_e,Mesh:xe,InstancedMesh:Mn,Group:Mt,
  BufferGeometry:Be,BufferAttribute:lt,Float32BufferAttribute:Te,CanvasTexture:Ol,BoxGeometry:ht,CylinderGeometry:Ve,SphereGeometry:At,TorusGeometry:Lt,
  PlaneGeometry:tt,RingGeometry:yr,CircleGeometry:_t,CapsuleGeometry:Kr,LatheGeometry:Wt,TubeGeometry:so,ExtrudeGeometry:wn,ShapeGeometry:hi,ConeGeometry:Zn,
  Shape:zt,ShapeUtils:Ei,CatmullRomCurve3:no,MeshBasicMaterial:je,MeshStandardMaterial:we,MeshPhysicalMaterial:hn,ShaderMaterial:yn,
  DoubleSide:Ot,AdditiveBlending:Mr,SRGBColorSpace:cn,RepeatWrapping:mr,NearestFilter:On,LinearFilter:ai});
-const ttrSceneFiles={"bagno-sprint":"bagno.js"},ttrSceneJobs={},ttrSceneQuery=new URL(document.currentScript?.src||document.baseURI).search;
+const ttrSceneFiles={"bagno-sprint":"bagno.js","market-rush":"market.js"},ttrSceneJobs={},ttrSceneQuery=new URL(document.currentScript?.src||document.baseURI).search;
 function ttrSceneScript(file){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=new URL("../"+file,jg).href+ttrSceneQuery;
  s.onload=()=>ok();s.onerror=()=>{s.remove();no(Error("scene "+file));};document.head.append(s);});}
 function ttrSceneLoad(id){return ttrSceneJobs[id]??=(async()=>{await Promise.all([window.TTRAttrezzi3D||ttrSceneScript("attrezzi.js"),window.TTRScene3D?.[id]||ttrSceneScript(ttrSceneFiles[id])]);
  return window.TTRScene3D[id](ttrTre,window.TTRAttrezzi3D(ttrTre));})().catch(e=>{ttrSceneJobs[id]=null;throw e;});}
-var Ps={"bagno-sprint":null,"colazione-turbo":E0,"box-di-biliardo":ng,"desk-drift":Xg,"garage-grid":ggPilotScene,"giardino-mini-gp":gdPilotScene,"market-rush":mrPilotScene,"sofa-loop":slPilotScene,"playroom-panic":ppPilotScene,"laundry-slide":lsPilotScene,"terrazza-veloce":tvPilotScene,"lab-finale":lfPilotScene},Ut=null,No=null,Mi=null,zs=null,ya=null,Is=!1,Kc=0,pn={avvii:0,caricamentoMs:0,tappe:null,
+var Ps={"bagno-sprint":null,"colazione-turbo":E0,"box-di-biliardo":ng,"desk-drift":Xg,"garage-grid":ggPilotScene,"giardino-mini-gp":gdPilotScene,"market-rush":null,"sofa-loop":slPilotScene,"playroom-panic":ppPilotScene,"laundry-slide":lsPilotScene,"terrazza-veloce":tvPilotScene,"lab-finale":lfPilotScene},Ut=null,No=null,Mi=null,zs=null,ya=null,Is=!1,Kc=0,pn={avvii:0,caricamentoMs:0,tappe:null,
 scorta:0,errore:null,perdite:0},Wg=()=>({quadri:0,secondi:0,lenti:0,lentissimi:0,scala:new Array(12).fill(0),cambi:[],chiamate:0,triangoli:0,disegnoMs:0,stateMs:0,stateMaxMs:0,submitMaxMs:0,prevStateMs:0,prevSubmitMs:0,prevEvent:null,prevAge:null,prevSampleValid:!1,picchi:[]}),
 xt=Wg(),Uo=[],Rs=null,wp=!1,jg=new URL("auto/",document.currentScript?.src||new URL("assets/palco3d/palco3d.js",document.baseURI)).href,Ep=()=>"dot-b192-wheel-full",EM=(n,e,t)=>Promise.race([n,new Promise((i,r)=>setTimeout(()=>r(Error("tempo \
 scaduto: "+t)),e))]);function qg(){try{let n=document.createElement("canvas"),e=n.getContext("webgl2");if(!e)return!1;let t=e.getParameter(e.MAX_TEXTURE_SIZE)>=
