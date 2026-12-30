@@ -23,6 +23,7 @@ const legnetto = (t, v, i) => [campana(t, 1180 + i * 7 % 5 * 95, .012, .6 * v), 
 // Un barattolo di latta pieno: sordo, con un filo di metallo, e un secondo colpo più piano.
 const barattolino = (t, v, k) => [campana(t, 620 * k, .05, .7 * v, .1), campana(t, 1560 * k, .03, .45 * v), campana(t, 2870 * k, .018, .25 * v),
   soffio(t, .005, .5 * v, 700, 6000), campana(t + .09, 640 * k, .03, .3 * v)];
+const chicco = (t, v, k) => [campana(t, 640 * k, .01, .8 * v, -.4), campana(t, 1420 * k, .006, .3 * v, -.3), soffio(t, .006, .7 * v, 700, 6000)];
 const RICETTE = {
   // Ordinary authored shortcut mechanisms. One original, non-musical effect per
   // activation, using the same materials/noise engine as the first three tracks.
@@ -30,7 +31,6 @@ const RICETTE = {
   scOfficina: {v:.88,colpi:[...tin(0,.8,.65),soffio(.08,.15,.65,160,2300,13,.65),campana(.12,102,.14,.65,.3),...tin(.45,.65,.55),campana(.58,88,.10,.9,.55)]},
   scGardenBridge: {v:.76,colpi:[...legnetto(0,.8,1),soffio(.03,.20,.63,250,2900,8,.7),...legnetto(.31,.6,3),...legnetto(.65,.9,2),campana(.65,100,.07,.8,.4)]},
   scGardenSaucer: {v:.78,colpi:[soffio(0,.20,.75,260,3800,12,.70),campana(.12,540,.07,.65,-.25),...tin(.47,.5,.75),campana(.53,155,.085,.8,.45)]},
-  scRemote: {v:.76,colpi:[campana(0,660,.025,.62,.7),soffio(.04,.14,.62,260,4200,9,.48),campana(.46,216,.06,.85,.55),campana(.46,1300,.018,.5,.2),campana(.55,155,.045,.36,.3)]},
   scCastle: {v:.80,colpi:[...legnetto(0,.72,2),...legnetto(.17,.62,3),...legnetto(.36,.75,4),...legnetto(.57,.53,5),campana(.68,115,.07,.81,.45),...legnetto(.68,.75,2)]},
   scIroning: {v:.86,colpi:[...tin(0,.62,.65),soffio(.04,.23,.65,230,2000,9,.8),campana(.23,190,.05,.6,.35),...tin(.49,.6,.57),soffio(.58,.14,.8,180,3200),campana(.64,93,.09,.9,.5)]},
   scTerrace: {v:.77,colpi:[soffio(0,.19,.72,230,3000,11,.65),...legnetto(.15,.55,2),...tin(.34,.4,.7),campana(.59,105,.085,.87,.45),...legnetto(.61,.74,4)]},
@@ -134,6 +134,28 @@ const RICETTE = {
   // Un barattolo che cade e rimbalza; la piramide che viene giù.
   pelato: { v: .42, colpi: barattolino(0, 1, 1) },
   pelati: { v: .72, colpi: Array.from({ length: 9 }, (_, i) => barattolino(i * .043 + i * 7 % 4 * .008, .9 - i * .06, 1 + i * 5 % 6 * .05)).flat() },
+  // Il telefono: sette note di vetro e il ronzio della vibrazione sul legno; poi scivola giù e tocca il tavolino. Contro la custodia di gomma si rimbalza sordo.
+  squillo: { v: .66, colpi: [...[[0, 1318], [.11, 1568], [.22, 1976], [.33, 1760], [.55, 1318], [.66, 1568], [.77, 1976]].flatMap(([t, f]) =>
+    [campana(t, f, .1, .55), campana(t, f * 2.76, .03, .16)]), soffio(.02, 9, .55, 80, 380, 23, 1.2)] },
+  scivola: { v: .5, colpi: [soffio(0, .24, .7, 300, 3800, 14, .62), campana(.6, 210, .04, .6, .4), campana(.6, 940, .014, .3),
+    soffio(.6, .008, .5, 300, 3200)] },
+  telefono: { v: .6, colpi: [campana(0, 188, .045, 1, .6), soffio(0, .016, .5, 200, 1700), campana(.01, 1180, .008, .16)] },
+  // Le ruote sui tasti del telecomando: una fila di scatti di gomma.
+  tasti: { v: .42, colpi: Array.from({ length: 16 }, (_, i) => i * .066 + i * 5 % 3 * .006).flatMap((t, i) =>
+    [campana(t, 1720 + i * 5 % 4 * 170, .005, .5), campana(t, 400 + i % 3 * 30, .009, .45), soffio(t, .002, .4, 1400, 9000)]) },
+  // I cordoli di popcorn: di striscio si sfregano, di petto scricchiolano.
+  popcorn: { v: .26, colpi: [soffio(0, .004, .6, 900, 6500), campana(0, 690, .006, .35), soffio(.016, .003, .4, 1200, 8000)] },
+  popcorni: { v: .46, colpi: [soffio(0, .012, .9, 500, 4800), campana(0, 330, .012, .5, .4), ...[.02, .038, .06, .09].map((t, i) => soffio(t, .005, .6 - i * .1,
+    1400, 7800)), campana(.038, 820, .006, .25)] },
+  // Un chicco che scoppia; due insieme.
+  pop: { v: .5, colpi: chicco(0, 1, 1) },
+  poppop: { v: .55, colpi: [...chicco(0, 1, .9), ...chicco(.07, .8, 1.2)] },
+  // Il gatto, svegliato a metà: fusa e un miagolio corto, fatto di grani che salgono e scendono. Il cuscino, uno sbuffo.
+  gatto: { v: .5, colpi: [soffio(0, 9, .5, 120, 900, 27, .2), ...Array.from({ length: 15 }, (_, i) => {
+    const k = i / 14, f = 400 + 330 * Math.sin(Math.PI * Math.min(1, .1 + k * 1.05)), t = .1 + i * .024, v = Math.sin(Math.PI * (.08 + .9 * k));
+    return [campana(t, f, .028, .5 * v), campana(t, f * 2, .024, .34 * v), campana(t, f * 3, .018, .2 * v), campana(t, f * 5, .01, .09 * v)];
+  }).flat()] },
+  cuscino: { v: .62, colpi: [soffio(0, .05, 1, 90, 900), campana(0, 92, .05, .7, .6), soffio(.03, .09, .4, 200, 1500)] },
 };
 // Un caso tutto suo: un suono non deve mai spostare i numeri casuali della gara.
 const dado = seme => () => { seme = (Math.imul(seme, 1664525) + 1013904223) >>> 0; return seme / 2147483648 - 1; };
@@ -190,7 +212,6 @@ window.TTRSuoni3D = Object.freeze({ nomi, ha: nome => Object.hasOwn(RICETTE, nom
 const openingCues = Object.freeze({
   'bagno-sprint':['scLavabo'], 'garage-grid':['scOfficina'],
   'giardino-mini-gp':['scGardenBridge','scGardenSaucer'],
-  'sofa-loop':['scRemote'],
   'playroom-panic':['scCastle'], 'laundry-slide':['scIroning'],
   'terrazza-veloce':['scTerrace'], 'lab-finale':['scLabRack','scLabTray'],
 });

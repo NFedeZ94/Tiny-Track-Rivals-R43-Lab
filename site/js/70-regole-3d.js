@@ -7,10 +7,10 @@
  *  4. chi riparte a ridosso del traguardo riparte un po' prima, così il giro conta;
  *  5. gli oggetti solidi sono quelli che si vedono in 3D, ponte della colazione compreso: ci si sta sopra finché c'è, di fianco ci si sbatte;
  *  6. chi resta appoggiato a un oggetto fermo viene girato verso il lato libero, invece di restare lì;
- *  7. all'ultimo giro cade qualcosa: mandorle a colazione, fiches sul biliardo, matite sulla scrivania, perle nel bagno, pelati al supermercato. È solo
- *     scena: non rallenta nessuno.
- * Le differenze fra un circuito e l'altro stanno in CIRCUITI (scrivania, bagno e supermercato hanno un file loro: `70c-scrivania-3d.js`,
- * `70f-bagno-3d.js`, `70f-market-3d.js`); pezzi, cancelli e oggetti in `70a-cordoli-*.js`, scritti dagli strumenti del palco. */
+ *  7. all'ultimo giro cade qualcosa: mandorle a colazione, fiches sul biliardo, matite sulla scrivania, perle nel bagno, pelati al supermercato, popcorn sul
+ *     divano. È solo scena: non rallenta nessuno.
+ * Le differenze fra un circuito e l'altro stanno in CIRCUITI (scrivania, bagno, supermercato e divano hanno un file loro: `70c-scrivania-3d.js`,
+ * `70f-bagno-3d.js`, `70f-market-3d.js`, `70f-sofa-3d.js`); pezzi, cancelli e oggetti in `70a-cordoli-*.js`, scritti dagli strumenti del palco. */
 (() => {
 'use strict';
 const VIA = 6, CELLA = 64, RAGGIO = 11, SOGLIA = 50, RINCORSA = 340, SEMPRE = 1e9;
@@ -67,6 +67,7 @@ const CIRCUITI = {
   },
   'bagno-sprint': window.TTRBagno3D?.circuito,
   'market-rush': window.TTRMarket3D?.circuito,
+  'sofa-loop': window.TTRSofa3D?.circuito,
 };
 for(const id of window.TTRExtraPilot?.ids||[]){CIRCUITI[id]={online: { prevedi: true, recupera: true },durata:1.5,suoni:[],cordolo:['tic','impact'],pioggia:{da:1e9,suoni:[],x:0,y:0},giro:()=>{const t=window.TTRExtraPilot.track(id);return {lungo:t.length,punto:t.point,verso:t.tangent,mezza:t.laneHalf};},oltre:c=>{const t=window.TTRExtraPilot.track(id);return window.TTRCore.edgeOfTable(c,t.world.w,t.world.h)}};}
 // Per trovare in fretta i pezzi vicini a un'auto: una griglia di caselle da 64 pixel, costruita una volta sola.
@@ -113,8 +114,8 @@ function veste(id, si) {
 function crea(race, props) {
   const C = CIRCUITI[race.trackId], D = window.TTRCordoli3D?.[race.trackId];
   if(window.TTRExtraPilot?.ids.includes(race.trackId)){
-    const E=window.TTRExtraPilot;E.create(race);const pezzi=E.curbs(race.trackId,race.sofaR19V1===true).map(o=>[o.x,o.y,Math.round(-Math.sin(o.a)*o.side*100),Math.round(Math.cos(o.a)*o.side*100)]);
-    return {versione:'extra-pilot-r1',aperto:false,mossa:null,pioggia:null,conti:{strusciate:0,scavalcate:0,fuori:0,bordo:0},pezzi,via:new Array(pezzi.length).fill(-1),celle:griglia(race.trackId+(race.trackId==='sofa-loop'&&race.sofaR19V1===true?':r19':''),pezzi),oggetti:props,colpi:[],cancello:[],porta:[],suoni:[],tonfi:[]};
+    const E=window.TTRExtraPilot;E.create(race);const pezzi=E.curbs(race.trackId).map(o=>[o.x,o.y,Math.round(-Math.sin(o.a)*o.side*100),Math.round(Math.cos(o.a)*o.side*100)]);
+    return {versione:'extra-pilot-r1',aperto:false,mossa:null,pioggia:null,conti:{strusciate:0,scavalcate:0,fuori:0,bordo:0},pezzi,via:new Array(pezzi.length).fill(-1),celle:griglia(race.trackId,pezzi),oggetti:props,colpi:[],cancello:[],porta:[],suoni:[],tonfi:[]};
   }
   if(race.trackId==='giardino-mini-gp'&&window.TTRGardenPilot){
     const G=window.TTRGardenPilot;G.create(race,props);const pezzi=G.curbs.map(o=>[o.x,o.y,Math.round(-Math.sin(o.a)*100),Math.round(Math.cos(o.a)*100)]);
@@ -138,6 +139,12 @@ function crea(race, props) {
   window.TTRPilota3D?.strada({ trackId: race.trackId, regole3d: R }); // la CPU si studia la strada adesso, non al verde
   return R;
 }
+
+/* In Eliminazione chi riparte è protetto due secondi, ma un'auto lasciata andare dritta può uscire ogni volta dalla stessa curva prima che passino: nessuno la
+ * elimina e la manche non finisce mai. Dalla terza ripartenza in 16 secondi senza 220 px di strada la protezione non vale più: è la regola delle vecchie sale
+ * online (`recoveryLoop`), con gli stessi numeri. La usa il Sofa; il Bagno ha la sua, uguale. */
+const testardo = (c, race) => race.mode === 'elimination' && c.elimRecoveryCount >= 3 && race.time - c.elimRecoveryWindowStart < 16
+  && (c.elimDistance || 0) - (c.elimRecoveryStartDistance || 0) < 220;
 
 /* Una volta per passo di gara: quando è il momento comincia l'evento che apre la scorciatoia; alla fine il passaggio è libero. */
 function passo(race, SND) {
@@ -537,7 +544,7 @@ const oltre = (c, race) => CIRCUITI[race.trackId].oltre(c);
  * è sul righello, su quale piano sta una macchia d'olio. Per gli altri circuiti risponde il gioco. */
 const di = (race, nome) => CIRCUITI[race.trackId]?.[nome];
 
-window.TTRRegole3D = Object.freeze({ VIA, RINCORSA, supportato, ordinaryReturn, roadReturn, crea, apriCarriera, passo, segui, cordolo, sfiora, rumore, fuori, ripartita, tinte, oltre, di, ponte,
+window.TTRRegole3D = Object.freeze({ VIA, RINCORSA, supportato, testardo, ordinaryReturn, roadReturn, crea, apriCarriera, passo, segui, cordolo, sfiora, rumore, fuori, ripartita, tinte, oltre, di, ponte,
   mappa, pista, veste, tocca: segna, libera, schiva,
   pioggia: id => CIRCUITI[id].pioggia });
 })();

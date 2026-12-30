@@ -3,7 +3,7 @@
  if(window.TTR_PAGELESS||!document.currentScript?.src)return;
  const base=new URL('../assets/track-previews-r25-proportions/',document.currentScript.src);
  const ids=new Set(['colazione-turbo','box-di-biliardo','desk-drift','bagno-sprint','garage-grid','giardino-mini-gp','market-rush','sofa-loop','playroom-panic','laundry-slide','terrazza-veloce','lab-finale']);
- const redone={'bagno-sprint':'r30-bagno-preview-v3','market-rush':'r33-market-preview-v1'}; // a redrawn picture needs a new address
+ const redone={'bagno-sprint':'r30-bagno-preview-v3','market-rush':'r33-market-preview-v1','sofa-loop':'r34-sofa-preview-v1'}; // a redrawn picture needs a new address
  const cache=new Map(),paintToken=new WeakMap();
  function load(id){
   if(cache.has(id))return cache.get(id);

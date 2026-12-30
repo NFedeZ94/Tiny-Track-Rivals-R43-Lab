@@ -26,5 +26,5 @@ for(const [name,...args] of cases)test(name,()=>{
  const p=ctx(source),r=p.__qaParity(...args);
  if(name.startsWith('Bagno')&&!name.includes('explicit')){A.equal(r.regole,'R4');A.equal(r.curbs,153);A.equal(r.foam,null);A.equal(r.cotton,false);}
  if(name.includes('explicit')){A.equal(r.regole,null);A.equal(r.foam,null);A.equal(r.cotton,false);}
- if(name.startsWith('Sofa')){A.equal(r.curbs,359);A.equal(r.sofa,true);}
+ if(name.startsWith('Sofa')){A.equal(r.regole,'R4');A.equal(r.curbs,p.TTRCordoli3D['sofa-loop'].pezzi.length);A(r.curbs>180);A.equal(r.sofa,true);}
 });

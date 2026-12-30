@@ -345,7 +345,8 @@ function guida(c, race, ctl) {
   }
   if (c.pilota3d && c.pilota3d.corta !== corta) c.pilota3d = null;
   const S = perLivello(strada(race, corta, c), n), q = trova(S, c.x, c.y, corta ? c.pilota3d?.i : Math.round(p * S.N), 18);
-  if (Math.max(q.l - S.a[q.i], S.da[q.i] - q.l) > 60 || q.d > 170) { c.pilota3d = null; return null; } // lontano dalla strada: ci pensa chi sa rientrare
+  const orli = via.larga ? S.argini : [S.da, S.a]; // `larga`: chi è finito in una macchia, che la traiettoria evita per scelta, è ancora in strada
+  if (Math.max(q.l - orli[1][q.i], orli[0][q.i] - q.l) > 60 || q.d > 170) { c.pilota3d = null; return null; } // lontano dalla strada: ci pensa chi sa rientrare
   let st = c.pilota3d;
   if (!st) {
     const dev = q.l - tra(S.linea, q.f);

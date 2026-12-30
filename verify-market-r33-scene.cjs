@@ -39,9 +39,9 @@ test('no arrow is painted on the road, and the road is the floor itself, a littl
   const a=[...veil.matchAll(/\[\[1\.15, ([\d.]+)\], \[1\.08, ([\d.]+)\], \[1\.02, ([\d.]+)\], \[\.95, ([\d.]+)\]\]/g)][0].slice(1).map(Number).reduce((s,v)=>s+v,0);assert.ok(a>.15&&a<.35,'how much lighter: '+a);
 });
 test('the circuit is light: two small files read only when one races there and no downloaded model',()=>{
-  const size=n=>fs.statSync(path.join(SITE,'assets/palco3d',n)).size;assert.ok(size('market.js')+size('attrezzi.js')<120e3);for(const n of ['market-rush-night-r6.glb','market-jump-object-r24.glb'])assert.equal(fs.existsSync(path.join(SITE,'assets/palco3d/scenes',n)),false);
+  const size=n=>fs.statSync(path.join(SITE,'assets/palco3d',n)).size;assert.ok(size('market.js')+size('attrezzi.js')<125e3);for(const n of ['market-rush-night-r6.glb','market-jump-object-r24.glb'])assert.equal(fs.existsSync(path.join(SITE,'assets/palco3d/scenes',n)),false);
   assert.ok(B.triangles<520e3,'triangles '+B.triangles); // in all: a view draws a third of them
-  const stage=read('assets/palco3d/palco3d.js');assert.match(stage,/const ttrSceneFiles=\{"bagno-sprint":"bagno\.js","market-rush":"market\.js"\}/);assert.doesNotMatch(stage,/market-rush-night|market-jump|mrPilotScene/);
+  const stage=read('assets/palco3d/palco3d.js');assert.match(stage,/const ttrSceneFiles=\{"bagno-sprint":"bagno\.js","market-rush":"market\.js"[,}]/);assert.doesNotMatch(stage,/market-rush-night|market-jump|mrPilotScene/);
   for(const f of ['index.html','lab-r22d/index.html','lab-r22d/extra-lab.html'])assert.doesNotMatch(read(f),/palco3d\/(?:market|attrezzi)\.js/,f+' does not read them by itself');
   const m=JSON.parse(read('r33-offline-manifest.json')),listed=Object.fromEntries(m.files.map(f=>[f.path,f]));assert.match(read('sw-r33.js'),new RegExp("const BUILD='"+m.build+"'"));
   for(const f of ['assets/palco3d/attrezzi.js','assets/palco3d/market.js','js/70a-cordoli-market.js','js/70f-market-3d.js','assets/track-previews-r25-proportions/market-rush.webp']){const b=fs.readFileSync(path.join(SITE,f));assert.ok(listed[f],f+' is in the offline copy');assert.equal(listed[f].sha256,createHash('sha256').update(b).digest('hex'),f);}

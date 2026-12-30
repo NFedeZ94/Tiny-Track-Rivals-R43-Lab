@@ -1,5 +1,5 @@
 /* Tiny Track Rivals — attrezzi per costruire un circuito in 3D: misure, modelli fatti di facce colorate, forme comuni, cordoli, liquidi, percorso.
- * Servono alle scene che stanno in un file loro (bagno.js, market.js): il palco li carica insieme alla scena, solo quando si corre lì.
+ * Servono alle scene che stanno in un file loro (bagno.js, market.js, sofa.js): il palco li carica insieme alla scena, solo quando si corre lì.
  * `T` sono le classi di three.js r170 (MIT) che il palco ha già dentro (palco3d.js): così nel telefono ce n'è una copia sola. */
 window.TTRAttrezzi3D = T => {
 'use strict';
@@ -326,6 +326,64 @@ function spezza(W, lato = 14) {
  }
 }
 return { siVede, soloVisibili, zonaDi, saltabili, spezza };
+})();
+
+A.morbido = (() => {
+const { clamp } = A.base;
+// Forme morbide, per le cose senza spigoli (un gatto, un popcorn, un orsetto gommoso, un controller): si scrive quanto un punto dista dalla superficie, meno di
+// zero se è dentro, e `pelle` ci stende sopra una rete di facce lisce. Si usa solo durante il caricamento.
+// Unisce due o più forme con un raccordo largo `k`, come plastilina.
+const fonde = (k, ...d) => d.reduce((a, b) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25; });
+const uovo = (x, y, z, a, b, c) => { const k = Math.hypot(x / a, y / b, z / c), q = Math.hypot(x / (a * a), y / (b * b), z / (c * c)); return q < 1e-9 ?
+  -Math.min(a, b, c) : k * (k - 1) / q; };
+// Un salsicciotto da `a` a `b` ([x, y, z]), grosso `r` all'inizio e `s` alla fine.
+const salame = (x, y, z, a, b, r, s = r) => { const u = b[0] - a[0], v = b[1] - a[1], w = b[2] - a[2], t = clamp(((x - a[0]) * u + (y - a[1]) * v + (z - a[
+  2]) * w) / (u * u + v * v + w * w), 0, 1);
+ return Math.hypot(x - a[0] - u * t, y - a[1] - v * t, z - a[2] - w * t) - r - (s - r) * t; };
+// `da` e `a` = gli angoli della scatola che contiene la forma, `q` = quanto è fine la rete.
+function pelle(f, da, a, q) {
+ const [nx, ny, nz] = [0, 1, 2].map(i => Math.ceil((a[i] - da[i]) / q) + 1), v = new Float32Array(nx * ny * nz), qui = new Int32Array(nx * ny * nz).fill(-1),
+   p = [], n = [], ix = [], sx = 1, sy = nx, sz = nx * ny;
+ for (let k = 0, o = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) v[o++] = f(da[0] + i * q, da[1] + j * q, da[2] + k * q);
+ const lati = []; for (let u = 0; u < 8; u++) for (const b of [1, 2, 4]) if (!(u & b)) lati.push([u, u | b]);
+ for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+  const o = i + j * sy + k * sz, e = u => v[o + (u & 1) * sx + (u >> 1 & 1) * sy + (u >> 2 & 1) * sz]; let X = 0, Y = 0, Z = 0, m = 0;
+  for (const [u, w] of lati) { const A = e(u), B = e(w); if (A < 0 === B < 0) continue; const t = A / (A - B); X += (u & 1) + ((w & 1) - (u & 1)) * t; Y += (
+    u >> 1 & 1) + ((w >> 1 & 1) - (u >> 1 & 1)) * t; Z += (u >> 2 & 1) + ((w >> 2 & 1) - (u >> 2 & 1)) * t; m++; }
+  if (!m) continue; const x = da[0] + (i + X / m) * q, y = da[1] + (j + Y / m) * q, z = da[2] + (k + Z / m) * q, h = q * .4; qui[o] = p.length / 3; p.push(x,
+    y, z);
+  const g = [f(x + h, y, z) - f(x - h, y, z), f(x, y + h, z) - f(x, y - h, z), f(x, y, z + h) - f(x, y, z - h)], l = Math.hypot(...g) || 1; n.push(g[0] / l,
+    g[1] / l, g[2] / l);
+ }
+ const faccia = (a0, b0, c0, d0, gira) => { if (Math.min(a0, b0, c0, d0) < 0) return; if (gira) ix.push(a0, c0, b0, a0, d0, c0); else ix.push(a0, b0, c0, a0,
+   c0, d0); };
+ for (let k = 1; k < nz - 1; k++) for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) { const o = i + j * sy + k * sz, d = v[o] < 0;
+  if (d !== v[o + sx] < 0) faccia(qui[o - sy - sz], qui[o - sz], qui[o], qui[o - sy], !d); if (d !== v[o + sy] < 0) faccia(qui[o - sx - sz], qui[o - sx], qui[
+    o], qui[o - sz], !d);
+  if (d !== v[o + sz] < 0) faccia(qui[o - sx - sy], qui[o - sy], qui[o], qui[o - sx], !d); }
+ const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n,
+   3)); g.setIndex(ix); return g;
+}
+// Un telo: una superficie da due numeri fra 0 e 1, `f(u, v)` = [x, y, z], con la luce morbida. Va bene per foglie, cuscini, glasse, patatine.
+function telo(f, nu, nv) {
+ const p = [], ix = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) p.push(...f(i / nu, j / nv));
+ for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; ix.push(a, c, b, b, c, d); }
+ const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); return g;
+}
+// Un mattone con tutti gli spigoli tondi, appoggiato su y = 0: schienali, braccioli, cose imbottite. `pancia` = quanto le facce si gonfiano al centro.
+function imbottito(l, h, w, r, pancia = 0, passo = 1.2) {
+ const g = new T.BoxGeometry(l, h, w, Math.max(6, Math.ceil(l / passo)), Math.max(5, Math.ceil(h / passo)), Math.max(6, Math.ceil(w / passo))), p =
+   g.attributes.position, n = [];
+ for (const k of ['x', 'y', 'z']) { const m = { x: l, y: h, z: w }[k] / 2, get = p['get' + k.toUpperCase()].bind(p), set = p['set' + k.toUpperCase()].bind(p);
+   for (let i = 0; i < p.count; i++) { const t = get(i) / m; set(i, m * Math.sign(t) * (1 - Math.max(0, 1 - Math.abs(t)) ** 1.7));
+     } } // più fitto verso gli spigoli
+ for (let i = 0; i < p.count; i++) { const q = [p.getX(i), p.getY(i), p.getZ(i)], m = [l / 2, h / 2, w / 2], c = q.map((v, k) => clamp(v, -(m[k] - r), m[k] -
+   r)), d = q.map((v, k) => v - c[k]), L = Math.hypot(...d) || 1, e = d.map(v => v / L);
+  const b = pancia * q.reduce((s, v, k) => s * (Math.abs(e[k]) > .9 ? 1 : 1 - (v / m[k]) ** 2), 1); p.setXYZ(i, ...c.map((v, k) => v + e[k] * (r + b)));
+    n.push(...e); }
+ g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); return g.translate(0, h / 2, 0);
+}
+return { fonde, uovo, salame, pelle, telo, imbottito };
 })();
 
 return A;

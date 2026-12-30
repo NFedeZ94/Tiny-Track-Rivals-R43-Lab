@@ -18,8 +18,8 @@ test('3D elimination camera matches shared native camera angle and same ground r
   A.equal(ctx.elimCam.left,-ctx.elimCam.right);A.equal(ctx.elimCam.bottom,-ctx.elimCam.top);
   ctx.ce=1;script.runInContext(ctx);A.equal(updates,previous+1,'wide intro selects perspective instead');ctx.ce=0;
  }
- A.equal((src.match(/telecamera:\{gradi:TTR_NATIVE_RACE_ELEVATION,distanza:23,campo:28\.300286203955547\}/g)||[]).length,12); // 10 native tracks and 2 alternate authored maps share angle/zoom; bathroom and supermarket are in files of their own
- A.equal((fs.readFileSync('site/assets/palco3d/market.js','utf8').match(/telecamera: \{ gradi: 50, distanza: 23, campo: 28\.300286203955547 \}/g)||[]).length,1);
+ A.equal((src.match(/telecamera:\{gradi:TTR_NATIVE_RACE_ELEVATION,distanza:23,campo:28\.300286203955547\}/g)||[]).length,11); // 9 native tracks and 2 alternate authored maps share angle/zoom; bathroom, supermarket and sofa are in files of their own
+ for(const n of ['market','sofa'])A.equal((fs.readFileSync('site/assets/palco3d/'+n+'.js','utf8').match(/telecamera: \{ gradi: 50, distanza: 23, campo: 28\.300286203955547 \}/g)||[]).length,1);
  A.equal((fs.readFileSync('site/assets/palco3d/bagno.js','utf8').match(/telecamera: \{ gradi: 50, distanza: 23, campo: 28\.300286203955547,/g)||[]).length,1);
  A.ok(src.includes('const TTR_NATIVE_RACE_ELEVATION=50;'));
  A.ok(src.includes('pe.elimVista&&pe.pano<=0?elimCam:g'),'ordinary/panorama camera untouched');

@@ -1,5 +1,5 @@
 /* Optional verified offline snapshot. Static resources only. */
-const BUILD='5c1c1af9dbf8917d8698',PREFIX='ttr-r33:'+self.registration.scope+':',CACHE=PREFIX+BUILD,BASE=new URL(self.registration.scope),MARK=new URL('r33-offline-ready',BASE).href,LIST=new URL('r33-offline-manifest.json',BASE).href;let busy=false;
+const BUILD='c3615f36798b6f09411f',PREFIX='ttr-r33:'+self.registration.scope+':',CACHE=PREFIX+BUILD,BASE=new URL(self.registration.scope),MARK=new URL('r33-offline-ready',BASE).href,LIST=new URL('r33-offline-manifest.json',BASE).href;let busy=false;
 const WARM=CACHE+':garage';let warmController=null,downloadController=null,warmBusy=false,manifestPending=null;
 const trackPreviewEligible=path=>/^assets\/track-previews-r25-proportions\/[a-z0-9-]+\.webp$/.test(path);
 const sceneEligible=path=>/^assets\/palco3d\/scenes\/[a-z0-9-]+\.glb$/.test(path);

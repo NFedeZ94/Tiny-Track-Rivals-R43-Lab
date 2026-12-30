@@ -58,7 +58,7 @@ for(const id of ['laundry-slide','playroom-panic'])test(id+' fixed prop, report 
 });
 
 test('nearby rigid prop suppresses curb hop so its collision remains active',()=>{
- const id='sofa-loop',o=X.curbs(id)[20];const free=run(id,o,1,65),near=run(id,o,1,65,{testObstacle:true});assert(free.hop>0);assert.equal(near.hop,0);assert(near.crossed);
+ const id='playroom-panic',o=X.curbs(id)[36];const free=run(id,o,1,65),near=run(id,o,1,65,{testObstacle:true});assert(free.hop>0);assert.equal(near.hop,0);assert(near.crossed);
 });
 const r22Scene='palco-r22-low-curbs-v1';
 for(const id of X.ids)test(id+' explicit current authored Career/Trial scene, independent replay parity',()=>{
