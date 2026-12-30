@@ -6443,14 +6443,14 @@ function TTRAlignVisualMesh(id,position,normal,smooth){
  }
 }
 /* Wheel details appended after legacy vertex IDs. Preserve the existing visual contact anchors. */
-const TTRNativeWheelBaseCounts=Object.freeze({"aero":39714,"apex":4286,"behemoth":5922,"brezza":17304,"enduro":45901,"hotflash":4998,"interceptor":4847,"lampo":4618,"martello":5285,"metrocab":4940,"neon":4671,"polvere":6289,"retrosprint":21497,"roccia":4823,"scatto":4478,"tempesta":5347,"titan":5402,"tuono":28119,"turbovan":10283,"volt":37135});
+const TTRNativeWheelBaseCounts=Object.freeze({"aero":39714,"behemoth":5922,"brezza":17304,"enduro":45901,"hotflash":4998,"lampo":4618,"retrosprint":21497,"roccia":4823,"scatto":4478,"tuono":28119,"turbovan":10283,"volt":37135});
 // Apex's high-detail wheel replacement on the mirrored (negative Z) side
 // retained the original winding after mirroring. Front-side culling and the
 // B contour therefore saw the inside of these tyres. Repair only its appended
 // wheel vertices/triangles; the approved body, wheel positions and paint stay intact.
 function ttrFixApexWheelWinding(id,positions,normals,smooth,indices){
- if(id!=="apex")return;
- const base=TTRNativeWheelBaseCounts.apex,count=positions.length/3;
+ if(id!=="apex"||positions.length/3!==7852)return;
+ const base=4286,count=positions.length/3;
  const candidate=v=>v>=base&&v<count&&positions[v*3+2]<0;
  // Weld only matching positions of the mirrored, appended wheel parts.
  // Their tyre/rim shells are inside out; the small spokes and hubs already
@@ -6553,9 +6553,9 @@ t*3),c=new Float32Array(t*3),h=new Uint8Array(t*4);for(let p=0;p<t;p++){let m=r+
 getInt8(m+6+f)/127,l[p*3+f]=e.getInt8(m+9+f)/127;let g=e.getUint8(m+15);for(let f=0;f<3;f++)h[p*4+f]=e.getUint8(m+12+f);h[p*4+3]=g<3?255-g:g,Lm(c,p,h,
 zm[g],a)}const ix=new Uint16Array(n.slice(r+t*16));ttrFixApexWheelWinding(id,s,o,l,ix);TTRAlignVisualMesh(id,s,o,l);let u=new Be;u.setAttribute("position",new lt(s,3)),u.setAttribute("normal",new lt(o,3)),u.setAttribute("liscia",new lt(l,3)),u.setAttribute(
 "color",new lt(c,3)),u.setIndex(new lt(ix,1));let d=0;return i.forEach((p,m)=>{p&&u.addGroup(d,p,m),d+=p}),u.computeBoundingBox(),
-u.computeBoundingSphere(),u.userData.crudi=h,id==="behemoth"&&ttrBehemothFlameGeometry(u,h),u.userData.ruote=wm(s.subarray(0,(TTRNativeWheelBaseCounts[id]??t)*3)),u}var Lm=(n,e,t,i,r)=>{r.setRGB(t[e*4]/255,t[e*4+1]/255,t[e*4+2]/255,cn),n[e*3]=r.r*i,n[e*3+1]=r.g*i,n[e*
+u.computeBoundingSphere(),u.userData.crudi=h,u.userData.sourceDoubleSided=id==="brezza",id==="behemoth"&&ttrBehemothFlameGeometry(u,h),u.userData.ruote=wm(s.subarray(0,(TTRNativeWheelBaseCounts[id]??t)*3)),u}var Lm=(n,e,t,i,r)=>{r.setRGB(t[e*4]/255,t[e*4+1]/255,t[e*4+2]/255,cn),n[e*3]=r.r*i,n[e*3+1]=r.g*i,n[e*
 3+2]=r.b*i};function Dm(n,e,t,i){var u;let r=window.TTRResultVisuals?.tintMesh,a=(u=n.userData).vernici??(u.vernici=new Map);if(!t||!r)return n;if(a.
-has(t))return a.get(t);let{crudi:s}=n.userData,o=s.slice();if(!r(o,e,t,i))return n;let l=n.attributes.color.array.slice(),c=new _e,h=new Be;for(let d=0;d<
+has(t))return a.get(t);let{crudi:s}=n.userData,o=s.slice();if(!r(o,e,t,i))return n;let l=n.attributes.color.array.slice(),c=new _e,h=new Be;h.userData.sourceDoubleSided=n.userData.sourceDoubleSided;for(let d=0;d<
 o.length/4;d++)s[d*4+3]>200&&Lm(l,d,o,zm[255-s[d*4+3]],c);for(let d of["position","normal","liscia"])h.setAttribute(d,n.attributes[d]);if(n.userData.flame){h.setAttribute("ttrFlamePaint",n.attributes.ttrFlamePaint);h.userData.flame=String(t).replace(/^#/,"").toLowerCase();}h.setAttribute(
 "color",new lt(l,3)),h.setIndex(n.index);for(let d of n.groups)h.addGroup(d.start,d.count,d.materialIndex);return h.boundingBox=n.boundingBox,h.boundingSphere=
 n.boundingSphere,a.set(t,h),h}function oo(n,e,t=""){if(!Ql.has(n)){let i=fetch(`${e}${n}.bin${t&&"?v="+t+"-r25-catalogue"+(n==="tuono"?"-r38-glass":"")}`).then(r=>{if(!r.ok)throw Error(`auto ${n}: ${r.
@@ -6587,12 +6587,26 @@ function makeShieldBubble(body){
   fragmentShader:"uniform float strength;varying vec3 nrm;varying vec3 eye;void main(){vec3 n=normalize(nrm);float rim=pow(1.-clamp(dot(n,normalize(eye)),0.,1.),2.2);float shine=pow(max(0.,dot(n,normalize(vec3(-.45,.65,.62)))),20.);vec3 color=mix(vec3(.13,.76,.93),vec3(.78,.98,1.),clamp(rim*.76+shine,0.,1.));gl_FragColor=vec4(color,strength*(.045+.61*rim+.27*shine));}"});
  const shell=new xe(new At(1,24,14),mat);shell.position.copy(b.center);shell.scale.copy(b.radii);shell.renderOrder=5;shell.castShadow=false;shell.receiveShadow=false;return shell;
 }
-function Um(n,e,t=1){var u;Wx(n);let i=new Mt,r=new xe(e,ttrBehemothFlameMaterial(n,e)),
+// Brezza's approved GLB explicitly declares all its materials double-sided.
+ // Mirrored shell, stripes and wheel faces do not have a uniform winding.
+ // Keep the source semantics only for this native mesh; Three corrects
+ // back-face lighting, while stencil contour and cast/receive shadows remain.
+function ttrNativeCarMaterial(n,g){
+ if(g.userData.sourceDoubleSided)return n.matAutoDoubleSided??(n.matAutoDoubleSided=n.matAuto.map(source=>{const m=source.clone();m.side=Ot;return m;}));
+ return ttrBehemothFlameMaterial(n,g);
+}
+// Circuit-specific prepara() recalibrates the common body material after
+// Um creates the cars; copy those exact values into the Brezza variant.
+function ttrSyncNativeCarMaterials(n){
+ if(!n.matAutoDoubleSided)return;
+ for(let k=0;k<n.matAutoDoubleSided.length;k++){const m=n.matAutoDoubleSided[k];m.copy(n.matAuto[k]);m.side=Ot;m.needsUpdate=true;}
+}
+function Um(n,e,t=1){var u;Wx(n);let i=new Mt,r=new xe(e,ttrNativeCarMaterial(n,e)),
 a=Im(e,n.strada||"#808080"),s=new xe(e,a<Rm?n.contornoForte:n.contorno),o=e;r.castShadow=!0,r.receiveShadow=!0;let l=new xe(e,n.matSagoma);r.renderOrder=
 2,s.renderOrder=2.5,l.renderOrder=1,l.visible=!1,i.add(r,s,l),r.onBeforeRender=s.onBeforeRender=(d,p,m,g,f)=>{f.stencilRef=t};let c=e.boundingBox,h=new xe(
 new tt((c.max.x-c.min.x)*1.5,(c.max.z-c.min.z)*1.62).rotateX(-Math.PI/2),n.matOmbra);return h.position.y=.022,h.renderOrder=3,i.add(h),i.userData={ombra:h,
 sagoma:l,stacco:a,corpo:r,lungo:c.max.x-c.min.x,largo:c.max.z-c.min.z,alto:c.max.y,shieldBounds:e.userData.shieldBounds??(e.userData.shieldBounds=shieldBubbleBounds(e)),ruote:(u=e.userData).ruote??(u.ruote=wm(e.attributes.position.array)),
-libera(){n.S.remove(i),e.dispose(),o.dispose(),h.geometry.dispose()},vesti(d=e){if(d===o)return;o=r.geometry=s.geometry=l.geometry=d;r.material=ttrBehemothFlameMaterial(n,d);let p=i.userData.
+libera(){n.S.remove(i),e.dispose(),o.dispose(),h.geometry.dispose()},vesti(d=e){if(d===o)return;o=r.geometry=s.geometry=l.geometry=d;r.material=ttrNativeCarMaterial(n,d);let p=i.userData.
 stacco=Im(d,n.strada||"#808080");s.material=p<Rm?n.contornoForte:n.contorno}},n.S.add(i),i}var jx=new ct,qx=new C(0,0,1),Tr=new Pe,Jn=new ct,ea=new C,is=new C,ec=new Tt(0,0,0,"YXZ"),Nm=new C(1,1,1),tc=new _e,Yx=new C(1,0,0),ta=new Pe().makeScale(
 0,0,0),Om=(n,e=n.count)=>{for(let t=0;t<e;t++)n.setMatrixAt(t,ta);return n.instanceMatrix.needsUpdate=!0,n};// R24: one consistent two-jaw clamp, in open and gripping poses. All geometry
 // is vertex-coloured, instanced and purely cosmetic. Local +X is the arm axis.
@@ -6904,7 +6918,7 @@ setPixelRatio(1),c.setSize(ke,Ze,!1);for(let ve of[D,O,B,U,F])ve?.dispose();D=ne
 D);let be=c.getContext();T.type===_r&&be.checkFramebufferStatus(be.FRAMEBUFFER)!==be.FRAMEBUFFER_COMPLETE&&(T.type=Ai,D.dispose(),D=new Bn(ke,Ze,{samples:V?
 4:0,stencilBuffer:!0}));let Ne=ve=>new Bn(Math.max(8,ke/ve|0),Math.max(8,Ze/ve|0),T);O=Ne(4),B=Ne(4),U=Ne(10),F=Ne(10),g.aspect=pe/Re}let ee=(pe,Re)=>{
 y.material=pe,c.setRenderTarget(Re),c.render(y,x)},Q=[],W=[],te=Bm(h,{quota:n.terreno,tracce:s.tracce}),de=()=>{for(let pe of W){if(pe.userData.r16EdgeMesh)u.remove(pe.userData.r16EdgeMesh);for(const m of pe.userData.fantasmaMat||[])m.dispose();if(pe.userData.shieldBubble){pe.userData.shieldBubble.geometry.dispose();pe.userData.shieldBubble.material.dispose();}pe.userData.libera();}W.length=0};async function he(pe){let Re=await Promise.all(pe.map(ke=>oo(ke,t,i)));return de(),Re.forEach((ke,Ze)=>W.push(Um(h,ke,Ze+1))),Q=Re,s.prepara?.(
-Oe),!0}let R=pe=>pe.forEach((Re,ke)=>Q[ke]&&W[ke]?.userData.vesti(Dm(Q[ke],Re.profile.color,Re.profile.id==="behemoth"&&Re.r37Livery==="behemoth-gold-r45"?"#d6a53d":Re.variantAccent,Re.profile.id))),E=new xe(new Zn(.17,.34,
+Oe),ttrSyncNativeCarMaterials(h),!0}let R=pe=>pe.forEach((Re,ke)=>Q[ke]&&W[ke]?.userData.vesti(Dm(Q[ke],Re.profile.color,Re.profile.id==="behemoth"&&Re.r37Livery==="behemoth-gold-r45"?"#d6a53d":Re.variantAccent,Re.profile.id))),E=new xe(new Zn(.17,.34,
 4),new je({color:new _e("#62f5d2").multiplyScalar(1.5)}));E.rotation.x=Math.PI;E.scale.setScalar(1.15);// This is still the original world-anchored 3D pointer, enlarged by 15%.
 Object.assign(E.material,{depthTest:!1,depthWrite:!1});E.renderOrder=10;
 const markerLocal=[],markerVertexSet=new Set,markerPos=E.geometry.attributes.position,markerVector=new C,markerView=new C;
@@ -11440,10 +11454,11 @@ function costruisci(W){
  statiche(gSasso,pietra,pietre,true);
  // Four restored R23 boulders, drawn from the same authoritative centers and
  // radii used for collision, slightly buried in the soil. Hidden for old scenes.
- const grandi=window.TTRGardenPilotV21?.fixedRocks||[];
- W.r23GardenRocks=serie(gSasso.clone(),pietra,grandi.map((o,i)=>{
+ const makeRocks=grandi=>{const mesh=serie(gSasso.clone(),pietra,grandi.map((o,i)=>{
   const r=o.r/45;return [m(o.x/45,r*.40,o.y/45,i*.91).scale(v(r,r*.68,r)),coloriSassi[(i+2)%coloriSassi.length]];
- }),true,true);W.r23GardenRocks.visible=false;
+ }),true,true);mesh.visible=false;return mesh;};
+ W.r23GardenRocks=makeRocks(window.TTRGardenPilotV21?.fixedRocks||[]);
+ W.r42GardenRocks=makeRocks(window.TTRGardenPilotV21?.fixedRocksR42||[]);
 
  // Una tavola fra due sezioni Frenet. Bordo, testa e chiodi seguono la quota di gara.
  function campiona(t,s){
@@ -11994,7 +12009,8 @@ function anima(W,g,dt,t,app){
   }
   W.gocce.instanceMatrix.needsUpdate=true;
  }
- if(W.r23GardenRocks)W.r23GardenRocks.visible=g.r23GardenV1===true;
+ if(W.r23GardenRocks)W.r23GardenRocks.visible=g.r23GardenV1===true&&g.r42GardenRocksV1!==true;
+ if(W.r42GardenRocks)W.r42GardenRocks.visible=g.r23GardenV1===true&&g.r42GardenRocksV1===true;
  let ng=0,nb=0;
  for(const o of g.mobili){
   const b=o.tipo==='ghianda',i=b?ng++:nb++;
@@ -12007,13 +12023,13 @@ function anima(W,g,dt,t,app){
 return scena;})();
 
 const state={
- nuova(n,r){n.r23GardenV1=r.r23GardenV1===true;n.apri=[0,0];n.acqua=n.oscilla=0;n.mobili=mobili().map(o=>({...o,gx:0,gz:0}));},
+ nuova(n,r){n.r23GardenV1=r.r23GardenV1===true;n.r42GardenRocksV1=r.r42GardenRocksV1===true;n.apri=[0,0];n.acqua=n.oscilla=0;n.mobili=mobili().map(o=>({...o,gx:0,gz:0}));},
  quadro(n,r){
   const gs=r.gardenPilot?.gates||[];
   n.apri=gs.map((s,i)=>s.state==='open'?1:s.state==='closed'?0:me((r.time-s.openingAt-(i?1.21:.09))/(i?1.22:1.37)));
   while(n.apri.length<2)n.apri.push(0);
   const z=window.TTREnvironmentEvents.zone(r.environmentEvents);n.acqua=z?.gardenV21?z.level:0;n.oscilla=z?.gardenV21?z.oscilla:0;
-  n.r23GardenV1=r.r23GardenV1===true;
+  n.r23GardenV1=r.r23GardenV1===true;n.r42GardenRocksV1=r.r42GardenRocksV1===true;
   n.mobili=(r.deskProps||[]).filter(o=>o.gardenObject==='acorn'||o.gardenObject==='berry').map(o=>({x:o.x/45,z:o.y/45,tipo:o.gardenObject==='acorn'?'ghianda':'bacca',gx:0,gz:o.a||0}));
  },
  quota(n,c,v,{vola,u,tot}){const pose={x:v.x,y:v.y},p=G.main.nearest(pose).p,s=p*pista.LUNG;

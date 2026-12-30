@@ -55,6 +55,11 @@ window.TTRGardenPilot=Object.freeze({curbs,gates,create,step,open,collide,tangen
   const n=G.main.nearest(o),scale=Math.min(1,70/n.distance),a=G.tangent(n.p),back=i===3?16:0,x=n.x+(o.x-n.x)*scale-back*Math.cos(a),y=n.y+(o.y-n.y)*scale-back*Math.sin(a);
   return Object.freeze({type:'garden-rock',gardenObject:'rock',r23FixedRock:true,solid:true,movable:false,r:23,x,y,homeX:x,homeY:y,homeA:o.a,a:o.a,variant:i,vx:0,vy:0,spin:0});
  }));
+ // R42: retain the original four-rock layout for older proofs and mixed peers.
+ // The new five-rock layout reuses the same radius and the same native road,
+ // with the water-sector boulder moved to the pre-finish approach.
+ const placedRock=(p,side,i)=>{const q=G.offset(p,side);return Object.freeze({...fixedRocks[0],x:q.x,y:q.y,homeX:q.x,homeY:q.y,a:q.a,homeA:q.a,variant:i});};
+ const fixedRocksR42=Object.freeze([placedRock((G.shortcuts[1].exit+.946)/2,70,0),...fixedRocks.slice(1),placedRock(.787,70,4)]);
  // The fastest current boost is 1.60 x vehicle max. Earlier gates had identical
  // 447px warning distance despite different 1.46s/2.43s animations. Keep the
  // approved lap numbers, but provide ~0.6/0.8 seconds of steering lead time.
@@ -63,7 +68,7 @@ window.TTRGardenPilot=Object.freeze({curbs,gates,create,step,open,collide,tangen
  function create(r,props){
   const revised=r.r23GardenV1===true,activeGates=revised?gatesR23:gates;
   r.gardenPilot={v21:true,r23GardenV1:revised,gates:activeGates.map(g=>({id:g.id,state:'closed',openingAt:null,openedAt:null,duration:g.duration})),curbContacts:0,gateContacts:0};
-  if(revised&&Array.isArray(props)&&!props.some(o=>o.r23FixedRock))props.push(...fixedRocks.map(o=>({...o})));
+  if(revised&&Array.isArray(props)&&!props.some(o=>o.r23FixedRock))props.push(...(r.r42GardenRocksV1===true?fixedRocksR42:fixedRocks).map(o=>({...o})));
  }
  const open=(r,id)=>!r?.gardenPilot||r.gardenPilot.gates.find(g=>g.id===id)?.state==='open';
  function step(r,SND){if(!r.gardenPilot)return;const lead=Math.max(...r.cars.filter(c=>!c.eliminated).map(c=>(c.lapsCompleted||0)+(c.routeStableP??c.p??0)));
@@ -79,7 +84,7 @@ window.TTRGardenPilot=Object.freeze({curbs,gates,create,step,open,collide,tangen
    if(tube){c.jump=c.jumpTotal=.21;c.gardenTubeUntil=r.time+.361;c.gardenTubeJumps=(c.gardenTubeJumps||0)+1;}
   }
  }
- window.TTRGardenPilotV21=Object.freeze({curbs,gates,gatesR23,fixedRocks,create,step,open,collide,tangent});
+ window.TTRGardenPilotV21=Object.freeze({curbs,gates,gatesR23,fixedRocks,fixedRocksR42,create,step,open,collide,tangent});
  const legacy={Garden:window.Garden,GardenRules:window.GardenRules,TTRGardenTrack:window.TTRGardenTrack,TTRGardenRules:window.TTRGardenRules,TTRGardenPilot:window.TTRGardenPilot};
  const variant={Garden:G,GardenRules:window.GardenRulesV21,TTRGardenTrack:T,TTRGardenRules:window.TTRGardenRulesV21,TTRGardenPilot:window.TTRGardenPilotV21};
  window.TTRGardenSelectV21=enabled=>Object.assign(window,enabled?variant:legacy);

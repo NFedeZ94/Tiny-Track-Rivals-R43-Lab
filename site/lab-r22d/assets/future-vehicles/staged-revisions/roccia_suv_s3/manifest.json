@@ -1,0 +1,109 @@
+{
+  "modello": "Roccia SUV",
+  "id": "roccia_suv_s3",
+  "indici": [
+    110,
+    96
+  ],
+  "atlanti": [
+    {
+      "file": "garage-HD.webp",
+      "cella": [
+        192,
+        144
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "pose": 192,
+      "inizio_gradi": 45,
+      "passo_gradi": 1.875,
+      "elevazione": 22,
+      "centro_al_suolo": [
+        96.0,
+        102.9557411783554
+      ],
+      "pixel_per_unita": 40.0,
+      "bordo_B_px": 1.0,
+      "alfa_invariata_campioni": [
+        0,
+        48,
+        96,
+        191
+      ],
+      "sha256": "e67f72cb1af5816644816b3b21392d51bcaa364c81b41464f84ac66613a25333",
+      "distinte": 192,
+      "margine_minimo_px": 20,
+      "IoU_ultima_prima": 0.9821,
+      "IoU_minimo_adiacenti": 0.9601,
+      "rgba_lossless": true
+    },
+    {
+      "file": "garage.webp",
+      "cella": [
+        80,
+        60
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "pose": 192,
+      "inizio_gradi": 45,
+      "passo_gradi": 1.875,
+      "elevazione": 22,
+      "centro_al_suolo": [
+        40.0,
+        42.89822549098142
+      ],
+      "pixel_per_unita": 16.666666666666668,
+      "bordo_B_px": 0.4166666666666667,
+      "alfa_invariata_campioni": [
+        0,
+        48,
+        96,
+        191
+      ],
+      "sha256": "39e1cf2a9c9054fbd48fd4c218d6ee7c4d86b4f68d960d9c084a3ca00e241649",
+      "distinte": 192,
+      "margine_minimo_px": 8,
+      "IoU_ultima_prima": 0.98559,
+      "IoU_minimo_adiacenti": 0.95516,
+      "rgba_lossless": true
+    },
+    {
+      "file": "gara-70.webp",
+      "cella": [
+        128,
+        128
+      ],
+      "griglia": [
+        8,
+        4
+      ],
+      "pose": 32,
+      "inizio_gradi": -90,
+      "passo_gradi": -11.25,
+      "elevazione": 70,
+      "centro_al_suolo": [
+        64.0,
+        64.0
+      ],
+      "pixel_per_unita": 20.2375,
+      "bordo_B_px": 1.75,
+      "alfa_invariata_campioni": [
+        0,
+        8,
+        16,
+        31
+      ],
+      "sha256": "3ccf86456882b80b2057fdfae648caf4678025ceec0c968ecd445939dfa43a3c",
+      "distinte": 32,
+      "margine_minimo_px": 23,
+      "IoU_ultima_prima": 0.85714,
+      "IoU_minimo_adiacenti": 0.84937,
+      "rgba_lossless": true
+    }
+  ]
+}

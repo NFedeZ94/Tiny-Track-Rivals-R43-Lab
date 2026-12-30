@@ -1,0 +1,9 @@
+/* RC17-DOT: approved longitudinal/transverse visual size changes; source artwork retained. */
+(()=>{'use strict';
+const changes=Object.freeze({"scatto":[1.0,1.0],"tuono":[0.9034234234234234,1.0119935762958143],"polvere":[0.9019607843137254,0.9591956991171461],"turbovan":[0.896,0.9123490328108398],"aero":[1,1],"enduro":[1,1],"brezza":[1,1],"volt":[1,1],"roccia":[0.842911877394636,0.9070743569240278],"martello":[0.8893333333333333,0.8457197038180762],"lampo":[0.9179170344218888,1.08756726170708],"titan":[0.869107094195658,0.9995282520173658],"hotflash":[1.0,0.9985211411710835],"metrocab":[0.9284403669724771,1.1120754570419464],"interceptor":[0.9701818181818183,1.190373092041951],"retrosprint":[1,1],"apex":[0.8826754366607994,1.015724017335863],"tempesta":[0.926295210166178,1.0814949648605492],"neon":[0.8865454545454545,1.124138222036544],"behemoth":[0.9713423816420175,0.999936763726459],"bottone":[0.946236559139785,1.0242839600028841],"rovente":[0.8791208791208791,1.0816296958306926],"bolla":[0.9901960784313726,1.0731232456743396],"trike3":[0.9620253164556962,1.162783602124906],"scheggia":[1.0,1.191283130856411],"rossa":[0.9039595955915398,1.0012752747561493]});
+function factors(id){return changes[id]||[1,1];}
+function matrix(id,a,k=1){const [l,w]=factors(id),c=Math.cos(a),s=Math.sin(a),xy=(l-w)*s*c;return [l*c*c+w*s*s,k*xy,xy/k,l*s*s+w*c*c,0,0];}
+function apply(ctx,id,a,k=1){if(changes[id])ctx.transform(...matrix(id,a,k));}
+function anchored(ctx,id,a,k,x,y,draw){if(!changes[id])return draw();ctx.save();try{ctx.translate(x,y);apply(ctx,id,a,k);ctx.translate(-x,-y);return draw();}finally{ctx.restore();}}
+function showroom(ctx,id,frame,count,x,y,draw){return anchored(ctx,id,Math.PI/4+frame/count*Math.PI*2,.56,x,y,draw);}
+window.TTRSizing=Object.freeze({factors,matrix,apply,anchored,showroom});})();

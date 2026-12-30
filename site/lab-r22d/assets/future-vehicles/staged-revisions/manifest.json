@@ -1,0 +1,696 @@
+{
+  "schema": 1,
+  "baseBranch": "claude-rc35-r41-playroom",
+  "baseCommit": "964ae18df4295d5ac16c64ee813d904eaaa13013",
+  "activeRosterUnchanged": true,
+  "runtimeIdsUnchanged": true,
+  "offlinePreload": false,
+  "reviewVehicles": [
+    {
+      "studyId": "tascorri_s3",
+      "displayName": "Tascorri",
+      "revision": "S3",
+      "previousRevision": "R2",
+      "reference": "Fiat 500 F",
+      "kind": "reserve",
+      "catalogueVehicleId": "future-tascorri",
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "runtimeReady": false,
+      "reviewStatus": "pending-runtime-adoption",
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 88,
+        "width": 83
+      },
+      "source": {
+        "archive": "TTR-S3-Modellini.zip",
+        "memberRoot": "modellini/tascorri_s3",
+        "manifest": "staged-revisions/tascorri_s3/manifest.json",
+        "hashesVerifiedAgainstArchive": true
+      },
+      "mesh": {
+        "path": "staged-revisions/tascorri_s3/tascorri_s3.glb",
+        "sha256": "a6f7b36856de11f6f588c710acf98cf6000e9beadf61f18cda94c0b878aa0f74",
+        "bytes": 1107276
+      },
+      "atlasFiles": {
+        "gara-70.webp": {
+          "path": "staged-revisions/tascorri_s3/asset/gara-70.webp",
+          "sha256": "0642968f72f6319cb4cc07543bc129ac6f923cf96e3ddc5d4bad2b29616865ee",
+          "bytes": 114418
+        },
+        "garage.webp": {
+          "path": "staged-revisions/tascorri_s3/asset/garage.webp",
+          "sha256": "55d24f543d819f2de52fa1653deedb13ac4423dde4b769f1f06e1f87ebc6ec8b",
+          "bytes": 580306
+        },
+        "garage-HD.webp": {
+          "path": "staged-revisions/tascorri_s3/asset/garage-HD.webp",
+          "sha256": "b09c752788e5efc76c38a0e13aa9579b9cff1160c5b2620f46068b4e4fd22405",
+          "bytes": 2323398
+        },
+        "miniatura.png": {
+          "path": "staged-revisions/tascorri_s3/asset/miniatura.png",
+          "sha256": "755b100eab5e655aab0c04078bc77d745e4176d64005bd2a55fc19bf054703a4",
+          "bytes": 11958
+        }
+      },
+      "geometryQA": {
+        "triangles": 76220,
+        "glbVersion": 2,
+        "selfContained": true,
+        "nativeMeshReady": false,
+        "nativePackingRequired": true
+      },
+      "rasterQA": {
+        "garage-HD.webp": {
+          "size": [
+            2304,
+            2304
+          ],
+          "poses": 192,
+          "distinctPoses": 192,
+          "minTransparentMarginPx": 19,
+          "elevationDegrees": 22,
+          "outlineBpx": 1.0
+        },
+        "garage.webp": {
+          "size": [
+            960,
+            960
+          ],
+          "poses": 192,
+          "distinctPoses": 192,
+          "minTransparentMarginPx": 8,
+          "elevationDegrees": 22,
+          "outlineBpx": 0.4166666666666667
+        },
+        "gara-70.webp": {
+          "size": [
+            1024,
+            512
+          ],
+          "poses": 32,
+          "distinctPoses": 32,
+          "minTransparentMarginPx": 33,
+          "elevationDegrees": 70,
+          "outlineBpx": 1.75
+        }
+      },
+      "baseLiveryOnly": true
+    },
+    {
+      "studyId": "trike3_s3",
+      "displayName": "Scalcia 3",
+      "revision": "S3",
+      "previousRevision": "R2",
+      "reference": "Honda ATC250R 1985",
+      "kind": "reserve",
+      "catalogueVehicleId": "future-atv-trike",
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "runtimeReady": false,
+      "reviewStatus": "pending-runtime-adoption",
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 76,
+        "width": 79
+      },
+      "source": {
+        "archive": "TTR-S3-Modellini.zip",
+        "memberRoot": "modellini/trike3_s3",
+        "manifest": "staged-revisions/trike3_s3/manifest.json",
+        "hashesVerifiedAgainstArchive": true
+      },
+      "mesh": {
+        "path": "staged-revisions/trike3_s3/trike3_s3.glb",
+        "sha256": "839522cf79a32cf8acdb369ad247bb6c1a355eb10a8b0313da81c7dfdbb0317c",
+        "bytes": 828600
+      },
+      "atlasFiles": {
+        "gara-70.webp": {
+          "path": "staged-revisions/trike3_s3/asset/gara-70.webp",
+          "sha256": "4a3a46988ab20960893c22944fc6f5b8ce23282231e2cbf0ca9b4068ab755f8a",
+          "bytes": 75712
+        },
+        "garage.webp": {
+          "path": "staged-revisions/trike3_s3/asset/garage.webp",
+          "sha256": "fd595080f595510ba12582bfb095f19f31e537a728bb918d534aa9509841fbc9",
+          "bytes": 507688
+        },
+        "garage-HD.webp": {
+          "path": "staged-revisions/trike3_s3/asset/garage-HD.webp",
+          "sha256": "15a337778c30eb1b278dda8e7f2c53de97b11248940da2101472dd44a58f6f04",
+          "bytes": 2070648
+        },
+        "miniatura.png": {
+          "path": "staged-revisions/trike3_s3/asset/miniatura.png",
+          "sha256": "225c0944abbb11d4251162e83890ad5ae3234a148f38e93fa856364d454a8946",
+          "bytes": 10671
+        }
+      },
+      "geometryQA": {
+        "triangles": 58346,
+        "glbVersion": 2,
+        "selfContained": true,
+        "nativeMeshReady": false,
+        "nativePackingRequired": true
+      },
+      "rasterQA": {
+        "garage-HD.webp": {
+          "size": [
+            2304,
+            2304
+          ],
+          "poses": 192,
+          "distinctPoses": 192,
+          "minTransparentMarginPx": 19,
+          "elevationDegrees": 22,
+          "outlineBpx": 1.0
+        },
+        "garage.webp": {
+          "size": [
+            960,
+            960
+          ],
+          "poses": 192,
+          "distinctPoses": 192,
+          "minTransparentMarginPx": 8,
+          "elevationDegrees": 22,
+          "outlineBpx": 0.4166666666666667
+        },
+        "gara-70.webp": {
+          "size": [
+            1024,
+            512
+          ],
+          "poses": 32,
+          "distinctPoses": 32,
+          "minTransparentMarginPx": 34,
+          "elevationDegrees": 70,
+          "outlineBpx": 1.75
+        }
+      },
+      "baseLiveryOnly": true
+    },
+    {
+      "studyId": "furgosole_s3",
+      "displayName": "Furgosole",
+      "revision": "S3",
+      "previousRevision": "R3",
+      "reference": "Volkswagen T1 Samba a 21 vetri",
+      "kind": "reserve",
+      "catalogueVehicleId": "future-furgosole",
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "runtimeReady": false,
+      "reviewStatus": "pending-runtime-adoption",
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 103,
+        "width": 92
+      },
+      "source": {
+        "archive": "TTR-S3-Modellini.zip",
+        "memberRoot": "modellini/furgosole_s3",
+        "manifest": "staged-revisions/furgosole_s3/manifest.json",
+        "hashesVerifiedAgainstArchive": true
+      },
+      "mesh": {
+        "path": "staged-revisions/furgosole_s3/furgosole_s3.glb",
+        "sha256": "4d4c02cd6c28e009866b8df6ec54a902a6546149c2d2473eecfb38a6bf39ef59",
+        "bytes": 664604
+      },
+      "atlasFiles": {
+        "gara-70.webp": {
+          "path": "staged-revisions/furgosole_s3/asset/gara-70.webp",
+          "sha256": "3acec733cc6e379b9bd41f844bb96071349373d545b3d33e127ed96f8f05a41b",
+          "bytes": 109586
+        },
+        "garage.webp": {
+          "path": "staged-revisions/furgosole_s3/asset/garage.webp",
+          "sha256": "8d5ec76f6a67f16797b42e0f3a07b09123f6d2fed1a90628f9b6205123304779",
+          "bytes": 567382
+        },
+        "garage-HD.webp": {
+          "path": "staged-revisions/furgosole_s3/asset/garage-HD.webp",
+          "sha256": "e2bb5bc1d9f0a4783fcc33e1a27c4bbff2ee00b5de57fbc6f790f430fae0f4ea",
+          "bytes": 1969954
+        },
+        "miniatura.png": {
+          "path": "staged-revisions/furgosole_s3/asset/miniatura.png",
+          "sha256": "4a0d2143f8fbb868ac47904a9d8acec1846eab38aacda8ea41c568f0e0e76679",
+          "bytes": 12636
+        }
+      },
+      "geometryQA": {
+        "triangles": 49864,
+        "glbVersion": 2,
+        "selfContained": true,
+        "nativeMeshReady": false,
+        "nativePackingRequired": true
+      },
+      "rasterQA": {
+        "garage-HD.webp": {
+          "size": [
+            2304,
+            2304
+          ],
+          "poses": 192,
+          "distinctPoses": 192,
+          "minTransparentMarginPx": 19,
+          "elevationDegrees": 22,
+          "outlineBpx": 1.0
+        },
+        "garage.webp": {
+          "size": [
+            960,
+            960
+          ],
+          "poses": 192,
+          "distinctPoses": 192,
+          "minTransparentMarginPx": 8,
+          "elevationDegrees": 22,
+          "outlineBpx": 0.4166666666666667
+        },
+        "gara-70.webp": {
+          "size": [
+            1024,
+            512
+          ],
+          "poses": 32,
+          "distinctPoses": 32,
+          "minTransparentMarginPx": 25,
+          "elevationDegrees": 70,
+          "outlineBpx": 1.75
+        }
+      },
+      "baseLiveryOnly": true
+    },
+    {
+      "studyId": "fiamma_s3",
+      "displayName": "Fiamma X",
+      "revision": "S3",
+      "previousRevision": "03 R1",
+      "reference": "Concept originale TTR Fiamma 03 R1",
+      "kind": "reserve",
+      "catalogueVehicleId": "future-fiamma-x",
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "runtimeReady": false,
+      "reviewStatus": "pending-runtime-adoption",
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 98,
+        "width": 101
+      },
+      "source": {
+        "archive": "TTR-S3-Modellini.zip",
+        "memberRoot": "modellini/fiamma_s3",
+        "manifest": "staged-revisions/fiamma_s3/manifest.json",
+        "hashesVerifiedAgainstArchive": true
+      },
+      "mesh": {
+        "path": "staged-revisions/fiamma_s3/fiamma_s3.glb",
+        "sha256": "23da67c3845ae2085f923a9587d646df53f3f5b014a9ae0e88c67aaa6729a2dd",
+        "bytes": 1307092
+      },
+      "atlasFiles": {
+        "gara-70.webp": {
+          "path": "staged-revisions/fiamma_s3/asset/gara-70.webp",
+          "sha256": "51cb6914a48225b403502ece98b5383df226be24145b5652c4405bd6f625576a",
+          "bytes": 136868
+        },
+        "garage.webp": {
+          "path": "staged-revisions/fiamma_s3/asset/garage.webp",
+          "sha256": "aabe4ad688d08d9d47a31d9c303e50721b7173ee1799c415ee0ee3b09d165dd7",
+          "bytes": 608796
+        },
+        "garage-HD.webp": {
+          "path": "staged-revisions/fiamma_s3/asset/garage-HD.webp",
+          "sha256": "09d12a86a938989cf556d212f531ddaabd8f99610386949f9af9b091f115fa8e",
+          "bytes": 2484660
+        },
+        "miniatura.png": {
+          "path": "staged-revisions/fiamma_s3/asset/miniatura.png",
+          "sha256": "d94f4f854012258e87d9eaf51403a18730a2fa265587d6e569e5694c4868d74c",
+          "bytes": 10183
+        }
+      },
+      "geometryQA": {
+        "triangles": 99906,
+        "glbVersion": 2,
+        "selfContained": true,
+        "nativeMeshReady": false,
+        "nativePackingRequired": true
+      },
+      "rasterQA": {
+        "garage-HD.webp": {
+          "size": [
+            2304,
+            2304
+          ],
+          "poses": 192,
+          "distinctPoses": 192,
+          "minTransparentMarginPx": 11,
+          "elevationDegrees": 22,
+          "outlineBpx": 1.0
+        },
+        "garage.webp": {
+          "size": [
+            960,
+            960
+          ],
+          "poses": 192,
+          "distinctPoses": 192,
+          "minTransparentMarginPx": 4,
+          "elevationDegrees": 22,
+          "outlineBpx": 0.4166666666666667
+        },
+        "gara-70.webp": {
+          "size": [
+            1024,
+            512
+          ],
+          "poses": 32,
+          "distinctPoses": 32,
+          "minTransparentMarginPx": 26,
+          "elevationDegrees": 70,
+          "outlineBpx": 1.75
+        }
+      },
+      "baseLiveryOnly": true
+    },
+    {
+      "studyId": "vampa_vx_s2",
+      "displayName": "Vampa VX",
+      "revision": "S2",
+      "previousRevision": "R2",
+      "reference": "Ferrari F40",
+      "kind": "reserve",
+      "catalogueVehicleId": "future-vampa-vx",
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "runtimeReady": false,
+      "reviewStatus": "pending-runtime-adoption",
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 104,
+        "width": 96
+      },
+      "source": {
+        "archive": "TTR-S2-Quattro-Modellini.zip",
+        "memberRoot": "modellini/vampa_vx_s2",
+        "manifest": "staged-revisions/vampa_vx_s2/manifesto.json",
+        "hashesVerifiedAgainstArchive": true,
+        "matchesS3AndS4Reference": true
+      },
+      "mesh": {
+        "path": "staged-revisions/vampa_vx_s2/vampa_vx_s2.glb",
+        "sha256": "43bc33f174de56574d1c82e449ebe0808667661df40c9585918c711a0d293de1",
+        "bytes": 1290148
+      },
+      "atlasFiles": {
+        "gara-70.webp": {
+          "path": "staged-revisions/vampa_vx_s2/asset/gara-70.webp",
+          "sha256": "6bdaf99b2e02252ea38dcd4684239fea5fbdff12486c02cf199ac097b3d81f2a",
+          "bytes": 147854
+        },
+        "garage.webp": {
+          "path": "staged-revisions/vampa_vx_s2/asset/garage.webp",
+          "sha256": "2cd11afb3dcebbd9afb73d42f023aae31bbcaecb0621c18982ee765502e699ea",
+          "bytes": 574698
+        },
+        "garage-HD.webp": {
+          "path": "staged-revisions/vampa_vx_s2/asset/garage-HD.webp",
+          "sha256": "45badfb26ce668a5780ee6032eeafbde8a5728ed0266811c5823ce5decfdd0fd",
+          "bytes": 2252334
+        },
+        "miniatura.png": {
+          "path": "staged-revisions/vampa_vx_s2/asset/miniatura.png",
+          "sha256": "03bcbf90ef2c0b9634aa10c2ade2a3c2531e4cba673901911e139acbcc1b637d",
+          "bytes": 10739
+        }
+      },
+      "geometryQA": {
+        "triangles": 90746,
+        "glbVersion": 2,
+        "selfContained": true,
+        "nativeMeshReady": false,
+        "nativePackingRequired": true
+      },
+      "rasterQA": {
+        "garage-HD.webp": {
+          "size": [
+            2304,
+            2304
+          ],
+          "poses": 192,
+          "distinctPoses": 192,
+          "minTransparentMarginPx": 21,
+          "elevationDegrees": 22,
+          "outlineBpx": 1.0
+        },
+        "garage.webp": {
+          "size": [
+            960,
+            960
+          ],
+          "poses": 192,
+          "distinctPoses": 192,
+          "minTransparentMarginPx": 8,
+          "elevationDegrees": 22,
+          "outlineBpx": 0.4166666666666667
+        },
+        "gara-70.webp": {
+          "size": [
+            1024,
+            512
+          ],
+          "poses": 32,
+          "distinctPoses": 32,
+          "minTransparentMarginPx": 24,
+          "elevationDegrees": 70,
+          "outlineBpx": 1.75
+        }
+      },
+      "baseLiveryOnly": true
+    },
+    {
+      "studyId": "roccia_suv_s3",
+      "displayName": "Roccia SUV",
+      "revision": "S3",
+      "previousRevision": "R41 historical model",
+      "reference": "Jeep Grand Cherokee WK2 2014",
+      "kind": "retired-historical-identity",
+      "catalogueVehicleId": null,
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "runtimeReady": false,
+      "reviewStatus": "pending-runtime-adoption",
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 110,
+        "width": 96
+      },
+      "source": {
+        "archive": "TTR-S3-Modellini.zip",
+        "memberRoot": "modellini/roccia_suv_s3",
+        "manifest": "staged-revisions/roccia_suv_s3/manifest.json",
+        "hashesVerifiedAgainstArchive": true
+      },
+      "mesh": {
+        "path": "staged-revisions/roccia_suv_s3/roccia_suv_s3.glb",
+        "sha256": "73db64d37de22262e25e6f4f0d768271adfc5f1f015ca03f04c0cbfddcd5eba4",
+        "bytes": 796080
+      },
+      "atlasFiles": {
+        "gara-70.webp": {
+          "path": "staged-revisions/roccia_suv_s3/asset/gara-70.webp",
+          "sha256": "3ccf86456882b80b2057fdfae648caf4678025ceec0c968ecd445939dfa43a3c",
+          "bytes": 110720
+        },
+        "garage.webp": {
+          "path": "staged-revisions/roccia_suv_s3/asset/garage.webp",
+          "sha256": "39e1cf2a9c9054fbd48fd4c218d6ee7c4d86b4f68d960d9c084a3ca00e241649",
+          "bytes": 479478
+        },
+        "garage-HD.webp": {
+          "path": "staged-revisions/roccia_suv_s3/asset/garage-HD.webp",
+          "sha256": "e67f72cb1af5816644816b3b21392d51bcaa364c81b41464f84ac66613a25333",
+          "bytes": 1809506
+        },
+        "miniatura.png": {
+          "path": "staged-revisions/roccia_suv_s3/asset/miniatura.png",
+          "sha256": "25e13b31475ac7290cae3c72d524371fe32958068a18b14649fce1ea88c1ac48",
+          "bytes": 11611
+        }
+      },
+      "geometryQA": {
+        "triangles": 61029,
+        "glbVersion": 2,
+        "selfContained": true,
+        "nativeMeshReady": false,
+        "nativePackingRequired": true
+      },
+      "rasterQA": {
+        "garage-HD.webp": {
+          "size": [
+            2304,
+            2304
+          ],
+          "poses": 192,
+          "distinctPoses": 192,
+          "minTransparentMarginPx": 20,
+          "elevationDegrees": 22,
+          "outlineBpx": 1.0
+        },
+        "garage.webp": {
+          "size": [
+            960,
+            960
+          ],
+          "poses": 192,
+          "distinctPoses": 192,
+          "minTransparentMarginPx": 8,
+          "elevationDegrees": 22,
+          "outlineBpx": 0.4166666666666667
+        },
+        "gara-70.webp": {
+          "size": [
+            1024,
+            512
+          ],
+          "poses": 32,
+          "distinctPoses": 32,
+          "minTransparentMarginPx": 23,
+          "elevationDegrees": 70,
+          "outlineBpx": 1.75
+        }
+      },
+      "baseLiveryOnly": true,
+      "historicalRuntimeKey": "roccia",
+      "note": "Do not replace historical model/ID, replay art or ownership. This is a separate review source."
+    },
+    {
+      "studyId": "spirito_350",
+      "displayName": "Spirito 350",
+      "revision": "S3 (retained in S4)",
+      "previousRevision": "new proposal",
+      "reference": "Lotus Esprit Sport 350",
+      "kind": "provisional-reserve",
+      "catalogueVehicleId": null,
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "runtimeReady": false,
+      "reviewStatus": "pending-runtime-adoption",
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 104,
+        "width": 93
+      },
+      "source": {
+        "archive": "TTR-S4-Modellini.zip",
+        "memberRoot": "modellini/spirito_350",
+        "manifest": "staged-revisions/spirito_350/manifest.json",
+        "hashesVerifiedAgainstArchive": true
+      },
+      "mesh": {
+        "path": "staged-revisions/spirito_350/spirito_350.glb",
+        "sha256": "57bb69923315a73bbf83d564bfcbc86b37e38487ae6cb108fe9b93860292e1e5",
+        "bytes": 1126484
+      },
+      "atlasFiles": {
+        "gara-70.webp": {
+          "path": "staged-revisions/spirito_350/asset/gara-70.webp",
+          "sha256": "5ac766c26d112ba106b659f841188a7430381b7fda76697e8222ca8c5a634141",
+          "bytes": 131696
+        },
+        "garage.webp": {
+          "path": "staged-revisions/spirito_350/asset/garage.webp",
+          "sha256": "812e180836085af1d9601da827f0bab2f2d2ccce9605c4b9e4322d2b9f532f85",
+          "bytes": 597958
+        },
+        "garage-HD.webp": {
+          "path": "staged-revisions/spirito_350/asset/garage-HD.webp",
+          "sha256": "1b8f37ddc789e477ffe3e6745f99d09f5fae54bd9534c11f86b68a9f85ab4c2f",
+          "bytes": 2375298
+        },
+        "miniatura.png": {
+          "path": "staged-revisions/spirito_350/asset/miniatura.png",
+          "sha256": "67c29f2b1ab0008ab0deaaf1a95ebe8ee084c6deff543f660ed75ed052c24843",
+          "bytes": 10695
+        }
+      },
+      "geometryQA": {
+        "triangles": 82923,
+        "glbVersion": 2,
+        "selfContained": true,
+        "nativeMeshReady": false,
+        "nativePackingRequired": true
+      },
+      "rasterQA": {
+        "garage-HD.webp": {
+          "size": [
+            2304,
+            2304
+          ],
+          "poses": 192,
+          "distinctPoses": 192,
+          "minTransparentMarginPx": 10,
+          "elevationDegrees": 22,
+          "outlineBpx": 1.0
+        },
+        "garage.webp": {
+          "size": [
+            960,
+            960
+          ],
+          "poses": 192,
+          "distinctPoses": 192,
+          "minTransparentMarginPx": 4,
+          "elevationDegrees": 22,
+          "outlineBpx": 0.4166666666666667
+        },
+        "gara-70.webp": {
+          "size": [
+            1024,
+            512
+          ],
+          "poses": 32,
+          "distinctPoses": 32,
+          "minTransparentMarginPx": 22,
+          "elevationDegrees": 70,
+          "outlineBpx": 1.75
+        }
+      },
+      "baseLiveryOnly": true,
+      "note": "Former Lampo S3; distinct reserve identity, provisional. Do not assign active ID or substitute Lampo unless confirmed. Rejected Lampo S4 excluded."
+    }
+  ],
+  "excluded": [
+    "Lampo ZX S4 (rejected)"
+  ],
+  "activationRequirements": [
+    "Explicit roster decision for Spirito 350 versus alternatives",
+    "Native runtime packing and budget QA",
+    "Runtime 50 degree race visual comparison",
+    "Colour variant and livery parity",
+    "All-mode testing without changing historical replay or ownership/proof IDs"
+  ]
+}

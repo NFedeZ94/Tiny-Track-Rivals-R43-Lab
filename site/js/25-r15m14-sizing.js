@@ -5,5 +5,8 @@ function factors(id){return changes[id]||[1,1];}
 function matrix(id,a,k=1){const [l,w]=factors(id),c=Math.cos(a),s=Math.sin(a),xy=(l-w)*s*c;return [l*c*c+w*s*s,k*xy,xy/k,l*s*s+w*c*c,0,0];}
 function apply(ctx,id,a,k=1){if(changes[id])ctx.transform(...matrix(id,a,k));}
 function anchored(ctx,id,a,k,x,y,draw){if(!changes[id])return draw();ctx.save();try{ctx.translate(x,y);apply(ctx,id,a,k);ctx.translate(-x,-y);return draw();}finally{ctx.restore();}}
-function showroom(ctx,id,frame,count,x,y,draw){return anchored(ctx,id,Math.PI/4+frame/count*Math.PI*2,.56,x,y,draw);}
-window.TTRSizing=Object.freeze({factors,matrix,apply,anchored,showroom});})();
+// Native studio render rotates the finished 3D geometry; never shear its screen image.
+const baked=new Set(["tuono", "polvere", "turbovan", "roccia", "martello", "lampo", "titan", "metrocab", "interceptor", "apex", "tempesta", "neon"]),rigid=new Set(["interceptor", "campanella", "scatto", "aero", "neon", "brezza", "metrocab", "roccia", "behemoth", "hotflash", "apex", "retrosprint", "polvere", "martello", "lampo", "enduro", "volt", "cava", "tempesta", "turbovan", "tuono", "titan"]);
+const bakedShowroom=id=>baked.has(id),rigidShowroom=id=>rigid.has(id);
+function showroom(ctx,id,frame,count,x,y,draw){if(rigidShowroom(id))return draw();return anchored(ctx,id,Math.PI/4+frame/count*Math.PI*2,.56,x,y,draw);}
+window.TTRSizing=Object.freeze({factors,matrix,apply,anchored,showroom,bakedShowroom,rigidShowroom});})();

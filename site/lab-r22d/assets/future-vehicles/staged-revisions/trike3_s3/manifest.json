@@ -1,0 +1,109 @@
+{
+  "modello": "Scalcia 3",
+  "id": "trike3_s3",
+  "indici": [
+    76,
+    79
+  ],
+  "atlanti": [
+    {
+      "file": "garage-HD.webp",
+      "cella": [
+        192,
+        144
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "pose": 192,
+      "inizio_gradi": 45,
+      "passo_gradi": 1.875,
+      "elevazione": 22,
+      "centro_al_suolo": [
+        96.0,
+        103.85891735028812
+      ],
+      "pixel_per_unita": 52.7,
+      "bordo_B_px": 1.0,
+      "alfa_invariata_campioni": [
+        0,
+        48,
+        96,
+        191
+      ],
+      "sha256": "15a337778c30eb1b278dda8e7f2c53de97b11248940da2101472dd44a58f6f04",
+      "distinte": 192,
+      "margine_minimo_px": 19,
+      "IoU_ultima_prima": 0.96834,
+      "IoU_minimo_adiacenti": 0.94173,
+      "rgba_lossless": true
+    },
+    {
+      "file": "garage.webp",
+      "cella": [
+        80,
+        60
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "pose": 192,
+      "inizio_gradi": 45,
+      "passo_gradi": 1.875,
+      "elevazione": 22,
+      "centro_al_suolo": [
+        40.0,
+        43.27454889595339
+      ],
+      "pixel_per_unita": 21.958333333333336,
+      "bordo_B_px": 0.4166666666666667,
+      "alfa_invariata_campioni": [
+        0,
+        48,
+        96,
+        191
+      ],
+      "sha256": "fd595080f595510ba12582bfb095f19f31e537a728bb918d534aa9509841fbc9",
+      "distinte": 192,
+      "margine_minimo_px": 8,
+      "IoU_ultima_prima": 0.98041,
+      "IoU_minimo_adiacenti": 0.93776,
+      "rgba_lossless": true
+    },
+    {
+      "file": "gara-70.webp",
+      "cella": [
+        128,
+        128
+      ],
+      "griglia": [
+        8,
+        4
+      ],
+      "pose": 32,
+      "inizio_gradi": -90,
+      "passo_gradi": -11.25,
+      "elevazione": 70,
+      "centro_al_suolo": [
+        64.0,
+        64.0
+      ],
+      "pixel_per_unita": 20.2375,
+      "bordo_B_px": 1.75,
+      "alfa_invariata_campioni": [
+        0,
+        8,
+        16,
+        31
+      ],
+      "sha256": "4a3a46988ab20960893c22944fc6f5b8ce23282231e2cbf0ca9b4068ab755f8a",
+      "distinte": 32,
+      "margine_minimo_px": 34,
+      "IoU_ultima_prima": 0.7246,
+      "IoU_minimo_adiacenti": 0.71917,
+      "rgba_lossless": true
+    }
+  ]
+}

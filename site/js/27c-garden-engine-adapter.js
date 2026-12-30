@@ -265,7 +265,7 @@ function hitObject(c,o,resolve){if(!o.gardenObject||c.onBridge||c.jump>0)return 
 // just because the nearby shortcut is geometrically close. Certified replay rules
 // retain the original branch exclusion behavior via their frozen source.
 function stepObjects(props,dt,race){
- const currentProof=race?.r22CurbsV1===true&&(['palco-r22-low-curbs-v1','palco-r23-polish-v1'].includes(race.careerScene)||['palco-r22-low-curbs-v1','palco-r23-polish-v1'].includes(race.trialScene));
+ const currentProof=race?.r22CurbsV1===true&&(['palco-r22-low-curbs-v1','palco-r23-polish-v1'].includes(race.careerScene)||['palco-r22-low-curbs-v1','palco-r23-polish-v1','palco-r42-garden-rocks-v1'].includes(race.trialScene));
  const ordinary=race?.careerParityV1===true||currentProof||race?.chatTracksV1===true&&race.roadReturnV1===true&&!race.careerV2&&!race.careerScene&&!race.proof&&!race.certifiedCareer&&!race.tutorial&&!race.r28?.cup&&['race','elimination','online'].includes(race.mode);
  for(const o of props){
   if(!o.gardenObject||!o.movable||Math.hypot(o.vx,o.vy)<.2)continue;

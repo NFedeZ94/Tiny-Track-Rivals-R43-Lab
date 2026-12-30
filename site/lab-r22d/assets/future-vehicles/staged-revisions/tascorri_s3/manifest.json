@@ -1,0 +1,109 @@
+{
+  "modello": "Tascorri",
+  "id": "tascorri_s3",
+  "indici": [
+    88,
+    83
+  ],
+  "atlanti": [
+    {
+      "file": "garage-HD.webp",
+      "cella": [
+        192,
+        144
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "pose": 192,
+      "inizio_gradi": 45,
+      "passo_gradi": 1.875,
+      "elevazione": 22,
+      "centro_al_suolo": [
+        96.0,
+        103.80113129139767
+      ],
+      "pixel_per_unita": 47.2,
+      "bordo_B_px": 1.0,
+      "alfa_invariata_campioni": [
+        0,
+        48,
+        96,
+        191
+      ],
+      "sha256": "b09c752788e5efc76c38a0e13aa9579b9cff1160c5b2620f46068b4e4fd22405",
+      "distinte": 192,
+      "margine_minimo_px": 19,
+      "IoU_ultima_prima": 0.98763,
+      "IoU_minimo_adiacenti": 0.97014,
+      "rgba_lossless": true
+    },
+    {
+      "file": "garage.webp",
+      "cella": [
+        80,
+        60
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "pose": 192,
+      "inizio_gradi": 45,
+      "passo_gradi": 1.875,
+      "elevazione": 22,
+      "centro_al_suolo": [
+        40.0,
+        43.2504713714157
+      ],
+      "pixel_per_unita": 19.666666666666668,
+      "bordo_B_px": 0.4166666666666667,
+      "alfa_invariata_campioni": [
+        0,
+        48,
+        96,
+        191
+      ],
+      "sha256": "55d24f543d819f2de52fa1653deedb13ac4423dde4b769f1f06e1f87ebc6ec8b",
+      "distinte": 192,
+      "margine_minimo_px": 8,
+      "IoU_ultima_prima": 0.9895,
+      "IoU_minimo_adiacenti": 0.9682,
+      "rgba_lossless": true
+    },
+    {
+      "file": "gara-70.webp",
+      "cella": [
+        128,
+        128
+      ],
+      "griglia": [
+        8,
+        4
+      ],
+      "pose": 32,
+      "inizio_gradi": -90,
+      "passo_gradi": -11.25,
+      "elevazione": 70,
+      "centro_al_suolo": [
+        64.0,
+        64.0
+      ],
+      "pixel_per_unita": 20.2375,
+      "bordo_B_px": 1.75,
+      "alfa_invariata_campioni": [
+        0,
+        8,
+        16,
+        31
+      ],
+      "sha256": "0642968f72f6319cb4cc07543bc129ac6f923cf96e3ddc5d4bad2b29616865ee",
+      "distinte": 32,
+      "margine_minimo_px": 33,
+      "IoU_ultima_prima": 0.87821,
+      "IoU_minimo_adiacenti": 0.87821,
+      "rgba_lossless": true
+    }
+  ]
+}

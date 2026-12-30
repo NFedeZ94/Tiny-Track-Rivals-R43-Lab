@@ -17,3 +17,17 @@
 .ttr-podium-name strong .ttr-beta-badge,.online-member b .ttr-beta-badge{margin-left:4px;vertical-align:middle}
 
 .ttr-beta-profile-slot:empty{display:none!important}.ttr-beta-profile-slot{display:flex;justify-content:center;align-items:center;margin:2px 0}.ttr-beta-profile-slot .ttr-beta-badge{font-size:clamp(12px,3vh,16px)}
+
+/* Lobby: let the nickname ellipsize without clipping the authoritative beta badge. */
+html body #onlineModal #onlineMembers .online-member>b.ttr-beta-lobby-heading{display:flex!important;align-items:center!important;gap:3px!important;min-width:0!important;}
+html body #onlineModal #onlineMembers .online-member>b.ttr-beta-lobby-heading>.ttr-beta-lobby-name{display:block!important;flex:0 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;color:inherit!important;}
+html body #onlineModal #onlineMembers .online-member>b.ttr-beta-lobby-heading>.ttr-beta-badge{flex:0 0 auto!important;max-width:none!important;margin:0!important;overflow:visible!important;}
+html body #onlineModal #onlineMembers .online-member>b.ttr-beta-lobby-heading>.ttr-beta-badge img{width:clamp(12px,4.2vh,18px)!important;height:clamp(12px,4.2vh,18px)!important;}
+
+/* Very narrow phones: retain the full name row and the existing ping/quality label
+   on the detail row. Apply only to badged human cards that have a peer-quality cell. */
+@media (orientation:landscape) and (max-width:700px){
+ html body #onlineModal #onlineMembers .online-member.ttr-beta-lobby-member:has(>span[data-r44-peer])>b{grid-column:2 / 4!important;}
+ html body #onlineModal #onlineMembers .online-member.ttr-beta-lobby-member>span[data-r44-peer]{grid-column:3!important;grid-row:2!important;}
+ html body #onlineModal #onlineMembers .online-member.ttr-beta-lobby-member:has(>span[data-r44-peer])>span:not([data-r44-peer]):not(.r29-lobby-avatar){grid-column:2!important;}
+}

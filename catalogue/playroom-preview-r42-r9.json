@@ -1,0 +1,136 @@
+{
+  "cam": [
+    66.8,
+    4.3,
+    43.6
+  ],
+  "terrain": [
+    0.32894736842105265,
+    0.32894736842105265,
+    0.32894736842105265
+  ],
+  "bounds": [
+    {
+      "lungo": 0.999755859375,
+      "largo": 0.6630859375,
+      "alto": 0.486572265625
+    },
+    {
+      "lungo": 1.0897338390350342,
+      "largo": 0.6851888298988342,
+      "alto": 0.4697265625
+    },
+    {
+      "lungo": 0.999755859375,
+      "largo": 0.7883355021476746,
+      "alto": 0.554931640625
+    }
+  ],
+  "metrics": {
+    "chiamate": 225,
+    "triangoli": 560720,
+    "geometrie": 122,
+    "trame": 14
+  },
+  "cars": [
+    {
+      "x": 63.65,
+      "y": 0.32894736842105265,
+      "z": 37.1,
+      "a": 1.75,
+      "off": -2.154375965915569,
+      "turbo": 0
+    },
+    {
+      "x": 63.2,
+      "y": 0.32894736842105265,
+      "z": 32,
+      "a": 1.97,
+      "off": -1.5095883578025626,
+      "turbo": 1.5
+    },
+    {
+      "x": 65.4,
+      "y": 0.65,
+      "z": 30.4,
+      "a": 1.57,
+      "off": -0.9109771998312217,
+      "turbo": 0
+    }
+  ],
+  "shortcutState": null,
+  "configuration": {
+    "eye": [
+      66.8,
+      4.3,
+      43.6
+    ],
+    "look": [
+      60.2,
+      2.75,
+      30.5
+    ],
+    "fov": 55,
+    "time": 1.55,
+    "cars": [
+      [
+        63.65,
+        37.1,
+        1.75,
+        null,
+        0
+      ],
+      [
+        63.2,
+        32,
+        1.97,
+        null,
+        0
+      ],
+      [
+        65.4,
+        30.4,
+        1.57,
+        0.65,
+        -0.23
+      ]
+    ]
+  },
+  "webgl": "Chromium Headless Shell / SwiftShader; no pageerror",
+  "actual_scene": "site/assets/palco3d/playroom.js (native new R41 scene, restored R42 checkout)",
+  "cars_source": [
+    "scatto.bin",
+    "tuono.bin",
+    "polvere.bin"
+  ],
+  "composition": {
+    "scatto": "unchanged R8 main curve",
+    "tuono": "unchanged R8 native standard blue exhaust #21cfff, drawn from behind the chassis via the native depth-tested geometry",
+    "polvere": "only change from R8: z28.7\u219230.4 (+1.7 scene units), height 0.95\u21920.65, pitch -0.25\u2192-0.23; visibly separated from train silhouette, late descending airborne pose",
+    "train": "unchanged R8 time 1.55 sec; locomotive at x~64.4 z23.15 directly on rear rail crossing",
+    "castle": "g.apre=null, raised bridge visually verified, all three flag tips and poles visible with ~24px top clearance",
+    "camera": "exact same R8 eye, target and FOV 55; all 3 cars unobstructed inside frame",
+    "elevation_degrees": 6.031910008772429
+  },
+  "track_clearance": "all three car centers inside route, negative off distances; frozen staged preview only",
+  "output": [
+    {
+      "file": "playroom-panic.webp",
+      "bytes": 54270,
+      "dimensions": [
+        640,
+        360
+      ],
+      "sha256": "7b72674c38c4013edb4c781de8d82c00f96c34e8bce04b84f0188464593bef16"
+    },
+    {
+      "file": "Playroom-Panic-R42-R9-HD.jpg",
+      "bytes": 424622,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "sha256": "dfacdcdf47e72adf930b141cc7ce671dd7ccc0fa91f72f95e536e100ac6e2ef6"
+    }
+  ]
+}

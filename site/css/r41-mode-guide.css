@@ -1,0 +1,33 @@
+/* Keep the mode guide inside the existing circuit preview, without hiding the track or its record. */
+#trackSelect .ttr-track-preview .ttr-mode-guide[hidden],
+#trackSelect .ttr-track-preview .ttr-mode-guide p[hidden]{display:none!important;}
+#trackSelect .ttr-track-preview.has-mode-guide{justify-content:flex-start;justify-content:safe center;overflow-y:auto;overscroll-behavior:contain;}
+#trackSelect .ttr-track-preview.has-mode-guide h3,
+#trackSelect .ttr-track-preview.has-mode-guide #trackSelectInfo{flex:none;}
+#trackSelect .ttr-track-preview.has-mode-guide #trackSelectMap{
+ flex:0 1 auto;min-height:36px;max-height:45%;height:auto;object-fit:contain;
+}
+#trackSelect .ttr-mode-guide{
+ box-sizing:border-box;flex:none;width:100%;padding:clamp(5px,1.3vh,9px);border-top:1px solid var(--r44-dialog-border,#6184b5);
+ color:var(--r44-dialog-ink,#ffe7a4);text-align:left;overflow-wrap:break-word;
+}
+#trackSelect .ttr-mode-guide strong{
+ display:block;font:900 clamp(10px,2.6vh,14px)/1.15 Impact,'Arial Narrow',Arial,sans-serif;letter-spacing:.045em;
+ margin:0 0 4px;color:#ffe7a4;
+}
+#trackSelect .ttr-mode-guide p{font:650 clamp(10px,2.35vh,13px)/1.3 system-ui,sans-serif;color:#f5eefb;text-align:left;margin:0;}
+#trackSelect .ttr-mode-guide .ttr-mode-guide-duel{margin-top:4px;color:#e1cfff;}
+@media (orientation:landscape) and (max-height:340px){
+ #trackSelect .ttr-track-body.has-mode-guide{grid-template-columns:minmax(0,2.1fr) minmax(180px,1fr);}
+}
+@media (orientation:landscape) and (max-width:560px){
+ #trackSelect .ttr-track-body.has-mode-guide{grid-template-columns:minmax(0,1.8fr) minmax(170px,1fr);}
+ #trackSelect .ttr-track-preview.has-mode-guide #trackSelectMap{max-height:36%;}
+ #trackSelect .ttr-mode-guide{padding:4px 2px;}
+ #trackSelect .ttr-mode-guide strong{letter-spacing:0;}
+}
+@media (orientation:portrait){
+ #trackSelect .ttr-track-panel.has-mode-guide{height:min(740px,95dvh);}
+ #trackSelect .ttr-track-body.has-mode-guide{grid-template-rows:minmax(120px,40%) minmax(0,1fr);}
+ #trackSelect .ttr-track-preview.has-mode-guide #trackSelectMap{max-height:40%;}
+}

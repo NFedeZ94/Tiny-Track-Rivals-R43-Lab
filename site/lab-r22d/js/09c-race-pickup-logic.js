@@ -71,10 +71,16 @@ function expandStations(stations,{capacity,K,props=[],race}){
 // RC34_RANK_PICKUP_BEGIN
 // Percentages in order turbo, claw, oil, shield. Relative active rank is continuous
 // between leader, midfield and tail; only the item lottery changes.
-function rankWeights(rank,count){
+function rankWeights(rank,count,tailV2=false){
  if(count<=1)return [100,0,0,0];
  const q=Math.max(0,Math.min(1,rank/(count-1))),a=q<=.5?[15,5,40,40]:[35,25,20,20],b=q<=.5?[35,25,20,20]:[55,25,10,10],u=q<=.5?q*2:(q-.5)*2;
- return a.map((v,i)=>v+(b[i]-v)*u);
+ const old=a.map((v,i)=>v+(b[i]-v)*u);
+ // R42: only negotiated/current races, one lottery draw as before. The same
+ // active ranking applies to human and CPU; small fields keep the old balance.
+ if(!tailV2||count<=4||q<=.5)return old;
+ const anchors=[[.5,[35,25,20,20]],[5/7,[55,25,10,10]],[6/7,[75,15,5,5]],[1,[85,5,5,5]]];
+ const end=anchors.findIndex((k,i)=>i>0&&q<=k[0]),[x,lo]=anchors[end-1],[y,hi]=anchors[end],t=(q-x)/(y-x),scale=Math.min(1,(count-4)/4);
+ return old.map((v,i)=>v+(lo[i]+(hi[i]-lo[i])*t-v)*scale);
 }
 function rankPickup(race,c,K,rand,provided=null){
  if(race.mode==='trial')return 'turbo';
@@ -84,7 +90,7 @@ function rankPickup(race,c,K,rand,provided=null){
  // stale or incomplete ranking instead of accidentally treating a retired car as active.
  const valid=Array.isArray(provided)&&provided.length===active.length&&new Set(provided).size===active.length&&provided.every(v=>active.includes(v));
  const order=valid?provided:active.sort((a,b)=>progress(b)-progress(a)||tie(a,b));
- const rank=order.indexOf(c),weights=rankWeights(rank<0?0:rank,order.length),items=['turbo','claw','oil','shield'];
+ const rank=order.indexOf(c),weights=rankWeights(rank<0?0:rank,order.length,race.rankPickupV2===true),items=['turbo','claw','oil','shield'];
  let draw=Math.max(0,Math.min(1-Number.EPSILON,rand))*100;
  for(let i=0;i<weights.length;i++){if(draw<weights[i])return items[i];draw-=weights[i];}return 'shield';
 }

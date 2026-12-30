@@ -1,0 +1,275 @@
+{
+  "id": "vampa_vx_s2",
+  "nome": "Vampa VX",
+  "base": "S1",
+  "riferimento": "Ferrari F40",
+  "indici_LW": [
+    104,
+    96
+  ],
+  "cartella": "modellini/vampa_vx_s2",
+  "originale": "sorgenti/base/f40.glb",
+  "sha256_originale": "632d255a16154552a787329dac61936ceddbaeecd78221fe09de59960af5c1fc",
+  "geometria_S2": {
+    "L": 3.1023199558258057,
+    "W": 2.120177984237671,
+    "H": 1.0805970430374146,
+    "H_pct": 34.831901880661135,
+    "posteriore_pct": 21.528114697788737,
+    "anteriore_pct": 20.303772888455207,
+    "passo": 1.747225970029831,
+    "triangoli": 90746,
+    "ruote": {
+      "PD": {
+        "group": "Ruota P • D",
+        "pivot": [
+          -0.8603409826755524,
+          -0.7938880026340485,
+          0.3339354991912842
+        ],
+        "appoggio": 0.0,
+        "diametro_x": 0.6678699851036072,
+        "diametro_z": 0.6678709983825684,
+        "rapporto_pct": 21.528114697788737,
+        "errore_diametri_pct": -0.00015171776640565682
+      },
+      "AD": {
+        "group": "Ruota A • D",
+        "pivot": [
+          0.8868849873542786,
+          -0.7726899981498718,
+          0.31494399905204773
+        ],
+        "appoggio": 0.0,
+        "diametro_x": 0.6298879384994507,
+        "diametro_z": 0.6298879981040955,
+        "rapporto_pct": 20.303772888455207,
+        "errore_diametri_pct": -9.46273701618594e-06
+      },
+      "PS": {
+        "group": "Ruota P • S",
+        "pivot": [
+          -0.8603409826755524,
+          0.7938880026340485,
+          0.3339354991912842
+        ],
+        "appoggio": 0.0,
+        "diametro_x": 0.6678699851036072,
+        "diametro_z": 0.6678709983825684,
+        "rapporto_pct": 21.528114697788737,
+        "errore_diametri_pct": -0.00015171776640565682
+      },
+      "AS": {
+        "group": "Ruota A • S",
+        "pivot": [
+          0.8868849873542786,
+          0.7726899981498718,
+          0.31494399905204773
+        ],
+        "appoggio": 0.0,
+        "diametro_x": 0.6298879384994507,
+        "diametro_z": 0.6298879981040955,
+        "rapporto_pct": 20.303772888455207,
+        "errore_diametri_pct": -9.46273701618594e-06
+      }
+    }
+  },
+  "coordinate": "Muso +X. Alto +Y in GLB e +Z in Blender. Centro della pianta al suolo, mozzi separati in Blender.",
+  "scala": "Indici già applicati nelle mesh e negli atlanti. Non duplicare i moltiplicatori.",
+  "file_sha256": {
+    "asset/gara-70.webp": "6bdaf99b2e02252ea38dcd4684239fea5fbdff12486c02cf199ac097b3d81f2a",
+    "asset/garage-HD.webp": "45badfb26ce668a5780ee6032eeafbde8a5728ed0266811c5823ce5decfdd0fd",
+    "asset/garage.webp": "2cd11afb3dcebbd9afb73d42f023aae31bbcaecb0621c18982ee765502e699ea",
+    "asset/miniatura.png": "03bcbf90ef2c0b9634aa10c2ade2a3c2531e4cba673901911e139acbcc1b637d",
+    "vampa_vx_s2.blend": "4f1df73eb3e15067fb0521e965635da73322bd5199e9f531ada5c664bddaa04a",
+    "vampa_vx_s2.glb": "43bc33f174de56574d1c82e449ebe0808667661df40c9585918c711a0d293de1"
+  },
+  "atlanti": [
+    {
+      "file": "garage-HD.webp",
+      "cella": [
+        192,
+        144
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "pose": 192,
+      "inizio_gradi": 45,
+      "passo_gradi": 1.875,
+      "elevazione": 22,
+      "centro_al_suolo": [
+        96.0,
+        93.15837494466139
+      ],
+      "pixel_per_unita": 43.995822,
+      "bordo_B_px": 1.0,
+      "alfa_invariata_campioni": [
+        0,
+        48,
+        96,
+        191
+      ],
+      "sha256": "45badfb26ce668a5780ee6032eeafbde8a5728ed0266811c5823ce5decfdd0fd",
+      "distinte": 192,
+      "margine_minimo_px": 21,
+      "IoU_ultima_prima": 0.97113,
+      "IoU_minimo_adiacenti": 0.95149,
+      "rgba_lossless": true
+    },
+    {
+      "file": "garage.webp",
+      "cella": [
+        80,
+        60
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "pose": 192,
+      "inizio_gradi": 45,
+      "passo_gradi": 1.875,
+      "elevazione": 22,
+      "centro_al_suolo": [
+        40.0,
+        38.81598956027558
+      ],
+      "pixel_per_unita": 18.3315925,
+      "bordo_B_px": 0.4166666666666667,
+      "alfa_invariata_campioni": [
+        0,
+        48,
+        96,
+        191
+      ],
+      "sha256": "2cd11afb3dcebbd9afb73d42f023aae31bbcaecb0621c18982ee765502e699ea",
+      "distinte": 192,
+      "margine_minimo_px": 8,
+      "IoU_ultima_prima": 0.97179,
+      "IoU_minimo_adiacenti": 0.95079,
+      "rgba_lossless": true
+    },
+    {
+      "file": "gara-70.webp",
+      "cella": [
+        128,
+        128
+      ],
+      "griglia": [
+        8,
+        4
+      ],
+      "pose": 32,
+      "inizio_gradi": -90,
+      "passo_gradi": -11.25,
+      "elevazione": 70,
+      "centro_al_suolo": [
+        64.0,
+        64.0
+      ],
+      "pixel_per_unita": 20.2375,
+      "bordo_B_px": 1.75,
+      "alfa_invariata_campioni": [
+        0,
+        8,
+        16,
+        31
+      ],
+      "sha256": "6bdaf99b2e02252ea38dcd4684239fea5fbdff12486c02cf199ac097b3d81f2a",
+      "distinte": 32,
+      "margine_minimo_px": 24,
+      "IoU_ultima_prima": 0.85796,
+      "IoU_minimo_adiacenti": 0.84179,
+      "rgba_lossless": true
+    }
+  ],
+  "calibrazione": {
+    "raceBody": 32,
+    "garage-HD": 192,
+    "garage": 192,
+    "ppu_R2": 43.995822,
+    "ppu_S2": 43.995822,
+    "scarto_percento": 0
+  },
+  "blender": {
+    "Blender": "4.3.2",
+    "glb": {
+      "dimensioni": [
+        3.1023199558258057,
+        2.120177984237671,
+        1.0805970430374146
+      ],
+      "parti": 24,
+      "materiali": 26,
+      "triangoli": 90746,
+      "base": 0.0,
+      "ruote": 4
+    },
+    "blend_riaperto": {
+      "dimensioni": [
+        3.1023199558258057,
+        2.120177984237671,
+        1.0805970430374146
+      ],
+      "parti": 24,
+      "materiali": 26,
+      "triangoli": 90746,
+      "base": 0.0,
+      "ruote": 4
+    }
+  },
+  "assi": {
+    "sommità_abitacolo_prima": 1.0711450576782227,
+    "sommità_abitacolo_S2": 1.0711450576782227,
+    "scarti_assoluti": {
+      "L": 4.417419408042633e-08,
+      "W": 4.909043376244426e-07,
+      "H": 0.0,
+      "passo": 2.4878897164626324e-08
+    },
+    "ruote": {
+      "PD": {
+        "scarto_max_vertici": 2.3518803549116285e-07,
+        "scarto_assoluto_xy": [
+          1.225046741826219e-08,
+          1.8381620181529001e-07
+        ],
+        "raggio_esterno": 0.3339358185843029,
+        "passo_angolare_massimo_gradi": 9.001166961505247,
+        "variazione_quota_mozzo": 0.0
+      },
+      "AD": {
+        "scarto_max_vertici": 2.2179812841915947e-07,
+        "scarto_assoluto_xy": [
+          1.2628429635341831e-08,
+          1.789080326108916e-07
+        ],
+        "raggio_esterno": 0.3149444625173787,
+        "passo_angolare_massimo_gradi": 9.001166961505247,
+        "variazione_quota_mozzo": 0.0
+      },
+      "PS": {
+        "scarto_max_vertici": 2.3518803549116285e-07,
+        "scarto_assoluto_xy": [
+          1.225046741826219e-08,
+          1.8381620181529001e-07
+        ],
+        "raggio_esterno": 0.3339358185843029,
+        "passo_angolare_massimo_gradi": 9.001166961505247,
+        "variazione_quota_mozzo": 0.0
+      },
+      "AS": {
+        "scarto_max_vertici": 2.2179812841915947e-07,
+        "scarto_assoluto_xy": [
+          1.2628429635341831e-08,
+          1.789080326108916e-07
+        ],
+        "raggio_esterno": 0.3149444625173787,
+        "passo_angolare_massimo_gradi": 9.001166961505247,
+        "variazione_quota_mozzo": 0.0
+      }
+    }
+  }
+}
