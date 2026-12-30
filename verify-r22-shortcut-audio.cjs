@@ -4,13 +4,13 @@ const box={window:{}};vm.runInNewContext(fs.readFileSync('site/js/70b-suoni-3d.j
 const audio=box.window.TTRShortcutAudio,recipes=box.window.TTRSuoni3D;
 const names={
  'bagno-sprint':['scLavabo'],'garage-grid':['scOfficina'],'giardino-mini-gp':['scGardenBridge','scGardenSaucer'],
- 'market-rush':['scMarket'],'sofa-loop':['scRemote'],'playroom-panic':['scCastle'],'laundry-slide':['scIroning'],
+ 'sofa-loop':['scRemote'],'playroom-panic':['scCastle'],'laundry-slide':['scIroning'],
  'terrazza-veloce':['scTerrace'],'lab-finale':['scLabRack','scLabTray'],
 };
 const closed=()=>({state:'closed',openingAt:null,openedAt:null,duration:1.5});
 function race(track){const gates=names[track].map(closed);let pilot=track==='bagno-sprint'?{bathFoamPilot:gates[0]}:track==='garage-grid'?{garagePilot:gates[0]}:track==='giardino-mini-gp'?{gardenPilot:{gates}}:{extraPilot:{gates}};
  return [{trackId:track,time:0,countdown:0,...pilot},gates];}
-test('all nine newer tracks: one original mechanism cue per gate; no repeat on opening/open snapshots',()=>{
+test('all eight newer tracks: one original mechanism cue per gate; no repeat on opening/open snapshots',()=>{
  for(const [track,cues] of Object.entries(names)){
   const [r,gates]=race(track),out=[],snd={sfx:s=>out.push(s)};
   assert(audio.authored(r));audio.step(r,snd);assert.deepEqual(out,[]);

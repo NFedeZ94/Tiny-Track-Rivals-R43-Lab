@@ -7,9 +7,10 @@
  *  4. chi riparte a ridosso del traguardo riparte un po' prima, così il giro conta;
  *  5. gli oggetti solidi sono quelli che si vedono in 3D, ponte della colazione compreso: ci si sta sopra finché c'è, di fianco ci si sbatte;
  *  6. chi resta appoggiato a un oggetto fermo viene girato verso il lato libero, invece di restare lì;
- *  7. all'ultimo giro cade qualcosa: mandorle a colazione, fiches sul biliardo, matite sulla scrivania, perle nel bagno. È solo scena: non rallenta nessuno.
- * Le differenze fra un circuito e l'altro stanno in CIRCUITI (scrivania e bagno hanno un file loro, `70c-scrivania-3d.js` e `70f-bagno-3d.js`); pezzi,
- * cancelli e oggetti in `70a-cordoli-*.js`, scritti dagli strumenti del palco. */
+ *  7. all'ultimo giro cade qualcosa: mandorle a colazione, fiches sul biliardo, matite sulla scrivania, perle nel bagno, pelati al supermercato. È solo
+ *     scena: non rallenta nessuno.
+ * Le differenze fra un circuito e l'altro stanno in CIRCUITI (scrivania, bagno e supermercato hanno un file loro: `70c-scrivania-3d.js`,
+ * `70f-bagno-3d.js`, `70f-market-3d.js`); pezzi, cancelli e oggetti in `70a-cordoli-*.js`, scritti dagli strumenti del palco. */
 (() => {
 'use strict';
 const VIA = 6, CELLA = 64, RAGGIO = 11, SOGLIA = 50, RINCORSA = 340, SEMPRE = 1e9;
@@ -63,6 +64,7 @@ const CIRCUITI = {
     oltre:c=>window.TTRCore.edgeOfTable(c,window.TTRGarageTrack.world.w,window.TTRGarageTrack.world.h),
   },
   'bagno-sprint': window.TTRBagno3D?.circuito,
+  'market-rush': window.TTRMarket3D?.circuito,
 };
 for(const id of window.TTRExtraPilot?.ids||[]){CIRCUITI[id]={durata:1.5,suoni:[],cordolo:['tic','impact'],pioggia:{da:1e9,suoni:[],x:0,y:0},giro:()=>{const t=window.TTRExtraPilot.track(id);return {lungo:t.length,punto:t.point,verso:t.tangent,mezza:t.laneHalf};},oltre:c=>{const t=window.TTRExtraPilot.track(id);return window.TTRCore.edgeOfTable(c,t.world.w,t.world.h)}};}
 // Per trovare in fretta i pezzi vicini a un'auto: una griglia di caselle da 64 pixel, costruita una volta sola.

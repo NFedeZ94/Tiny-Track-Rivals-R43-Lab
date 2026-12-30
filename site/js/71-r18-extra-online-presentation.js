@@ -1,7 +1,7 @@
 /* Explicit, versioned ordinary-online QA presentation contract. No simulation, no writes. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.TTRExtraOnlinePresentation=api;})(typeof globalThis==='object'?globalThis:this,function(){
 'use strict';
-const TRACKS=Object.freeze(['giardino-mini-gp','market-rush','sofa-loop','playroom-panic','laundry-slide','terrazza-veloce','lab-finale']);
+const TRACKS=Object.freeze(['giardino-mini-gp','sofa-loop','playroom-panic','laundry-slide','terrazza-veloce','lab-finale']);
 const FEATURE='palco3d_extra_r18_lab_v1';
 const version=1;
 function gates(rows,expected){if(!Array.isArray(rows)||!Array.isArray(expected)||rows.length!==expected.length||rows.length<1||rows.length>2)return null;return rows.every((g,i)=>g&&g.id===expected[i].id&&['closed','opening','open'].includes(g.state)&&Number.isFinite(g.duration)&&Math.abs(g.duration-expected[i].duration)<1e-5&&(g.state==='closed'?g.openingAt===null&&g.openedAt===null:g.state==='opening'?Number.isFinite(g.openingAt)&&g.openedAt===null:Number.isFinite(g.openingAt)&&Number.isFinite(g.openedAt)&&Math.abs(g.openedAt-g.openingAt-g.duration)<1e-4))?rows.map(g=>({id:g.id,state:g.state,duration:g.duration,openingAt:g.openingAt,openedAt:g.openedAt})):null;}

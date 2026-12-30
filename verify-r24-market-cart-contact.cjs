@@ -31,29 +31,3 @@ test('existing sauce hazard still penalises a marginal slow landing, faster vali
  const c={speed:250,jump:0},race={player:c,marketEvents:[{kind:'sauce',active:true,hits:0}]};
  Object.assign(c,T.sauce.point((T.sauce.start+T.sauce.end)/2,.60));R.effect(race,c,1/60,{sfx(){}});A(c.jamTimer>0);
 });
-test('actual native renderer at 60Hz: tray crest launches continuously, airborne pitch follows arc, online display flag/timer lag does not erase the jump',()=>{
- const p=context();
- if(!p.TTROnlineNet)vm.runInContext(fs.readFileSync('site/js/21-online-netcode.js','utf8'),p);
- let code=fs.readFileSync('site/assets/palco3d/palco3d.js','utf8'),anchor='hgInstall(Ps);const ggLegacyScenes=';A(code.includes(anchor));
- code=code.replace(anchor,`window.marketFlightTest=()=>{
- const cart=MR.cart,scene=mrPilotScene,speed=250,point=(d,v=0)=>({x:cart.x+Math.cos(cart.a)*d-Math.sin(cart.a)*v,y:cart.y+Math.sin(cart.a)*d+Math.cos(cart.a)*v,a:cart.a}),pose=n=>{const c={speed},v={...point(n),speed};return scene.stato.quota({},c,v,{vola:false,tot:0,u:0},{});};
- const before=pose(-.01),offline=[];
- for(let i=0;i<=41;i++){const u=Math.min(1,i/60/.68),v={...point(speed*.68*u),speed},n={};offline.push({t:i/60,x:v.x,y:v.y,h:scene.stato.quota(n,{speed},v,{vola:true,tot:.68,u},{}),pitch:n.pend||0,old:.78*Math.sin(u*Math.PI)});}
- const frames=[],known=[],online=[],n={};for(let k=-8;k<=20;k++){const t=k*.05,v=point(speed*(t-.023)),jump=t>=.023?Math.max(0,.68-(t-.023)):0;frames.push({...v,s:speed,ms:t*1000,arrival:t+.02+(k%4===0?.025:0),visual:{jump,jumpTotal:jump>0?.68:0,onBridge:false}});}
- for(let k=-20;k<=57;k++){const t=k/60;while(frames.length&&frames[0].arrival<=t)known.push(frames.shift());if(!known.length)continue;
- const last=known.at(-1),q=TTROnlineNet.pose(known,(t+.05)*1000,100);const v={...q.visual,x:q.x,y:q.y,a:q.a,speed:q.s},c={...last.visual,netState:last,speed,width:44,length:64,a:q.a,shortcutRespawns:0};
- const tot=v.jumpTotal||c.jumpTotal||1.13,u=v.jump>0?Math.max(0,Math.min(1,1-v.jump/tot)):0;
- const h=scene.stato.quota(n,c,v,{vola:v.jump>0,tot,u},{t:t+2,mrContactV1:true});online.push({t,x:v.x,y:v.y,h,pitch:n.pend||0,air:!!n.aria,age:n.mrFlight?.age??null,confirmed:!!n.mrFlight?.confirmed});
- }
- return {before,offline,online};
- };${anchor}`);
- new vm.Script(code,{filename:'native-stage'}).runInContext(p,{timeout:30000});
- const q=vm.runInContext('marketFlightTest()',p,{timeout:30000});
- A(Math.abs(q.before-.16)<.001);A.equal(q.offline[0].h,.16);A(q.offline.at(-1).h<1e-8);
- A(Math.max(...q.offline.map(v=>v.h))>.75);A(q.offline.every(v=>Number.isFinite(v.pitch)&&Math.abs(v.pitch)<=.4));
- A(q.offline.slice(1).every((v,i)=>Math.abs(v.h-q.offline[i].h)<.10));A(q.online.some(v=>v.confirmed&&v.h>.7));A(q.online.at(-1).h<.001);
- const frames=q.online.filter(v=>v.age!=null);
- A(frames.slice(1).every((v,i)=>v.age>=frames[i].age&&Math.abs(v.h-frames[i].h)<.15));
- console.log({actualCrest:q.before,flightPeak:Math.max(...q.offline.map(v=>v.h)),maxSingleFrameHeightStep:Math.max(...q.offline.slice(1).map((v,i)=>Math.abs(v.h-q.offline[i].h))),pitchRange:[Math.min(...q.offline.map(v=>v.pitch)),Math.max(...q.offline.map(v=>v.pitch))],onlinePeak:Math.max(...q.online.map(v=>v.h))});
- if(process.env.TTR_MARKET_POSES)fs.writeFileSync(process.env.TTR_MARKET_POSES,JSON.stringify(q));
-});
