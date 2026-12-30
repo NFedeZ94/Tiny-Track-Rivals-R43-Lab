@@ -15,7 +15,7 @@
 
 function ttrResultCarCell(car,isPlayer=false){
  const d=window.TTRR45Drivers?.identity(car,getRace(),getMembers?.()),accent=window.TTRR37Livery?.raceImage(car)?'#d9a83b':(car.variantAccent||car.profile.color);
- const driver=d?`<span class="r45-result-driver"><img class="r45-driver-avatar" style="background-color:${window.TTRR45Drivers.backgroundColor(d.background)}" src="${window.TTRR29Core.avatarPath(d.avatar)}" alt=""><span class="r45-driver-name">${window.TTRR45Drivers.escape(d.name)}</span>${d.cpu?'<span class="r45-cpu-tag">CPU</span>':''}${d.betaTester?window.TTRBetaBadge?.markup?.()||'':''}</span>`:'';
+ const driver=d?`<span class="r45-result-driver">${window.TTRRewardArt.portraitMarkup(d)}<span class="r45-driver-name">${window.TTRR45Drivers.escape(d.name)}</span>${d.cpu?'<span class="r45-cpu-tag">CPU</span>':''}${d.betaTester?window.TTRBetaBadge?.markup?.()||'':''}</span>`:'';
  return `<span class="result-car-identity"><canvas class="result-car-thumb" data-racer-id="${car.id}" width="192" height="108" aria-hidden="true"></canvas><span class="result-car-label"><span class="variantDot" style="background:${accent}" aria-hidden="true"></span><span class="result-car-name">${car.profile.name}</span>${driver}</span></span>`;
 }
 function ttrRenderResultThumbnails(panel,completedRace){

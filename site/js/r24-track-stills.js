@@ -8,7 +8,7 @@
   if(cache.has(id))return cache.get(id);
   const item=new Promise(resolve=>{const im=new Image();im.decoding='async';
    im.onload=()=>resolve(im.naturalWidth>0&&im.naturalHeight>0?im:null);im.onerror=()=>resolve(null);
-   const url=new URL(id+'.webp',base);url.searchParams.set('v','r25-proportions-v2');im.src=url.href;
+   const url=new URL(id+'.webp',base);url.searchParams.set('v',id==='bagno-sprint'?'r30-bagno-preview-v3':'r25-proportions-v2');im.src=url.href;
   });cache.set(id,item);return item;
  }
  function cancel(canvas){if(canvas)paintToken.delete(canvas);}

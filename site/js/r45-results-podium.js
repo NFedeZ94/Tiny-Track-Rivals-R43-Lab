@@ -75,7 +75,7 @@ function show({race,order,panel,getRace,members}){
   const id=validId(driver.avatar),slot=el('div','ttr-podium-portrait');
   slot.style.backgroundColor=drivers.backgroundColor(driver.background);
   const img=el('img');img.src=window.TTRR29Core.avatarPath(id);img.alt='';slot.append(img);
-  const sprite=el('span','ttr-podium-sprite');sprite.hidden=true;sprite.setAttribute('aria-hidden','true');slot.append(sprite);
+  const sprite=el('span','ttr-podium-sprite');sprite.hidden=true;sprite.setAttribute('aria-hidden','true');slot.append(sprite);window.TTRRewardArt?.decorate(slot,driver.effects);
   const item=profileAnimation?load(id):null;renderers.push({id,rank,slot,img,sprite,item,frame:-1,changed:0});return slot;
  }
  function card(car,rank){

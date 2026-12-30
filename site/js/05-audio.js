@@ -49,7 +49,7 @@
   function fadeMusic(value){transitionGain=Math.max(0,Math.min(1,value));if(ctx&&musicBus)musicBus.gain.setTargetAtTime(settings.music*.48*transitionGain,ctx.currentTime,.075);}
   function setLevels(){if(!ctx)return;const at=ctx.currentTime;master.gain.setTargetAtTime(settings.muted?0:settings.master,at,.025);musicBus.gain.setTargetAtTime(settings.music*.48*transitionGain,at,.04);engineBus.gain.setTargetAtTime(settings.engine*.68,at,.08);fxBus.gain.setTargetAtTime(settings.effects*.55,at,.04);}
   function unlock(){if(!initialize())return Promise.resolve(false);const p=ctx.resume();return Promise.resolve(p).then(()=>{unlocked=ctx.state==='running';if(unlocked)lastError='';else lastError='AudioContext: '+ctx.state;return unlocked;}).catch(e=>{lastError=String(e);return false;});}
-  function setMuted(value){settings.muted=!!value;persist();setLevels();if(settings.muted){stopMusic();stopPresentationCue();}return settings.muted;}
+  function setMuted(value){settings.muted=!!value;persist();setLevels();if(settings.muted){stopMusic();stopPresentationCue();stopRewardCue();}return settings.muted;}
   function setVolume(bus,value){if(!['master','music','engine','effects'].includes(bus))return;settings[bus]=Math.max(0,Math.min(1,Number(value)||0));persist();setLevels();}
   function tone(freq,duration=.12,vol=.3,type='triangle',destination=fxBus,when=null,endFreq=null,held=false){if(!ctx||ctx.state!=='running'||settings.muted||!destination)return;
     const start=when===null?ctx.currentTime:when,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(Math.max(20,freq),start);
@@ -513,5 +513,11 @@
       if(key==='deep')source.start(0,kind==='go'?3:0,kind==='go'?.54:.22);else source.start();return true;}catch(_){return sfx(kind);}}
 
   function cueDuration(kind){return ({victoryJingle:4.49,podiumJingle:2.93,defeatJingle:2.98,record:.51,careerUnlock:4.11,careerNeonUnlock:4.11,finish:.72}[kind]||.6);}
-  root.TTRSound={fadeMusic,cueDuration,stopPresentationCue,unlock,initialize,music:sampledMusic,stopMusic,suspend,sfx:sampledSfx,preloadTheme,preloadStartup,preloadCues,preloadRace,preloadEngines,playEliminationJingle,introEngines,syncEngine,syncRivals,setMuted,setVolume,status,setRaceContext:identityRaceContext,modeTheme:identityModeTheme,getSettings:()=>({...settings})};
+  let rewardSource=null,rewardCueGen=0;const rewardCueBuffers=new Map(),rewardCuePending=new Map();
+  function preloadRewardCue(tier){if(!ctx||settings.muted)return Promise.resolve(null);if(rewardCueBuffers.has(tier))return Promise.resolve(rewardCueBuffers.get(tier));if(rewardCuePending.has(tier))return rewardCuePending.get(tier);const task=fetch(window.TTRRewardArt.url(tier+'.mp3'),{cache:'force-cache'}).then(r=>r.ok?r.arrayBuffer():null).then(b=>b?ctx.decodeAudioData(b):null).then(b=>{if(b)rewardCueBuffers.set(tier,b);return b;}).catch(()=>null).finally(()=>rewardCuePending.delete(tier));rewardCuePending.set(tier,task);return task;}
+  function preloadRewardCues(){if(!ctx||settings.muted)return;void Promise.all(['common','rare','epic','legendary'].map(preloadRewardCue));}
+
+  function stopRewardCue(){rewardCueGen++;if(rewardSource){try{rewardSource.stop();}catch{}rewardSource=null;}}
+  async function playRewardCue(tier,alive=()=>true){stopRewardCue();const g=rewardCueGen;if(!['common','rare','epic','legendary'].includes(tier)||!ctx||ctx.state!=='running'||settings.muted)return false;try{const buffer=await preloadRewardCue(tier);if(!buffer)return false;if(g!==rewardCueGen||!alive()||settings.muted||ctx.state!=='running')return false;const s=ctx.createBufferSource(),gain=ctx.createGain();s.buffer=buffer;gain.gain.value=.70;s.connect(gain);gain.connect(fxBus);rewardSource=s;s.onended=()=>{if(rewardSource===s)rewardSource=null;s.disconnect();gain.disconnect();};s.start();return true;}catch{return false;}}
+  root.TTRSound={playRewardCue,stopRewardCue,preloadRewardCues,fadeMusic,cueDuration,stopPresentationCue,unlock,initialize,music:sampledMusic,stopMusic,suspend,sfx:sampledSfx,preloadTheme,preloadStartup,preloadCues,preloadRace,preloadEngines,playEliminationJingle,introEngines,syncEngine,syncRivals,setMuted,setVolume,status,setRaceContext:identityRaceContext,modeTheme:identityModeTheme,getSettings:()=>({...settings})};
 })(window);

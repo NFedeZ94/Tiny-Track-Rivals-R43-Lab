@@ -10,12 +10,12 @@ function identity(car,race,members){
  const id=index(car?.id),me=car===race?.player||id===race?.player?.id;
  let profile=null;try{if(me)profile=root.TTRR29Core?.load(root.localStorage);}catch{}
  if(race?.mode==='online'){
-  const m=members?.[id];if(m)return {name:String(m.name||root.TTRR45Text?.t('Pilota')||'Pilota').slice(0,40),avatar:Number.isInteger(m.cosmetic?.avatar)?m.cosmetic.avatar:profile?.avatar??0,background:backgroundIndex(m.cosmetic?.background??profile?.background),cpu:m.connected===false,...(m.connected!==false&&m.cosmetic?.betaTester===true?{betaTester:true}:{})};
+  const m=members?.[id];if(m)return {name:String(m.name||root.TTRR45Text?.t('Pilota')||'Pilota').slice(0,40),avatar:Number.isInteger(m.cosmetic?.avatar)?m.cosmetic.avatar:profile?.avatar??0,background:backgroundIndex(m.cosmetic?.background??profile?.background),cpu:m.connected===false,effects:m.connected===false?{}:root.TTRR45RewardCatalog?.normalizeEffects(m.cosmetic?.effects)||{},...(m.connected!==false&&m.cosmetic?.betaTester===true?{betaTester:true}:{})};
   if(!me)return cpu(id);
  }
  if(!me)return cpu(id);
  let name=root.TTRR45Text?.t('TU')||'TU';try{name=root.localStorage?.getItem('ttr_online_name')||JSON.parse(root.localStorage?.getItem('ttr_r24_profile_draft_v1')||'null')?.name||name;}catch{}
- return {name:String(name).slice(0,40),avatar:profile?.avatar??0,background:backgroundIndex(profile?.background),cpu:false};
+ return {name:String(name).slice(0,40),avatar:profile?.avatar??0,background:backgroundIndex(profile?.background),cpu:false,effects:root.TTRRewardArt?.local?.()||{}};
 }
 function escape(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);}
 function color(id,me){return me?'#73efd2':colors[index(id)%8];}

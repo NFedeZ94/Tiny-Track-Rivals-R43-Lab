@@ -1,0 +1,22 @@
+# R30 candidato — Bagno Sprint Claude + Ricompense S1 Dot
+
+Base esatta: `claude-rc35-r29-bagno`, commit `80549f150bf485e601c5064ef3faf17df72e1e77` (albero `952a061e7e72363c666d0bdb8a53b910f8e1d266`). Discende direttamente da R28. Nessuna modifica apportata a main o Altare. Il candidato non cambia la revisione del protocollo privato `r29-bagno-v1`, le missioni, i profili fisici, la geometria del Bagno o gli altri tracciati. Non eseguire un reset delle statistiche o del database.
+
+## Unione
+- Bagno di Claude mantenuto: mappa G4.1, scena nativa, scorciatoia schiuma dal secondo giro, lavandino e paperella, phon, saponetta, protezione respawn, previsione online e fallback 2D nella stessa mappa.
+- 3 casse TTR ridisegnate con animazione, 4 effetti sonori originali per rarità, 26 cosmetici S1, scie, cornici, banner (Bandiera a scacchi) ed emblemi. Vapore diventa Impulso. Prezzi, frequenze, possesso, ID, database, autorità server identici. Nuove risorse runtime 1.014.052 byte.
+- Entrypoint principale, lab e extra-lab: una sola libreria di arte delle ricompense per pagina, nuovo cache key del renderer, anteprima Bagno cinematografica da scena reale. La minimappa di caricamento e la camera di gara a 50° non cambiano.
+- Replay: 1005 hash certificati delle otto revisioni storiche rispettati. Nessun manifest storico riscritto. Aggiunte le copie esatte precedenti dei soli sorgenti cambiati quando richiesti dai replay; la R29 Claude resta riproducibile anche dopo l'aggiornamento cosmetico. Nessuna modifica a salvataggi o statistiche utente.
+- Manifest offline ricostruito e validato per ogni file presente; nuova chiave, nessun vecchio GLB Bagno, 12 anteprime condivise.
+
+## Collaudo eseguito
+Node v22.24.0: 70/70 test combinati (Bagno regole/scena, CPU, carriera/time trial, online a otto, due WebSocket locali con disconnessione/rientro, gateway, ricompense e HD sblocco); 32/32 ulteriori regressioni (selezione piste, badge, diagnostica, catalogo, preload). I test di selezione e di versione verificano le nuove chiavi senza cambiare la revisione del protocollo. Chromium headless con SwiftShader: fixture ricompense utilizzando JS/CSS effettivi su 844×390, 667×375, 1280×720. Controllo dell'anteprima tramite la pagina principale: risposta 200, rendering canvas effettivo, nessun errore di pagina. Scene native caricate in Chromium per la realizzazione della miniatura con i modelli reali e i contorni. Nessun test su telefoni reali; prestazioni GPU e 8 partecipanti umani da provare su iPhone/Android. Non è stato eseguito l'intero set storico di 168 file.
+
+## Rilascio
+Il ramo candidato è separato da Claude e dalla R28 live. Non caricare archivi nel repository. Applicare solo il delta o `git apply --index --binary` sul commit indicato, eseguire i test mirati e poi effettuare un singolo push del ramo candidato. Nessun merge/deploy automatico e nessuna variabile Altare da cambiare per queste modifiche. Versione build: `R45-RC35-POST-COLLAUDO-R30-BAGNO-REWARDS-QA`. Il menu mantiene la configurazione Balance R10.
+
+## Verifica supplementare Eliminazione
+43 test pertinenti superati: i 12 circuiti e due mappe alternative hanno 50° d'inclinazione, distanza nominale 23 e FOV 28,300286°. La visuale ortografica di Eliminazione applica la stessa elevazione a tutte le dimensioni del viewport, con apertura adeguata al campo giudicato. È normalmente più ampia di Gara Veloce; il centro segue il leader e si riallinea alla griglia dopo il punto. La panoramica iniziale è un'animazione distinta, non una variazione della camera di gara. Verificate transizioni naturali delle manche su otto circuiti e passaggi verificati sulle scorciatoie, incluso il tunnel di Biliardo. Il confronto del motore R30 rispetto al commit Claude R29 (test di parità con base esplicita) ha restituito 176 snapshot identici fra gara ed eliminazione nei quattro circuiti dell'engine legacy. Totale 145 test pertinenti verdi più 176 snapshot, con 14 test della miniatura/scena ripetuti dopo sostituzione del file. Il test di parità storico senza argomento non è applicabile; è stato rilanciato esplicitamente con la base Claude e superato. Nessun cambiamento alla camera in gara.
+
+## Revisione finale immagine Bagno (R3)
+Anteprima approvata da Federico: inquadratura più frontale con specchio completo al posto del fondo oscuro, tre auto originali e contorno nativo B (0,00175) verificato. WebP 640×360, 34.956 byte. Aggiornati URL della miniatura e del modulo di selezione e hash offline, nessuna modifica alla scena o telecamera di gara.

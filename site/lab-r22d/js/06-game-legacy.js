@@ -248,7 +248,7 @@ function onlineRefreshRoom(){
   const info=document.createElement('span');info.textContent=`${onlineCarNames[m.car]||'Auto'} · ${m.connected===false?'Disconnesso · CPU':m.ready?'Pronto':'Attesa'}`;
   chip.title=`${name.textContent}${m.host?' (organizzatore)':''} · ${info.textContent}`;
   if(m.host)name.classList.add('online-host');if(m.connected!==false&&m.cosmetic?.betaTester===true&&window.TTRBetaBadge)name.append(window.TTRBetaBadge.node(false));
-  if(m.cosmetic&&window.TTRR29){const a=window.TTRR29.portrait(m.cosmetic.avatar,m.cosmetic.background);a.classList.add('r29-lobby-avatar');chip.append(a);}const quality=document.createElement('span');quality.dataset.r44Peer=String(m.slot);chip.append(name,quality,info);body.appendChild(chip);
+  if(m.cosmetic&&window.TTRR29){const a=window.TTRR29.portrait(m.cosmetic.avatar,m.cosmetic.background,m.connected===false?{}:m.cosmetic.effects||{});a.classList.add('r29-lobby-avatar');chip.append(a);}const quality=document.createElement('span');quality.dataset.r44Peer=String(m.slot);chip.append(name,quality,info);body.appendChild(chip);
  }
  if(!r.public&&!r.ranked&&!r.event&&window.TTRR45Drivers){for(let slot=0;slot<r.capacity;slot++){if(r.members[slot])continue;const d=window.TTRR45Drivers.cpu(slot),chip=document.createElement('span');chip.className='online-member r45-cpu-member';const portrait=document.createElement('span');portrait.className='r29-portrait r29-lobby-avatar';portrait.style.backgroundColor=window.TTRR45Drivers.backgroundColor(d.background);const img=document.createElement('img');img.src=window.TTRR29Core.avatarPath(d.avatar);img.alt='';img.width=124;img.height=124;portrait.append(img);const name=document.createElement('b');name.textContent=`${slot+1}. ${d.name} · CPU`;chip.append(portrait,name);body.append(chip);}}
  const me=r.members[r.slot];if(me){$('onlineCar').value=String(me.car);$('onlineName').value=me.name;try{localStorage.setItem('ttr_online_name',me.name);}catch(_){}}$('onlineCapacity').value=String(r.capacity);onlineRefreshCapacity();onlineSyncSelectors();$('onlineReady').textContent=me?.ready?'Annulla pronto':'Sono pronto';
@@ -2991,7 +2991,7 @@ function palcoAsk(d){
 function palcoFetch(src,ready){return new Promise((resolve,reject)=>{const s=document.createElement('script'),limit=setTimeout(()=>no('timeout'),20000);
  const no=why=>{clearTimeout(limit);s.remove();reject(Error(src+': '+why));};s.src=src;s.onload=()=>{clearTimeout(limit);resolve(ready());};
  s.onerror=()=>no('error');document.head.append(s);});}
-const palcoLoad=()=>palcoScript??=palcoFetch('../assets/palco3d/palco3d.js?v=rc35-r29-bagno-v1',()=>window.TTRPalco3D).catch(e=>{palcoScript=null;throw e;});
+const palcoLoad=()=>palcoScript??=palcoFetch('../assets/palco3d/palco3d.js?v=r30-bagno-rewards-s1',()=>window.TTRPalco3D).catch(e=>{palcoScript=null;throw e;});
 // Everything the race needs before the start. False: this phone draws the same race in 2D, on the same map.
 async function palcoPrepare(mode,models,step){
  palcoReady=false;if(!palcoWanted(mode)){window.TTRPalco3D?.cancelPrecache?.();window.TTRPalco3D?.smonta();return false;}
