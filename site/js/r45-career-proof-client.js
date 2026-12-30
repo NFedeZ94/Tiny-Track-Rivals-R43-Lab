@@ -66,7 +66,7 @@
   const {medals,final}=worth(t.event,record),{index,boss}=t.event;
   const fresh=medals.some(k=>!certified.medals[k])||final&&!certified.finalWon;
   current=null;if(!fresh||!runs?.length){announce();return sync(true);}
-  const same=x=>x.state==='pending'&&x.pilot===t.pilot&&x.index===index&&x.boss===boss&&(x.car===t.car||STARTERS.includes(x.car));
+  const same=x=>x.state==='pending'&&x.pilot===t.pilot&&x.index===index&&x.boss===boss&&x.scene===t.scene&&(x.car===t.car||STARTERS.includes(x.car));
   current=kept.find(x=>same(x)&&medals.every(k=>x.medals.includes(k))&&(x.final||!final));
   if(!current){
    const entry=current={id:t.id,version:2,pilot:t.pilot,device:t.device,index,boss,car:t.car,view:t.view,grid:t.grid,...(t.scene?{scene:t.scene}:{}),medals,final,runs,ticks,marks,
@@ -77,8 +77,9 @@
  }
 
  const garage=()=>[...STARTERS,...C.earned(certified)];
+ const proofGarage=x=>x.scene===C.R39_CAREER_SCENE?window.TTR_R39_ROSTER===true?garage():[]:[...STARTERS,...C.legacyProofEarned(certified)];
  // What the server would refuse for now stays here, without asking: earlier medals first, and only cars already valid online.
- function ready(x){const e=C.event(certified,x.index,x.boss);return !!e&&(e.forcedCar?x.car===e.forcedCar:garage().includes(x.car));}
+ function ready(x){const e=C.event(certified,x.index,x.boss);return !!e&&(e.forcedCar?x.car===e.forcedCar:proofGarage(x).includes(x.car));}
  const next=tried=>kept.filter(x=>x.state==='pending'&&!tried.has(x)&&mine(x)&&ready(x))
   .sort((a,b)=>a.boss-b.boss||Math.floor(a.index/4)-Math.floor(b.index/4)||a.created-b.created)[0];
  async function sync(force=false){

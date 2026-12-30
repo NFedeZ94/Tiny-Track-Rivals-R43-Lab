@@ -1213,7 +1213,7 @@ const TTRVista3DCopy={it:'Circuito 3D non pronto. Riprova il caricamento.',en:'3
 const ttrVista3DText=()=>TTRVista3DCopy[I18N.getLang()]||TTRVista3DCopy.it;
 let ttrPalcoScript=null,ttrPalcoReady=false,ttrPalcoLights=null,ttrPalcoPreparedTrack=null,ttrPalcoPrepareSeq=0;
 if(!window.TTR_PAGELESS)window.TTR_R10_BALANCE=document.querySelector('meta[name="ttr-balance-release"]')?.content==='r10-v1';
-const TTR_R35_CAREER_SCENE='palco-r35-career-parity-v1';
+const TTR_R35_CAREER_SCENE='palco-r35-career-parity-v1',TTR_R39_CAREER_SCENE='palco-r39-roster-v1';
 const TTR_PALCO_SCENE='palco-r4',TTR_CAREER_GATE_SCENE='palco-r4-gate-v2',TTR_CAREER_FIXED_SCENE='palco-r4-gate-v3',TTR_TRIAL_FIXED_SCENE='palco-r4-fixed-v2',TTR_CAREER_R11_SCENE='palco-r11-gate-v1',TTR_CAREER_R19_SCENE='palco-r19-gate-v1',TTR_CHAT_TRACKS_SCENE='palco-r21-chat-tracks-v1',TTR_R22_SCENE='palco-r22-low-curbs-v1',TTR_R23_SCENE='palco-r23-polish-v1',TTR_R24_MARKET_SCENE='palco-r24-market-cart-v1',TTR_R24_CURB_SCENE='palco-r24-curb-spacing-v1',TTR_R24_BOX_SCENE='palco-r24-billiard-unique-v1',TTR_R29_BATH_SCENE='palco-r29-bagno-v1',TTR_R33_MARKET_SCENE='palco-r33-market-v1',TTR_R34_SOFA_SCENE='palco-r34-sofa-v1';
 const ttrR24Curbs=id=>['playroom-panic','laundry-slide','terrazza-veloce','lab-finale'].includes(id);
 const ttrR22Track=id=>['giardino-mini-gp','playroom-panic','laundry-slide','terrazza-veloce','lab-finale'].includes(id);
@@ -1223,19 +1223,19 @@ const ttrChatTracksPreview=(mode,id)=>ttrChatTrack(id)&&(mode==='online'?onlineS
 if(!window.TTR_PAGELESS)window.TTR_R11_CAREER=document.querySelector('meta[name="ttr-circuit-release"]')?.content==='r11-gated-v1'||(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).get('ttrR11Career')==='1');
 const ttrR11CareerTrack=id=>['box-di-biliardo','bagno-sprint','market-rush','sofa-loop','garage-grid','giardino-mini-gp',...(window.TTRExtraPilot?.ids||[])].includes(id);
 const ttrR11CareerWanted=(mode,id=selectedTrackId)=>mode==='career'&&window.TTR_R11_CAREER===true&&!!window.TTRRegole3D?.supportato(id);
-const isCareer3DScene=scene=>[TTR_PALCO_SCENE,TTR_CAREER_GATE_SCENE,TTR_CAREER_FIXED_SCENE,TTR_CAREER_R11_SCENE,TTR_CAREER_R19_SCENE,TTR_CHAT_TRACKS_SCENE,TTR_R22_SCENE,TTR_R23_SCENE,TTR_R24_MARKET_SCENE,TTR_R24_CURB_SCENE,TTR_R24_BOX_SCENE,TTR_R29_BATH_SCENE,TTR_R33_MARKET_SCENE,TTR_R34_SOFA_SCENE,TTR_R35_CAREER_SCENE].includes(scene);
+const isCareer3DScene=scene=>[TTR_PALCO_SCENE,TTR_CAREER_GATE_SCENE,TTR_CAREER_FIXED_SCENE,TTR_CAREER_R11_SCENE,TTR_CAREER_R19_SCENE,TTR_CHAT_TRACKS_SCENE,TTR_R22_SCENE,TTR_R23_SCENE,TTR_R24_MARKET_SCENE,TTR_R24_CURB_SCENE,TTR_R24_BOX_SCENE,TTR_R29_BATH_SCENE,TTR_R33_MARKET_SCENE,TTR_R34_SOFA_SCENE,TTR_R35_CAREER_SCENE,TTR_R39_CAREER_SCENE].includes(scene);
 const TTR_TRIAL_R11_SCENE='palco-r11-trial-v1',TTR_TRIAL_R19_SCENE='palco-r19-trial-v1';
 if(!window.TTR_PAGELESS)window.TTR_R11_TRIAL=document.querySelector('meta[name="ttr-circuit-release"]')?.content==='r11-gated-v1'||(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).get('ttrR11Trial')==='1');
 const ttrR11TrialWanted=(mode,id=selectedTrackId)=>mode==='trial'&&ttrR11CareerTrack(id)&&window.TTR_R11_TRIAL===true&&!pendingTrialProof&&!r36Ghost&&!r39Pending;
 const isTrial3DScene=scene=>[TTR_PALCO_SCENE,TTR_TRIAL_FIXED_SCENE,TTR_TRIAL_R11_SCENE,TTR_TRIAL_R19_SCENE,TTR_CHAT_TRACKS_SCENE,TTR_R22_SCENE,TTR_R23_SCENE,TTR_R24_MARKET_SCENE,TTR_R24_CURB_SCENE,TTR_R24_BOX_SCENE,TTR_R29_BATH_SCENE,TTR_R33_MARKET_SCENE,TTR_R34_SOFA_SCENE].includes(scene);
-const ttrCurrentCareerScene=id=>TTR_R35_CAREER_SCENE;
+const ttrCurrentCareerScene=id=>window.TTR_R39_ROSTER===true?TTR_R39_CAREER_SCENE:TTR_R35_CAREER_SCENE;
 const ttrCurrentTrialScene=id=>id==='bagno-sprint'?TTR_R29_BATH_SCENE:id==='box-di-biliardo'?TTR_R24_BOX_SCENE:id==='market-rush'?TTR_R33_MARKET_SCENE:id==='sofa-loop'?TTR_R34_SOFA_SCENE:ttrR24Curbs(id)?TTR_R24_CURB_SCENE:ttrR22Track(id)?TTR_R23_SCENE:ttrChatTrack(id)?TTR_CHAT_TRACKS_SCENE:TTR_TRIAL_R11_SCENE;
 const ttrLocalTrialRevision=id=>id==='bagno-sprint'?'r29-bagno-v1':id==='box-di-biliardo'?'r24-billiard-unique-v1':id==='market-rush'?'r33-market-v1':id==='sofa-loop'?'r34-sofa-v1':ttrR24Curbs(id)?'r24-curb-spacing-v1':ttrR22Track(id)?'r23-polish-v1':ttrChatTrack(id)?'r21-chat-tracks-v1':'r11-local-v1';
 const isTrialFixedVersion=version=>version==='r45-trial-palco-r4-v2';
 let trialScene3D=true,trialSceneFixed=true;
 const ttrVista3DWanted=(mode,id=selectedTrackId)=>ttrR11CareerWanted(mode,id)||ttrR11TrialWanted(mode,id)||(!['giardino-mini-gp',...(window.TTRExtraPilot?.ids||[])].includes(id)||['race','elimination'].includes(mode))&&['race','career','trial','elimination'].includes(mode)&&(TTRModeConfigs.race.vista!=='2d'||mode==='trial'&&!!pendingTrialProof)&&
  (mode!=='trial'||(trialScene3D&&!r36Ghost&&!r39Pending&&(!!pendingTrialProof||!window.TTRR45TrialProofs?.hasPractice?.(id,profiles[selectedCar]?.id))))&&!!window.TTRRegole3D?.supportato(id);
-window.TTRCareerMissionScene=()=>window.TTR_R11_CAREER===true?TTR_R35_CAREER_SCENE:ttrVista3DWanted('career','colazione-turbo')?TTR_CAREER_FIXED_SCENE:undefined;
+window.TTRCareerMissionScene=()=>window.TTR_R11_CAREER===true?ttrCurrentCareerScene():ttrVista3DWanted('career','colazione-turbo')?TTR_CAREER_FIXED_SCENE:undefined;
 const ttrPalcoUsable=mode=>ttrPalcoReady&&ttrVista3DWanted(mode)&&!!window.TTRPalco3D?.pronto({trackId:selectedTrackId,chatTracksV1:ttrChatTracksPreview(mode,selectedTrackId)});
 const ttrAuthoredUsable=mode=>ttrVista3DWanted(mode)&&ttrPalcoPreparedTrack===selectedTrackId;
 function ttrPalcoLoad(){if(window.TTRPalco3D)return Promise.resolve(window.TTRPalco3D);return ttrPalcoScript??=new Promise((resolve,reject)=>{const s=document.createElement('script');
@@ -1476,10 +1476,10 @@ function initRaceR39Base(mode,scene=null,balanceV1=false){
  if(mode==='career'){const e=window.TTRCareer?.getEvent();if(!e||e.trackId!==selectedTrackId||!window.TTRCareerCore.event(window.TTRCareer.getState(),e.index,e.boss)||e.boss&&profiles[selectedCar]?.id==='neon')return;}
  if(mode==='online'&&(!onlineSession?.started||!ONLINE_TRACKS.includes(onlineSession.trackId)))return;
  if(mode==='online')selectedTrackId=onlineSession?.trackId||'colazione-turbo';
- const careerParity=mode==='career'&&scene===TTR_R35_CAREER_SCENE;
+ const careerParity=mode==='career'&&[TTR_R35_CAREER_SCENE,TTR_R39_CAREER_SCENE].includes(scene);
  const requestedMode=mode,scene3D=scene===TTR_PALCO_SCENE||mode==='career'&&isCareer3DScene(scene)||mode==='trial'&&isTrial3DScene(scene)||scene===null&&ttrAuthoredUsable(mode);
  // RC29: new local scenes keep solid curbs. Historical proof scene IDs remain bit-for-bit re-playable.
- const r11Career=mode==='career'&&[TTR_CAREER_R11_SCENE,TTR_CAREER_R19_SCENE,TTR_CHAT_TRACKS_SCENE,TTR_R22_SCENE,TTR_R23_SCENE,TTR_R24_MARKET_SCENE,TTR_R24_CURB_SCENE,TTR_R24_BOX_SCENE,TTR_R29_BATH_SCENE,TTR_R33_MARKET_SCENE,TTR_R34_SOFA_SCENE,TTR_R35_CAREER_SCENE].includes(scene);
+ const r11Career=mode==='career'&&[TTR_CAREER_R11_SCENE,TTR_CAREER_R19_SCENE,TTR_CHAT_TRACKS_SCENE,TTR_R22_SCENE,TTR_R23_SCENE,TTR_R24_MARKET_SCENE,TTR_R24_CURB_SCENE,TTR_R24_BOX_SCENE,TTR_R29_BATH_SCENE,TTR_R33_MARKET_SCENE,TTR_R34_SOFA_SCENE,TTR_R35_CAREER_SCENE,TTR_R39_CAREER_SCENE].includes(scene);
  const r11Trial=mode==='trial'&&[TTR_TRIAL_R11_SCENE,TTR_TRIAL_R19_SCENE,TTR_CHAT_TRACKS_SCENE,TTR_R22_SCENE,TTR_R23_SCENE,TTR_R24_MARKET_SCENE,TTR_R24_CURB_SCENE,TTR_R24_BOX_SCENE,TTR_R29_BATH_SCENE,TTR_R33_MARKET_SCENE,TTR_R34_SOFA_SCENE].includes(scene);
  const fixedScene=scene3D&&(r11Career||r11Trial||scene===TTR_CAREER_FIXED_SCENE||scene===TTR_TRIAL_FIXED_SCENE||scene===null&&(requestedMode==='career'||requestedMode==='trial'&&trialSceneFixed));
  const chatTracksV1=scene3D&&ttrChatTrack(selectedTrackId)&&(careerParity||scene===TTR_CHAT_TRACKS_SCENE||scene===TTR_R22_SCENE||scene===TTR_R23_SCENE||requestedMode==='online'&&onlineSession?.chatTracksV1===true||!window.TTR_PAGELESS&&scene===null&&['race','elimination'].includes(requestedMode));

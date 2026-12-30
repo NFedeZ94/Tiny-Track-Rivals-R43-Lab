@@ -3,7 +3,7 @@
 // Local claims are scheduling hints, never authoritative rewards.
 const STARTERS=['scatto','tuono','polvere','lampo'], RULESET='R45-DRIVING-C6';
 function configFor(C,state,{index,boss=false,car}={}){
- if(typeof boss!=='boolean'||typeof car!=='string'||![...STARTERS,...C.earned(state)].includes(car)||boss&&car==='neon')return null;
+ if(typeof boss!=='boolean'||typeof car!=='string'||![...STARTERS,...C.legacyProofEarned(state)].includes(car)||boss&&car==='neon')return null;
  const e=C.event(state,index,boss);return e?{...e,car,ruleset:RULESET}:null;
 }
 function hints(C,certified,localBefore,localAfter){

@@ -25,7 +25,7 @@ function install({db,q,run,tx,clock,requireAuth,social,canRun=()=>false,moderati
    const previous=q('SELECT id,digest,status,result FROM r45_career_proofs WHERE pilot=? AND id=?',p,id);
    if(previous){if(previous.digest!==digest)fail();return view(p,previous);}
    if(social.flags().maintenance)return {id,status:'busy'};
-   const prior=state(p).state,config=Online.configFor(prior,{index,boss,car,view:screen,grid});
+   const prior=state(p).state,config=Online.configFor(prior,{index,boss,car,view:screen,grid,scene:scene||undefined});
    if(!config)return {id,status:'prerequisite',...state(p)};
    if(scene){if(!validCareerScene(scene,config.trackId))fail();config.scene=scene;}
    if(Online.complete(prior,config))return {id,status:'already_certified',...state(p)};
