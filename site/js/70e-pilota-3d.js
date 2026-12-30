@@ -374,8 +374,9 @@ function guida(c, race, ctl) {
       }
     }
   }
-  const lento = c.speed > st.passo + 6, frena = st.cmd === FRENA || lento, basta = !(c.boost > 0) && c.speed > st.cima;
-  return { steer: sterzo, gas: !frena && !basta && st.cmd !== ALZA, pedal: frena, brake: false, reverseActive: false, reverseDenied: false };
+  const attesa = window.TTRRegole3D.di(race, 'aspetta')?.(c, race) ?? Infinity; // qualcosa che passa e non si può schivare (il treno): si arriva quando è passato
+  const lento = c.speed > Math.min(st.passo, attesa) + 6, frena = st.cmd === FRENA || lento, basta = !(c.boost > 0) && c.speed > st.cima;
+  return { steer: sterzo, gas: !frena && !basta && st.cmd !== ALZA && attesa > 12, pedal: frena, brake: false, reverseActive: false, reverseDenied: false };
 }
 /* Quando al volante c'è il pilota di sempre perché si va a prendere una scorciatoia, questo gli fa solo girare attorno alle macchie d'olio. */
 function aggira(c, race, ctl) {

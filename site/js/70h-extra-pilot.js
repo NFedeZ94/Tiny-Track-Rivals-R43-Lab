@@ -1,7 +1,7 @@
 /* TTR native extra-track preview, isolated local build only. Existing route validators remain authoritative. */
 (()=>{'use strict';
 const K=window.TTRCore,cell=80;
-const specs={'playroom-panic':[.37],'laundry-slide':[.50],'terrazza-veloce':[.50],'lab-finale':[.35,.30]};
+const specs={'laundry-slide':[.50],'terrazza-veloce':[.50],'lab-finale':[.35,.30]};
 const cache=new Map;
 const HG_CURB_EXCLUSIONS=/*HG_CURB_EXCLUSIONS*/{"laundry-slide":[{"index":181,"x":2069.8227721518992,"y":1930},{"index":184,"x":2137.628601265824,"y":1930}]};
 function filterCurbs(id,curbs,grid){const rows=HG_CURB_EXCLUSIONS[id]||[];if(!rows.length)return;const seen=new Set();for(const r of rows){const o=curbs[r.index];if(!o||Math.hypot(o.x-r.x,o.y-r.y)>.005||seen.has(r.index))throw Error('curb exclusion mismatch '+id+' '+r.index);seen.add(r.index);}const keep=curbs.filter((_,i)=>!seen.has(i));curbs.splice(0,curbs.length,...keep);grid.clear();for(const o of curbs){const key=Math.floor(o.x/cell)+','+Math.floor(o.y/cell);if(!grid.has(key))grid.set(key,[]);grid.get(key).push(o);}}

@@ -51,7 +51,7 @@ test('no arrow is painted on the road, no word on anything, and the road is the 
 test('the circuit is light: two small files read only when one races there and no downloaded model',()=>{
   const size=n=>fs.statSync(path.join(SITE,'assets/palco3d',n)).size;assert.ok(size('sofa.js')+size('attrezzi.js')<135e3,String(size('sofa.js')+size('attrezzi.js')));assert.deepEqual(fs.readdirSync(path.join(SITE,'assets/palco3d/scenes')).filter(n=>/^sofa/.test(n)),[]);
   assert.ok(B.triangles<520e3,'triangles '+B.triangles);
-  const stage=read('assets/palco3d/palco3d.js');assert.match(stage,/const ttrSceneFiles=\{"bagno-sprint":"bagno\.js","market-rush":"market\.js","sofa-loop":"sofa\.js"\}/);assert.doesNotMatch(stage,/sofa-loop-night|sofa-loop-r10|slPilotScene|hgSofaAnim/);
+  const stage=read('assets/palco3d/palco3d.js');assert.match(stage,/const ttrSceneFiles=\{"bagno-sprint":"bagno\.js","market-rush":"market\.js","sofa-loop":"sofa\.js"[,}]/);assert.doesNotMatch(stage,/sofa-loop-night|sofa-loop-r10|slPilotScene|hgSofaAnim/);
   for(const f of ['index.html','lab-r22d/index.html','lab-r22d/extra-lab.html'])assert.doesNotMatch(read(f),/palco3d\/(?:sofa|attrezzi)\.js/,f+' does not read them by itself');
   const m=JSON.parse(read('r33-offline-manifest.json')),listed=Object.fromEntries(m.files.map(f=>[f.path,f]));assert.match(read('sw-r33.js'),new RegExp("const BUILD='"+m.build+"'"));
   for(const f of ['assets/palco3d/attrezzi.js','assets/palco3d/sofa.js','js/70a-cordoli-sofa.js','js/70f-sofa-3d.js','assets/track-previews-r25-proportions/sofa-loop.webp']){const b=fs.readFileSync(path.join(SITE,f));assert.ok(listed[f],f+' is in the offline copy');assert.equal(listed[f].sha256,createHash('sha256').update(b).digest('hex'),f);}

@@ -31,7 +31,7 @@ module.exports = function createPalco({ enabled, engine, extraLab = null, extraE
       (!r.ranked || p.palco3dRanked === 1) &&
       (!r.event || p.palco3dEvent === 1));
 
-  const revision = () => !broken && privateRelease && extraLab && extraElim ? 'r40-duel-v1' : null;
+  const revision = () => !broken && privateRelease && extraLab && extraElim ? 'r41-playroom-v1' : null;
   const compatiblePrivate = (p) => p?.privateSceneR18===1 && p.sharedOverview===1 && p.palco3d===engine.VERSION && p.palco3dGarage===1 && p.palco3dExtraR11===1 && p.palco3dElimination===1 && p.palco3dExtraElimR18===1;
   const privateAllCars = () => privateAllCarsQA && !!revision();
   function start(r, config, usual) {
@@ -65,15 +65,15 @@ module.exports = function createPalco({ enabled, engine, extraLab = null, extraE
     const elimLabAllowed=!r.elimination||extraElim&&[...r.players.values()].every(p=>p.palco3dElimination===1&&p.palco3dExtraElimR18===1);
     // A versioned registered room must use the exact current authored engine, not silently fallback.
     if(r.privateSceneR18){
-      if(revision()!=='r40-duel-v1'||r.public||r.ranked||r.event||r.career||!r.players.size||![...r.players.values()].every(compatiblePrivate))throw Error('R40 scene incompatible');
+      if(revision()!=='r41-playroom-v1'||r.public||r.ranked||r.event||r.career||!r.players.size||![...r.players.values()].every(compatiblePrivate))throw Error('R41 scene incompatible');
       // The engine and every page get the same list: the CPU cars of a private room come from today's garage.
       r.cpuCars=Garage.cpuCars(r.capacity,[...r.players.values()],randomInt);
       const deskPowerV1=r.track==='desk-drift'&&[...r.players.values()].every(p=>p.palco3dDeskPower===1);
       const clawSurfaceV1=[...r.players.values()].every(p=>p.palco3dClawSurface===1),drivingV2=[...r.players.values()].every(p=>p.palco3dOverdrive===1),fixedCurbsV1=[...r.players.values()].every(p=>p.palco3dFixedCurbs===1),roadReturnV1=[...r.players.values()].every(p=>p.palco3dRoadReturn===1);
       const extra=extraLab.EXTRA_TRACKS.includes(r.track);
       const chatTracksV1=r.track==='garage-grid'||r.track==='giardino-mini-gp';
-      extraFactory??=extraLab.makeFactory();const sim=extraFactory({...config,cpuCars:r.cpuCars,elimCamera50V1:camera50,r18Private:true,balanceV1:true,chatTracksV1,r22CurbsV1:true,r23SceneV1:true,marketCartContactV1:r.track==='market-rush',r24CurbSpacingV1:['playroom-panic','laundry-slide','terrazza-veloce','lab-finale'].includes(r.track),r24BilliardUniqueV1:r.track==='box-di-biliardo',r11ExtraLab:extra,r18ElimLab:r.elimination===true,deskPowerV1,clawSurfaceV1,drivingV2,fixedCurbsV1,roadReturnV1});
-      Object.assign(r,{chatTracksV1,r22CurbsV1:true,r23SceneV1:true,marketCartContactV1:r.track==='market-rush',r24CurbSpacingV1:['playroom-panic','laundry-slide','terrazza-veloce','lab-finale'].includes(r.track),r24BilliardUniqueV1:r.track==='box-di-biliardo',palco3d:engine.VERSION,palco3dGarage:r.track==='garage-grid',extraR11:extra,extraElimR18:r.elimination===true&&extra,deskPowerV1,clawSurfaceV1,drivingV2,fixedCurbsV1,roadReturnV1});return cameraReady(sim);
+      extraFactory??=extraLab.makeFactory();const sim=extraFactory({...config,cpuCars:r.cpuCars,elimCamera50V1:camera50,r18Private:true,balanceV1:true,chatTracksV1,r22CurbsV1:true,r23SceneV1:true,marketCartContactV1:r.track==='market-rush',r24CurbSpacingV1:['laundry-slide','terrazza-veloce','lab-finale'].includes(r.track),r24BilliardUniqueV1:r.track==='box-di-biliardo',r11ExtraLab:extra,r18ElimLab:r.elimination===true,deskPowerV1,clawSurfaceV1,drivingV2,fixedCurbsV1,roadReturnV1});
+      Object.assign(r,{chatTracksV1,r22CurbsV1:true,r23SceneV1:true,marketCartContactV1:r.track==='market-rush',r24CurbSpacingV1:['laundry-slide','terrazza-veloce','lab-finale'].includes(r.track),r24BilliardUniqueV1:r.track==='box-di-biliardo',palco3d:engine.VERSION,palco3dGarage:r.track==='garage-grid',extraR11:extra,extraElimR18:r.elimination===true&&extra,deskPowerV1,clawSurfaceV1,drivingV2,fixedCurbsV1,roadReturnV1});return cameraReady(sim);
     }
     // Isolated local ordinary private games only. No ranked/events/career/legacy changes.
     if(!privateRelease&&!broken&&extraLab&&extraLab.EXTRA_TRACKS.includes(r.track)&&!r.public&&elimLabAllowed&&!r.ranked&&!r.event&&!r.career&&r.players.size>0&&[...r.players.values()].every(p=>p.palco3d===engine.VERSION&&p.palco3dExtraR11===1)){
@@ -109,7 +109,7 @@ module.exports = function createPalco({ enabled, engine, extraLab = null, extraE
     privateCar: Garage.carId,
     privateCars: () => revision() ? Garage.active.map(c => c.id) : null,
     privateAllCars,
-    askedPrivateSceneR18: d => revision()==='r40-duel-v1'&&d.privateSceneRevision==='r40-duel-v1'&&d.sharedOverview===1&&d.palco3d===engine.VERSION&&d.palco3dGarage===1&&d.palco3dExtraR11===1&&d.palco3dElimination===1&&d.palco3dExtraElimR18===1?1:0,
+    askedPrivateSceneR18: d => revision()==='r41-playroom-v1'&&d.privateSceneRevision==='r41-playroom-v1'&&d.sharedOverview===1&&d.palco3d===engine.VERSION&&d.palco3dGarage===1&&d.palco3dExtraR11===1&&d.palco3dElimination===1&&d.palco3dExtraElimR18===1?1:0,
     feature: () => [...(privateAllCars()?['qa_private_all_cars_v1']:[]),...(revision()?['r39_garage_v1']:[]),'shared_overview_v1',...(!broken&&extraElim&&extraLab?['palco3d_extra_elimination_r18_lab_v1']:[]),...(!broken&&extraLab?['palco3d_extra_r18_lab_v1']:[]),'power_balance_v1','turbo_spinta_v1','claw_range_v2','claw_pass_v1','claw_pass_v2','multi_pickup_v1','shield_v1','rank_pickup_v1','breakfast_pickups_v1','claw_charges_v1', ...(broken ? [] : ['palco3d_v' + engine.VERSION, 'palco3d_elimination_v1','palco3d_elim_camera_50_v1', 'palco3d_ranked_v1', 'palco3d_event_v1', 'palco3d_desk_powerups_v1', 'palco3d_claw_surface_v1', 'palco3d_overdrive_v1', 'palco3d_fixed_curbs_v1', 'palco3d_road_return_v1','palco3d_garage_r2'])],
     askedElimCamera50: d=>!broken&&d.palco3d===engine.VERSION&&d.palco3dElimination===1&&d.elimCamera50V1===1?1:0,
     askedTurboSpinta: d => d.turboSpinta === 1 ? 1 : 0,

@@ -36,7 +36,7 @@ function localRace({track='bagno-sprint',mode='race',n=8,diff=1.13,car=0,seed=1}
   const g=page.__race,race=g.make(track,mode,{n,diff},car);if(!race)throw Error('no race');race.cameraIntro=0;race.intro3d=0;
   // whoever plays is driven here: like the CPU, or as `steer` says
   const drive=(c=race.player,ahead=80)=>{const u=page.TTRPilota3D.guida(c,race,{steer:0,gas:true});if(u)return {steer:u.steer,gas:u.gas,brake:!!u.pedal};
-    const D={'market-rush':page.TTRMarketTrack,'sofa-loop':page.TTRSofaTrack}[track]||page.TTRBathTrack,p=c.routeStableP??c.p,m=c.onBridge?D.shortcutPoint(Math.min(1,D.shortcutNearest(c).t+.09)):D.point((p+ahead/D.length)%1),e=Math.atan2(m.y-c.y,m.x-c.x)-c.a;
+    const D={'market-rush':page.TTRMarketTrack,'sofa-loop':page.TTRSofaTrack,'playroom-panic':page.TTRSeason.get('playroom-panic')?.track}[track]||page.TTRBathTrack,p=c.routeStableP??c.p,m=c.onBridge?D.shortcutPoint(Math.min(1,D.shortcutNearest(c).t+.09)):D.point((p+ahead/D.length)%1),e=Math.atan2(m.y-c.y,m.x-c.x)-c.a;
     return {steer:Math.max(-1,Math.min(1,Math.atan2(Math.sin(e),Math.cos(e))*2.6)),gas:true,brake:false};};
   let seen=null; // what the phone shows in Elimination
   return {page,race,props:g.props,drive,step(k=1,input=null){for(let i=0;i<k&&!race.finished;i++){race.r39={input:input||drive()};g.update(1/60,false);if(race.mode==='elimination')seen=g.followElimination();}return race;},view:()=>seen};
@@ -65,7 +65,7 @@ ${Object.entries(more).map(([k,v])=>`  ${k}: ${v},\n`).join('')}};
 `;
 }
 // The scene as it is drawn: real three.js, real geometry, no graphics card. `seen(x,z,below)` is the height of the topmost triangle at a point.
-function built(file='bagno.js',id='bagno-sprint'){
+function built(file='bagno.js',id='bagno-sprint',skip=()=>false){
   const {browser}=require(path.join(ROOT,'race/r45-pageless.cjs')),E=require(path.join(ROOT,'race/r45-bagno-r11-online-lab.cjs')),page=browser({w:926,h:428});
   page.TTR_PAGELESS=true;page.document.baseURI='http://localhost/index.html';for(const s of E.loadScripts())s.runInContext(page,{timeout:20000});
   for(const f of ['attrezzi.js',file])vm.runInContext(read('assets/palco3d/'+f),page,{filename:f});
@@ -75,7 +75,7 @@ function built(file='bagno.js',id='bagno-sprint'){
   const S=page.TTRScene3D[id](Z.three,page.TTRAttrezzi3D(Z.three)),h=Z.prepare(nothing,S);h.strada=S.scena.strada;S.scena.costruisci(h);h.chiudi();h.S.updateMatrixWorld(true);
   const CELL=.5,grid=new Map(),key=(i,j)=>i*4096+j,v=new Z.three.Vector3();let triangles=0,meshes=0;
   h.S.traverse(o=>{if(!o.isMesh)return;meshes++;const p=o.geometry.attributes.position,ix=o.geometry.index,n=ix?ix.count:p.count;triangles+=n/3*(o.isInstancedMesh?o.count:1);
-    let q=o;while(q){if(q.visible===false)return;q=q.parent;}if(o.isInstancedMesh||!/Standard|Physical/.test(o.material.type)||o.material.transparent&&o.material.opacity<.5)return;
+    let q=o;while(q){if(q.visible===false)return;q=q.parent;}if(o.isInstancedMesh||skip(o)||!/Standard|Physical/.test(o.material.type)||o.material.transparent&&o.material.opacity<.5)return;
     const A=Array.from({length:p.count},(_,i)=>{v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);return [v.x,v.y,v.z];}),at=i=>A[ix?ix.getX(i):i];
     for(let i=0;i<n;i+=3){const a=at(i),b=at(i+1),c=at(i+2),x0=Math.min(a[0],b[0],c[0]),x1=Math.max(a[0],b[0],c[0]),z0=Math.min(a[2],b[2],c[2]),z1=Math.max(a[2],b[2],c[2]);if(x1-x0<1e-5||z1-z0<1e-5||x1-x0>30)continue;
       for(let g=Math.floor(x0/CELL);g<=Math.floor(x1/CELL);g++)for(let j=Math.floor(z0/CELL);j<=Math.floor(z1/CELL);j++){const k=key(g+50,j+50);(grid.get(k)||grid.set(k,[]).get(k)).push([a,b,c]);}}});

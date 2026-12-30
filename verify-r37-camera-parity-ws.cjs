@@ -9,7 +9,7 @@ function peer(url){const ws=new WebSocket(url);ws.binaryType='arraybuffer';const
 async function room(native){
  const before=process.env.TTR_R18_PRIVATE_RELEASE;process.env.TTR_R18_PRIVATE_RELEASE='1';const peers=[],ticket=c=>c.repeat(43);
  const host={admit:async t=>({pilot:t,admission:'a'+t,name:'Synthetic '+t[0],unlockedCars:['scatto','tuono']}),moderationCheck:async()=>({blocked:[]})},svc=createService({allowNoOrigin:true,requireRegistered:true,rankedHost:host,maxActive:1,eliminationEnabled:true,resumeMs:45000});
- const flags={palco3d:1,palco3dGarage:1,palco3dExtraR11:1,palco3dElimination:1,palco3dExtraElimR18:1,sharedOverview:1,privateSceneRevision:'r40-duel-v1'};
+ const flags={palco3d:1,palco3dGarage:1,palco3dExtraR11:1,palco3dElimination:1,palco3dExtraElimR18:1,sharedOverview:1,privateSceneRevision:'r41-playroom-v1'};
  try{await new Promise(r=>svc.server.listen(0,'127.0.0.1',r));const url='ws://127.0.0.1:'+svc.server.address().port+'/ws-r16';
  const connect=async(cap)=>{const p=peer(url);peers.push(p);const h=await p.wait('hello');assert(h.features.includes('palco3d_elim_camera_50_v1'));p.send({type:'snapshot_mode',mode:'binary-v2',...flags,...(cap?{elimCamera50V1:1}:{})});return p;};
  const a=await connect(true),b=await connect(native);a.send({type:'create',ticket:ticket('a'),car:0,capacity:4,track,mode:'elimination'});const j=await a.wait('joined');

@@ -34,10 +34,9 @@ for(const id of X.ids)for(const side of [-1,1]){
  });
 }
 function fixedRun(id,flags={}){
- const laundry=id==='laundry-slide',T=X.track(id),D=pg.TTRSeason.get(id).rules,props=D.createRaceProps(),x=laundry?2063:2704,y=laundry?2076:1485;
- const target=props.find(o=>o.id===(laundry?'r23-roller-body-1':'tunnel-post--4:1')),p=K.nearestTrack({x,y},T.points).p;
- const c={x,y,a:Math.atan2(target.y-y,target.x-x),speed:25,steer:0,width:laundry?27.235:32.40672,length:laundry?40.874:40.7844,profile:{max:308.4,acc:210.6,stabilityFactor:1},physicsModern:true,mass:1,hitVX:0,hitVY:0,skidVX:0,skidVY:0,hitYaw:0,p,routeStableP:p,flags:[true,true,true],lapsCompleted:0};
- if(!laundry){c.seasonBranch={s:T.shortcuts[0]};c.onBridge=true;}
+ const T=X.track(id),D=pg.TTRSeason.get(id).rules,props=D.createRaceProps(),x=2063,y=2076;
+ const target=props.find(o=>o.id==='r23-roller-body-1'),p=K.nearestTrack({x,y},T.points).p;
+ const c={x,y,a:Math.atan2(target.y-y,target.x-x),speed:25,steer:0,width:27.235,length:40.874,profile:{max:308.4,acc:210.6,stabilityFactor:1},physicsModern:true,mass:1,hitVX:0,hitVY:0,skidVX:0,skidVY:0,hitYaw:0,p,routeStableP:p,flags:[true,true,true],lapsCompleted:0};
  const r={trackId:id,time:0,mode:'race',r22CurbsV1:true,curbEscapeV1:true,fixedCurbsV1:true,drivingV2:true,roadReturnV1:true,cars:[c],player:c,...flags};r.regole3d=R.crea(r,props);
  const source=JSON.stringify(props.filter(o=>o.solid&&!o.movable));let stuck=false,max=0;
  for(let i=0;i<180;i++){
@@ -53,12 +52,12 @@ function fixedRun(id,flags={}){
  assert.equal(JSON.stringify(props.filter(o=>o.solid&&!o.movable)),source);assert.equal(c.routeStableP,p);assert.deepEqual(c.flags,[true,true,true]);
  return {stuck,max,assist:r.regole3d.conti.fixedRelease||0,pose:[c.x,c.y,c.a,c.speed]};
 }
-for(const id of ['laundry-slide','playroom-panic'])test(id+' fixed prop, report position: no stuck reset with bounded release',()=>{
+for(const id of ['laundry-slide'])test(id+' fixed prop, report position: no stuck reset with bounded release',()=>{
  const before=fixedRun(id,{r22CurbsV1:false}),after=fixedRun(id);console.log(id,{before,after});assert(before.stuck&&!before.assist,JSON.stringify(before));assert(!after.stuck&&after.max>38&&after.assist>0,JSON.stringify(after));assert.deepEqual(fixedRun(id,{mode:'online'}),after);assert.deepEqual(fixedRun(id,{mode:'elimination'}),after);
 });
 
 test('nearby rigid prop suppresses curb hop so its collision remains active',()=>{
- const id='playroom-panic',o=X.curbs(id)[36];const free=run(id,o,1,65),near=run(id,o,1,65,{testObstacle:true});assert(free.hop>0);assert.equal(near.hop,0);assert(near.crossed);
+ const id='laundry-slide',o=X.curbs(id)[36];const free=run(id,o,1,65),near=run(id,o,1,65,{testObstacle:true});assert(free.hop>0);assert.equal(near.hop,0);assert(near.crossed);
 });
 const r22Scene='palco-r22-low-curbs-v1';
 for(const id of X.ids)test(id+' explicit current authored Career/Trial scene, independent replay parity',()=>{
@@ -66,7 +65,7 @@ for(const id of X.ids)test(id+' explicit current authored Career/Trial scene, in
  for(const flags of [{mode:'career',careerScene:r22Scene,certifiedCareer:true,proof:true},{mode:'elimination',careerV2:true,careerScene:r22Scene,certifiedCareer:true,proof:true},{mode:'trial',trialScene:r22Scene,proof:true}])assert.deepEqual(run(id,o,1,65,flags),ordinary);
  for(const flags of [{mode:'career',careerScene:'palco-r19-gate-v1',certifiedCareer:true,proof:true},{mode:'trial',trialScene:'palco-r19-trial-v1',proof:true},{mode:'career',careerScene:'palco-r21-chat-tracks-v1',proof:true},{mode:'trial',trialScene:'palco-r21-chat-tracks-v1',proof:true},{mode:'career',careerScene:r22Scene,tutorial:true},{mode:'trial',trialScene:r22Scene,r28:{cup:true}}])assert.deepEqual(run(id,o,1,65,flags),run(id,o,1,65,{...flags,r22CurbsV1:false}));
 });
-for(const id of ['laundry-slide','playroom-panic'])test(id+' fixed release in current authored proof scenes only',()=>{
+for(const id of ['laundry-slide'])test(id+' fixed release in current authored proof scenes only',()=>{
  const ordinary=fixedRun(id);
  for(const flags of [{mode:'career',careerScene:r22Scene,certifiedCareer:true,proof:true},{mode:'elimination',careerV2:true,careerScene:r22Scene,certifiedCareer:true,proof:true},{mode:'trial',trialScene:r22Scene,proof:true}])assert.deepEqual(fixedRun(id,flags),ordinary);
 });

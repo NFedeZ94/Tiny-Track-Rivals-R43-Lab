@@ -6,10 +6,10 @@ const {traceReview}=require('./r45-automation-review.cjs');
 const quicker=require('./r45-rc12-engine-patch.cjs');
 const SITE=path.join(__dirname,'../site'),MAX_TICKS=54000,MAX_RUNS=20000,MAX_STRETCH=600;
 // The scene is part of the proof configuration, not a cosmetic selection.
-const R39='palco-r39-roster-v1',R40='palco-r40-duel-v1',R35='palco-r35-career-parity-v1',R11='palco-r11-gate-v1',R19='palco-r19-gate-v1',R21='palco-r21-chat-tracks-v1',R22='palco-r22-low-curbs-v1',R23='palco-r23-polish-v1',R24='palco-r24-market-cart-v1',R24_CURB='palco-r24-curb-spacing-v1',R24_BOX='palco-r24-billiard-unique-v1',R29_BATH='palco-r29-bagno-v1',R33_MARKET='palco-r33-market-v1',R34_SOFA='palco-r34-sofa-v1',R24_CURB_TRACKS=new Set(['sofa-loop','playroom-panic','laundry-slide','terrazza-veloce','lab-finale']),R22_TRACKS=new Set(['giardino-mini-gp','market-rush','sofa-loop','playroom-panic','laundry-slide','terrazza-veloce','lab-finale']),R21_TRACKS=new Set(['garage-grid','giardino-mini-gp']),R11_TRACKS=new Set(['bagno-sprint','garage-grid','giardino-mini-gp','market-rush','sofa-loop','playroom-panic','laundry-slide','terrazza-veloce','lab-finale']);
+const R39='palco-r39-roster-v1',R40='palco-r40-duel-v1',R41='palco-r41-playroom-v1',R35='palco-r35-career-parity-v1',R11='palco-r11-gate-v1',R19='palco-r19-gate-v1',R21='palco-r21-chat-tracks-v1',R22='palco-r22-low-curbs-v1',R23='palco-r23-polish-v1',R24='palco-r24-market-cart-v1',R24_CURB='palco-r24-curb-spacing-v1',R24_BOX='palco-r24-billiard-unique-v1',R29_BATH='palco-r29-bagno-v1',R33_MARKET='palco-r33-market-v1',R34_SOFA='palco-r34-sofa-v1',R24_CURB_TRACKS=new Set(['sofa-loop','playroom-panic','laundry-slide','terrazza-veloce','lab-finale']),R22_TRACKS=new Set(['giardino-mini-gp','market-rush','sofa-loop','playroom-panic','laundry-slide','terrazza-veloce','lab-finale']),R21_TRACKS=new Set(['garage-grid','giardino-mini-gp']),R11_TRACKS=new Set(['bagno-sprint','garage-grid','giardino-mini-gp','market-rush','sofa-loop','playroom-panic','laundry-slide','terrazza-veloce','lab-finale']);
 const CAREER_GATE_SCENE='palco-r4-gate-v2',CAREER_FIXED_SCENE='palco-r4-gate-v3',CAREER_3D_SCENES=new Set(['palco-r4',CAREER_GATE_SCENE,CAREER_FIXED_SCENE]),CAREER_3D_TRACKS=new Set(['colazione-turbo','box-di-biliardo','desk-drift']);
 // The versions raced with the garage of R39, and the archive each one is replayed from.
-const GARAGE=Object.freeze({[R39]:'r39',[R40]:'r40'}),withGarage=scene=>typeof scene==='string'&&Object.hasOwn(GARAGE,scene);
+const GARAGE=Object.freeze({[R39]:'r39',[R40]:'r40',[R41]:'r41'}),withGarage=scene=>typeof scene==='string'&&Object.hasOwn(GARAGE,scene);
 const isCareer3DScene=scene=>withGarage(scene)||scene===R35||scene===R11||scene===R19||scene===R21||scene===R22||scene===R23||scene===R24||scene===R24_CURB||scene===R24_BOX||scene===R29_BATH||scene===R33_MARKET||scene===R34_SOFA||CAREER_3D_SCENES.has(scene);
 const validCareerScene=(scene,track)=>(scene===R35||withGarage(scene))?(CAREER_3D_TRACKS.has(track)||R11_TRACKS.has(track)):scene===R34_SOFA?track==='sofa-loop':scene===R33_MARKET?track==='market-rush':scene===R29_BATH?track==='bagno-sprint':scene===R24?track==='market-rush':scene===R24_CURB?R24_CURB_TRACKS.has(track):scene===R24_BOX?track==='box-di-biliardo':(scene===R22||scene===R23)?R22_TRACKS.has(track):scene===R21?R21_TRACKS.has(track):scene===R19?track==='sofa-loop':scene===R11?R11_TRACKS.has(track):scene===undefined||track==='garage-grid'&&scene===CAREER_FIXED_SCENE||isCareer3DScene(scene)&&CAREER_3D_TRACKS.has(track);
 // The same words as in the page: the fixed camera decides how much track an elimination screen shows.
@@ -123,7 +123,7 @@ function verify({config,seed,trace}={}){
  const game=open({config,seed});if(!game)return {valid:false,reason:'invalid_config'};
  const {ticks,over}=game.run(trace),record=game.record();
  if(over||!record)return {valid:false,reason:over?'trailing_input':'unfinished',ticks};
- if(([CAREER_GATE_SCENE,CAREER_FIXED_SCENE,R11,R19,R21,R22,R23,R24,R24_CURB,R24_BOX,R29_BATH,R33_MARKET,R34_SOFA,R35,R39,R40].includes(config.scene)||[CAREER_GATE_SCENE,CAREER_FIXED_SCENE,R11,R19,R21,R22,R23,R24,R24_CURB,R24_BOX,R29_BATH,R33_MARKET,R34_SOFA,R35,R39,R40].includes(record.scene))&&record.scene!==config.scene)return {valid:false,reason:'scene_mismatch',ticks};
+ if(([CAREER_GATE_SCENE,CAREER_FIXED_SCENE,R11,R19,R21,R22,R23,R24,R24_CURB,R24_BOX,R29_BATH,R33_MARKET,R34_SOFA,R35,R39,R40,R41].includes(config.scene)||[CAREER_GATE_SCENE,CAREER_FIXED_SCENE,R11,R19,R21,R22,R23,R24,R24_CURB,R24_BOX,R29_BATH,R33_MARKET,R34_SOFA,R35,R39,R40,R41].includes(record.scene))&&record.scene!==config.scene)return {valid:false,reason:'scene_mismatch',ticks};
  return {valid:true,record,ticks,automation:traceReview(trace.map(([n,steer,brake])=>[n,steer/8,brake]))};
 }
 // Fail closed until the exact archive of that version exists and declares the two stable appended IDs.
@@ -133,4 +133,4 @@ function archiveReady(rev){
  return readyMemo.get(rev);
 }
 const r39Ready=()=>Object.values(GARAGE).every(archiveReady); // the garage is on only with every one of its archives
-module.exports={R39,R40,NOW:R40,withGarage,r39Ready,CAMERA,event,open,verify,validRuns,validView,validGrid,CAREER_GATE_SCENE,CAREER_FIXED_SCENE,isCareer3DScene,validCareerScene};
+module.exports={R39,R40,R41,NOW:R41,withGarage,r39Ready,CAMERA,event,open,verify,validRuns,validView,validGrid,CAREER_GATE_SCENE,CAREER_FIXED_SCENE,isCareer3DScene,validCareerScene};

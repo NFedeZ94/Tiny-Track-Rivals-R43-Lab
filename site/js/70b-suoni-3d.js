@@ -24,6 +24,12 @@ const legnetto = (t, v, i) => [campana(t, 1180 + i * 7 % 5 * 95, .012, .6 * v), 
 const barattolino = (t, v, k) => [campana(t, 620 * k, .05, .7 * v, .1), campana(t, 1560 * k, .03, .45 * v), campana(t, 2870 * k, .018, .25 * v),
   soffio(t, .005, .5 * v, 700, 6000), campana(t + .09, 640 * k, .03, .3 * v)];
 const chicco = (t, v, k) => [campana(t, 640 * k, .01, .8 * v, -.4), campana(t, 1420 * k, .006, .3 * v, -.3), soffio(t, .006, .7 * v, 700, 6000)];
+const biglietta = (t, v, i) => [campana(t, 3300 + i * 7 % 5 * 260, .014, .55 * v), campana(t, 6100 + i * 3 % 4 * 310, .007, .3 * v), soffio(t, .002, .4 * v, 3000, 10000)];
+// Canne di legno: ogni nota è fatta di grani corti, così dura quanto serve.
+const canne = (note, k) => note.flatMap(([da, dura]) => Array.from({ length: Math.round(dura / .02) }, (_, i) => {
+  const t = da + i * .02, u = i * .02 / dura, v = Math.min(1, u * 9 + .25) * Math.min(1, (1 - u) * 5 + .15);
+  return [...[622, 784, 932].map((n, j) => campana(t, n * k * (1 + .012 * Math.min(1, u * 6)), .02, .34 * v * (1 - j * .16))), soffio(t, .016, .1 * v, 900, 4200)];
+}).flat());
 const RICETTE = {
   // Ordinary authored shortcut mechanisms. One original, non-musical effect per
   // activation, using the same materials/noise engine as the first three tracks.
@@ -31,7 +37,6 @@ const RICETTE = {
   scOfficina: {v:.88,colpi:[...tin(0,.8,.65),soffio(.08,.15,.65,160,2300,13,.65),campana(.12,102,.14,.65,.3),...tin(.45,.65,.55),campana(.58,88,.10,.9,.55)]},
   scGardenBridge: {v:.76,colpi:[...legnetto(0,.8,1),soffio(.03,.20,.63,250,2900,8,.7),...legnetto(.31,.6,3),...legnetto(.65,.9,2),campana(.65,100,.07,.8,.4)]},
   scGardenSaucer: {v:.78,colpi:[soffio(0,.20,.75,260,3800,12,.70),campana(.12,540,.07,.65,-.25),...tin(.47,.5,.75),campana(.53,155,.085,.8,.45)]},
-  scCastle: {v:.80,colpi:[...legnetto(0,.72,2),...legnetto(.17,.62,3),...legnetto(.36,.75,4),...legnetto(.57,.53,5),campana(.68,115,.07,.81,.45),...legnetto(.68,.75,2)]},
   scIroning: {v:.86,colpi:[...tin(0,.62,.65),soffio(.04,.23,.65,230,2000,9,.8),campana(.23,190,.05,.6,.35),...tin(.49,.6,.57),soffio(.58,.14,.8,180,3200),campana(.64,93,.09,.9,.5)]},
   scTerrace: {v:.77,colpi:[soffio(0,.19,.72,230,3000,11,.65),...legnetto(.15,.55,2),...tin(.34,.4,.7),campana(.59,105,.085,.87,.45),...legnetto(.61,.74,4)]},
   scLabRack: {v:.72,colpi:[...tin(0,.6,.9),campana(.09,930,.055,.52,.35),...tin(.26,.65,.72),campana(.48,510,.10,.63,.1),campana(.56,153,.06,.82,.4)]},
@@ -156,6 +161,30 @@ const RICETTE = {
     return [campana(t, f, .028, .5 * v), campana(t, f * 2, .024, .34 * v), campana(t, f * 3, .018, .2 * v), campana(t, f * 5, .01, .09 * v)];
   }).flat()] },
   cuscino: { v: .62, colpi: [soffio(0, .05, 1, 90, 900), campana(0, 92, .05, .7, .6), soffio(.03, .09, .4, 200, 1500)] },
+  // La stanza dei giochi. Il fischio del trenino di legno: tre canne insieme, corte e poi lunghe; quello corto avvisa che sta per attraversare la strada.
+  fischio: { v: .5, colpi: canne([[0, .13], [.2, .5]], 1) },
+  fischietto: { v: .3, colpi: canne([[0, .2]], 1.06) },
+  // Le catene che corrono nei loro anelli e il ponte di legno che cade: un tonfo, il rimbalzo, un ultimo tocco.
+  catene: { v: .5, colpi: Array.from({ length: 9 }, (_, i) => tin(i * .052 + i * 5 % 3 * .008, .55 + .06 * i, .62 + i * 3 % 4 * .07)).flat() },
+  ponte: { v: .95, colpi: [campana(0, 92, .085, 1, .7), campana(0, 236, .03, .5), soffio(0, .03, .8, 160, 2200), ...legnetto(.004, .7, 1), campana(.34, 104, .05, .5, .5),
+    ...legnetto(.342, .5, 3), campana(.52, 118, .03, .25, .4)] },
+  portone: { v: .66, colpi: [campana(0, 128, .05, 1, .5), campana(0, 342, .02, .45), soffio(0, .014, .5, 180, 1800), ...legnetto(.003, .35, 2)] },
+  // Le ruote sulle assi del ponte, e sui binari ai passaggi a livello.
+  tavole: { v: .5, colpi: Array.from({ length: 6 }, (_, i) => [...legnetto(i * .062 + i * 3 % 2 * .009, .5, i), campana(i * .062, 176 + i * 5 % 3 * 22, .014, .55)]).flat() },
+  binari: { v: .42, colpi: [...legnetto(0, .8, 1), campana(0, 196, .016, .7), ...legnetto(.085, .7, 4), campana(.085, 178, .016, .6)] },
+  // Il trenino che sposta un'auto: legno pieno e un campanello.
+  trenino: { v: .72, colpi: [campana(0, 150, .04, 1, .5), ...legnetto(0, .9, 0), soffio(0, .012, .6, 260, 3000), campana(.03, 2093, .09, .22), campana(.03, 5230, .04, .1)] },
+  // La rampa che lancia: una molla di plastica e l'aria sotto le ruote.
+  molla: { v: .55, colpi: [campana(0, 210, .07, .9, -.9), campana(.01, 420, .05, .45, -.8), soffio(.03, .3, .45, 500, 5200, 9, .3)] },
+  // Lo xilofono: otto lamine di metallo, dal do al do.
+  ...Object.fromEntries([523.25, 587.33, 659.26, 698.46, 783.99, 880, 987.77, 1046.5].map((n, i) => ['nota' + i, { v: .55, colpi: [campana(0, n, .3, .8), campana(0, n * 2.76, .09, .24),
+    campana(0, n * 5.4, .03, .1), soffio(0, .003, .3, 1500, 9000)] }])),
+  // I cordoli di mattoncini: plastica dura, un tic di striscio, due toc di petto.
+  mattoncino: { v: .24, colpi: [campana(0, 2450, .005, .5), campana(0, 3820, .003, .3), soffio(0, .002, .5, 1800, 9000)] },
+  mattoncini: { v: .44, colpi: [campana(0, 1240, .009, .8), campana(0, 2680, .006, .5), soffio(0, .005, .7, 900, 8000), campana(.034, 1510, .007, .5), campana(.034, 3100, .004, .3)] },
+  // Il cassettino di legno che si rovescia, e le biglie di vetro che toccano il pavimento e rotolano.
+  cassetto: { v: .7, colpi: [campana(0, 210, .03, .8, .3), ...legnetto(0, .9, 2), ...legnetto(.09, .6, 0), ...Array.from({ length: 9 }, (_, i) => biglietta(.12 + i * .035 + i * 7 % 4 * .01, .5, i)).flat()] },
+  biglia: { v: .4, colpi: [...biglietta(0, 1, 1), ...biglietta(.09, .5, 2), soffio(.02, .42, .16, 700, 2600, 16, .5)] },
 };
 // Un caso tutto suo: un suono non deve mai spostare i numeri casuali della gara.
 const dado = seme => () => { seme = (Math.imul(seme, 1664525) + 1013904223) >>> 0; return seme / 2147483648 - 1; };
@@ -212,7 +241,7 @@ window.TTRSuoni3D = Object.freeze({ nomi, ha: nome => Object.hasOwn(RICETTE, nom
 const openingCues = Object.freeze({
   'bagno-sprint':['scLavabo'], 'garage-grid':['scOfficina'],
   'giardino-mini-gp':['scGardenBridge','scGardenSaucer'],
-  'playroom-panic':['scCastle'], 'laundry-slide':['scIroning'],
+  'laundry-slide':['scIroning'],
   'terrazza-veloce':['scTerrace'], 'lab-finale':['scLabRack','scLabTray'],
 });
 const heard = new WeakMap();
