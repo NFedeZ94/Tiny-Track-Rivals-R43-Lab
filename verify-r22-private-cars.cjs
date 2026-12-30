@@ -18,24 +18,24 @@ async function run(enabled){
  await new Promise(r=>svc.server.listen(0,'127.0.0.1',r));
  const url='ws://127.0.0.1:'+svc.server.address().port+'/ws-r16';
  async function connect(revised){const p=peer(url);peers.push(p);const h=await p.wait('hello');assert.equal(h.features.includes(cap),enabled);assert.equal(h.roster.length,20);
- p.send({type:'snapshot_mode',mode:'binary-v2',...flags,...(revised?{privateSceneRevision:'r34-sofa-v1',sharedOverview:1}:{})});return [p,h];}
+ p.send({type:'snapshot_mode',mode:'binary-v2',...flags,...(revised?{privateSceneRevision:'r39-garage-v1',sharedOverview:1}:{})});return [p,h];}
  const [a,h]=await connect(true),[b]=await connect(true),[legacy]=await connect(false);
  const create={type:'create',car:19,capacity:4,track};
  a.send(create);assert.match((await a.wait('error')).message,/Account/);
  legacy.send({...create,ticket:ticket('z')});assert.match((await legacy.wait('error')).message,/Vettura non sbloccata/);
  a.send({type:'find_public',ticket:ticket('x'),car:19,capacity:4});assert.match((await a.wait('error')).message,/sale private/);
- a.send({...create,car:20,ticket:ticket('x')});assert.match((await a.wait('error')).message,/Vettura non sbloccata/);
+ for(const car of [4,9,22,-1,1.5,'20']){a.send({...create,car,ticket:ticket('x')});assert.match((await a.wait('error')).message,/Vettura non sbloccata/,'car '+car);}
  if(!enabled){
    a.send({...create,ticket:ticket('x')});assert.match((await a.wait('error')).message,/Vettura non sbloccata/);
    a.send({...create,car:0,ticket:ticket('x')});const m=await a.wait('joined');assert.equal(m.qaLoanCars,undefined);
    a.send({type:'car',car:19});assert.match((await a.wait('error')).message,/Vettura non sbloccata/);return;
  }
  a.send({...create,ticket:ticket('a')});const j=await a.wait('joined');
- assert.deepEqual(j.unlockedCars,result);assert.deepEqual(j.qaLoanCars,h.roster.map(c=>c.id));
+ assert.deepEqual(j.unlockedCars,result);assert.deepEqual([...j.qaLoanCars].sort(),[...h.roster.map(c=>c.id).filter(id=>!['aero','roccia'].includes(id)),'campanella','cava'].sort());
  b.send({type:'join',ticket:ticket('b'),car:18,code:j.code});const k=await b.wait('joined');assert.deepEqual(k.unlockedCars,result);assert.deepEqual(k.qaLoanCars,j.qaLoanCars);
  await a.wait('room_state',x=>x.members.length===2);
- for(let i=0;i<20;i++){a.send({type:'car',car:i});await a.wait('room_state',x=>x.members.some(m=>m.slot===j.slot&&m.car===i));}
- a.send({type:'car',car:20});assert.match((await a.wait('error')).message,/Vettura non valida/);
+ for(let i=0;i<22;i++){if(i===4||i===9)continue;a.send({type:'car',car:i});await a.wait('room_state',x=>x.members.some(m=>m.slot===j.slot&&m.car===i));}
+ for(const car of [4,9,22]){a.send({type:'car',car});assert.match((await a.wait('error')).message,/Vettura non valida/,'car '+car);}a.send({type:'car',car:21});await a.wait('room_state',x=>x.members.some(m=>m.slot===j.slot&&m.car===21));
  a.send({type:'ready',ready:true});b.send({type:'ready',ready:true});
  await a.wait('room_state',x=>x.members.length===2&&x.members.every(m=>m.ready));
  a.send({type:'start'});const [x,y]=await Promise.all([a.wait('start'),b.wait('start')]);assert.equal(x.palco3d,1);assert.deepEqual(x.initialGrid,y.initialGrid);
@@ -43,7 +43,7 @@ async function run(enabled){
  b.ws.close();await a.wait('player_disconnected');const [res]=await connect(true);res.send({type:'resume',code:k.code,token:k.resumeToken});const resumed=await res.wait('resumed');assert.deepEqual(resumed.unlockedCars,result);assert.deepEqual(resumed.qaLoanCars,j.qaLoanCars);
  }finally{for(const p of peers)try{p.ws.close();}catch{}await svc.close();if(old===undefined)delete process.env.TTR_R18_PRIVATE_RELEASE;else process.env.TTR_R18_PRIVATE_RELEASE=old;if(prior===undefined)delete process.env.TTR_R22_PRIVATE_ALL_CARS;else process.env.TTR_R22_PRIVATE_ALL_CARS=prior;}
 }
-test('all twenty private QA loan cars: authentication, match admission, selection, start, resume; no ownership changes',()=>run(true));
+test('the twenty cars of the garage lent in private rooms: authentication, match admission, selection, start, resume; no ownership changes',()=>run(true));
 test('opt out restores ordinary ownership checks',()=>run(false));
 
 test('client retains real ownership and enables only negotiated roster loan options',()=>{

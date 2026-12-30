@@ -46,10 +46,11 @@ test('future active settlement of historic pending real-shaped record preserves 
   const out=Online.award(state,cfg,record,true);A.equal(out.accepted,true,car);A.equal(out.state.medals['6:race'],true);A.ok(out.newMedals.includes('6:race'));A.ok(out.newUnlocks.includes('retrosprint'));A.ok(!Roster.currentCars(C,out.state,true).includes(car)&&car!=='apex'||car==='apex');
  }
 });
-test('new scene proof admission disabled until immutable promoted archive exists; old manifests still match',()=>{
- A.equal(Roster.enabled,false);A.equal(R.r39Ready(),false);
+test('new scene proofs are admitted with the frozen archive of R39 and can be turned off; old manifests still match',()=>{
+ A.equal(Roster.enabled,true);A.equal(R.r39Ready(),true);
+ const off=require('node:child_process').spawnSync(process.execPath,['-p',"require('./cloud/server-foundation/r45-roster-proof.cjs').enabled"],{cwd:__dirname,env:{...process.env,TTR_R39_ROSTER:'0'},encoding:'utf8'});A.equal(off.stdout.trim(),'false',off.stderr);
  const e=R.event(6);A.equal(R.validCareerScene(scene,e.trackId),true);A.equal(R.validCareerScene(scene,'rooftop_rush'),false);
- const cfg={...e,car:'campanella',scene,view,grid:0};A.equal(R.verify({config:cfg,seed:1,trace:[[1,0,0,0]]}).reason,'roster_unavailable');
+ const cfg={...e,car:'campanella',scene,view,grid:0};for(const car of ['campanella','cava','metrocab'])A.equal(R.verify({config:{...cfg,car},seed:1,trace:[[1,0,0,0]]}).reason,'unfinished',car);
  A.equal(R.verify({config:{...cfg,car:'aero'},seed:1,trace:[[1,0,0,0]]}).reason,'invalid_config');
  A.equal(R.verify({config:{...cfg,scene:oldScene},seed:1,trace:[[1,0,0,0]]}).reason,'invalid_config');
  let count=0;for(let dir of fs.readdirSync('race').filter(s=>s.startsWith('replay-')&&fs.existsSync('race/'+s+'/manifest.json'))){let rev=dir.slice(7);if(rev==='rc34')rev='r11';for(const p of Object.keys(require('./race/'+dir+'/manifest.json').sha256)){require('./race/replay-source.cjs').read(p,rev);count++;}}A.ok(count>=1369);

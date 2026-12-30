@@ -6,6 +6,7 @@ const A=require('node:assert/strict'),test=require('node:test'),fs=require('node
 const {randomUUID}=require('node:crypto'),{DatabaseSync}=require('node:sqlite');
 const R=require('./race/r45-career-replay.cjs'),{create}=require('./cloud/server-foundation/http.cjs');
 const legacy=process.env.TTR_PRE_R35_CHECKOUT?path.resolve(process.env.TTR_PRE_R35_CHECKOUT):null;
+const Roster=require('./cloud/server-foundation/r45-roster-proof.cjs');
 const Old=legacy?require(path.join(legacy,'cloud/server-foundation/http.cjs')):{create};
 const OldR=legacy?require(path.join(legacy,'race/r45-career-replay.cjs')):R;
 const seed=require('./cloud/server-foundation/r45-career-proof-seed.js').online;
@@ -29,7 +30,7 @@ test('legacy Apex eligibility at 9–20: HTTP submit, durable pending queue, res
    // An exact pre-R35 certified state, without the migration markers.
    const oldState={version:3,medals,finishes:9,podiums:9,wins:4,finalWon:false,lastEarned:[],pendingUnlocks:[]};
    const sqlite=new DatabaseSync(file);sqlite.prepare('INSERT INTO certified_career VALUES(?,?,?)').run(account.profile.id,JSON.stringify(oldState),11);sqlite.close();
-   A.ok((await post(s,'career/certified',{},account.session)).unlockedCars.includes(car));
+   A.equal((await post(s,'career/certified',{},account.session)).unlockedCars.includes(car),!!legacy||!Roster.retired.has(car));
    const device='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',id={apex:'e1abfa28-4e87-461f-98c0-bec64b41d33e',aero:'86895cd6-e69e-4e07-8d3a-4dc81fe5d82a',roccia:'80fd56b1-7aeb-4072-bb72-a10ba99bd4b4'}[car],config={...OldR.event(6),car,view,grid:0,scene};
    // Each profile owns its own device before submitting; give deterministic unique device IDs.
    const ownedDevice=car==='apex'?device:car==='aero'?'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb':'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
@@ -45,7 +46,7 @@ test('legacy Apex eligibility at 9–20: HTTP submit, durable pending queue, res
    let pending=await post(s,'career/proof/status',{id:body.id},account.session);A.equal(pending.status,'pending');A.equal(pending.state.legacyApex,true);A.ok(pending.state.unlockOrder===2);
    A.equal(await s.core.proofs.pump(),true);
    const result=await post(s,'career/proof/status',{id:body.id},account.session);
-   A.equal(result.status,'verified',JSON.stringify(result));A.equal(result.result.accepted,true);A.ok(result.result.unlockedCars.includes(car));A.ok(result.result.unlockedCars.includes('apex'));A.ok(result.result.unlockedCars.includes('tempesta'));for(const key of Object.keys(oldState.medals))A.equal(result.state.medals[key],true);
+   A.equal(result.status,'verified',JSON.stringify(result));A.equal(result.result.accepted,true);A.equal(result.result.unlockedCars.includes(car),!Roster.retired.has(car),'only the two retired cars leave');for(const won of ['enduro','brezza','lampo'])A.ok(result.result.unlockedCars.includes(won),'won in the old order: '+won);for(const now of ['metrocab','titan','retrosprint'])A.ok(result.result.unlockedCars.includes(now),'the same medal in the new order: '+now);A.ok(result.result.unlockedCars.includes('apex'));A.ok(result.result.unlockedCars.includes('tempesta'));for(const key of Object.keys(oldState.medals))A.equal(result.state.medals[key],true);
    A.equal((await post(s,'career/proof/submit',body,account.session)).status,'verified');
    console.log('Settled',car,result.revision,result.result.newMedals);
   }

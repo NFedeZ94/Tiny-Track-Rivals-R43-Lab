@@ -35,8 +35,8 @@ for(const dir of ['site','site/lab-r22d'])for(const tier of ['common','rare','ep
 test('Native actual trail function: atlas cache, 8 meshes max, unknown and unloaded fallback, disposal',()=>{
  const s=fs.readFileSync('site/assets/palco3d/palco3d.js','utf8'),a=s.indexOf('const rewardPlanes=[]'),b=s.indexOf('function ee(W,te,de)',a);
  let nodes=[],disposed=0,maps=0;
- const vec=()=>({set(){}});class Texture{constructor(){this.offset=vec();this.repeat=vec();maps++;}dispose(){disposed++;}}
- class Geo{rotateX(){return this;}dispose(){disposed++;}}class Mat{constructor(v){Object.assign(this,v);}dispose(){disposed++;}}class Mesh{constructor(geometry,material){Object.assign(this,{geometry,material,position:vec(),rotation:vec(),scale:vec()});}}
+ const vec=()=>({x:0,y:0,z:0,set(){return this;},applyQuaternion(q){assert.ok(q,'turned with the car');return this;}});class Texture{constructor(){this.offset=vec();this.repeat=vec();maps++;}dispose(){disposed++;}}
+ class Geo{rotateX(){return this;}dispose(){disposed++;}}class Mat{constructor(v){Object.assign(this,v);}dispose(){disposed++;}}class Mesh{constructor(geometry,material){Object.assign(this,{geometry,material,quaternion:{},position:vec(),rotation:vec(),scale:vec()});}}
  const c=vm.createContext({TTRRewardArt:{supported:x=>x?.season===1,peek:id=>id.startsWith('missing')?null:{id},frame:()=>4},Tn:Texture,cn:'srgb',ai:1006,On:1003,xe:Mesh,tt:Geo,je:Mat,i:{add:x=>nodes.push(x),remove:x=>nodes=nodes.filter(n=>n!==x)},me:x=>x,Math});
  vm.runInContext(s.slice(a,b),c);
  const make=id=>({c:{r45Effects:{trail:{id,season:1}}},lungo:1,largo:.7,ra:0,rx:0,rh:0,rz:0,turbo:1});

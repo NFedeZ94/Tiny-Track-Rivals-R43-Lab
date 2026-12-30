@@ -6,7 +6,7 @@ function ctx(){let w={console};w.window=w;vm.createContext(w);vm.runInContext(co
 function bytes(hex){return [0,2,4].map(i=>parseInt(hex.slice(i,i+2),16))}
 test('20 active .bin palettes × 7 variants; exact semantic vertices only',()=>{
  const w=ctx(),api=w.TTRResultVisuals,dir=path.join(src,'assets/palco3d/auto');let variants=0,turboProtected=0;
- for(const f of fs.readdirSync(dir).filter(x=>x.endsWith('.bin'))){
+ for(const f of fs.readdirSync(dir).filter(x=>x.endsWith('.bin')&&!['campanella.bin','cava.bin'].includes(x))){ // those two: verify-garage-r39-paints
   const id=f.slice(0,-4),p=api.paintPolicy(id),b=fs.readFileSync(path.join(dir,f)),n=b.readUInt32LE(4),orig=new Uint8Array(n*4);
   for(let i=0;i<n;i++){const j=20+i*16;orig.set(b.subarray(j+12,j+15),i*4);const g=b[j+15];orig[i*4+3]=g<3?255-g:g;}
   assert.equal(p.mesh.vertexCount,n,id);

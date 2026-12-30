@@ -28,6 +28,8 @@
     apex:{type:'triangle',sub:'sine',harm:'triangle',base:155,range:220,filter:1160,cut:684,mix:.15,submix:0.025,harmmix:.024,detune:1,flutter:.012,flutterHz:14,ratio:2.1},
     tempesta:{type:'triangle',sub:'sine',harm:'triangle',base:119,range:170,filter:910,cut:536,mix:.15,submix:0.06,harmmix:.024,detune:1,flutter:.012,flutterHz:10,ratio:2.1},
     behemoth:{type:'triangle',sub:'sine',harm:'triangle',base:49,range:80,filter:450,cut:265,mix:.15,submix:0.13,harmmix:.024,detune:1,flutter:.012,flutterHz:4,ratio:2.1},
+    campanella:{type:'triangle',sub:'sine',harm:'triangle',base:56,range:78,filter:440,cut:262,mix:.15,submix:.115,harmmix:.022,detune:-1,flutter:.015,flutterHz:5,ratio:1.9},
+    cava:{type:'triangle',sub:'sine',harm:'triangle',base:45,range:70,filter:420,cut:250,mix:.155,submix:.135,harmmix:.024,detune:0,flutter:.018,flutterHz:3.4,ratio:2},
     brezza:{type:'sawtooth',sub:'sine',harm:'triangle',base:108,range:184,filter:690,cut:420,mix:.118,submix:.047,harmmix:.024,detune:1,flutter:.005,flutterHz:8.1,ratio:2.42}
   };
   function persist(){try{localStorage.setItem('ttr_audio_settings',JSON.stringify(settings));}catch(_){}}

@@ -8,8 +8,11 @@ function offlineOpponents(count,player,slots,cursor=0){
  if(!pool.length)return Array(slots).fill(player);
  return Array.from({length:slots},(_,i)=>pool[i%pool.length]);
 }
+// The cars that left the garage (R39) are not on the grid any more.
 function offlineOpponentsForTrack(profiles,player,slots,cursor,mode,track,bossEvent){
- const pool=offlineOpponents(profiles.length,player,slots,cursor);if(mode==='career'&&bossEvent===false){const all=offlineOpponents(profiles.length,player,profiles.length-1,cursor).filter(i=>profiles[i].id!=='neon');return all.slice(0,slots);}if(mode!=='career'||track!=='lab-finale'||!pool.length)return pool;
+ const out=window.TTRCore?.retiredCars||[],all=offlineOpponents(profiles.length,player,profiles.length-1,cursor).filter(i=>!out.includes(profiles[i].id));
+ if(mode==='career'&&bossEvent===false)return all.filter(i=>profiles[i].id!=='neon').slice(0,slots);
+ const pool=slots<1?[]:all.length?Array.from({length:slots},(_,i)=>all[i%all.length]):Array(slots).fill(player);if(mode!=='career'||track!=='lab-finale'||!pool.length)return pool;
  const boss=profiles.findIndex(p=>p.id==='neon');if(boss<0)return pool;
  const at=pool.indexOf(boss);if(at>=0){[pool[0],pool[at]]=[pool[at],pool[0]];}else pool[0]=boss;return pool;
 }
@@ -21,7 +24,7 @@ function duplicateArtPlan(ids){
 // R10 grid revision: a truly rectangular, compact 2-column staging area.
 // All visible envelopes are rounded up from the existing aligned 3D meshes.
 // School bus entries are catalogue estimates only, not a playable profile or hitbox.
-const GRID_VISUAL=Object.freeze(Object.fromEntries(Object.entries({"scatto":[45,30],"tuono":[50,31],"polvere":[45,36],"turbovan":[51,33],"aero":[49,32],"enduro":[49,32],"brezza":[46,31],"volt":[50,33],"roccia":[50,32],"martello":[53,32],"lampo":[47,31],"titan":[47,32],"hotflash":[45,28],"metrocab":[50,32],"interceptor":[53,33],"retrosprint":[46,31],"apex":[48,34],"tempesta":[47,31],"neon":[48,33],"behemoth":[63,48],"future-campanella":[68,36],"campanella":[68,36]}).map(([id,d])=>[id,Object.freeze(d)])));
+const GRID_VISUAL=Object.freeze(Object.fromEntries(Object.entries({"scatto":[45,30],"tuono":[50,31],"polvere":[45,36],"turbovan":[51,33],"aero":[49,32],"enduro":[49,32],"brezza":[46,31],"volt":[50,33],"roccia":[50,32],"martello":[53,32],"lampo":[47,31],"titan":[47,32],"hotflash":[45,28],"metrocab":[50,32],"interceptor":[53,33],"retrosprint":[46,31],"apex":[48,34],"tempesta":[47,31],"neon":[48,33],"behemoth":[63,48],"future-campanella":[68,36],"campanella":[68,36],"cava":[62,45]}).map(([id,d])=>[id,Object.freeze(d)])));
 function gridCorners(p,length,width){const co=Math.cos(p.a),si=Math.sin(p.a),out=[];for(const f of [-length/2,length/2])for(const w of [-width/2,width/2])out.push({x:p.x+co*f-si*w,y:p.y+si*f+co*w,p:p.p});return out;}
 function separatedGridBoxes(a,b,length,width,padding=8){
  const axes=[a.a,a.a+Math.PI/2,b.a,b.a+Math.PI/2],dx=b.x-a.x,dy=b.y-a.y;

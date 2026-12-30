@@ -117,6 +117,18 @@ function eliminationRanking(){
  [active[j-1],active[j]]=[a,b];j--;}}
  return active;
 }
+// R39. Two equal CPU cars could race each other for minutes with every player already out and waiting. Eight seconds after the last player is out, who is
+// ahead takes the point. A slot stays the player's even while the CPU drives for somebody who lost the connection.
+const UNATTENDED_SECONDS=8;
+function eliminationUnattended(ranked,dt){const race=getRace(),e=race.elim,first=ranked[0];
+ const human=c=>race.humanSlots?race.humanSlots.includes(c.id):c===race.player;
+ e.unattended=ranked.some(human)?0:(e.unattended||0)+dt;
+ if(e.unattended<UNATTENDED_SECONDS||e.roundTime<ELIM_RULES_TEST.minimumRoundSeconds)return false;
+ if(first.onBridge||first.bridgeFalling>0||first.bridgeLandingActive||first.boxTransit>0||first.jump>0||first.tableFalling>0||first.routePinch||first.respawnGrace>0||
+  first.seasonBranch||first.sofaBranch||first.gardenBranch)return false; // the next round starts from where the winner is: wait until it is on the road
+ for(const c of ranked.slice(1).reverse())knockOutElimination(c,'tempo');
+ awardEliminationPoint(first);return true;
+}
 function eliminationEvaluate(dt){const race=getRace(),e=race.elim;
  if(e.state!=='race'||race.countdown>0)return;
  e.roundTime+=dt;
@@ -124,6 +136,7 @@ function eliminationEvaluate(dt){const race=getRace(),e=race.elim;
  if(ranked.length===1){awardEliminationPoint(ranked[0]);return;}
  if(!ranked.length){eliminationNewRound();return;}
  const leader=eliminationCameraLeader();
+ if(eliminationUnattended(ranked,dt))return;
  // A close candidate must be resolved before off-screen timers can accumulate.
  if(e.cameraPending){for(const c of ranked){c.elimLag=0;c.elimProtection=Math.max(0,(c.elimProtection||0)-dt);}return;}
  // A pocket transit temporarily splits the field between distant track arms.

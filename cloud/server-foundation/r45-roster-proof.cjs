@@ -1,9 +1,9 @@
 'use strict';
-// R39 is a staged, explicit Career contract. It cannot be activated by JSON supplied
-// by a client or merely by installing catalogue assets. A matched frozen replay must exist.
+// The garage of R39 is on when the archive of its races is complete and matches the page (TTR_R39_ROSTER=0 turns it off for tests).
+// It cannot be activated by JSON supplied by a client.
 const {R39,r39Ready,validCareerScene}=require('../../race/r45-career-replay.cjs');
 const initial=Object.freeze(['scatto','tuono','polvere','turbovan']), retired=new Set(['aero','roccia']);
-const enabled=process.env.TTR_R39_ROSTER==='1'&&r39Ready();
+const enabled=process.env.TTR_R39_ROSTER!=='0'&&r39Ready();
 function currentCars(C,state,active=enabled){return [...new Set([...initial,...C.earned(state,active)])];}
 function proofCars(C,state,scene,track,active=enabled){
  if(scene===R39)return active&&validCareerScene(scene,track)?currentCars(C,state,true):[];

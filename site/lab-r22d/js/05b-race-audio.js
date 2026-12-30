@@ -10,7 +10,7 @@
   scatto:['compact',0],tuono:['muscle',0],polvere:['rally',-1],lampo:['sport',1],aero:['sport',0],enduro:['buggy',3],
   volt:['electric',0],neon:['electric',2],roccia:['heavy',2],martello:['heavy',0],turbovan:['heavy',3],titan:['heavy',-1],
   hotflash:['muscle',1],metrocab:['compact',-2],interceptor:['muscle',2],retrosprint:['compact',1],apex:['sport',4],
-  tempesta:['rally',2],behemoth:['heavy',-3],brezza:['sport',2],
+  tempesta:['rally',2],behemoth:['heavy',-3],campanella:['heavy',-2],cava:['heavy',-4],brezza:['sport',2],
   bottone:['compact',2],rovente:['sport',3],bolla:['compact',-1],trike3:['buggy',1],scheggia:['rally',3],rossa:['buggy',-1]});
  // Playback rate when standing still and at top speed, from the package manifest.
  const RATES=Object.freeze({compact:[.78,1.78],muscle:[.72,1.53],rally:[.81,1.92],sport:[.76,1.89],heavy:[.82,1.38],

@@ -85,7 +85,7 @@ test('future catalogue: disabled source models, valid GLBs and exact digests',()
   }
 });
 
-test('actual boot asset loader skips the catalogue and retains 20 active + 6 reserve IDs',async()=>{
+test('actual boot asset loader skips the catalogue and retains 22 numbered + 6 reserve IDs',async()=>{
   const requests=[];
   class MockImage{
     constructor(){this.naturalWidth=1;this.naturalHeight=1;}
@@ -98,7 +98,7 @@ test('actual boot asset loader skips the catalogue and retains 20 active + 6 res
     vm.runInContext(fs.readFileSync(path.join(site,'js',p),'utf8'),g);
   }
   await g.TTRAssets.ready;
-  assert.equal(g.TTRAssets.showroomStats().total,20);
+  assert.equal(g.TTRAssets.showroomStats().total,22);
   assert.deepEqual(Array.from(g.TTRAssets.reserveModels),['bottone','rovente','bolla','trike3','scheggia','rossa']);
   assert.equal(g.TTRVehicleReserve26.sourceCatalogue,catalogue);
   assert.equal(requests.some(p=>p.includes('future-vehicles')),false);

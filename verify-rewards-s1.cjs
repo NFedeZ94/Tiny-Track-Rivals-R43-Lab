@@ -4,7 +4,7 @@ const C=require('./site/js/r45-reward-catalog.js'),orig=require('./qa/r29-base-r
 const active=C.effects.filter(x=>x.season===1),dir='./site/assets/rewards-s1-r1/';
 test('Four catalog copies; IDs, tiers, quotas, weights and legacy ownership preserved',()=>{
  for(const p of ['./site/lab-r22d/js/r45-reward-catalog.js','./race/r45-reward-catalog.js','./cloud/server-foundation/r45-reward-catalog.js'])assert.deepEqual(require(p).items,C.items);
- assert.equal(active.length,26);assert.equal(C.items.length,orig.items.length);
+ assert.equal(active.length,26);assert.deepEqual(C.items.filter(x=>!orig.items.some(o=>o.id===x.id)).map(x=>x.id).sort(),['campanella','cava'].map(id=>C.gold(id)?.id||C.gold(id)).sort(),'only the gold of the two new cars is added');assert.equal(C.items.length,orig.items.length+2);
  for(const x of orig.items){const y=C.byId(x.id);assert(y);assert.equal(y.kind,x.kind);assert.equal(y.tier,x.tier);assert.equal(y.weight,x.weight);assert.equal(y.season,x.season);}
  assert.equal(C.byId('s1-common-trail-3').name,'Impulso');assert.equal(C.byId('fx-common-banner-s1').name,'Bandiera a scacchi');
  for(const k of C.kinds)assert.equal(active.filter(x=>x.kind===k).length,k==='trail'?10:4);

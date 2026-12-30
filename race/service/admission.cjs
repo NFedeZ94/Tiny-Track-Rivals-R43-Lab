@@ -31,13 +31,20 @@ module.exports = function createAdmission(serviceContext) {
       room?.privateSceneR18 === true && !room.public && !room.ranked && !room.event && !room.career);
   }
 
+  // Private 3D rooms race with today's garage; every other race keeps the twenty numbers of the usual engine.
+  function carId(index, room = null) {
+    if (!Number.isInteger(index) || index < 0) return null;
+    if (room?.privateSceneR18 === true && serviceContext.palco.privateCar)
+      return serviceContext.palco.privateCar(index);
+    return serviceContext.ROSTER[index]?.id ?? null;
+  }
+
   function allowedCar(identity, index, room = null) {
+    const id = carId(index, room);
     return (
-      Number.isInteger(index) &&
-      index >= 0 &&
-      index < serviceContext.ROSTER.length &&
+      id !== null &&
       (!serviceContext.requireRegistered || qaCarLoan(identity, room) ||
-        !!identity?.unlockedCars?.includes(serviceContext.ROSTER[index].id))
+        !!identity?.unlockedCars?.includes(id))
     );
   }
 
@@ -196,6 +203,7 @@ module.exports = function createAdmission(serviceContext) {
       tracks: serviceContext.TRACKS,
       capacity: serviceContext.CAP,
       roster: serviceContext.ROSTER,
+      ...(serviceContext.palco.privateCars?.() ? { privateCars: serviceContext.palco.privateCars() } : {}),
       resumeMs: serviceContext.resumeMs,
       features: [
         ...(serviceContext.requireRegistered
@@ -233,5 +241,5 @@ module.exports = function createAdmission(serviceContext) {
     });
   };
 
-  return { rejectWs, allowedCar, qaCarLoan, moderationReady, accountInUse, casualAdmission, handleUpgrade };
+  return { rejectWs, allowedCar, carId, qaCarLoan, moderationReady, accountInUse, casualAdmission, handleUpgrade };
 };

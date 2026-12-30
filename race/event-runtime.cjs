@@ -1,8 +1,8 @@
 'use strict';
 // Event rules only. No changes to the simulation step or network snapshot format.
 const {randomInt}=require('node:crypto');
-const C=require('./event-catalog.cjs');
-function plan(now,tracks,roster,draw=randomInt){const p=C.eventPlan(now,{draw,tracks,cars:roster.map(c=>c.id)});const car=p.forcedCar===null?null:roster.findIndex(c=>c.id===p.forcedCar);if(car!==null&&car<0)throw Error('Missing event car');return Object.freeze({...p,tracks:Object.freeze(p.tracks),forcedCar:car,powerups:Object.freeze(p.powerups)});}
+const C=require('./event-catalog.cjs'),retired=new Set(require('./garage.cjs').garage.filter(c=>!c.active).map(c=>c.id));
+function plan(now,tracks,roster,draw=randomInt){const p=C.eventPlan(now,{draw,tracks,cars:roster.map(c=>c.id).filter(id=>!retired.has(id))});const car=p.forcedCar===null?null:roster.findIndex(c=>c.id===p.forcedCar);if(car!==null&&car<0)throw Error('Missing event car');return Object.freeze({...p,tracks:Object.freeze(p.tracks),forcedCar:car,powerups:Object.freeze(p.powerups)});}
 function start(p){return {plan:p,leg:0,locked:false,slots:null,orders:[],result:null};}
 function view(e){if(!e)return null;return {id:e.plan.id,name:e.plan.name,week:e.plan.week,end:e.plan.end,leg:e.leg+1,legs:e.plan.legs,track:e.plan.tracks[e.leg],forcedCar:e.plan.forcedCar,pure:e.plan.id==='pure-race',locked:e.locked,rewarded:e.rewarded===true,result:e.result};}
 function config(e){return e?{forcedCar:e.plan.forcedCar,pure:e.plan.id==='pure-race'}:null;}

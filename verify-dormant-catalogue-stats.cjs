@@ -7,7 +7,7 @@ test('all 18 dormant design stats match canonical catalogue proposals without ru
 });
 test('existing active and reserve rosters only; no dormant model becomes a selectable server/client profile',()=>{
  for(const p of ['site/js/01-core.js','site/lab-r22d/js/01-core.js','race/engine/js/01-core.js']){
-  const s=read(p),list=s.match(/const profiles=\[([\s\S]*?)\];/)[1],ids=Array.from(list.matchAll(/\bid:'([^']+)'/g),x=>x[1]);A.equal(ids.length,20,p);A.equal(new Set(ids).size,20,p);for(const v of manifest.vehicles){A(!ids.includes(v.id),v.id);if(v.reserveId)A(!ids.includes(v.reserveId),v.reserveId);}
+  const s=read(p),list=s.match(/const profiles=\[([\s\S]*?)\];/)[1],ids=Array.from(list.matchAll(/\bid:'([^']+)'/g),x=>x[1]);const n=p.startsWith('site/')?22:20;A.equal(ids.length,n,p);A.equal(new Set(ids).size,n,p);for(const v of manifest.vehicles){A(!ids.includes(v.id),v.id);if(v.reserveId)A(!ids.includes(v.reserveId),v.reserveId);}
  }
  for(const p of ['site/index.html','site/lab-r22d/index.html','site/r33-offline-manifest.json','site/js/04-assets.js','site/lab-r22d/js/04-assets.js']){const s=read(p);for(const v of manifest.vehicles)A(!s.includes(v.model),p+' '+v.model);}
 });

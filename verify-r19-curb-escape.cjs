@@ -37,12 +37,13 @@ test('outside legal reentry and inward headings do not trigger recovery assist',
 });
 test('certified/proof/legacy modes unchanged after 2 seconds',()=>{
  const before=run(36,{curbEscapeV1:false});
- for(const flags of [{careerV2:true},{careerScene:{}},{proof:true},{tutorial:true},{r28:{cup:true}},{mode:'career'},{mode:'trial'},{fixedCurbsV1:false},{drivingV2:false},{roadReturnV1:false}]){
+ for(const flags of [{careerV2:true},{careerScene:{}},{proof:true},{tutorial:true},{r28:{cup:true}},{mode:'career',careerV2:true},{mode:'career',careerV2:true,careerScene:{}},{mode:'trial'},{fixedCurbsV1:false},{drivingV2:false},{roadReturnV1:false}]){
   assert.deepEqual(run(36,flags),before,JSON.stringify(flags));
  }
 });
-test('ordinary online and elimination modes use same release',()=>{
+test('ordinary online and elimination modes use same release, and so does the Career since R38 (careerParityV1)',()=>{
  const a=run(36);
+ assert.deepEqual(run(36,{mode:'career',careerV2:true,careerParityV1:true}),a);
  assert.deepEqual(run(36,{mode:'online'}),a);assert.deepEqual(run(36,{mode:'elimination'}),a);
 });
 

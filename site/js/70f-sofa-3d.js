@@ -188,7 +188,7 @@ function ingombri(race, c) {
   const manca = Math.hypot(CODA.x - 90 - c.x, CODA.y + 150 - c.y);
   if (manca > 640) return [];
   const Q = coda(race.time + Math.max(0, manca - 60) / Math.max(130, c.speed));
-  return [9, 12, 15].map(i => ({ x: Q[i].x, y: Q[i].y, largo: Q[i].r + FIANCO + 9, lungo: Q[i].r + 34, costo: 130 }));
+  return [9, 12, 15].map(i => ({ x: Q[i].x, y: Q[i].y, largo: Q[i].r + FIANCO + 14, lungo: Q[i].r + 34, costo: 130 }));
 }
 
 // Senza grafica 3D (il telefono la può perdere a metà gara) il telefono e la coda si vedono lo stesso.

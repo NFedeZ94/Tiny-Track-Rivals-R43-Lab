@@ -17,5 +17,5 @@ test('good drivers take the belt once it moves, never before, and hardly ever mi
 });
 test('they go round the robot: in a whole race of eight only a few touches',()=>{let hits=0;for(const seed of [3,9]){const x=whole({diff:1.13,n:8,seed});hits+=x.r.regole3d.conti.robot||0;}assert.ok(hits<=8,'touches in 42 passages: '+hits);});
 test('elimination goes on round after round, and who does nothing is out soon',()=>{
-  const g=race({mode:'elimination',n:4,diff:1,seed:8}),r=g.race,rounds=new Set();for(let i=0;i<60*130&&!r.finished;i++){g.step(1);rounds.add(r.elim.round);}assert.ok(rounds.size>=3,'rounds '+[...rounds]);assert.ok(r.cars.every(c=>Number.isFinite(c.x)&&Number.isFinite(c.y)));
+  const g=race({mode:'elimination',n:4,diff:1,seed:8}),r=g.race,rounds=new Set();let out=0;for(let i=0;i<60*130&&!r.finished;i++){g.step(1,{steer:0,gas:false,brake:false});rounds.add(r.elim.round);if(!out&&r.player.eliminated)out=r.time;}assert.ok(out>0&&out<25,'out at '+out);assert.ok(rounds.size>=3,'rounds '+[...rounds]);assert.ok(r.cars.every(c=>Number.isFinite(c.x)&&Number.isFinite(c.y)));
 });

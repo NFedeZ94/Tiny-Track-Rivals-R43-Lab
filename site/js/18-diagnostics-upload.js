@@ -16,7 +16,7 @@ const counts=c=>Object.fromEntries(carCounts.map(k=>[k,safeNum(count(c,k))]));
 function sumCounts(cars){return Object.fromEntries(carCounts.map(k=>{const values=cars.map(c=>count(c,k));return [k,values.length&&values.every(Number.isFinite)?safeNum(values.reduce((a,b)=>a+b,0)):null];}));}
 
 const enumVal=(v,list,other)=>list.includes(v)?v:other;
-const MODELS=['scatto','tuono','polvere','lampo','aero','enduro','brezza','volt','roccia','martello','turbovan','titan','hotflash','metrocab','interceptor','retrosprint','apex','tempesta','behemoth','neon','tascorri','vampa','guscio','scalcia','pugno','rasante','fiamma','campanella','cavamax','azzurra','cuneo','furgosole','doppiorosso','motoscafo','hovercraft'];const modelValid=v=>MODELS.includes(v);
+const MODELS=['scatto','tuono','polvere','lampo','aero','enduro','brezza','volt','roccia','martello','turbovan','titan','hotflash','metrocab','interceptor','retrosprint','apex','tempesta','behemoth','neon','tascorri','vampa','guscio','scalcia','pugno','rasante','fiamma','campanella','cava','cavamax','azzurra','cuneo','furgosole','doppiorosso','motoscafo','hovercraft'];const modelValid=v=>MODELS.includes(v);
 function podium(p){return p&&p.shown?{ready:safeNum(p.ready,0,8),animated:safeNum(p.animated,0,8),failed:safeNum(p.failed,0,8),participants:safeNum(p.participants,0,8),systemReducedMotion:!!p.systemReducedMotion,profileAnimation:!!p.profileAnimation}:null;}
 function laps(c){return (Array.isArray(c?.lapTimes)?c.lapTimes:[]).slice(0,30).map(t=>safeNum(t,0,3600)).filter(t=>t!==null);}
 function minimize(r,id){if(!r?.wholeRace?.frames)return null;const online=r.diagnosticRemote===true||r.raceMode==='online'||!!r.network;

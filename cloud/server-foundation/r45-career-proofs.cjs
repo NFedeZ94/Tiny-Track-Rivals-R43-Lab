@@ -19,6 +19,7 @@ function install({db,q,run,tx,clock,requireAuth,social,canRun=()=>false,moderati
   if(typeof id!=='string'||!UUID.test(id)||!Number.isInteger(index)||typeof boss!=='boolean'||typeof car!=='string')fail();
   if(!validView(screen)||!validGrid(grid)||!validRuns(trace)||device!==null&&!(typeof device==='string'&&UUID.test(device)))fail();
   if(scene!==null&&!isCareer3DScene(scene))fail();
+  if(scene!==null&&C.trackIds[index]&&!validCareerScene(scene,C.trackIds[index]))fail();
   const raw=JSON.stringify(trace);if(Buffer.byteLength(raw)>MAX_BYTES)fail();
   const digest=createHash('sha256').update(JSON.stringify([2,id,index,boss,car,screen.w,screen.h,grid,device,trace,...(scene?[scene]:[])])).digest('hex');
   return tx(()=>{

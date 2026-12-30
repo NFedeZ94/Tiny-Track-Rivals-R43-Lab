@@ -148,6 +148,9 @@ function createService({
     get allowedCar() {
       return allowedCar;
     },
+    get carId() {
+      return carId;
+    },
     get allowNoOrigin() {
       return allowNoOrigin;
     },
@@ -536,7 +539,7 @@ function createService({
       return wsAdmission;
     }
   };
-  const { rejectWs, allowedCar, qaCarLoan, moderationReady, accountInUse, casualAdmission, handleUpgrade } =
+  const { rejectWs, allowedCar, carId, qaCarLoan, moderationReady, accountInUse, casualAdmission, handleUpgrade } =
     createAdmission(serviceContext);
   const {
     active,

@@ -14,7 +14,9 @@ test('timed own-car fall camera preserves height angle difference and normal 50-
  invoke();const floor=Array.from(ctx.pose);
  assert(Math.abs((floor[1]-floor[4])-(original[1]-original[4]))<1e-10);
  assert(floor[4]<-10);assert(Math.abs(ctx.Oe.r18FallYaw)>.1);
- assert(Math.abs(Math.hypot(floor[0]-ctx.P.x,floor[2]-ctx.P.z)-Math.cos(ctx.ve)*ctx.Vt)<1e-10);
+ // from the point it looks at (R38 lifted and moved the camera by the same amount): exactly 23 away, exactly 50 degrees
+ assert(Math.abs(Math.hypot(floor[0]-floor[3],floor[2]-floor[5])-Math.cos(ctx.ve)*ctx.Vt)<1e-10);
+ assert(Math.abs(Math.atan2(original[1]-original[4],original[2]-original[5])-ctx.ve)<1e-10);
  ctx.pe.elimVista={};invoke();assert.deepEqual(Array.from(ctx.pose),original);
  ctx.pe.elimVista=null;ctx.pe.cars[0]={rx:9,rz:26,rh:-12.966,r16Fall:{kind:'table',startA:0,p:1}};invoke();
  ctx.pe.cars[0]={rh:0};ctx.Re=.1;for(let i=0;i<20;i++)invoke();assert.deepEqual(Array.from(ctx.pose),original);

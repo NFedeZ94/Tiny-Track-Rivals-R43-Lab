@@ -474,7 +474,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
             .trim()
             .slice(0, 18) || 'Pilota';
     p.car =
-      r.event?.plan.forcedCar ?? (Number.isInteger(d.car) && d.car >= 0 && d.car < 20 ? d.car : 0);
+      r.event?.plan.forcedCar ?? ((0, serviceContext.carId)(d.car, r) !== null ? d.car : 0);
     p.ready = false;
     p.loaded = false;
     p.returned = false;
@@ -489,7 +489,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
     (0, serviceContext.send)(p, {
       type: 'joined',
       unlockedCars: p.identity?.unlockedCars || [],
-      ...(serviceContext.qaCarLoan(p.identity,r)?{qaLoanCars:serviceContext.ROSTER.map(car=>car.id)}:{}),
+      ...(serviceContext.qaCarLoan(p.identity,r)?{qaLoanCars:serviceContext.palco.privateCars?.()??serviceContext.ROSTER.map(car=>car.id)}:{}),
       code: r.code,
       slot,
       host: r.host === p,
@@ -630,7 +630,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
       (0, serviceContext.send)(old, {
         type: 'resumed',
         unlockedCars: old.identity?.unlockedCars || [],
-        ...(serviceContext.qaCarLoan(old.identity,r)?{qaLoanCars:serviceContext.ROSTER.map(car=>car.id)}:{}),
+        ...(serviceContext.qaCarLoan(old.identity,r)?{qaLoanCars:serviceContext.palco.privateCars?.()??serviceContext.ROSTER.map(car=>car.id)}:{}),
         code: r.code,
         slot: old.slot,
         host: r.host === old,

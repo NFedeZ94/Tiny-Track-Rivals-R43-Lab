@@ -144,7 +144,7 @@ const Net=window.TTROnlineNet;
 let onlineTimeline=Net.timeline(),onlineInputHistory=[],onlineResumeTimer=null,onlineResumeUntil=0,onlineLastReport=null;
 let onlineLastInputSignature='',onlineNetStats={},onlineLastMessage=0,onlineResumeMs=45000,onlineLastServerRelease=null;
 const ONLINE_TRACKS=Object.freeze(['colazione-turbo','box-di-biliardo','desk-drift','bagno-sprint','garage-grid']);
-function onlineCompatible(d){return d.features?.includes('registered_accounts_v1')&&d.gameplaySync==='R45-DRIVING-C6'&&d.gameplayRevision==='R45-DRIVING-C6'&&d.protocol==='ttr-r45-1'&&d.authority==='server'&&Array.isArray(d.roster)&&d.roster.length===profiles.length&&d.roster.every((p,i)=>p.id===profiles[i].id)&&ONLINE_TRACKS.every(t=>d.tracks?.includes(t));}
+function onlineCompatible(d){return d.features?.includes('registered_accounts_v1')&&d.gameplaySync==='R45-DRIVING-C6'&&d.gameplayRevision==='R45-DRIVING-C6'&&d.protocol==='ttr-r45-1'&&d.authority==='server'&&Array.isArray(d.roster)&&d.roster.length>=20&&d.roster.length<=profiles.length&&d.roster.every((p,i)=>p.id===profiles[i].id)&&ONLINE_TRACKS.every(t=>d.tracks?.includes(t));}
 let onlineItemSeq=0,onlineItemPending=null;
 function onlineResetSmooth(){onlineItemSeq=0;onlineItemPending=null;onlineLastInputSignature='';onlineTimeline=Net.timeline();onlineInputHistory=[];onlineNetStats={snapshots:0,lastArrival:0,arrivalGapMs:null,jitterMs:null,maxCorrection:0,corrections:[],remoteCorrections:[],visualOverlapFrames:0,maxVisualOverlap:0,contactEvents:0,lastContactSeq:0,serverContacts:null,audioContactCues:0,gaps:[],acks:[],rtts:[],pingSamples:[],pingTimeouts:0,disconnects:[],reconnects:0,teleports:0,inputs:0,server:null,firstTick:null,firstAt:null,lastTick:null,lastAck:null,staleFrames:0,predictionHeldFrames:0,events:[],eventCounts:{},eventDrops:0,eventAt:{},holds:{remote:false,local:false},visualRates:[],lastVisual:null};}
 onlineResetSmooth();
@@ -169,6 +169,8 @@ function onlinePingTick(now){
  onlineSend({type:'ping',seq,diagnostic:true});
 }
 const onlineCarNames=profiles.map(p=>p.name);
+// Private rooms: the server picks a different car for every slot without a driver. Elsewhere the old rule stays (slot number).
+const onlineCpuCars=d=>Array.isArray(d.cpuCars)&&d.cpuCars.length<=8&&d.cpuCars.every(c=>c===null||Number.isInteger(c)&&c>=0&&c<profiles.length)?d.cpuCars:null;
 let onlineRetryTimer=null,onlineDeadline=0,onlineAckTimer=null,onlineOutstanding=null;
 function onlineClearAttempt(){clearTimeout(onlineRetryTimer);clearTimeout(onlineAckTimer);onlineRetryTimer=onlineAckTimer=null;onlineOutstanding=null;onlineDeadline=0;}
 function onlineStatus(text){const el=$('onlineStatus');if(el)el.textContent=window.TTRI18N.ui(String(text));}
@@ -310,7 +312,7 @@ function onlineOnMessage(d){
   if(race?.mode==='online'){onlineSend({type:'loaded',track:race.trackId});return;}if(onlineSession.started&&!$('loadingTrack').hidden)return;
   if(!onlineEnvironmentSupported||d.engine!=='R16B.6-balance1-engine'||!ONLINE_TRACKS.includes(d.track)){onlineStatus('Versione motore server incompatibile.');onlineSend({type:'leave',ruleset:'R45-DRIVING-C6'});onlineCloseConnection();onlineRefreshRoom();return;}
   onlineSession.trackId=d.track;onlineSession.allLoaded=false;onlinePendingSnapshot=null;
-  onlineSession.started=true;onlineSession.members=Array(d.capacity).fill(null);
+  onlineSession.cpuCars=onlineCpuCars(d);onlineSession.started=true;onlineSession.members=Array(d.capacity).fill(null);
   for(const m of d.members)onlineSession.members[m.slot]=m;
   onlineSession.capacity=d.capacity;onlineSession.grid=onlineSession.members.slice();onlineSession.gridSlots=d.gridSlots;
   onlineLatest=null;onlineLastReport=null;onlineLastSnapshot=0;onlineLastSend=0;onlineInputSeq=0;onlineResetSmooth();onlinePingPending=null;onlineRttMs=null;onlineNextPing=0;
@@ -1517,7 +1519,7 @@ function initRaceR39Base(mode,scene=null,balanceV1=false){
  const opponents=mode==='online'?null:r28Opponents(careerV2?'career':mode,pr,num);
  if(mode!=='online'&&mode!=='trial')offlineGridCursor=(offlineGridCursor+Math.max(1,num-1))%profiles.length;
  const physicalGrid=onlineSession?.gridSlots;const slots=mode==='online'&&Array.isArray(physicalGrid)&&physicalGrid.length===num&&new Set(physicalGrid).size===num&&physicalGrid.every(x=>Number.isInteger(x)&&x>=0&&x<num)?physicalGrid:mode==='race'?window.TTRRaceGrid.startingSlots(num):Array.from({length:num},(_,i)=>i);
- for(let i=0;i<num;i++){const own=mode==='online'&&(onlineSession?.grid??onlineSession?.members)?.[i];const carIndex=own?own.car:mode==='online'?i%7:i===0?pr:opponents[i-1];race.cars.push(createCar(i,carIndex,mod(-(ELIM_START_OFFSET+Math.floor(slots[i]/2)*ELIM_ROW_SPACING)/TRACK_LENGTH,1),slots[i]));}
+ for(let i=0;i<num;i++){const own=mode==='online'&&(onlineSession?.grid??onlineSession?.members)?.[i];const carIndex=own?own.car:mode==='online'?onlineSession?.cpuCars?.[i]??i%7:i===0?pr:opponents[i-1];race.cars.push(createCar(i,carIndex,mod(-(ELIM_START_OFFSET+Math.floor(slots[i]/2)*ELIM_ROW_SPACING)/TRACK_LENGTH,1),slots[i]));}
  if(isGarden()&&mode!=='elimination'){const grid=DR.startGrid(num);race.cars.forEach(c=>{const q=grid[c.gridSlot];Object.assign(c,{...q,lastP:q.p,auditP:q.p,routeStableP:q.p,lastCheckpoint:q.p});});}
  if(race.balanceV1===true&&num>1&&mode!=='elimination'&&!race.r40Network)r10ApplyQuickGrid(eliminationChooseGrid(0,num,true));
  assignDuplicateAccents();if(race.regole3d)window.TTRRegole3D.tinte(race);
@@ -2430,7 +2432,7 @@ function TTRStartConfiguredRace(){const mode=activeConfigMode;const track=TTRCir
  try{localStorage.setItem('ttr_mode_config_v67',JSON.stringify(TTRModeConfigs));}catch(_){}
  TTRCloseRaceConfig(false);SND.unlock();openCircuitLoading(mode);}
 
-try{selectedCar=+localStorage.getItem('ttr_selected_car')||0;}catch(e){}selectedCar=clamp(selectedCar,0,profiles.length-1);
+try{selectedCar=+localStorage.getItem('ttr_selected_car')||0;}catch(e){}selectedCar=clamp(selectedCar,0,profiles.length-1);if(K.retiredCars.includes(profiles[selectedCar].id))selectedCar=0;
 const initialMenu=$('screen').innerHTML;
 function mainMenu(){window.TTRPalco3D?.cancelPrecache?.();if(pendingTrialProof||race?.proof?.ticket?.kind==="trial"){pendingTrialProof=null;window.TTRR45TrialProofs?.returned();}if(fix16LoanCar!==null){selectedCar=fix16LoanCar;fix16LoanCar=null;}r39Pending=null;if(r39PreviousCar!==null){selectedCar=r39PreviousCar;r39PreviousCar=null;}window.TTRR37Livery.clearRace();window.TTRR37Livery.releaseGarage();window.TTRR33Spectator?.hide();if(r36OriginalCar!==null){selectedCar=r36OriginalCar;r36OriginalCar=null;}r36Ghost=null;
  r28Cup=null;window.TTRR28UI.close();
@@ -2463,10 +2465,13 @@ function drawShowroom(canvas,index,view='menu'){
 // Gate showroom entry and selection on the real decoded atlas. Keep old preview until ready.
 let garageLoadToken=0,garageWarmToken=0,garagePendingPack=null;
 const garageLoadCopy={it:['PREPARAZIONE GARAGE…','PREPARAZIONE PACK','BASE','RIPROVA'],en:['PREPARING GARAGE…','PREPARING PACK','BASE','RETRY'],es:['PREPARANDO GARAJE…','PREPARANDO PACK','BASE','REINTENTAR'],de:['GARAGE WIRD VORBEREITET…','PACK WIRD GELADEN','BASIS','ERNEUT'],fr:['PRÉPARATION DU GARAGE…','PRÉPARATION DU PACK','BASE','RÉESSAYER'],pt:['PREPARANDO GARAGEM…','PREPARANDO PACK','BASE','TENTAR NOVAMENTE']};
-function garagePacks(){const groups=[['scatto','tuono','polvere','turbovan'],['aero','enduro','brezza','lampo'],['roccia','martello','behemoth','titan'],['hotflash','metrocab','interceptor','retrosprint'],['apex','tempesta','neon','volt']];const ordered=groups.flat().map(id=>profiles.findIndex(p=>p.id===id)).filter(i=>i>=0);for(let i=0;i<profiles.length;i++)if(!ordered.includes(i))ordered.push(i);return Array.from({length:Math.ceil(ordered.length/4)},(_,n)=>ordered.slice(n*4,n*4+4));}
-const garagePackTitles=Object.freeze(['FOUNDERS','SPEED LAB','IRON CREW','STREET LEGENDS','NO LIMITS']);
-const garagePackTabs=Object.freeze(['FOUNDERS','SPEED LAB','IRON CREW','LEGENDS','NO LIMITS']);
-const garagePackName=i=>garagePackTitles[i]||'PACK '+(i+1);
+// The garage approved for R39: twenty cars in the order they are earned. Aero R and Roccia SUV are not here any more, their numbers stay for old races.
+const TTR_GARAGE=Object.freeze([['scatto','tuono','polvere','turbovan'],['metrocab','titan','brezza','campanella'],['lampo','martello','retrosprint','interceptor'],['enduro','volt','hotflash','cava'],['tempesta','apex','behemoth','neon']].map(Object.freeze));
+const garageRows=TTR_GARAGE.map(row=>row.map(id=>profiles.findIndex(p=>p.id===id)));
+function garagePacks(){return garageRows;}
+const garagePackTitles=Object.freeze({it:['INIZIALI','ROOKIE','PRO','MASTER','SPECIALI'],en:['STARTERS','ROOKIE','PRO','MASTER','SPECIALS'],es:['INICIALES','ROOKIE','PRO','MASTER','ESPECIALES'],
+ de:['STARTER','ROOKIE','PRO','MASTER','SPEZIAL'],fr:['DÉPART','ROOKIE','PRO','MASTER','SPÉCIALES'],pt:['INICIAIS','ROOKIE','PRO','MASTER','ESPECIAIS']});
+const garagePackName=i=>(garagePackTitles[I18N.getLang?.()]||garagePackTitles.it)[i]||'PACK '+(i+1);
 // Five compact, monochrome SVG emblems. They follow the selected tab's text colour.
 const garagePackIcons=Object.freeze([
  '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.6"/><path d="M3.5 9h6m5 0h6M10.5 14.2 9 20m4.5-5.8L15 20"/>',
@@ -2475,7 +2480,7 @@ const garagePackIcons=Object.freeze([
  '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/>',
  '<path d="M13 3c1 5-4 5.5-4 9 0 1.8 1.3 2.5 2.3 2.8-.7-3 2-3.6 3.1-5.8 3.1 2.5 5 4.2 5 7a7.4 7.4 0 0 1-14.8 0C4.6 10.5 10.5 8 13 3Z"/>'
 ]);
-function decorateGaragePackButton(button,i){const ns='http://www.w3.org/2000/svg';const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','2');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');svg.innerHTML=garagePackIcons[i]||garagePackIcons[0];const label=document.createElement('span');label.textContent=garagePackTabs[i]||garagePackName(i);button.append(svg,label);}
+function decorateGaragePackButton(button,i){const ns='http://www.w3.org/2000/svg';const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','2');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');svg.innerHTML=garagePackIcons[i]||garagePackIcons[0];const label=document.createElement('span');label.textContent=garagePackName(i);button.append(svg,label);}
 
 function garagePackOf(index){return Math.max(0,garagePacks().findIndex(pack=>pack.includes(index)));}
 function garagePackIds(pack){return (garagePacks()[pack]||[]).map(i=>profiles[i].id);}
@@ -2549,7 +2554,7 @@ function warmGarageFromMenu(startup=false){
  return job.promise;
 }
 function showGarage(){const pending=loadGarageModel(selectedCar,true);window.TTRR37Livery.refresh().then(()=>{if(!$('garageScreen').hidden)window.TTRR37Livery.prepareGarage(profiles[garagePreview].id);}).catch(()=>{});return pending;}
-window.TTRVehicleDesignStats=Object.freeze({...{"scatto":[6,7,7,7,5,7],"tuono":[7,8,5,6,8,6],"polvere":[6,7,8,8,6,7],"lampo":[8,7,8,7,4,5],"aero":[9,8,7,8,4,5],"enduro":[8,7,9,9,3,6],"brezza":[7,8,10,8,2,5],"volt":[9,10,6,7,4,5],"roccia":[6,6,5,7,9,9],"martello":[6,7,5,6,10,7],"turbovan":[6,7,6,7,8,7],"titan":[5,6,6,9,9,8],"hotflash":[8,10,5,5,7,5],"metrocab":[6,7,7,7,6,7],"interceptor":[7,8,7,7,8,6],"retrosprint":[7,6,8,8,5,6],"apex":[10,9,10,9,2,3],"tempesta":[8,9,9,7,5,5],"neon":[10,10,4,5,3,3],"behemoth":[5,6,3,5,10,10]},...(window.TTR_R10_BALANCE===true?K.TTR_BALANCE_R10:{})});
+window.TTRVehicleDesignStats=Object.freeze({...{"scatto":[6,7,7,7,5,7],"tuono":[7,8,5,6,8,6],"polvere":[6,7,8,8,6,7],"lampo":[8,7,8,7,4,5],"aero":[9,8,7,8,4,5],"enduro":[8,7,9,9,3,6],"brezza":[7,8,10,8,2,5],"volt":[9,10,6,7,4,5],"roccia":[6,6,5,7,9,9],"martello":[6,7,5,6,10,7],"turbovan":[6,7,6,7,8,7],"titan":[5,6,6,9,9,8],"hotflash":[8,10,5,5,7,5],"metrocab":[6,7,7,7,6,7],"interceptor":[7,8,7,7,8,6],"retrosprint":[7,6,8,8,5,6],"apex":[10,9,10,9,2,3],"tempesta":[8,9,9,7,5,5],"neon":[10,10,4,5,3,3],"behemoth":[5,6,3,5,10,10],"campanella":[5,5,4,6,9,7],"cava":[4,5,3,6,10,9]},...(window.TTR_R10_BALANCE===true?K.TTR_BALANCE_R10:{})});
 function refreshGarage(){window.TTRR37Livery.prepareGarage(profiles[garagePreview].id);if(typeof window.TTRUpdateGarageCollectionCount==='function')window.TTRUpdateGarageCollectionCount();const p=profiles[garagePreview];$('garageName').textContent=p.name;
  $('garageDesc').textContent=t(p.id+'Desc');
  // Six historical design indicators recovered from original project conversations; no gameplay physics changed.
@@ -2560,7 +2565,7 @@ function refreshGarage(){window.TTRR37Livery.prepareGarage(profiles[garagePrevie
  $('garageBars').setAttribute('aria-label',garageDesignSource); $('garageBars').innerHTML=stats.map(([label,raw])=>{const value=Math.max(0,Math.min(10,Number(raw)||0));return `<div class="garage-stats"><span class="garage-stat-label">${label}</span><div class="rail" role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="10" aria-valuenow="${value}">${Array.from({length:10},(_,i)=>`<i class="${i<value?'filled':''}"></i>`).join('')}</div><b class="garage-stat-value">${value}/10</b></div>`}).join('');
  refreshGaragePacks();const list=$('garageChoices'),pack=garagePackOf(garagePreview),indices=garagePacks()[pack],listKey=indices.map(i=>profiles[i].id).join(',')+'|'+selectedCar;
  if(list.dataset.rosterKey!==listKey){list.dataset.rosterKey=listKey;
- $('garageChoices').innerHTML=indices.map(i=>{const q=profiles[i];return `<button class="car-choice ${i===garagePreview?'active':''}" data-car="${i}"><img class="car-choice-preview" data-image="${q.id}" alt="" aria-hidden="true"><span class="car-choice-info"><b>${String((window.TTRVehicleRoster||[]).find(v=>v.id===q.id)?.index??(i+1)).padStart(2,'0')} · ${q.name}</b><small>${q.id===profiles[selectedCar].id?t('selected'):['HOT HATCH','V8','BUGGY','SPORT','SUPERCAR · TEST','ENDURANCE · TEST','ROADSTER · TEST','ELETTRICA · TEST','HYPER EV · TEST','SUV · TEST','PICKUP · TEST','VAN · TEST','4X4 · TEST','HOT ROD · TEST','TAXI · TEST','POLIZIA · TEST','CLASSICA · TEST','MONOPOSTO · TEST','RALLY · TEST','MONSTER · TEST'][i]}</small></span></button>`;}).join('');
+ $('garageChoices').innerHTML=indices.map(i=>{const q=profiles[i];return `<button class="car-choice ${i===garagePreview?'active':''}" data-car="${i}"><img class="car-choice-preview" data-image="${q.id}" alt="" aria-hidden="true"><span class="car-choice-info"><b>${String((window.TTRVehicleRoster||[]).find(v=>v.id===q.id)?.index??(i+1)).padStart(2,'0')} · ${q.name}</b><small>${q.id===profiles[selectedCar].id?t('selected'):['HOT HATCH','V8','BUGGY','SPORT','SUPERCAR · TEST','ENDURANCE · TEST','ROADSTER · TEST','ELETTRICA · TEST','HYPER EV · TEST','SUV · TEST','PICKUP · TEST','VAN · TEST','4X4 · TEST','HOT ROD · TEST','TAXI · TEST','POLIZIA · TEST','CLASSICA · TEST','MONOPOSTO · TEST','RALLY · TEST','MONSTER · TEST','SCUOLABUS · TEST','DUMPER · TEST'][i]}</small></span></button>`;}).join('');
  document.querySelectorAll('.car-choice-preview').forEach(el=>{const car=el.dataset.image.replace('_showroom','');const pic=window.TTRAssets?.images[car+'_showroom']||window.TTRAssets?.images[car];const thumb=window.TTRVehicleThumbnail?.(car);if(thumb)el.src=thumb;else if(pic?.src)el.src=pic.src;});
  list.querySelectorAll('[data-car]').forEach(el=>el.onclick=()=>loadGarageModel(+el.dataset.car));
  }
