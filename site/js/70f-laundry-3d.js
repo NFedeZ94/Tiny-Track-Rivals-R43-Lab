@@ -165,7 +165,7 @@ function avanza(o, dt, R) {
   o.p = n.p;
   if (oltre > 0) rimbalzaSu(o, (m.x - o.x) / n.distance, (m.y - o.y) / n.distance, oltre);
 }
-const VOCE = { sapone: 'saponetta', rocca: 'rocca' }, passoDi = (race, R) => { const dt = clamp(race.time - (R.oraLeggere ?? race.time), 0, .05); R.oraLeggere = race.time; return dt; };
+const VOCE = { sapone: 'saponePanni', rocca: 'rocca' }, passoDi = (race, R) => { const dt = clamp(race.time - (R.oraLeggere ?? race.time), 0, .05); R.oraLeggere = race.time; return dt; };
 const vicino = (race, o, d = 700) => !!race.player && Math.hypot(race.player.x - o.x, race.player.y - o.y) < d;
 function muoveLeggere(race, R, SND) {
   const dt = passoDi(race, R);
@@ -304,7 +304,7 @@ function rumori(c, prima, race, SND) {
   if (n !== null && n !== c.onda3d && Math.abs(c.speed) > 14) SND.sfx('lamiera');
   c.onda3d = n;
   const su = bagnato(c.x, c.y, viaggio(race)) > .3 && Math.abs(c.speed) > 60;
-  if (su && !c.sapone3d && race.time - (c.sciacquo3d ?? -9) > 1.2) { c.sciacquo3d = race.time; SND.sfx('schiuma'); }
+  if (su && !c.sapone3d && race.time - (c.sciacquo3d ?? -9) > 1.2) { c.sciacquo3d = race.time; SND.sfx('schiumaPanni'); }
   c.sapone3d = su;
   const vicino = race.regole3d.aperto && Math.hypot(c.x - mx, c.y - my) < 560;
   if (vicino && race.time - (c.ronza3d ?? -9) > 2.4) { c.ronza3d = race.time; SND.sfx('ronza'); }

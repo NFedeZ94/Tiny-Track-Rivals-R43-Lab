@@ -37,7 +37,6 @@ const RICETTE = {
   scOfficina: {v:.88,colpi:[...tin(0,.8,.65),soffio(.08,.15,.65,160,2300,13,.65),campana(.12,102,.14,.65,.3),...tin(.45,.65,.55),campana(.58,88,.10,.9,.55)]},
   scGardenBridge: {v:.76,colpi:[...legnetto(0,.8,1),soffio(.03,.20,.63,250,2900,8,.7),...legnetto(.31,.6,3),...legnetto(.65,.9,2),campana(.65,100,.07,.8,.4)]},
   scGardenSaucer: {v:.78,colpi:[soffio(0,.20,.75,260,3800,12,.70),campana(.12,540,.07,.65,-.25),...tin(.47,.5,.75),campana(.53,155,.085,.8,.45)]},
-  scTerrace: {v:.77,colpi:[soffio(0,.19,.72,230,3000,11,.65),...legnetto(.15,.55,2),...tin(.34,.4,.7),campana(.59,105,.085,.87,.45),...legnetto(.61,.74,4)]},
   scLabRack: {v:.72,colpi:[...tin(0,.6,.9),campana(.09,930,.055,.52,.35),...tin(.26,.65,.72),campana(.48,510,.10,.63,.1),campana(.56,153,.06,.82,.4)]},
   scLabTray: {v:.76,colpi:[soffio(0,.16,.68,280,3200,12,.55),...tin(.15,.51,.76),...tin(.39,.66,.63),campana(.57,195,.09,.82,.5)]},
   // Cordoli: cereali che scricchiolano, fiches che ticchettano. Piano, perché tornano spesso.
@@ -196,7 +195,7 @@ const RICETTE = {
   // Le ruote sulla stoffa imbottita, contro la pila di asciugamani, sulla curva saponata.
   asse: { v: .5, colpi: [campana(0, 138, .028, .8, .4), soffio(0, .05, .5, 200, 1700), campana(.075, 122, .026, .6, .4), soffio(.075, .05, .4, 200, 1500)] },
   asciugamani: { v: .55, colpi: [campana(0, 104, .035, .8, .6), soffio(0, .07, .6, 140, 1300)] },
-  schiuma: { v: .4, colpi: [soffio(0, .2, .6, 900, 7000, 23, .3), soffio(.08, .3, .3, 1800, 8500, 11, .5), ...[.05, .14, .24].map((t, i) => scoppio(t, .4, .8 + i * .22)).flat()] },
+  schiumaPanni: { v: .4, colpi: [soffio(0, .2, .6, 900, 7000, 23, .3), soffio(.08, .3, .3, 1800, 8500, 11, .5), ...[.05, .14, .24].map((t, i) => scoppio(t, .4, .8 + i * .22)).flat()] },
   // La lamiera a onde dell'asse per lavare: un colpetto secco per volta. Il manico del rullo: su, e giù.
   lamiera: { v: .36, colpi: [campana(0, 640, .011, .7), campana(0, 1510, .007, .45), campana(0, 2870, .004, .25), soffio(0, .004, .5, 900, 6500)] },
   saltello: { v: .45, colpi: [campana(0, 286, .02, .7, .4), soffio(0, .008, .5, 300, 3000), campana(.26, 148, .032, .6, .5), soffio(.26, .02, .35, 200, 1800)] },
@@ -208,7 +207,7 @@ const RICETTE = {
   // Quello che c'è sulla strada: la suola di gomma, la rocca di cartone, il sapone bagnato, la carta adesiva che si stacca.
   ciabatta: { v: .6, colpi: [campana(0, 172, .034, .9, .6), soffio(0, .014, .7, 300, 2600)] },
   rocca: { v: .56, colpi: [campana(0, 436, .018, .8, .2), campana(0, 985, .011, .4), soffio(0, .006, .5, 700, 5000), campana(.05, 470, .012, .3)] },
-  saponetta: { v: .55, colpi: [campana(0, 148, .03, .8, .5), soffio(0, .035, .45, 600, 3800), ...scoppio(.05, .35, .7)] },
+  saponePanni: { v: .55, colpi: [campana(0, 148, .03, .8, .5), soffio(0, .035, .45, 600, 3800), ...scoppio(.05, .35, .7)] },
   rotolo: { v: .55, colpi: [campana(0, 204, .028, .8, .3), soffio(.02, .08, .5, 1800, 8500, 40, .7)] },
   // La pallina di gomma con le punte: contro un'auto, e quando rimbalza lì vicino.
   palla: { v: .66, colpi: [campana(0, 214, .06, 1, .9), campana(0, 436, .03, .4, .7), soffio(0, .01, .4, 300, 2600), campana(.18, 232, .04, .3, .7)] },
@@ -217,6 +216,28 @@ const RICETTE = {
   molletta: { v: .24, colpi: [campana(0, 1560, .008, .6), campana(0, 2950, .004, .3), soffio(0, .002, .45, 1500, 9000)] },
   mollette: { v: .44, colpi: [...legnetto(0, .8, 1), ...legnetto(.033, .5, 3), campana(.012, 3620, .035, .12)] },
   calzino: { v: .3, colpi: [soffio(0, .06, .6, 180, 1500), campana(0, 118, .022, .35, .4)] },
+  // La terrazza. La raffica: l'aria che sale, fischia fra le colonnine, fa correre la carta delle girandole e se ne va.
+  raffica: { v: .62, colpi: [soffio(0, 3.7, .75, 260, 1500, 3, 1.7, .9), soffio(.5, 2.8, .4, 1500, 5200, 7, 1.2, .8), soffio(.3, 3, .22, 3200, 9500, 29, 1.1, .6),
+    ...Array.from({ length: 34 }, (_, i) => campana(.55 + i * .078, 640 + 210 * Math.sin(i * .34), .075, .1 * Math.sin(Math.PI * (i + .5) / 34)))] },
+  // Il cappello: la falda che sbatte mentre vola; poi si infila sulla lanterna di latta, che dondola.
+  cappello: { v: .55, colpi: Array.from({ length: 9 }, (_, i) => [soffio(i * .15 + i * 3 % 4 * .012, .05, .7 - i * .05, 380, 3400), campana(i * .15, 132, .02, .35 - i * .03, .4)]).flat() },
+  lanterna: { v: .6, colpi: [soffio(0, .06, .6, 300, 3600), ...tin(.02, .55, .62), campana(.02, 1180, .09, .4), campana(.022, 2130, .06, .22), ...tin(.3, .26, .6), campana(.3, 1165, .07, .2), ...tin(.62, .12, .6)] },
+  paglia: { v: .5, colpi: [soffio(0, .05, .8, 900, 6200), soffio(.03, .06, .5, 500, 3200), campana(0, 150, .025, .5, .5)] },
+  // La doga: la rincorsa sul legno e il labbro che molla.
+  doga: { v: .7, colpi: [...legnetto(0, .8, 2), campana(0, 212, .05, .9, .35), campana(.07, 318, .06, .5, -.3), soffio(0, .03, .6, 300, 3200), ...legnetto(.05, .4, 4)] },
+  legno: { v: .6, colpi: [campana(0, 188, .034, .9, .4), campana(0, 402, .022, .4), soffio(0, .012, .6, 300, 3200)] },
+  // La pozza, il tubo di gomma sotto le ruote, la terra smossa, il coccio.
+  splash: { v: .55, colpi: [soffio(0, .12, .8, 700, 7600, 16, .4), soffio(.05, .22, .4, 1400, 6000, 11, .4), ...[.05, .12, .2, .29].map((t, i) => scoppio(t, .45 - i * .07, .7 + i * 5 % 4 * .12)).flat()] },
+  tubo: { v: .5, colpi: [campana(0, 126, .032, .9, .7), soffio(0, .012, .5, 240, 1900), campana(.062, 142, .028, .6, .6), soffio(.062, .01, .35, 240, 1900)] },
+  terriccio: { v: .34, colpi: [soffio(0, .05, .8, 260, 2600), soffio(.045, .04, .5, 500, 3800), ...[.01, .034, .06].map((t, i) => chicco(t, .3, .7 + i * .18)).flat()] },
+  coccio: { v: .6, colpi: [campana(0, 742, .045, .8, .05), campana(0, 1540, .026, .45), campana(0, 246, .03, .5, .4), soffio(0, .008, .6, 700, 6500)] },
+  // La tartaruga che si chiude nel guscio; un limone che parte.
+  guscio: { v: .58, colpi: [campana(0, 356, .026, .9, .3), campana(0, 812, .015, .45), soffio(0, .008, .5, 400, 4200), campana(.11, 262, .024, .4, .3), soffio(.09, .05, .3, 300, 2000)] },
+  limone: { v: .46, colpi: [campana(0, 196, .026, .9, .5), soffio(0, .01, .5, 300, 2600), campana(.1, 210, .018, .35, .4)] },
+  // I cordoli: una conchiglia di striscio, tre insieme di petto. I petali: quasi niente, un fruscio.
+  conchiglia: { v: .24, colpi: [campana(0, 2280, .008, .6), campana(0, 3710, .005, .35), soffio(0, .003, .5, 1800, 10000)] },
+  conchiglie: { v: .44, colpi: [0, .03, .058].flatMap((t, i) => [campana(t, 1920 + i * 330, .011, .75 - i * .16), campana(t, 3240 + i * 410, .006, .4 - i * .08), soffio(t, .004, .55, 1500, 9500)]) },
+  petali: { v: .26, colpi: [soffio(0, 1.1, .5, 1800, 7000, 13, .8, .5), soffio(.3, .9, .3, 900, 4200, 7, .7, .6)] },
 };
 // Un caso tutto suo: un suono non deve mai spostare i numeri casuali della gara.
 const dado = seme => () => { seme = (Math.imul(seme, 1664525) + 1013904223) >>> 0; return seme / 2147483648 - 1; };
@@ -273,7 +294,7 @@ window.TTRSuoni3D = Object.freeze({ nomi, ha: nome => Object.hasOwn(RICETTE, nom
 const openingCues = Object.freeze({
   'bagno-sprint':['scLavabo'], 'garage-grid':['scOfficina'],
   'giardino-mini-gp':['scGardenBridge','scGardenSaucer'],
-  'terrazza-veloce':['scTerrace'], 'lab-finale':['scLabRack','scLabTray'],
+  'lab-finale':['scLabRack','scLabTray'],
 });
 const heard = new WeakMap();
 function authored(r) {

@@ -80,5 +80,5 @@ test('without the 3D view the same race still shows frost, sauce, wet floor and 
   const calls=[],g=new Proxy({},{get:(_,k)=>(...a)=>{calls.push(k);},set:()=>true});const t=alone();M.circuito.disegna2D(g,t.r);assert.ok(calls.filter(k=>k==='stroke').length===2&&calls.includes('fill'));assert.equal(calls.filter(k=>k==='save').length,calls.filter(k=>k==='restore').length);
 });
 test('the other extra circuits keep their own rules; the market has left that group, in race and online',()=>{
-  const {page}=alone().g;assert.deepEqual([...page.TTRExtraPilot.ids],['terrazza-veloce','lab-finale']);assert.equal(page.TTRRegole3D.supportato('market-rush'),true);assert.ok(!require('./site/js/71-r18-extra-online-presentation.js').TRACKS.includes('market-rush'));
+  const {page}=alone().g;assert.deepEqual([...page.TTRExtraPilot.ids],['lab-finale']);assert.equal(page.TTRRegole3D.supportato('market-rush'),true);assert.ok(!require('./site/js/71-r18-extra-online-presentation.js').TRACKS.includes('market-rush'));
 });

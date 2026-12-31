@@ -34,7 +34,7 @@ for(const id of X.ids)for(const side of [-1,1]){
  });
 }
 test('nearby rigid prop suppresses curb hop so its collision remains active',()=>{
- const id='terrazza-veloce',o=X.curbs(id)[36];const free=run(id,o,1,65),near=run(id,o,1,65,{testObstacle:true});assert(free.hop>0);assert.equal(near.hop,0);assert(near.crossed);
+ const id='lab-finale',o=X.curbs(id)[36];const free=run(id,o,1,65),near=run(id,o,1,65,{testObstacle:true});assert(free.hop>0);assert.equal(near.hop,0);assert(near.crossed);
 });
 const r22Scene='palco-r22-low-curbs-v1';
 for(const id of X.ids)test(id+' explicit current authored Career/Trial scene, independent replay parity',()=>{

@@ -1,6 +1,6 @@
 {
-  "build": "c92d129b6639552871f9",
-  "bytes": 190619778,
+  "build": "1259439dbc26dd4ad32c",
+  "bytes": 172457872,
   "files": [
     {
       "path": "RELEASE_NOTES.txt",
@@ -1324,8 +1324,8 @@
     },
     {
       "path": "assets/palco3d/palco3d.js",
-      "size": 1165620,
-      "sha256": "87fd0d8dfbb9b4b2a11c6e4e261f148f8b090842f279d14c8c008dd97fae7198"
+      "size": 1129007,
+      "sha256": "ed7573a2af531b06ceb66006060753619b3086929e5f18d22b902bce7ef1b691"
     },
     {
       "path": "assets/palco3d/playroom.js",
@@ -1348,14 +1348,14 @@
       "sha256": "c288ae98c93fb6c289bd1bdbdc6757a2675f13a8f1981dec1bc780036200c0fe"
     },
     {
-      "path": "assets/palco3d/scenes/terrazza-veloce-night-r10.glb",
-      "size": 18262984,
-      "sha256": "afddf9efb4c3ccad25bb2c1e8037513a4a84bf001f16a3dad385fef17b725bce"
-    },
-    {
       "path": "assets/palco3d/sofa.js",
       "size": 92014,
       "sha256": "7bee62184aaa1b2da7e504c2652830194df67979eb2659cee6b4daa5ba3db4cf"
+    },
+    {
+      "path": "assets/palco3d/terrazza.js",
+      "size": 90965,
+      "sha256": "321e2ea2f2e9daa8ba9e571601f49f5dbc03362185af1c6ceb6090c0a1afb8df"
     },
     {
       "path": "assets/props-r10/atlas-camera-70.png",
@@ -3034,8 +3034,8 @@
     },
     {
       "path": "assets/track-previews-r25-proportions/terrazza-veloce.webp",
-      "size": 42572,
-      "sha256": "b6b6c91b24393b3478674bbca193e2af52b52c9be9038b4c12b05a72c06a534f"
+      "size": 36674,
+      "sha256": "01e20e3acc9f8067ea29a93801bc30491cc64a7e0d33416304546aba2c221a04"
     },
     {
       "path": "assets/vehicles-r15/aero-result-paints.webp",
@@ -4244,8 +4244,8 @@
     },
     {
       "path": "index.html",
-      "size": 45583,
-      "sha256": "a43d28de864cb7fdca41ebbcbe9dfddce4de6a403ccf7765a0faddab5e992343"
+      "size": 45821,
+      "sha256": "24bd287eebd719c6adfb6e9f6c501492ba6795d581bf35a993426d5528725587"
     },
     {
       "path": "js/01-core.js",
@@ -4279,8 +4279,8 @@
     },
     {
       "path": "js/06-game-legacy.js",
-      "size": 458741,
-      "sha256": "5a46c97561938752cba481953bb7f4695457e5504f8e10ae606c221324214cfa"
+      "size": 459876,
+      "sha256": "99af82b3b4f334e048ab2019299ba6f7d26d9bc69f21926a3542f5201510638e"
     },
     {
       "path": "js/06a-game-draw-utils.js",
@@ -4359,8 +4359,8 @@
     },
     {
       "path": "js/08-career-core.js",
-      "size": 20533,
-      "sha256": "d6e65decc7b616b089c803749ff6a03c3ee8513e15bb6dd68aa4c14ea814ef92"
+      "size": 20623,
+      "sha256": "5084b26ce9658367f6792e9d7a2879d0d9a89710bb095cada2b89e5e11eb0834"
     },
     {
       "path": "js/08a-race-progress-logic.js",
@@ -4409,8 +4409,8 @@
     },
     {
       "path": "js/10b-mode-trial.js",
-      "size": 14675,
-      "sha256": "1d40eddff6fb8cc69d4376d609feeff81f961a4505747c6bc78c3473dc2e1958"
+      "size": 14693,
+      "sha256": "d07f4e78e51d1c5d7a88d673f6a48cd8b7b2eb3d04c59f3a30e19960d099f6ff"
     },
     {
       "path": "js/10c-mode-elimination.js",
@@ -4794,8 +4794,8 @@
     },
     {
       "path": "js/62-r44-online-shell.js",
-      "size": 4857,
-      "sha256": "376e6aa0051044d95de71383ed94e160f507ad2501319b667dfb450b7095d067"
+      "size": 4867,
+      "sha256": "73e2e1cb288d6c30df4b652979367e1ed60b02fe2c4e72190c36703badc3b524"
     },
     {
       "path": "js/63-r44-pilot.js",
@@ -4804,8 +4804,8 @@
     },
     {
       "path": "js/70-regole-3d.js",
-      "size": 37944,
-      "sha256": "5ef4e4353f7759717ffc8c8311ce0ca8cdea5e9ec2346bb7688cf27d98e11a47"
+      "size": 38049,
+      "sha256": "f8c7ea40e0b858ad4433185ebf090f9e7087a00702e062b7f9e2362fbca95196"
     },
     {
       "path": "js/70a-cordoli-bagno.js",
@@ -4848,9 +4848,19 @@
       "sha256": "20d4c61312569ffffeb8d8d4f9064ce7f170aae163a8e2da8d6de7af2f3d4e2c"
     },
     {
+      "path": "js/70a-cordoli-terrazza.js",
+      "size": 6813,
+      "sha256": "b43a680e488ed8cc7c43d23094e6cdab22fa8794a777acf6cfcbb5d38040a820"
+    },
+    {
       "path": "js/70b-suoni-3d.js",
-      "size": 28450,
-      "sha256": "714510877706971a45ad6e53ab06169cd5e02a22154f34fd39a61c4542a93ec3"
+      "size": 31373,
+      "sha256": "16359c5af4748ba0b5f556f215e51f1a12ddac7fcf225acdd8f6a614d5e51caf"
+    },
+    {
+      "path": "js/70c-attrezzi-gara-3d.js",
+      "size": 17997,
+      "sha256": "b453d70169a95912b22f0cfc548f642d4ccb9a69065b77f158f0a9c14db12230"
     },
     {
       "path": "js/70c-scrivania-3d.js",
@@ -4859,13 +4869,13 @@
     },
     {
       "path": "js/70d-traiettorie.js",
-      "size": 29699,
-      "sha256": "699a2a614285d7575d6417f2e389b2a6caf3c2a71f04c171b0a3f2b356c31fe2"
+      "size": 34114,
+      "sha256": "d5be266771f9bce5f4985ca786080dd5eacf436c181f35b561abb18b3dddd43d"
     },
     {
       "path": "js/70e-pilota-3d.js",
-      "size": 28327,
-      "sha256": "3e3aaf62865983ac0ad1c92fd9b67be70d627a749e55c97fae82529b86f828bf"
+      "size": 28375,
+      "sha256": "8ad0643a8001342ef39aeebdad66f41c0e7f14ca130b28c6ca977e0e02cf6a86"
     },
     {
       "path": "js/70f-bagno-3d.js",
@@ -4879,8 +4889,8 @@
     },
     {
       "path": "js/70f-laundry-3d.js",
-      "size": 34709,
-      "sha256": "447c7b465e92a63ca91cb7c26268fb908ce90018d36e69d8f5968ab80397e2f9"
+      "size": 34716,
+      "sha256": "fe85422ab2ea86bf4e2ccd2ed88a280a796ebb41a144854a12919ee8219de4f9"
     },
     {
       "path": "js/70f-market-3d.js",
@@ -4898,14 +4908,19 @@
       "sha256": "3d12a46569253766e5ec5337953afc7df9b3997a56eef3179126671f2eeaf954"
     },
     {
+      "path": "js/70f-terrazza-3d.js",
+      "size": 18786,
+      "sha256": "c3ec47ce3b367af5e3b18b2c10ddf78279814ca2ec93423de4012f5e6ef56d0f"
+    },
+    {
       "path": "js/70g-giardino-pilot.js",
       "size": 8691,
       "sha256": "a4c809ced9f30ee25cf7c5cdbc759180a13d5ab1b5d01fc2a537fa53b8612b88"
     },
     {
       "path": "js/70h-extra-pilot.js",
-      "size": 9440,
-      "sha256": "ee8999ee27ff284ae971c45cbe640bc526a65f452e752fcedaf655626d0befe7"
+      "size": 9416,
+      "sha256": "ed5f5563d26c8a00fb37b79abc5c5ba1e4cd3bb5eb8ff88e2b702a154bcc71a2"
     },
     {
       "path": "js/box-b1.js",
@@ -4919,8 +4934,8 @@
     },
     {
       "path": "js/r24-track-stills.js",
-      "size": 2033,
-      "sha256": "7031ecde6481f7aadf9a13c1fd8110978f59ed28d61c916b3505d81a5d7b1d8a"
+      "size": 2077,
+      "sha256": "bf371d2cd465dfd021986b50335d92ccb24dc120ddb95aa8e99040ca121a99a0"
     },
     {
       "path": "js/r25-beta-badge.js",
@@ -4939,8 +4954,8 @@
     },
     {
       "path": "js/r45-career-proof-client.js",
-      "size": 9389,
-      "sha256": "fad665ff9bf4b824ce3d1dd136bfd2c1c590b0771f54bdc18396db8383120ac7"
+      "size": 9408,
+      "sha256": "21670d27e34f828870a0d0dae6d1f3f090d8b2754ab36263416245196324a742"
     },
     {
       "path": "js/r45-career-proof-seed.js",

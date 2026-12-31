@@ -77,7 +77,7 @@
  }
 
  const garage=()=>[...STARTERS,...C.earned(certified)];
- const proofGarage=x=>[C.R39_CAREER_SCENE,C.R40_CAREER_SCENE,C.R41_CAREER_SCENE,C.R42_CAREER_SCENE,C.R43_CAREER_SCENE,C.R44_CAREER_SCENE].includes(x.scene)?window.TTR_R39_ROSTER===true?garage():[]:[...STARTERS,...C.legacyProofEarned(certified)];
+ const proofGarage=x=>[C.R39_CAREER_SCENE,C.R40_CAREER_SCENE,C.R41_CAREER_SCENE,C.R42_CAREER_SCENE,C.R43_CAREER_SCENE,C.R44_CAREER_SCENE,C.R45_CAREER_SCENE].includes(x.scene)?window.TTR_R39_ROSTER===true?garage():[]:[...STARTERS,...C.legacyProofEarned(certified)];
  // What the server would refuse for now stays here, without asking: earlier medals first, and only cars already valid online.
  function ready(x){const e=C.event(certified,x.index,x.boss);return !!e&&(e.forcedCar?x.car===e.forcedCar:proofGarage(x).includes(x.car));}
  const next=tried=>kept.filter(x=>x.state==='pending'&&!tried.has(x)&&mine(x)&&ready(x))

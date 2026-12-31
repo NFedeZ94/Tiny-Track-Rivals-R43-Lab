@@ -11,7 +11,7 @@ A(src.includes(anchor));const code=src.replace(anchor,`window.r24CurbProof=(trac
  const meshes=S.children.filter(x=>x.name==='R24 fixed low theme curbs');
  return {sameAnchors:before===JSON.stringify(native),count:native.length,sourceTri,triangles:art.triangles,raised:art.raisedCount,rows:art.rows,meshCount:meshes.length,gaps:window.TTRExtraPilot.spacingRemoved(track),optionalMeshes:S.children.filter(x=>x.name==='R24 optional straight kerbs').length,stats:hgStats[track]};
  };${anchor}`);new vm.Script(code).runInContext(pg,{timeout:30000});
-const tracks={'terrazza-veloce':'terrazza-veloce-night-r10.glb','lab-finale':'lab-finale-night-r5-curb-r10.glb'};
+const tracks={'lab-finale':'lab-finale-night-r5-curb-r10.glb'};
 for(const [id,file] of Object.entries(tracks))test(id+' preserves original fixed anchors and uses raised physical-looking sparse theme modules in one render batch',()=>{
  const buf=fs.readFileSync('site/assets/palco3d/scenes/'+file),p=pg.r24CurbProof(id,buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength));
  A(p.sameAnchors);

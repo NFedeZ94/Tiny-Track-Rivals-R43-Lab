@@ -36,7 +36,7 @@ function localRace({track='bagno-sprint',mode='race',n=8,diff=1.13,car=0,seed=1}
   const g=page.__race,race=g.make(track,mode,{n,diff},car);if(!race)throw Error('no race');race.cameraIntro=0;race.intro3d=0;
   // whoever plays is driven here: like the CPU, or as `steer` says
   const drive=(c=race.player,ahead=80)=>{const u=page.TTRPilota3D.guida(c,race,{steer:0,gas:true});if(u)return {steer:u.steer,gas:u.gas,brake:!!u.pedal};
-    const D={'market-rush':page.TTRMarketTrack,'sofa-loop':page.TTRSofaTrack,'playroom-panic':page.TTRSeason.get('playroom-panic')?.track,'laundry-slide':page.TTRSeason.get('laundry-slide')?.track}[track]||page.TTRBathTrack,p=c.routeStableP??c.p,m=c.onBridge?D.shortcutPoint(Math.min(1,D.shortcutNearest(c).t+.09)):D.point((p+ahead/D.length)%1),e=Math.atan2(m.y-c.y,m.x-c.x)-c.a;
+    const D={'market-rush':page.TTRMarketTrack,'sofa-loop':page.TTRSofaTrack,'playroom-panic':page.TTRSeason.get('playroom-panic')?.track,'laundry-slide':page.TTRSeason.get('laundry-slide')?.track,'terrazza-veloce':page.TTRSeason.get('terrazza-veloce')?.track}[track]||page.TTRBathTrack,p=c.routeStableP??c.p,m=c.onBridge?D.shortcutPoint(Math.min(1,D.shortcutNearest(c).t+.09)):D.point((p+ahead/D.length)%1),e=Math.atan2(m.y-c.y,m.x-c.x)-c.a;
     return {steer:Math.max(-1,Math.min(1,Math.atan2(Math.sin(e),Math.cos(e))*2.6)),gas:true,brake:false};};
   let seen=null; // what the phone shows in Elimination
   return {page,race,props:g.props,drive,step(k=1,input=null){for(let i=0;i<k&&!race.finished;i++){race.r39={input:input||drive()};g.update(1/60,false);if(race.mode==='elimination')seen=g.followElimination();}return race;},view:()=>seen};

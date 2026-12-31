@@ -18,7 +18,7 @@ async function run(enabled){
  await new Promise(r=>svc.server.listen(0,'127.0.0.1',r));
  const url='ws://127.0.0.1:'+svc.server.address().port+'/ws-r16';
  async function connect(revised){const p=peer(url);peers.push(p);const h=await p.wait('hello');assert.equal(h.features.includes(cap),enabled);assert.equal(h.roster.length,20);
- p.send({type:'snapshot_mode',mode:'binary-v2',...flags,...(revised?{privateSceneRevision:'r44-polish-v1',sharedOverview:1}:{})});return [p,h];}
+ p.send({type:'snapshot_mode',mode:'binary-v2',...flags,...(revised?{privateSceneRevision:'r45-terrazza-v1',sharedOverview:1}:{})});return [p,h];}
  const [a,h]=await connect(true),[b]=await connect(true),[legacy]=await connect(false);
  const create={type:'create',car:19,capacity:4,track};
  a.send(create);assert.match((await a.wait('error')).message,/Account/);

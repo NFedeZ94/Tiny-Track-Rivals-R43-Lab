@@ -218,9 +218,9 @@ function controvento(v, mira, L) {
   return clamp(angleDiff(punta, v.a) * L.sterzo + (v.speed > 35 ? angleDiff(mira, va) * L.scivola : 0), -1, 1);
 }
 // Quanto soffia sull'auto, o niente.
-const aria = (deriva, x, y, t) => { const w = deriva?.(x, y, t); return w && (w[0] || w[1]) ? w : null; };
+const aria = (deriva, x, y, t, race) => { const w = deriva?.(x, y, t, race); return w && (w[0] || w[1]) ? w : null; };
 /* Prova la strada a mente: dov'è l'auto fra poco se fa così? Restituisce di quanto esce dal corridoio e fra quanto tempo. */
-function immagina(S, c, st, L, comando, turboSpinta) {
+function immagina(S, c, st, L, comando, turboSpinta, race) {
   const pr = c.profile, presa = pr.gripFactor || 1, v = { x: c.x, y: c.y, a: c.a, speed: c.speed, sx: c.skidVX || 0, sy: c.skidVY || 0 };
   const [da, a] = S.argini;
   let i = st.i, dev = st.dev, peggio = 0, quando = 9;
@@ -233,7 +233,7 @@ function immagina(S, c, st, L, comando, turboSpinta) {
     const esce = Math.max(l - a[i], da[i] - l) - prima - L.margine - (st.fretta ? S.orlo : 0);
     if (esce > peggio) { peggio = esce; if (quando === 9) quando = k * DT; }
     dev += clamp(st.meta - dev, -4.7, 4.7);
-    if (st.deriva) v.aria = aria(st.deriva, v.x, v.y, st.ora + k * DT);
+    if (st.deriva) v.aria = aria(st.deriva, v.x, v.y, st.ora + k * DT, race);
     const st1 = sterza(S, v, i + u, dev, L, st.fretta && k < 12), spinta = c.boost > k * DT, prima1 = v.a;
     v.speed = K.stepDriveSpeed(v.speed, k * DT < comando.per && !comando.gas ? comando : { gas: v.speed < st.cima || spinta }, DT, pr, spinta, turboSpinta);
     v.a += st1 * pr.turn * (.24 + clamp(Math.abs(v.speed) / 160, 0, 1) * .76) * tiene * DT;
@@ -360,17 +360,17 @@ function guida(c, race, ctl) {
   if (race.time >= st.pensa || nuova > st.macchie) { st.pensa = race.time + .14; sceglie(S, c, race, st); }
   st.macchie = nuova;
   st.dev += clamp(st.meta - st.dev, st.fretta ? -99 : -140 * dt, st.fretta ? 99 : 140 * dt);
-  const sterzo = sterza(S, { x: c.x, y: c.y, a: c.a, speed: c.speed, sx: c.skidVX || 0, sy: c.skidVY || 0, aria: aria(st.deriva, c.x, c.y, race.time) }, st.f,
+  const sterzo = sterza(S, { x: c.x, y: c.y, a: c.a, speed: c.speed, sx: c.skidVX || 0, sy: c.skidVY || 0, aria: aria(st.deriva, c.x, c.y, race.time, race) }, st.f,
     st.dev, L, st.fretta);
   if (race.time >= st.guarda) {
     st.guarda = race.time + .045;
     st.cmd = GAS;
     if (c.speed > 90) {
-      const a = immagina(S, c, st, L, GAS, race.turboSpintaV1===true);
+      const a = immagina(S, c, st, L, GAS, race.turboSpintaV1===true, race);
       if (a.peggio > 0) {
-        const b = immagina(S, c, st, L, ALZA, race.turboSpintaV1===true);
+        const b = immagina(S, c, st, L, ALZA, race.turboSpintaV1===true, race);
         st.cmd = b.peggio <= 0 || a.quando > .55 && b.peggio < a.peggio * .6 ? ALZA : FRENA;
-        if (st.cmd === FRENA && immagina(S, c, st, L, FRENA, race.turboSpintaV1===true).peggio > a.peggio - 1) st.cmd = ALZA; // frenare non serve: tanto vale tenere il volante
+        if (st.cmd === FRENA && immagina(S, c, st, L, FRENA, race.turboSpintaV1===true, race).peggio > a.peggio - 1) st.cmd = ALZA; // frenare non serve: tanto vale tenere il volante
       }
     }
   }
