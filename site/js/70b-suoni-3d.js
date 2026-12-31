@@ -257,6 +257,15 @@ const RICETTE = {
   tappino: { v: .24, colpi: [campana(0, 1720, .007, .6), campana(0, 3080, .004, .3), soffio(0, .003, .5, 1400, 9000)] },
   tappini: { v: .44, colpi: [0, .032, .06].flatMap((t, i) => [campana(t, 1540 + i * 190, .01, .75 - i * .16), campana(t, 2860 + i * 260, .006, .4 - i * .08), soffio(t, .004, .55, 1200, 8800)]) },
   elefante: { v: .34, colpi: [soffio(0, 1.5, .55, 350, 3000, 17, 1, .3), ...Array.from({ length: 18 }, (_, i) => scoppio(.06 + i * .078 + i * 7 % 5 * .011, .3, .5 + i * 5 % 7 * .1)).flat()] },
+  // Il bagno a due piani. Lo spazzolino elettrico: scatta il tasto, poi ronza per sei secondi. Il getto della vasca: gorgoglia, poi l'acqua spinge. Un listello di
+  // bambù sotto le ruote. Gli urti: il tubetto pieno, la scatoletta di latta, il flacone, la plastica dura.
+  elettrico: { v: .42, colpi: [campana(0, 1900, .006, .5), soffio(.05, 9, .6, 170, 780, 118, 6.1, .3), soffio(.05, 9, .32, 900, 3900, 118, 6.1, .3), soffio(1, 9, .22, 2200, 7600, 59, 5.2, .5), campana(6.2, 1650, .007, .35)] },
+  getto: { v: .4, colpi: [soffio(0, 9, .3, 260, 1900, 21, .95, .7), soffio(.85, 9, .85, 420, 5400, 12, 2.45, .22), ...Array.from({ length: 15 }, (_, i) => scoppio(.06 + i * .19 + i * 7 % 5 * .02, .3, .5 + i * 5 % 6 * .12)).flat()] },
+  bambu: { v: .26, colpi: [campana(0, 610, .016, .7, .12), campana(0, 1430, .008, .35), soffio(0, .003, .45, 900, 6500)] },
+  tubetto: { v: .56, colpi: [campana(0, 152, .038, .95, .5), campana(0, 340, .02, .4, .3), soffio(0, .012, .7, 200, 1900), campana(.06, 208, .02, .35, .3)] },
+  latta: { v: .5, colpi: barattolino(0, 1, 1.3) },
+  flacone: { v: .58, colpi: [campana(0, 126, .052, 1, .5), campana(0, 258, .03, .45, .3), soffio(0, .016, .65, 180, 1500), campana(.1, 138, .03, .35, .3)] },
+  plastica: { v: .5, colpi: [campana(0, 900, .013, .7), campana(0, 1810, .008, .35), soffio(0, .004, .6, 900, 7200), campana(.06, 940, .01, .35)] },
 };
 // Un caso tutto suo: un suono non deve mai spostare i numeri casuali della gara.
 const dado = seme => () => { seme = (Math.imul(seme, 1664525) + 1013904223) >>> 0; return seme / 2147483648 - 1; };

@@ -1,11 +1,11 @@
 'use strict';
-// Tools for the tests of the 3D bathroom (verify-bagno-r29-*.cjs); `localRace` and `built` also serve the supermarket (market-r33.cjs). Nothing here is shipped.
+// Tools for the tests of the 3D bathroom (verify-bagno-r51-*.cjs); `localRace` and `built` also serve the supermarket (market-r33.cjs). Nothing here is shipped.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const ROOT=path.join(__dirname,'..'),SITE=path.join(ROOT,'site'),read=f=>fs.readFileSync(path.join(SITE,f),'utf8');
 // The rules alone, in an empty window: tracks, kerbs, sounds, circuits. No engine, no page.
 const RULES=['js/steady-math.js','js/01-core.js','js/15-box-biliardo-track.js','js/16-desk-drift-track.js','js/16b-desk-drift-rules.js','js/17-bagno-sprint-track.js','js/17b-bagno-sprint-rules.js',
   'js/16c-desk-drift-s31.js','js/17c-bagno-sprint-g41.js','js/70a-cordoli-colazione.js','js/70a-cordoli-biliardo.js','js/70a-cordoli-scrivania.js','js/70a-cordoli-bagno.js','js/70b-suoni-3d.js',
-  'js/70c-scrivania-3d.js','js/70f-bagno-3d.js','js/70-regole-3d.js','js/70d-traiettorie.js','js/70e-pilota-3d.js'];
+  'js/70c-scrivania-3d.js','js/70c-attrezzi-gara-3d.js','js/70f-bagno-3d.js','js/70-regole-3d.js','js/70d-traiettorie.js','js/70e-pilota-3d.js'];
 function world(){
   const w=vm.createContext({console,TTRBathVisuals:{drawn:0,render(){this.drawn++;},drawBottle:()=>'first map'},
     TTREnvironmentEvents:{branchHazard:()=>false,bridgeWaterLevel:()=>0},TTRRaceDrivers:{avoidOil:(c,r,s,target)=>({target,slow:false})}});
@@ -46,15 +46,17 @@ function kerbFile(w=world()){
   const {pista:B,cordoli}=scene(w).B,px=v=>Math.round(v*45),n2=v=>Math.round(v*100),round=l=>l.map(o=>[px(o.x),px(o.z),px(o.r)]);
   const lines=l=>{const o=[];let r='';for(const q of l){const s=`[${q.join(',')}],`;if((r+s).length>150){o.push(r);r='';}r+=s;}o.push(r.replace(/,$/,''));return o.join('\n  ');};
   const pezzi=cordoli.posaCordoli().pezzi,porta=pezzi.flatMap((o,i)=>o.porta?[i]:[]);
-  const more={pila:`[${px(B.VASO.x)},${px(B.VASO.z)},${px(B.VASO.r)}]`,resta:`[${px(B.CORICATO.x)},${px(B.CORICATO.z)},${px(B.CORICATO.r)}]`,
-    piano:`[${[B.PIANO.x0,B.PIANO.z0,B.PIANO.x1,B.PIANO.z1].map(px).join(',')}]`,acqua:`[${[B.ACQUA.x,B.ACQUA.z,B.ACQUA.r].map(px).join(',')}]`,
-    schiuma:`[${[B.CAPI[0],...B.RIVE,B.CAPI[1]].map(v=>+v.toFixed(3)).join(',')}]`,guide:B.SPAZZOLA.stretta,
-    spazzolino:`[\n  ${lines(Array.from({length:53},(_,i)=>{const u=i<23?B.lerp(B.SPAZZOLA.entra,.14,i/22):i<35?B.lerp(.14,.86,(i-22)/12):B.lerp(.86,1,(i-34)/18);
-      return [+(u*1000).toFixed(1),+(B.mezzaSpazzola(u)*45).toFixed(1),+(B.altaSpazzola(u)*45).toFixed(1)];}))}]`};
+  const c=l=>'['+l.map(px).join(',')+']',strip=q=>`{ da: ${px(q.da)}, a: ${px(q.a)}, alto: ${c(q.alto)}, mezza: ${px(q.mezza)}, x: ${c(q.x)}${q.passo?`, passo: ${+(q.passo*45).toFixed(1)}`:''} }`;
+  const more={strada:`[\n  ${lines(B.STRADA.map(o=>[px(o.x),px(o.z),px(o.r),o.lato,`'${o.suono}'`]))}]`,pila:c([B.VASO.x,B.VASO.z,B.VASO.r]),resta:c([B.CORICATO.x,B.CORICATO.z,B.CORICATO.r]),
+    piano:c([B.PIANO.x0,B.PIANO.z0,B.PIANO.x1,B.PIANO.z1]),filo:px(B.FILO),vasca:c([B.VA.x,B.VA.z,B.VA.mx,B.VA.mz,B.VA.r]),catino:c([B.CATINO.x,B.CATINO.z,B.PANCIA.rx,B.PANCIA.rz]),
+    passaggi:`{\n    telo: ${strip(B.PASSAGGI.telo)},\n    pedana: ${strip(B.PASSAGGI.pedana)} }`,acqua:c([B.ACQUA.x,B.ACQUA.z,B.ACQUA.rx,B.ACQUA.rz]),
+    schiuma:`[${[B.CAPI[0],...B.RIVE,B.CAPI[1]].map(v=>+v.toFixed(3)).join(',')}]`};
   return `/* Le misure del Bagno in 3D per la regola di gara, in pixel. Le scrive la scena (assets/palco3d/bagno.js): non modificare a mano, ma con
  * \`node test-fixtures/bagno-r29.cjs --write\`. Pezzi di cordolo [x, y, normale*100], quali di loro spariscono quando si apre la scorciatoia, che cosa la
- * tiene chiusa [x, y, raggio], oggetti solidi [x, y, raggio] e le misure che servono solo qui. \`verify-bagno-r29-scene.cjs\` controlla che le due copie siano
- * uguali. */
+ * tiene chiusa e gli oggetti fuori strada [x, y, raggio], quelli in mezzo alla strada [x, y, raggio, da che lato si passa: 1 a destra, che rumore fanno]; il
+ * ripiano [x0, y0, x1, y1] e il filo dove comincia il bordo della vasca; la vasca, un rettangolo tondo [centro, mezze misure, raggio degli angoli]; la pancia
+ * del catino e l'acqua [centro, raggi]; i due passaggi fra i piani, dove sono alti e dove sta il loro mezzo a passi uguali; i capi e le rive della schiuma.
+ * \`verify-bagno-r51-scene.cjs\` controlla che le due copie siano uguali. */
 (window.TTRCordoli3D ??= {})['bagno-sprint'] = {
   pezzi: [
   ${lines(pezzi.map(o=>[px(o.x),px(o.z),n2(o.nx),n2(o.nz)]))}],

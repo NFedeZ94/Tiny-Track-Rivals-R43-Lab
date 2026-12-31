@@ -3,7 +3,7 @@
  if(window.TTR_PAGELESS||!document.currentScript?.src)return;
  const base=new URL('../assets/track-previews-r25-proportions/',document.currentScript.src);
  const ids=new Set(['colazione-turbo','box-di-biliardo','desk-drift','bagno-sprint','garage-grid','giardino-mini-gp','market-rush','sofa-loop','playroom-panic','laundry-slide','terrazza-veloce','lab-finale']);
- const redone={'bagno-sprint':'r30-bagno-preview-v3','market-rush':'r38-market-preview-v2','sofa-loop':'r38-sofa-preview-v2','playroom-panic':'r42-playroom-preview-v1','laundry-slide':'r47-laundry-turbovan-v1','terrazza-veloce':'r47-terrazza-front-v1','lab-finale':'r47-laboratorio-front-v1'}; // a redrawn picture needs a new address
+ const redone={'bagno-sprint':'r51-bagno-preview-v1','market-rush':'r38-market-preview-v2','sofa-loop':'r38-sofa-preview-v2','playroom-panic':'r42-playroom-preview-v1','laundry-slide':'r47-laundry-turbovan-v1','terrazza-veloce':'r47-terrazza-front-v1','lab-finale':'r47-laboratorio-front-v1'}; // a redrawn picture needs a new address
  const cache=new Map(),paintToken=new WeakMap();
  function load(id){
   if(cache.has(id))return cache.get(id);

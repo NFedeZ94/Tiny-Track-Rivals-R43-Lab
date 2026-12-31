@@ -1,6 +1,6 @@
 {
-  "build": "2daf071ec19c3ad9598f",
-  "bytes": 162376103,
+  "build": "6caa918a399c919d4b57",
+  "bytes": 162366026,
   "files": [
     {
       "path": "RELEASE_NOTES.txt",
@@ -1309,8 +1309,8 @@
     },
     {
       "path": "assets/palco3d/bagno.js",
-      "size": 127945,
-      "sha256": "5fbffd45e788ca37751f5b40437a586b551e68c33aac55b341386f98905858ed"
+      "size": 140573,
+      "sha256": "571495b6bad55421821df1020a5d2d556ab9c23e8f97a0448b216fc6a163a812"
     },
     {
       "path": "assets/palco3d/laboratorio.js",
@@ -2979,8 +2979,8 @@
     },
     {
       "path": "assets/track-previews-r25-proportions/bagno-sprint.webp",
-      "size": 34956,
-      "sha256": "abd7b3d662bd7dc6d84ad13ba42fb36a3d2dd5cc2a72ae3d209df6e732f3f8e9"
+      "size": 36430,
+      "sha256": "f74effcda3821ecf1cac4f99a9f759ae90965fba63019612e709937c45deef63"
     },
     {
       "path": "assets/track-previews-r25-proportions/box-di-biliardo.webp",
@@ -4264,8 +4264,8 @@
     },
     {
       "path": "index.html",
-      "size": 46024,
-      "sha256": "fdf1325b4abd65f865c84c7a36dc2dbcdf12e703cc24b82c511960b8b80946a9"
+      "size": 45981,
+      "sha256": "9be0e5eeb0ff1ef519e9347a4ac36aff90a8c72e6e0ef8cb674c5b25096be6f4"
     },
     {
       "path": "js/01-core.js",
@@ -4274,8 +4274,8 @@
     },
     {
       "path": "js/02-i18n.js",
-      "size": 136538,
-      "sha256": "2fbe4b012850334ce6c1eb0390a4a647bd47d54549b69dfcbee99233acf89810"
+      "size": 137150,
+      "sha256": "e268b4b599125cfa9250b72d87db2a5b4eb5d779ac6e4ea819564d955e306613"
     },
     {
       "path": "js/03-vehicle-art.js",
@@ -4299,8 +4299,8 @@
     },
     {
       "path": "js/06-game-legacy.js",
-      "size": 461595,
-      "sha256": "f7a6864d7a44fbbd5eba875c5d1e2348266410911321f8cbf5d673a79b9c0831"
+      "size": 462346,
+      "sha256": "909f98bec13e6552180c93ff7fdbe2f86b4045ba140fd8a729d4a802425df796"
     },
     {
       "path": "js/06a-game-draw-utils.js",
@@ -4354,8 +4354,8 @@
     },
     {
       "path": "js/07a-race-grid-logic.js",
-      "size": 23085,
-      "sha256": "ac6959dafca9282ead955d5fafeaa0a1261d440ca1406a558e8ed58473019e67"
+      "size": 23277,
+      "sha256": "e00cffc497c5954e0c3739f55be974d5c5f1ce84dd86a6ced2498c582ee2fea3"
     },
     {
       "path": "js/07b-race-powerups-logic.js",
@@ -4379,8 +4379,8 @@
     },
     {
       "path": "js/08-career-core.js",
-      "size": 22647,
-      "sha256": "da5cfefc3d863b9e89ae291862827de810f0c305ac946828f2671f3f42ce4a8d"
+      "size": 23024,
+      "sha256": "9e01960681d4d32b17078bbe7cd4809acc6c0b6019a7fee619987078dd923288"
     },
     {
       "path": "js/08a-race-progress-logic.js",
@@ -4429,8 +4429,8 @@
     },
     {
       "path": "js/10b-mode-trial.js",
-      "size": 14714,
-      "sha256": "63cc68ccf39d20b8987d71305b3ea9ad259143fae97ea279859b7f194075a626"
+      "size": 14729,
+      "sha256": "b992e252e07626ec2fb0f0162c33a16e704b94f2ee3da4b4a76a8bb3453a0cbc"
     },
     {
       "path": "js/10c-mode-elimination.js",
@@ -4529,13 +4529,13 @@
     },
     {
       "path": "js/17c-bagno-sprint-g41.js",
-      "size": 37605,
-      "sha256": "ffe5997c49be06a75ec8e40ac266feb3c588e282fc15adc625c7309b10327917"
+      "size": 28435,
+      "sha256": "9f2a45abc015e54afe591e85bcb8868dc90e844e0e69f2807e40e7d09ed908c5"
     },
     {
       "path": "js/17d-bagno-sprint-g41-2d.js",
-      "size": 37298,
-      "sha256": "b067ecf5ca8c7833be873136e0ae358992ac067127d70ae4cdca75f81698ab0b"
+      "size": 6148,
+      "sha256": "b8a4c0789e6d863812fc30ad1e6c2fa26d064a702a1c897d7a94214323cc6067"
     },
     {
       "path": "js/18-diagnostics-history.js",
@@ -4814,8 +4814,8 @@
     },
     {
       "path": "js/62-r44-online-shell.js",
-      "size": 5503,
-      "sha256": "1086eda004efe5a3621fd736143fb683efc69899c177731ffce9dd3d317417e2"
+      "size": 5482,
+      "sha256": "ff1ddfef018d856e3050f667c4c495d3919f809346e2313c12dc16a50af8446f"
     },
     {
       "path": "js/63-r44-pilot.js",
@@ -4824,13 +4824,13 @@
     },
     {
       "path": "js/70-regole-3d.js",
-      "size": 38162,
-      "sha256": "626652eb6e2a0d81a6ac25d4ce0bdd917c27c4aec086b157dd4a6152559abd94"
+      "size": 38176,
+      "sha256": "8358e457b9b209c2ca6060cc1108bd2ff66b415926256cc963fef1eecd6a399a"
     },
     {
       "path": "js/70a-cordoli-bagno.js",
-      "size": 4944,
-      "sha256": "528ccc76305dff295e22a66376b1184258562c8006329ce5d43a0c578f22554b"
+      "size": 6315,
+      "sha256": "7f8ab77a1fb3e3d0fe7d24863ebf000c55910f24f971ab7250e2df664b2076ec"
     },
     {
       "path": "js/70a-cordoli-biliardo.js",
@@ -4879,8 +4879,8 @@
     },
     {
       "path": "js/70b-suoni-3d.js",
-      "size": 34484,
-      "sha256": "d9532dbcf66f03616b5b921b4f8bbe0e0d374f4c5f023e4c1f7ae31e7125e9e8"
+      "size": 35860,
+      "sha256": "ecb01ea964eb7a83b548bea7b5414cff0fff39ca240ef84dcab46d9ec844306c"
     },
     {
       "path": "js/70c-attrezzi-gara-3d.js",
@@ -4894,8 +4894,8 @@
     },
     {
       "path": "js/70d-traiettorie.js",
-      "size": 44254,
-      "sha256": "5d58dbe9ac0f01c54ad0588bbe41f15ebfb8d5c49b4b8128aa3332b4cf2722d3"
+      "size": 45800,
+      "sha256": "e0d84ebe64d669f2e8f526d6cec7a4edf21acfa7d287fceae7974e6165527b3b"
     },
     {
       "path": "js/70e-pilota-3d.js",
@@ -4904,8 +4904,8 @@
     },
     {
       "path": "js/70f-bagno-3d.js",
-      "size": 23494,
-      "sha256": "7d08f01d0c63ceab75183fd495f4eebb3bb7eba2dbb4b18368b082f74fecc0a6"
+      "size": 33426,
+      "sha256": "f5430cd993a1b14e45bd4525d604cefff780c4e3f3a71e85add6f34362b95422"
     },
     {
       "path": "js/70f-garage-pilot.js",
@@ -4965,7 +4965,7 @@
     {
       "path": "js/r24-track-stills.js",
       "size": 2116,
-      "sha256": "331abd13b3fb8644f0b41c4177b3a50a5466a2c0d7e9f1d03ea5a2160111c212"
+      "sha256": "f8aaabe2e51593f076fe2dbc03c5ad618988ce9739e236025e2b4caf402b6bf3"
     },
     {
       "path": "js/r25-beta-badge.js",
@@ -4984,8 +4984,8 @@
     },
     {
       "path": "js/r45-career-proof-client.js",
-      "size": 9427,
-      "sha256": "9105ff4af7909c77475f382009df17ab0797693bde3cd3a4f35e245716dbb984"
+      "size": 9446,
+      "sha256": "6379dc44324b40117e70b3fc7429c01771aca2c70d6f8b08f608f51f491c51cb"
     },
     {
       "path": "js/r45-career-proof-seed.js",

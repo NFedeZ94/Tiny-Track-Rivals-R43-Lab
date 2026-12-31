@@ -158,12 +158,12 @@ function refinedGrid({anchor=0,count,offset=65,trackPoint,tangent,trackLength,ca
 // Two continuous offset trajectories, both measured by the same lane arc length.
 // No independent car rotations or sideways corrections. Reject folded inside offsets,
 // backward headings, unsafe road/prop/jump envelopes or excessive row stagger.
-function laneArcGrid({anchor=0,count,offset=65,trackPoint,tangent,trackLength,cars=[],safe=()=>true,projectPhase}){
+function laneArcGrid({anchor=0,count,offset=65,trackPoint,tangent,trackLength,cars=[],safe=()=>true,projectPhase,minLane=0}){
  if(count<2||count>8||!Number.isFinite(trackLength)||trackLength<=0)return null;
  const size=c=>GRID_VISUAL[c.profile?.id]||[68,48];
  const length=Math.max(45,...cars.map(c=>Math.max(size(c)[0],c.length||0,c.profile?.gridFootprint?.length||0)));
  const width=Math.max(30,...cars.map(c=>Math.max(size(c)[1],c.width||0,c.profile?.gridFootprint?.width||0)));
- const lanePitch=Math.max(58,Math.ceil(width+12)),rows=Math.ceil(count/2),startPitch=Math.max(80,Math.ceil(length+12));
+ const lanePitch=Math.max(58,Math.ceil(width+12),minLane),rows=Math.ceil(count/2),startPitch=Math.max(80,Math.ceil(length+12));
  const limit=Math.min(38,Math.max(26,length*.60)),shifts=[0,-8,8,-16,16,-24,24];
  // The normal comes from a short centered chord so it remains continuous at vertices.
  const centerCache=new Map();
@@ -232,7 +232,8 @@ function laneArcGrid({anchor=0,count,offset=65,trackPoint,tangent,trackLength,ca
    if(score<quality){quality=score;best={phase:anchor,offset,grid,rowPitch:startPitch,lanePitch,gridEnvelope:{length,width},clearance:8,straight:z.arcSteps.flat().every(d=>Math.abs(d-startPitch)<.05)&&z.laneGaps.flat().every(d=>Math.abs(d-startPitch)<.05)&&maxRowStagger<.05&&maxHeadingError<.01,rowSteps:z.rowSteps,laneGaps:z.laneGaps,maxHeadingError,maxLaneSkew,rearDistance,maxRowStagger,rowStaggers:z.rowStaggers,laneArcPitch:null,laneArcSteps:z.arcSteps,strategy:'lane-arc',score};}
   }
  }
- return best;
+ // `minLane`: a map with a wide road asks for more room between the two files; where it does not fit, the usual one
+ return best||(minLane?laneArcGrid({...arguments[0],minLane:0}):null);
 }
 window.TTRRaceGrid=Object.freeze({GRID_VISUAL,gridCorners,separatedGridBoxes,fairGrid,curvedGrid,refinedGrid,laneArcGrid,offlineOpponents,offlineOpponentsForTrack,startingSlots,duplicateArtPlan,create(deps){
   const {profiles,ttrCalibratedProfile,trackPoint,tangent,mod,getRace}=deps;

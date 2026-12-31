@@ -147,7 +147,7 @@ function crea(race, props) {
 
 /* In Eliminazione chi riparte è protetto due secondi, ma un'auto lasciata andare dritta può uscire ogni volta dalla stessa curva prima che passino: nessuno la
  * elimina e la manche non finisce mai. Dalla terza ripartenza in 16 secondi senza 220 px di strada la protezione non vale più: è la regola delle vecchie sale
- * online (`recoveryLoop`), con gli stessi numeri. La usa il Sofa; il Bagno ha la sua, uguale. */
+ * online (`recoveryLoop`), con gli stessi numeri. La usano il Sofa, il Bagno, la terrazza e il laboratorio. */
 const testardo = (c, race) => race.mode === 'elimination' && c.elimRecoveryCount >= 3 && race.time - c.elimRecoveryWindowStart < 16
   && (c.elimDistance || 0) - (c.elimRecoveryStartDistance || 0) < 220;
 

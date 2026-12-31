@@ -63,7 +63,7 @@ test('main client Quick Race and Elimination real engine, selected player action
 });
 const Career=require('./race/r45-career-replay.cjs'),Trial=require('./race/r45-trial-replay.cjs');
 test('current R43 Career replays all 12 tracks and enables the same shared rules',()=>{
- assert.equal(Career.NOW,'palco-r46-laboratorio-v1');assert(Career.r39Ready());
+ assert.equal(Career.NOW,'palco-r51-bagno-v1');assert(Career.r39Ready());
  for(let i=0;i<12;i++){
   const e=Career.event(i),config={...e,car:e.forcedCar||'scatto',view:{w:926,h:428},grid:0,scene:Career.R44};
   assert(Career.validCareerScene(config.scene,e.trackId));const g=Career.open({config,seed:7});assert(g,e.trackId);const r=g.race();

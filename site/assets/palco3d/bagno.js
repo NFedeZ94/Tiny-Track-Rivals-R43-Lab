@@ -8,170 +8,173 @@ const B = {};
 B.pista = (() => {
 const { clamp, lerp, smooth } = A.base;
 const { campiona } = A.tracciato;
-// Bagno Sprint in 3D sulla mappa finale R5-G4.1 del proprietario: dove sta ogni cosa. La gara la corre il gioco di sempre (pixel, 45 = 1 unità); qui solo
-// forme e quote. Percorso, spazzolino, specchio d'acqua, schiuma, spugna, asciugamano, cotone e saponette sono letti da `17c-bagno-sprint-g41.js`.
+// Bagno a due piani: il ripiano del lavabo in alto, la vasca sotto. Dove sta ogni cosa. La gara la corre il gioco di sempre (pixel, 45 = 1 unità); qui solo
+// forme e quote. Scala vera: 17 pixel = 1 centimetro, un'auto è lunga tre centimetri e mezzo. Strada, schiuma, acqua e spugna: `17c-bagno-sprint-g41.js`.
 
-// Quando soffia il phon, dov'è la saponetta e quanta acqua c'è lo dicono le regole di gara (`70f-bagno-3d.js`): qui si leggono e basta.
 const REGOLE = globalThis.TTRBagno3D;
-const { track: D } = globalThis.TTRBathG41, px = v => v / 45, q = o => ({ x: px(o.x), z: px(o.y) });
-const LARGA = px(D.laneHalf); // mezza strada: lì stanno anche i cordoli
+const { track: D } = globalThis.TTRBathG41, px = v => v / 45, q = o => ({ x: px(o.x), z: px(o.y) }), qui = (x, y) => ({ x: px(x), z: px(y) });
+const LARGA = px(D.laneHalf); // mezza strada
 const T = campiona(D.anchors.map(([x, y]) => [px(x), px(y), LARGA])), { P, N } = T;
 const MONDO = { x1: px(D.world.w), z1: px(D.world.h) };
 // `aP(.43)` = punto al 43% del giro, come nei file del gioco. `lato` > 0 è a destra della marcia.
 const aP = p => P[Math.round(p * N) % N];
 const daStrada = (x, z) => { let d = 1e9; for (const p of P) d = Math.min(d, (p.x - x) ** 2 + (p.z - z) ** 2); return Math.sqrt(d); };
+const fase = (x, y) => { let d = 1e9, i = 0; for (const p of P) { const e = (p.x - px(x)) ** 2 + (p.z - px(y)) ** 2; if (e < d) { d = e; i = p.i;
+  } } return i / N; };
+// La strada si allarga in tre punti: sul fondo della vasca, dove si sorpassa, attorno al flacone steso e attorno al vasetto di crema.
+const mezza = p => px(D.halfAt(p));
 // Coordinate di un rettangolo girato: `u` lungo l'asse dal centro, `v` di traverso.
 const locale = (o, x, z) => { const c = Math.cos(o.a || 0), s = Math.sin(o.a || 0), X = x - o.x, Z = z - o.z; return {
   u: X * c + Z * s, v: -X * s + Z * c }; };
 const fuoriDa = (o, u, v) => { const c = Math.cos(o.a || 0), s = Math.sin(o.a || 0); return { x: o.x + u * c - v * s, z: o.z + u * s + v * c }; };
 
-// --- il ripiano piastrellato. Dietro c'è la parete con lo specchio, davanti finisce e sotto c'è il pavimento.
-const PIANO = { x0: -8, x1: 88, z0: .5, z1: 53 }, PARETE = PIANO.z0, SUOLO = -15, LATO = px(300); // LATO = una piastrella
+const steso = (o, k = {}) => ({ ...q(o), a: o.a, l: px(o.rx) * 2, w: px(o.ry) * 2, ...k });
+// --- i due piani. Quota 0 = il ripiano piastrellato; dietro c'è la parete con lo specchio, davanti comincia il bordo della vasca.
+const SUOLO = -15, VASCA = -3, ORLO = .3, FILO = px(1065);
+const PIANO = { x0: -8, x1: 88, z0: .5, z1: FILO }, PARETE = PIANO.z0, LATO = px(300); // LATO = una piastrella
+// La vasca: un rettangolo con gli angoli tondi. `m` = mezze misure del fondo, poi la parete che sale e il bordo su cui si appoggia ogni cosa.
+const VA = { ...qui(1875, 1770), mx: px(1525), mz: px(530), r: px(400), parete: 2, bordo: 1.9 };
+// Distanza dal filo del fondo: sotto zero si è sul fondo.
+const oltre = (x, z) => { const X = Math.abs(x - VA.x) - VA.mx + VA.r, Z = Math.abs(z - VA.z) - VA.mz + VA.r;
+  return Math.hypot(Math.max(X, 0), Math.max(Z, 0)) + Math.min(Math.max(X, Z), 0) - VA.r; };
+const TONDO = .55, e0 = VA.parete + VA.bordo - TONDO;
+const profilo = s => { if (s <= 0) return VASCA; if (s < VA.parete) { const t = s / VA.parete; return lerp(VASCA, ORLO, .12 * t + .88 * smooth(t)); }
+  return ORLO - (s > e0 ? TONDO * (1 - Math.sqrt(Math.max(0, 1 - ((s - e0) / TONDO) ** 2))) : 0); };
 
-// --- il lavabo: un'ellisse con il labbro rialzato, che si può scavalcare, e una conca dolce che scende verso l'acqua. Le quote sono in unità, 0 = piastrelle.
-const LAVABO = { x: px(1840), z: px(1545), rx: px(1180), rz: px(805) }, LABBRO = .42, DENTRO = .925;
-// La riva che si vede sta 14 pixel più in fuori di quella della mappa: si affonda quando l'acqua arriva sotto il centro dell'auto, non appena la si sfiora.
-const ACQUA = { ...q(D.pool), r: px(D.pool.rx + 14) }, SCARICO = q(D.drain), RIVA = -1.5, FONDO = -2.8, LIVELLO = -1.54;
-// L'acqua sale: con `k` = quanta ce n'è (1 = tutta) il livello, e il cerchio che si vede, che si stringe attorno allo scarico.
-const livello = k => lerp(FONDO, RIVA, k ** 1.7) - .04;
-const specchio = k => ({ x: lerp(SCARICO.x, ACQUA.x, k), z: lerp(SCARICO.z, ACQUA.z, k), r: ACQUA.r * k });
-const raggio = (x, z) => Math.hypot((x - LAVABO.x) / LAVABO.rx, (z - LAVABO.z) / LAVABO.rz); // 1 = il bordo di fuori
-// Quanto è lontano dal centro dell'acqua il ciglio interno del labbro, nella direzione (c, s).
-const ciglio = (c, s) => { const a = LAVABO.rx * DENTRO, b = LAVABO.rz * DENTRO, e = LAVABO.z - ACQUA.z, A = (c / a) ** 2 + (s / b) ** 2, B = s * e / b ** 2;
-  return (B + Math.sqrt(B * B - A * ((e / b) ** 2 - 1))) / A; };
-// La parete è larga dove la strada entra ed esce, dolce sotto il rubinetto, ripida davanti: lì guarda dall'altra parte e nasconderebbe la strada.
-const larga = s => s < 0 ? lerp(.66, .95, smooth(-s)) : lerp(.66, .085, smooth(s * 1.5));
-const CONO = .3;
-function conca(x, z) {
- const ro = raggio(x, z); if (ro >= 1) return 0;
- if (ro > DENTRO) return LABBRO * smooth((1 - ro) / .055);
- const X = x - ACQUA.x, Z = z - ACQUA.z, d = Math.hypot(X, Z);
- if (d <= ACQUA.r) { // sott'acqua: scende verso lo scarico, che non sta al centro
-  const u0 = x - SCARICO.x, v0 = z - SCARICO.z, l = Math.hypot(u0, v0); if (l < 1e-6) return FONDO; const c = u0 / l, s = v0 / l,
-    e = SCARICO.z - ACQUA.z, m = -s * e + Math.sqrt(ACQUA.r ** 2 - (c * e) ** 2); return lerp(FONDO, RIVA, Math.min(1, l / m) ** 1.7);
- }
- const c = X / d, s = Z / d, t = clamp((d - ACQUA.r) / (ciglio(c, s) - ACQUA.r), 0, 1), w = larga(s);
- return RIVA + (LABBRO - RIVA) * (CONO * t + (1 - CONO) * smooth((t - 1 + w) / w));
-}
-const inAcqua = (x, z, m = 0) => Math.hypot(x - ACQUA.x, z - ACQUA.z) < ACQUA.r + m;
+// --- l'acqua: un'ellisse attorno allo scarico, dove il fondo si abbassa. La riva che si vede sta 14 pixel più in fuori di quella della gara.
+const ACQUA = { ...q(D.pool), rx: px(D.pool.rx + 14), rz: px(D.pool.ry + 14) }, SCARICO = q(D.drain), RIVA = VASCA, FONDO = VASCA - 1.3, LIVELLO = VASCA - .06;
+ACQUA.r = ACQUA.rz;
+const livello = k => lerp(FONDO, RIVA, k ** 1.7) - .06;
+const specchio = k => ({ x: lerp(SCARICO.x, ACQUA.x, k), z: lerp(SCARICO.z, ACQUA.z, k), rx: ACQUA.rx * k, rz: ACQUA.rz * k, r: ACQUA.rz * k });
+const quantoDentro = (x, z, o = ACQUA) => Math.hypot((x - o.x) / o.rx, (z - o.z) / o.rz); // 1 = la riva
+const inAcqua = (x, z, m = 0) => quantoDentro(x, z) < 1 + m / ACQUA.rz;
+const C0 = { u: (ACQUA.x - SCARICO.x) / ACQUA.rx, v: (ACQUA.z - SCARICO.z) / ACQUA.rz };
+const pozzo = (x, z) => { const u = (x - SCARICO.x) / ACQUA.rx, v = (z - SCARICO.z) / ACQUA.rz, l = Math.hypot(u, v); if (l < 1e-6) return FONDO;
+  const k = (u * C0.u + v * C0.v) / l, m = k + Math.sqrt(k * k - C0.u ** 2 - C0.v ** 2 + 1); return lerp(FONDO, RIVA, Math.min(1, l / m) ** 1.7); };
+// Quota di quello che sta fermo per sempre: piastrelle, bordo, parete, fondo.
+function conca(x, z) { if (z <= FILO) return 0; const s = oltre(x, z); return s <= 0 && inAcqua(x, z) ? pozzo(x, z) : profilo(s); }
 
-// --- lo spazzolino: due rampe a ventaglio e il manico in mezzo. `u` va da 0 a 1 lungo il passaggio della mappa, `v` è la distanza dall'asse.
-// La prima rampa comincia un poco prima (u < 0) e ha due guide che si stringono: chi arriva largo ci striscia contro e viene accompagnato sul manico.
-const br = D.brush;
-const SPAZZOLA = { ...q(br.P), a: Math.atan2(br.Q.y - br.P.y, br.Q.x - br.P.x), lungo: px(br.length), alto: 1.2, entra: -.045, stretta: .116, da: D.brushStart,
-  fino: D.brushEnd, guida: .26 };
-const lungoSpazzola = (x, z) => { const { u, v } = locale(SPAZZOLA, x, z); return { u: u / SPAZZOLA.lungo, v }; };
-const dolce = t => { t = clamp(t, 0, 1); const e = .14; return t < e ? t * t / (2 * e * (1 - e)) : t > 1 - e ? 1 - (1 - t) ** 2 / (2 * e * (1 - e)) : (t -
-  e / 2) / (1 - e); };
-const altaSpazzola = u => u <= SPAZZOLA.entra || u >= 1 ? 0 : SPAZZOLA.alto * dolce((u - SPAZZOLA.entra) / (SPAZZOLA.da - SPAZZOLA.entra)) *
-  dolce((1 - u) / (1 - SPAZZOLA.fino));
-const mezzaSpazzola = u => { if (u >= SPAZZOLA.stretta) return px(D.brushRampHalf(u)) + .04; const t = clamp((u - SPAZZOLA.entra) / (SPAZZOLA.stretta -
-  SPAZZOLA.entra), 0, 1); return lerp(LARGA, px(D.brushRampHalf(SPAZZOLA.stretta)) + .04, .55 * t + .45 * smooth(t)); };
-const suSpazzola = (u, v, m = 0) => u > SPAZZOLA.entra && u < 1 && Math.abs(v) <= mezzaSpazzola(u) + m;
-const SETOLE = { da: .765, fino: .868, alte: .09 }; // il tratto della testina con le setole, che si calpesta
+// --- i due passaggi fra i piani, larghi più della strada: l'asciugamano piegato scende, la pedana di bambù risale. Tutti e due scavalcano il bordo.
+const TELO = { z0: px(975), cima: px(1100), scende: px(1186), z1: px(1585), w: px(150) * 2, su: .05, alta: ORLO + .12, giu: VASCA + .05 };
+const LISTELLO = .56; // un listello e il suo spazio
+const PEDANA = { x: px(738), z0: px(985), cima: px(1104), scende: px(1188), z1: px(1590), w: px(150) * 2, su: .08, alta: ORLO + .14, giu: VASCA + .08 };
+const CENTRI = Array.from({ length: 41 }, (_, i) => { const z = lerp(TELO.z0 - .5, TELO.z1 + .5, i / 40); let b = null, m = 1e9;
+  for (const p of P) if (p.x > 60 && p.z > 15) { const d = Math.abs(p.z - z); if (d < m) { m = d; b = p; } } return b.x; });
+const centroTelo = z => { const f = clamp((z - TELO.z0 + .5) / (TELO.z1 - TELO.z0 + 1), 0, 1) * 40, i = Math.min(39, Math.floor(f)); return lerp(CENTRI[i],
+  CENTRI[i + 1], f - i); };
+// Un passaggio sale piano fino al bordo, ci sta sopra in piano e poi scende con una pendenza sola, che comincia e finisce dolcemente (24 gradi al massimo).
+const discesa = (t, e = .14) => (t < e ? t * t / (2 * e) : t > 1 - e ? 1 - e - (1 - t) ** 2 / (2 * e) : t - e / 2) / (1 - e);
+const quotaRampa = (o, z) => z < o.cima ? lerp(o.su, o.alta, smooth((z - o.z0) / (o.cima - o.z0))) : lerp(o.alta, o.giu, discesa(clamp((z - o.scende) / (
+  o.z1 - o.scende), 0, 1)));
+const altoTelo = (x, z) => Math.max(quotaRampa(TELO, z), conca(x, z) + .04 + .08 * smooth(Math.min(z - TELO.z0, TELO.z1 - z) / .8));
+  // l'orlo è più sottile: ci si sale senza scalino
+const suTelo = (x, z, m = 0) => x > 60 && z > TELO.z0 - m && z < TELO.z1 + m && Math.abs(x - centroTelo(z)) < TELO.w / 2 + m;
+const suPedana = (x, z, m = 0) => z > PEDANA.z0 - m && z < PEDANA.z1 + m && Math.abs(x - PEDANA.x) < PEDANA.w / 2 + m;
 
 // --- la scorciatoia: un ponte di schiuma sull'acqua. `t` va da 0 a 1 dall'imbocco all'uscita.
 const TAGLIO = { lungo: px(D.shortcutLength), mezza: t => px(D.shortcutHalfAt(t)) };
 const suTaglio = t => { const o = D.shortcutPoint(t), a = D.shortcutTangent(t); return { ...q(o), a, nx: -Math.sin(a), nz: Math.cos(a) }; };
 const vicinoTaglio = (x, z) => { const o = D.shortcutNearest({ x: x * 45, y: z * 45 }); return { t: o.t, d: px(o.distance) }; };
-// Dove la schiuma si vede: comincia e finisce sul bordo della strada. I due capi poggiano sulla ceramica, il resto galleggia.
 const CAPI = (() => { const libero = t => { const o = suTaglio(t); return daStrada(o.x, o.z) > LARGA - .15; }; let a = 0, b = 1;
   while (!libero(a)) a += .002; while (!libero(b)) b -= .002; return [a, b]; })();
-const quotaSchiuma = t => { const o = suTaglio(t), g = conca(o.x, o.z), d = ACQUA.r - Math.hypot(o.x - ACQUA.x, o.z - ACQUA.z);
-  return lerp(g + .09, LIVELLO + .36, smooth((d + .4) / 1.5)); };
-const SCHIUMA_Y = Array.from({ length: 129 }, (_, i) => quotaSchiuma(i / 128)); // la stessa quota, letta in fretta
+const quotaSchiuma = t => { const o = suTaglio(t), g = conca(o.x, o.z), d = (1 - quantoDentro(o.x, o.z)) * ACQUA.rz; return lerp(g + .1, LIVELLO + .34,
+  smooth((d + .4) / 1.5)); };
+// Ai due capi la schiuma si assottiglia e sfuma sul fondo: da 0 (il primo velo) a 1 (piena).
+const pienaAi = t => smooth(Math.min(t - CAPI[0], CAPI[1] - t) / .075);
+const SCHIUMA_Y = Array.from({ length: 129 }, (_, i) => quotaSchiuma(i / 128)), LINEA = Array.from({ length: 129 }, (_, i) => suTaglio(i / 128));
 const altaSchiuma = t => { const f = clamp(t, 0, 1) * 128, i = Math.min(127, Math.floor(f)); return lerp(SCHIUMA_Y[i], SCHIUMA_Y[i + 1], f - i); };
-
+const RIVE = (() => { const asciutto = t => { const o = suTaglio(t); return !inAcqua(o.x, o.z, .11); }; let a = .05, b = .95; while (asciutto(a)) a += .002;
+  while (asciutto(b)) b -= .002; return [a, b]; })();
 // Quota della schiuma sotto un punto, o null se lì non ce n'è. `tutta` = il ponte è finito; altrimenti ci sono solo i due capi sulla ceramica.
-const LINEA = Array.from({ length: 129 }, (_, i) => suTaglio(i / 128));
 function suSchiuma(x, z, tutta) {
- if (x < 30 || x > 54 || z < 25 || z > 36) return null; let i = 0, m = 1e9; const prova = k => { const o = LINEA[k], d = (o.x - x) ** 2 + (o.z - z) ** 2; if (
+ if (x < 32 || x > 72 || z < 29 || z > 42) return null; let i = 0, m = 1e9; const prova = k => { const o = LINEA[k], d = (o.x - x) ** 2 + (o.z - z) ** 2; if (
    d < m) { m = d; i = k; } };
- for (let k = 8; k <= 120; k += 8) prova(k); for (let k = i - 7, f = i + 7; k <= f; k++) prova(clamp(k, 0, 128)); const o = LINEA[i], t = (i + ((x - o.x) *
+ for (let k = 0; k <= 128; k += 8) prova(k); for (let k = i - 7, f = i + 7; k <= f; k++) prova(clamp(k, 0, 128)); const o = LINEA[i], t = (i + ((x - o.x) *
    Math.cos(o.a) + (z - o.z) * Math.sin(o.a)) / (TAGLIO.lungo / 128)) / 128;
  const v = Math.abs((x - o.x) * o.nx + (z - o.z) * o.nz); if (t < CAPI[0] || t > CAPI[1] || v > TAGLIO.mezza(t) + .05 || !tutta && t > RIVE[0] && t < RIVE[
    1]) return null; return altaSchiuma(t);
 }
 
 // --- cose stese sulla strada, che si calpestano
-const steso = (o, k = {}) => ({ ...q(o), a: o.a, l: px(o.rx) * 2, w: px(o.ry) * 2, ...k });
-/* La spugna da bagno: due lobi e una vita, come un otto schiacciato, con i bordi tondi. `u` lungo l'asse, `v` di traverso, dal centro. */
-const SPUGNA = steso(D.sponge, { h: .38, vita: .2 }); // più alta di così, una ruota che ci sale col muso la prenderebbe per un muro
-const mezzaSpugna = u => { const t = Math.abs(u) / (SPUGNA.l / 2); return t >= 1 ? 0 : SPUGNA.w / 2 * Math.sqrt(1 - t ** 3.4) * (1 - SPUGNA.vita *
-  Math.exp(-((t / .36) ** 2))); };
-// Quanto è alta lì, con `sale` = quanto prima del bordo comincia a sentirla una ruota.
-function altaSpugna(u, v, sale = 0) {
- const m = Math.min(mezzaSpugna(u) - Math.abs(v), SPUGNA.l / 2 - Math.abs(u)) + sale; if (m <= 0) return 0;
- const k = Math.min(1, m / (.5 + sale)); return SPUGNA.h * Math.sqrt(1 - (1 - k) ** 2) * (1 - .1 * Math.exp(-((u / 1.1) ** 2)));
-}
-const COTONE = D.cotton.map(o => steso(o, { h: .2 })), POZZA = steso(D.puddles[0]);
-const FIOC = { ...q(D.swab), a: D.swab.a, l: px(D.swab.half) * 2, r: .13, testa: .27, lunga: 1.25 };
-const FIOC2 = { x: 19.7, z: 14.75, a: -.09, l: 5.7, r: .13, testa: .27, lunga: 1.25 }; // quello fuori strada
-// L'asciugamano è steso sul labbro del lavabo: sale fino al bordo arrotolato, da cui si salta, e finisce sulle piastrelle.
-const TELO = { ...steso(D.towel), lancio: px(D.towel.rx) * .56, cima: .98, orlo: .13 };
-function altoTelo(u, v) { // quota del tessuto; `u` lungo la marcia dal centro
- const o = fuoriDa(TELO, u, v), g = conca(o.x, o.z); if (u > TELO.lancio) return g + TELO.orlo;
- const k = (u + TELO.l / 2) / (TELO.lancio + TELO.l / 2); return Math.max(g + TELO.orlo, lerp(g + .05, TELO.cima, smooth(k * .5) * 2));
-}
-// Una cosa morbida: la ruota comincia a salire un poco prima del bordo (`sale`), così sul bordo è già in cima e non ci entra dentro.
-const cuscino = (o, x, z, sale) => { const { u, v } = locale(o, x, z), m = Math.min(o.l / 2 - Math.abs(u), o.w / 2 - Math.abs(v)); return m > -sale ?
-  o.h * smooth((m + sale) / sale) : 0; };
-const bastoncino = (o, x, z) => { const { u, v } = locale(o, x, z), k = o.l / 2 - Math.abs(u); if (k < 0 || Math.abs(v) > .5) return 0;
-  const r = k < o.lunga ? o.testa : o.r; return 2 * r * smooth((r + .3 - Math.abs(v)) / .3); };
+const SPUGNA = steso(D.sponge, { h: .38, vita: .2 });
+const mezzaSpugna = u => { const t = Math.abs(u) / (SPUGNA.l / 2); return t >= 1 ? 0 : SPUGNA.w / 2 * Math.sqrt(1 - t ** 3.4) * (1 - SPUGNA.vita * Math.exp(-(
+  (t / .42) ** 2))); };
+function altaSpugna(u, v, sale = 0) { const b = mezzaSpugna(u), m = Math.min(b - Math.abs(v), SPUGNA.l / 2 - Math.abs(u)); return m > -sale ? SPUGNA.h *
+  Math.sqrt(clamp((m + sale) / (.42 + sale), 0, 1)) : 0; }
+const FIOC = { ...q(D.swab), a: D.swab.a, l: px(D.swab.half) * 2, r: .1, testa: .2, lunga: .62 }, FIOC2 = { ...qui(1000, 585), a: -.5, l: 2.9, r: .1,
+  testa: .2, lunga: .62 };
+const bastoncino = (o, x, z) => { const { u, v } = locale(o, x, z), k = o.l / 2 - Math.abs(u); if (k < 0 || Math.abs(v) > .5) return 0; const r = k <
+  o.lunga ? o.testa : o.r; return 2 * r * smooth((r + .3 - Math.abs(v)) / .3); };
 
 // Altezza di ciò che si vede sotto un punto. La schiuma non conta: che ci sia lo sa la gara.
 function terreno(x, z) {
- const g = conca(x, z);
- if (z < 21 && x > 42) { const { u, v } = lungoSpazzola(x, z); if (suSpazzola(u, v)) return altaSpazzola(u) +
-   (u > SETOLE.da && u < SETOLE.fino && Math.abs(v) < .8 ? SETOLE.alte : 0); }
- if (x < 21 && z > 26) { const { u, v } = locale(TELO, x, z); if (Math.abs(v) <= TELO.w / 2 && Math.abs(u) <= TELO.l / 2) return altoTelo(u, v); }
- if (x < 30 && z > 30) { const { u, v } = locale(SPUGNA, x, z); return g + altaSpugna(u, v, .3); }
- if (x > 60) for (const o of COTONE) { const h = cuscino(o, x, z, .35); if (h) return g + h; }
- return z < 16 && x < 28 ? g + Math.max(bastoncino(FIOC, x, z), bastoncino(FIOC2, x, z)) : g;
+ if (suTelo(x, z)) return altoTelo(x, z);
+ if (suPedana(x, z)) return Math.max(quotaRampa(PEDANA, z) - .05 * Math.max(0, Math.cos((z - PEDANA.z0) / LISTELLO * Math.PI * 2)) ** 4, conca(x, z));
+   // fra un listello e l'altro la ruota scende un filo
+ const g = conca(x, z); if (z > 32 && z < 38 && x > 28 && x < 39) { const { u, v } = locale(SPUGNA, x, z); return g + altaSpugna(u, v, .3); }
+ return z < 23 && x < 42 ? g + bastoncino(FIOC, x, z) : g;
 }
 for (const p of P) p.h = terreno(p.x, p.z);
 
-// --- cose che fermano. h = quanto sono alte
-const SAPONI = D.soaps.map(o => ({ ...q(o), r: px(o.r), h: .78 }));
-const FLACONI = D.bottles.map(o => ({ ...q(o), r: px(o.r), tipo: o.variant }));
-const RUBINETTO = { x: LAVABO.x, z: 14.5, r: 1.35, h: 3.3, bocca: { x: LAVABO.x, y: 1.75, z: 19.35 } };
-const MANOPOLE = [-1, 1].map(s => ({ x: RUBINETTO.x + s * 3.35, z: RUBINETTO.z - .25, r: .95, caldo: s < 0 }));
-// Fuori dalla strada, spostati quel tanto che basta perché non tocchino il lavabo.
-const PETTINE = { x: 11.6, z: 47.2, a: -.31, l: 14, w: 3.6 }, DENTIFRICIO = { x: 67, z: 47.6, a: .06, l: 11, w: 4 };
-const PIANTA = { x: 74.3, z: 9.6, r: 2.7 }, VASO = { x: 62.6, z: 19.4, r: 1.2, h: 3.1, a: 1.92 };
-// La papera: all'inizio sbarra l'imbocco della schiuma, di traverso, appoggiata alla riva; poi la corrente la porta a galleggiare dietro il ponte.
-const PAPERA = { lunga: 5.2, larga: 3.4, chiude: { x: px(2169), z: px(1288), a: 1.71 }, riposa: { x: 38.1, z: 24.3, a: .12 } };
-// Ciò che ferma le auto finché la papera è lì: tre cerchi in fila, larghi come lei.
-const SBARRA = [-1.5, 0, 1.5].map(u => ({ ...fuoriDa(PAPERA.chiude, u, 0), r: u ? 1.35 : 1.7 }));
-// Dove la schiuma tocca la ceramica c'è dall'inizio; in mezzo, fra questi due punti, all'inizio c'è solo acqua.
-const RIVE = (() => { const asciutto = t => { const o = suTaglio(t); return !inAcqua(o.x, o.z, .11); }; let a = .05, b = .95;
-  while (asciutto(a)) a += .001; while (asciutto(b)) b -= .001; return [a, b]; })();
-// La scorciatoia che si apre: secondi. La papera che parte e arriva, la schiuma che comincia a salire; a `durata` il passaggio è aperto (gli stessi tempi in
-// `70f-bagno-3d.js`) e a `finito` il ponte ha raggiunto l'altra riva: corre più svelto di qualunque auto.
+// --- cose che fermano, e cose da guardare. h = quanto sono alte
+const COTONE = [[1165, 655, .4], [1080, 715, -.3], [1215, 748, .9]].map(([x, y, a]) => ({ ...qui(x, y), a, l: 2.5, w: 1.9, h: .2 })), POZZA = steso(D.puddles[
+  0]);
+const SAPONI = [[905, 800, 1.35], [1020, 892, 1.3]].map(([x, y, r]) => ({ ...qui(x, y), r, h: .78 }));
+// i modelli sono quelli approvati nel bagno di prima: `s` li porta alla scala vera
+const FLACONI = [{ ...qui(2905, 118), s: .78 }, { ...qui(3065, 112), s: .78 }, { ...qui(3205, 122), s: .72 }];
+const CATINO = { ...qui(2178, 431), rx: px(585), rz: px(335), h: 3.7 }, BICCHIERE = { ...qui(165, 190), r: 1.35, h: 3.9 };
+const STESO = { ...qui(1078, 1808), a: 2.09, l: 6.2, r: 1 }; // il flacone coricato sulla strada: da una parte si passa larghi, dall'altra stretti
+const GETTI = REGOLE.GETTI.map(q), GETTO = px(REGOLE.GETTO.r);
+// basso, così non nasconde chi passa sul ripiano, appena più in là
+const RUBINETTO = { x: px(2450), z: FILO + 1.05, r: .92, h: 1.3, bocca: { x: px(2450), y: 1.05 + ORLO, z: 30.9 } };
+const MANOPOLE = [-1, 1].map(s => ({ x: RUBINETTO.x + s * 3.2, z: RUBINETTO.z, r: .86, caldo: s < 0 }));
+const PETTINE = { ...qui(775, 590), a: .16, l: 14, w: 3.6, s: .5 };
+// quello che ferma sul ripiano: il tubetto coricato davanti al catino, dalla parte interna, e la scatoletta di crema all'uscita dell'ultima curva, dalla parte di chi stringe: bassa, così non nasconde nessuno
+const accanto = (p, l) => { const o = aP(p); return { x: o.x + o.nx * px(l), z: o.z + o.nz * px(l), a: o.a }; };
+const DENTIFRICIO = (() => { const o = accanto(fase(2215, 918), -74); return { ...o, a: o.a - .1, l: 11, w: 4, s: .46 }; })(), VASETTO = { ...qui(640, 366),
+  r: 1.24, h: .84 };
+// lo spazzolino elettrico: sta fuori strada, ogni tanto si accende e fa un giro su sé stesso, spazzando poco più di mezza strada nel verso della corsa
+const ELETTRICO = { ...q(REGOLE.ELETTRICO), a: REGOLE.ELETTRICO.a, testa: px(REGOLE.ELETTRICO.testa), fondo: px(REGOLE.ELETTRICO.fondo), r: px(
+  REGOLE.ELETTRICO.grosso) };
+const PIANTA = { ...qui(3445, 135), r: 2.6 }, VASO = { ...qui(1545, 110), r: 1.2, h: 3.1, a: 2.2 };
+const PAPERA = { lunga: 5.2, larga: 3.4, chiude: (() => { const o = suTaglio(.132); return { x: o.x, z: o.z, a: o.a + Math.PI * 1.5 }; })(), gira: qui(2870,
+  1600), riposa: { ...qui(2705, 1478), a: .25 } };
 const APRE = { parte: .2, arriva: 1.5, sale: .45, durata: 1.2, finito: 1.8 };
+const PHON = { x: px(REGOLE.PHON.x), z: px(REGOLE.PHON.y), a: REGOLE.PHON.a, getta: px(REGOLE.PHON.lungo), lungo: 6, r: 1.42, manico: { da: -3.5, a: [-4.5,
+  5.7], r: .66 } };
+// la saponetta attraversa l'uscita del tornante, dalla parete all'interno e ritorno
+const SAPONETTA = { ...q(REGOLE.SAPONETTA), a: REGOLE.SAPONETTA.verso, corsa: px(REGOLE.SAPONETTA.corsa), r: px(REGOLE.SAPONETTA.r), l: 2.2, w: 1.72, h: .8 };
 
-// Il phon coricato accanto al rettilineo di sinistra. L'origine è la bocca, a terra: soffia nella direzione `a`, il corpo va indietro di `lungo`, il manico viene verso
-// chi guarda. `alza` = quota dell'asse dietro, dove il corpo è più grosso; davanti è più basso, così l'aria corre rasoterra.
-const PHON = { x: px(REGOLE.PHON.x), z: px(REGOLE.PHON.y), a: REGOLE.PHON.a, lungo: 6, r: 1.42, manico: { da: -3.5, a: [-4.5, 5.7], r: .66 } };
-const SAPONETTA = { x: px(REGOLE.SAPONETTA.x), z: px(REGOLE.SAPONETTA.y), a: REGOLE.SAPONETTA.verso, r: px(REGOLE.SAPONETTA.r), l: 2.2, w: 1.72, h: .8 };
-
-// Gli oggetti della scena che fermano un'auto, in cerchi [x, z, raggio]. Le saponette le ha già il gioco.
-const fila = (o, r, l = o.l) => { const L = l - 2 * r, n = Math.max(1, Math.ceil(L / r)); return Array.from({ length: n + 1 }, (_, i) => ({ ...fuoriDa(o, (
-  i / n - .5) * L, 0), r })); };
-const LUMI = [10.6, 13.4, 16.2].map(x => ({ x, z: 3.05, r: .74 }));
-const OGGETTI = [...FLACONI.map((o, i) => ({ x: o.x, z: o.z, r: [2.24, 1.99, 1.3][i] })), { ...RUBINETTO }, ...MANOPOLE, ...LUMI, { ...PIANTA, r: PIANTA.r *
-  1.05 }, ...fila(PETTINE, 1.8), ...fila(DENTIFRICIO, 1.9),
-  ...fila({ ...fuoriDa(PHON, -PHON.lungo / 2, 0), a: PHON.a, l: PHON.lungo }, PHON.r - .08), ...[.34, .62, .9].map(k => ({ ...fuoriDa(PHON, lerp(PHON.manico.da,
+// --- quello che le regole di gara devono sapere, in tondi { x, z, r }: gli oggetti fuori strada, e quelli sulla strada con il lato da cui si passa (1 a destra) e
+// il rumore che fanno
+const fila = (o, r, l, n = 0) => { const L = l - 2 * r, k = n || Math.max(1, Math.ceil(L / r)); return Array.from({ length: k + 1 }, (_, i) => ({ ...fuoriDa(
+  o, (i / k - .5) * L, 0), r })); };
+const BASE = { x: ELETTRICO.x + 3.6, z: ELETTRICO.z + 1.2, r: .98 }; // dove si ricarica lo spazzolino elettrico
+const OGGETTI = [...FLACONI.map((o, i) => ({ x: o.x, z: o.z, r: [2.24, 1.99, 1.3][i] * o.s })), { ...PIANTA, r: PIANTA.r * 1.05 }, BICCHIERE, BASE, ...SAPONI,
+  ...fila(PETTINE, .85, 7),
+  ...fila({ ...fuoriDa(PHON, -PHON.lungo / 2, 0), a: PHON.a }, PHON.r - .08, PHON.lungo), ...[.34, .62, .9].map(k => ({ ...fuoriDa(PHON, lerp(PHON.manico.da,
     PHON.manico.a[0], k), PHON.manico.a[1] * k), r: PHON.manico.r + .1 }))]
   .map(({ x, z, r }) => ({ x, z, r }));
-// Il barattolo rovesciato: dove resta coricato.
+// Il tubetto in fondo è piatto e più largo: lì i cerchi sono più grandi, e due piccoli chiudono gli angoli.
+const STRADA = [...[...fila({ ...DENTIFRICIO, ...fuoriDa(DENTIFRICIO, .3, 0) }, .76, 5.7).map((o, i) => i < 4 ? { ...o, r: .86 } : o), ...[-1, 1].map(s => ({
+  ...fuoriDa(DENTIFRICIO, -2.22, s * .55), r: .32 }))].map(o => ({ ...o, lato: 1, suono: 'tubetto' })), ...fila(STESO, STESO.r, STESO.l).map(o => ({ ...o,
+    lato: -1, suono: 'flacone' })),
+  { x: VASETTO.x, z: VASETTO.z, r: VASETTO.r, lato: -1, suono: 'latta' }];
+// I due passaggi, da un capo all'altro: `alto` = dove, di fianco, sono troppo alti per salirci (un terzo di unità); `x` = dove sta il loro mezzo.
+const passo = (o, x, su) => { const n = 12; let b = o.z1; while (quotaRampa(o, b) - VASCA < su) b -= .02; let a = o.z0; while (quotaRampa(o, a) <
+  su) a += .02; return { da: o.z0, a: o.z1, alto: [a, b], mezza: o.w / 2, x: Array.from({ length: n + 1 }, (_, i) => x(lerp(o.z0, o.z1, i / n))) }; };
+const PASSAGGI = { telo: passo(TELO, centroTelo, .34), pedana: { ...passo(PEDANA, () => PEDANA.x, .34), passo: LISTELLO } };
+// La pancia del catino come la incontra un'auto: più stretta dell'orlo, che le sta sopra.
+const PANCIA = { rx: CATINO.rx * .9, rz: CATINO.rz * .8 };
+// Il barattolo rovesciato: dove resta coricato. E la papera che sbarra l'imbocco.
 const CORICATO = { x: VASO.x + Math.cos(VASO.a) * (VASO.r + VASO.h / 2), z: VASO.z + Math.sin(VASO.a) * (VASO.r + VASO.h / 2), r: 1.55 };
+const SBARRA = [-1.5, 0, 1.5].map(u => ({ ...fuoriDa(PAPERA.chiude, u, 0), r: u ? 1.35 : 1.7 }));
 const p0 = aP(0); const PARTENZA = { x: p0.x, z: p0.z, a: p0.a };
-return { REGOLE, LARGA, T, P, N, MONDO, aP, daStrada, locale, fuoriDa, PIANO, PARETE, SUOLO, LATO, LAVABO, LABBRO, DENTRO, ACQUA, SCARICO, RIVA, FONDO,
-  LIVELLO, livello, specchio, raggio, conca, inAcqua, SPAZZOLA, lungoSpazzola, altaSpazzola, mezzaSpazzola, suSpazzola, SETOLE, TAGLIO, suTaglio,
-    vicinoTaglio, CAPI, quotaSchiuma, altaSchiuma, suSchiuma, SPUGNA, mezzaSpugna, altaSpugna, COTONE, POZZA, FIOC, FIOC2, TELO, altoTelo, terreno, SAPONI,
-      FLACONI, RUBINETTO, MANOPOLE, PETTINE, DENTIFRICIO, PIANTA, VASO, PAPERA, SBARRA, RIVE, APRE, PHON, SAPONETTA, LUMI, OGGETTI, CORICATO, PARTENZA, D,
-        lerp };
+return { REGOLE, LARGA, T, P, N, MONDO, aP, daStrada, mezza, locale, fuoriDa, SUOLO, VASCA, ORLO, FILO, PIANO, PARETE, LATO, VA, oltre, profilo, ACQUA,
+  SCARICO, RIVA, FONDO, LIVELLO, livello, specchio, quantoDentro, inAcqua, conca, TELO, LISTELLO, PEDANA, centroTelo, quotaRampa, altoTelo, suTelo, suPedana,
+    TAGLIO, suTaglio, vicinoTaglio, CAPI, quotaSchiuma, pienaAi, altaSchiuma, RIVE, suSchiuma, SPUGNA, mezzaSpugna, altaSpugna, FIOC, FIOC2, terreno, COTONE,
+      POZZA, SAPONI, FLACONI, CATINO, BICCHIERE, STESO, GETTI, GETTO, RUBINETTO, MANOPOLE, PETTINE, DENTIFRICIO, VASETTO, ELETTRICO, PIANTA, VASO, PAPERA,
+        APRE, PHON, SAPONETTA, BASE, OGGETTI, STRADA, PASSAGGI, PANCIA, CORICATO, SBARRA, PARTENZA, D, lerp };
 })();
 
 B.pezzi = (() => {
@@ -306,11 +309,18 @@ B.arte = (() => {
 const { tela, caso } = A.fab;
 const { TAU } = A.forme;
 const { lerp } = A.base;
-const { PIANO, P, N, LARGA, LAVABO, ACQUA, CAPI, suTaglio, TAGLIO, D, SPUGNA, SAPONETTA, mezzaSpugna, fuoriDa, specchio, REGOLE } = B.pista;
+const { PIANO, P, N, VA, FILO, ACQUA, CAPI, suTaglio, SPUGNA, SAPONETTA, mezzaSpugna, fuoriDa, specchio, mezza, REGOLE } = B.pista;
 // Tele disegnate a mano per il bagno. Nessuna scritta: solo emblemi, trame e riflessi.
 const cerchio = (x, X, Y, r, f, a = 0, b = TAU) => { x.beginPath(); x.arc(X, Y, r, a, b); if (f) { x.fillStyle = f; x.fill(); } };
 
 // Schiuma fitta: bolle di tutte le misure, ognuna con l'orlo azzurro e due riflessi. Si ripete senza giunte.
+// Bollicine fitte, tutte della stessa misura o quasi: bianche in cima, celesti negli incavi. Si ripete senza righe.
+const schiumaFitta = () => tela(512, 512, (x, w) => { x.fillStyle = '#a9d9ec'; x.fillRect(0, 0, w, w); const n = 17, c = w / n, L = []; for (let j = 0; j < n;
+  j++) for (let i = 0; i < n; i++) L.push([(i + (j % 2 ? .5 : 0) + (caso() - .5) * .62) * c, (j + (caso() - .5) * .62) * c, c * (.6 + caso() * .2)]);
+ L.sort((a, b) => a[2] - b[2]); for (const [X, Y, r] of L) for (const dx of [-w, 0, w]) for (const dy of [-w, 0, w]) { const a = X + dx, b = Y + dy; if (a < -
+   r || a > w + r || b < -r || b > w + r) continue; const g = x.createRadialGradient(a - r * .18, b - r * .2, r * .08, a, b, r); g.addColorStop(0, '#ffffff');
+     g.addColorStop(.55, '#f5fcff'); g.addColorStop(.82, '#d9f0f9'); g.addColorStop(1, 'rgba(178,222,240,0)');
+  cerchio(x, a, b, r, g); } }, { rep: true });
 const schiuma = () => tela(512, 512, (x, w) => {
  x.fillStyle = '#e4fbff'; x.fillRect(0, 0, w, w); x.lineCap = 'round'; const L = [];
  for (const [n, a, b] of [[60, 30, 46], [170, 16, 28], [520, 6, 14]]) for (let i = 0; i < n; i++) L.push([caso() * w, caso() * w, a + caso() * (b - a)]);
@@ -396,40 +406,43 @@ const mosaico = () => tela(512, 444, (x, w, h) => { x.fillStyle = '#7f98a6'; x.f
      Math.PI / 6;
      x.lineTo(X + Math.cos(t) * r * .95, Y + Math.sin(t) * r * .95 * B / (r * 1.5)); } x.fill(); } }, { rep: true });
 
-// Il velo che si stende su piastrelle e lavabo, visto da sopra: la strada pulita e chiara, la conca appena azzurra dove la strada non passa, le ombre morbide
+// Il velo che si stende su piastrelle e vasca, visto da sopra: la strada pulita e chiara, il fondo appena azzurro dove la strada non passa, le ombre morbide
 // sotto le cose. Serve a leggere il percorso da lontano; di preciso lo segnano le bolle.
-const VELO = { x0: PIANO.x0, z0: PIANO.z0, x1: PIANO.x1, z1: PIANO.z1 };
+const VELO = { x0: PIANO.x0, z0: PIANO.z0, x1: PIANO.x1, z1: 55.5 };
 const velo = () => { const k = 16, W = Math.round((VELO.x1 - VELO.x0) * k), H = Math.round((VELO.z1 - VELO.z0) * k), t = tela(W, H, x => {
- x.setTransform(k, 0, 0, k, -VELO.x0 * k, -VELO.z0 * k); x.lineJoin = x.lineCap = 'round'; const strada = new Path2D; P.forEach((p, i) => i ? strada.lineTo(
-   p.x, p.z) : strada.moveTo(p.x, p.z)); strada.closePath();
- const conca = new Path2D; conca.ellipse(LAVABO.x, LAVABO.z, LAVABO.rx * .93, LAVABO.rz * .93, 0, 0, TAU); void D;
- // nella conca: azzurro ovunque, poi si toglie la strada
- x.save(); x.clip(conca); x.fillStyle = 'rgba(92,176,214,.66)'; x.fillRect(VELO.x0, VELO.z0, 99, 60); x.globalCompositeOperation = 'destination-out'; for (
-   const [w, a] of [[2.3, .25], [2.1, .35], [1.98, .5], [1.9, .7]]) { x.strokeStyle = `rgba(0,0,0,${a})`; x.lineWidth = LARGA * w; x.stroke(strada);
-     } x.restore();
- // fuori dalla conca: la strada è una fascia più chiara; sotto lo spazzolino non c'è, perché lì non si passa
- x.save(); const fuori = new Path2D, aperta = new Path2D, da = Math.ceil(D.brush.end * N) - 8, passi = N - da + Math.floor(D.brush.start * N) + 4;
- for (let i = 0; i <= passi; i++) { const p = P[(da + i) % N]; if (i) aperta.lineTo(p.x, p.z); else aperta.moveTo(p.x, p.z); } x.lineCap = 'butt'; fuori.rect(
-   VELO.x0, VELO.z0, 99, 60); fuori.addPath(conca); x.clip(fuori, 'evenodd'); for (const [w, a] of [[2.24, .06], [2.08, .09], [1.94, .13]]) { x.strokeStyle =
-     `rgba(232,255,250,${a})`; x.lineWidth = LARGA * w; x.stroke(aperta); } x.restore();
- // la riva: un filo più scuro dove l'acqua tocca la ceramica
- x.strokeStyle = 'rgba(40,130,175,.5)'; x.lineWidth = .16; x.beginPath(); x.arc(ACQUA.x, ACQUA.z, ACQUA.r - .05, 0, TAU); x.stroke();
- // il segno dell'acqua bassa, il bagnato attorno alla spugna, e la striscia insaponata lungo cui va avanti e indietro la saponetta
- { const o = specchio(REGOLE.POCA); x.strokeStyle = 'rgba(60,150,190,.2)'; x.lineWidth = .1; x.beginPath(); x.arc(o.x, o.z, o.r + .06, 0, TAU); x.stroke(); }
+ x.setTransform(k, 0, 0, k, -VELO.x0 * k, -VELO.z0 * k); x.lineJoin = x.lineCap = 'round';
+ // la strada, larga quanto è larga davvero in quel punto; `m` la gonfia o la stringe
+ const fascia = m => { const f = new Path2D; for (const s of [1, -1]) { P.forEach((p, i) => { const l = mezza(i / N) * m * s; i ? f.lineTo(p.x + p.nx * l,
+   p.z + p.nz * l) : f.moveTo(p.x + p.nx * l, p.z + p.nz * l); }); f.closePath(); } return f; };
+ // nella vasca: azzurro ovunque, sfumato su per la parete; poi si toglie la strada
+ x.save(); for (let i = 0; i < 9; i++) { const e = 1.75 - i * .2; x.fillStyle = 'rgba(84,170,210,.139)'; x.beginPath(); x.roundRect(VA.x - VA.mx - e, VA.z -
+   VA.mz - e, (VA.mx + e) * 2, (VA.mz + e) * 2, VA.r + e); x.fill(); } x.globalCompositeOperation = 'destination-out'; for (const [m, a] of [[1.15, .25], [
+     1.05, .35], [.99, .5], [.95, .7]]) { x.fillStyle = `rgba(0,0,0,${a})`; x.fill(fascia(m), 'evenodd'); } x.restore();
+ // i fiori antiscivolo incollati sul fondo, dove la strada non passa
+ for (const [X, Y, R, c] of [[1610, 1835, 62, '#ff9fb4'], [1500, 1790, 44, '#ffe08a'], [1640, 2045, 46, '#ffe08a'], [1560, 2130, 56, '#ff9fb4'], [1330, 2060,
+   46, '#ffe08a'], [905, 1700, 52, '#ff9fb4'], [860, 1860, 40, '#ffe08a'], [1745, 2205, 40, '#ffe08a'], [1140, 2215, 44, '#ff9fb4']]) { const u = X / 45, v =
+     Y / 45, q = R / 45; x.save(); x.translate(u, v); x.rotate(X * .01); x.globalAlpha = .62; x.fillStyle = c;
+  for (let i = 0; i < 6; i++) { x.rotate(TAU / 6); x.beginPath(); x.ellipse(q * .58, 0, q * .46, q * .33, 0, 0, TAU); x.fill(); } x.globalAlpha = .8;
+    x.fillStyle = '#ffffff'; x.beginPath(); x.arc(0, 0, q * .26, 0, TAU); x.fill(); x.restore(); }
+ // sul ripiano la strada è una fascia più chiara
+ x.save(); x.beginPath(); x.rect(VELO.x0, VELO.z0, 99, FILO - VELO.z0); x.clip(); for (const [m, a] of [[1.12, .06], [1.04, .09], [.97, .13]]) { x.fillStyle =
+   `rgba(232,255,250,${a})`; x.fill(fascia(m), 'evenodd'); } x.restore();
+ // la riva: un filo più scuro dove l'acqua tocca la ceramica, e il segno dell'acqua bassa
+ const giro = (o, m) => { x.beginPath(); x.ellipse(o.x, o.z, o.rx + m, o.rz + m, 0, 0, TAU); x.stroke(); }; x.strokeStyle = 'rgba(40,130,175,.5)';
+   x.lineWidth = .16; giro(ACQUA, -.05); x.strokeStyle = 'rgba(60,150,190,.2)'; x.lineWidth = .1; giro(specchio(REGOLE.POCA), .06);
  { x.fillStyle = 'rgba(70,160,200,.2)'; for (const k of [.62, .4, .2]) { x.beginPath(); for (let i = 0; i <= 80; i++) { const a = i / 80 * TAU, u = Math.cos(
    a) * (SPUGNA.l / 2 + k), e = fuoriDa(SPUGNA, u, Math.sign(Math.sin(a)) * (mezzaSpugna(Math.cos(a) * SPUGNA.l / 2) + k * Math.abs(Math.sin(a)) ** .5));
      x.lineTo(e.x, e.z); } x.fill(); } }
- { const c = Math.cos(SAPONETTA.a), s = Math.sin(SAPONETTA.a), riga = (l, da, a, w, st) => { x.strokeStyle = st; x.lineWidth = w; x.beginPath(); for (let i =
-   0; i <= 24; i++) { const t = lerp(da, a, i / 24), k = l + .16 * Math.sin(t * 1.3 + l * 3);
-    x.lineTo(SAPONETTA.x + c * t - s * k, SAPONETTA.z + s * t + c * k); } x.stroke(); }; for (let i = 0; i < 9; i++) riga(0, -.6 + i * .06, 10.2 - i * .12,
-      2.5 - i * .24, 'rgba(255,255,255,.075)');
-  for (const [l, da, a, w] of [[-.72, .5, 6.2, .1], [-.3, 1.4, 9.4, .14], [.18, -.2, 7.6, .09], [.55, 2.2, 9.8, .13], [.86, .3, 5, .08]]) riga(l, da, a, w,
-    'rgba(150,214,226,.4)'); }
+ // la striscia insaponata lungo cui va avanti e indietro la saponetta
+ { const o = SAPONETTA, riga = (l, da, a, w, st) => { x.strokeStyle = st; x.lineWidth = w; x.beginPath(); for (let i = 0; i <= 24; i++) { const t = lerp(da,
+   a, i / 24), e = fuoriDa(o, t, l + .16 * Math.sin(t * 1.3 + l * 3)); x.lineTo(e.x, e.z); } x.stroke(); }, L = o.corsa;
+  for (let i = 0; i < 9; i++) riga(0, -.4 + i * .06, L + .5 - i * .1, 2.5 - i * .24, 'rgba(120,205,224,.07)'); for (const [l, da, a, w] of [[-.72, .5, L * .7,
+    .1], [-.3, 1.4, L, .14], [.18, 0, L * .8, .09], [.55, 1.6, L, .13], [.86, .3, L * .6, .08]]) riga(l, da, a, w, 'rgba(110,190,210,.4)'); }
  // ombra morbida sotto i due capi della schiuma
- x.strokeStyle = 'rgba(30,96,130,.16)'; for (const w of [2.9, 2.5]) { x.lineWidth = w; x.beginPath(); for (let t = CAPI[0]; t <= CAPI[1]; t += .01) {
-   const o = suTaglio(t); x.lineTo(o.x + .1, o.z + .18); } x.stroke(); } void TAGLIO;
+ x.strokeStyle = 'rgba(30,96,130,.13)'; x.lineCap = 'butt'; for (const [w, e] of [[3.5, .05], [3.1, .035]]) { x.lineWidth = w; x.beginPath(); for (let t =
+   CAPI[0] + e; t <= CAPI[1] - e; t += .01) { const o = suTaglio(t); x.lineTo(o.x + .1, o.z + .18); } x.stroke(); }
  }, { srgb: false }); t.premultiplyAlpha = true; return t; };
-return { schiuma, etichetta, tubetto, vetro, spugna, riccioli, mosaico, VELO, velo };
+return { schiumaFitta, schiuma, etichetta, tubetto, vetro, spugna, riccioli, mosaico, VELO, velo };
 })();
 
 B.perle = (() => {
@@ -493,25 +506,24 @@ return { QUANTE, DENTRO, COLORI, CADE, creaPerle, barattoloOra, muoviPerle, lerp
 B.cordoli = (() => {
 const { generatore } = A.base;
 const { stendi } = A.bordo;
-const { P, N, LARGA, SPAZZOLA, daStrada, terreno, locale, lungoSpazzola, mezzaSpazzola, vicinoTaglio, TAGLIO, TELO, SPUGNA, COTONE, FIOC, SAPONI,
-  SAPONETTA } = B.pista;
+const { P, N, LARGA, mezza, daStrada, terreno, locale, vicinoTaglio, TAGLIO, suTelo, suPedana, SPUGNA, FIOC, SAPONETTA, DENTIFRICIO, ELETTRICO, CATINO } =
+  B.pista;
 // Il bordo della strada nel bagno: bolle di sapone per quattro quinti, il resto perle da bagno colorate. Davanti ai due capi della schiuma una fila fitta
 // di bolle chiude il passaggio finché il ponte non c'è: scoppiano quando si apre.
 // Qui si decide solo dove sta ogni pezzo; la seconda copia, per la regola di gara, è `src/client/main/tracks/70a-cordoli-bagno.js`.
 const TINTE = ['#ff8fb4', '#ffd45e', '#b48cf0', '#ff9f6b'];
 // I due bordi: i punti a 126 pixel dal centro, tolti quelli che cadrebbero dentro un altro tratto di strada.
-const RIGHE = [1, -1].map(s => P.map(p => { const x = p.x + p.nx * LARGA * s, z = p.z + p.nz * LARGA * s; return { x, z, p, t: p.i / N, s,
+const RIGHE = [1, -1].map(s => P.map(p => { const l = mezza(p.i / N) * s, x = p.x + p.nx * l, z = p.z + p.nz * l; return { x, z, p, t: p.i / N, s,
   libero: daStrada(x, z) > LARGA - .03 }; }));
 const suRettangolo = (o, x, z, m) => { const { u, v } = locale(o, x, z); return Math.abs(u) < o.l / 2 + m && Math.abs(v) < (o.w ?? .5) / 2 + m; };
-// Sullo spazzolino il bordo è lo spazzolino; le rampe hanno i loro fianchi.
-const spazzolino = q => { const { u, v } = lungoSpazzola(q.x, q.z); return u > SPAZZOLA.entra - .012 && u < 1.012 && Math.abs(v) < 6 || u > 0 && u < 1 &&
-  Math.abs(v) < mezzaSpazzola(u) + .3; };
 const bocca = (x, z, m) => { const { t, d } = vicinoTaglio(x, z); return (t < .3 || t > .7) && d < TAGLIO.mezza(t) + m; };
 // dove passa la saponetta che scivola non c'è niente da travolgere
-const corsia = q => { const c = Math.cos(SAPONETTA.a), s = Math.sin(SAPONETTA.a), x = q.x - SAPONETTA.x, z = q.z - SAPONETTA.z, u = x * c + z * s;
-  return u > -1.5 && u < 11.5 && Math.abs(z * c - x * s) < SAPONETTA.r + .4; };
-const occupato = q => spazzolino(q) || corsia(q) || bocca(q.x, q.z, .55) || suRettangolo(TELO, q.x, q.z, .45) || suRettangolo(SPUGNA, q.x, q.z, .4) ||
-  suRettangolo(FIOC, q.x, q.z, .55) || COTONE.some(o => suRettangolo(o, q.x, q.z, .4)) || SAPONI.some(o => Math.hypot(o.x - q.x, o.z - q.z) < o.r + .4);
+const corsia = q => { const { u, v } = locale(SAPONETTA, q.x, q.z); return u > -1.4 && u < SAPONETTA.corsa + 1.4 && Math.abs(v) < SAPONETTA.r + .5; };
+// dove gira lo spazzolino elettrico, e sotto la pancia del catino
+const spazzata = q => Math.hypot(q.x - ELETTRICO.x, q.z - ELETTRICO.z) < ELETTRICO.testa + .3 || Math.hypot((q.x - CATINO.x) / (CATINO.rx + .35), (q.z -
+  CATINO.z) / (CATINO.rz + .35)) < 1;
+const occupato = q => corsia(q) || bocca(q.x, q.z, .55) || suTelo(q.x, q.z, .5) || suPedana(q.x, q.z, .5) || suRettangolo(SPUGNA, q.x, q.z, .4) ||
+  suRettangolo(FIOC, q.x, q.z, .55) || suRettangolo({ ...DENTIFRICIO, l: 5.6, w: 2 }, q.x, q.z, .3) || spazzata(q);
 const BOLLE = ['bolla', 'bolle', 'bolla', 'grappolo'];
 function posaCordoli() {
  const caso = generatore(29), pezzi = []; let passo = 0;
@@ -575,7 +587,7 @@ const resistenza = () => { const f = new Fab; for (const r of [.2, .42, .64]) f.
 
 /* L'aria: nastri chiari che escono dalla bocca, si allargano e ondeggiano. Sono un oggetto solo: i tratti li fa scorrere lo shader. */
 function nastri() {
- const NN = 30, PASSI = 26, LL = 10.2, p = [], uv = [], f = [], ix = [];
+ const NN = 30, PASSI = 30, LL = PHON.getta - .25, p = [], uv = [], f = [], ix = [];
  for (let i = 0; i < NN; i++) {
   const k = (i + .5) / NN * 2 - 1 + (caso() - .5) * .08, alto = caso() < .6 ? .08 + caso() * .2 : .7 + caso() * .8, fase = caso(), w = .035 + caso() * .045,
     o = p.length / 3;
@@ -620,15 +632,15 @@ function muoviPhon(W, { soffia, avvio }, dt, t, app) {
  q.g.position.set(PHON.x + Math.sin(t * 91) * trema - .05 * soffia, Math.abs(Math.sin(t * 73)) * trema, PHON.z + Math.cos(t * 83) * trema);
  q.aria.visible = q.bolle.visible = soffia > .02; if (!q.aria.visible) return; q.aria.material.uniforms.ora.value = t; q.aria.material.uniforms.k.value =
    soffia;
- q.volano.forEach((o, i) => { const u = (o.f + t * o.v) % 1, x = u * 9.6, z = o.k * (.7 + .36 * x) + Math.sin(t * 5 + i) * .18, r = o.r * smooth(u * 9) *
-   smooth((1 - u) * 5) * soffia; q.bolle.setMatrixAt(i, r > .004 ? M.makeScale(r, r, r).setPosition(x,
+ q.volano.forEach((o, i) => { const u = (o.f + t * o.v) % 1, x = u * (PHON.getta - .85), z = o.k * (.7 + .36 * x) + Math.sin(t * 5 + i) * .18, r = o.r *
+   smooth(u * 9) * smooth((1 - u) * 5) * soffia; q.bolle.setMatrixAt(i, r > .004 ? M.makeScale(r, r, r).setPosition(x,
    lerp(ALTA, o.y, smooth(u * 3)) + Math.sin(t * 7 + i * 2) * .06, z) : ZERO); }); q.bolle.instanceMatrix.needsUpdate = true;
  if (dt > 0 && Math.random() < dt * 9 * soffia) { const k = Math.random() * 1.4 - .7, x = 1.2 + Math.random() * 4; app.nuvola(PHON.x + x * c - k * x * .4 * s,
    .12, PHON.z + x * s + k * x * .4 * c, c * 7, s * 7, .11, .4); }
 }
 // Quanto l'aria piega una cosa leggera che sta in (x, z): 0 fuori dal soffio.
 function nelVento(x, z) { const X = x - PHON.x, Z = z - PHON.z, c = Math.cos(PHON.a), s = Math.sin(PHON.a), d = X * c + Z * s, l = Math.abs(-X * s + Z * c),
-  largo = 1.3 + d * .42; return d < 0 || d > 10.4 ? 0 : smooth((largo - l) / .8) * smooth((10.4 - d) / 3.5); }
+  largo = 1.3 + d * .42; return d < 0 || d > PHON.getta ? 0 : smooth((largo - l) / .8) * smooth((PHON.getta - d) / 3.5); }
 return { preparaPhon, muoviPhon, nelVento };
 })();
 
@@ -640,8 +652,8 @@ const { Macchia } = A.liquidi;
 const Arte = B.arte;
 const { CROMO, materialeBolle, papera, perla, barattolo, tappo, dischetto } = B.pezzi;
 const { preparaPhon, muoviPhon, nelVento } = B.phon;
-const { ACQUA, SCARICO, LIVELLO, SAPONETTA, livello, specchio, RUBINETTO, MANOPOLE, PAPERA, APRE, CAPI, RIVE, TAGLIO, COTONE, VASO, LAVABO, suTaglio,
-  altaSchiuma, conca, terreno } = B.pista;
+const { ACQUA, SCARICO, LIVELLO, SAPONETTA, livello, specchio, RUBINETTO, MANOPOLE, PAPERA, APRE, CAPI, RIVE, TAGLIO, COTONE, VASO, VA, VASCA, ORLO,
+  ELETTRICO, GETTI, GETTO, suTaglio, altaSchiuma, pienaAi, conca, terreno } = B.pista;
 const { QUANTE, COLORI, CADE, barattoloOra } = B.perle;
 // Le cose che si muovono nel bagno: rubinetto e getto, acqua che sale, papera, ponte di schiuma, saponetta che scivola, bolle di sapone, dischetto di
 // cotone, barattolo e perle; il phon sta in `phon.js`.
@@ -651,54 +663,70 @@ const V = new T.Vector3(), S1 = new T.Vector3(1, 1, 1), M = new T.Matrix4(), M2 
 
 // --- il rubinetto: base, colonna e becco cromati; le due manopole a croce stanno da sole perché girano
 function rubinetto({ W, S }) {
- const { FC, FL } = W, { x, z, r, h, bocca: b } = RUBINETTO, m = mat(x, 0, z); FC.tornio(m, [[0, 0], [r, 0], [r, .14], [r * .86, .3], [r * .62, .42], [r *
-   .56, 1], [r * .6, h * .78], [r * .5, h * .95], [r * .2, h], [0, h]], 40, CROMO, { ao: .75, su: 1.05 });
- FC.da(null, tubo([[x, 1.5, z - .1], [x, 2.45, z + .55], [x, 2.85, z + 1.9], [x, 2.75, z + 3.4], [x, 2.35, b.z - .25], [x, b.y + .25, b.z]], .56, 46, 18),
+ const { FC, FL } = W, { x, z, r, h, bocca: b } = RUBINETTO, m = mat(x, ORLO, z), M0 = mat(0, ORLO, 0); FC.tornio(m, [[0, 0], [r, 0], [r, .14], [r * .86, .3],
+   [r * .62, .42], [r * .56, 1], [r * .6, h * .78], [r * .5, h * .95], [r * .2, h], [0, h]], 40, CROMO, { ao: .75, su: 1.05 });
+ FC.da(M0, tubo([[x, .7, z - .1], [x, 1.35, z + .5], [x, 1.95, z + 1.9], [x, 2.05, z + 3.9], [x, 1.7, b.z - .25], [x, b.y - ORLO + .25, b.z]], .5, 46, 18),
    CROMO, { ao: .8, su: 1.05 });
  FC.da(mat(x, b.y - .12, b.z), new T.CylinderGeometry(.68, .66, .55, 26), CROMO); FL.da(mat(x, b.y - .41, b.z), new T.CylinderGeometry(.5, .5, .06, 22), col(
    '#2a4a5c'));
- return MANOPOLE.map(o => { FC.tornio(mat(o.x, 0, o.z), [[0, 0], [o.r * .95, 0], [o.r * .95, .12], [o.r * .6, .34], [o.r * .42, .5], [o.r * .42, 1.2], [0,
-   1.2]], 30, CROMO, { ao: .75 });
+ return MANOPOLE.map(o => { FC.tornio(mat(o.x, ORLO, o.z), [[0, 0], [o.r * .95, 0], [o.r * .95, .12], [o.r * .6, .34], [o.r * .42, .5], [o.r * .42, .72], [0,
+   .72]], 30, CROMO, { ao: .75 });
   const f = new Fab, g = new T.Group(), p = new Fab; for (let i = 0; i < 4; i++) f.da(mat(0, .28, 0, i * Math.PI / 2 + .4), new T.CapsuleGeometry(.2, .78, 4,
     12).rotateZ(Math.PI / 2).translate(.62, 0, 0), CROMO);
   f.tornio(null, [[0, 0], [.5, 0], [.54, .1], [.5, .5], [.42, .58], [0, .58]], 28, CROMO, { ao: .8 }); p.da(mat(0, .57, 0), new T.CylinderGeometry(.34, .36,
     .09, 24), col(o.caldo ? '#ff3f38' : '#2f8df0'), { ao: .8, su: 1.3 });
   for (const [q, t] of [[f, W.mat.cromo], [p, W.mat.lucido]]) { const n = new T.Mesh(q.geo(), t); n.castShadow = n.receiveShadow = true; g.add(n);
-    } g.position.set(o.x, 1.18, o.z); S.add(g); return g; });
+    } g.position.set(o.x, ORLO + .7, o.z); g.scale.setScalar(.86); S.add(g); return g; });
 }
 
-// --- il ponte di schiuma: un nastro bombato lungo la scorciatoia. `cresce(t)` va da 0 (acqua) a 1 (ponte finito); i due capi sulla ceramica ci sono sempre
-const PASSI = 116, TRAVERSI = [-1, -.94, -.8, -.58, -.3, 0, .3, .58, .8, .94, 1], PROFILO = [-.34, -.04, .05, .02, 0, 0, 0, .02, .05, -.04, -.34];
+// --- il ponte di schiuma: una massa morbida di bollicine tutte della stessa famiglia, senza orli e senza tagli. Sotto c'è un nastro bombato con le bolle
+// disegnate, sopra le stesse bolle in rilievo; ai due capi si assottiglia fino a sparire sul fondo. `cresce(t)` va da 0 (acqua) a 1 (ponte finito).
+const PASSI = 132, TRAVERSI = [-1, -.95, -.86, -.72, -.5, -.25, 0, .25, .5, .72, .86, .95, 1], CALA = TRAVERSI.map(v => -.4 * smooth((Math.abs(v) -
+  .66) / .34) ** 1.5), FITTA = .335;
+const SFUMA = 3.2; // quanto è lunga la coda ai due capi, in unità
+const onda1 = (t, l) => 1 + .07 * Math.sin(t * 61 + l * 1.3) + .045 * Math.sin(t * 143 + l * 2.1); // l'orlo non è mai una riga dritta
 class Ponte {
  constructor({ W, S }) {
-  const n = TRAVERSI.length, uv = [], ix = []; this.p = new Float32Array((PASSI + 1) * n * 3); let lungo = 0, prima = null; this.righe = Array.from({
-    length: PASSI + 1 }, (_, i) => { const t = lerp(CAPI[0] - .004, CAPI[1] + .004, i / PASSI),
-    o = suTaglio(t); if (prima) lungo += Math.hypot(o.x - prima.x, o.z - prima.z); prima = o; for (const k of TRAVERSI) uv.push(lungo / 3.1, k * TAGLIO.mezza(
-      t) / 3.1); return { t, ...o, mezza: TAGLIO.mezza(t) }; });
+  const n = TRAVERSI.length, uv = [], ix = [], bianca = col('#ffffff'); this.p = new Float32Array((PASSI + 1) * n * 3); let lungo = 0, prima = null;
+    const da = CAPI[0] - .012, a = CAPI[1] + .012;
+  this.righe = Array.from({ length: PASSI + 1 }, (_, i) => { const t = lerp(da, a, i / PASSI), o = suTaglio(t); if (prima) lungo += Math.hypot(o.x - prima.x,
+    o.z - prima.z); prima = o; const m = TAGLIO.mezza(t) + .1;
+   for (const k of TRAVERSI) uv.push(lungo / 3.1, k * m / 3.1); return { t, ...o, mezza: m, l: lungo, piena: pienaAi(t) }; });
   for (let i = 0; i < PASSI; i++) for (let j = 0; j < n - 1; j++) { const a = i * n + j, b = a + n; ix.push(a, a + 1, b, a + 1, b + 1, b); } const g =
     new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(this.p, 3)); g.setAttribute('normal', new T.BufferAttribute(
-    new Float32Array(this.p.length), 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix); this.m = new T.Mesh(g,
-      new T.MeshStandardMaterial({ map: Arte.schiuma(), roughness: .42, envMapIntensity: .8, side: T.DoubleSide }));
+    new Float32Array(this.p.length), 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix); const trama = Arte.schiumaFitta();
+      this.m = new T.Mesh(g, new T.MeshStandardMaterial({ map: trama, bumpMap: trama, bumpScale: 1.1, roughness: .5, envMapIntensity: .55,
+        side: T.DoubleSide }));
   Object.assign(this.m, { castShadow: true, receiveShadow: true, frustumCulled: false }); S.add(this.m);
-  // le bolle grosse lungo i due orli: ognuna sa a che punto del ponte sta
-  this.b = []; for (const r of this.righe) for (const l of [-1, 1]) for (let k = 0; k < 2; k++) { const u = caso(), v = caso(); if (k && u > .55) continue;
-    const q = .13 + u * u * .24, d = r.mezza * (k ? .8 + v * .1 : .93 + v * .16) * l; this.b.push({ t: r.t, x: r.x + r.nx * d + (v - .5) * .3, z: r.z + r.nz *
-      d + (u - .5) * .3,
-    q, giu: k ? -.02 : .1 }); }
-  // si vedono solo dall'alto: mezze sfere
-  this.bolle = new T.InstancedMesh(new T.SphereGeometry(1, 10, 4, 0, TAU, 0, Math.PI / 2), materialeBolle({ velo: .42, pieno: .92, dentro: '#eafdff',
-    orlo: '#4aa9c9' }), this.b.length); this.bolle.frustumCulled = false; this.bolle.renderOrder = 4; S.add(this.bolle); this.fatto = null; this.stendi(() =>
-      1);
+  // le bolle in rilievo: sparse in modo uniforme su tutta la larghezza, grandi più o meno uguali; sul fondo, davanti ai due capi, qualcuna sciolta
+  this.b = []; const metti = (l, v, q, giu) => { const k = clamp(l / lungo, 0, 1) * PASSI, i = Math.min(PASSI - 1, Math.floor(k)), A = this.righe[i], B =
+    this.righe[i + 1], f = k - i, m = lerp(A.mezza, B.mezza, f), t = lerp(A.t, B.t, f), oltre = l - clamp(l, 0, lungo);
+   this.b.push({ t: clamp(t, CAPI[0] + .002, CAPI[1] - .002), x: lerp(A.x, B.x, f) + lerp(A.nx, B.nx, f) * v * m + Math.cos(A.a) * oltre, z: lerp(A.z, B.z,
+     f) + lerp(A.nz, B.nz, f) * v * m + Math.sin(A.a) * oltre, q, v: Math.abs(v), giu, piena: Math.min(lerp(A.piena, B.piena, f), 1) }); };
+  const file = Math.floor(lungo / FITTA); for (let i = 0; i <= file; i++) { const l = (i + .5) * FITTA, m = this.righe[Math.min(PASSI, Math.round(l / lungo *
+    PASSI))].mezza, c = Math.round(2 * m / FITTA); for (let j = 0; j < c; j++) { const L1 = l + (caso() - .5) * FITTA * .8, v = ((j + .5 + (i % 2 ?
+      .25 : -.25) + (caso() - .5) * .7) / c - .5) * 2.04, capo = Math.min(L1, lungo - L1) / SFUMA, dado = caso(), q = .165 + caso() * .075;
+    if (capo < 1 && (Math.abs(v) > Math.sqrt(1 - (1 - Math.max(0, capo)) ** 2) * (.9 + dado * .25) || dado > .12 + capo * 1.1)) continue; metti(L1, v, q * (
+      .72 + .28 * smooth(capo)), .74); } } // ai capi si dirada e si arrotonda
+  for (const s of [0, 1]) for (let i = 0; i < 22; i++) { const u = caso(), d = u * u * 1.5 - .5; metti(s ? lungo + d : -d, (caso() - .5) * 1.5 * (1 - u * .3),
+    (.12 + caso() * .07) * (1 - u * .5), .55); }
+  this.bolle = new T.InstancedMesh(new T.SphereGeometry(1, 9, 3, 0, TAU, 0, Math.PI / 2.1), new T.MeshStandardMaterial({ roughness: .42,
+    envMapIntensity: .7 }), this.b.length); const tinta = new T.Color(); this.b.forEach((b, i) => this.bolle.setColorAt(i, tinta.setRGB(...bianca).lerp(
+      CELESTE, caso() * .62)));
+  Object.assign(this.bolle, { frustumCulled: false, receiveShadow: true }); S.add(this.bolle); this.fatto = null; this.stendi(() => 1);
  }
  stendi(cresce) {
-  const { p, righe } = this; let o = 0; for (const r of righe) { const k = clamp(cresce(r.t), 0, 1.15), alto = altaSchiuma(r.t), sotto = Math.min(alto - .02,
-    Math.max(LIVELLO - .3, conca(r.x, r.z) - .04)), g = Math.min(1, k); TRAVERSI.forEach((v, j) => { const d = v * r.mezza * (k ? .35 + .65 * g : 0);
-    p[o++] = r.x + r.nx * d; p[o++] = lerp(sotto - .1, alto, k) + PROFILO[j] * k; p[o++] = r.z + r.nz * d; }); }
-  this.b.forEach((b, i) => { const k = clamp(cresce(b.t), 0, 1.1); this.bolle.setMatrixAt(i, k < .02 ? ZERO : M.makeScale(b.q * k, b.q * k, b.q *
-    k).setPosition(b.x, lerp(LIVELLO - .3, altaSchiuma(b.t) - b.giu, k), b.z)); });
+  const { p, righe } = this; let o = 0; for (const r of righe) { const k = clamp(cresce(r.t), 0, 1.15), f = r.piena, terra = conca(r.x, r.z), alto = lerp(
+    terra - .05, altaSchiuma(r.t), f), sotto = Math.min(alto - .02, Math.max(LIVELLO - .3, terra - .04)), g = Math.min(1, k); TRAVERSI.forEach((v, j) => {
+      const d = v * r.mezza * onda1(r.t, v < 0 ? 0 : 4) * (.12 + .88 * Math.sqrt(f)) * (k ? .3 + .7 * g : 0);
+    p[o++] = r.x + r.nx * d; p[o++] = lerp(sotto - .1, alto, k) + CALA[j] * k * (.35 + .65 * f); p[o++] = r.z + r.nz * d; }); }
+  this.b.forEach((b, i) => { const k = clamp(cresce(b.t), 0, 1.1), terra = conca(b.x, b.z), su = b.piena > .02 ? lerp(terra, altaSchiuma(b.t) - .4 * smooth((
+    b.v - .66) / .34) ** 1.5, b.piena) : terra; this.bolle.setMatrixAt(i, k < .02 ? ZERO : M.makeScale(b.q * k, b.q * k * .86, b.q * k).setPosition(b.x, lerp(
+      LIVELLO - .3, su, k) - b.q * b.giu * .86, b.z)); });
   this.bolle.instanceMatrix.needsUpdate = true; const g = this.m.geometry; g.attributes.position.needsUpdate = true; g.computeVertexNormals();
  }
 }
+const CELESTE = new T.Color('#c4e8f6');
 // Quanto è cresciuta la schiuma in `t` quando sono passati `s` secondi dall'inizio dell'evento (null = non ancora). Parte dall'imbocco e corre all'uscita.
 function cresciuta(t, s) {
  const riva = Math.max(smooth((RIVE[0] - t) / .02), smooth((t - RIVE[1]) / .02)); if (s == null) return riva; const u = (t - RIVE[0]) / (RIVE[1] - RIVE[0]),
@@ -731,7 +759,7 @@ function prepara(W) {
  const manopole = rubinetto(c), ponte = new Ponte(c), pa = metti(papera(PAPERA.lunga), new T.MeshPhysicalMaterial({ vertexColors: true, roughness: .22,
    clearcoat: .8, clearcoatRoughness: .12, envMapIntensity: .8 }));
  // il getto cade sulla discesa sotto il rubinetto, poi scorre fino all'acqua
- const mg = correnti(true), mv = correnti(false), giu = conca(b.x, b.z + .1), z1 = ACQUA.z - ACQUA.r + .5; mg.uniforms.k.value = 1.6; mv.uniforms.k.value = 3;
+ const mg = correnti(true), mv = correnti(false), giu = conca(b.x, b.z + .1), z1 = ACQUA.z - ACQUA.rz + 1.6; mg.uniforms.k.value = 1.6; mv.uniforms.k.value = 3;
  // una colonna tonda: si stringe appena esce, si allarga dove batte
  const alto = b.y - .4 - giu, getto = new T.Mesh(new T.LatheGeometry(Array.from({ length: 13 }, (_, i) => { const t = i / 12; return new T.Vector2(lerp(.62,
    .33, smooth(t * 2.6)) + .1 * smooth((t - .7) / .3), alto * t); }), 26), mg);
@@ -783,20 +811,45 @@ function prepara(W) {
    QUANTE), tinta = new T.Color(); for (let i = 0; i < QUANTE; i++) perle.setColorAt(i, tinta.set(COLORI[i % 5])); perle.castShadow = perle.receiveShadow =
      true; perle.frustumCulled = false; S.add(perle);
  // bolle che salgono piano sopra il lavabo
- const aria = Array.from({ length: 12 }, () => ({ x: LAVABO.x + (caso() - .5) * 46, z: LAVABO.z - 2 + (caso() - .5) * 24, r: .08 + caso() ** 2 * .2, f: caso(
-   ), v: .05 + caso() * .05 })), volanti = new T.InstancedMesh(new T.SphereGeometry(1, 14, 10), W.mSchiumina, aria.length); volanti.frustumCulled = false;
+ const aria = Array.from({ length: 12 }, () => ({ x: VA.x + (caso() - .5) * 60, z: VA.z + (caso() - .5) * 20, r: .08 + caso() ** 2 * .2, f: caso(), v: .05 +
+   caso() * .05 })), volanti = new T.InstancedMesh(new T.SphereGeometry(1, 14, 10), W.mSchiumina, aria.length); volanti.frustumCulled = false;
      volanti.renderOrder = 7; S.add(volanti);
- preparaPhon(W); W.lago = { ...specchio(1), y: LIVELLO };
+ W.getti = creaGetti(S, W.mSchiumina); preparaPhon(W); W.lago = { ...specchio(1), y: LIVELLO };
  W.mosse = { sapone: sg, scia, ss, spuma, manopole, ponte, papera: pa, getto, velo, fascia, onde, bolla, chiazza, avviso, bs, cotone, vaso, sughero, perle,
    volanti, aria, apre: 0 };
 }
 function onda(W, x, z, forza = 1) { const o = W.mosse.onde.reduce((a, b) => b.t > a.t ? b : a); Object.assign(o, { t: 0, x, z, forza }); }
 
+// I due getti dell'idromassaggio: prima qualche bolla che sale dalla ghiera, poi l'acqua che si apre a ventaglio sul fondo e trascina le bolle verso l'orlo.
+const BOLLE = 58, PRIMA = .9;
+function creaGetti(S, schiumina) {
+ const bolle = new T.InstancedMesh(new T.SphereGeometry(1, 9, 4, 0, TAU, 0, Math.PI / 2), schiumina, GETTI.length * BOLLE); bolle.frustumCulled = false;
+   bolle.renderOrder = 5; S.add(bolle);
+ const semi = Array.from({ length: BOLLE }, (_, i) => ({ a: i * 2.4 + caso() * .5, f: caso(), r: .08 + caso() ** 2 * .17, d: .5 + Math.sqrt(caso()) * .5,
+   v: .8 + caso() * .5 }));
+ const veli = GETTI.map(o => { const m = new T.Mesh(new T.CircleGeometry(1, 56).rotateX(-Math.PI / 2), new T.ShaderMaterial({ transparent: true,
+   depthWrite: false, uniforms: { ora: { value: 0 }, k: { value: 0 } },
+     vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: 'varying vec2 u;uniform float ora,k;void main(){float d=length(u),a=atan(u.y,u.x);float s=.5+.5*sin(a*13.+sin(d*9.-ora*8.)*1.1),q=.5+.5*sin(d*15.-ora*17.+sin(a*5.)*1.4);vec3 c=mix(vec3(.34,.82,.97),vec3(1.15),smoothstep(.45,1.,s*.5+q*.5));gl_FragColor=vec4(c,k*(.3+.45*s*q+.3*smoothstep(.75,.97,d))*smoothstep(1.,.93,d)*smoothstep(.12,.3,d));}' }));
+  m.position.set(o.x, VASCA + .035, o.z); m.visible = false; m.renderOrder = 4; S.add(m); return m; });
+ return { bolle, semi, veli };
+}
+function muoviGetti({ bolle, semi, veli }, stato, t) {
+ GETTI.forEach((o, n) => { const q = stato?.[n], prima = q && q.s < 0 && q.s > -PRIMA ? .34 * smooth((q.s + PRIMA) / PRIMA) : 0, k = q ? Math.max(prima,
+   q.s >= 0 ? .34 * Math.min(1, q.k * 2) + .66 * q.k : 0) : 0, v = veli[n];
+  v.visible = !!q && q.k > .02; if (v.visible) { v.material.uniforms.ora.value = t; v.material.uniforms.k.value = Math.min(1, q.k * 1.2); const r = GETTO * (
+    .35 + .65 * q.k); v.scale.set(r, 1, r); }
+  semi.forEach((b, i) => { const u = (b.f + t * b.v * (.7 + k)) % 1, d = .25 + (GETTO * b.d - .25) * u * k, r = b.r * smooth(u * 7) * smooth((1 - u) * 5) *
+    Math.min(1, k * 2.4); bolle.setMatrixAt(n * BOLLE + i, r > .012 ? M.makeScale(r, r, r).setPosition(o.x + Math.cos(b.a) * d, VASCA + .04 + .75 * k *
+      Math.sin(Math.PI * u) * (1 - u * .5), o.z + Math.sin(b.a) * d) : ZERO); }); });
+ bolle.instanceMatrix.needsUpdate = true;
+}
+
 // La papera: al primo giro è incagliata sulla ceramica, di traverso e un po' coricata; quando l'acqua sale si raddrizza e galleggia; quando la scorciatoia si
 // apre la corrente la porta via lungo un arco, a dondolare dietro il ponte.
 function galleggia(W, g, t, dt) {
- const m = W.mosse, s = g.apre, { chiude: A, riposa: B } = PAPERA, k = s == null ? 0 : smooth((s - APRE.parte) / (APRE.arriva - APRE.parte)), w = 1 - k, C = {
-   x: 44.6, z: 23.4 }, L = W.lago.y, su = smooth((g.acqua - .82) / .12);
+ const m = W.mosse, s = g.apre, { chiude: A, riposa: B } = PAPERA, k = s == null ? 0 : smooth((s - APRE.parte) / (APRE.arriva - APRE.parte)), w = 1 - k, C =
+   PAPERA.gira, L = W.lago.y, su = smooth((g.acqua - .82) / .12);
  const x = A.x * w * w + 2 * C.x * w * k + B.x * k * k, z = A.z * w * w + 2 * C.z * w * k + B.z * k * k, gira = lerp(A.a, B.a, k) + .9 * Math.sin(Math.PI *
    k), agita = W.agita.value, u = g.spinta ? Math.exp(-g.spinta.eta * 3.2) : 0, q = g.spinta ? Math.sin(g.spinta.eta * 17) * u : 0;
  const d = (.05 + .05 * agita) * su, tr = u * Math.cos(g.spinta?.eta * 7 || 0) * .28; m.papera.position.set(x + (g.spinta?.x || 0) * tr, Math.max(L - .16,
@@ -843,7 +896,7 @@ function muovi(W, g, dt, t, app) {
  m.apre += (apre - m.apre) * Math.min(1, dt * 9); m.manopole.forEach((q, i) => { q.rotation.y = m.apre * (i ? -2.3 : 2.3); }); W.agita.value += (F -
    W.agita.value) * Math.min(1, dt * 3);
  const k = g.acqua; Object.assign(W.lago, specchio(k), { y: livello(k) }); W.specchioAcqua.position.set(SCARICO.x * (1 - k), W.lago.y - LIVELLO, SCARICO.z * (
-   1 - k)); W.specchioAcqua.scale.set(k, 1, k); W.getto.value.set(b.x, W.lago.z - W.lago.r + .6, 0);
+   1 - k)); W.specchioAcqua.scale.set(k, 1, k); W.getto.value.set(b.x, W.lago.z - W.lago.rz + .9, 0);
  m.getto.visible = m.velo.visible = m.spuma.visible = F > .02; if (F > .02) { m.getto.material.uniforms.ora.value = m.velo.material.uniforms.ora.value = t;
    m.getto.scale.set(.55 + .45 * F, 1, .55 + .45 * F); for (let i = 0; i < 22; i++) { const c = (t * 1.7 + i * .618) % 1, q = i * 2.4 + Math.floor(t * 1.7 +
      i * .618), d = .3 + 1.05 * c, r = (.1 + .13 * ((i * .37) % 1)) * Math.sin(Math.PI * Math.min(1, c * 1.25)) * F, x = b.x + Math.cos(q) * d, z = b.z + .1 +
@@ -851,10 +904,13 @@ function muovi(W, g, dt, t, app) {
          c), z) : ZERO); } m.spuma.instanceMatrix.needsUpdate = true; m.getto.material.uniforms.a.value = m.velo.material.uniforms.a.value = Math.min(1, F *
            1.6);
   if (dt > 0 && Math.random() < dt * 34) app.schizzi(b.x + (Math.random() - .5) * .6, conca(b.x, b.z) + .12, b.z + .1, 2, '#d8fbff', 2.2, 3.2, 1.15); if ((
-    m.getta = (m.getta || 0) + dt) > .3) { m.getta = 0; onda(W, b.x + (Math.random() - .5), W.lago.z - W.lago.r + 1, .9); } }
+    m.getta = (m.getta || 0) + dt) > .3) { m.getta = 0; onda(W, b.x + (Math.random() - .5), W.lago.z - W.lago.rz + 1.4, .9); } }
  const Fp = g.aperta || g.apre > APRE.durata ? g.flusso?.livello || 0 : 0; m.fascia.visible = Fp > .03; if (m.fascia.visible) {
    m.fascia.material.uniforms.ora.value = t; m.fascia.material.uniforms.a.value = .62 * Fp; }
  galleggia(W, g, t, dt);
+ muoviGetti(W.getti, g.getti, t);
+ if (g.elettrico) { const e = g.elettrico, k = e.acceso ? .02 : 0; W.elettrico.rotation.y = -e.a + k * Math.sin(t * 97); W.elettrico.position.set(
+   ELETTRICO.x + k * 1.6 * Math.sin(t * 83), k * Math.abs(Math.sin(t * 71)), ELETTRICO.z + k * 1.6 * Math.cos(t * 89)); }
  // il ponte si ridisegna solo mentre cresce
  const s = g.apre, fatto = s == null ? 0 : s >= APRE.finito + .1 ? 2 : 1; if (fatto === 1 || m.ponte.fatto !== fatto) { m.ponte.stendi(u => cresciuta(u,
    fatto === 2 ? 99 : s)); m.ponte.fatto = fatto;
@@ -862,8 +918,8 @@ function muovi(W, g, dt, t, app) {
     for (let i = 0; i < 2; i++) app.nuvola(o.x + (Math.random() - .5) * 2, LIVELLO + .3, o.z + (Math.random() - .5) * 2, 0, 0, .3, .5); app.schizzi(o.x,
       LIVELLO + .3, o.z, 2, '#ffffff', 2.4, 3.4); } }
  for (const o of m.onde) { o.t += dt; const k = o.t / 1.5; o.m.visible = k < 1; if (!o.m.visible) continue; const r = (.5 + 2.3 * Math.sqrt(k)) * o.forza, {
-   x: lx, z: lz, r: lr, y: ly } = W.lago, d = Math.hypot(o.x - lx, o.z - lz); if (d + r > lr - .05) o.m.visible = d < lr && (o.forza *= .97) > .2 && d + r <
-     lr + .4;
+   x: lx, z: lz, rx: lx2, rz: lr, y: ly } = W.lago, d = Math.hypot((o.x - lx) / lx2, (o.z - lz) / lr) * lr; if (d + r > lr - .05) o.m.visible = d < lr && (
+     o.forza *= .97) > .2 && d + r < lr + .4;
    o.m.position.set(o.x, ly + .03, o.z); o.m.scale.set(r, 1, r); o.m.material.opacity = .62 * (1 - k) ** 1.4; }
  sapone(W, g, t, app); if (g.saponetta) scivola(W, g, t, dt, app); muoviPhon(W, { soffia: g.soffia, avvio: g.avvio }, dt, t, app); trema(W, g, t); const c =
    g.batuffolo; if (c) { m.cotone.position.set(c.x, 0, c.z); m.cotone.rotation.y = -c.a; }
@@ -878,8 +934,8 @@ function muovi(W, g, dt, t, app) {
  for (const o of g.perle) { M.compose(V.set(o.x, o.y, o.z), Q.setFromEuler(E.set(o.rx, 0, o.rz)), S1.setScalar(o.via ? 1e-4 : o.r)); m.perle.setMatrixAt(o.i,
    M); } m.perle.instanceMatrix.needsUpdate = true; if (g.tuffo) { onda(W, g.tuffo.x, g.tuffo.z, .5); app.schizzi(g.tuffo.x, LIVELLO + .1, g.tuffo.z, 3,
      '#d8fbff', 1.4, 3); g.tuffo = null; }
- m.aria.forEach((o, i) => { const f = (o.f + t * o.v) % 1, y = .4 + f * 7, a = o.f * 19 + t * .5; M.makeScale(o.r, o.r, o.r).setPosition(o.x + Math.sin(a) *
-   .9, y, o.z + Math.cos(a * .8) * .7); m.volanti.setMatrixAt(i, f > .97 ? ZERO : M); }); m.volanti.instanceMatrix.needsUpdate = true;
+ m.aria.forEach((o, i) => { const f = (o.f + t * o.v) % 1, y = VASCA + .4 + f * 7, a = o.f * 19 + t * .5; M.makeScale(o.r, o.r, o.r).setPosition(o.x +
+   Math.sin(a) * .9, y, o.z + Math.cos(a * .8) * .7); m.volanti.setMatrixAt(i, f > .97 ? ZERO : M); }); m.volanti.instanceMatrix.needsUpdate = true;
 }
 // Sapone: la bolla scende mentre un anello segna dove cadrà; scoppia, e la chiazza resta finché non si asciuga.
 function sapone(W, g, t, app) {
@@ -900,20 +956,15 @@ function nuova(W) { const m = W.mosse; Object.assign(m, { apre: 0, crollato: fal
 return { cresciuta, prepara, onda, scoppiaPorta, muovi, nuova };
 })();
 
-B.mondo = (() => {
-const { Fab, col, mat, semina, caso } = A.fab;
+B.vasca = (() => {
+const { Fab, col, mat, caso } = A.fab;
 const { clamp, lerp, smooth } = A.base;
-const { cordoli } = A.cordoli;
-const { TAU, palla, tubo, tondo, solido, mattone, rientra } = A.forme;
+const { TAU, palla, tubo, mattone } = A.forme;
 const Arte = B.arte;
-const Mosse = B.mosse;
-const { posaCordoli } = B.cordoli;
-const { CROMO, BIANCO, ACCIAIO, BLU, su, bianco, scala, pelle, fioc, adagia, dischetto, materialeBolle, FORME } = B.pezzi;
-const { PIANO, PARETE, SUOLO, LATO, LAVABO, ACQUA, SCARICO, RIVA, FONDO, LIVELLO, LABBRO, DENTRO, raggio, conca, SPAZZOLA, SETOLE, altaSpazzola,
-  mezzaSpazzola, SPUGNA, COTONE, POZZA, FIOC, FIOC2, TELO, altoTelo, SAPONI, FLACONI, RUBINETTO, PETTINE, DENTIFRICIO, PIANTA, PARTENZA, LUMI, fuoriDa,
-    lungoSpazzola, SAPONETTA, mezzaSpugna, altaSpugna } = B.pista;
-// Il bagno sulla mappa finale del proprietario: piastrelle verde acqua, il lavabo con l'acqua e lo scarico, lo spazzolino che fa da ponte, l'asciugamano
-// steso sul labbro, spugna, cotone e saponette lungo la strada; attorno, flaconi, pettine, dentifricio, pianta e specchio.
+const { CROMO, BIANCO, su, scala } = B.pezzi;
+const { VA, VASCA, ORLO, SUOLO, FILO, ACQUA, SCARICO, FONDO, LIVELLO, RUBINETTO, TELO, PEDANA, LISTELLO, BASE, CATINO, BICCHIERE, STESO, GETTI, VASETTO,
+  ELETTRICO, profilo, conca, quantoDentro, centroTelo, altoTelo, quotaRampa, PASSAGGI } = B.pista;
+// La vasca e quello che collega i due piani: ceramica, acqua, asciugamano piegato, pedana di bambù; e sul ripiano il catino e il bicchiere degli spazzolini.
 // Un materiale con il velo della strada steso sopra, guardando dall'alto.
 function conVelo(W, m) {
  const K = Arte.VELO, un = W.velo ??= { velo: { value: Arte.velo() }, vk: { value: new T.Vector4(K.x0, K.z0, 1 / (K.x1 - K.x0), 1 / (K.z1 - K.z0)) } };
@@ -923,13 +974,227 @@ function conVelo(W, m) {
     `#include <color_fragment>
   {vec2 q=(vP.xz-vk.xy)*vk.zw;vec4 v=texture2D(velo,vec2(q.x,1.-q.y));vec3 c=pow(v.rgb/max(v.a,.004),vec3(2.2));diffuseColor.rgb=mix(diffuseColor.rgb,c,v.a);}`); }; return m;
 }
-const qui = (o, y = 0) => mat(o.x, y, o.z, -(o.a || 0)), NERO = col('#16202c');
+// Una superficie ad anelli: `anelli` = liste di punti { x, y, z, c, q } lunghe uguali; l'ultimo anello si può chiudere su un punto.
+function superficie(anelli, centro) {
+ const n = anelli[0].length, p = [], q = [], c = [], ix = []; for (const A of anelli) for (const o of A) { p.push(o.x, o.y, o.z); c.push(...o.c); if (
+   o.q) q.push(...o.q); }
+ for (let k = 1; k < anelli.length; k++) for (let i = 0; i < n; i++) { const A = (k - 1) * n + i, B = (k - 1) * n + (i + 1) % n; ix.push(A, A + n, B, B, A +
+   n, B + n); }
+ if (centro) { const o = p.length / 3; p.push(centro.x, centro.y, centro.z); c.push(...centro.c); if (centro.q) q.push(...centro.q); for (let i = 0; i < n;
+   i++) ix.push(o - n + i, o, o - n + (i + 1) % n); }
+ const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c,
+   c.length / (p.length / 3))); g.setIndex(ix);
+ if (q.length) g.setAttribute('normal', new T.Float32BufferAttribute(q, 3)); else g.computeVertexNormals(); return g;
+}
+// Il contorno del fondo, in giro orario visto da sopra, con la direzione verso fuori.
+const GIRI = 360, CONTORNO = (() => { const a = VA.mx - VA.r, b = VA.mz - VA.r, r = VA.r, arco = Math.PI / 2 * r, L = [2 * a, arco, 2 * b, arco, 2 * a, arco,
+  2 * b, arco], tot = L.reduce((p, q) => p + q);
+ const lati = [[-a, -VA.mz, 1, 0, 0, -1], [VA.mx, -b, 0, 1, 1, 0], [a, VA.mz, -1, 0, 0, 1], [-VA.mx, b, 0, -1, -1, 0]], centri = [[a, -b], [a, b], [-a, b], [
+   -a, -b]];
+ return Array.from({ length: GIRI }, (_, i) => { let s = i / GIRI * tot, k = 0; while (s > L[k]) s -= L[k++]; const j = k >> 1;
+  if (k % 2 === 0) { const [x, z, dx, dz, nx, nz] = lati[j]; return { x: VA.x + x + dx * s, z: VA.z + z + dz * s, nx, nz }; }
+  const [cx, cz] = centri[j], t = (j - 1) * Math.PI / 2 + s / r; return { x: VA.x + cx + Math.cos(t) * r, z: VA.z + cz + Math.sin(t) * r, nx: Math.cos(t),
+    nz: Math.sin(t) }; }); })();
+const intorno = CONTORNO.map(o => { const a = Math.atan2((o.z - ACQUA.z) / ACQUA.rz, (o.x - ACQUA.x) / ACQUA.rx); return [Math.cos(a), Math.sin(a)]; });
+
+// --- la vasca: un guscio solo di ceramica bianca, dal bordo allo scarico. Le normali vengono dalla forma, così è liscia
+function vasca({ W, FC, FO, metti }) {
+ const BI = col('#eef6f7'), AZ = col('#cfe6ee'), BL = col('#7dbdd6'), e = .02, colore = (x, z, y) => { const k = smooth((ORLO - y) / 3), d = quantoDentro(x,
+   z); let v = BI.map((a, i) => lerp(a, AZ[i], k * .7)); if (d < 1) v = v.map((a, i) => lerp(a, BL[i], .4 * smooth((1 - d) * 2.4))); return v; };
+ const lato = (s, y = profilo(s), h = (profilo(s + e) - profilo(s - e)) / (2 * e)) => CONTORNO.map(o => { const l = Math.hypot(h, 1), x = o.x + o.nx * s, z =
+   o.z + o.nz * s; return { x, y, z, c: colore(x, z, y), q: [-h * o.nx / l, 1 / l, -h * o.nz / l] }; });
+ const fuori = (s, y, k) => CONTORNO.map(o => ({ x: o.x + o.nx * s, y, z: o.z + o.nz * s, c: scala(BI, k), q: [o.nx * .98, .2, o.nz * .98] })), S =
+   VA.parete + VA.bordo;
+ const dentro = k => CONTORNO.map((o, i) => { const [c, s] = intorno[i], x = lerp(o.x, ACQUA.x + ACQUA.rx * 1.02 * c, k), z = lerp(o.z, ACQUA.z + ACQUA.rz *
+   1.02 * s, k); return { x, y: VASCA, z, c: colore(x, z, VASCA), q: [0, 1, 0] }; });
+ const giu = r => intorno.map(([c, s]) => { const bx = ACQUA.x + ACQUA.rx * c, bz = ACQUA.z + ACQUA.rz * s, x = lerp(SCARICO.x, bx, r), z = lerp(SCARICO.z,
+   bz, r), y = conca(x, z), a = -(conca(x + e, z) - conca(x - e, z)) / (2 * e), b = -(conca(x, z + e) - conca(x, z - e)) / (2 * e), l = Math.hypot(a, 1, b);
+  return { x, y: r > .999 ? VASCA : y, z, c: colore(x, z, y), q: r > .99 ? [0, 1, 0] : [a / l, 1 / l, b / l] }; });
+ W.ceramica = conVelo(W, new T.MeshPhysicalMaterial({ vertexColors: true, roughness: .5, clearcoat: .3, clearcoatRoughness: .3, envMapIntensity: .4 }));
+ metti(superficie([fuori(S - .5, SUOLO, .5), fuori(S - .12, -5, .72), fuori(S, ORLO - TONDA, .9), ...[S - .05, S - .16, S - .3, S - .46, S - .8, 2.5, 2.15,
+   1.95, 1.8, 1.62, 1.44, 1.25, 1.05, .86, .68, .5, .34, .2, .08, 0].map(s => lato(s)), ...[.03, .08, .15, .24, .35, .47, .6, .72, .83, .92, .98, 1].map(
+     dentro),
+  ...[1, .985, .95, .9, .82, .72, .6, .48, .36, .24, .12].map(giu)], { x: SCARICO.x, y: FONDO, z: SCARICO.z, c: colore(SCARICO.x, SCARICO.z, FONDO), q: [0, 1,
+    0] }), W.ceramica);
+ // la piletta: anello cromato e fori
+ const m = mat(SCARICO.x, FONDO + .02, SCARICO.z); FC.tornio(m, [[0, .02], [1.1, .05], [1.18, .12], [1.36, .14], [1.44, .06], [1.48, 0]].reverse(), 40, CROMO,
+   { ao: .8 });
+ for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; FO.da(su(m, Math.cos(a) * .72, .09, Math.sin(a) * .72), new T.CylinderGeometry(.17, .17, .02, 14), col(
+   '#0b2a3a')); } FC.da(su(m, 0, .1, 0), palla(.3, .1, .3, 18, 8), CROMO);
+}
+const TONDA = .54;
+
+// --- l'acqua: trasparente vicino a riva, blu verso lo scarico, con riflessi che scorrono. Le onde le muove `mosse.js`.
+function acqua({ W, metti }) {
+ const n = 176, G = [1.012, .994, .978, .955, .91, .85, .77, .67, .55, .42, .28, .14], RI = col('#b9fbff'), CH = col('#35d3ee'), PR = col('#0a86cc'), p = [],
+   c = [], ix = [];
+ const punto = (x, z, r) => { const pr = clamp((LIVELLO - conca(x, z)) / (LIVELLO - FONDO), 0, 1), k = smooth(pr * 1.15), v = RI.map((a, i) => lerp(lerp(a,
+   CH[i], smooth(pr * 5)), PR[i], k)); p.push(x, LIVELLO, z); c.push(...(r > .99 ? [1, 1.15, 1.18] : v), r > .99 ? .85 : lerp(.62, .88, smooth(pr * 1.6))); };
+ G.forEach((r, k) => { for (let i = 0; i < n; i++) { const a = i / n * TAU; punto(ACQUA.x + Math.cos(a) * ACQUA.rx * r, ACQUA.z + Math.sin(a) * ACQUA.rz * r,
+   r); if (k) { const A = (k - 1) * n + i, B = (k - 1) * n + (i + 1) % n; ix.push(A, A + n, B, B, A + n, B + n); } } });
+ const o = p.length / 3; punto(ACQUA.x, ACQUA.z, 0); for (let i = 0; i < n; i++) ix.push(o - n + i, o, o - n + (i + 1) % n);
+ const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c,
+   4)); g.setAttribute('normal', new T.Float32BufferAttribute(p.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(ix);
+ W.onde = { value: 0 }; W.agita = { value: 0 }; W.getto = { value: new T.Vector3(RUBINETTO.x, ACQUA.z - ACQUA.rz + .9, 0) };
+ const M = W.mAcqua = new T.MeshPhysicalMaterial({ vertexColors: true, transparent: true, roughness: .06, clearcoat: 1, clearcoatRoughness: .03,
+   envMapIntensity: 1.25, depthWrite: false });
+ M.onBeforeCompile = s => { Object.assign(s.uniforms, { ora: W.onde, agita: W.agita, getto: W.getto }); s.vertexShader = 'varying vec3 vP;\n' +
+   s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=(modelMatrix*vec4(position,1.)).xyz;');
+  s.fragmentShader = 'varying vec3 vP;uniform float ora,agita;uniform vec3 getto;\n' + s.fragmentShader.replace('#include <color_fragment>',
+    `#include <color_fragment>
+  {vec2 q=vP.xz+.35*vec2(sin(vP.z*1.1+ora*.7),cos(vP.x*.9-ora*.6));float a=abs(sin(q.x*1.05+sin(q.y*.8+ora*.5)*1.3+ora*.25)),b=abs(sin(q.y*1.25-sin(q.x*.7-ora*.4)*1.4-ora*.3));
+  float r=pow(1.-min(a,b),9.)*(.35+.65*smoothstep(-.3,.8,sin(q.x*.6-q.y*.5+ora*.35)));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,1.08,1.15),r*.55);diffuseColor.a=max(diffuseColor.a,r*.8);}`)
+   .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
+  {vec2 q=vP.xz;vec2 d=vec2(cos(q.x*2.1+ora*1.6+sin(q.y*1.7-ora*.9)*1.4),cos(q.y*2.4-ora*1.3+sin(q.x*1.5+ora*.7)*1.6))*(.055+.05*agita);
+  vec2 e=q-getto.xy;float l=length(e);d+=e/max(l,.05)*cos(l*5.-ora*13.)*.28*agita*exp(-l*.42);
+  normal=normalize(normal+(viewMatrix*vec4(d.x,0.,d.y,0.)).xyz);nonPerturbedNormal=normal;}`); };
+ const m = metti(g, M, { ombra: false }); m.renderOrder = 1; W.specchioAcqua = m;
+}
+
+// --- l'asciugamano piegato: più strati uno sull'altro, appoggiati alla parete della vasca; sopra è liscio e ci si scende, ai lati si vedono le pieghe
+function telo({ metti }) {
+ const R = col('#e8433f'), RS = col('#b92a34'), CR = col('#ffe9cf'), nz = 64, nv = 22, p = [], uv = [], c = [], ix = [], t = Arte.riccioli(), mez = TELO.w / 2;
+ for (let i = 0; i <= nz; i++) { const z = lerp(TELO.z0, TELO.z1, i / nz), x0 = centroTelo(z); for (let j = 0; j <= nv; j++) { const v = (j / nv - .5) *
+   TELO.w, x = x0 + v, o = Math.max(0, Math.abs(v) - mez + .5) / .5, y = altoTelo(x, z) + .16 * Math.sin(Math.PI * o) - .1 * o ** 3 + .012 * Math.sin(z * 5 +
+     v * 2);
+   p.push(x, y, z); uv.push(v * .4, z * .4); const d = z - TELO.z0, riga = [[1, .13], [1.45, .22], [TELO.z1 - TELO.z0 - 1.45, .22], [TELO.z1 - TELO.z0 - 1,
+     .13]].some(([q, m]) => Math.abs(d - q) < m); c.push(...scala(riga ? CR : R, o > .85 ? .8 : 1));
+   if (i && j) { const D = i * (nv + 1) + j, C = D - nv - 1; ix.push(C - 1, D - 1, D, C - 1, D, C); } } }
+ // i fianchi: strati alti mezzo dito, ognuno con il dorso tondo
+ for (const l of [-1, 1]) for (let i = 0; i < nz; i++) { const z = [lerp(TELO.z0, TELO.z1, i / nz), lerp(TELO.z0, TELO.z1, (i + 1) / nz)], X = z.map(q =>
+   centroTelo(q) + l * mez), Y = z.map((q, k) => altoTelo(X[k], q) - .1), G = z.map((q, k) => conca(X[k], q) - .05), H = 9;
+   for (let k = 0; k < H; k++) { const a = k / H, b = (k + 1) / H, o = p.length / 3, f = u => .16 * Math.abs(Math.sin(u * H / 3 * Math.PI)); for (const [n,
+     u] of [[0, a], [1, a], [0, b], [1, b]]) { p.push(X[n] + l * (f(u) - .02), lerp(Y[n], G[n], u), z[n]); uv.push(z[n] * .4, u); c.push(...scala(k % 3 ===
+       2 ? RS : R, .95 - .38 * u - (k % 3 === 2 ? .15 : 0))); }
+     l > 0 ? ix.push(o, o + 1, o + 2, o + 1, o + 3, o + 2) : ix.push(o, o + 2, o + 1, o + 1, o + 2, o + 3); } }
+ const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+   g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.setIndex(ix); g.computeVertexNormals();
+ metti(g, new T.MeshStandardMaterial({ vertexColors: true, map: t, bumpMap: t, bumpScale: 1.6, roughness: 1, side: T.DoubleSide }));
+ const f = new Fab, N = 64; for (const [z, s] of [[TELO.z0, -1], [TELO.z1, 1]]) for (let i = 0; i < N; i++) { const x = centroTelo(z) + (i / (N - 1) - .5) * (
+   TELO.w - .2); f.da(mat(x, conca(x, z + s * .1) + .06, z + s * .12, Math.PI / 2 + (caso() - .5) * .5), new T.BoxGeometry(.32, .045, .06), scala(CR, .8 +
+     caso() * .25)); }
+ metti(f.geo(), new T.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
+}
+
+// --- la pedana di bambù appoggiata al bordo: listelli di traverso, due canne ai lati che tengono dentro, i piedini di gomma
+function pedana({ FO, FL }) {
+ const V = ['#dcb46c', '#e6c27f', '#d2a559', '#e0bb76'].map(c => col(c)), SC = col('#a97a38'), passo = LISTELLO, n = Math.round((PEDANA.z1 -
+   PEDANA.z0) / passo), y = z => quotaRampa(PEDANA, z), w = PEDANA.w;
+ for (let i = 0; i < n; i++) { const z = PEDANA.z0 + (i + .5) * passo, m = (y(z + .05) - y(z - .05)) / .1; FL.da(mat(PEDANA.x, y(z) - .15, z, 0, -Math.atan(
+   m)), mattone(w - .1, .44, .15, .1, .035, 4), scala(V[Math.floor(caso() * 4)], .94 + caso() * .1), { ao: .8, su: 1.06 }); }
+ const [su, giu] = PASSAGGI.pedana.alto; // le canne ci sono dove fanno da sponda: ai due capi si sale e si scende liberi
+ for (const s of [-1, 1]) { const P = Array.from({ length: 24 }, (_, i) => { const z = lerp(su, giu, i / 23); return [PEDANA.x + s * (w / 2 - .02), y(z) + .1,
+   z]; }); FL.da(null, tubo(P, .2, 90, 12), V[1], { ao: .8, su: 1.08 });
+  for (let i = 0; i < 24; i += 4) FL.da(mat(...P[i]), palla(.235, .235, .1, 12, 8), SC); for (const q of [P[0], P[23]]) FL.da(mat(...q), palla(.21, .21, .08,
+    12, 8), SC); }
+ for (const x of [-.32, .32]) { const P = Array.from({ length: 16 }, (_, i) => { const z = lerp(PEDANA.z0 + .2, PEDANA.z1 - .3, i / 15); return [PEDANA.x +
+   x * w, y(z) - .24, z]; }); FO.da(null, tubo(P, .12, 60, 8), SC, { ao: .6 }); }
+}
+
+// --- il catino d'appoggio sul ripiano, con l'acqua dentro, e il suo rubinetto alto contro la parete
+function catino({ W, FC, FL, metti }) {
+ const { x, z, rx, rz, h } = CATINO, G = [[0, .04], [.6, .04], [.66, .1], [.78, .8], [.9, 1.9], [.965, 2.8], [.995, h - .16], [1, h - .04], [.985, h + .05], [
+   .955, h + .06], [.93, h - .06], [.9, h - .5], [.82, 1.95], [.68, 1.15], [.42, .66], [.12, .52], [0, .5]];
+ const g = new T.LatheGeometry(G.map(p => new T.Vector2(Math.max(1e-4, p[0]), p[1])), 96).scale(rx, 1, rz); g.computeVertexNormals();
+ { const n = g.attributes.normal, k = G.length, v = new T.Vector3(); for (let j = 0; j < k; j++) { const b = 96 * k + j; v.set(n.getX(j) + n.getX(b), n.getY(
+   j) + n.getY(b), n.getZ(j) + n.getZ(b)).normalize(); n.setXYZ(j, v.x, v.y, v.z); n.setXYZ(b, v.x, v.y, v.z); } } // senza la riga dove il giro si chiude
+ FL.da(mat(x, 0, z), g, (a, b) => scala(BIANCO, .8 + .2 * smooth(b / h)), { ao: .8, su: 1.03 });
+ const a = metti(new T.CircleGeometry(1, 72).rotateX(-Math.PI / 2).scale(rx * .83, 1, rz * .83), new T.MeshPhysicalMaterial({ color: '#58d2ec',
+   transparent: true, opacity: .8, roughness: .05, clearcoat: 1, envMapIntensity: 1.4, depthWrite: false }), { ombra: false }); a.position.set(x, 2.02, z);
+     a.renderOrder = 1;
+ FC.tornio(mat(x, 0, 1.7), [[0, 0], [.8, 0], [.8, .12], [.5, .3], [.44, .6], [0, .6]], 30, CROMO, { ao: .8 }); FC.da(null, tubo([[x, .3, 1.7], [x, 3.2, 1.7],
+   [x, 5.1, 1.75], [x, 6.1, 2.5], [x, 6.25, 3.7], [x, 5.8, 4.7], [x, 5.1, 5]], .4, 60, 16), CROMO, { ao: .85, su: 1.05 });
+ FC.da(mat(x, 5, 5), new T.CylinderGeometry(.5, .5, .42, 24), CROMO); FC.da(mat(x + 1, 3.1, 1.75, 0, 0, -1.2), new T.CapsuleGeometry(.17, 1.3, 4, 12), CROMO);
+   void W;
+}
+
+// --- il bicchiere con i due spazzolini, in piedi nell'angolo dietro l'ultima curva
+function bicchiere({ FL, FO, metti }) {
+ const { x, z, r, h } = BICCHIERE, vetro = new T.MeshPhysicalMaterial({ color: '#c9f3ff', transparent: true, opacity: .38, roughness: .04, clearcoat: 1,
+   envMapIntensity: 1.7, side: T.DoubleSide, depthWrite: false });
+ const g = metti(new T.LatheGeometry([[0, .02], [r * .8, .02], [r * .86, .3], [r, h], [r * .94, h], [r * .8, .34], [0, .3]].map(p => new T.Vector2(Math.max(
+   1e-4, p[0]), p[1])), 40), vetro, { ombra: false }); g.position.set(x, 0, z); g.renderOrder = 5;
+ for (const [ax, az, C, D] of [[.24, -.06, col('#ff6b57'), col('#ffd9d2')], [-.2, .1, col('#16b0b4'), col('#dff5f2')]]) { const m = mat(x - ax * 1.6, .35, z -
+   az * 1.6).multiply(new T.Matrix4().makeRotationFromEuler(new T.Euler(az, 0, -ax))); 
+  FL.tornio(m, [[0, 0], [.17, .05], [.2, .6], [.19, 2.6], [.13, 4.2], [.1, 5.4], [.12, 5.9], [0, 5.95]], 14, (a, b) => b > 4.4 ? D : C, { ao: .85 }); FL.da(
+    su(m, 0, 6.5, 0), mattone(.42, 1.5, .16, .18, .05, 5).rotateX(-Math.PI / 2).translate(0, 0, 0), D);
+  for (let i = 0; i < 6; i++) for (let j = -1; j < 2; j++) FO.da(su(m, j * .12, 5.98 + i * .21, .3), new T.BoxGeometry(.1, .15, .36), i % 2 ? BIANCO : col(
+    '#159fc4')); }
+}
+
+// --- il flacone coricato sulla strada: pieno, pesa troppo per spostarlo. Etichetta senza parole
+function flaconeSteso({ FL, FC }) {
+ const { x, z, a, l, r } = STESO, m = mat(x, conca(x, z) + r * .98, z, -a).multiply(new T.Matrix4().makeRotationZ(-Math.PI / 2)), V = col('#7a45d6'), CH =
+   col('#b893ff'), L = l * .5;
+ FL.tornio(m, [[0, -L], [r * .86, -L], [r * .98, -L + .16], [r, -L + .5], [r, -L + .96], [r, -L + 1], [r, L - 2.3], [r, L - 2.26], [r, L - 1.7], [r * .9, L -
+   1.25], [r * .55, L - .98], [r * .45, L - .9], [r * .45, L - .7]], 40, (p, y) => y > -L + .98 && y < L - 2.28 ? CH : V, { ao: .7, su: 1.08 });
+ FL.tornio(m, [[r * .56, L - .82], [r * .58, L - .76], [r * .56, L - .06], [r * .5, L], [0, L]], 30, (p, y, q) => scala(BIANCO, .86 + .14 * (Math.sin(
+   Math.atan2(q, p) * 16) > 0)), { ao: .8 });
+ FL.da(su(m, -r * .97, -.85, 0), new T.SphereGeometry(.46, 20, 12).scale(.14, 1, 1), BIANCO); FL.da(su(m, -r * .97, -.32, 0), new T.ConeGeometry(.4, .85,
+   20).scale(.16, 1, 1), BIANCO);
+}
+
+// --- i due getti dell'idromassaggio sul fondo: una ghiera cromata a filo, con i fori; le bolle le muove `mosse.js`
+function getti({ FC, FO }) {
+ for (const { x, z } of GETTI) { const m = mat(x, VASCA, z); FC.tornio(m, [[0, .03], [.46, .04], [.56, .1], [.78, .1], [.86, 0]].reverse(), 36, CROMO, {
+   ao: .8 }); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; FO.da(su(m, Math.cos(a) * .28, .05, Math.sin(a) * .28), new T.CylinderGeometry(.08, .08,
+     .02, 10), col('#0b2a3a')); } }
+}
+
+// --- il vasetto di crema: vetro spesso color pesca e coperchio dorato con una foglia in rilievo. Basso, così non nasconde nessuno
+function vasetto({ FL, FC }) {
+ const { x, z, r, h } = VASETTO, m = mat(x, 0, z), PE = col('#ffc3ad'), PC = col('#ffe3d6'), OR = col('#f0c46a'), OS = col('#c9923c'), a = h * .5;
+ FL.tornio(m, [[0, 0], [r * .86, 0], [r * .97, .08], [r, .22], [r, a - .06], [r * .97, a - .02], [r * .9, a]], 44, (p, y) => y < .1 ? scala(PE, .8) : PE, {
+   ao: .75, su: 1.06 });
+ FL.tornio(m, [[r * .9, a - .02], [r * 1.02, a], [r * 1.03, a + .06], [r * 1.03, h - .14], [r * .99, h - .04], [r * .9, h], [r * .84, h - .02], [r * .8, h -
+   .035], [0, h - .035]], 56, (p, y, q) => Math.hypot(p, q) > r * .98 && y < h - .12 ? scala(OS, .85 + .35 * (Math.sin(Math.atan2(q, p) * 36) > 0)) : OR, {
+     ao: .85, su: 1.05 });
+ for (const s of [-1, 1]) FL.da(su(m, s * .2, h - .02, .04, s * -.62), palla(.17, .05, .46, 16, 8), scala(OS, 1.02)); void FC;
+}
+
+// --- lo spazzolino elettrico: manico bianco con la presa di gomma, due tasti, la testina tonda con le setole all'insù; accanto, la sua base di ricarica
+function elettrico({ W, FL }) {
+ const { x, z, a, testa, fondo, r } = ELETTRICO, f = new Fab, BI = col('#f8fcfd'), GR = col('#cfdfe5'), TE = col('#14a39c'), TS = col('#0c7d7b'), CO = col(
+   '#ff6b57'), g = new T.Group(), m = mat(0, r, 0).multiply(new T.Matrix4().makeRotationZ(-Math.PI / 2));
+ f.tornio(m, [[0, -fondo], [r * .62, -fondo], [r * .84, -fondo + .14], [r * .93, -fondo + .5], [r, -.6], [r * .97, .7], [r * .8, 1.35], [r * .6, 1.6], [r *
+   .58, 1.66], [r * .4, 1.72], [r * .33, 2.4], [r * .27, testa - .95], [r * .27, testa - .6]], 34, (p, y) => y > 1.58 && y < 1.7 ? CO : y > 1.7 ? GR : BI, {
+     ao: .74, su: 1.05 });
+ f.da(mat(-1.05, r * 1.93, 0), mattone(3.1, .5, .1, .24, .04, 6), TE); for (let i = 0; i < 8; i++) f.da(mat(-2.2 + i * .24, r * 1.93 + .1, 0), mattone(.1, .4,
+   .04, .05, .015, 3), TS); // la presa a costole
+ f.da(mat(.12, r * 1.93 + .08, 0), new T.CylinderGeometry(.17, .19, .09, 20), CO); f.da(mat(.95, r * 1.86, 0), new T.CylinderGeometry(.1, .11, .08, 16), GR);
+ const t = testa - .42; f.da(mat(t, r - .02, 0), new T.CylinderGeometry(.42, .38, .24, 28), BI, { ao: .8 }); // la testina guarda in su
+ for (let i = 0; i < 19; i++) { const k = i ? i < 7 ? .16 : .31 : 0, q = i ? i < 7 ? i / 6 * TAU : (i - 7) / 12 * TAU : 0; f.cil(mat(t + Math.cos(q) * k, r +
+   .08, Math.sin(q) * k), .065, .058, .34, 7, i < 7 ? BIANCO : col('#28a9d6'), { ao: .7, su: 1.15 }); }
+ const o = new T.Mesh(f.geo(), W.mat.lucido); o.castShadow = o.receiveShadow = true; g.add(o); g.position.set(x, 0, z); g.rotation.y = -a; W.S.add(g);
+   W.elettrico = g;
+ // la base: un dischetto con il perno
+ FL.tornio(mat(BASE.x, 0, BASE.z), [[0, 0], [.92, 0], [.98, .1], [.94, .42], [.8, .52], [.3, .55], [.22, .6], [.2, 1.05], [.12, 1.14], [0, 1.15]], 36, (p,
+   y) => y > .56 ? GR : BI, { ao: .75, su: 1.05 });
+}
+return { conVelo, vasca, acqua, telo, pedana, catino, bicchiere, flaconeSteso, getti, vasetto, elettrico };
+})();
+
+B.mondo = (() => {
+const { Fab, col, mat, semina, caso } = A.fab;
+const { clamp, lerp, smooth } = A.base;
+const { cordoli } = A.cordoli;
+const { TAU, palla, tubo, tondo, solido, mattone, rientra } = A.forme;
+const Arte = B.arte;
+const Mosse = B.mosse;
+const { posaCordoli } = B.cordoli;
+const { CROMO, BIANCO, ACCIAIO, BLU, su, bianco, scala, pelle, fioc, adagia, dischetto, materialeBolle, FORME } = B.pezzi;
+const { PIANO, PARETE, SUOLO, LATO, conca, SPUGNA, COTONE, POZZA, FIOC, FIOC2, SAPONI, FLACONI, PETTINE, DENTIFRICIO, PIANTA, PARTENZA, fuoriDa, mezzaSpugna,
+  altaSpugna } = B.pista;
+const { conVelo, vasca, acqua, telo, pedana, catino, bicchiere, flaconeSteso, getti, vasetto, elettrico } = B.vasca;
+// Il bagno a due piani: il ripiano di piastrelle verde acqua con il catino e lo specchio, la vasca più sotto; attorno, flaconi, pettine, dentifricio, pianta.
+const qui = (o, y = 0) => mat(o.x, y, o.z, -(o.a || 0), 0, 0, o.s ?? 1), NERO = col('#16202c'), raggio = () => 9, LAVABO = { x: 0, z: 0 };
 
 function costruisci(W) {
  W.mat.cromo.envMapIntensity = 1.35; W.mat.cromo.roughness = .13; W.mat.lucido.roughness = .2;
- const c = { W, S: W.S, FO: W.FO, FL: W.FL, FC: W.FC, FN: W.FN, metti: W.metti, schiuma: new Fab }; semina(47); piastrelle(c); mobile(c); parete(c); lavabo(
-   c); acqua(c);
- spazzolino(c); telo(c); spugna(c); cotone(c); piccole(c); saponi(c); flaconi(c); pettine(c); dentifricio(c); pianta(c); lumi(c); Mosse.prepara(W);
+ const c = { W, S: W.S, FO: W.FO, FL: W.FL, FC: W.FC, FN: W.FN, metti: W.metti, schiuma: new Fab }; semina(47); piastrelle(c); mobile(c); parete(c); vasca(c);
+   acqua(c);
+ telo(c); pedana(c); catino(c); bicchiere(c); flaconeSteso(c); getti(c); spugna(c); cotone(c); piccole(c); saponi(c); flaconi(c); pettine(c); dentifricio(c);
+   pianta(c); vasetto(c); elettrico(c); Mosse.prepara(W);
  const bolle = W.bolle = materialeBolle(), perle = new T.MeshStandardMaterial({ vertexColors: true, roughness: .12, metalness: .05 });
  cordoli(W, posaCordoli().pezzi, FORME, { bolla: bolle, bolle, grappolo: bolle, perla: perle }, '#c9f4ff', o => o.sapone);
 }
@@ -1015,145 +1280,6 @@ function parete({ W, FN, metti }) {
  metti(K.geo(), W.mat.cromo, { ombra: false }); // la luce arriva da dietro: la sua ombra taglierebbe la strada
 }
 
-// --- il lavabo: un solo guscio di ceramica, dal labbro allo scarico. Le normali vengono dalla forma, così la conca è liscia.
-function lavabo({ W, FC, FO, metti }) {
- const n = 176, p = [], c = [], q = [], ix = [], e = .02, W0 = col('#e9f3f5'), AZ = col('#cfe6ee'), BL = col('#7dbdd6'), h = (x, z) => conca(x, z);
- const colore = (x, z) => { const ro = raggio(x, z), y = h(x, z), k = smooth((LABBRO - y) / 2.4), d = Math.hypot(x - ACQUA.x, z - ACQUA.z);
-   let v = W0.map((a, i) => lerp(a, AZ[i], k * .55)); if (ro < DENTRO) { const ang = smooth((DENTRO - ro) / .1) * smooth((ro - .5) / .3) * .34;
-     v = v.map((a, i) => lerp(a, BL[i], ang)); } if (d < ACQUA.r) v = v.map((a, i) => lerp(a, BL[i], .35 * smooth((ACQUA.r - d) / 3))); return v; };
- // gli anelli: ellissi sul labbro, poi si stringono fino al cerchio dell'acqua, poi cerchi attorno allo scarico. Così la riva è una linea pulita
- const elle = r => a => [LAVABO.x + Math.cos(a) * LAVABO.rx * r, LAVABO.z + Math.sin(a) * LAVABO.rz * r], cerchio = r => a => [ACQUA.x + Math.cos(a) * r,
-   ACQUA.z + Math.sin(a) * r];
- const fra = (A, B, k) => a => { const u = A(a), w = B(a); return [lerp(u[0], w[0], k), lerp(u[1], w[1], k)]; }, giu = k => a => { const u = cerchio(ACQUA.r -
-   .5)(a); return [lerp(SCARICO.x, u[0], k), lerp(SCARICO.z, u[1], k)]; };
- const R = [...[1, .992, .982, .97, .958, .946, .935, DENTRO].map(elle), ...[.03, .07, .12, .18, .25, .33, .42, .52, .63, .74, .85, .94].map(k => fra(elle(
-   DENTRO), cerchio(ACQUA.r + .35), k)), ...[.35, .18, .06, 0, -.06, -.18, -.5].map(
-   k => cerchio(ACQUA.r + k)), ...[.9, .78, .65, .52, .4, .28, .16, .07].map(giu)];
- R.forEach((f, k) => { for (let i = 0; i < n; i++) { const [x, z] = f(i / n * TAU), N = [-(h(x + e, z) - h(x - e, z)) / (2 * e), 1, -(h(x, z + e) - h(x, z -
-   e)) / (2 * e)], l = Math.hypot(...N);
-   p.push(x, k ? h(x, z) : -.05, z); q.push(N[0] / l, N[1] / l, N[2] / l); c.push(...colore(x, z));
-   if (k) { const A = (k - 1) * n + i, B = (k - 1) * n + (i + 1) % n; ix.push(A, A + n, B, B, A + n, B + n); } } });
- const o = p.length / 3; p.push(SCARICO.x, FONDO, SCARICO.z); q.push(0, 1, 0); c.push(...colore(SCARICO.x, SCARICO.z)); for (let i = 0; i < n; i++) ix.push(
-   o - n + i, o, o - n + (i + 1) % n);
- const g = new T.BufferGeometry(); for (const [k, a] of [['position', p], ['normal', q], ['color', c]]) g.setAttribute(k, new T.Float32BufferAttribute(a, 3));
-   g.setIndex(ix);
- W.ceramica = conVelo(W, new T.MeshPhysicalMaterial({ vertexColors: true, roughness: .3, clearcoat: .6, clearcoatRoughness: .08, envMapIntensity: .42 }));
-   metti(g, W.ceramica);
- // il filo scuro del sigillante attorno al labbro: copre l'incontro con le piastrelle e disegna il contorno del lavabo
- { const F = new Fab, D0 = col('#1f6f80'), s = 200, a = (i, r, y) => [LAVABO.x + Math.cos(i / s * TAU) * (LAVABO.rx * r[0] + r[1]), y, LAVABO.z + Math.sin(
-   i / s * TAU) * (LAVABO.rz * r[0] + r[1])];
-   for (let i = 0; i < s; i++) F.quad(a(i, [1, .13], .012), a(i + 1, [1, .13], .012), a(i + 1, [.992, 0], .034), a(i, [.992, 0], .034), D0); const g = F.geo(
-     ); metti(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: .7, side: T.DoubleSide }), {
-   ombra: false }); }
- // la piletta sul fondo: anello cromato, griglia a petali, vite al centro
- const y = FONDO + .02, m = mat(SCARICO.x, y, SCARICO.z); FC.tornio(m, [[0, .02], [1.62, .05], [1.7, .12], [1.95, .14], [2.05, .06], [2.1, 0]].reverse(), 44,
-   CROMO, { ao: .8 });
- for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; FO.da(su(m, Math.cos(a) * 1.05, .09, Math.sin(a) * 1.05), new T.CylinderGeometry(.24, .24, .02, 14),
-   col('#0b2a3a')); }
- FC.da(su(m, 0, .1, 0), palla(.42, .12, .42, 18, 8), CROMO);
-}
-
-// --- l'acqua: trasparente vicino a riva, blu verso lo scarico, con riflessi che scorrono. Le onde le muove `mosse.js`.
-function acqua({ W, metti }) {
- const n = 176, G = [1.012, .994, .978, .955, .91, .85, .77, .67, .55, .42, .28, .14], p = [], c = [], ix = [], RI = col('#b9fbff'), CH = col('#35d3ee'), PR =
-   col('#0a86cc');
- const punto = (x, z, r) => { const pr = clamp((LIVELLO - conca(x, z)) / (LIVELLO - FONDO), 0, 1), k = smooth(pr * 1.15), v = RI.map((a, i) => lerp(lerp(a,
-   CH[i], smooth(pr *
-   5)), PR[i], k)); p.push(x, LIVELLO, z); c.push(...(r > .99 ? [1, 1.15, 1.18] : v), r > .99 ? .85 : lerp(.62, .88, smooth(pr * 1.6))); };
- G.forEach((r, k) => { for (let i = 0; i < n; i++) { const a = i / n * TAU; punto(ACQUA.x + Math.cos(a) * ACQUA.r * r, ACQUA.z + Math.sin(a) * ACQUA.r * r, r);
-   if (k) { const A = (k - 1) * n + i, B = (k - 1) * n + (i + 1) % n; ix.push(A, A + n, B, B, A + n, B + n); } } });
- const o = p.length / 3; punto(ACQUA.x, ACQUA.z, 0); for (let i = 0; i < n; i++) ix.push(o - n + i, o, o - n + (i + 1) % n);
- const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 4));
-   g.setAttribute('normal', new T.Float32BufferAttribute(p.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(ix);
- W.onde = { value: 0 }; W.agita = { value: 0 }; W.getto = { value: new T.Vector3(RUBINETTO.x, ACQUA.z - ACQUA.r + .6, 0) };
- const M = W.mAcqua = new T.MeshPhysicalMaterial({ vertexColors: true, transparent: true, roughness: .06, clearcoat: 1, clearcoatRoughness: .03,
-   envMapIntensity: 1.25,
-   depthWrite: false });
- M.onBeforeCompile = s => { Object.assign(s.uniforms, { ora: W.onde, agita: W.agita, getto: W.getto }); s.vertexShader = 'varying vec3 vP;\n' +
-   s.vertexShader.replace(
-   '#include <begin_vertex>', '#include <begin_vertex>\nvP=(modelMatrix*vec4(position,1.)).xyz;');
-  s.fragmentShader = 'varying vec3 vP;uniform float ora,agita;uniform vec3 getto;\n' + s.fragmentShader.replace('#include <color_fragment>',
-    `#include <color_fragment>
-  {vec2 q=vP.xz+.35*vec2(sin(vP.z*1.1+ora*.7),cos(vP.x*.9-ora*.6));float a=abs(sin(q.x*1.05+sin(q.y*.8+ora*.5)*1.3+ora*.25)),b=abs(sin(q.y*1.25-sin(q.x*.7-ora*.4)*1.4-ora*.3));
-  float r=pow(1.-min(a,b),9.)*(.35+.65*smoothstep(-.3,.8,sin(q.x*.6-q.y*.5+ora*.35)));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,1.08,1.15),r*.55);diffuseColor.a=max(diffuseColor.a,r*.8);}`)
-   .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
-  {vec2 q=vP.xz;vec2 d=vec2(cos(q.x*2.1+ora*1.6+sin(q.y*1.7-ora*.9)*1.4),cos(q.y*2.4-ora*1.3+sin(q.x*1.5+ora*.7)*1.6))*(.055+.05*agita);
-  vec2 e=q-getto.xy;float l=length(e);d+=e/max(l,.05)*cos(l*5.-ora*13.)*.28*agita*exp(-l*.42);
-  normal=normalize(normal+(viewMatrix*vec4(d.x,0.,d.y,0.)).xyz);nonPerturbedNormal=normal;}`); };
- const m = metti(g, M, { ombra: false }); m.renderOrder = 1; W.specchioAcqua = m;
-}
-
-// --- lo spazzolino: due rampe a ventaglio scanalate, il manico con la presa di gomma, il collo, la testina con le setole
-function spazzolino({ FO, FL }) {
- const m = mat(SPAZZOLA.x, 0, SPAZZOLA.z, -SPAZZOLA.a), L = SPAZZOLA.lungo, H = SPAZZOLA.alto, GU = col('#ff6b57'), AV = col('#f3e7cc'), OM = col('#a9b3ac');
- for (const [u0, u1] of [[SPAZZOLA.entra + .002, SPAZZOLA.da + .004], [SPAZZOLA.fino - .004, .998]]) { const n = 34, S = Array.from({ length: n + 1 }, (_,
-   i) => { const u = lerp(u0, u1, i / n),
-   w = mezzaSpazzola(u), y = altaSpazzola(u), x = u * L, b = Math.min(.07, y * .5); return [[x, 0, -w - .03], [x, y - b, -w], [x, y, -w + b], [x, y, w - b], [
-     x, y - b, w], [x, 0, w + .03]]; });
-   const cima = i => { const u = lerp(u0, u1, i / n), k = Math.abs(((u - (u0 < .5 ? 0 : u0)) * L / .62) % 1) < .2 && altaSpazzola(u) > .1; return k ? OM : AV;
-     };
-   pelle(FL, m, S, (i, j) => j === 0 || j === 5 ? scala(OM, .62) : j === 1 || j === 4 ? scala(AV, 1.06) : cima(i), false);
-   const t = u0 < .5 ? n : 0, Q = S[t].map(p => FL.v3(m, p)); for (let k = 1; k < 5; k++) t ? FL.tri(Q[0], Q[k + 1], Q[k], scala(OM, .8)) : FL.tri(Q[0], Q[k],
-     Q[k + 1], scala(OM, .8)); }
- // le due guide: cordoncini di gomma corallo che si stringono fino al manico
- for (const s of [-1, 1]) { const P = Array.from({ length: 16 }, (_, i) => { const u = lerp(SPAZZOLA.entra + .008, SPAZZOLA.stretta + .012, i / 15); return [
-   u * L, altaSpazzola(u) + .13, s * (mezzaSpazzola(u) + .02)]; });
-   FL.da(m, tubo(P, .16, 44, 10), GU, { ao: .85, su: 1.1 }); for (const q of [P[0], P[15]]) FL.da(su(m, ...q), palla(.16, .16, .16, 10, 8), GU); }
- const A = SPAZZOLA.da - .012, B = SPAZZOLA.fino + .012, n = 120, mezza = t => { const w = t < .27 ? 1.12 + .07 * smooth(t / .27) : t < .49 ? 1.19 : t < .76 ?
-   1.19 - .13 * smooth((t -
-   .49) / .27) : 1.06 + .1 * smooth((t - .76) / .1), c = .95 / ((B - A) * L), k = t < c ? (c - t) / c : t > 1 - c ? (t - 1 + c) / c : 0; return w * Math.sqrt(
-     Math.max(.0004, 1 - k * k)); };
- const VE = col('#16b0b4'), VS = col('#0c7f8e'), CH = col('#8fe3da'), BI = col('#dff5f2'), GO = col('#114a5c');
- const S = Array.from({ length: n + 1 }, (_, i) => { const t = i / n, w = mezza(t), x = lerp(A, B, t) * L, g = .62; return [[-1, -.42], [-.92, -.13], [-.76,
-   0], [0, 0], [.76, 0], [.92, -.13],
-   [1, -.42], [.8, -g], [0, -g - .06], [-.8, -g]].map(([k, y]) => [x, H + y * Math.min(1, w * 2), k * w]); });
- const tinta = t => t > .765 ? BI : t > .56 ? CH.map((v, i) => lerp(VE[i], v, smooth((t - .56) / .05))) : VE;
- pelle(FL, m, S, (i, j) => { const t = i / n, c = tinta(t); return j > 6 ? scala(c, .34) : j === 0 || j === 6 ? scala(c, t > .6 ? .7 : .6) : j === 1 || j ===
-   5 ? scala(c, 1.12) : c; });
- const x = t => lerp(A, B, t) * L; // la presa di gomma con le costole chiare
- FO.da(su(m, x(.29), H + .002, 0), mattone(x(.5) - x(.08), 1.5, .012, .72, .004, 10), GO); for (let i = 0; i < 11; i++) { const u = .23 + i * .032, X = u * L;
-   FL.da(su(m, X, H - .05,
-   0, .16), mattone(.2, 1.08 - .22 * Math.abs(i - 5) / 5, .1, .1, .04, 5), i % 2 ? col('#5fe0d6') : col('#9cf3e6')); }
- FL.da(su(m, x(.62), H + .002, 0), new T.CircleGeometry(.42, 5).rotateX(-Math.PI / 2).scale(3.4, 1, .62), col('#fbffff'));
- // le setole: ciuffi corti e fitti, blu fuori e bianchi dentro
- const s0 = SETOLE.da * L, s1 = SETOLE.fino * L, nx = 11, BL = col('#159fc4'), CE = col('#8fe9e6'); FO.da(su(m, (s0 + s1) / 2, H - .02, 0), mattone(s1 - s0 +
-   .1, 1.72, .04, .8, .01, 8), col('#8fc9d2'));
- for (let i = 0; i < nx; i++) for (let j = -3; j <= 3; j++) { const X = lerp(s0 + .16, s1 - .16, i / (nx - 1)), Z = j * .24 + (i % 2 ? .06 : -.06), k =
-   Math.hypot((i / (nx - 1) - .5) * 2.05, j / 3.3);
-   if (k > 1.12) continue; FO.cil(su(m, X, H, Z), .085, .075, SETOLE.alte - (k > .75 ? 0 : .012), 7, k > .75 ? BL : (i + j) % 2 ? BIANCO : CE, { ao: .7,
-     su: 1.15 }); }
-}
-
-// --- l'asciugamano piegato sul labbro del lavabo: si sale sul bordo arrotolato e si salta. Rosso, con due righe color crema e la frangia
-function telo({ metti }) {
- const { l, w, lancio } = TELO, R = col('#e8433f'), RS = col('#b92a34'), CR = col('#ffe9cf'), nv = 26, pr = [], piega = .17;
- // profilo lungo `u`: [u, quota sopra il tessuto, tratto]; dopo il bordo arrotolato si scende sullo strato di sotto
- for (let i = 0; i <= 40; i++) pr.push([lerp(-l / 2, lancio - .32, i / 40), 0]); for (let i = 1; i <= 8; i++) { const a = i / 8 * Math.PI * .5; pr.push([
-   lancio - .32 + Math.sin(a) * .34, -.34 *
-   (1 - Math.cos(a))]); } pr.push([lancio + .02, -.6]); for (let i = 0; i <= 10; i++) pr.push([lerp(lancio + .06, l / 2, i / 10), 0]);
- const p = [], uv = [], c = [], ix = [], base = altoTelo(lancio - .34, 0); pr.forEach(([u, d], i) => { for (let j = 0; j <= nv + 4; j++) {
-   const k = clamp((j - 2) / nv, 0, 1), v = (k - .5) * w, sotto = j < 1 || j > nv + 3, fianco = j < 2 || j > nv + 2, o = fuoriDa(TELO, u, v * (fianco ?
-     1.008 : 1)), g = conca(o.x, o.z);
-   const dopo = u > lancio, alto = dopo && d === 0 ? altoTelo(u, v) : d < 0 && u > lancio - .34 ? Math.max(g + .1, altoTelo(lancio - .34, v) + d) : altoTelo(
-     u, v);
-   p.push(o.x, sotto ? g + .01 : fianco ? alto - .1 : alto, o.z); uv.push(u * .55, v * .55 + (sotto ? .2 : fianco ? .1 : 0));
-   const riga = [[-2.75, .11], [-2.42, .2], [2.6, .16]].some(([q, m]) => Math.abs(u - q) < m), ombra = (sotto ? .45 : fianco ? .8 : 1) * (dopo && d === 0 &&
-     u < lancio + .5 ? lerp(.5, 1,
-     (u - lancio) / .5) : 1); c.push(...scala(riga ? CR : (d < -.1 ? RS : R), ombra)); } if (i) { const q = nv + 5; for (let j = 0; j < q - 1; j++) {
-       const A = (i - 1) * q + j, B = A + q;
-       ix.push(A, A + 1, B, A + 1, B + 1, B); } } });
- const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
-   g.setAttribute('color',
-   new T.Float32BufferAttribute(c, 3)); g.setIndex(ix); g.computeVertexNormals(); const t = Arte.riccioli(); metti(g, new T.MeshStandardMaterial({
-     vertexColors: true, map: t, bumpMap: t,
-     bumpScale: 1.6, roughness: 1, side: T.DoubleSide }));
- const f = new Fab, N = 60; for (const s of [-1, 1]) for (let i = 0; i < N; i++) { const v = (i / (N - 1) - .5) * (w - .16), u = s * (l / 2 + .1), o =
-   fuoriDa(TELO, u, v), y = conca(o.x, o.z);
-   f.da(mat(o.x, y + .05, o.z, -TELO.a + (caso() - .5) * .5), new T.BoxGeometry(.3, .045, .06), scala(CR, .8 + caso() * .25)); } metti(f.geo(),
-     new T.MeshStandardMaterial({
-     vertexColors: true, roughness: 1 })); void piega; void base;
-}
-
 // --- la spugna: due lobi, i bordi tondi e i pori veri; è bagnata, con la schiuma che le è rimasta addosso
 function spugna({ metti, schiuma }) {
  const nu = 56, nv = 26, p = [], uv = [], c = [], ix = [], G = [1, 1, 1], { l, w, h } = SPUGNA; for (let i = 0; i <= nu; i++) { const u = -Math.cos(i / nu *
@@ -1218,13 +1344,13 @@ function fascia(metti, m, raggi, y0, y1, arco, trama, storta = 0, esp = 1) {
 }
 // --- i tre flaconi della mappa: rosso con l'arancia, viola a pompetta con la goccia, il tubetto verde in piedi sul tappo
 function flaconi({ FL, FC, metti }) {
- const [A, B, C] = FLACONI; let m = mat(A.x, 0, A.z, .1), r = 2.2; const R = col('#ef3b2f'), RS = col('#0f3d4f');
+ const [A, B, C] = FLACONI; let m = mat(A.x, 0, A.z, .1, 0, 0, A.s), r = 2.2; const R = col('#ef3b2f'), RS = col('#0f3d4f');
  FL.tornio(m, [[0, 0], [r * .88, 0], [r, .22], [r * 1.02, 1.2], [r, 3.6], [r * .92, 4.3], [r * .66, 4.95], [r * .5, 5.15], [r * .46, 5.3]], 44, R, { ao: .66,
    su: 1.08 });
  FL.tornio(m, [[r * .52, 5.2], [r * .56, 5.28], [r * .56, 6.15], [r * .5, 6.32], [0, 6.34]], 32, (x, y, z) => scala(RS, .9 + .5 * (Math.sin(Math.atan2(z, x) *
    20) > 0) * (y < 6.2)), { ao: .7, su: 1.2 });
  fascia(metti, m, k => [r * (1.02 - .02 * k), r * (1.02 - .02 * k)], 1.05, 3.45, 2.5, Arte.etichetta('arancia'));
- m = mat(B.x, 0, B.z, -.1); r = 1.95; const V = col('#7a45d6'), GR = col('#eef1f8');
+ m = mat(B.x, 0, B.z, -.1, 0, 0, B.s); r = 1.95; const V = col('#7a45d6'), GR = col('#eef1f8');
  FL.tornio(m, [[0, 0], [r * .92, 0], [r * 1.02, .2], [r * 1.02, 3.3], [r * .96, 3.75], [r * .6, 4.2], [r * .4, 4.3]], 44, V, { ao: .62, su: 1.12 });
    FL.tornio(m, [[r * .45, 4.24], [r * .47, 4.3], [r * .47,
    4.72], [r * .4, 4.8], [0, 4.8]], 28, GR, { ao: .7 }); FC.cil(m, .17, .17, .75, 14, CROMO, { y0: 4.75 }); FL.da(su(m, 0, 5.5, 0), mattone(.98, .98, .5, .3,
@@ -1232,8 +1358,8 @@ function flaconi({ FL, FC, metti }) {
  FL.da(m, tubo([[0, 5.78, .1], [-.7, 5.86, .2], [-1.5, 5.8, .36], [-1.72, 5.42, .42]], .19, 18, 10), GR); fascia(metti, m, () => [r * 1.02, r * 1.02], .9,
    3.05, 2.5, Arte.etichetta('goccia'));
  // il tubetto: la base è un'ellisse, in cima si chiude piatto
- m = mat(C.x, 0, C.z, .18); r = 2; const VE = col('#25b36b'), VT = col('#0d6a5c'), giro = (rx, rz, y) => Array.from({ length: 36 }, (_, i) => { const a =
-   i / 36 * TAU, c = Math.cos(a), s = Math.sin(a); return [
+ m = mat(C.x, 0, C.z, .18, 0, 0, C.s); r = 2; const VE = col('#25b36b'), VT = col('#0d6a5c'), giro = (rx, rz, y) => Array.from({ length: 36 }, (_, i) => {
+   const a = i / 36 * TAU, c = Math.cos(a), s = Math.sin(a); return [
    Math.sign(c) * Math.abs(c) ** .72 * rx, y, Math.sign(s) * Math.abs(s) ** .8 * rz]; });
  FL.da(m, solido(tondo(r * 1.25, r * .95, .8), .95, .1, 6), (x, y, z) => scala(VT, .85 + .35 * (Math.sin(x * 9) > 0)), { ao: .7 }); const S = [[.9, .9, .72],
    [1, 1.05, .86], [1.6, 1.4, .94], [2.9, 1.72, .84], [4.2, 1.9, .54],
@@ -1267,14 +1393,9 @@ function dentifricio({ FL, metti }) {
  const G = col('#eaf3f7'), X = L / 2, y = 1.3; FL.da(su(m, X - .06, y, 0, 0, 0, -Math.PI / 2), new T.LatheGeometry([[1.12, 0], [1.02, .16], [.62, .38], [.56,
    .42], [.56, .95], [.46, 1]].map(v => new T.Vector2(...v)), 30), G, { ao: .8 });
  for (let i = 0; i < 3; i++) FL.da(su(m, X + .48 + i * .16, y, 0, 0, Math.PI / 2, Math.PI / 2), new T.TorusGeometry(.57, .045, 6, 26).rotateX(0), scala(G, .8));
- // la pasta: tre fili attorcigliati, uno bianco e due menta
- const asse = [[X + .8, y - .05, 0], [X + 1.5, .72, .1], [X + 2.3, .5, -.7], [X + 3.3, .48, -.9], [X + 4, .48, .1], [X + 4.7, .48, 1], [X + 5.7, .46, .8], [
-   X + 6.3, .44, -.1]];
- FL.da(m, tubo(asse, .46, 70, 14), (x, Y, z) => { const a = Math.sin(x * 2.2 + Math.atan2(z, Y) * 3); return a > .45 ? col('#25cfc4') : a > .3 ? col(
-   '#9ff0e8') : BIANCO; }, { ao: .74, su: 1.05 });
- FL.da(su(m, X + 6.3, .44, -.1), palla(.44, .42, .44, 14, 9), BIANCO, { ao: .8 });
- const t = su(m, X - .4, 0, 4.1, .5), B = col('#1f56b8'); FL.tornio(t, [[0, 0], [.86, 0], [.92, .08], [.92, 1.02], [.84, 1.14], [0, 1.14]], 30, (x, Y, z) =>
-   scala(B, .82 + .4 * (Math.sin(Math.atan2(z, x) * 16) > 0) * (Y < 1.05)), { ao: .7, su: 1.15 });
+ // il tappo è avvitato: il tubetto è pieno e chiuso
+ const t = su(m, X + .3, y, 0, 0, 0, -Math.PI / 2), B = col('#1f56b8'); FL.tornio(t, [[.6, 0], [.86, 0], [.92, .08], [.92, 1.02], [.84, 1.14], [0, 1.14]], 30,
+   (x, Y, z) => scala(B, .82 + .4 * (Math.sin(Math.atan2(z, x) * 16) > 0) * (Y < 1.05)), { ao: .7, su: 1.15 });
 }
 
 // --- la pianta grassa nel vaso di coccio: tre giri di foglie carnose
@@ -1291,12 +1412,8 @@ function pianta({ FO, FL }) {
      col('#35b56a'); return scala(c, .68 + .42 * t); }); } });
 }
 
-// --- tre lampade tonde davanti allo specchio, sempre accese: il conto alla rovescia lo danno le luci della gara, non gli oggetti
-function lumi({ FC, FN }) {
- for (const { x, z } of LUMI) { FC.tornio(mat(x, 0, z), [[0, 0], [.72, 0], [.74, .1], [.34, .2], [.26, .34], [.4, .46], [0, .46]], 28, CROMO, { ao: .75 });
-  FN.da(mat(x, 1.1, z), palla(.72, .72, .72, 24, 16), [1.5, 1.36, 1.05]); }
-}
-return { costruisci, caso, solido, ACCIAIO, BLU, RIVA, lungoSpazzola };
+void [adagia, clamp, lerp, smooth, tubo, ACCIAIO, BLU, bianco, rientra, solido];
+return { costruisci };
 })();
 
 B.scena = (() => {
@@ -1314,7 +1431,7 @@ const scena = {
     ambiente: .42 },
   { cielo: .9, sole: 3.05, colore: '#ffe9c8', da: [-6, 42, -21], ambiente: .42 }, { cielo: .88, sole: 3.1, colore: '#ffe0b8', da: [3, 42, -20],
     ambiente: .42 }],
- pano: { largo: { centro: [40, 26], raggio: 58, quota: 47, angolo: -.04, oscilla: .1, guarda: [40, 0, 24.5], campo: 41 } },
+ pano: { largo: { centro: [40, 28], raggio: 58, quota: 47, angolo: -.04, oscilla: .1, guarda: [40, 0, 24.5], campo: 41 } },
  costruisci,
  // Chi passa sulla schiuma o sul sapone lascia due strisce bianche; chi derapa lascia la gomma.
  tracce: { opaco: .34, colore: c => { if (c.sup) c.sporca = 1.5; if (c.sup === 'schiuma') return null; const s = c.sporca || 0; c.sporca = Math.max(0, s -
@@ -1342,18 +1459,16 @@ return { scena };
 
 B.stato = (() => {
 const { PX, clamp, lerp, smooth } = A.base;
-const { APRE, COTONE, SPAZZOLA, REGOLE, SAPONETTA, livello, specchio, terreno, suSchiuma, conca, lungoSpazzola, suSpazzola, altaSpazzola, mezzaSpazzola } =
-  B.pista;
+const { APRE, COTONE, REGOLE, livello, specchio, terreno, suSchiuma, conca, quantoDentro, suTaglio } = B.pista;
 const { creaPerle, muoviPerle } = B.perle;
-// Quello che succede solo nel bagno: rubinetto, papera, tuffi, cadute dallo spazzolino, salto dall'asciugamano, bolla di sapone, perle.
+// Quello che succede solo nel bagno: rubinetto, papera, tuffi, phon, getti, spazzolino elettrico, saponetta, bolla di sapone, perle.
 // Il resto è in `motore/stato.js`. Solo lettura: non tocca mai la gara.
-// Tempi delle cadute, gli stessi della regola di gara: in acqua si affonda in 1,05 secondi. Dallo spazzolino vale la caduta di tutti i circuiti, che disegna il
-// palco: un giro su se stessa, la nuvola quando mancano 0,63 secondi, e si riparte.
+// Tempi delle cadute, gli stessi della regola di gara: in acqua si affonda in 1,05 secondi. All'asciutto qui non si cade: se mai
+// succedesse, si scende dritti fino a terra senza girare su se stessi.
 const AFFONDA = 1.05, CADUTA = 1.05, TONFO = .63, VOLO = CADUTA - TONFO;
-// Sullo spazzolino il centro dell'auto può sporgere un filo: finché la regola non la fa cadere resta alla quota di prima.
-const sporge = (x, z, h) => { if (z > 21 || x < 42) return null; const { u, v } = lungoSpazzola(x, z), a = altaSpazzola(u); return a > .3 && suSpazzola(u, v,
-  .24) && h > a - .35 ? a : null; };
-const finita = g => g.apre != null && g.apre >= APRE.durata, dentro = (g, x, z) => { const o = g.lago; return o ? Math.hypot(x - o.x, z - o.z) < o.r : false; };
+// Chi urta la papera la spinge verso l'acqua: `pizzico` nella gara dice quando e dove, non da che parte.
+const PINTA = (() => { const { a } = suTaglio(.1); return { x: Math.cos(a), z: Math.sin(a) }; })();
+const finita = g => g.apre != null && g.apre >= APRE.durata, dentro = (g, x, z) => { const o = g.lago; return o ? quantoDentro(x, z, o) < 1 : false; };
 const stato = {
  nuova(g, race, caso) { Object.assign(g, { perle: creaPerle(caso), apre: null, crollo: null, flusso: null, sapone: null, spinta: null, batuffolo: null,
    tuffo: null, acqua: 1, liv: livello(1), lago: specchio(1), soffia: 0, avvio: -9, saponetta: null }); },
@@ -1362,18 +1477,19 @@ const stato = {
     a.at : 0; g.ora = race.time;
   g.acqua = R ? REGOLE.quanta(race) : 1; g.liv = livello(g.acqua); g.lago = specchio(g.acqua); g.soffia = REGOLE.soffio(REGOLE.ora(race)); g.avvio =
     REGOLE.acceso(REGOLE.ora(race));
-  const o = REGOLE.saponetta(race); g.saponetta = { x: o.x / PX, z: o.y / PX, u: o.u, f: o.f, v: Math.hypot(o.vx, o.vy) / PX, giu: o.vx * Math.cos(
-    SAPONETTA.a) + o.vy * Math.sin(SAPONETTA.a) > 0 };
+  const o = REGOLE.saponetta(race); g.saponetta = { x: o.x / PX, z: o.y / PX, u: o.u, f: o.f, v: Math.hypot(o.vx, o.vy) / PX, giu: Math.sin(o.f) > 0 };
+  const ora = REGOLE.ora(race); g.elettrico = REGOLE.elettrico(ora); g.getti = REGOLE.GETTI.map((_, i) => ({ s: REGOLE.daGetto(i, ora), k: REGOLE.getto(i,
+    ora) }));
   g.sale = !R || R.sale == null || race.time - R.sale > 60 ? null : race.time - R.sale; g.apre = !R ? 99 : R.mossa == null ? null : race.time - R.mossa;
     g.crollo = R?.pioggia == null ? null : race.time - R.pioggia;
   g.flusso = d?.kind === 'water' ? { livello: z?.level || 0, eta, avviso: d.warning, dura: d.duration } : null;
   g.sapone = d?.kind === 'soap' ? { x: d.x / PX, z: d.y / PX, a: d.a || 0, rx: d.rx / PX, rz: d.ry / PX, i: 2 + (d.p * 1000 | 0) % 13, eta, avviso: d.warning,
     livello: z?.level || 0 } : null;
-  g.spinta = R?.pizzico && race.time - R.pizzico.t < 1.6 ? { x: R.pizzico.x, z: R.pizzico.y, eta: race.time - R.pizzico.t } : null;
+  g.spinta = R?.pizzico && race.time - R.pizzico.t < 1.6 ? { ...PINTA, eta: race.time - R.pizzico.t } : null;
   const b = s?.bathPad; g.batuffolo = b ? { x: b.x / PX, z: b.y / PX, a: b.a } : COTONE[1];
  },
  mobili(g, dt) { g.tuffo = muoviPerle(g.perle, g.crollo, dt, g.cars) || g.tuffo; },
- // L'olio lasciato sulla schiuma o sullo spazzolino sta alla loro quota.
+ // L'olio lasciato sulla schiuma, sull'asciugamano o sulla pedana sta alla loro quota.
  olio(o, g) { const x = o.x / PX, z = o.y / PX, h = suSchiuma(x, z, finita(g)), y = h ?? terreno(x, z), e = .4; return { y: y + .02, pende: h != null ||
    Math.abs(y) < .01 ? 0 : clamp(Math.atan2(terreno(x + e, z) - terreno(x - e, z), 2 * e), -.6, .6) }; },
  quota(q, c, v, { vola, tot, u, terra }, g) {
@@ -1383,20 +1499,14 @@ const stato = {
    if (c.tuffo3d != null && g.ora - c.tuffo3d < AFFONDA + .2) { const t = AFFONDA - giu; q.affonda = true; if (nuovo) q.tuffa = true; q.pend = -.42 * smooth(
      t / .35) + .14 * Math.sin(t * 9); q.piega = .3 * Math.sin(t * 7) * smooth(t / .3); q.via ||= t > .9;
     return lerp(a.h0, LIVELLO + .02, clamp(t / .16, 0, 1) ** 2) - .72 * smooth((t - .16) / .72); }
-   // giù dallo spazzolino, di lato, fino alle piastrelle
-   const t = CADUTA - giu, k = clamp(t / VOLO, 0, 1), l = lungoSpazzola(x, z); if (nuovo) { a.lato = Math.sign(l.v) || 1; a.discesaA = q.ra; }
-   // On the ceramic tiles this is a short support drop, not a spin into the void. Water retains its separate splash.
-   q.surfaceDrop = true; q.ra = a.discesaA ?? q.ra; q.pend = .10 * Math.sin(Math.PI * k); q.piega = .10 * a.lato * Math.sin(Math.PI * k);
-   const via = a.lato * Math.max(0, mezzaSpazzola(clamp(l.u, 0, 1)) + .85 - Math.abs(l.v)) * smooth(k * 1.25); q.rx -= Math.sin(SPAZZOLA.a) * via;
-     q.rz += Math.cos(SPAZZOLA.a) * via;
-   return lerp(a.h0, conca(x, z) + .02, k * k);
+   if (nuovo) a.verso = q.ra; q.surfaceDrop = true; q.ra = a.verso ?? q.ra; return lerp(a.h0, conca(x, z) + .02, clamp((CADUTA - giu) / VOLO, 0, 1) ** 2);
   }
-  a.giu = 0; const su = suSchiuma(x, z, finita(g)), base = su ?? (dentro(g, x, z) ? LIVELLO : sporge(x, z, q.rh - q.sh) ?? terra); q.sup = su != null ?
-    'schiuma' : null; if (c.environmentContact === 'soap') q.sup = 'sapone';
+  a.giu = 0; const su = suSchiuma(x, z, finita(g)), base = su ?? (dentro(g, x, z) ? LIVELLO : terra); q.sup = su != null ? 'schiuma' : null; if (
+    c.environmentContact === 'soap') q.sup = 'sapone';
   if (!vola) { a.salto = null; return base; } // in volo: si parte dalla quota di prima e si arriva a quella che c'è sotto
   a.salto ??= Math.max(q.rh - q.sh, base); return Math.max(base, lerp(a.salto, base, u)) + (tot > .4 ? .62 : .46) * 4 * u * (1 - u);
  },
- // Il suolo che si vede sotto una ruota: la schiuma se c'è, altrimenti ceramica, piastrelle, spazzolino, cose stese.
+ // Il suolo che si vede sotto una ruota: la schiuma se c'è, altrimenti ceramica, piastrelle, asciugamano, pedana.
  suolo: (x, z, q, g) => suSchiuma(x, z, finita(g)) ?? terreno(x, z),
 };
 return { stato };
@@ -1411,11 +1521,11 @@ const { creaPerle } = B.perle;
 const bagno = {
  T, terreno, scena, stato, 
  // La stessa inquadratura di tutti i circuiti: 50 gradi. `sotto` = fin dove segue la strada quando scende nella conca; `fissa` = nelle cadute non gira.
- telecamera: { gradi: 50, distanza: 23, campo: 28.300286203955547, sotto: -1.6, fissa: true },
+ telecamera: { gradi: 50, distanza: 23, campo: 28.300286203955547, sotto: -3, fissa: true },
  // Una gara finta con tutto acceso, per compilare i programmi grafici durante il caricamento: dove guardare e cosa mostrare.
- prova: { da: { x: 41 * 45, y: 27 * 45, a: 0 }, stato: { perle: creaPerle(() => .5), apre: 2, crollo: null, spinta: null, ora: 0, batuffolo: COTONE[1],
+ prova: { da: { x: 54 * 45, y: 33 * 45, a: 0 }, stato: { perle: creaPerle(() => .5), apre: 2, crollo: null, spinta: null, ora: 0, batuffolo: COTONE[1],
    tuffo: null, flusso: { livello: .8, eta: 4, avviso: 2.2, dura: 8 },
-   sapone: { x: 44, z: 31, a: 0, rx: 1.4, rz: .8, i: 4, eta: 1, avviso: 1.6, livello: .7 } } },
+   sapone: { x: 50, z: 45, a: 0, rx: 1.4, rz: .8, i: 4, eta: 1, avviso: 1.6, livello: .7 } } },
 };
 return { bagno };
 })();

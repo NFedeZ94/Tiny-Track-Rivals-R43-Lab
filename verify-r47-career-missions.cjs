@@ -36,7 +36,7 @@ test('real mission screen titles describe seven revised courses; unchanged five 
  A.match(label(10,'mastery'),/Attenzione alla tartaruga/);A.doesNotMatch(label(10,'mastery'),/senza.*contatti dinamici/);
  A.match(label(11,'challenge'),/provette.*vaschetta ghiacciata.*stesso giro/);A.match(label(11,'mastery'),/provette.*vaschetta ghiacciata.*terzo giro/);
  A.match(read('site/js/09-career-ui.js'),/C\.quests\(state,window\.TTRCareerMissionScene\?\.\(\)\)/);
- A.match(read('site/js/06-game-legacy.js'),/ttrCurrentCareerScene=id=>window\.TTR_R39_ROSTER===true\?TTR_R46_SCENE/);
+ A.match(read('site/js/06-game-legacy.js'),/ttrCurrentCareerScene=id=>window\.TTR_R39_ROSTER===true\?TTR_R51_SCENE/);
 });
 test('all six locales translate the actual questText segments with no fallback for changed mission copy',()=>{
  const I=run(i18nSource,'TTRI18N');let checks=0;
