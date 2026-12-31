@@ -1,0 +1,25 @@
+'use strict';
+const assert=require('node:assert/strict'),test=require('node:test'),fs=require('fs'),vm=require('node:vm');
+const root=process.cwd(),E=require(root+'/race/r45-bagno-r11-online-lab.cjs'),{browser}=require(root+'/race/r45-pageless.cjs');
+const source=process.env.TTR_NATIVE_CANDIDATE||root+'/site/assets/palco3d/palco3d.js';
+function context(){const p=browser({w:926,h:428});p.TTR_PAGELESS=true;p.document.baseURI='http://localhost/index.html';for(const s of E.loadScripts())s.runInContext(p,{timeout:20000});
+ let script=fs.readFileSync(source,'utf8');const anchor='window.TTRPalco3D=';assert.ok(script.includes(anchor));script=script.replace(anchor,`window.r43LoadCar=(data,id)=>Hx(data,id);window.r43Align=TTRAlignVisualMesh;window.r43QA=(payload,id,other)=>{
+ const g=Hx(payload,id),q=Hx(other,'scatto'),stage={S:new eo,C:{scena:{}},strada:'#7fcdc6'};
+ const a=Um(stage,g,1),b=Um(stage,q,2);stage.matAuto[0].color.setScalar(.9);stage.matAuto[0].envMapIntensity=.6;stage.matAuto[0].roughness=.3;ttrSyncNativeCarMaterials(stage);
+ const inspect=car=>({side:car.userData.corpo.material.map(m=>m.side),shadow:car.userData.corpo.castShadow&&car.userData.corpo.receiveShadow,outline:car.children[1].visible&&car.children[1].material.uniforms.s.value===.00175,stencil:car.userData.corpo.material.every(m=>m.stencilWrite&&m.stencilFunc===cm&&m.stencilZPass===om)});
+ const results=[inspect(a)];const oldColor={metrocab:'#f3b92f',volt:'#eeeeee',enduro:'#dc272b',apex:'#f9f9f6',brezza:'#20aaec'}[id];for(const color of ['#356ad9','#da3c43','#42bc69','#f1f0eb','#a94de3','#414856','#28c5d5','#d5a338']){const d=Dm(g,oldColor,color,id);if(d===g)throw Error('tint not applied');a.userData.vesti(d);results.push({...inspect(a),samePosition:d.attributes.position===g.attributes.position,sameNormals:d.attributes.normal===g.attributes.normal,sameIndices:d.index===g.index});}
+ return {results,other:inspect(b),sameSceneCalibration:stage.matAutoDoubleSided[0].color.equals(stage.matAuto[0].color)&&stage.matAutoDoubleSided[0].roughness===.3&&stage.matAutoDoubleSided[0].envMapIntensity===.6};
+};${anchor}`);new vm.Script(script).runInContext(p,{timeout:30000});return p;}
+function src(id){const b=fs.readFileSync(`site/assets/palco3d/auto/${id}.bin`),data=b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),d=new DataView(data),n=d.getUint32(4,true),position=new Float32Array(n*3),normal=new Float32Array(n*3),smooth=new Float32Array(n*3);for(let i=0;i<n;i++)for(let k=0;k<3;k++){position[i*3+k]=d.getInt16(20+i*16+k*2,true)/8192;normal[i*3+k]=d.getInt8(20+i*16+6+k)/127;smooth[i*3+k]=d.getInt8(20+i*16+9+k)/127;}return {data,n,position,normal,smooth,index:new Uint16Array(data.slice(20+n*16))};}
+const p=context();
+test('R43 selectively restores both faces for four verified models, all paints, same shadows, geometry and calibration',()=>{for(const id of ['brezza','metrocab','volt','enduro','apex']){const raw=src(id);const qa=p.r43QA(raw.data,id,src('scatto').data);assert.ok(qa.sameSceneCalibration,id);assert.deepEqual(Array.from(qa.other.side),[0,0,0]);assert.ok(qa.other.shadow&&qa.other.outline&&qa.other.stencil);assert.equal(qa.results.length,9);for(const q of qa.results){assert.deepEqual(Array.from(q.side),[2,2,2],id);assert.ok(q.shadow&&q.outline&&q.stencil,id);if(q.samePosition!==undefined)assert.ok(q.samePosition&&q.sameNormals&&q.sameIndices,id);}}});
+test('Apex S3 repairs exactly eight inverted wheel shells and preserves all positions, triangles and non-wheel surfaces',()=>{
+ const raw=src('apex'),g=p.r43LoadCar(raw.data,'apex'),positions=g.attributes.position.array,normals=g.attributes.normal.array,smooth=g.attributes.liscia.array,ix=g.index.array;assert.equal(raw.n,7042);
+ const expected=raw.position.slice(),no=raw.normal.slice(),sm=raw.smooth.slice();p.r43Align('apex',expected,no,sm);assert.deepEqual(Array.from(positions),Array.from(expected));
+ const wrong=v=>raw.position[3*v+2]<-.2&&Math.abs(raw.position[3*v])>.23;const changed=new Set();let flipped=0;
+ for(let k=0;k<ix.length;k+=3){const t=Array.from(raw.index.slice(k,k+3)),now=Array.from(ix.slice(k,k+3));if(now[1]!==t[1]||now[2]!==t[2]){flipped++;assert.ok(t.every(wrong));assert.deepEqual(now,[t[0],t[2],t[1]]);t.forEach(v=>changed.add(v));}else assert.deepEqual(now,t);}
+ assert.equal(flipped,2304);assert.equal(changed.size,1407);
+ for(let i=0;i<raw.n;i++)for(let k=0;k<3;k++){const j=i*3+k,sign=changed.has(i)?-1:1;assert.ok(Math.abs(normals[j]-no[j]*sign)<1e-6);assert.ok(Math.abs(smooth[j]-sm[j]*sign)<1e-6);}
+ const by=new Map();const key=(x,y,z)=>`${x},${y},${z}`;for(let i=0;i<raw.n;i++){const j=i*3,k=key(raw.position[j],raw.position[j+1],raw.position[j+2]),a=by.get(k)||[];a.push(i);by.set(k,a);}
+ let max=0;for(const i of changed){const j=i*3,a=by.get(key(raw.position[j],raw.position[j+1],-raw.position[j+2]))||[];assert.ok(a.length);const err=Math.min(...a.map(k=>Math.hypot(smooth[j]-smooth[k*3],smooth[j+1]-smooth[k*3+1],smooth[j+2]+smooth[k*3+2])));max=Math.max(max,err);}assert.ok(max<.035,max);console.log({flipped,vertices:changed.size,maxMirrorError:max});
+});

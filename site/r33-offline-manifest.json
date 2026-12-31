@@ -1,6 +1,6 @@
 {
-  "build": "ec7a13fc2a0d67fde080",
-  "bytes": 190609347,
+  "build": "c92d129b6639552871f9",
+  "bytes": 190619778,
   "files": [
     {
       "path": "RELEASE_NOTES.txt",
@@ -1324,8 +1324,8 @@
     },
     {
       "path": "assets/palco3d/palco3d.js",
-      "size": 1163582,
-      "sha256": "6a44e6b5546f6552a3dda06f37a7afef2121fa34c7f78c35c3cfcd99fe35842c"
+      "size": 1165620,
+      "sha256": "87fd0d8dfbb9b4b2a11c6e4e261f148f8b090842f279d14c8c008dd97fae7198"
     },
     {
       "path": "assets/palco3d/playroom.js",
@@ -1904,8 +1904,8 @@
     },
     {
       "path": "assets/r44/podium-r13/04.webp",
-      "size": 91648,
-      "sha256": "43d6e373d32b62cbd072aea6194f9d1919e830ae935b712a44ee395896f5a3a4"
+      "size": 90982,
+      "sha256": "faa7d74f6f8441627334992cdab32d437aaa0f22daa40b6f5a8a1ea8dfc6c064"
     },
     {
       "path": "assets/r44/podium-r13/05.webp",
@@ -4209,8 +4209,8 @@
     },
     {
       "path": "css/r45-results-podium.css",
-      "size": 6312,
-      "sha256": "a069a861a659ab1d3988b18e88a06d74264ea86e08c1440810a8219d2d3fc56c"
+      "size": 6466,
+      "sha256": "a223d737eb31aa30e81b8c715299cdec22bcc16baf43c993a1b20cedcbdd6536"
     },
     {
       "path": "css/r45-rewards.css",
@@ -4245,7 +4245,7 @@
     {
       "path": "index.html",
       "size": 45583,
-      "sha256": "e8d8a64b743787265d7ac1b95cb167889afcf626d9be7555b52ce65014142ca1"
+      "sha256": "a43d28de864cb7fdca41ebbcbe9dfddce4de6a403ccf7765a0faddab5e992343"
     },
     {
       "path": "js/01-core.js",
@@ -4264,8 +4264,8 @@
     },
     {
       "path": "js/04-assets.js",
-      "size": 26773,
-      "sha256": "e28efad9649052c989bf5bab46349b0dc742a2505b030a2673ee39a5a9db67ea"
+      "size": 28301,
+      "sha256": "bb23c920125773bf339036dd65118d6fdea5a64ba0eb5f2a55c9c521d2ed2b7d"
     },
     {
       "path": "js/05-audio.js",
@@ -4279,8 +4279,8 @@
     },
     {
       "path": "js/06-game-legacy.js",
-      "size": 457912,
-      "sha256": "0d7402d0ad029264dc36ad70b54102ed8a6e53a7e8d0fd327810e98dd0bf0517"
+      "size": 458741,
+      "sha256": "5a46c97561938752cba481953bb7f4695457e5504f8e10ae606c221324214cfa"
     },
     {
       "path": "js/06a-game-draw-utils.js",
@@ -4309,8 +4309,8 @@
     },
     {
       "path": "js/06f-game-vehicle-visuals.js",
-      "size": 110764,
-      "sha256": "904b144941712746cdcc0a17e38be3e527cd1c74e5ba6cd6647aa6e5a122b4d9"
+      "size": 113730,
+      "sha256": "2fb93745e98d2b58bb9060e39143fcfb1039c492bd66dd8214d29ba58f19a643"
     },
     {
       "path": "js/06g-game-canvas-primitives.js",
@@ -4339,8 +4339,8 @@
     },
     {
       "path": "js/07b-race-powerups-logic.js",
-      "size": 7679,
-      "sha256": "e15fb0e8efdc5bb81afb99362f388bce464c9cde8abc8b1cd7c4b999f08df21b"
+      "size": 8902,
+      "sha256": "179edcf9109bbb6071b2ddce0b03c12b12098d981f33bec96de21b8bdea9cb3f"
     },
     {
       "path": "js/07c-race-driver-logic.js",
@@ -4359,8 +4359,8 @@
     },
     {
       "path": "js/08-career-core.js",
-      "size": 20441,
-      "sha256": "2f5612ddd4bdd9d3d67d60f3f2961b6f010977a7066b7f145498e1c84713752b"
+      "size": 20533,
+      "sha256": "d6e65decc7b616b089c803749ff6a03c3ee8513e15bb6dd68aa4c14ea814ef92"
     },
     {
       "path": "js/08a-race-progress-logic.js",
@@ -4409,8 +4409,8 @@
     },
     {
       "path": "js/10b-mode-trial.js",
-      "size": 14659,
-      "sha256": "33534fd0f418208c2a6791c483b90764f246fcfee9d649b97c65ef89457f6bb4"
+      "size": 14675,
+      "sha256": "1d40eddff6fb8cc69d4376d609feeff81f961a4505747c6bc78c3473dc2e1958"
     },
     {
       "path": "js/10c-mode-elimination.js",
@@ -4509,8 +4509,8 @@
     },
     {
       "path": "js/17c-bagno-sprint-g41.js",
-      "size": 36576,
-      "sha256": "f9279c9cfa9595008191f1a4a8f6384e3f5e7d4d891604262d5c40729ba329ff"
+      "size": 37605,
+      "sha256": "ffe5997c49be06a75ec8e40ac266feb3c588e282fc15adc625c7309b10327917"
     },
     {
       "path": "js/17d-bagno-sprint-g41-2d.js",
@@ -4599,13 +4599,13 @@
     },
     {
       "path": "js/27c-garden-engine-adapter.js",
-      "size": 53390,
-      "sha256": "3f058d9a129a9fcf2c796f1d830c4435391a869aa6d42b1b52d2d7756aa05bd6"
+      "size": 53998,
+      "sha256": "2b92f52faadc13582577d7df7c03d6677521dd7d9adabbe679fdab2455830d27"
     },
     {
       "path": "js/27d-garden-art.js",
-      "size": 20349,
-      "sha256": "8e477fbc5fae497a6a3b68a0a1203d0eaa3daddb8fb6b977798a26e1d3453be7"
+      "size": 20548,
+      "sha256": "3927a0e027c922eac1e9e44310de1b7f547d63f88771646bba44e55241148ff4"
     },
     {
       "path": "js/27e-garden-visuals.js",
@@ -4794,8 +4794,8 @@
     },
     {
       "path": "js/62-r44-online-shell.js",
-      "size": 4862,
-      "sha256": "4ff5d072eb5ac807ff82e01aecc86bb89f223e9b0164a9d93d79dc1e7f677b02"
+      "size": 4857,
+      "sha256": "376e6aa0051044d95de71383ed94e160f507ad2501319b667dfb450b7095d067"
     },
     {
       "path": "js/63-r44-pilot.js",
@@ -4899,8 +4899,8 @@
     },
     {
       "path": "js/70g-giardino-pilot.js",
-      "size": 8318,
-      "sha256": "c7fcf3a482af16d0ac0be3f70d2c5f551de18bb3021fead223e86b828a3f0e4e"
+      "size": 8691,
+      "sha256": "a4c809ced9f30ee25cf7c5cdbc759180a13d5ab1b5d01fc2a537fa53b8612b88"
     },
     {
       "path": "js/70h-extra-pilot.js",
@@ -4939,8 +4939,8 @@
     },
     {
       "path": "js/r45-career-proof-client.js",
-      "size": 9370,
-      "sha256": "f5f587be29404c7a3cd1a0b1cb462f945619d3451d329312bff7a6593671be90"
+      "size": 9389,
+      "sha256": "fad665ff9bf4b824ce3d1dd136bfd2c1c590b0771f54bdc18396db8383120ac7"
     },
     {
       "path": "js/r45-career-proof-seed.js",
@@ -4974,8 +4974,8 @@
     },
     {
       "path": "js/r45-results-podium.js",
-      "size": 11559,
-      "sha256": "db1a4a12aaa976e152f7be198862efa377e74b1aed103775274a6f2a23c07e48"
+      "size": 11587,
+      "sha256": "e79fc5d12f61f9ebfbb201582515f18598798d85faa5f572a051e53a6756e772"
     },
     {
       "path": "js/r45-reward-catalog.js",

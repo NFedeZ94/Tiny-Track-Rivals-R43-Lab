@@ -6449,9 +6449,12 @@ const TTRNativeWheelBaseCounts=Object.freeze({"aero":39714,"behemoth":5922,"brez
 // B contour therefore saw the inside of these tyres. Repair only its appended
 // wheel vertices/triangles; the approved body, wheel positions and paint stay intact.
 function ttrFixApexWheelWinding(id,positions,normals,smooth,indices){
- if(id!=="apex"||positions.length/3!==7852)return;
- const base=4286,count=positions.length/3;
- const candidate=v=>v>=base&&v<count&&positions[v*3+2]<0;
+ const count=positions.length/3;
+ if(id!=="apex"||(count!==7852&&count!==7042))return;
+ const revised=count===7042,base=revised?0:4286;
+ // R42 S3 has compact reindexed wheel geometry. Restrict its candidate
+ // region to full outer wheel components, well clear of the chassis center.
+ const candidate=v=>v>=base&&v<count&&positions[v*3+2]<(revised?-.20:0)&&(!revised||Math.abs(positions[v*3])>.23);
  // Weld only matching positions of the mirrored, appended wheel parts.
  // Their tyre/rim shells are inside out; the small spokes and hubs already
  // have correct winding, so flipping the entire wheel would break those.
@@ -6468,13 +6471,18 @@ function ttrFixApexWheelWinding(id,positions,normals,smooth,indices){
  }}
  // Negative signed volume identifies inverted closed components. The
  // unscaled asset coordinates are used to make the correction deterministic.
- const volume=new Map();
+ const volume=new Map(),faceCount=new Map();
  for(const i of triangles){const a=indices[i]*3,b=indices[i+1]*3,c=indices[i+2]*3,root=find(indices[i]);
   const ax=positions[a],ay=positions[a+1],az=positions[a+2],bx=positions[b],by=positions[b+1],bz=positions[b+2],cx=positions[c],cy=positions[c+1],cz=positions[c+2];
   const signed=ax*(by*cz-bz*cy)+ay*(bz*cx-bx*cz)+az*(bx*cy-by*cx);
   volume.set(root,(volume.get(root)||0)+signed);
+  faceCount.set(root,(faceCount.get(root)||0)+1);
  }
- const inverted=new Set([...volume].filter(([,v])=>v< -1e-8).map(([v])=>v));
+ // S3 contains two tyre shells (576 faces each) and six outer rim rings
+ // (192 each), all mirrored. Require the exact audited topology before
+ // repairing anything: no arbitrary faces or newer mesh revision touched.
+ const inverted=new Set([...volume].filter(([root,v])=>v< -1e-8&&(!revised||[192,576].includes(faceCount.get(root)))).map(([v])=>v));
+ if(revised&&(inverted.size!==8||[...inverted].reduce((n,k)=>n+faceCount.get(k),0)!==2304))return;
  for(let v=base;v<count;v++)if(candidate(v)&&inverted.has(find(v)))for(let k=0;k<3;k++){
   const j=v*3+k;normals[j]=-normals[j];smooth[j]=-smooth[j];
  }
@@ -6547,13 +6555,17 @@ function ttrBehemothFlameMaterial(n,g){
  });
  cache.set(key,mat);return mat;
 }
+// These exact approved meshes have mirrored single-sided panels. At 50°
+// rear/side views otherwise lose actual paint, glass or detail (not a light
+// intensity problem). Keep the original material response on both faces.
+const TTRNativeDoubleSidedCars=new Set(["brezza","metrocab","volt","enduro","apex"]);
 function Hx(n,id){let e=new DataView(n);if(e.getUint32(0)!==1414812211)throw Error("modello non riconos\
 ciuto");let t=e.getUint32(4,!0),i=[8,12,16].map(p=>e.getUint32(p,!0)),r=20,a=new _e,s=new Float32Array(t*3),o=new Float32Array(t*3),l=new Float32Array(
 t*3),c=new Float32Array(t*3),h=new Uint8Array(t*4);for(let p=0;p<t;p++){let m=r+p*16;for(let f=0;f<3;f++)s[p*3+f]=e.getInt16(m+f*2,!0)/8192,o[p*3+f]=e.
 getInt8(m+6+f)/127,l[p*3+f]=e.getInt8(m+9+f)/127;let g=e.getUint8(m+15);for(let f=0;f<3;f++)h[p*4+f]=e.getUint8(m+12+f);h[p*4+3]=g<3?255-g:g,Lm(c,p,h,
 zm[g],a)}const ix=new Uint16Array(n.slice(r+t*16));ttrFixApexWheelWinding(id,s,o,l,ix);TTRAlignVisualMesh(id,s,o,l);let u=new Be;u.setAttribute("position",new lt(s,3)),u.setAttribute("normal",new lt(o,3)),u.setAttribute("liscia",new lt(l,3)),u.setAttribute(
 "color",new lt(c,3)),u.setIndex(new lt(ix,1));let d=0;return i.forEach((p,m)=>{p&&u.addGroup(d,p,m),d+=p}),u.computeBoundingBox(),
-u.computeBoundingSphere(),u.userData.crudi=h,u.userData.sourceDoubleSided=id==="brezza",id==="behemoth"&&ttrBehemothFlameGeometry(u,h),u.userData.ruote=wm(s.subarray(0,(TTRNativeWheelBaseCounts[id]??t)*3)),u}var Lm=(n,e,t,i,r)=>{r.setRGB(t[e*4]/255,t[e*4+1]/255,t[e*4+2]/255,cn),n[e*3]=r.r*i,n[e*3+1]=r.g*i,n[e*
+u.computeBoundingSphere(),u.userData.crudi=h,u.userData.sourceDoubleSided=TTRNativeDoubleSidedCars.has(id),id==="behemoth"&&ttrBehemothFlameGeometry(u,h),u.userData.ruote=wm(s.subarray(0,(TTRNativeWheelBaseCounts[id]??t)*3)),u}var Lm=(n,e,t,i,r)=>{r.setRGB(t[e*4]/255,t[e*4+1]/255,t[e*4+2]/255,cn),n[e*3]=r.r*i,n[e*3+1]=r.g*i,n[e*
 3+2]=r.b*i};function Dm(n,e,t,i){var u;let r=window.TTRResultVisuals?.tintMesh,a=(u=n.userData).vernici??(u.vernici=new Map);if(!t||!r)return n;if(a.
 has(t))return a.get(t);let{crudi:s}=n.userData,o=s.slice();if(!r(o,e,t,i))return n;let l=n.attributes.color.array.slice(),c=new _e,h=new Be;h.userData.sourceDoubleSided=n.userData.sourceDoubleSided;for(let d=0;d<
 o.length/4;d++)s[d*4+3]>200&&Lm(l,d,o,zm[255-s[d*4+3]],c);for(let d of["position","normal","liscia"])h.setAttribute(d,n.attributes[d]);if(n.userData.flame){h.setAttribute("ttrFlamePaint",n.attributes.ttrFlamePaint);h.userData.flame=String(t).replace(/^#/,"").toLowerCase();}h.setAttribute(
@@ -6587,16 +6599,15 @@ function makeShieldBubble(body){
   fragmentShader:"uniform float strength;varying vec3 nrm;varying vec3 eye;void main(){vec3 n=normalize(nrm);float rim=pow(1.-clamp(dot(n,normalize(eye)),0.,1.),2.2);float shine=pow(max(0.,dot(n,normalize(vec3(-.45,.65,.62)))),20.);vec3 color=mix(vec3(.13,.76,.93),vec3(.78,.98,1.),clamp(rim*.76+shine,0.,1.));gl_FragColor=vec4(color,strength*(.045+.61*rim+.27*shine));}"});
  const shell=new xe(new At(1,24,14),mat);shell.position.copy(b.center);shell.scale.copy(b.radii);shell.renderOrder=5;shell.castShadow=false;shell.receiveShadow=false;return shell;
 }
-// Brezza's approved GLB explicitly declares all its materials double-sided.
- // Mirrored shell, stripes and wheel faces do not have a uniform winding.
- // Keep the source semantics only for this native mesh; Three corrects
+// Some approved native meshes contain mirrored paint/glass/detail faces.
+ // Restore their surface visibility selectively; Three corrects
  // back-face lighting, while stencil contour and cast/receive shadows remain.
 function ttrNativeCarMaterial(n,g){
  if(g.userData.sourceDoubleSided)return n.matAutoDoubleSided??(n.matAutoDoubleSided=n.matAuto.map(source=>{const m=source.clone();m.side=Ot;return m;}));
  return ttrBehemothFlameMaterial(n,g);
 }
 // Circuit-specific prepara() recalibrates the common body material after
-// Um creates the cars; copy those exact values into the Brezza variant.
+// Um creates the cars; copy those exact values into the double-sided variant.
 function ttrSyncNativeCarMaterials(n){
  if(!n.matAutoDoubleSided)return;
  for(let k=0;k<n.matAutoDoubleSided.length;k++){const m=n.matAutoDoubleSided[k];m.copy(n.matAuto[k]);m.side=Ot;m.needsUpdate=true;}
@@ -7434,7 +7445,7 @@ setXYZ(p,m,c.getY(p),Math.sin(m*3.4)*.13*m)}l.computeVertexNormals();let h=Nd();
 side:Ot})).position.set(o.x+.05,5.05,o.z);let d=r(new tt(1.5,a.w*2-.1).rotateX(-Math.PI/2),new we({map:Nd(),roughness:.8,polygonOffset:!0,polygonOffsetFactor:-2}),
 {ombra:!1});d.position.set(a.x,.04,a.z),d.rotation.y=-a.a,n.semafori=zd.map(p=>{let m=sn(p),g=pt(p.x,p.z);i.tornio(m,[[0,0],[.34,0],[.12,.16],[.12,.36],
 [.42,.6],[.46,.78],[.36,.78],[0,.5]],18,yc),i.da(m,new At(.41,18,10,0,Rr,Math.PI*.28,Math.PI*.72).scale(1,1.15,1).translate(0,.86,0),qt);let f=new xe(
-new At(.31,18,12).scale(1,.7,1),new je({color:"#ffae2a"}));return f.position.set(p.x,g+1.2,p.z),e.add(f),f})}function zy({W:n,S:e,FO:t,FL:i,metti:r}){
+new At(.31,18,12).scale(1,.7,1),new we({color:"#e8c69e",roughness:.88,metalness:0}));f.castShadow=f.receiveShadow=!0;return f.position.set(p.x,g+1.2,p.z),e.add(f),f})}function zy({W:n,S:e,FO:t,FL:i,metti:r}){
 let a=sn(sa,0,sa.r/1.77),s=sn(ic),o=sn(Rd,0,.95),l=sn(Pd),c=sn(uc,0,uc.r/3.3),h=sn(dc,0,dc.r/1.95),u=sn(hc,0,hc.r/1.38),d=sn(pc,0,pc.r/1.55),p=new hn(
 {color:"#eaf6ff",transparent:!0,opacity:.2,roughness:.04,clearcoat:1,envMap:e.environment,envMapIntensity:1.5,depthWrite:!1}),m=(B,U,F,V)=>{let H=r(new Wt(
 U.map(k=>new ae(...k)),34),F,V);return H.applyMatrix4(B),H};i.cil(a,1.62,1.62,2.5,30,X("#f0920c"),{ao:.55,su:1.35}),t.cil(a,1.77,1.77,.95,34,X("#fff4d\
@@ -7483,7 +7494,7 @@ position.y+=Math.sin(Math.PI*c)*3.4,a.quaternion.slerpQuaternions(o.q,l.q,h),c>0
 2*me(c))),s.position.y=u+(e.mossa==null?0:Math.max(0,Math.sin(Math.min(1,c*1.7)*Math.PI))*3),n.leva.position.y=e.mossa==null?1.6:fe(1.6,3.4,me(c*6)),e.
 mossa!=null&&n.panePrima===null&&r.schizzi(Cn.x-1,Cn.h+.4,Cn.z,18,"#e8b063",3,6),n.panePrima=e.mossa,e.aperta&&n.apertaPrima===!1){r.schizzi(l.p.x,.3,
 l.p.z,26,"#fff3df",6,3);for(let v=0;v<9;v++){let x=v*.7;r.nuvola(l.p.x+Math.cos(x),.15,l.p.z+Math.sin(x),Math.cos(x)*3,Math.sin(x)*3,.3,.7)}Xm(n,l.p.x-
-1,l.p.z,e.fixedCurbs)}if(e.fixedCurbs&&e.aperta&&!n.apertaPrima)Xm(n,l.p.x-1,l.p.z,true);n.apertaPrima=e.aperta,n.semafori.forEach((v,x)=>v.material.color.set(e.via==null?"#ffae2a":e.via===0?"#38e05c":e.via<=3-x?"#ff3a22":"#6d2a1c"));
+1,l.p.z,e.fixedCurbs)}if(e.fixedCurbs&&e.aperta&&!n.apertaPrima)Xm(n,l.p.x-1,l.p.z,true);n.apertaPrima=e.aperta; // The egg-cup props are decorative; only the HUD shows the countdown.
 let d={mirtillo:0,mandorla:0};for(let v of e.mobili){let x=n.mobili[v.tipo],y=d[v.tipo]++;if(y>=x.count)continue;if(v.attesa>0){x.setMatrixAt(y,Xd.makeScale(
 0,0,0));continue}let M=v.tipo==="mirtillo",b=M?1:.6;x.setMatrixAt(y,Xd.compose(T0.set(v.x,(v.y??0)+(M?.3:.16),v.z),Dy.setFromEuler(Ny.set(v.gx*b,(v.giro||
 0)+(v.gx+v.gz)*.2,v.gz*b)),Oy.setScalar(M?1:1.12)))}for(let v in d){let x=n.mobili[v];for(let y=d[v];y<x.count;y++)x.setMatrixAt(y,Xd.makeScale(0,0,0));
@@ -10778,6 +10789,10 @@ const state={
   // Use one coherent presentation pose. In multiplayer, v is the sampled
   // (interpolated/predicted) snapshot, whereas c is the latest server packet.
   const pose={x:v.x,y:v.y},b=!!((v.onBridge??c.onBridge)||(v.deskExitRamp??c.deskExitRamp)),speed=v.speed??c.speed;
+  n.ggFlipAngle=0;
+  // Same backwards rotation as the approved breakfast jump. Leave take-off
+  // and touchdown aligned; never rotate a curb hop, a bridge or a void fall.
+  const flip=u=>2*Math.PI*me(Ce((u-.10)/.76,0,1));
   n.ggVisualBridge=b;
   const near=b?null:window.TTRCore.nearestTrack(pose,track.points),s=near?near.p*giro.LUNG:0,onRoad=!!near&&near.distance<track.laneHalf+4;
   const ground=b?profilo(CRIC,track.shortcutNearest(pose).t*B.LUNG)*(g?.ggGate??1):onRoad?profilo(MOLLA,s):0;
@@ -10811,11 +10826,12 @@ const state={
      const phase=Ce(j.age/.58,0,1),arc=ttrR22LaunchPose(MOLLA.cima,.65,phase,.58,speed);
      const height=j.abort?j.abort.height*(1-me((g.t-j.abort.at)/.18)):arc.height;
      n.aria=phase<1;n.inAlto=phase<1||ground>.001;n.appoggiata=false;n.volo=phase;n.durataVolo=.58;n.pend=j.abort?0:arc.pitch;
+     if(j.confirmed&&!j.abort)n.ggFlipAngle=flip(phase);
      return Math.max(ground,height);
     }
    }
   }else n.ggSpring=null;
-  if(springPacket){const arc=ttrR22LaunchPose(MOLLA.cima,.65,u,tot,speed);n.pend=arc.pitch;return Math.max(ground,arc.height);}
+  if(springPacket){const arc=ttrR22LaunchPose(MOLLA.cima,.65,u,tot,speed);n.pend=arc.pitch;if(!(v.tableFalling>0||c.tableFalling>0))n.ggFlipAngle=flip(u);return Math.max(ground,arc.height);}
   return ground+(vola?Math.sin(u*Math.PI)*(tot<.24?.13:.85):0);
  },
  suolo(x,z,n){if(n.ggVisualBridge??(n.c?.onBridge||n.c?.deskExitRamp)){const q=track.shortcutNearest({x:x*45,y:z*45});return q.distance<=track.bridgeHalf+5?profilo(CRIC,q.t*B.LUNG):0;}return window.TTRGarageChatV22.mainHeight({x:x*45,y:z*45});},
@@ -10828,6 +10844,13 @@ function frame(h,p,dt,t,app){
  ruota:{x:GOMMA.x+GOMMA.nx*d,z:GOMMA.z+GOMMA.nz*d,d,viaggio,allarme:tyre>=0&&tyre<.77,attiva:Math.abs(d)<3.19},alza:p.ggGate||0,sbarra:p.ggOpening<0?0:smooth((p.ggOpening-.95)/.68),aperto:(p.ggGate||0)>=1,ariaPronta:air>=0&&air<.87,soffio:smooth((air-.82)/.32)*smooth((2.84-air)/.49)};
  if(tyre<0&&p.ggTyrePassed){const f=5.37;Object.assign(g.ruota,{d:f,x:GOMMA.x+GOMMA.nx*f,z:GOMMA.z+GOMMA.nz*f,viaggio:1,attiva:false});}
  anima(h,g,dt,t,app);
+ // Apply the visual turn AFTER the base native renderer's chassis pose,
+ // rather than smoothing a full 360-degree angle through ordinary pitch.
+ for(const v of p.cars||[]){const body=app?.corpi?.[v.id],angle=v.ggFlipAngle||0;if(!body?.visible||!angle||v.cade||v.via)continue;
+  const radius=.26;
+  body.rotation.z+=angle;body.position.y+=radius*(1-Math.cos(angle));
+  body.position.x+=Math.cos(v.ra)*Math.sin(angle)*radius;body.position.z+=Math.sin(v.ra)*Math.sin(angle)*radius;
+ }
  hgStats['garage-grid']={source:'Chat V2.2 original procedural geometry',curbs:pista.CORDOLI.length,sourceProps:track.props.length,sourceMovables:track.movable.length,dynamicFrame:{native:true,gateFraction:g.alza,gateRotations:[h.sbarra.rotation.z],event:p.ggEvent}};
 }
 scena.anima=frame;scena.evento=undefined;
@@ -11106,11 +11129,11 @@ function costruisci(W){
  statiche(gSasso,pietra,pietre,true);
  // Four restored R23 boulders, drawn from the same authoritative centers and
  // radii used for collision, slightly buried in the soil. Hidden for old scenes.
- const makeRocks=grandi=>{const mesh=serie(gSasso.clone(),pietra,grandi.map((o,i)=>{
-  const r=o.r/45;return [m(o.x/45,r*.40,o.y/45,i*.91).scale(v(r,r*.68,r)),coloriSassi[(i+2)%coloriSassi.length]];
+ const makeRocks=(grandi,readable=false)=>{const mesh=serie(gSasso.clone(),pietra,grandi.map((o,i)=>{
+  const r=o.r/45;return [m(o.x/45,r*(readable?.58:.40),o.y/45,i*.91).scale(v(r,r*(readable?.82:.68),r)),readable?['#636964','#7c8179','#545c59','#747c77','#626b68'][i%5]:coloriSassi[(i+2)%coloriSassi.length]];
  }),true,true);mesh.visible=false;return mesh;};
  W.r23GardenRocks=makeRocks(window.TTRGardenPilotV21?.fixedRocks||[]);
- W.r42GardenRocks=makeRocks(window.TTRGardenPilotV21?.fixedRocksR42||[]);
+ W.r42GardenRocks=makeRocks(window.TTRGardenPilotV21?.fixedRocksR42||[],true);
 
  // Una tavola fra due sezioni Frenet. Bordo, testa e chiodi seguono la quota di gara.
  function campiona(t,s){
@@ -11573,7 +11596,7 @@ function costruisci(W){
 }
 
 const scena=(()=>{
-const posa=new T.Matrix4(),v=new T.Vector3(),e=new T.Euler(),q=new T.Quaternion(),uno=new T.Vector3(1,1,1);
+const posa=new T.Matrix4(),v=new T.Vector3(),e=new T.Euler(),q=new T.Quaternion(),uno=new T.Vector3(1,1,1),fruitScale=new T.Vector3();
 const tinta=new T.Color();
 const scena={
  sfondo:'#acd2b0',nebbia:{colore:'#cfe5b5',gara:[40,104],pano:[98,168],panoAlto:[115,176]},
@@ -11666,8 +11689,8 @@ function anima(W,g,dt,t,app){
  let ng=0,nb=0;
  for(const o of g.mobili){
   const b=o.tipo==='ghianda',i=b?ng++:nb++;
-  const h=(o.y??0)+(b?.157:.111);
-  W[o.tipo].setMatrixAt(i,posa.compose(v.set(o.x,h,o.z),q.setFromEuler(e.set(o.gx+i*1.237,.473*i,o.gz)),uno));
+  const scale=(o.r??(b?.159:.115))/(b?.159:.115),h=(o.y??0)+(b?.157:.111)*scale;
+  W[o.tipo].setMatrixAt(i,posa.compose(v.set(o.x,h,o.z),q.setFromEuler(e.set(o.gx+i*1.237,.473*i,o.gz)),fruitScale.setScalar(scale)));
  }
  W.ghianda.instanceMatrix.needsUpdate=W.bacca.instanceMatrix.needsUpdate=true;
 }
@@ -11682,7 +11705,7 @@ const state={
   while(n.apri.length<2)n.apri.push(0);
   const z=window.TTREnvironmentEvents.zone(r.environmentEvents);n.acqua=z?.gardenV21?z.level:0;n.oscilla=z?.gardenV21?z.oscilla:0;
   n.r23GardenV1=r.r23GardenV1===true;n.r42GardenRocksV1=r.r42GardenRocksV1===true;
-  n.mobili=(r.deskProps||[]).filter(o=>o.gardenObject==='acorn'||o.gardenObject==='berry').map(o=>({x:o.x/45,z:o.y/45,tipo:o.gardenObject==='acorn'?'ghianda':'bacca',gx:0,gz:o.a||0}));
+  n.mobili=(r.deskProps||[]).filter(o=>o.gardenObject==='acorn'||o.gardenObject==='berry').map(o=>({x:o.x/45,z:o.y/45,tipo:o.gardenObject==='acorn'?'ghianda':'bacca',r:o.r43SoftFruit===true?o.r/45:undefined,gx:0,gz:o.a||0}));
  },
  quota(n,c,v,{vola,u,tot}){const pose={x:v.x,y:v.y},p=G.main.nearest(pose).p,s=p*pista.LUNG;
   // Network interpolation must sample the rendered position, not the latest

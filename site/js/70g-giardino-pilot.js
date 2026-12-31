@@ -69,6 +69,12 @@ window.TTRGardenPilot=Object.freeze({curbs,gates,create,step,open,collide,tangen
   const revised=r.r23GardenV1===true,activeGates=revised?gatesR23:gates;
   r.gardenPilot={v21:true,r23GardenV1:revised,gates:activeGates.map(g=>({id:g.id,state:'closed',openingAt:null,openedAt:null,duration:g.duration})),curbContacts:0,gateContacts:0};
   if(revised&&Array.isArray(props)&&!props.some(o=>o.r23FixedRock))props.push(...(r.r42GardenRocksV1===true?fixedRocksR42:fixedRocks).map(o=>({...o})));
+  // A soft berry/acorn is bigger and visible but is NOT a rigid stone. The
+  // fixed rocks retain their authoritative contact geometry completely.
+  if(r.r43TrackFixesV1===true&&Array.isArray(props))for(const o of props)if(!o.solid&&o.movable&&['berry','acorn'].includes(o.gardenObject)){
+   o.r=o.gardenObject==='berry'?8.55:9.9;
+   o.mass=.055;o.r43SoftFruit=true;
+  }
  }
  const open=(r,id)=>!r?.gardenPilot||r.gardenPilot.gates.find(g=>g.id===id)?.state==='open';
  function step(r,SND){if(!r.gardenPilot)return;const lead=Math.max(...r.cars.filter(c=>!c.eliminated).map(c=>(c.lapsCompleted||0)+(c.routeStableP??c.p??0)));

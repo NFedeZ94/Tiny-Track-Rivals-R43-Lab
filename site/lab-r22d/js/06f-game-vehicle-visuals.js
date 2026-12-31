@@ -217,6 +217,33 @@ function ttrGarageFloor(key,w,h,livery,view='garage'){
 }
 // Keep the full ring inside the canvas; shift the car and contact shadows by exactly the same amount.
 function ttrStudioLift(key,w,h,livery,view){const floor=ttrGarageFloor(key,w,h,livery,view),u=Math.min(h,w*.75);return view==='garage'&&Number.isFinite(floor)?Math.max(0,floor+.273*u-h):0;}
+// R43: fit the complete rotation silhouette and pedestal together. The same transform
+// is used for all 192 frames and native atlas resolutions; no per-frame tracking.
+const ttrStudioEnvelopes=Object.freeze({"scatto":[0.0625,0.0666,0.9375,0.8834],"tuono":[0.0625,0.1666,0.9375,0.8834],"polvere":[0.0625,0.1666,0.9375,0.9334],"lampo":[0.05,0.1333,0.9625,0.8834],"aero":[0.0375,0.1333,0.9625,0.8667],"enduro":[0.0125,0.1,0.9875,0.8834],"brezza":[0.05,0.2,0.95,0.8834],"volt":[0.05,0.0833,0.95,0.8834],"roccia":[0.125,0.1333,0.875,0.8667],"martello":[0.075,0.1333,0.925,0.9],"turbovan":[0.0875,0.05,0.9125,0.9167],"titan":[0.0875,0.05,0.9125,0.9167],"hotflash":[0.05,0.1333,0.95,0.8834],"metrocab":[0.0625,0.1333,0.9375,0.9167],"interceptor":[0.0375,0.1833,0.9625,0.9],"retrosprint":[0.0375,0.2,0.9625,0.9],"apex":[0.075,0.1333,0.925,0.8334],"tempesta":[0.075,0.0333,0.925,0.9334],"neon":[0.05,0.0833,0.95,0.8667],"behemoth":[0.0875,0.15,0.9125,0.9167],"campanella":[0.1484,0.125,0.8516,0.875],"cava":[0.1562,0.1354,0.8438,0.8646]});
+function ttrStudioFraming(key,w,h,livery,view){
+  const b=ttrStudioEnvelopes[key],t=ttrGarageTyres[key],m=window.TTRShowroomI.data[key],ppm=ttrBaseAtlasPPU[key];
+  if(view!=='garage'||!(w>0&&h>0)||!b||!t||!m||!ppm||!window.TTRSizing?.rigidShowroom?.(key))return null;
+  if(livery){
+    const cw=livery.naturalWidth/12,ch=livery.naturalHeight/16;
+    if(!((cw===80&&ch===60)||(cw===192&&ch===144)||ttrWideSheets[key]&&((cw===128&&ch===96)||(cw===256&&ch===192))))return null;
+    if(!window.TTRSizing?.bakedShowroom?.(key)&&key!=='tuono'&&key!=='turbovan'&&!ttrWideSheets[key]&&!/(?:apex|campanella|interceptor|martello|metrocab|neon|polvere|tempesta|titan)/.test(key))return null;
+  }
+  const u=Math.min(h,w*.75),pad=Math.min(w*.05,h*.05,Math.max(2,h*.025)),x=w*.5;
+  const ideal=window.TTRShowroomI.scale(key,w,h,view)*m.maxW*100/m.length*192/(ppm*2.983);
+  const cap=Math.min(ideal,ttrSheetLimit(key,w*.5,h*.5));
+  const wheelSpan=Math.max(Math.hypot(t[0],t[1])+t[2],Math.hypot(t[3],t[4])+t[5]);
+  function limits(width){
+    const height=width*.75,unit=ppm*width/192,delta=unit*.48*t[6]*.927184,shadow=wheelSpan*unit*.374607;
+    const lo=Math.max(pad-(b[1]-.5)*height,pad+.2011*u-delta,pad+shadow-delta);
+    const hi=Math.min(h-pad-(b[3]-.5)*height,h-pad-.2491*u-delta,h-pad-shadow-delta);
+    return {lo,hi,delta,ok:lo<=hi&&x+(b[0]-.5)*width>=pad&&x+(b[2]-.5)*width<=w-pad&&x-wheelSpan*unit>=pad&&x+wheelSpan*unit<=w-pad};
+  }
+  let width=cap,fit=limits(width);
+  if(!fit.ok){let low=0,high=cap;for(let i=0;i<24;i++){const mid=(low+high)*.5;if(limits(mid).ok)low=mid;else high=mid;}width=low;fit=limits(width);}
+  if(!(width>0&&fit.ok))return null;
+  const y=Math.min(fit.hi,Math.max(fit.lo,h*.5));
+  return {x,y,width,height:width*.75,floor:y+fit.delta};
+}
 function drawBaseTurntable(ctx,key,sheet,w,h,clock,origin,menu,drive,hop,view,livery){
   const cols=12;
   const cw=sheet.naturalWidth/cols,ch=sheet.naturalHeight/16;
@@ -227,11 +254,12 @@ function drawBaseTurntable(ctx,key,sheet,w,h,clock,origin,menu,drive,hop,view,li
   const count=cols*16;
   const fps=30;
   const frame=menu?0:Math.floor(Math.max(0,clock-origin)*fps)%count;
-  const x=w*.5+(menu?drive*TTRShowroom60.drivePixels:0);
-  const y=h*(menu?.585:.5)-(menu?hop:0)-ttrStudioLift(key,w,h,livery,view);
+  const framing=ttrStudioFraming(key,w,h,livery,view);
+  const x=framing?.x??(w*.5+(menu?drive*TTRShowroom60.drivePixels:0));
+  const y=framing?.y??(h*(menu?.585:.5)-(menu?hop:0)-ttrStudioLift(key,w,h,livery,view));
   const unit=window.TTRShowroomI.scale(key,w,h,view)*metrics.maxW*100/metrics.length;
   const ideal=unit*192/(ppm*2.983);
-  const width=Math.min(ideal,ttrSheetLimit(key,w*.5-Math.abs(x-w*.5),Math.min(y+ttrStudioLift(key,w,h,livery,view),h-y)));
+  const width=framing?.width??Math.min(ideal,ttrSheetLimit(key,w*.5-Math.abs(x-w*.5),Math.min(y+ttrStudioLift(key,w,h,livery,view),h-y)));
   if(!(width>0))return false;
   const height=width*.75;
   window.TTRSizing.showroom(ctx,key,frame,count,x,y,()=>{
@@ -260,7 +288,7 @@ function drawShowroom(canvas,index,view='menu',clock,garageRotationOrigin,profil
  // static posters when the high-resolution reward asset is unavailable.
  if(reward&&!rewardSheet){drawGarageWait(canvas,window.TTRI18N.ui("Caricamento modellino…")+' (HD)');return;}
  // RC19: lo stesso studio chiaro nel menu principale e nel garage, senza cambiare l'arte del veicolo.
- if(menuStudio(view,canvas)){const floor=ttrGarageFloor(key,w,h,specialSheet,view);drawGarageStudio(ctx,w,h,Number.isFinite(floor)?floor-ttrStudioLift(key,w,h,specialSheet,view):floor);}
+ if(menuStudio(view,canvas)){const framing=ttrStudioFraming(key,w,h,specialSheet,view),floor=ttrGarageFloor(key,w,h,specialSheet,view);drawGarageStudio(ctx,w,h,framing?.floor??(Number.isFinite(floor)?floor-ttrStudioLift(key,w,h,specialSheet,view):floor));}
  else{
   const bg=ctx.createLinearGradient(0,0,w,h);
   bg.addColorStop(0,'#473877');bg.addColorStop(.48,'#24265f');bg.addColorStop(1,'#10183e');

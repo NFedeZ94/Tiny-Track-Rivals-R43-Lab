@@ -62,7 +62,27 @@ function shieldThreat(c,race,level){
  return (incoming||oil)&&Math.random()<[.40,.75,.95][level];
 }
 // RC29_SHIELD_END
-window.TTRRacePowerups=Object.freeze({clawVisualRecord,clawVisualRow,clawVisualRead,clawVisualPose,shieldPickup,shieldBlock,shieldStep,shieldRow,shieldReset,shieldThreat,create(deps){
+// R43: limit a local oil cluster, not the entire track. Oil array order is creation order;
+// remaining lifetime is not age (the bridge rules may shorten it). Keep the newest deposit.
+function limitOilCluster(race,newest){
+ if(!race?.r43TrackFixesV1||!newest||!(newest.t>0))return 0;
+ const oils=race.oils, sameLayer=(a,b)=>race.trackId!=='desk-drift'||!!a.deskDeck===!!b.deskDeck;
+ const near=(a,b)=>a!==b&&a.t>0&&b.t>0&&sameLayer(a,b)&&Math.hypot(a.x-b.x,a.y-b.y)<=((a.r||34)+(b.r||34))*1.5;
+ let removed=0;
+ // A puddle with two neighbors creates a cluster of at least three. With the invariant
+ // maintained after every deposit, only clusters reached from the new patch can violate it.
+ // Remove the earliest-created member of each violation, including a chain's oldest end.
+ for(;;){
+  const close=oils.filter(o=>near(newest,o)), offenders=new Set();
+  if(close.length>=2)for(const o of close)offenders.add(o);
+  for(const o of close){const other=oils.filter(p=>p!==newest&&near(o,p));if(other.length){offenders.add(o);for(const p of other)offenders.add(p);}}
+  const index=oils.findIndex(o=>o!==newest&&offenders.has(o));
+  if(index<0)break;
+  oils.splice(index,1);removed++;
+ }
+ return removed;
+}
+window.TTRRacePowerups=Object.freeze({limitOilCluster,clawVisualRecord,clawVisualRow,clawVisualRead,clawVisualPose,shieldPickup,shieldBlock,shieldStep,shieldRow,shieldReset,shieldThreat,create(deps){
   const {getRace,getOnlineSession,onlineSend,SND,clawTarget,props,distance,showHint,t}=deps;
 
 function useItem(c){

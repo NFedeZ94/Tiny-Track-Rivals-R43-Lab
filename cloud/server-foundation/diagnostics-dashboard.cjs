@@ -4,7 +4,7 @@ const {createHmac,randomBytes,timingSafeEqual}=require('node:crypto');
 const BASE='/v1/diagnostics/dashboard',COOKIE='__Secure-ttr_diag_session',LIFE=7*86400000;
 const escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function equal(a,b){if(typeof a!=='string'||typeof b!=='string')return false;const x=Buffer.from(a),y=Buffer.from(b);return x.length===y.length&&timingSafeEqual(x,y);}
-function create({token,clock=Date.now,origins,query}){
+function create({token,clock=Date.now,origins,query,reject=()=>{}}){
  const enabled=typeof token==='string'&&/^[A-Za-z0-9_-]{43,128}$/.test(token),allowed=new Set(origins);
  const signature=p=>createHmac('sha256',token).update('TTR diagnostics dashboard v1\n'+p).digest('base64url');
  // Timestamp + random nonce, keyed with the dedicated admin token; token rotation revokes all cookies.
@@ -25,19 +25,19 @@ function create({token,clock=Date.now,origins,query}){
  function redirect(res){res.statusCode=303;res.setHeader('Location',BASE);res.end();}
  async function handle(req,res){
   res.setHeader('Cache-Control','no-store, private');res.setHeader('Pragma','no-cache');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'");
-  if(!enabled)return send(res,404,'Non disponibile','text/plain; charset=utf-8');
-  const origin=req.headers.origin,site=req.headers['sec-fetch-site'];if((origin&&!allowed.has(origin))||['cross-site','same-site'].includes(site)||req.method==='OPTIONS')return send(res,403,'Accesso negato','text/plain; charset=utf-8');
+  if(!enabled){reject('ADMIN_TOKEN_UNSET');return send(res,404,'Non disponibile','text/plain; charset=utf-8');}
+  const origin=req.headers.origin,site=req.headers['sec-fetch-site'];if((origin&&!allowed.has(origin))||['cross-site','same-site'].includes(site)||req.method==='OPTIONS'){reject(req.method==='OPTIONS'?'PREFLIGHT_DENIED':origin&&!allowed.has(origin)?'ORIGIN_NOT_ALLOWED':'FETCH_SITE_REJECTED');return send(res,403,'Accesso negato','text/plain; charset=utf-8');}
   let u;try{u=new URL(req.url,'http://localhost');}catch{return send(res,400,'Richiesta non valida','text/plain; charset=utf-8');}
   if(req.method==='POST'&&(u.pathname===BASE+'/login'||u.pathname===BASE+'/logout')){
    // Browser form POST must supply exact allowed origin; absent/cross-origin requests cannot change session.
-   if(!origin||!allowed.has(origin)||u.search)return send(res,403,'Accesso negato','text/plain; charset=utf-8');
+   if(!origin||!allowed.has(origin)||u.search){reject(!origin?'ORIGIN_MISSING':!allowed.has(origin)?'ORIGIN_NOT_ALLOWED':'LOGIN_QUERY_REJECTED');return send(res,403,'Accesso negato','text/plain; charset=utf-8');}
    if(u.pathname===BASE+'/logout'){res.setHeader('Set-Cookie',cookie('',0));return redirect(res);}
-   if(!allowLogin()){res.setHeader('Retry-After','60');return send(res,429,login('Troppi tentativi. Riprova più tardi.'));}
+   if(!allowLogin()){reject('RATE_LIMIT');res.setHeader('Retry-After','60');return send(res,429,login('Troppi tentativi. Riprova più tardi.'));}
    if(!/^application\/x-www-form-urlencoded(?:;|$)/i.test(req.headers['content-type']||'')||Number(req.headers['content-length']||0)>256)return send(res,400,login('Richiesta non valida.'));
-   try{let size=0,chunks=[];for await(const chunk of req){size+=chunk.length;if(size>256)return send(res,413,login('Richiesta non valida.'));chunks.push(chunk);}const p=new URLSearchParams(Buffer.concat(chunks).toString('utf8'));if([...p.keys()].length!==1||p.getAll('access').length!==1||!equal(p.get('access'),token))return send(res,403,login('Accesso non riuscito.'));res.setHeader('Set-Cookie',cookie(issue(),LIFE/1000));return redirect(res);}catch{return send(res,400,login('Richiesta non valida.'));}
+   try{let size=0,chunks=[];for await(const chunk of req){size+=chunk.length;if(size>256)return send(res,413,login('Richiesta non valida.'));chunks.push(chunk);}const p=new URLSearchParams(Buffer.concat(chunks).toString('utf8'));if([...p.keys()].length!==1||p.getAll('access').length!==1||!equal(p.get('access'),token)){reject([...p.keys()].length!==1||p.getAll('access').length!==1?'FORM_INVALID':'KEY_NOT_RECOGNIZED');return send(res,403,login('Accesso non riuscito.'));}res.setHeader('Set-Cookie',cookie(issue(),LIFE/1000));return redirect(res);}catch{return send(res,400,login('Richiesta non valida.'));}
   }
   if(req.method!=='GET'||![BASE,BASE+'/export'].includes(u.pathname))return send(res,404,'Non disponibile','text/plain; charset=utf-8');
-  if(!authorized(req))return u.pathname===BASE?send(res,200,login()):send(res,403,'Accesso negato','text/plain; charset=utf-8');
+  if(!authorized(req)){if(u.pathname===BASE)return send(res,200,login());reject('SESSION_INVALID');return send(res,403,'Accesso negato','text/plain; charset=utf-8');}
   if(clock()-readAt>=60000){readAt=clock();readCount=0;}if(++readCount>60){res.setHeader('Retry-After','60');return send(res,429,'Troppe richieste','text/plain; charset=utf-8');}
   try{const f=filters(u),data=query(f);if(u.pathname===BASE+'/export')return send(res,200,JSON.stringify(data),'application/json; charset=utf-8');return send(res,200,page(f,data));}catch{return send(res,400,shell('Filtri non validi','<a href="'+BASE+'">Torna ai report</a>'));}
  }

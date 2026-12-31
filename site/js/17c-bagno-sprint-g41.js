@@ -239,9 +239,24 @@ const prima = { TTRBathTrack: window.TTRBathTrack, TTRBathRules: window.TTRBathR
      c.shortcutCompleted=(c.shortcutCompleted||0)+1;if(c===race.player)SND?.sfx('landing');}
    return true;
   }
+  // R43: the dry ceramic shoulder is physically drivable. Follow only the same
+  // local road arm, with extra breadth in the genuine hairdryer sector. Never
+  // give shortcut, checkpoint or finish credit while outside the legal lane.
+  // Crossing onto a distant arm, entering the basin or going off the counter
+  // still goes through the original protection and penalty paths.
+  const dryLimit=D.laneHalf+(p>=.83&&p<=.96?168:75);
+  const localDry=(car,near)=>{
+   if(race.r43TrackFixesV1!==true||!race.regole3d||near.distance>dryLimit||D.onBrushPhase(p))return false;
+   const R=window.TTRBagno3D,outer=R.circuito.oltre(car);
+   if(outer||R.nellAcqua(car.x,car.y,race))return false;
+   if(near.distance<=D.laneHalf+24)return true;
+   const global=K.nearestTrack(car,D.points);
+   return K.phaseGap(global.p,p)<=.034||global.distance>D.laneHalf+16;
+  };
+  const returningDry=localDry(c,n);
   // Same bounded phase correction as the stability hotfix, but no global arm snap.
   let stable=p;const allowed=Math.min(24,physical*1.85+.12),from=K.nearestTrackWindow(old,D.points,p,.012);
-  if(physical>.02&&n.distance<=D.laneHalf+24&&from.distance<=D.laneHalf+30){const a=D.tangent(n.p),align=((c.x-old.x)*Math.cos(a)+(
+  if(physical>.02&&(n.distance<=D.laneHalf+24&&from.distance<=D.laneHalf+30||returningDry&&localDry(old,from))){const a=D.tangent(n.p),align=((c.x-old.x)*Math.cos(a)+(
     c.y-old.y)*Math.sin(a))/physical;if(Math.abs(advance)<=allowed||align*Math.sign(advance)>.12)stable=K.mod(p+K.clamp(
     advance,-allowed,allowed)/D.length,1);}
   const near=K.nearestTrackWindow(c,D.points,stable,.009);c.routeStableP=stable;c.offtrack=near.distance>D.laneHalf+16;
@@ -265,7 +280,7 @@ const prima = { TTRBathTrack: window.TTRBathTrack, TTRBathRules: window.TTRBathR
   if(unsupported&&(Math.abs(deck.side)>D.brushLimit(c,deck.u)+20||c.bathBrushOff>=.14)){
    return fail('bath-toothbrush-fall');
   }
-  if(c.offtrackSeconds>.8&&near.distance>D.laneHalf+38&&!(c.respawnGrace>0)){recover(c,'bath-route-cut');return false;}
+  if(c.offtrackSeconds>.8&&near.distance>D.laneHalf+38&&!(c.respawnGrace>0)&&!returningDry&&!(race.r43TrackFixesV1===true&&race.regole3d&&window.TTRBagno3D.circuito.oltre(c))){recover(c,'bath-route-cut');return false;}
   if(c.jump<=0&&D.damp(c)){c.speed*=Math.exp(-dt*.32);if(!c.bathDamp&&c===race.player)SND?.sfx('oilSkid');c.bathDamp=true;}else c.bathDamp=false;
   const pad=touchCotton(c,old,race,dt);
   if(c.jump<=0&&(pad||D.inSoft(c,D.sponge,31)||D.inSoft(c,D.cotton[0],18)||D.inSoft(c,D.cotton[2],18))){

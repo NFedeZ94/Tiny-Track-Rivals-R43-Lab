@@ -30,14 +30,32 @@ const MAX_PARALLEL=4, TIMEOUT=15000;
 // Campanella and Cava Max have one set of pictures, the game's: the online page, one folder below, reads the same files.
 const ttrSharedArt=(typeof location!=='undefined'&&location.pathname.includes('/lab-r22d/')?'../':'');
 const assetUrl=name=>{const target=inlineAssets[name]||'assets/'+name+((name.includes('_concept_')||name.includes('_menu_clean'))?'.jpg':'.png');const match=name.match(/^(.+)_(?:turntable|garage80|presentation|showroom|resultPaints)$/);if(match&&window.TTRSizing?.bakedShowroom?.(match[1]))return (target.startsWith('../')?'':ttrSharedArt)+target+'?v=r42-rigid-garage';const revised=/^assets\/(?:garage-r15k\/|showroom-r15i\/|images\/[a-z0-9]+_turntable(?:_compact)?\.webp$)/.test(target);return (/^(?:campanella|cava|apex|campanella|interceptor|martello|metrocab|neon|polvere|tempesta|titan)(?:_|$)/.test(name)&&!target.startsWith('../')?ttrSharedArt:'')+target+(/^(?:campanella|cava|apex|campanella|interceptor|martello|metrocab|neon|polvere|tempesta|titan)(?:_|$)/.test(name)?'?v=r42-models':/^behemoth(?:_|$)/.test(name)?'?v=r38-flame-r4':/^(tuono|turbovan|aero|volt|enduro|brezza|retrosprint)(?:_|$)/.test(name)?'?v=r25-catalogue':revised?'?v=r25-catalogue':name.startsWith('behemoth')?'?v=0.13.6.157':'?v=0.13.6.120');};
-function pump(){while(active<MAX_PARALLEL&&queue.length){const job=queue.shift();active++;run(job).finally(()=>{active--;pending.delete(job.name);job.resolve(status[job.name]==='ready');pump();});}}
-async function run(job){const {name}=job;for(let attempt=0;attempt<2&&!job.cancelled;attempt++){
- status[name]='loading';const ok=await new Promise(resolve=>{const img=new Image();let settled=false;const finish=ok=>{if(settled)return;settled=true;clearTimeout(timer);img.onload=img.onerror=null;if(ok&&img.naturalWidth>0&&img.naturalHeight>0){images[name]=img;resolve(true);}else resolve(false);};
+// An aborted job must never delete or overwrite a replacement job after a fast re-selection.
+const currentJob=job=>pending.get(job.name)===job&&!job.cancelled;
+function pump(){while(active<MAX_PARALLEL&&queue.length){const job=queue.shift();active++;
+ run(job).then(job.resolve,()=>job.resolve(false)).finally(()=>{active--;if(pending.get(job.name)===job)pending.delete(job.name);pump();});}}
+// Safari may reject or stall Image.decode() despite a complete, usable image.
+// Only accept that fallback after an actual canvas draw succeeds.
+function drawableAtlas(img){if(!img.complete||!img.naturalWidth||!img.naturalHeight)return false;try{
+ const sample=document.createElement('canvas');sample.width=sample.height=2;
+ const ctx=sample.getContext('2d');if(!ctx)return false;
+ ctx.drawImage(img,Math.floor(img.naturalWidth/2),Math.floor(img.naturalHeight/2),1,1,0,0,2,2);
+ sample.width=sample.height=0;return true;
+ }catch(_err){return false;}}
+async function run(job){const {name}=job;for(let attempt=0;attempt<2&&currentJob(job);attempt++){
+ status[name]='loading';const ok=await new Promise(resolve=>{const img=new Image();let settled=false,decodeTimer=null;
+ const finish=ok=>{if(settled)return;settled=true;clearTimeout(timer);clearTimeout(decodeTimer);img.onload=img.onerror=null;
+ if(ok&&currentJob(job)&&img.naturalWidth>0&&img.naturalHeight>0){images[name]=img;resolve(true);}else resolve(false);};
  job.cancel=()=>{finish(false);try{img.src='';}catch(_){}};const timer=setTimeout(job.cancel,TIMEOUT);
- img.onload=()=>{if(!(name.endsWith('_turntable')||name.endsWith('_garage80'))||typeof img.decode!=='function'){finish(true);return;}Promise.resolve().then(()=>img.decode()).then(()=>finish(true),()=>finish(false));};img.onerror=()=>finish(false);img.src=assetUrl(name);});
- if(ok&&!job.cancelled){status[name]='ready';return;}if(attempt===0&&!job.cancelled)await new Promise(r=>setTimeout(r,300));
- }if(job.cancelled)drop(name);else status[name]='failed';}
-function loadAsset(name,priority=false){if(status[name]==='ready')return Promise.resolve(true);const existing=pending.get(name);if(existing){if(priority){const i=queue.indexOf(existing);if(i>=0){queue.splice(i,1);queue.unshift(existing);}}return existing.promise;}
+ img.onload=()=>{if(!(name.endsWith('_turntable')||name.endsWith('_garage80'))||typeof img.decode!=='function'){finish(true);return;}
+ const fallback=()=>{if(!settled&&currentJob(job))finish(drawableAtlas(img));};
+ decodeTimer=setTimeout(fallback,2000);
+ Promise.resolve().then(()=>img.decode()).then(()=>finish(true),fallback);
+ };img.onerror=()=>finish(false);img.src=assetUrl(name);});
+ if(ok&&currentJob(job)){status[name]='ready';return true;}if(attempt===0&&currentJob(job))await new Promise(r=>setTimeout(r,300));
+ }if(pending.get(name)===job){if(job.cancelled)drop(name);else status[name]='failed';}return false;}
+function loadAsset(name,priority=false){if(status[name]==='ready')return Promise.resolve(true);const existing=pending.get(name);
+ if(existing&&!existing.cancelled){if(priority){const i=queue.indexOf(existing);if(i>=0){queue.splice(i,1);queue.unshift(existing);}}return existing.promise;}
  let resolve;const promise=new Promise(r=>resolve=r),job={name,promise,resolve};pending.set(name,job);status[name]='queued';if(priority)queue.unshift(job);else queue.push(job);pump();return promise;}
 // Interrupt optional rotation sheets immediately before entering a race, not just
 // discard their late decode. Core sprites and the requested race's art are untouched.
@@ -61,12 +79,23 @@ const getReady=k=>status[k]==='ready'?images[k]:null;
 const drop=k=>{delete images[k];delete status[k];};
 function ensureTurntable(id){return getReady(highKey(id))||getReady(lowKey(id));}
 function isGarageReady(ids=[]){return ids.length>0&&ids.every(id=>!!ensureTurntable(id));}
-function trimGarageAtlases(keep){showroomWanted=new Set(keep);for(const id of modelNames)if(!showroomWanted.has(id)&&getReady(highKey(id)))drop(highKey(id));}
+function trimGarageAtlases(keep){showroomWanted=new Set(keep);for(const id of modelNames)if(!showroomWanted.has(id)){
+ const name=highKey(id),job=pending.get(name);
+ if(job&&!job.cancelled){job.cancelled=true;const i=queue.indexOf(job);
+ if(i>=0){queue.splice(i,1);pending.delete(name);drop(name);job.resolve(false);}else job.cancel?.();}
+ if(getReady(name))drop(name);
+}}
 async function loadHigh(id){const k=highKey(id),ok=await loadAsset(k,true);if(!showroomWanted.has(id)){if(getReady(k))drop(k);return false;}return ok;}
 function retainLowGarageAtlases(ids){lowKeep=new Set(ids);cancelOptional(lowKeep);for(const id of modelNames)if(!lowKeep.has(id)&&getReady(lowKey(id)))drop(lowKey(id));}
 function ensureMenuPoster(id){return modelNames.includes(id)?loadAsset(id+'_presentation',true):Promise.resolve(false);}
 async function loadLow(id,priority=true){const epoch=lowEpoch,k=lowKey(id),ok=await loadAsset(k,priority);if(epoch!==lowEpoch||(lowKeep&&!lowKeep.has(id))){if(getReady(k))drop(k);return false;}return ok;}
-function upgradeShowroom(id){if(!modelNames.includes(id))return;trimGarageAtlases([id]);if(!getReady(highKey(id)))void loadHigh(id);}
+let showroomHDIntent=0;
+function upgradeShowroom(id){if(!modelNames.includes(id))return;trimGarageAtlases([id]);const intent=++showroomHDIntent;
+ if(!getReady(highKey(id)))void (async()=>{if(await loadHigh(id)||intent!==showroomHDIntent||!showroomWanted.has(id))return;
+ await new Promise(resolve=>setTimeout(resolve,750));
+ if(intent===showroomHDIntent&&showroomWanted.has(id)&&!getReady(highKey(id)))await loadHigh(id);
+ })();
+}
 async function ensureGaragePack(ids,onProgress,retain=[]){
  const order=[...new Set(ids)].filter(id=>modelNames.includes(id));if(!order.length)return false;
  const epoch=++showroomEpoch;
@@ -90,7 +119,7 @@ async function ensureShowroom(id){if(!allowShowroomDemand(id))return false;if(en
 function rewardShowroomHD(id){const im=getReady(highKey(id));return im?.complete&&(im.naturalWidth===2304&&im.naturalHeight===2304||im.naturalWidth===3072&&im.naturalHeight===3072)?im:null;}
 async function ensureRewardShowroomHD(id){if(!allowShowroomDemand(id))return false;trimGarageAtlases([id]);if(!rewardShowroomHD(id))await loadHigh(id);return !!rewardShowroomHD(id);}
 function requestTurntable(id){if(allowShowroomDemand(id)&&!ensureTurntable(id)&&!pending.has(lowKey(id)))void loadLow(id);}
-function releaseShowroom(){showroomEpoch++;lowEpoch++;lowWarm=null;lowKeep=null;cancelOptional();trimGarageAtlases([]);for(const id of modelNames)if(getReady(lowKey(id)))drop(lowKey(id));}
+function releaseShowroom(){showroomHDIntent++;showroomEpoch++;lowEpoch++;lowWarm=null;lowKeep=null;cancelOptional();trimGarageAtlases([]);for(const id of modelNames)if(getReady(lowKey(id)))drop(lowKey(id));}
 function showroomStats(){const keys=modelNames.flatMap(id=>[highKey(id),lowKey(id)]).filter(k=>getReady(k));return {keys,ready:modelNames.filter(id=>ensureTurntable(id)).length,total:modelNames.length,wanted:[...showroomWanted],decodedBytes:keys.reduce((n,k)=>n+images[k].naturalWidth*images[k].naturalHeight*4,0)};}
 async function ensureRaceReady(keys,onProgress){if(!keys)return ensureGroup(modelNames);releaseShowroom();
  const ordinary=keys.filter(k=>!/_color[4-7]$/.test(k));const required=[...new Set([...ordinary,...keys.map(k=>k.replace(/_color[1-7]$/,'')),...names.filter(n=>!atlasNames.includes(n)&&!raceNames.includes(n)&&!n.endsWith('_showroom'))])];

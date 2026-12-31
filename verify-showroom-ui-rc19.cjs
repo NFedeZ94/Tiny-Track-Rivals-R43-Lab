@@ -33,7 +33,7 @@ test('intro atlas versions and actual alpha-bound layout stay mirrored; both car
 test('menu/studio, locked distinction and online picker remain distinct and mirrored',()=>{
  for(const dir of [root,path.join(root,'lab-r22d')]){
   const v=fs.readFileSync(path.join(dir,'js/06f-game-vehicle-visuals.js'),'utf8'),l=fs.readFileSync(path.join(dir,'js/06-game-legacy.js'),'utf8'),css=fs.readFileSync(path.join(dir,'css/rc3-polish.css'),'utf8');
-  assert(v.includes("view==='menu'&&canvas.id==='menuCar'")&&v.includes('const floor=ttrGarageFloor(key,w,h,specialSheet,view)')&&v.includes('drawGarageStudio(ctx,w,h,Number.isFinite(floor)?floor-ttrStudioLift'));
+  assert(v.includes("view==='menu'&&canvas.id==='menuCar'")&&v.includes('ttrGarageFloor(key,w,h,specialSheet,view)')&&v.includes('drawGarageStudio(ctx,w,h,framing?.floor??(Number.isFinite(floor)?floor-ttrStudioLift'));
   assert(css.includes('.ttr-roster-detail:not(.rc25-roster-locked) > .ttr-roster-img')&&css.includes('[data-vehicle=behemoth]{transform:scale(1.26)'));
   assert(l.includes('img.dataset.vehicle=car'));
  }

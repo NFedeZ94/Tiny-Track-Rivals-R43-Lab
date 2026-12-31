@@ -20,10 +20,17 @@ test('Apex restores mirrored high-detail rims and tyres: actual native buffer, u
  const by=new Map();const key=(x,y,z)=>`${x},${y},${z}`;for(let i=base;i<raw.n;i++){const j=i*3,q=key(raw.position[j],raw.position[j+1],raw.position[j+2]),a=by.get(q)||[];a.push(i);by.set(q,a);}
  const errors=[];for(let i=base;i<raw.n;i++){if(!wrong(i))continue;const j=i*3,a=by.get(key(raw.position[j],raw.position[j+1],-raw.position[j+2]))||[];assert.ok(a.length);errors.push(Math.min(...a.map(k=>vdist([smooth[j],smooth[j+1],smooth[j+2]],[smooth[k*3],smooth[k*3+1],-smooth[k*3+2]]))));}
  assert.equal(errors.length,1407);assert.ok(Math.max(...errors)<.03,Math.max(...errors));
- const source=fs.readFileSync('site/assets/palco3d/palco3d.js','utf8');assert.ok(source.includes('uniforms:{s:{value:.00175}}'));assert.ok(source.includes('if(id!=="apex"||positions.length/3!==7852)return;'));
+ const source=fs.readFileSync('site/assets/palco3d/palco3d.js','utf8');assert.ok(source.includes('uniforms:{s:{value:.00175}}'));assert.ok(source.includes('if(id!=="apex"||(count!==7852&&count!==7042))return;'));
  // Another model follows its exact legacy decode, not the Apex-only correction.
  const x=src('scatto'),g=p.r23LoadCar(x.data,'scatto');assert.deepEqual(Array.from(g.index.array),Array.from(x.index));
  console.log(JSON.stringify({fixed,flipped,mirrorErrorMax:Math.max(...errors),positionsPreserved:positions.length/3,triangleCount:ix.length/3}));
 });
 
-test('R42 Apex uses the revised mesh unchanged; the historical repair must not flip its new wheels',()=>{const p=context(),raw=src('apex'),g=p.r23LoadCar(raw.data,'apex');assert.notEqual(raw.n,7852);assert.deepEqual(Array.from(g.index.array),Array.from(raw.index));assert.equal(g.userData.ruote.length,4);for(const n of g.attributes.normal.array)assert.ok(Number.isFinite(n));});
+test('R43 Apex S3 keeps every position and fixes the new mirrored wheel winding only',()=>{
+ const p=context(),raw=src('apex'),g=p.r23LoadCar(raw.data,'apex');assert.equal(raw.n,7042);
+ const orig=raw.position.slice(),no=raw.normal.slice(),sm=raw.smooth.slice();p.r23Align('apex',orig,no,sm);
+ assert.deepEqual(Array.from(g.attributes.position.array),Array.from(orig));
+ assert.equal(g.userData.ruote.length,4);let changed=0;
+ for(let k=0;k<raw.index.length;k+=3){const t=Array.from(raw.index.slice(k,k+3)),now=Array.from(g.index.array.slice(k,k+3));if(now[1]!==t[1]||now[2]!==t[2]){changed++;assert.ok(t.every(v=>raw.position[3*v+2]<-.2&&Math.abs(raw.position[3*v])>.23));assert.deepEqual(now,[t[0],t[2],t[1]]);}else assert.deepEqual(now,t);}
+ assert.equal(changed,2304);for(const n of g.attributes.normal.array)assert.ok(Number.isFinite(n));
+});

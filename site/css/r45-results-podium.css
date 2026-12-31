@@ -29,9 +29,10 @@
 .ttr-podium-mark{font-size:clamp(6px,1.65vh,9px);font-weight:800;white-space:nowrap;color:#ffe04c;overflow:hidden;text-overflow:ellipsis}
 .ttr-podium-stands .is-me .ttr-podium-mark{align-self:center;max-width:100%;padding:1px 3px;color:#251c41;background:#ffe04c;border-radius:2px}
 .ttr-podium-others{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:4px;align-items:stretch}
-.ttr-podium-others .ttr-podium-card{overflow:hidden;text-align:left}
+.ttr-podium-others .ttr-podium-card{overflow:hidden;text-align:left;container-type:size}
 .ttr-podium-others .ttr-podium-card.center-last{grid-column:1 / -1;width:50%;justify-self:center}
-.ttr-podium-others .ttr-podium-portrait{height:100%;width:auto;max-width:47%;aspect-ratio:1}
+.ttr-podium-others .ttr-podium-portrait{height:auto;width:min(47%,clamp(24px,15vh,80px));max-width:47%;aspect-ratio:1;box-sizing:border-box}
+@supports(width:1cqh){.ttr-podium-others .ttr-podium-portrait{width:min(47%,100cqh)}}
 .ttr-podium-others .ttr-podium-position{order:-1;font-size:clamp(10px,3vh,17px)}
 .ttr-podium-skip{position:relative;flex:none;border:1px solid #78669f;background:#251c41;color:#ded1f7;padding:4px 2px;min-height:20px;font-size:clamp(8px,2.4vh,13px);font-weight:bold;cursor:pointer}
 .ttr-podium-skip:after{content:'';position:absolute;left:0;bottom:0;height:2px;width:var(--progress,0%);background:#ffe04c}

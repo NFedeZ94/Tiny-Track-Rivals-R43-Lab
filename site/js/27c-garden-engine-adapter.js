@@ -257,6 +257,18 @@ function resetObjects(props){for(const o of props)if(o.gardenObject)Object.assig
 function hitObject(c,o,resolve){if(!o.gardenObject||c.onBridge||c.jump>0)return false;if(o.gardenObject==='rock'){const hit=resolve(c,o);if(hit)c.gardenRockHits=(c.gardenRockHits||0)+1;return hit;}
  const dx=o.x-c.x,dy=o.y-c.y,fx=Math.cos(c.a),fy=Math.sin(c.a),f=dx*fx+dy*fy,l=-dx*fy+dy*fx,df=f-clamp(f,-c.length/2,c.length/2),dl=l-clamp(l,-c.width/2,c.width/2);if(Math.hypot(df,dl)>=o.r)return false;
  if(o.gardenObject==='shard'){if(c.gardenShardContact!==o&&Math.abs(c.speed)>65&&(c.gardenShardBump||0)<=0){c.gardenShardContact=o;c.gardenShardBump=.24;c.gardenShardHits=(c.gardenShardHits||0)+1;return true;}return false;}
+ // A light fruit can be displaced by the bumper or rolled under a tyre.
+ // On sustained contact (e.g. pinned against a pot), it must not repeatedly
+ // apply a braking impulse like an immovable rock; no forced pose correction.
+ if(o.r43SoftFruit===true){
+  const d=Math.hypot(dx,dy),nx=d>1?dx/d:fx,ny=d>1?dy/d:fy;
+  if(Math.hypot(o.vx||0,o.vy||0)<35&&Math.abs(c.speed)>25){
+   const force=Math.min(175,Math.abs(c.speed)*.72+28);
+   o.vx=nx*force;o.vy=ny*force;o.spin=(o.variant%2?1:-1)*force*.035;
+   c.speed*=.988;c.gardenFruitHits=(c.gardenFruitHits||0)+1;
+  }
+  return true;
+ }
  if(c.physicsModern===true){const hit=K.resolvePropContact(c,o,{maxObjectSpeed:155});if(hit&&o.gardenObject==='pebble')c.gardenPebbleHits=(c.gardenPebbleHits||0)+1;return hit;}
  const d=Math.hypot(dx,dy)||1,force=Math.min(155,Math.abs(c.speed)*.63+25),nx=d>1?dx/d:fx,ny=d>1?dy/d:fy;
  if(Math.hypot(o.vx,o.vy)<30){o.vx=nx*force;o.vy=ny*force;o.spin=(o.variant%2?1:-1)*force*.045;if(o.gardenObject!=='leaf'){c.speed*=.985;c.gardenPebbleHits=(c.gardenPebbleHits||0)+1;}}return true;}
@@ -270,7 +282,7 @@ function stepObjects(props,dt,race){
  for(const o of props){
   if(!o.gardenObject||!o.movable||Math.hypot(o.vx,o.vy)<.2)continue;
   const q={x:o.x+o.vx*dt,y:o.y+o.vy*dt},roadDistance=G.main.nearest(q).distance;
-  const onMain=ordinary&&!o.solid&&['acorn','berry'].includes(o.gardenObject)&&roadDistance<=G.half-o.r;
+  const onMain=(ordinary||o.r43SoftFruit===true)&&!o.solid&&['acorn','berry'].includes(o.gardenObject)&&roadDistance<=G.half-o.r;
   const blocked=roadDistance>G.half+40||(!onMain&&branches.some(b=>b.nearest(q).distance<b.half+o.r+20))||props.some(p=>p!==o&&p.solid&&!p.movable&&G.dist(p,q)<p.r+o.r);
   if(!blocked){o.x=q.x;o.y=q.y;}else{o.vx*=-.28;o.vy*=-.28;}
   o.a+=o.spin*dt;const drag=Math.exp(-dt*(o.gardenObject==='leaf'?2.8:4.2));o.vx*=drag;o.vy*=drag;o.spin*=drag;

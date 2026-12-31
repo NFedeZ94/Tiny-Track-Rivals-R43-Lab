@@ -21,7 +21,7 @@ const validId=id=>Number.isInteger(id)&&id>=0&&id<16?id:0;
 function load(id){
  id=validId(id);
  if(cache.has(id))return cache.get(id);
- const im=new Image();im.decoding='async';const url=new URL(String(id).padStart(2,'0')+'.webp',base).href,item={image:im,url,ready:false,failed:false};
+ const im=new Image();im.decoding='async';const url=new URL(String(id).padStart(2,'0')+'.webp'+(id===4?'?v=r43-alpha1':''),base).href,item={image:im,url,ready:false,failed:false};
  im.onload=()=>{item.ready=im.naturalWidth===640&&im.naturalHeight===128;item.failed=!item.ready;};
  im.onerror=()=>{item.failed=true;cache.delete(id);};
  cache.set(id,item);im.src=url;

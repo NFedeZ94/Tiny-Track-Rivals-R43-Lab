@@ -31,7 +31,7 @@ module.exports = function createPalco({ enabled, engine, extraLab = null, extraE
       (!r.ranked || p.palco3dRanked === 1) &&
       (!r.event || p.palco3dEvent === 1));
 
-  const revision = () => !broken && privateRelease && extraLab && extraElim ? 'r43-laundry-v1' : null;
+  const revision = () => !broken && privateRelease && extraLab && extraElim ? 'r44-polish-v1' : null;
   const compatiblePrivate = (p) => p?.privateSceneR18===1 && p.sharedOverview===1 && p.palco3d===engine.VERSION && p.palco3dGarage===1 && p.palco3dExtraR11===1 && p.palco3dElimination===1 && p.palco3dExtraElimR18===1;
   const privateAllCars = () => privateAllCarsQA && !!revision();
   function start(r, config, usual) {
@@ -57,16 +57,17 @@ module.exports = function createPalco({ enabled, engine, extraLab = null, extraE
     r.multiPickupV1 = r.powerBalanceV1 && [...r.players.values()].every(p => p.multiPickup === 1);
     r.shieldV1 = r.powerBalanceV1 && [...r.players.values()].every(p => p.shield === 1);
     r.rankPickupV1 = r.shieldV1 && [...r.players.values()].every(p=>p.rankPickup===1);
+    r.r43TrackFixesV1 = !!r.privateSceneR18 && r.players.size>0 && [...r.players.values()].every(p=>p.r43TrackFixesV1===1);
     r.rankPickupV2 = !!r.privateSceneR18 && r.rankPickupV1 && [...r.players.values()].every(p=>p.rankPickupV2===1);
     r.breakfastPickupsV1=r.track==='colazione-turbo'&&!r.career&&!r.ranked&&!r.event&&r.players.size>0&&[...r.players.values()].every(p=>p.breakfastPickups===1);
     r.clawChargesV1 = r.clawPassV1 && [...r.players.values()].every(p => p.clawCharges === 1);
     config = {...config,turboSpintaV1:r.turboSpintaV1};
-    config = {...config, breakfastPickupsV1:r.breakfastPickupsV1,powerBalanceV1:r.powerBalanceV1,clawRangeV2:r.clawRangeV2,clawPassV1:r.clawPassV1,clawPassV2:r.clawPassV2,multiPickupV1:r.multiPickupV1,shieldV1:r.shieldV1,rankPickupV1:r.rankPickupV1,rankPickupV2:r.rankPickupV2,clawChargesV1:r.clawChargesV1};
+    config = {...config, breakfastPickupsV1:r.breakfastPickupsV1,powerBalanceV1:r.powerBalanceV1,clawRangeV2:r.clawRangeV2,clawPassV1:r.clawPassV1,clawPassV2:r.clawPassV2,multiPickupV1:r.multiPickupV1,shieldV1:r.shieldV1,rankPickupV1:r.rankPickupV1,rankPickupV2:r.rankPickupV2,r43TrackFixesV1:r.r43TrackFixesV1,clawChargesV1:r.clawChargesV1};
     r.roadReturnV1 = false;
     const elimLabAllowed=!r.elimination||extraElim&&[...r.players.values()].every(p=>p.palco3dElimination===1&&p.palco3dExtraElimR18===1);
     // A versioned registered room must use the exact current authored engine, not silently fallback.
     if(r.privateSceneR18){
-      if(revision()!=='r43-laundry-v1'||r.public||r.ranked||r.event||r.career||!r.players.size||![...r.players.values()].every(compatiblePrivate))throw Error('R43 scene incompatible');
+      if(revision()!=='r44-polish-v1'||r.public||r.ranked||r.event||r.career||!r.players.size||![...r.players.values()].every(compatiblePrivate))throw Error('R43 scene incompatible');
       // The engine and every page get the same list: the CPU cars of a private room come from today's garage.
       r.cpuCars=Garage.cpuCars(r.capacity,[...r.players.values()],randomInt);
       const deskPowerV1=r.track==='desk-drift'&&[...r.players.values()].every(p=>p.palco3dDeskPower===1);
@@ -110,8 +111,8 @@ module.exports = function createPalco({ enabled, engine, extraLab = null, extraE
     privateCar: Garage.carId,
     privateCars: () => revision() ? Garage.active.map(c => c.id) : null,
     privateAllCars,
-    askedPrivateSceneR18: d => revision()==='r43-laundry-v1'&&d.privateSceneRevision==='r43-laundry-v1'&&d.sharedOverview===1&&d.palco3d===engine.VERSION&&d.palco3dGarage===1&&d.palco3dExtraR11===1&&d.palco3dElimination===1&&d.palco3dExtraElimR18===1?1:0,
-    feature: () => [...(privateAllCars()?['qa_private_all_cars_v1']:[]),...(revision()?['r39_garage_v1']:[]),'shared_overview_v1',...(!broken&&extraElim&&extraLab?['palco3d_extra_elimination_r18_lab_v1']:[]),...(!broken&&extraLab?['palco3d_extra_r18_lab_v1']:[]),'power_balance_v1','turbo_spinta_v1','claw_range_v2','claw_pass_v1','claw_pass_v2','multi_pickup_v1','shield_v1','rank_pickup_v1',...(revision()?['rank_pickup_v2']:[]),'breakfast_pickups_v1','claw_charges_v1', ...(broken ? [] : ['palco3d_v' + engine.VERSION, 'palco3d_elimination_v1','palco3d_elim_camera_50_v1', 'palco3d_ranked_v1', 'palco3d_event_v1', 'palco3d_desk_powerups_v1', 'palco3d_claw_surface_v1', 'palco3d_overdrive_v1', 'palco3d_fixed_curbs_v1', 'palco3d_road_return_v1','palco3d_garage_r2'])],
+    askedPrivateSceneR18: d => revision()==='r44-polish-v1'&&d.privateSceneRevision==='r44-polish-v1'&&d.sharedOverview===1&&d.palco3d===engine.VERSION&&d.palco3dGarage===1&&d.palco3dExtraR11===1&&d.palco3dElimination===1&&d.palco3dExtraElimR18===1?1:0,
+    feature: () => [...(privateAllCars()?['qa_private_all_cars_v1']:[]),...(revision()?['r39_garage_v1']:[]),'shared_overview_v1',...(!broken&&extraElim&&extraLab?['palco3d_extra_elimination_r18_lab_v1']:[]),...(!broken&&extraLab?['palco3d_extra_r18_lab_v1']:[]),'power_balance_v1','turbo_spinta_v1','claw_range_v2','claw_pass_v1','claw_pass_v2','multi_pickup_v1','shield_v1','rank_pickup_v1',...(revision()?['rank_pickup_v2','r43_track_fixes_v1']:[]),'breakfast_pickups_v1','claw_charges_v1', ...(broken ? [] : ['palco3d_v' + engine.VERSION, 'palco3d_elimination_v1','palco3d_elim_camera_50_v1', 'palco3d_ranked_v1', 'palco3d_event_v1', 'palco3d_desk_powerups_v1', 'palco3d_claw_surface_v1', 'palco3d_overdrive_v1', 'palco3d_fixed_curbs_v1', 'palco3d_road_return_v1','palco3d_garage_r2'])],
     askedElimCamera50: d=>!broken&&d.palco3d===engine.VERSION&&d.palco3dElimination===1&&d.elimCamera50V1===1?1:0,
     askedTurboSpinta: d => d.turboSpinta === 1 ? 1 : 0,
     askedPowerBalance: d => d.powerBalance === 1 ? 1 : 0,
@@ -119,6 +120,7 @@ module.exports = function createPalco({ enabled, engine, extraLab = null, extraE
     askedMultiPickup: d => d.multiPickup === 1 ? 1 : 0,
     askedShield: d => d.shield === 1 ? 1 : 0,
     askedRankPickup: d => d.rankPickup === 1 ? 1 : 0,
+    askedR43TrackFixesV1: d => revision()&&d.r43TrackFixesV1===1?1:0,
     askedRankPickupV2: d => revision()&&d.rankPickup===1&&d.rankPickupV2===1 ? 1 : 0,
     askedBreakfastPickups: d => d.breakfastPickups===1?1:0,
     askedClawCharges: d => d.clawCharges === 1 ? 1 : 0,
@@ -135,7 +137,7 @@ module.exports = function createPalco({ enabled, engine, extraLab = null, extraE
     askedFixedCurbs: (d) => (d.palco3d === engine.VERSION && d.palco3dFixedCurbs === 1 ? 1 : 0),
     askedRoadReturn: (d) => (d.palco3d === engine.VERSION && d.palco3dRoadReturn === 1 ? 1 : 0),
     askedOverdrive: (d) => (d.palco3d === engine.VERSION && d.palco3dOverdrive === 1 ? 1 : 0),
-    told: (r) => ({...(r.cpuCars?{cpuCars:r.cpuCars}:{}),...(r.elimCamera50V1?{elimCamera50V1:1,initialElimCamera:r.sim?.state()?.elimination?.camera}:{}),...(r.r22CurbsV1?{r22CurbsV1:1}:{}),...(r.r23SceneV1?{r23SceneV1:1}:{}),...(r.marketCartContactV1?{marketCartContactV1:1}:{}),...(r.r24CurbSpacingV1?{r24CurbSpacingV1:1}:{}),...(r.r24BilliardUniqueV1?{r24BilliardUniqueV1:1}:{}),...(r.chatTracksV1?{chatTracksV1:1}:{}),...(r.sharedOverviewV1?{sharedOverviewV1:1}:{}),...(r.powerBalanceV1?{powerBalanceV1:1}:{}), ...(r.turboSpintaV1?{turboSpintaV1:1}:{}), ...(r.clawRangeV2?{clawRangeV2:1}:{}), ...(r.clawPassV1?{clawPassV1:1}:{}), ...(r.clawPassV2?{clawPassV2:1}:{}), ...(r.multiPickupV1?{multiPickupV1:1}:{}), ...(r.shieldV1?{shieldV1:1}:{}), ...(r.rankPickupV1?{rankPickupV1:1}:{}), ...(r.rankPickupV2?{rankPickupV2:1}:{}), ...(r.breakfastPickupsV1?{breakfastPickupsV1:1}:{}), ...(r.clawChargesV1?{clawChargesV1:1}:{}), ...(r.palco3d ? { palco3d: r.palco3d, ...(r.palco3dGarage?{palco3dGarage:1}:{}), ...(r.extraR11?{palco3dExtraR11:1}:{}), ...(r.extraElimR18?{palco3dExtraElimR18:1}:{}), ...(r.deskPowerV1 ? {deskPowerV1:1} : {}), ...(r.clawSurfaceV1 ? {clawSurfaceV1:1} : {}), ...(r.drivingV2 ? {drivingV2:1} : {}), ...(r.fixedCurbsV1 ? {fixedCurbsV1:1} : {}), ...(r.roadReturnV1 ? {roadReturnV1:1} : {}) } : {})}),
+    told: (r) => ({...(r.cpuCars?{cpuCars:r.cpuCars}:{}),...(r.elimCamera50V1?{elimCamera50V1:1,initialElimCamera:r.sim?.state()?.elimination?.camera}:{}),...(r.r22CurbsV1?{r22CurbsV1:1}:{}),...(r.r23SceneV1?{r23SceneV1:1}:{}),...(r.marketCartContactV1?{marketCartContactV1:1}:{}),...(r.r24CurbSpacingV1?{r24CurbSpacingV1:1}:{}),...(r.r24BilliardUniqueV1?{r24BilliardUniqueV1:1}:{}),...(r.chatTracksV1?{chatTracksV1:1}:{}),...(r.sharedOverviewV1?{sharedOverviewV1:1}:{}),...(r.powerBalanceV1?{powerBalanceV1:1}:{}), ...(r.turboSpintaV1?{turboSpintaV1:1}:{}), ...(r.clawRangeV2?{clawRangeV2:1}:{}), ...(r.clawPassV1?{clawPassV1:1}:{}), ...(r.clawPassV2?{clawPassV2:1}:{}), ...(r.multiPickupV1?{multiPickupV1:1}:{}), ...(r.shieldV1?{shieldV1:1}:{}), ...(r.rankPickupV1?{rankPickupV1:1}:{}), ...(r.rankPickupV2?{rankPickupV2:1}:{}),...(r.r43TrackFixesV1?{r43TrackFixesV1:1}:{}), ...(r.breakfastPickupsV1?{breakfastPickupsV1:1}:{}), ...(r.clawChargesV1?{clawChargesV1:1}:{}), ...(r.palco3d ? { palco3d: r.palco3d, ...(r.palco3dGarage?{palco3dGarage:1}:{}), ...(r.extraR11?{palco3dExtraR11:1}:{}), ...(r.extraElimR18?{palco3dExtraElimR18:1}:{}), ...(r.deskPowerV1 ? {deskPowerV1:1} : {}), ...(r.clawSurfaceV1 ? {clawSurfaceV1:1} : {}), ...(r.drivingV2 ? {drivingV2:1} : {}), ...(r.fixedCurbsV1 ? {fixedCurbsV1:1} : {}), ...(r.roadReturnV1 ? {roadReturnV1:1} : {}) } : {})}),
     start
   };
 };
