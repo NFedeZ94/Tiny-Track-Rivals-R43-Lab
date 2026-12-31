@@ -4,12 +4,11 @@ const box={window:{}};vm.runInNewContext(fs.readFileSync('site/js/70b-suoni-3d.j
 const audio=box.window.TTRShortcutAudio,recipes=box.window.TTRSuoni3D;
 const names={
  'bagno-sprint':['scLavabo'],'garage-grid':['scOfficina'],'giardino-mini-gp':['scGardenBridge','scGardenSaucer'],
- 'lab-finale':['scLabRack','scLabTray'],
 };
 const closed=()=>({state:'closed',openingAt:null,openedAt:null,duration:1.5});
 function race(track){const gates=names[track].map(closed);let pilot=track==='bagno-sprint'?{bathFoamPilot:gates[0]}:track==='garage-grid'?{garagePilot:gates[0]}:track==='giardino-mini-gp'?{gardenPilot:{gates}}:{extraPilot:{gates}};
  return [{trackId:track,time:0,countdown:0,...pilot},gates];}
-test('all four newer tracks: one original mechanism cue per gate; no repeat on opening/open snapshots',()=>{
+test('all three newer tracks: one original mechanism cue per gate; no repeat on opening/open snapshots',()=>{
  for(const [track,cues] of Object.entries(names)){
   const [r,gates]=race(track),out=[],snd={sfx:s=>out.push(s)};
   assert(audio.authored(r));audio.step(r,snd);assert.deepEqual(out,[]);
@@ -24,7 +23,7 @@ test('fresh open packet when opening frame missed, stale reconnect, backwards pr
  Object.assign(g,{state:'open',openingAt:4,openedAt:5.5});audio.step(r,snd,5.60);assert.deepEqual(out,['scOfficina']);
  audio.step(r,snd,5.10);audio.step(r,snd,6);assert.equal(out.length,1);
  const [resume,[rg]]=race('bagno-sprint');Object.assign(rg,{state:'open',openingAt:4,openedAt:5.5});audio.step(resume,snd,12);audio.step(resume,snd,12.1);assert.equal(out.length,1);
- const [offline,[og]]=race('lab-finale');Object.assign(og,{state:'open',openingAt:-10,openedAt:-8});audio.step(offline,snd,0);assert.equal(out.length,1);
+ const [offline,[og]]=race('giardino-mini-gp');Object.assign(og,{state:'open',openingAt:-10,openedAt:-8});audio.step(offline,snd,0);assert.equal(out.length,1);
  r.r40Elimination={round:2,phase:'race'};r.countdown=2;Object.assign(g,{state:'opening',openingAt:20,openedAt:null});audio.step(r,snd,20);assert.equal(out.length,1);
  r.countdown=0;audio.step(r,snd,20.1);assert.equal(out.length,2);
 });

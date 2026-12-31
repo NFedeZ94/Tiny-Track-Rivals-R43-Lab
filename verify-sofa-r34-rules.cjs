@@ -82,8 +82,8 @@ test('on the last lap a few kernels jump out of the bowl: only to look at, never
 test('without the 3D view the same race still shows phone, tail and cable',()=>{
   const calls=[],g=new Proxy({},{get:(_,k)=>(...a)=>{calls.push(k);},set:()=>true});const t=alone();M.circuito.disegna2D(g,t.r);assert.ok(calls.filter(k=>k==='stroke').length===2&&calls.includes('fillRect'));assert.equal(calls.filter(k=>k==='save').length,calls.filter(k=>k==='restore').length);
 });
-test('the other extra circuits keep their own rules; the sofa has left that group, in race and online',()=>{
-  const {page}=alone().g;assert.deepEqual([...page.TTRExtraPilot.ids],['lab-finale']);assert.equal(page.TTRRegole3D.supportato('sofa-loop'),true);assert.ok(!require('./site/js/71-r18-extra-online-presentation.js').TRACKS.includes('sofa-loop'));void DR;
+test('the group of the extra circuits is empty: the sofa left it, and then all the others, in race and online',()=>{
+  const {page}=alone().g;assert.deepEqual([...page.TTRExtraPilot.ids],[],'nobody is left in that group');assert.equal(page.TTRRegole3D.supportato('sofa-loop'),true);assert.ok(!require('./site/js/71-r18-extra-online-presentation.js').TRACKS.includes('sofa-loop'));void DR;
 });
 test('elimination: a car left to itself goes out, from any point of the road; nobody restarts for ever from the same bend',()=>{
   const seen=[];for(let k=0;k<12;k++)for(const v of [-50,0,50]){const g=race({n:2,car:1,seed:3,mode:'elimination'}),r=g.race,c=r.player,p=k/12,q=side(p,v);r.countdown=0;

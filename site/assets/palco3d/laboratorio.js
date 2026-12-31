@@ -40,9 +40,9 @@ const BIGLIE = [...Array.from({ length: 5 }, (_, i) => ({ ...suTaglio(0, FILA, (
   ...suTaglio(0, FILA + passo * .87 / px(D.shortcuts[0].length), (i - 1.5) * passo), y: 0 })), ...Array.from({ length: 4 }, (_, i) => ({ ...suTaglio(0, FILA +
     passo * .3 / px(D.shortcuts[0].length), (i - 1.5) * passo), y: passo * .8 }))];
 // Il sostegno d'acciaio con il braccio: la calamita pende dal filo e sta attaccata all'asta. La provetta che frizza è lì accanto, con il suo tappo.
-const SOSTEGNO = { x: 51.9, z: 44.5, h: 5.45, r: .17, base: [2.2, 1.0] }, PERNO = { x: 48.6, y: 5.25, z: 45.0 }, CALAMITA = { l: metri(.075), h: metri(.085),
-  s: metri(.022), filo: 2.4 };
-const FRIZZA = { x: 55.6, z: 44.6, a: 2.62, h: metri(.085), r: metri(.009) };
+const SOSTEGNO = { x: 50.05, z: 44.05, h: 5.65, r: .17, base: [2.2, 1.0], indietro: .78 }, PERNO = { x: 48.0, y: 5.42, z: 44.6 }, CALAMITA = { l: metri(.075),
+  h: metri(.075), s: metri(.022), filo: .9 };
+const FRIZZA = { x: 53.3, z: 44.2, a: 2.62, h: metri(.085), r: metri(.009) };
 
 // La vaschetta: da dove finisce la strada a destra a dove ricomincia a sinistra; dentro è larga quanto serve a un'auto che va dritta.
 const V0 = .215, V1 = .79; const VASCA = (() => { const a = suTaglio(1, V0), b = suTaglio(1, V1); return { da: V0, a1: V1, x0: a.x, z0: a.z, x1: b.x, z1: b.z,
@@ -115,7 +115,7 @@ const TONDI = [...BECHERS.map(o => ({ x: o.x, z: o.z, r: o.p ? BECHERINI.r : BEC
       z: FRIZZA.z, r: .62 }, { x: TOPO.x, z: TOPO.z, r: 1.25 }, ...Object.values(DECORO).map(o => ({ x: o.x, z: o.z, r: o.r }))];
 const MURI = [...PORTAPROVETTE.map(o => ({ ...o, l: PORTA.l, w: PORTA.w })), ...MICROSCOPI.map(o => ({ ...o, l: MICROSCOPIO.l, w: MICROSCOPIO.w })),
   ...PIASTRE.map(o => ({ ...o, l: PIASTRA.l, w: PIASTRA.w })), ...BILANCE.map(o => ({ ...o, l: BILANCIA.l, w: BILANCIA.w })), ...FALCONS.map(o => ({ x: o.x,
-    z: o.z, a: o.a, l: FALCON.l, w: FALCON.r * 2 })), { x: SOSTEGNO.x, z: SOSTEGNO.z, a: 0, l: SOSTEGNO.base[0], w: SOSTEGNO.base[1] }];
+    z: o.z, a: o.a, l: FALCON.l, w: FALCON.r * 2 })), { x: SOSTEGNO.x, z: SOSTEGNO.z - SOSTEGNO.indietro, a: 0, l: SOSTEGNO.base[0], w: SOSTEGNO.base[1] }];
 // Quando l'acqua non è ancora ghiaccio la vaschetta è una parete bassa di vetro, da tutti i lati; dopo restano solo le sponde lunghe.
 const SPONDE = [-1, 1].map(s => { const o = VASCA, c = Math.cos(o.a), n = Math.sin(o.a), m = s * (o.w / 2 + .09); return { x: (o.x0 + o.x1) / 2 - n * m, z: (
   o.z0 + o.z1) / 2 + c * m, a: o.a, l: o.l, w: .18 }; });
@@ -230,8 +230,7 @@ function bilancia(F, L, m, testo = '0.0') { const { l, w, h } = BILANCIA; F.da(m
           [l * .38, .11], [0, .1]], 36, ACCIAIO, { ao: 1, su: 1.1 }); }
 // Il becco Bunsen con la sua fiamma, sotto un treppiede con la retina.
 function bunsen(F, L, m) { F.tornio(m, [[0, 0], [1.25, 0], [1.28, .16], [.9, .34], [.36, .5]], 24, NOTTE, { ao: .8, su: 1.2 }); L.cil(su(m, 0, .45, 0), .3,
-  .28, 2.1, 16, ACCIAIO, { ao: .8 }); L.cil(su(m, 0, .82, 0), .42, .42, .42, 16, OTTONE, { ao: 1 }); L.cil(su(m, 0, 2.42, 0), .36, .32, .22, 16, ACCIAIO);
-    L.da(su(m, .3, .5, 0), tubo([[0, 0, 0], [.8, .02, .1], [1.7, -.34, .5], [2.7, -.36, .1], [3.6, -.36, -.8]], .17, 20, 8), ARANCIO, { ao: .9 }); }
+  .28, 2.1, 16, ACCIAIO, { ao: .8 }); L.cil(su(m, 0, .82, 0), .42, .42, .42, 16, OTTONE, { ao: 1 }); L.cil(su(m, 0, 2.42, 0), .36, .32, .22, 16, ACCIAIO); }
 // Un modellino di molecola: palline e bastoncini.
 function molecola(F, L, m, i = 0) { const A = i ? [[0, 1.05, 0, .72, NERO], [1.25, .62, .55, .5, BIANCO], [-1.15, .62, .7, .5, BIANCO], [-.1, .62, -1.35, .5,
   BIANCO], [.1, 2.35, -.05, .6, ROSSO], [.75, 3.05, .35, .42, BIANCO]] : [[-1.7, .72, .4, .72, NERO], [-.35, 1.35, -.35, .72, NERO], [1.0, .72, .5, .72,
@@ -277,11 +276,11 @@ function calamita(L) { const { l, h, s } = CALAMITA, R = l / 2, r = R - s, F = n
       mat(0, -h, 0, 0, Math.PI, 0).multiply(mat(0, 0, 0, 0, Math.PI, 0)), g, ROSSO, { ao: .9, su: 1.08 }); for (const x of [-1, 1]) F.da(mat(x * (R - s / 2),
         -h - .02, 0), mattone(s * 1.03, .78, .55, .05, .03, 1), BIANCO, { ao: .9, su: 1 }); F.da(mat(0, .05, 0), new T.TorusGeometry(.17, .05, 6, 14),
           ACCIAIO); return F; }
-function sostegno(F, L, m) { const { h, r, base: [l, w] } = SOSTEGNO, x = PERNO.x - SOSTEGNO.x; F.da(m, mattone(l, w, .32, .16, .05, 2), NOTTE, { ao: .82,
-  su: 1.2 }); L.cil(su(m, 0, .3, 0), r, r, h, 12, ACCIAIO, { ao: .85, su: 1.05 }); L.cil(su(m, .5, PERNO.y, PERNO.z - SOSTEGNO.z, 0, 0, giro), r * .62, r *
-    .62, -x + .9, 10, ACCIAIO, { ao: 1 }); F.da(su(m, 0, PERNO.y - .34, .06), mattone(.72, .72, .68, .12, .05, 2), BLU, { ao: 1, su: 1.1 }); L.cil(su(m, .34,
-      PERNO.y, .1, 0, 0, -giro), .1, .1, .5, 8, OTTONE); L.da(su(m, .9, PERNO.y, .1), palla(.09, .3, .13, 8, 6), OTTONE); L.da(su(m, x, PERNO.y - .1,
-        PERNO.z - SOSTEGNO.z), new T.TorusGeometry(.14, .045, 6, 12).rotateY(giro), OTTONE); }
+function sostegno(F, L, m) { const { h, r, base: [l, w], indietro } = SOSTEGNO, x = PERNO.x - SOSTEGNO.x; F.da(su(m, 0, 0, -indietro), mattone(l, w, .32, .16,
+  .05, 2), NOTTE, { ao: .82, su: 1.2 }); L.cil(su(m, 0, .3, 0), r, r, h, 12, ACCIAIO, { ao: .85, su: 1.05 }); L.cil(su(m, .5, PERNO.y, PERNO.z - SOSTEGNO.z,
+    0, 0, giro), .08, .08, -x + .9, 10, ACCIAIO, { ao: 1 }); F.da(su(m, 0, PERNO.y - .27, .2), mattone(.56, .7, .54, .1, .05, 2), BLU, { ao: 1, su: 1.1 });
+      L.cil(su(m, .34, PERNO.y, .1, 0, 0, -giro), .1, .1, .5, 8, OTTONE); L.da(su(m, .9, PERNO.y, .1), palla(.09, .3, .13, 8, 6), OTTONE); L.da(su(m, x,
+        PERNO.y - .1, PERNO.z - SOSTEGNO.z), new T.TorusGeometry(.14, .045, 6, 12).rotateY(giro), OTTONE); }
 // La provetta che frizza, inclinata verso la calamita, nel suo sostegno di legno.
 function frizza(F, L, V, m) { F.da(m, mattone(1.25, 1.1, .5, .16, .05, 2), LEGNO, { ao: .82, su: 1.05 }); F.da(su(m, .12, .4, 0), mattone(.5, .8, .8, .12,
   .05, 2), scala(LEGNO, .92), { ao: .85 }); provetta(L, V, su(m, .22, .42, 0, 0, 0, .62), LIQUIDI.rosa, FRIZZA, .62); }
@@ -485,7 +484,7 @@ const nuovo = (W, F, m, padre = W.S) => { const q = new T.Mesh(F.geo ? F.geo() :
 // --- la calamita. Secondi da quando comincia: il tappo salta, la colpisce, lei si stacca dall'asta, oscilla sopra le biglie, che le saltano addosso, e torna a
 // sbattere sull'asta. Da `fine` il passaggio è libero.
 const PRENDE = { salta: .1, stacca: .26, sopra: .98, torna: 1.72, fine: 1.1 };
-const LUNGA = CALAMITA.filo + CALAMITA.h, STA = 1.008, VA = -.66;
+const LUNGA = CALAMITA.filo + CALAMITA.h, STA = 1.049, VA = -.886;
 function calamita(t) { // angolo del filo, e di quanto la calamita gira su se stessa per appoggiarsi all'asta
  if (t == null || t < PRENDE.stacca) return { a: STA, piega: -STA + .02, tocca: 1 }; if (t < PRENDE.sopra) { const k = (t - PRENDE.stacca) / (PRENDE.sopra -
    PRENDE.stacca); return { a: lerp(STA, VA, .5 - .5 * Math.cos(k * Math.PI)), piega: (-STA + .02) * (1 - smooth(k * 3)) + .22 * Math.sin(k * 7) * (1 - k),
@@ -497,7 +496,7 @@ const polo = (t, u = 0, v = 0, y = 0) => { const q = calamita(t), sx = Math.sin(
   cx * CALAMITA.filo, g = q.a + q.piega, a = Math.sin(g), b = Math.cos(g), d = CALAMITA.h + y; return { x: X + a * d + b * u, y: Y - b * d + a * u,
     z: PERNO.z + v, g }; };
 const POSTI = BIGLIE.map((_, i) => { const s = i % 2 ? 1 : -1, k = i >> 1; return { u: s * (CALAMITA.l / 2 - .33) + [0, .3, -.3, .12, -.2, .28, -.05][k], v: [
-  .05, -.3, .32, .4, -.42, .02, .1][k], y: [.38, .42, .4, .95, .98, 1.0, 1.5][k] }; });
+  .05, -.3, .32, .4, -.42, .02, .1][k], y: [.38, .42, .4, .95, .98, 1.0][k] ?? .5 }; }).map((q, i) => i === 12 ? { u: 0, v: .1, y: .52 } : q);
 function biglia(i, t) { const o = BIGLIE[i], da = PRENDE.sopra - .24 + (i % 7) * .028, k = t == null ? 0 : clamp((t - da) / .17, 0, 1); if (!k) return {
   x: o.x, y: BIGLIA + o.y, z: o.z }; const p = POSTI[i], q = polo(t, p.u, p.v, p.y - .1), e = k * k; return { x: lerp(o.x, q.x, e), y: lerp(BIGLIA + o.y, q.y,
     e), z: lerp(o.z, q.z, e) }; }
@@ -505,7 +504,7 @@ function biglia(i, t) { const o = BIGLIE[i], da = PRENDE.sopra - .24 + (i % 7) *
 const GELA = { piega: .75, versa: .6, allarga: [.85, 2.15], fine: 2.2, smette: 2.5, torna: 4.4 };
 const ANGOLO = 1.36, inclina = t => t == null ? 0 : ANGOLO * smooth(t / GELA.piega) * (1 - .94 * smooth((t - GELA.smette - .4) / 1.5));
 const gelo = t => t == null ? 0 : smooth((t - GELA.allarga[0]) / (GELA.allarga[1] - GELA.allarga[0]));
-const FUMI = 54, BOLLE = 230;
+const GETTO = 9, SPARGE = 16, FUMI = GETTO + SPARGE + 6, BOLLE = 230;
 // Il ghiaccio, metà per volta: dal punto in cui cade l'azoto verso un capo, `verso` = 1 a sinistra, -1 a destra. Si allarga scalandolo.
 function mezzoGhiaccio(verso) {
  const o = VASCA, cade = TERMOS.versa, u0 = o.l * (cade - o.da) / (o.a1 - o.da), l = verso > 0 ? o.l + o.scivolo - u0 : u0 + o.scivolo, nu = 40, nv = 8, p = [
@@ -549,7 +548,7 @@ function prepara(W) {
  // --- il fluido: una pozza lucida, che si increspa dove passano le auto
  W.fluido = new Macchia(W.S, new T.MeshPhysicalMaterial({ color: '#a673ee', roughness: .2, clearcoat: .9, clearcoatRoughness: .1, envMapIntensity: .7 }), {
    onde: .1, spesso: .075, alza: .012, giri: 9, quota: () => 0 }); W.fluido.stendi({ ...FLUIDO, i: 2 }, FLUIDO.rx, FLUIDO.rz); W.fluido.m.castShadow = false;
- W.onde = Array.from({ length: 12 }, () => { const q = new T.Mesh(new T.RingGeometry(.78, 1, 6).rotateX(-giro), new T.MeshBasicMaterial({ color: '#ffffff',
+ W.onde = Array.from({ length: 8 }, () => { const q = new T.Mesh(new T.RingGeometry(.78, 1, 6).rotateX(-giro), new T.MeshBasicMaterial({ color: '#ffffff',
    transparent: true, opacity: 0, depthWrite: false })); q.renderOrder = 6; q.visible = false; W.S.add(q); return { q, t: 9, forte: 0 }; }); W.ondaN = 0;
  // --- le cose leggere
  W.leggere = SPARSI.map(o => { const g = new T.Group(); W.S.add(g); if (o.tipo === 'provetta') { const L = new Fab, V = new Fab; K.eppendorf(L, V, [
@@ -583,7 +582,7 @@ function muovi(W, g, dt, t, app) {
     m * Math.cos(-b.a + Math.PI) * -1, y: .42 + Math.cos(s) * m, z: base.z }; const k = g.apre == null ? 0 : clamp((g.apre - PRENDE.salta) / .16, 0, 1), giu =
       g.apre == null ? 0 : clamp((g.apre - .26) / .5, 0, 1), p = polo(0, CALAMITA.l / 2 + .2, 0, -1), q = W.sughero;
   if (!k) q.position.set(cima.x, cima.y - .12 + .02 * Math.sin(t * 23) * (g.apre == null ? 1 : 3), cima.z); else q.position.set(lerp(lerp(cima.x, p.x, k),
-    56.9, giu), Math.max(.27, lerp(lerp(cima.y, p.y, k), .27, giu * giu) + 1.4 * Math.sin(Math.PI * giu)), lerp(lerp(cima.z, p.z, k), 43.2, giu));
+    54.6, giu), Math.max(.27, lerp(lerp(cima.y, p.y, k), .27, giu * giu) + 1.4 * Math.sin(Math.PI * giu)), lerp(lerp(cima.z, p.z, k), 42.9, giu));
       q.rotation.set(giu * 9, 0, giu ? giro * giu : s); }
  // l'ancoretta e il piatto girano sempre
  W.anco.rotation.y = -ANCORETTA.gira * (g.t ?? 0); W.piatto.rotation.y = -PIATTO.gira * (g.t ?? 0);
@@ -593,15 +592,15 @@ function muovi(W, g, dt, t, app) {
      W.acqua.position.y = VASCA.acqua + .008 * Math.sin(t * 2.1);
   const c = suTaglio(1, o.versa), e = g.gela, forte = e == null ? 0 : smooth((e - GELA.versa) / .3) * (1 - smooth((e - 2.3) / 1.5)), versa = e == null ?
     0 : smooth((e - GELA.versa) / .15) * (1 - smooth((e - GELA.smette) / .4)), bocca = { x: lerp(o.x, c.x, .62), y: 3.3, z: lerp(o.z, c.z, .62) };
-  for (const f of W.fumi) { const m = f.q, seme = f.i / FUMI; let x, y, z, s, a0; if (f.i < 18) { // il getto, dalla bocca alla vaschetta
+  for (const f of W.fumi) { const m = f.q, seme = f.i / FUMI; let x, y, z, s, a0; if (f.i < GETTO) { // il getto, dalla bocca alla vaschetta
      const u = mod(t * 2.6 + seme * 7.3, 1); x = lerp(bocca.x, c.x, u) + (f.a - .5) * .5; y = lerp(bocca.y, .4, u * u); z = lerp(bocca.z, c.z, u) + (f.b -
-       .5) * .4; s = .7 + u * 1.1; a0 = versa * .8; } else if (f.i < 42) { // il fumo che corre lungo la vaschetta e si allarga
+       .5) * .4; s = .9 + u * 1.3; a0 = versa * .85; } else if (f.i < GETTO + SPARGE) { // il fumo che corre lungo la vaschetta e si allarga
      const u = mod(t * .42 + f.a, 1), d = (f.i % 2 ? 1 : -1) * u * (3 + 5.5 * f.b), n = (f.c - .5) * (1.2 + 3.6 * u), A = VASCA.a; x = c.x + Math.cos(A) * d -
-       Math.sin(A) * n; z = c.z + Math.sin(A) * d + Math.cos(A) * n; y = .45 + .3 * u; s = 1.3 + 2.4 * u; a0 = forte * .3 * Math.sin(Math.PI * u); } else {
+       Math.sin(A) * n; z = c.z + Math.sin(A) * d + Math.cos(A) * n; y = .45 + .3 * u; s = 1.3 + 2.4 * u; a0 = forte * .38 * Math.sin(Math.PI * u); } else {
          // un filo di vapore sale sempre dal becher sulla piastra
      const u = mod(t * .33 + seme * 5, 1), w = PIASTRE[0]; x = w.x + Math.sin(u * 5 + f.a * 6) * .5; z = w.z - .9; y = 4.4 + u * 3.4; s = .6 + u * 1.6; a0 =
        .34 * Math.sin(Math.PI * u); } m.visible = a0 > .01; if (!m.visible) continue; m.position.set(x, y, z); m.scale.setScalar(s); m.material.opacity = a0;
-         } }
+         } W.quantiFumi = GETTO + SPARGE; }
  // il fluido: un anello dove passa un'auto, bianco e netto se corre, scuro e lento se affonda
  for (const o of W.onde) { o.t += dt; const k = o.t / (o.forte ? .5 : 1.1); o.q.visible = k < 1; if (k < 1) { o.q.scale.setScalar((o.forte ? .5 : .35) + k * (
    o.forte ? 1.3 : .8)); o.q.material.opacity = (o.forte ? .7 : .55) * (1 - k); } }
@@ -671,11 +670,15 @@ function banco({ FO, FL, metti }) {
    cx, 0, cz), piano(new T.MeshStandardMaterial({ roughness: .4, envMapIntensity: .55 }), { trama: Arte.banco(), passo: Arte.PASSO }), {
      ombra: false }).receiveShadow = true;
  // il bordo d'acciaio rialzato, lo spessore del piano, i mobiletti bianchi sotto
- for (const [x, z, a, b] of [[cx, z0 - .5, l + 2, 1], [cx, z1 + .5, l + 2, 1], [x0 - .5, cz, 1, w], [x1 + .5, cz, 1, w]]) FL.da(mat(x, -1.3, z), mattone(a, b,
-   1.75, .12, .1, 2), ACCIAIO, { ao: .86, su: 1.08 }); FO.box(mat(cx, -2.4, cz), l + 1.4, 1.3, w + 1.4, scala(K.MENTA, .55), { ao: .8 });
+ for (const [x, z, a, b] of [[cx, z0 - .5, l + 2, 1], [cx, z1 + .5, l + 2, 1], [x0 - .5, cz, 1, w], [x1 + .5, cz, 1, w]]) for (let i = 0; i < 6; i++) {
+   const k = (i - 2.5) / 6; FL.da(mat(x + (a > 1 ? k * a : 0), -1.3, z + (b > 1 ? k * b : 0)), mattone(a > 1 ? a / 6 : a, b > 1 ? b / 6 : b, 1.75, .12, .1,
+     2), ACCIAIO, { ao: .86, su: 1.08 }); } const giro4 = (dentro, y, h, s, c, ao) => { for (let i = 0; i < 6; i++) for (const z of [z0 + dentro, z1 -
+       dentro]) FO.box(mat(x0 + dentro + (i + .5) * (l - 2 * dentro) / 6, y, z), (l - 2 * dentro) / 6 + .02, h, s, c, { ao }); for (let i = 0; i < 5;
+         i++) for (const x of [x0 + dentro, x1 - dentro]) FO.box(mat(x, y, z0 + dentro + (i + .5) * (w - 2 * dentro) / 5), s, h, (w - 2 * dentro) / 5 + .02,
+           c, { ao }); }; giro4(-.2, -2.4, 1.3, 1, scala(K.MENTA, .55), .8);
  for (let i = 0; i < 9; i++) { const X = x0 + 5.6 + i * (l - 11.2) / 8, L = (l - 6) / 9; FO.da(mat(X, -23.6, z1 - 1.4), mattone(L - .5, .7, 20.6, .2, .1, 2),
    i % 3 === 1 ? scala(CELESTE, .92) : PANNA, { ao: .7, su: 1.03 }); FL.da(mat(X + (i % 2 ? -1 : 1) * (L / 2 - 1.3), -9.6, z1 - .85), mattone(.34, .4, 4.2,
-     .1, .08, 2), ACCIAIO, { ao: 1 }); } FO.box(mat(cx, -26, cz), l - 4, 23, w - 6, scala(PANNA, .62), { ao: .5 });
+     .1, .08, 2), ACCIAIO, { ao: 1 }); } giro4(2.4, -26, 23, .8, scala(PANNA, .62), .5);
 }
 function vetreria({ FO, FL, V }) {
  for (const o of BECHERS) K.becher(FL, V, sul(o, .4), o.p ? BECHERINI : BECHER, LIQUIDI[o.c], .5 + (Math.abs(o.x * 7 + o.z) % 5) * .05); BEUTE.forEach((o,
@@ -700,16 +703,20 @@ function passaggi({ FO, FL, V }) {
      mattone(o.l + .34, .18, .08, .04, .03, 1), [.8, .95, 1], { ao: 1 }); V.box(su(m, k * (o.l / 2 + .08), .03, 0), .14, o.acqua + .02, o.w, VETRO, { ao: 1,
        su: 1 }); FL.da(su(m, k * (o.l / 2 + .08), o.acqua + .02, 0), mattone(.18, o.w + .3, .06, .04, .03, 1), [.8, .95, 1], { ao: 1 }); } }
 }
+// I due rubinetti del gas a cui sono attaccati i becchi Bunsen, sul bordo del banco.
+const RUBINETTI = [47, 81];
 function decoro({ FO, FL, V }) {
  const D = DECORO; { const m = sul(D.taccuino); K.taccuino(FO, FL, m); K.matita(FO, FL, su(m, 2.75, 0, .3, giro + .2), GIALLO); } K.occhiali(FL, V, sul(
    D.occhiali)); K.molecola(FO, FL, sul(D.molecola)); K.molecola(FO, FL, sul(D.molecolina), 1); K.guanti(FO, sul(D.guanti)); K.spruzzetta(FL, sul(
      D.spruzzetta)); K.spruzzetta(FL, sul(D.spruzzettina)); K.scatolaPesi(FO, FL, sul(D.pesi));
  // il becco Bunsen acceso; più in là il treppiede con la retina e una beuta che scalda sopra il suo
- for (const [o, s] of [[D.bunsen, 0], [D.treppiede, 1]]) { const m = sul(o); K.bunsen(FO, FL, m); FL.da(su(m, 0, 2.62, 0), palla(.2, .5, .2, 12,
-   10).translate(0, .34, 0), [.35, .66, 1.25], { ao: 1 }); if (s) { for (let i = 0; i < 3; i++) { const g = i / 3 * TAU + .5; FL.da(null, tubo([[0, 0, 0], [0,
-     2, 0], [0, 4.0, 0]], .1, 4, 7).applyMatrix4(su(m, Math.cos(g) * 1.85, 0, Math.sin(g) * 1.85, -g, 0, .1)), PIOMBO); } FL.da(su(m, 0, 4.0, 0),
-       new T.TorusGeometry(1.5, .11, 7, 30).rotateX(giro), PIOMBO); FO.box(su(m, 0, 4.06, 0), 3.3, .07, 3.3, ACCIAIO); K.beuta(FL, V, su(m, 0, 4.14, 0),
-         LIQUIDI.viola, { r: 1.05, h: 3.5 }, .42); } }
+ for (const [o, s] of [[D.bunsen, 0], [D.treppiede, 1]]) { const m = sul(o), X = RUBINETTI[s], k = Math.sign(X - o.x); K.bunsen(FO, FL, m); FL.da(null, tubo([
+   [o.x + k * .3, .62, o.z - .2], [o.x + k * 1.1, .4, o.z - .9], [o.x + k * 1.7, .17, o.z - 2.6], [X - k * 2.6, .17, 2.1], [X - k * .4, .17, .7], [X, .5,
+     -.9], [X, 2.2, -1.95], [X, 3.1, -2.1]], .17, 60, 8), ARANCIO, { ao: .9 }); FL.da(su(m, 0, 2.62, 0), palla(.2, .5, .2, 12, 10).translate(0, .34, 0), [.35,
+       .66, 1.25], { ao: 1 }); if (s) { for (let i = 0; i < 3; i++) { const g = i / 3 * TAU + .5; FL.da(null, tubo([[0, 0, 0], [0, 2, 0], [0, 4.0, 0]], .1, 4,
+         7).applyMatrix4(su(m, Math.cos(g) * 1.85, 0, Math.sin(g) * 1.85, -g, 0, .1)), PIOMBO); } FL.da(su(m, 0, 4.0, 0), new T.TorusGeometry(1.5, .11, 7,
+           30).rotateX(giro), PIOMBO); FO.box(su(m, 0, 4.06, 0), 3.3, .07, 3.3, ACCIAIO); K.beuta(FL, V, su(m, 0, 4.14, 0), LIQUIDI.viola, { r: 1.05,
+            h: 3.5 }, .42); } }
 }
 // Le pareti: piastrelle chiare, la mensola con le bottiglie, a sinistra le finestre. Il pavimento è novanta centimetri più sotto.
 function stanza({ W, metti }) {
@@ -728,8 +735,8 @@ function stanza({ W, metti }) {
      if (i % 5 === 2) K.bottiglia(L, F, m, i); else if (i % 5 === 4) { L.tornio(m, [[0, 0], [1.25, 0], [1.3, .3], [.45, 3.0], [.45, 3.9], [.6, 4.1]], 18, C[
        i % 7], { ao: .8, su: 1.1 }); } else { L.cil(m, 1.0, 1.0, 1.9 + (i * 7 % 4) * .4, 18, C[(i * 3) % 7], { ao: .8 }); L.cil(su(m, 0, 1.9 + (i * 7 % 4) *
          .4, 0), .8, .78, .5, 16, [ROSSO, NOTTE, BIANCO][i % 3]); } }
- for (const [x, c] of [[22, GIALLO], [47, BLU], [72, GIALLO]]) { const m = mat(x, 0, -3.6); L.cil(m, .5, .42, 2.6, 16, ACCIAIO); L.da(su(m, 0, 2.3, 0), tubo([
-   [0, 0, 0], [0, .9, 0], [0, 1.25, .8], [0, .8, 1.5]], .24, 14, 9), ACCIAIO); L.da(su(m, 0, 2.0, .55), palla(.75, .24, .22, 12, 6), c); }
+ for (const [x, c] of [[22, GIALLO], [RUBINETTI[0], BLU], [RUBINETTI[1], GIALLO]]) { const m = mat(x, 0, -3.6); L.cil(m, .5, .42, 2.6, 16, ACCIAIO); L.da(su(
+   m, 0, 2.3, 0), tubo([[0, 0, 0], [0, .9, 0], [0, 1.25, .8], [0, .8, 1.5]], .24, 14, 9), ACCIAIO); L.da(su(m, 0, 2.0, .55), palla(.75, .24, .22, 12, 6), c); }
  // lo sgabello, con il cuscino turchese, davanti al banco
  { const m = mat(24, G, 82); for (let i = 0; i < 5; i++) { const g = i / 5 * TAU; L.da(m, tubo([[0, 1.4, 0], [Math.cos(g) * 3.4, .9, Math.sin(g) * 3.4], [
    Math.cos(g) * 6.4, .5, Math.sin(g) * 6.4]], .42, 8, 8), ACCIAIO); } L.cil(m, .8, .7, 15.5, 16, ACCIAIO); F.tornio(su(m, 0, 15.2, 0), [[0, 0], [4.9, 0], [
@@ -790,12 +797,13 @@ const nelFluido = (x, z) => { const o = FLUIDO, c = Math.cos(o.a), s = Math.sin(
 const stato = {
  nuova(g) { Object.assign(g, { apre: null, gela: null, ribalta: null, t: 0, sparsi: null }); },
  // `apre` = secondi da quando salta il tappo; `gela` = da quando il termos comincia a versare; `t` = l'ora dell'auto di chi gioca, per quello che gira e si può toccare.
- quadro(g, race) { const R = race.regole3d; g.t = race.mia ?? race.time; g.apre = !R ? 99 : R.mossa == null ? null : race.time - R.mossa; g.gela = !R ?
-   99 : R.gela == null ? null : race.time - R.gela; g.ribalta = R?.pioggia == null ? null : race.time - R.pioggia;
-  g.sparsi = R?.sparsi ? R.sparsi.map(o => ({ x: o.x / PX, z: o.y / PX, a: o.a, giro: o.giro, via: o.via })) : null; void REGOLA; },
+ quadro(g, race) { const R = race.regole3d; g.t = race.mia ?? race.time; g.apre = !R ? 99 : R.mossa == null ? null : race.time - R.mossa; { const da = R && (
+   REGOLA()?.oraGela(R) ?? R.gela ?? null); g.gela = !R ? 99 : da == null ? null : race.time - da; } g.ribalta = R?.pioggia == null ? null : race.time -
+     R.pioggia;
+  g.sparsi = R?.sparsi ? R.sparsi.map(o => ({ x: o.x / PX, z: o.y / PX, a: o.a, giro: o.giro, via: o.via })) : null; },
  olio: o => ({ y: terreno(o.x / PX, o.y / PX) + .02 }),
- quota(q, c, v, { vola, tot, u, terra }) { const a = q.prima, x = v.x / PX, z = v.y / PX, w = inVasca(x, z); q.sup = vola ? null : nelFluido(x, z) ?
-   c.fluido3d ? 'molle' : 'duro' : Math.abs(w.v) < VASCA.w / 2 && w.u > 0 && w.u < VASCA.l ? 'ghiaccio' : null;
+ quota(q, c, v, { vola, tot, u, terra }) { const a = q.prima, x = v.x / PX, z = v.y / PX, w = inVasca(x, z); q.sup = vola ? null : nelFluido(x, z) ? Math.abs(
+   c.speed) < (REGOLA()?.DURO ?? 235) ? 'molle' : 'duro' : Math.abs(w.v) < VASCA.w / 2 && w.u > 0 && w.u < VASCA.l ? 'ghiaccio' : null;
   if (!vola) { a.salto = null; return terra - (q.sup === 'molle' ? .1 : 0); } a.salto ??= Math.max(q.rh - q.sh, terra); return Math.max(terra, lerp(a.salto,
     terra, u)) + (tot > .4 ? .7 : .46) * 4 * u * (1 - u); },
  // Quando l'acqua è gelata le ruote salgono sul ghiaccio.

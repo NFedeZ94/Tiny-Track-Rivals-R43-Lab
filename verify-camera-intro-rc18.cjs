@@ -12,7 +12,7 @@ test('the 2D and 3D presentation cameras share a settled, monotonic intro curve'
   let near=g.camera(0,932,430,2000,1100,.94,450,300,.7),far=g.camera(2.8,932,430,2000,1100,.94,450,300,.7);
   assert.equal(near.zoom,.7);assert.equal(near.x,450);assert.equal(far.x,1000);assert(far.zoom<near.zoom*.8);
  }
- const mesh=read('assets/palco3d/palco3d.js');assert(mesh.includes('const TTR_NATIVE_RACE_ELEVATION=50;'));assert.equal((mesh.match(/telecamera:\{gradi:TTR_NATIVE_RACE_ELEVATION,distanza:23,campo:28\.300286203955547\}/g)||[]).length,8);for(const n of ['market','sofa','playroom','laundry','terrazza'])assert.equal((read('assets/palco3d/'+n+'.js').match(/telecamera: \{ gradi: 50, distanza: 23, campo: 28\.300286203955547 \}/g)||[]).length,1);assert.equal((read('assets/palco3d/bagno.js').match(/telecamera: \{ gradi: 50, distanza: 23, campo: 28\.300286203955547,/g)||[]).length,1);
+ const mesh=read('assets/palco3d/palco3d.js');assert(mesh.includes('const TTR_NATIVE_RACE_ELEVATION=50;'));assert.equal((mesh.match(/telecamera:\{gradi:TTR_NATIVE_RACE_ELEVATION,distanza:23,campo:28\.300286203955547\}/g)||[]).length,7);for(const n of ['market','sofa','playroom','laundry','terrazza','laboratorio'])assert.equal((read('assets/palco3d/'+n+'.js').match(/telecamera: \{ gradi: 50, distanza: 23, campo: 28\.300286203955547 \}/g)||[]).length,1);assert.equal((read('assets/palco3d/bagno.js').match(/telecamera: \{ gradi: 50, distanza: 23, campo: 28\.300286203955547,/g)||[]).length,1);
  assert(Math.abs(Math.tan(31*Math.PI/360)/Math.tan(28.300286203955547*Math.PI/360)-1.10)<1e-10);
  assert(mesh.includes('window.TTRGameParts?.startCameraWeight?.(o.intro3d)'));assert(mesh.includes('t.via=o.intro3d>0?null'));
 });

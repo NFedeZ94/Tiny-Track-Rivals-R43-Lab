@@ -37,8 +37,6 @@ const RICETTE = {
   scOfficina: {v:.88,colpi:[...tin(0,.8,.65),soffio(.08,.15,.65,160,2300,13,.65),campana(.12,102,.14,.65,.3),...tin(.45,.65,.55),campana(.58,88,.10,.9,.55)]},
   scGardenBridge: {v:.76,colpi:[...legnetto(0,.8,1),soffio(.03,.20,.63,250,2900,8,.7),...legnetto(.31,.6,3),...legnetto(.65,.9,2),campana(.65,100,.07,.8,.4)]},
   scGardenSaucer: {v:.78,colpi:[soffio(0,.20,.75,260,3800,12,.70),campana(.12,540,.07,.65,-.25),...tin(.47,.5,.75),campana(.53,155,.085,.8,.45)]},
-  scLabRack: {v:.72,colpi:[...tin(0,.6,.9),campana(.09,930,.055,.52,.35),...tin(.26,.65,.72),campana(.48,510,.10,.63,.1),campana(.56,153,.06,.82,.4)]},
-  scLabTray: {v:.76,colpi:[soffio(0,.16,.68,280,3200,12,.55),...tin(.15,.51,.76),...tin(.39,.66,.63),campana(.57,195,.09,.82,.5)]},
   // Cordoli: cereali che scricchiolano, fiches che ticchettano. Piano, perché tornano spesso.
   cric: { v: .3, colpi: [soffio(0, .006, .7, 1500, 8000), soffio(.018, .004, .4, 2200, 9000)] },
   croc: { v: .5, colpi: [soffio(0, .012, .9, 700, 5200), campana(0, 210, .02, .4, .5), ...[.022, .041, .067, .1].map((t, i) => soffio(t, .006,
@@ -238,6 +236,27 @@ const RICETTE = {
   conchiglia: { v: .24, colpi: [campana(0, 2280, .008, .6), campana(0, 3710, .005, .35), soffio(0, .003, .5, 1800, 10000)] },
   conchiglie: { v: .44, colpi: [0, .03, .058].flatMap((t, i) => [campana(t, 1920 + i * 330, .011, .75 - i * .16), campana(t, 3240 + i * 410, .006, .4 - i * .08), soffio(t, .004, .55, 1500, 9500)]) },
   petali: { v: .26, colpi: [soffio(0, 1.1, .5, 1800, 7000, 13, .8, .5), soffio(.3, .9, .3, 900, 4200, 7, .7, .6)] },
+  // Il laboratorio. La provetta che frizza e il tappo che salta; la calamita contro l'asta; le biglie che le saltano addosso, una dopo l'altra.
+  stappo: { v: .66, colpi: [soffio(0, .07, .35, 3000, 11000), campana(.06, 330, .034, .95, -.5), campana(.06, 742, .02, .5, -.4), soffio(.06, .02, .8, 400, 4200), soffio(.08, .7, .3, 3200, 11500, 31, .5)] },
+  asta: { v: .6, colpi: [campana(0, 742, .16, .75), campana(.002, 1486, .1, .45), campana(0, 2230, .06, .26), campana(0, 196, .03, .5, .3), soffio(0, .004, .6, 1500, 9000)] },
+  biglieAcciaio: { v: .56, colpi: Array.from({ length: 13 }, (_, i) => clac(i * .021 + i * 5 % 3 * .006, .85 - i * .035)).flat() },
+  // L'azoto che cade e si spande, poi l'acqua che gela: scricchiola da un capo all'altro. Le ruote sul ghiaccio: un filo.
+  azoto: { v: .6, colpi: [soffio(0, 2.4, .7, 900, 7600, 9, 1.4, .3), soffio(.1, 2, .4, 220, 900, 5, 1.2, .3), ...Array.from({ length: 12 }, (_, i) => scoppio(.25 + i * .15 + i * 7 % 4 * .02, .28, .6 + i * 5 % 6 * .12)).flat()] },
+  gelo: { v: .6, colpi: Array.from({ length: 26 }, (_, i) => { const t = i * .042 + i * 7 % 5 * .008, v = .75 * (1 - i / 34); return [campana(t, 2900 + i * 11 % 9 * 340, .012, .55 * v, -.12), campana(t, 5200 + i * 5 % 7 * 410, .006, .3 * v), soffio(t, .006, .6 * v, 2500, 11500)]; }).flat() },
+  ghiaccio: { v: .26, colpi: [soffio(0, .3, .6, 2600, 9000, 21, .9, .2), campana(.05, 3650, .02, .16), campana(.17, 4320, .016, .12)] },
+  // Il fluido: uno schiaffo secco per chi corre, un risucchio per chi affonda. L'ancoretta di plastica, il peso di ottone, il vetro delle sponde.
+  fluidoDuro: { v: .46, colpi: [campana(0, 172, .02, .9, .5), soffio(0, .014, .8, 300, 3000), campana(.09, 186, .017, .6, .5), soffio(.09, .011, .5, 300, 3000)] },
+  fluidoMolle: { v: .44, colpi: [campana(0, 176, .05, .8, -.55), campana(.11, 142, .06, .6, -.5), soffio(.02, .1, .3, 200, 1300)] },
+  ancoretta: { v: .52, colpi: [campana(0, 1040, .012, .75), campana(0, 2140, .008, .4), soffio(0, .004, .6, 900, 7500), campana(.05, 990, .009, .35)] },
+  ottone: { v: .62, colpi: [campana(0, 1180, .24, .6), campana(0, 2955, .13, .32), campana(.002, 1204, .2, .3), campana(0, 318, .035, .7, .3), soffio(0, .005, .7, 700, 7000)] },
+  vetrino: { v: .44, colpi: bicchiere(0, .8, 1.28) },
+  girevole: { v: .3, colpi: [soffio(0, .5, .5, 300, 1700, 12, 1.2, .3), ...[0, .11, .22, .33].map((t, i) => campana(t, 620 + i * 40, .01, .35 - i * .06))] },
+  // Le cose leggere: una provettina di plastica, un tappo di gomma. I cordoli: un tappo di striscio, tre insieme di petto. La schiuma che trabocca.
+  provettina: { v: .4, colpi: [campana(0, 1380, .013, .65), campana(0, 2690, .007, .3), soffio(0, .003, .5, 1200, 8000), campana(.07, 1460, .01, .35), campana(.13, 1410, .008, .2)] },
+  gommino: { v: .48, colpi: [campana(0, 148, .03, .9, .6), soffio(0, .008, .4, 240, 1900), campana(.12, 156, .024, .45, .5), campana(.21, 151, .018, .25, .5)] },
+  tappino: { v: .24, colpi: [campana(0, 1720, .007, .6), campana(0, 3080, .004, .3), soffio(0, .003, .5, 1400, 9000)] },
+  tappini: { v: .44, colpi: [0, .032, .06].flatMap((t, i) => [campana(t, 1540 + i * 190, .01, .75 - i * .16), campana(t, 2860 + i * 260, .006, .4 - i * .08), soffio(t, .004, .55, 1200, 8800)]) },
+  elefante: { v: .34, colpi: [soffio(0, 1.5, .55, 350, 3000, 17, 1, .3), ...Array.from({ length: 18 }, (_, i) => scoppio(.06 + i * .078 + i * 7 % 5 * .011, .3, .5 + i * 5 % 7 * .1)).flat()] },
 };
 // Un caso tutto suo: un suono non deve mai spostare i numeri casuali della gara.
 const dado = seme => () => { seme = (Math.imul(seme, 1664525) + 1013904223) >>> 0; return seme / 2147483648 - 1; };
@@ -294,7 +313,6 @@ window.TTRSuoni3D = Object.freeze({ nomi, ha: nome => Object.hasOwn(RICETTE, nom
 const openingCues = Object.freeze({
   'bagno-sprint':['scLavabo'], 'garage-grid':['scOfficina'],
   'giardino-mini-gp':['scGardenBridge','scGardenSaucer'],
-  'lab-finale':['scLabRack','scLabTray'],
 });
 const heard = new WeakMap();
 function authored(r) {

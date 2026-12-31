@@ -3,7 +3,7 @@
  *  - le pareti dritte, anche girate, e i piccoli gesti di ogni circuito: contare un urto, dare un colpo, farlo sentire a chi guida;
  *  - le cose leggere, che chi le urta manda via: rotolano o scivolano, rimbalzano, e online le muove il server;
  *  - la rampa: si sale solo dal piede, in cima si vola;
- *  - la scorciatoia chiusa e poi aperta, e come ci si comporta la CPU: la strada corta, la fila. */
+ *  - la scorciatoia chiusa e poi aperta, e come ci si comporta la CPU: la strada corta, la fila. Un circuito ne può avere due. */
 (() => {
 'use strict';
 const K = window.TTRCore, { clamp, mod } = K;
@@ -191,11 +191,12 @@ function rampa({ misura, volo, suono }) {
   return { da, sale, passo };
 }
 
-/* --- La scorciatoia. Finché è chiusa la mappa la vede chiusa, con la stessa domanda che fa alle altre piste: nessuno la può imboccare. */
-function scorciatoia({ D, DR, B, presa, larga = 62, capi = 74, regge = () => true, prepara = 270 }) {
+/* --- La scorciatoia. Finché è chiusa la mappa la vede chiusa, con la stessa domanda che fa alle altre piste: nessuno la può imboccare. `aperta(race)` lo dice il
+ * circuito, se non è quella che si apre con l'evento di sempre. Chi ne ha due (il laboratorio) chiama la mappa una volta sola, con `scelta` prima e `fila` dopo. */
+function scorciatoia({ D, DR, B, presa, larga = 62, capi = 74, regge = () => true, prepara = 270, aperta = race => race.regole3d.aperto }) {
   const viste = new WeakMap(), CHIUSA = { extraPilot: { value: { gates: [{ id: B.id, state: 'closed' }] } } };
   function vista(race) {
-    if (race.regole3d.aperto) return race;
+    if (aperta(race)) return race;
     if (!viste.has(race)) viste.set(race, Object.create(race, CHIUSA));
     return viste.get(race);
   }
@@ -208,19 +209,24 @@ function scorciatoia({ D, DR, B, presa, larga = 62, capi = 74, regge = () => tru
   });
   /* La mappa fa rinunciare la CPU che trova un'altra auto nella scorciatoia; qui ci si mette in fila, e si rinuncia solo se dentro qualcuno è quasi fermo o se
    * c'è una macchia d'olio che aspetta. */
-  function guida(c, race, s) {
-    const prima = c.seasonPlan?.decisions[B.id], ctl = DR.drive(c, vista(race), s, race.regole3d.oggetti), scelte = c.seasonPlan?.decisions;
-    if (race.regole3d.aperto && scelte && !c.seasonBranch && !c.seasonCandidate && Math.abs(manca(c)) < .05 && sporca(c, race)) {
+  const scelta = c => c.seasonPlan?.decisions[B.id];
+  function fila(c, race, s, prima) { // `prima` = che cosa aveva scelto prima che la mappa ci ripensasse
+    const scelte = c.seasonPlan?.decisions, si = aperta(race);
+    if (si && scelte && !c.seasonBranch && !c.seasonCandidate && Math.abs(manca(c)) < .05 && sporca(c, race)) {
       scelte[B.id] = false;
       if (c.seasonAim === B.id) c.seasonAim = null;
-      return ctl;
+      return;
     }
-    if (!race.regole3d.aperto || !scelte || scelte[B.id] !== false || c.seasonBranch || c.seasonCandidate || c.respawnGrace > 0 || !(c.speed > 70)) return ctl;
+    if (!si || !scelte || scelte[B.id] !== false || c.seasonBranch || c.seasonCandidate || c.respawnGrace > 0 || !(c.speed > 70)) return;
     const resta = manca(c);
-    if (resta < -.012 || resta > .044 || !(prima || (s?.pace ?? 0) > .97) || resta < .013 && B.near(c).distance > 150) return ctl;
-    if (race.cars.some(o => o !== c && !o.done && o.seasonBranch && o.speed < 90)) return ctl;
+    if (resta < -.012 || resta > .044 || !(prima || (s?.pace ?? 0) > .97) || resta < .013 && B.near(c).distance > 150) return;
+    if (race.cars.some(o => o !== c && !o.done && o.seasonBranch && o.speed < 90)) return;
     scelte[B.id] = true;
     if (resta < .013) c.seasonAim = B.id;
+  }
+  function guida(c, race, s) {
+    const prima = scelta(c), ctl = DR.drive(c, vista(race), s, race.regole3d.oggetti);
+    fila(c, race, s, prima);
     return ctl;
   }
   let taglio = null, corto = null;
@@ -247,7 +253,7 @@ function scorciatoia({ D, DR, B, presa, larga = 62, capi = 74, regge = () => tru
   // La sta percorrendo, o ha deciso di prenderla ed è vicino all'ingresso (`prepara`, in pixel): da lì in poi l'auto segue la strada corta, e all'imbocco ci
   // arriva già larga. Se cambiasse strada solo al bivio dovrebbe frenare forte, e chi segue le finirebbe addosso.
   const su = c => c.seasonBranch?.s.id === B.id || c.seasonAim === B.id || c.seasonPlan?.decisions?.[B.id] === true && manca(c) > 0 && manca(c) * D.length < prepara;
-  return { vista, manca, guida, vicinoAlTaglio, giro, regge: reggeCorto, su };
+  return { B, aperta, vista, manca, scelta, fila, guida, vicinoAlTaglio, giro, regge: reggeCorto, su };
 }
 // Online l'auto propria si vede più avanti nel tempo degli avversari: `mia` è la sua ora.
 const ora = race => race.mia ?? race.time;

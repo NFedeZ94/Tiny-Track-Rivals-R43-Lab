@@ -8,9 +8,9 @@
  *  5. gli oggetti solidi sono quelli che si vedono in 3D, ponte della colazione compreso: ci si sta sopra finché c'è, di fianco ci si sbatte;
  *  6. chi resta appoggiato a un oggetto fermo viene girato verso il lato libero, invece di restare lì;
  *  7. all'ultimo giro cade qualcosa: mandorle a colazione, fiches sul biliardo, matite sulla scrivania, perle nel bagno, pelati al supermercato, popcorn sul
- *     divano, biglie nella stanza dei giochi, calzini in lavanderia, petali in terrazza. È solo scena: non rallenta nessuno.
- * Le differenze fra un circuito e l'altro stanno in CIRCUITI (scrivania, bagno, supermercato, divano, stanza dei giochi, lavanderia e terrazza hanno un file
- * loro: `70c-scrivania-3d.js`, `70f-bagno-3d.js`, `70f-market-3d.js`, `70f-sofa-3d.js`, `70f-playroom-3d.js`, `70f-laundry-3d.js`, `70f-terrazza-3d.js`); pezzi, cancelli e oggetti in `70a-cordoli-*.js`, scritti dagli strumenti del palco. */
+ *     divano, biglie nella stanza dei giochi, calzini in lavanderia, petali in terrazza, schiuma in laboratorio. È solo scena: non rallenta nessuno.
+ * Le differenze fra un circuito e l'altro stanno in CIRCUITI (scrivania, bagno, supermercato, divano, stanza dei giochi, lavanderia, terrazza e laboratorio hanno un file
+ * loro: `70c-scrivania-3d.js`, `70f-bagno-3d.js`, `70f-market-3d.js`, `70f-sofa-3d.js`, `70f-playroom-3d.js`, `70f-laundry-3d.js`, `70f-terrazza-3d.js`, `70f-laboratorio-3d.js`); pezzi, cancelli e oggetti in `70a-cordoli-*.js`, scritti dagli strumenti del palco. */
 (() => {
 'use strict';
 const VIA = 6, CELLA = 64, RAGGIO = 11, SOGLIA = 50, RINCORSA = 340, SEMPRE = 1e9;
@@ -72,6 +72,7 @@ const CIRCUITI = {
   'playroom-panic': window.TTRPlayroom3D?.circuito,
   'laundry-slide': window.TTRLaundry3D?.circuito,
   'terrazza-veloce': window.TTRTerrazza3D?.circuito,
+  'lab-finale': window.TTRLaboratorio3D?.circuito,
 };
 for(const id of window.TTRExtraPilot?.ids||[]){CIRCUITI[id]={online: { prevedi: true, recupera: true },durata:1.5,suoni:[],cordolo:['tic','impact'],pioggia:{da:1e9,suoni:[],x:0,y:0},giro:()=>{const t=window.TTRExtraPilot.track(id);return {lungo:t.length,punto:t.point,verso:t.tangent,mezza:t.laneHalf};},oltre:c=>{const t=window.TTRExtraPilot.track(id);return window.TTRCore.edgeOfTable(c,t.world.w,t.world.h)}};}
 // Per trovare in fretta i pezzi vicini a un'auto: una griglia di caselle da 64 pixel, costruita una volta sola.

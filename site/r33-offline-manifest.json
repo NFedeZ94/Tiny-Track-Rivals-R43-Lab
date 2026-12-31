@@ -1,6 +1,6 @@
 {
-  "build": "1259439dbc26dd4ad32c",
-  "bytes": 172457872,
+  "build": "ed2beb7b574dd3c91011",
+  "bytes": 159558605,
   "files": [
     {
       "path": "RELEASE_NOTES.txt",
@@ -1313,6 +1313,11 @@
       "sha256": "5fbffd45e788ca37751f5b40437a586b551e68c33aac55b341386f98905858ed"
     },
     {
+      "path": "assets/palco3d/laboratorio.js",
+      "size": 89227,
+      "sha256": "145f802a3d7c0ab12906545c93190e6f3d940d1c9330c44abd81609e85e29db4"
+    },
+    {
       "path": "assets/palco3d/laundry.js",
       "size": 101572,
       "sha256": "d266896eb1a37e25f5edb9cb43a33fc6f511c2ed0fc590c1964f8755162d7105"
@@ -1324,8 +1329,8 @@
     },
     {
       "path": "assets/palco3d/palco3d.js",
-      "size": 1129007,
-      "sha256": "ed7573a2af531b06ceb66006060753619b3086929e5f18d22b902bce7ef1b691"
+      "size": 1088271,
+      "sha256": "f31c2022e39cde06cad95769c7f1cd1cb1d88c12f0ecd351c8444d239c170a65"
     },
     {
       "path": "assets/palco3d/playroom.js",
@@ -1341,11 +1346,6 @@
       "path": "assets/palco3d/scenes/giardino-mini-gp-night-r7.glb",
       "size": 8954844,
       "sha256": "7567f708723545ad0ea058fe996689f249d96200de1507d6351d1528e68c8de4"
-    },
-    {
-      "path": "assets/palco3d/scenes/lab-finale-night-r5-curb-r10.glb",
-      "size": 12987476,
-      "sha256": "c288ae98c93fb6c289bd1bdbdc6757a2675f13a8f1981dec1bc780036200c0fe"
     },
     {
       "path": "assets/palco3d/sofa.js",
@@ -3009,8 +3009,8 @@
     },
     {
       "path": "assets/track-previews-r25-proportions/lab-finale.webp",
-      "size": 29206,
-      "sha256": "3ed3dce8678c834c816a9eb24509f7ce94d59c1d154b18a78fd9ef245795664f"
+      "size": 27716,
+      "sha256": "77dcdceadfc9ec37e56fe7a16640ac543a21099058b329606d55af6853ca5e2a"
     },
     {
       "path": "assets/track-previews-r25-proportions/laundry-slide.webp",
@@ -4244,8 +4244,8 @@
     },
     {
       "path": "index.html",
-      "size": 45821,
-      "sha256": "24bd287eebd719c6adfb6e9f6c501492ba6795d581bf35a993426d5528725587"
+      "size": 46018,
+      "sha256": "309ecc964344aadd317bae3888df8409c2096c2944fb12899b224628948d2a29"
     },
     {
       "path": "js/01-core.js",
@@ -4279,8 +4279,8 @@
     },
     {
       "path": "js/06-game-legacy.js",
-      "size": 459876,
-      "sha256": "99af82b3b4f334e048ab2019299ba6f7d26d9bc69f21926a3542f5201510638e"
+      "size": 461312,
+      "sha256": "358984d0ad39721c60d81090cd7077c7405d57f08348268bed5efeece9fe50d2"
     },
     {
       "path": "js/06a-game-draw-utils.js",
@@ -4359,8 +4359,8 @@
     },
     {
       "path": "js/08-career-core.js",
-      "size": 20623,
-      "sha256": "5084b26ce9658367f6792e9d7a2879d0d9a89710bb095cada2b89e5e11eb0834"
+      "size": 20718,
+      "sha256": "1898eadb3c436eae486421086245216eaae1820dd2106d65b52c1612dabd5020"
     },
     {
       "path": "js/08a-race-progress-logic.js",
@@ -4409,8 +4409,8 @@
     },
     {
       "path": "js/10b-mode-trial.js",
-      "size": 14693,
-      "sha256": "d07f4e78e51d1c5d7a88d673f6a48cd8b7b2eb3d04c59f3a30e19960d099f6ff"
+      "size": 14714,
+      "sha256": "63cc68ccf39d20b8987d71305b3ea9ad259143fae97ea279859b7f194075a626"
     },
     {
       "path": "js/10c-mode-elimination.js",
@@ -4794,8 +4794,8 @@
     },
     {
       "path": "js/62-r44-online-shell.js",
-      "size": 4867,
-      "sha256": "73e2e1cb288d6c30df4b652979367e1ed60b02fe2c4e72190c36703badc3b524"
+      "size": 4882,
+      "sha256": "987b8ed12522a9256382aa9bfc58e0ace332d6c0aaa34ff116cc8db86b4486ca"
     },
     {
       "path": "js/63-r44-pilot.js",
@@ -4804,8 +4804,8 @@
     },
     {
       "path": "js/70-regole-3d.js",
-      "size": 38049,
-      "sha256": "f8c7ea40e0b858ad4433185ebf090f9e7087a00702e062b7f9e2362fbca95196"
+      "size": 38162,
+      "sha256": "626652eb6e2a0d81a6ac25d4ce0bdd917c27c4aec086b157dd4a6152559abd94"
     },
     {
       "path": "js/70a-cordoli-bagno.js",
@@ -4821,6 +4821,11 @@
       "path": "js/70a-cordoli-colazione.js",
       "size": 3802,
       "sha256": "7efc0f79c3ec99ba337d1fbf41734cb0f38642590e75ede057b5029454c05fce"
+    },
+    {
+      "path": "js/70a-cordoli-laboratorio.js",
+      "size": 9443,
+      "sha256": "36ff0b10e69ffd15afbcd95d1c6f0f854999a0e588e5e9b400d9f37568d704b3"
     },
     {
       "path": "js/70a-cordoli-laundry.js",
@@ -4854,13 +4859,13 @@
     },
     {
       "path": "js/70b-suoni-3d.js",
-      "size": 31373,
-      "sha256": "16359c5af4748ba0b5f556f215e51f1a12ddac7fcf225acdd8f6a614d5e51caf"
+      "size": 34484,
+      "sha256": "d9532dbcf66f03616b5b921b4f8bbe0e0d374f4c5f023e4c1f7ae31e7125e9e8"
     },
     {
       "path": "js/70c-attrezzi-gara-3d.js",
-      "size": 17997,
-      "sha256": "b453d70169a95912b22f0cfc548f642d4ccb9a69065b77f158f0a9c14db12230"
+      "size": 18421,
+      "sha256": "462a6c20c2acd260325cc237353e2f28a464506f1b33d5cc5361540c420ee2f1"
     },
     {
       "path": "js/70c-scrivania-3d.js",
@@ -4869,13 +4874,13 @@
     },
     {
       "path": "js/70d-traiettorie.js",
-      "size": 34114,
-      "sha256": "d5be266771f9bce5f4985ca786080dd5eacf436c181f35b561abb18b3dddd43d"
+      "size": 44254,
+      "sha256": "5d58dbe9ac0f01c54ad0588bbe41f15ebfb8d5c49b4b8128aa3332b4cf2722d3"
     },
     {
       "path": "js/70e-pilota-3d.js",
-      "size": 28375,
-      "sha256": "8ad0643a8001342ef39aeebdad66f41c0e7f14ca130b28c6ca977e0e02cf6a86"
+      "size": 28637,
+      "sha256": "2ea8b2cd2f1283b4085c6dd2b8e7e036a66a0dcd5d9f4e62849011237e5433fd"
     },
     {
       "path": "js/70f-bagno-3d.js",
@@ -4886,6 +4891,11 @@
       "path": "js/70f-garage-pilot.js",
       "size": 4603,
       "sha256": "8044a431bb300d84dbd4018c17c27773f140b9d36423bbb7535b76aba9af4e7b"
+    },
+    {
+      "path": "js/70f-laboratorio-3d.js",
+      "size": 15765,
+      "sha256": "ddda14bb980b361a4bd85281ddd04596a88a238ce951e06d1cf594bac254cb88"
     },
     {
       "path": "js/70f-laundry-3d.js",
@@ -4919,8 +4929,8 @@
     },
     {
       "path": "js/70h-extra-pilot.js",
-      "size": 9416,
-      "sha256": "ed5f5563d26c8a00fb37b79abc5c5ba1e4cd3bb5eb8ff88e2b702a154bcc71a2"
+      "size": 9541,
+      "sha256": "ba397b82976fa8c3d845d7ca0568ee54c679a6cf341510c24cd4ae6ac4117675"
     },
     {
       "path": "js/box-b1.js",
@@ -4934,8 +4944,8 @@
     },
     {
       "path": "js/r24-track-stills.js",
-      "size": 2077,
-      "sha256": "bf371d2cd465dfd021986b50335d92ccb24dc120ddb95aa8e99040ca121a99a0"
+      "size": 2119,
+      "sha256": "2a1886e71f57c3b6724b28ffb841bd97cb93a8a5bbf6800b1bef063db3e4b61c"
     },
     {
       "path": "js/r25-beta-badge.js",
@@ -4954,8 +4964,8 @@
     },
     {
       "path": "js/r45-career-proof-client.js",
-      "size": 9408,
-      "sha256": "21670d27e34f828870a0d0dae6d1f3f090d8b2754ab36263416245196324a742"
+      "size": 9427,
+      "sha256": "9105ff4af7909c77475f382009df17ab0797693bde3cd3a4f35e245716dbb984"
     },
     {
       "path": "js/r45-career-proof-seed.js",

@@ -8796,340 +8796,14 @@ function ttrR22LaunchPose(launch,lift,u,duration,speed){
  const slope=(-launch+4*lift*(1-2*u))/Math.max(.01,duration);
  return {height,pitch:Ce(Math.atan2(slope*Math.sign(speed||1),Math.max(1,Math.abs(speed)/45)),-.36,.40)};
 }
-/* Lab Finale R2 — native WebGL laboratory bench. Exact RC33 season geometry,
-   1 native unit = 45 simulation world units. Rendering only. */
-const LF=window.TTRSeason.get('lab-finale'),LFT=LF.track,lfu=n=>n/45;
-const lfP=LFT.points.map((q,i)=>{const a=LFT.tangent(i/LFT.points.length);return{x:lfu(q.x),z:lfu(q.y),a,nx:-Math.sin(a),nz:Math.cos(a),w:lfu(LFT.laneHalf),h:0,i,s:i/LFT.points.length*lfu(LFT.length)}});
-const lfT={P:lfP,N:lfP.length,LUNG:lfu(LFT.length),passo:lfu(LFT.length)/lfP.length,sDi:p=>p*lfu(LFT.length)};
-const lfC={resin:X('#8daea5'),teal:X('#4a7779'),shadow:X('#2e4b50'),rubber:X('#314c50'),glass:X('#b7d5d2'),glassEdge:X('#6faaa9'),glassDark:X('#91c0bd'),amber:X('#ce9e48'),green:X('#4b9b77'),blue:X('#64aeca'),cream:X('#e7e2cb'),white:X('#e6e9df'),dark:X('#27363c'),steel:X('#94a5aa'),chrome:X('#d6e5e6'),black:X('#1c3038'),red:X('#a95045'),gold:X('#d2b45a')};
-const lfGateT=[.35,.30];
-function lfTan(b,t){const p=b.at(Math.max(0,t-.004)),q=b.at(Math.min(1,t+.004));return Math.atan2(q.y-p.y,q.x-p.x);}
-const lfSmooth=x=>{let v=Math.min(1,Math.max(0,x));return v*v*(3-2*v)};
-function lfHeight(b,t){return b.groundPass?0:lfu(b.at(t).z*.34/Math.cos(70*Math.PI/180)*lfSmooth(t/.19)*lfSmooth((1-t)/.18));}
-function lfAt(b,t,d=0){const p=b.at(t),a=lfTan(b,t);return [lfu(p.x-Math.sin(a)*d),lfHeight(b,t),lfu(p.y+Math.cos(a)*d)];}
-function lfScale(m,s){return m.clone().scale(new C(s,s,s));}
-function lfLathe(B,m,profile,col,n=28){B.tornio(m,profile,n,col,{ao:.8,su:1.04});}
-function lfRod(B,m,a,b,r,c,rr=r,n=12){ggRod(B,m,a,b,r,c,rr,n);}
-function lfBox(B,m,x,y,z,w,h,d,c,rad=.045){ggRound(B,m,x,y,z,w,h,d,c,rad);}
-function lfDisk(B,m,x,y,z,r,h,c,r2=r,n=24){ggCyl(B,m,x,y,z,r,h,c,r2,n);}
-function lfRing(B,m,r,t,y,col){ggRing(B,m,0,y,0,r,t,col);}
-// R2 high-readability materials: coloured glass/liquid lower shell is opaque and
-// the clear upper wall remains genuinely transparent. This avoids depth-sorting
-// hiding the meniscus inside the large shared transparent batch.
-const lfR2={ink:X('#203d42'),brass:X('#ac863f'),ivory:X('#f5e6ca'),paper:X('#fbebcf'),red:X('#a93143'),teal:X('#266c78'),navy:X('#303b54'),green:X('#298464'),silver:X('#b6c8c9'),white:X('#eaf6ef'),black:X('#1a2c34'),glass:X('#9fd1ce'),rim:X('#d2f0e9')};
-const lfPalette=[
- [X('#3b9c9b'),X('#63c3c4'),X('#337779')], // blue-green
- [X('#c08334'),X('#f0b94f'),X('#956128')], // amber
- [X('#438d42'),X('#83bd62'),X('#328153')], // green
- [X('#805da1'),X('#bb90ce'),X('#604b84')], // purple
- [X('#b45346'),X('#ee9473'),X('#99483a')], // coral
- [X('#377dac'),X('#75b7d2'),X('#325f8e')]
-];
-function lfMark(B,m,x,y,z,w,h,col=lfR2.ink){ggBox(B,m,x,y,z,w,h,.015,col);}
-function lfLabel(F,m,r,i){
- // Paper label follows the bottle curvature. Conceived pictograms, not real brand/chemical text.
- const q=Me(m,0,0,0,Math.PI*(i%2),0,0);
- for(let k=-4;k<=4;k++){const a=k*.095;const q2=Me(q,r*Math.sin(a),.30,r*Math.cos(a),a,0,0);ggBox(F,q2,0,0,0,.105,.44,.022,lfR2.paper);}
- const mid=Me(q,0,.30,r+.017);lfMark(F,mid,0,.34,0,.56,.056,lfPalette[i%6][0]);lfMark(F,mid,0,.256,0,.38,.032,lfR2.ink);
- for(let j=0;j<4;j++)lfMark(F,mid,-.075,.067+j*.041,0,.31-j*.042,.021,lfR2.ink);
- // simple original graphic grid specimen ID
- for(let j=0;j<6;j++)for(let k=0;k<4;k++)if(((j+1)*(k+3)+i)%4!==0)ggBox(F,mid,.235+j*.022,.075+k*.031,.016,.018,.024,.012,lfR2.ink);
-}
-function lfGrad(F,m,profile,bottom,top,n=7){
- // Radial surface marks: calculate exact body radius at each height instead of floating ticks.
- const radius=y=>{let j=0;while(j<profile.length-2&&profile[j+1][1]<y)j++;const a=profile[j],b=profile[j+1];return a[0]+(b[0]-a[0])*Math.max(0,Math.min(1,(y-a[1])/(b[1]-a[1]||1)));};
- for(let side of [-1,1])for(let j=0;j<n;j++){let y=bottom+(top-bottom)*j/(n-1),r=radius(y)+.007,w=j%2===0?.31:.17;
-  for(let k=0;k<3;k++){let a=(k+.5)*w/3/r;let q=Me(m,r*Math.sin(a)*side,y,r*Math.cos(a)*side,(side===1?0:Math.PI)+a,0,0);ggBox(F,q,0,0,0,w/3*1.04,.025,.014,j%2?lfR2.white:lfR2.rim);}
-  if(j%2===0){let a=-.16/r,q=Me(m,r*Math.sin(a)*side,y,r*Math.cos(a)*side,(side===1?0:Math.PI)+a,0,0);ggBox(F,q,0,0,0,.035,.038,.014,lfR2.ink);}
- }
-}
-function lfLatheBand(F,m,profile,col,n=32){lfLathe(F,m,profile,col,n);}
-function lfMeniscus(F,m,r,y,col,highlight){lfDisk(F,m,0,y,0,r,.024,col,r,24);lfRing(F,m,r-.026,.023,y+.018,highlight);}
-function lfGlassBody(F,G,m,kind,i){
- const amber=kind.includes('amber'),green=kind.includes('green');const pal=lfPalette[amber?1:green?2:i%lfPalette.length];
- const isFlask=kind.includes('flask'),beaker=kind.includes('beaker');
- if(isFlask){
-  // Green round-bottom Florence bottle, classic Erlenmeyer, and pear-shaped volumetric flask.
-  const variant=green?1:i%3===0?2:0;
-  let lower,upper,level,lr,lip;
-  if(variant===1){lower=[[.40,.035],[.59,.07],[.76,.18],[.83,.42],[.79,.59]];level=.59;lr=.79;upper=[[.79,.59],[.64,.85],[.39,1.08],[.25,1.20],[.23,1.50]];lip=.23;}
-  else if(variant===2){lower=[[.25,.04],[.57,.09],[.72,.24],[.79,.44],[.77,.57]];level=.57;lr=.77;upper=[[.77,.57],[.64,.76],[.41,.94],[.20,1.14],[.16,1.62]];lip=.16;}
-  else{lower=[[.65,.03],[.77,.06],[.81,.12],[.78,.22],[.63,.48]];level=.48;lr=.63;upper=[[.63,.48],[.48,.78],[.27,1.08],[.23,1.20],[.23,1.42]];lip=.23;}
-  lfLatheBand(F,m,[[.02,.022],...lower],pal[0],36);
-  // Raised glass heel catches the light, separate from the coloured reagent chamber.
-  lfLatheBand(F,m,[[lower[0][0]-.035,.025],[lower[0][0]+.03,.045],[lower[1][0],lower[1][1]],[lower[1][0]-.02,lower[1][1]+.045]],pal[2],32);
-  lfMeniscus(F,m,lr-.032,level,pal[1],lfR2.rim);
-  lfLatheBand(G,m,[...upper,[lip+.044,upper.at(-1)[1]+.034],[lip+.044,upper.at(-1)[1]+.082],[lip-.048,upper.at(-1)[1]+.082],...upper.slice().reverse().map(([r,y])=>[r-.055,y])],lfR2.glass,32);
-  lfRing(F,m,lip,.047,upper.at(-1)[1]+.074,lfR2.rim);lfRing(F,m,lip-.021,.022,upper.at(-1)[1]+.041,lfR2.glass);
-  // Actual inner neck darkens its opening; moulded collar and vertical calibration.
-  lfLatheBand(F,m,[[lip-.064,upper.at(-1)[1]-.12],[lip-.064,upper.at(-1)[1]+.035],[lip-.035,upper.at(-1)[1]+.035]],lfR2.ink,20);
-  lfGrad(F,m,[...lower,...upper],.20,Math.min(.94,upper[2][1]),7);
-  // A small vertical highlight runs up each opaque glass chamber.
-  const aa=.63,pts=lower.slice(1).map(([r,y])=>[r*Math.sin(aa),y,r*Math.cos(aa)]);ggTube(F,m,pts,.025,pal[1],8);
- }else if(beaker){
-  const high=amber?1.03:i%2===0?.93:1.16,r=amber?.84:.78,fill=high*(.36+(i%3)*.10);
-  // Glass cylindrical vessel with thick foot, rounded pouring lip and visible meniscus.
-  const low=[[.04,.03],[r*.89,.03],[r,.088],[r,.16],[r,fill]];
-  lfLatheBand(F,m,low,pal[0],36);lfLatheBand(F,m,[[r*.83,.018],[r*.95,.025],[r+.008,.075],[r+.012,.125],[r-.02,.16]],pal[2],32);
-  lfMeniscus(F,m,r-.042,fill,pal[1],lfR2.rim);
-  const pts=Array.from({length:37},(_,j)=>{let a=j/36*Math.PI*2;return [Math.sin(a)*(r+.012),high+.015+Math.max(0,Math.cos(a-Math.PI)-.88)*.17,Math.cos(a)*(r+.012)];});
-  // Thick upper open glass mouth, pouring spout formed by two connected wall triangles.
-  lfLatheBand(G,m,[[r,fill],[r,high],[r+.025,high+.022],[r+.025,high+.053],[r-.052,high+.053],[r-.052,fill]],lfR2.glass,32);
-  ggTube(F,m,pts,.036,lfR2.rim,36);
-  G.tri(G.v3(m,[-.17,high-.04,-r+.02]),G.v3(m,[.17,high-.04,-r+.02]),G.v3(m,[0,high+.02,-.985]),lfR2.glass);
-  ggTube(F,m,[[-.16,high+.01,-r+.02],[0,high+.05,-.984],[.16,high+.01,-r+.02]],.025,lfR2.rim,8);
-  lfGrad(F,m,[[r,.11],[r,high]],.19,high-.14,8);
-  for(let j=0;j<4;j++){let a=.50+j*.06,rad=r+.004;ggBox(F,Me(m,rad*Math.sin(a),.20,rad*Math.cos(a),a,0,0),0,0,0,.022,(fill-.24)*(.8-j*.10),.011,pal[1]);}
- }else if(kind==='chem-graduated-cylinder'){
-  // Hexagonal stable pedestal, narrow measuring cylinder with contrast fluid.
-  lfDisk(F,m,0,.02,0,.64,.105,lfR2.teal,.61,6);lfDisk(F,m,0,.13,0,.42,.065,lfC.steel,.40,18);
-  const level=.70+(i%3)*.16;
-  lfLatheBand(F,m,[[0,.20],[.28,.20],[.32,.24],[.32,level]],pal[0],24);lfMeniscus(F,m,.28,level,pal[1],lfR2.rim);
-  lfLatheBand(G,m,[[.32,level],[.32,1.64],[.38,1.68],[.38,1.73],[.28,1.73],[.27,1.65],[.27,level]],lfR2.glass,24);
-  lfRing(F,m,.34,.036,1.704,lfR2.rim);lfGrad(F,m,[[.32,.30],[.32,1.64]],.31,1.57,13);
- }else if(kind==='chem-petri'){
-  // Thick double Petri dish, translucent lid rim and tactile agar colonies.
-  lfLatheBand(F,m,[[.02,.018],[.80,.018],[.88,.045],[.88,.102],[.84,.12],[.02,.12]],X('#b68a50'),32);lfDisk(F,m,0,.114,0,.80,.034,X('#ddba75'),.80,32);
-  lfLatheBand(G,m,[[.87,.05],[.91,.08],[.91,.22],[.88,.25],[.82,.24],[.82,.095]],lfR2.glass,36);lfRing(F,m,.89,.031,.236,lfR2.rim);lfRing(F,m,.84,.019,.099,lfR2.glass);
-  for(let k=0;k<16;k++){const a=k*2.39996,rr=.15+.47*Math.sqrt((k+1)/16),rad=.025+(k%4)*.010,col=k%3===0?X('#a96d55'):k%3===1?X('#c78b51'):X('#f4d8a2');lfDisk(F,m,Math.cos(a)*rr,.148,Math.sin(a)*rr,rad,.012,col,rad*.85,10);}
- }else if(kind==='chem-test-tube'){
-  // Glass capillary: coloured lower half, rounded sealed tip, open ring or cap.
-  lfRod(F,m,[-.78,.14,0],[.15,.14,0],.133,pal[0],.133,20);lfRod(F,m,[-.85,.14,0],[-.77,.14,0],.07,pal[0],.133,18);
-  lfRod(G,m,[.15,.14,0],[.79,.14,0],.15,lfR2.glass,.15,20);lfRod(F,m,[.80,.14,0],[.91,.14,0],.174,i%2?lfR2.navy:lfR2.teal,.168,20);
-  lfRod(F,m,[.765,.14,0],[.80,.14,0],.177,lfR2.rim,.177,20);lfRod(F,m,[-.73,.19,.04],[.70,.19,.04],.024,lfR2.rim,.024,12);
-  for(let x of [-.42,-.22,-.02,.18,.38,.58])ggBox(F,m,x,.286,.04,.021,.012,.17,lfR2.white);
-  for(let x of [-.50,.50]){lfBox(F,m,x,.015,0,.14,.08,.32,lfC.steel);lfBox(F,m,x,.085,0,.15,.035,.27,lfR2.teal);}
- }else{
-  // Individually tinted reagent bottle, thick heel, tapered shoulder, neck thread.
-  const body=[X('#9d6a36'),X('#407f86'),X('#8d8052')][i%3],pale=[X('#dca35a'),X('#76b4b1'),X('#b7ae79')][i%3],cap=[lfR2.navy,lfR2.red,lfR2.teal][i%3];
-  lfLatheBand(F,m,[[.03,.02],[.64,.02],[.71,.075],[.71,.78],[.66,.88],[.42,1.02],[.31,1.08],[.31,1.21],[.02,1.21]],body,32);
-  lfRing(F,m,.677,.045,.112,pale);lfLatheBand(F,m,[[.70,.735],[.66,.873],[.42,1.029],[.34,1.081]],pale,28);lfDisk(F,m,0,1.04,0,.335,.16,body,.325,22);
-  lfDisk(F,m,0,1.16,0,.365,.23,cap,.368,28);lfRing(F,m,.356,.025,1.18,lfC.steel);lfRing(F,m,.356,.023,1.375,cap);
-  for(let j=0;j<24;j++){const a=j*Math.PI/12;lfBox(F,Me(m,.36*Math.sin(a),1.195,.36*Math.cos(a),a,0,0),0,0,0,.04,.171,.035,j%3?cap:lfR2.silver,.008);}
-  lfDisk(F,m,0,1.38,0,.27,.012,lfR2.ink,.27,24);
-  for(let j=0;j<3;j++){const a=j*2.094;ggBox(F,Me(m,.09*Math.sin(a),1.395,.09*Math.cos(a),a,0,0),0,0,0,.04,.012,.13,pale);}
-  lfLabel(F,m,.71,i);lfLabel(F,Me(m,0,0,0,Math.PI,0,0),.71,i+2);
-  // Molded glass highlight on the shoulder.
-  ggTube(F,m,[[.29,.94,.46],[.40,.86,.54],[.43,.68,.56],[.43,.53,.56]],.019,pale,10);
- }
-}
-function lfRack(F,G,m,i){
- const body=i%2?lfR2.teal:X('#99734e'),dark=i%2?lfR2.navy:X('#634c36'),edge=i%2?lfR2.silver:X('#c8a179');
- // Chunky slotted test tube rack, perforated top cross rails and lower stabiliser.
- lfBox(F,m,0,0,0,1.73,.11,.95,dark,.08);lfBox(F,m,0,.11,0,1.66,.055,.87,body,.035);
- for(let x of [-.72,.72]){lfBox(F,m,x,.16,0,.15,.85,.82,body,.045);lfBox(F,m,x,.995,0,.22,.07,.88,edge,.035);for(let z of [-.31,.31])lfDisk(F,m,x,1.065,z,.043,.015,lfR2.ink,.043,12);}
- for(let y of [.34,.87]){lfBox(F,m,0,y,-.35,1.67,.09,.16,edge,.015);lfBox(F,m,0,y,.35,1.67,.09,.16,edge,.015);for(let x of [-.61,-.19,.23,.65]){lfBox(F,m,x,y,0,.08,.075,.68,body,.023);}}
- for(let j=0;j<4;j++){const x=-.57+j*.38,r=.13,h=1.13+(j%3)*.10,mm=Me(m,x,.085,0),pal=lfPalette[(i+j)%6],level=.45+(j%3)*.17;
-  lfLatheBand(F,mm,[[0,.045],[.08,.06],[r,.12],[r,level]],pal[0],18);lfMeniscus(F,mm,r-.028,level,pal[1],lfR2.rim);
-  lfLatheBand(G,mm,[[r,level],[r,h],[r+.022,h+.025],[r+.022,h+.065],[r-.028,h+.065],[r-.028,level]],lfR2.glass,18);lfRing(F,mm,r,.026,h+.046,lfR2.rim);
-  if(j%2===0){lfDisk(F,mm,0,h+.054,0,.155,.084,j%4?lfR2.navy:lfR2.red,.151,18);lfRing(F,mm,.144,.012,h+.126,lfR2.silver);}
-  else for(let k=0;k<3;k++)ggBox(F,mm,0,level+.105+k*.11,r+.003,.105,.017,.013,lfR2.white);
- }
-}
-function lfMicroscope(F,G,m,i){
- const shell=i%2?X('#c7d7d0'):X('#eee0c6'),dark=lfR2.navy;
- // Heavy rubber sole, cast base, inset illuminator, switch and front face.
- lfBox(F,m,0,0,0,1.43,.15,1.01,lfR2.black,.12);lfBox(F,m,0,.15,0,1.33,.20,.91,shell,.13);
- lfBox(F,m,0,.35,-.18,.79,.055,.51,lfC.steel,.09);lfDisk(F,m,0,.404,-.18,.155,.035,lfC.chrome,.155,24);lfDisk(F,m,0,.44,-.18,.102,.018,X('#efca79'),.102,18);
- lfBox(F,m,.47,.357,.28,.13,.042,.17,lfR2.red,.025);lfBox(F,m,-.39,.359,.29,.26,.025,.14,dark,.02);for(let x of [-.44,-.36])lfMark(F,m,x,.386,.30,.034,.022,lfR2.green);
- // C-frame with contrast spine, wide sculpted arm and inset hinge.
- const frame=[[0,.22,.31],[0,.49,.52],[0,.94,.46],[0,1.29,.23],[0,1.34,-.03]];ggTube(F,m,frame,.165,shell,26);
- ggTube(F,m,frame.map(p=>[p[0],p[1]+.005,p[2]+.095]),.067,dark,22);
- lfRod(F,m,[-.22,.91,.40],[.22,.91,.40],.115,dark,.115,18);for(let k of [-1,1]){
-  lfRod(F,m,[k*.17,.91,.40],[k*.29,.91,.40],.15,lfR2.black,.15,24);lfRod(F,m,[k*.26,.91,.40],[k*.34,.91,.40],.097,lfR2.silver,.097,20);
-  for(let j=0;j<12;j++){const a=j*2*Math.PI/12;ggBox(F,Me(m,k*.285,.91+.148*Math.sin(a),.40+.148*Math.cos(a),0,0,a),0,0,0,.06,.025,.035,lfC.steel);}
- }
- // Mechanical stage & slide holder, position screws and focus assembly.
- lfBox(F,m,0,.66,-.05,.95,.12,.72,dark,.065);lfBox(F,m,0,.78,-.056,.88,.042,.65,lfR2.black,.025);lfDisk(F,m,0,.824,-.15,.135,.015,lfC.chrome,.135,24);
- lfBox(G,m,0,.835,-.11,.48,.023,.24,lfR2.glass,.008);lfBox(F,m,0,.86,-.11,.19,.013,.11,X('#d2a35f'),.008);
- for(let k of [-1,1]){lfBox(F,m,k*.31,.825,-.04,.10,.045,.37,lfC.chrome,.023);lfDisk(F,m,k*.31,.87,.09,.036,.023,lfR2.black,.036,12);}
- // Angled eyepiece with thick dark eyecup and concentric nested lens.
- const aa=[-.02,1.28,-.10],bb=[-.02,1.58,-.34],cc=[-.02,1.80,-.52];
- lfRod(F,m,aa,bb,.19,shell,.18,22);lfRod(F,m,bb,cc,.15,dark,.14,24);lfRod(F,m,[-.02,1.77,-.49],[-.02,1.85,-.56],.19,lfR2.black,.17,28);lfRod(F,m,[-.02,1.848,-.559],[-.02,1.861,-.570],.10,X('#527f86'),.10,24);lfRod(F,m,[-.04,1.860,-.570],[-.04,1.865,-.574],.046,X('#9ac4b9'),.046,16);
- // Three actual objective barrels in rotating turret with different focal lengths.
- lfDisk(F,m,0,1.15,-.14,.255,.092,lfC.steel,.255,26);lfRing(F,m,.24,.02,1.238,lfR2.black);
- for(let j=0;j<3;j++){let a=j*2.094+1.05,x=.13*Math.sin(a),z=-.14+.13*Math.cos(a),y=.94-j*.029;lfRod(F,m,[x,1.15,z],[x,y,z],.086,lfC.chrome,.067,16);lfRod(F,m,[x,y+.043,z],[x,y-.025,z],.069,[lfR2.red,lfC.gold,lfR2.green][j],.066,16);lfRod(F,m,[x,y-.025,z],[x,y-.048,z],.061,dark,.051,14);}
-}
-function lfDigits(F,m,x,y,z,val){
- // Actual seven-segment blocks, contrast at 50 degrees, no texture atlas required.
- const segs=[[0,-.08,.062,.015],[-.037,-.04,.015,.065],[.037,-.04,.015,.065],[0,0,.062,.015],[-.037,.04,.015,.065],[.037,.04,.015,.065],[0,.08,.062,.015]],digits=['012456','25','02346','02356','1235','01356','013456','025','0123456','012356'];
- String(val).split('').forEach((ch,j)=>{if(ch==='.')return;for(let k of digits[+ch]){const a=segs[+k];ggBox(F,m,x+j*.10+a[0],y,z+a[1],a[2],.013,a[3],X('#9ded9d'));}});
-}
-function lfInstrument(F,G,m,kind,i){
- const hot=kind==='chem-hotplate';const shell=hot?X('#c9c1a8'):X('#c9d7d4');
- // Robust feet, bevel face, graphite sidewalls with visible vent slots.
- for(let x of [-.53,.53])for(let z of [-.37,.37])lfBox(F,m,x,0,z,.21,.08,.19,lfR2.black,.05);
- lfBox(F,m,0,.075,0,1.55,.29,1.09,lfR2.navy,.09);lfBox(F,m,0,.365,-.10,1.48,.11,.91,shell,.07);
- for(let side of [-1,1])for(let j=0;j<6;j++){lfBox(F,m,side*.77,.15,-.33+j*.12,.028,.08,.068,lfR2.black,.008);}
- if(hot){
-  lfDisk(F,m,0,.47,-.15,.44,.045,lfR2.black,.44,32);lfRing(F,m,.43,.037,.521,lfC.steel);
-  const spiral=[];for(let j=0;j<=96;j++){const t=j/96,a=t*Math.PI*6.2,r=.09+t*.30;spiral.push([Math.cos(a)*r,.531,-.15+Math.sin(a)*r]);}ggTube(F,m,spiral,.027,X('#a46539'),84);
-  // White ceramic insulator rings and raised heating surface, separate rotary knobs.
-  for(let j=0;j<3;j++){const a=j*2.094;lfDisk(F,m,.375*Math.sin(a),.505,-.15+.375*Math.cos(a),.035,.04,lfR2.ivory,.035,12);}
-  for(let x of [-.22,.20]){lfDisk(F,m,x,.386,.43,.102,.09,lfR2.black,.105,20);ggBox(F,m,x,.476,.39,.025,.014,.072,lfR2.white);lfRing(F,m,.115,.014,.386,lfC.steel);}
-  lfBox(F,m,.52,.390,.43,.14,.04,.117,lfR2.red,.025);lfBox(F,m,-.53,.391,.43,.19,.034,.12,lfR2.black,.025);lfDisk(F,m,-.53,.426,.43,.033,.02,lfR2.green,.033,14);
- }else{
-  lfDisk(F,m,0,.473,-.16,.47,.062,lfC.steel,.47,36);lfDisk(F,m,0,.537,-.16,.43,.025,lfC.chrome,.43,36);
-  lfRing(F,m,.423,.013,.562,lfR2.silver);
-  for(let j=0;j<8;j++){const a=j*2.39996,r=.35;ggBox(F,Me(m,Math.sin(a)*r,.564,-.16+Math.cos(a)*r,a,0,0),0,0,0,.15,.004,.01,lfR2.silver);}
-  lfBox(F,m,0,.392,.40,.65,.065,.235,lfR2.black,.025);lfBox(F,m,0,.457,.40,.54,.017,.18,X('#36624f'),.012);lfDigits(F,m,-.176,.475,.40,'0285');
-  for(let x of [-.52,.52]){lfBox(F,m,x,.393,.40,.15,.061,.14,x<0?lfR2.red:lfR2.teal,.035);ggBox(F,m,x,.455,.40,.073,.013,.022,lfR2.white);}
- }
- // Lead, rubber strain relief and two-pin plug remain inside original footprint.
- ggTube(F,m,[[.61,.12,.16],[.73,.07,.23],[.75,.034,.38],[.59,.043,.54]],.031,lfR2.black,16);lfRod(F,m,[.56,.10,.17],[.68,.10,.20],.049,lfR2.black,.047,14);lfBox(F,m,.56,.018,.55,.18,.10,.14,lfR2.black,.024);for(let x of [.52,.60])ggBox(F,m,x,.040,.62,.022,.035,.072,lfC.chrome);
-}
-function lfLooseMesh(F,G,m,kind,i){
- if(kind==='chem-cap'){const body=i%2?lfR2.navy:lfR2.red;lfLatheBand(F,m,[[.58,.018],[.77,.025],[.81,.08],[.81,.43],[.78,.49],[.67,.51],[.64,.44],[.64,.11]],body,28);lfRing(F,m,.77,.024,.475,lfC.steel);lfDisk(F,m,0,.49,0,.62,.025,body,.62,24);
-   for(let j=0;j<24;j++){let a=j*2*Math.PI/24;ggBox(F,Me(m,.81*Math.sin(a),.068,.81*Math.cos(a),a,0,0),0,0,0,.051,.37,.036,j%3?body:lfC.steel);}
-   for(let j=0;j<3;j++){let a=j*2.094;ggBox(F,Me(m,.20*Math.sin(a),.518,.20*Math.cos(a),a,0,0),0,0,0,.055,.015,.24,lfC.steel);}
- }else if(kind==='chem-graduated-cylinder'){lfRod(F,m,[-.86,.14,0],[.82,.14,0],.14,lfPalette[5][0],.14,20);lfRod(F,m,[.15,.14,0],[.85,.14,0],.17,lfR2.teal,.17,18);for(let j=0;j<6;j++)ggBox(F,m,-.70+j*.19,.28,.02,.025,.014,.16,lfR2.rim);}
- else{ // Rubber conical laboratory bung with realistic circumferential ridges
- lfRod(F,m,[-.49,0,0],[.49,0,0],.56,X('#47372f'),.78,30);lfRod(F,m,[.49,0,0],[.515,0,0],.78,X('#7d6855'),.70,26);
- for(let k=0;k<6;k++){const x=-.37+k*.13,r=.60+k*.034;lfRod(F,m,[x,0,0],[x+.038,0,0],r,X('#9a7f64'),r,22);}
- lfRod(F,m,[.515,0,0],[.526,0,0],.23,lfR2.black,.23,16);
- }
-}
-function lfProp(F,G,m,kind,i){if(kind==='chem-rack')lfRack(F,G,m,i);else if(kind==='chem-microscope')lfMicroscope(F,G,m,i);else if(kind==='chem-scale'||kind==='chem-hotplate')lfInstrument(F,G,m,kind,i);else if(kind==='chem-stopper'||kind==='chem-cap')lfLooseMesh(F,G,m,kind,i);else lfGlassBody(F,G,m,kind,i);}
-// Nonmovable laboratory rack feet: paired low anti-slip grooves and a subtle
-// recessed edge. Preserve the authored physical length and radius exactly.
-function lfCurb(F,o,i){const w=lfu(o.length)*.94,d=lfu(o.r)*1.75,mm=K(lfu(o.x),0,lfu(o.y),-o.a),hi=i%11===0?X('#ab8757'):i%5===0?X('#577f88'):lfR2.teal;
- lfBox(F,mm,0,0,0,w,.072,d,lfR2.navy,.025);
- lfBox(F,mm,0,.071,0,w*.84,.027,d*.78,hi,.014);
- for(let j of [-1,0,1])ggBox(F,mm,j*w*.25,.098,0,w*.042,.011,d*.63,lfR2.black);
-}
-function lfFloor(){return it(512,512,(c,w,h)=>{
- c.fillStyle='#9fb6af';c.fillRect(0,0,w,h);let s=Sr(73384);
- for(let i=0;i<100;i++){let x=s()*w,y=s()*h,g=c.createRadialGradient(x,y,0,x,y,18+s()*55);g.addColorStop(0,i%3===0?'#687c7920':'#e4f0e518');g.addColorStop(1,'#a5beb900');c.fillStyle=g;c.fillRect(x-70,y-70,140,140);}
- for(let i=0;i<9700;i++){let x=s()*w,y=s()*h;c.fillStyle=i%4?'#dce4de22':'#5d807721';c.fillRect(x,y,.6+s()*2,.6+s()*1.7);}
- for(let i=0;i<120;i++){let x=s()*w,y=s()*h;c.strokeStyle='#e2eee115';c.beginPath();c.moveTo(x,y);c.lineTo(x+4+s()*31,y+.3+s());c.stroke();}
- },{rep:true});}
-function lfDeck(h,b){const F=h.FO,G=h.FL;
- if(b.groundPass){
-  // The open rack is an unobstructed corridor, not an overhead tunnel.
-  // Leave slalom beakers at their authoritative coordinates and open ends.
-  for(let s of [-1,1])for(let k=0;k<26;k++){let t=.17+k*.66/25,p=lfAt(b,t,s*(b.halfWidth+6));let blocked=LFT.props.some(o=>!o.colliderOnly&&Math.hypot(o.x-p[0]*45,o.y-p[2]*45)<o.r+12);if(blocked)continue;
-   lfBox(F,K(p[0],0,p[2],-lfTan(b,t)),0,0,0,.48,.16,.17,lfC.teal,.035);}
-  for(let t of [.22,.79])for(let s of [-1,1]){let p=lfAt(b,t,s*(b.halfWidth+16));if(LFT.props.some(o=>!o.colliderOnly&&Math.hypot(o.x-p[0]*45,o.y-p[2]*45)<o.r+12))continue;
-    lfBox(F,K(p[0],0,p[2],-lfTan(b,t)),0,0,0,.60,.27,.40,lfC.teal,.07);}
- }else{
-  // Real glass strip on its exact narrow, shallow inclined route. No imaginary elevated bridge.
-  const z=new ze,body=new ze;
-  for(let i=0;i<68;i++){const u=i/68,v=(i+1)/68,a=lfAt(b,u,-b.halfWidth),bb=lfAt(b,u,b.halfWidth),c=lfAt(b,v,b.halfWidth),d=lfAt(b,v,-b.halfWidth);
-   for(let p of [a,bb,c,d])p[1]+=.011;
-   const shade=i%11<3?X('#9fd1cf'):X('#78b5ad');z.tri(a,bb,c,shade);z.tri(a,c,d,shade);z.tri(c,bb,a,shade);z.tri(d,c,a,shade);
-   for(let side of [-1,1]){let p=lfAt(b,u,side*b.halfWidth),q=lfAt(b,v,side*b.halfWidth);p[1]+=.013;q[1]+=.013;body.tri(p,[p[0],Math.max(.006,p[1]-.07),p[2]],q,lfC.glassEdge);body.tri(q,[p[0],Math.max(.006,p[1]-.07),p[2]],[q[0],Math.max(.006,q[1]-.07),q[2]],lfC.glassEdge);}
-  }
-  h.metti(z.geo(),new we({color:'#a7d6d3',roughness:.24,metalness:.12,transparent:true,opacity:.77}));
-  h.metti(body.geo(),h.mat.lucido);
-  // Physical side rail positions match the original collider-only entries.
-  for(const s of [-1,1]){const edge=Array.from({length:48},(_,i)=>{let p=lfAt(b,.20+i*.60/47,s*(b.halfWidth+3));p[1]+=.055;return p;});ggTube(G,null,edge,.035,lfC.glassEdge,46);}
-  // Metal-clad edge channels and tiny countersunk fasteners only where the
-  // original optical-tray collider-only edge supports them; nothing crosses its deck.
-  for(const [j,o] of LFT.props.filter(o=>o.colliderOnly&&o.labDeckId===b.id).entries()){
-   const q=b.near(o),hgt=lfHeight(b,q.t),mm=K(lfu(o.x),hgt+.012,lfu(o.y),-o.a);
-   lfBox(G,mm,0,0,0,.17,.052,.095,lfR2.teal,.02);
-   lfDisk(F,mm,0,.052,0,.041,.013,lfC.chrome,.041,12);
-   ggBox(F,mm,0,.066,0,.043,.005,.011,lfR2.black);
-  }
-  // Narrow frosted entrance lips retain exact same surface height and clear width.
-  for(let k of [.046,.946]){const p=lfAt(b,k),mm=K(p[0],p[1]+.010,p[2],-lfTan(b,k));ggBox(G,mm,0,0,0,.082,.007,lfu(b.halfWidth)*1.99,lfR2.rim);}
-  for(let i=0;i<18;i++){const t=.21+i*.029,p=lfAt(b,t,Math.sin(i*2.4)*b.halfWidth*.33),mm=K(p[0],p[1]+.017,p[2],-lfTan(b,t));
-   // glossy droplets, elongated along the shallow glass, always below the tyre silhouettes.
-   lfDisk(G,mm,0,0,0,.045+(i%4)*.017,.006,X('#83bfc3'),.06,12);
-   ggBox(G,mm,0,.008,0,.08,.004,.021,X('#e3f7f1'));
-  }
-  // Streaks are water, never lane markings or false roadway.
-  for(let k=0;k<6;k++){let t=.18+k*.108,pts=Array.from({length:11},(_,i)=>{let p=lfAt(b,t+i*.008,Math.sin(k*1.7)*11+Math.sin(i*.65)*2);p[1]+=.020;return p;});ggTube(G,null,pts,.012,X('#86baba'),10);}
- }
-}
-function lfBuild(h){
- const S=h.S,F=h.FO,G=h.FL,ww=lfu(LFT.world.w),hh=lfu(LFT.world.h),tex=lfFloor();
- tex.repeat.set(ww/8,hh/8);
- const base=h.metti(new tt(ww,hh).rotateX(-Math.PI/2),new we({map:tex,color:'#b3c9c1',roughness:.71}),{ombra:false});base.position.set(ww/2,0,hh/2);
- // Real workbench with dark phenolic resin slab and rounded rolled edge.
- for(const z of [-.28,hh+.28]){lfBox(F,K(ww/2,-.48,z),0,0,0,ww+.9,.50,.54,lfC.shadow,.09);lfBox(G,K(ww/2,.02,z),0,0,0,ww+.9,.09,.36,lfC.steel,.08);}
- for(const x of [-.28,ww+.28]){lfBox(F,K(x,-.48,hh/2),0,0,0,.54,.50,hh+.9,lfC.shadow,.09);lfBox(G,K(x,.02,hh/2),0,0,0,.36,.09,hh+.9,lfC.steel,.08);}
- // Back laboratory backsplash and bank of neutral instrument cabinets outside the full simulation rectangle.
- lfBox(F,K(ww/2,0,-1.05),0,0,0,ww+1.4,1.0,.48,lfC.teal,.04);
- lfBox(F,K(ww/2,1,-1.35),0,0,0,ww+1.4,3.8,.46,X('#899f9e'),.09);
- for(let x=3.0;x<ww;x+=6.8){lfBox(F,K(x,1.10,-1.05),0,0,0,6.1,2.4,.15,X('#a8b8b2'),.07);lfBox(G,K(x,2.34,-.94),0,0,0,1.6,.105,.17,lfC.chrome,.04);for(let s of [-1,1])lfBox(F,K(x+s*2.88,1.10,-.93),0,0,0,.11,2.35,.07,lfC.steel,.012);}
- // Protective cable conduits are outside the driving surface; the original Lab has no cable event.
- ggTube(F,null,[[1,.37,-.81],[12,.37,-.81],[26,.37,-.81],[42,.37,-.81],[61,.37,-.81],[ww-1,.37,-.81]],.073,lfC.black,40);
- for(let x=5;x<ww;x+=8.7){const m=K(x,.24,-.80);lfBox(F,m,0,0,0,.43,.48,.16,lfC.cream,.045);lfBox(F,m,0,.09,.078,.31,.29,.03,lfR2.black,.025);for(let j of [-.09,.09])lfDisk(F,Me(K(x,.48,-.661),j,0,0,0,Math.PI/2,0),0,0,0,.046,.03,lfC.steel,.046,12);}
- // Original lane boundaries as low bench-edge strips: leave both authentic shortcut apertures.
- const authored=window.TTRExtraPilot?.curbs('lab-finale');
- if(authored)authored.forEach((o,i)=>lfCurb(F,o,i));
- else {
-  const N=LFT.points.length;for(let i=0;i<N;i+=2){const p=i/N,a=LFT.tangent(p),q=LFT.offset(p,0),q2=LFT.point((i+2)/N),len=Math.hypot(q.x-q2.x,q.y-q2.y);
-   for(let side of [-1,1]){let z=LFT.offset(p,side*(LFT.laneHalf+2));if(LFT.shortcuts.some(b=>{let n=b.near(z);return n.distance<b.halfWidth+11&&(n.t<.30||n.t>.70);} ))continue;
-     lfBox(F,K(lfu(z.x),0,lfu(z.y),-a),0,0,0,lfu(len)*1.10,.055,.12,lfC.teal,.018);
-   }}
- }
- // The single permitted painted race marking is the checkered finish line.
- const start=LFT.point(0),aa=LFT.tangent(0),st=K(lfu(start.x),.004,lfu(start.y),-aa);for(let i=0;i<14;i++)for(let j=0;j<2;j++)ggBox(F,st,-.18+j*.36,0,-lfu(LFT.laneHalf)+(i+.5)*(lfu(LFT.laneHalf)*2/14),.36,.008,lfu(LFT.laneHalf)*2/14,(i+j)%2?lfC.dark:lfC.cream);
- // Build all 61 original physical/decorative objects; props use exact centers and radii.
- // Batch opaque materials; glassware uses a separate native semi-transparent group.
- const glass=new ze;h.lfMoved=new Map();let i=0;
- for(const o of LFT.props){if(o.colliderOnly)continue;const r=lfu(o.visualR||o.r),sc=o.movable?r:r*.93,m=lfScale(K(lfu(o.x),0,lfu(o.y),-o.a),sc);
-   if(o.movable){let v=new ze;lfLooseMesh(v,v,lfScale(K(0,0,0,0),r),o.kind,i);const mesh=h.metti(v.geo(),h.mat.opaco);mesh.position.set(lfu(o.x),o.kind==='chem-stopper'?.65*r:0,lfu(o.y));mesh.rotation.y=-o.a;h.lfMoved.set(o.id,{mesh,kind:o.kind,r});}
-   else lfProp(F,glass,m,o.kind,i);i++;
- }
- h.metti(glass.geo(),new we({color:'#cfebe5',roughness:.20,metalness:.08,transparent:true,opacity:.48}));
- for(const b of LFT.shortcuts)lfDeck(h,b);
- // Separate hinges per gate. Their visual position corresponds exactly to the proposed branch gate fraction.
- h.lfGates=[];for(let i=0;i<LFT.shortcuts.length;i++){
-   const b=LFT.shortcuts[i],g=lfGateT[i],w=lfu(b.halfWidth),p=lfAt(b,g,-b.halfWidth-5),ang=lfTan(b,g),root=new Mt;root.position.set(...p);root.rotation.y=-ang;S.add(root);
-   let stand=new ze;lfBox(stand,null,0,0,0,.25,.49,.25,lfC.shadow,.055);lfBox(stand,null,0,.43,0,.27,.12,.27,lfC.steel,.035);lfDisk(stand,null,0,.56,0,.09,.035,lfC.black,.09,14);
-   const pole=new xe(stand.geo(),h.mat.opaco);root.add(pole);pole.castShadow=true;
-   let bar=new ze,len=2*w+.20;lfBox(bar,null,0,-.045,len/2,.12,.10,len,lfC.teal,.022);for(let j=0;j<9;j++)lfBox(bar,null,0,.05,(j+.5)*len/9,.13,.018,len/9*.88,j%2?lfC.white:lfC.red,.004);
-   const pivot=new Mt;root.add(pivot);pivot.position.y=.49;const arm=new xe(bar.geo(),h.mat.opaco);arm.castShadow=true;pivot.add(arm);root.rotation.y=-ang;
-   const lamp=new xe(new At(.075,12,8),new je({color:'#5cdd94'}));root.add(lamp);lamp.position.set(0,.72,0);h.lfGates.push({pivot,lamp});
- }
- // Pooled authoritative rolling stopper, warning halo and two spill materials.
- let rolling=new ze;lfLooseMesh(rolling,rolling,lfScale(K(0,0,0),lfu(22)),'chem-stopper',0);
- h.lfRoll=h.metti(rolling.geo(),h.mat.opaco);h.lfRoll.visible=false;
- h.lfWet=new xe(new _t(1,48).rotateX(-Math.PI/2),new we({color:'#58b3b0',roughness:.18,metalness:.1,transparent:true,opacity:.56}));S.add(h.lfWet);h.lfWet.visible=false;
- h.lfWarn=new xe(new Lt(.64,.034,5,32).rotateX(-Math.PI/2),new je({color:'#ecb654',transparent:true,opacity:.8}));S.add(h.lfWarn);h.lfWarn.visible=false;
- h.lfDrops=[];const dm=new we({color:'#91d8cc',transparent:true,opacity:.80,roughness:.22});for(let i=0;i<16;i++){const d=new xe(new At(.033,8,6),dm);d.visible=false;S.add(d);h.lfDrops.push(d);}
-}
-const lfScene={
- sfondo:'#73908f',strada:'#9bb8ae',nebbia:{colore:'#9db6b2',gara:[40,120],pano:[125,245]},
- cielo:['#eef7f7','#819992'],riflessi:{fondo:'#748e8e',luci:[[-8,10,-3,8,.35,6,'#ebffff',5],[9,8,3,7,.35,7,'#ffe4b9',3],[0,-3,0,20,.4,20,'#88a4aa',1.8]]},
- immagine:{soglia:[1.18,2.4],bagliore:[.10,.14],esposizione:.84,vignetta:.26,colore:1.12},
- ombre:{lato:22,su:22,giu:22,lontano:140,pano:2.6},freccia:'#ffeac2',
- luci:[{cielo:.78,sole:3.1,colore:'#eef8ef',da:[-25,35,-23],ambiente:.30,sera:0}],
- pano:{largo:{centro:[LFT.world.w/90,LFT.world.h/90],raggio:72,quota:78,angolo:.02,oscilla:0,guarda:[LFT.world.w/90,0,LFT.world.h/90],campo:43}},
- costruisci:lfBuild,tracce:{opaco:.25,colore:n=>n.deriva>.18&&n.speed>95?'#586b66':null},
- prepara(n){n.W.contorno.uniforms.s.value=.00175;n.W.contornoForte.uniforms.s.value=.00175;},
- anima(h,p,dt,t){
-  for(const [i,g] of h.lfGates.entries()){const k=p.lfGate?.[i]??1;g.pivot.rotation.x=-Math.PI*.50*k;g.lamp.material.color.set(k>=.999?'#5cdd94':k>0?'#f2ca63':'#e65b47');}
-  for(const o of p.lfMoving||[]){const d=h.lfMoved.get(o.id);if(!d)continue;d.mesh.position.set(lfu(o.x),d.kind==='chem-stopper'?.65*d.r:0,lfu(o.y));d.mesh.rotation.y=-(o.a||0);}
-  const e=p.lfEvent;h.lfRoll.visible=h.lfWet.visible=h.lfWarn.visible=false;for(const m of h.lfDrops)m.visible=false;
-  if(!e)return;const x=lfu(e.x),z=lfu(e.y);
-  if(e.warning){h.lfWarn.visible=true;h.lfWarn.position.set(x,.032,z);h.lfWarn.material.opacity=.4+.36*Math.sin(t*12)**2;return;}
-  if(e.labRolling||e.kind==='chem-stopper-roll'){h.lfRoll.visible=true;h.lfRoll.position.set(x,lfu(e.r)*.86,z);h.lfRoll.rotation.set(e.spin||0,-Math.atan2(e.vy||0,e.vx||1)-Math.PI/2,0,'YXZ');}
-  else if(e.terraceWater){const k=Math.max(0,e.level||0);h.lfWet.visible=k>.01;h.lfWet.position.set(x,.021,z);h.lfWet.rotation.y=-(e.a||0);h.lfWet.scale.set(lfu(e.rx||88)*k,1,lfu(e.ry||45)*k);h.lfWet.material.color.set(e.kind==='chem-viscous'?'#d5a74b':'#60bcae');h.lfWet.material.opacity=.38+.25*k;
-    for(let i=0;i<h.lfDrops.length;i++){let d=h.lfDrops[i],u=(t*1.1+i*.083)%1;const sx=lfu(e.sourceX??e.x),sz=lfu(e.sourceY??e.y);d.visible=k>.06;d.position.set(sx+(x-sx)*u+Math.sin(i*2.4)*.12,.055+Math.sin(Math.PI*u)*.4,sz+(z-sz)*u+Math.cos(i*2.4)*.12);}
-  }
- }
-};
-const lfState={
- nuova(n,r){n.lfGate=[1,1];n.lfMoving=[];n.lfEvent=null;},
- quadro(n,r){n.lfGate=lfGateT.map((_,i)=>{const g=r.extraPilot?.gates?.[i];return !g||g.state==='open'?1:g.state==='opening'?lfSmooth((r.time-g.openingAt)/(g.duration||1.5)):0;});n.lfMoving=(r.deskProps||r.props||[]).filter(o=>o.movable&&!o.seasonEvent);n.lfEvent=r.seasonEvents?.active||(r.deskProps||r.props||[]).find(o=>o.seasonEvent)||null;},
- quota(n,c,v,{vola,u,terra}){let pose=LF.rules.renderRampPose(c),h=lfu((pose.hop||0)/Math.cos(70*Math.PI/180));n.appoggiata=pose.above&&!vola;n.inAlto=pose.above||vola;return h+(vola?Math.sin(u*Math.PI)*.65:0);},
- suolo(x,z,n){let c=n.c,b=c?.seasonBranch?.s||c?.seasonCandidate?.s;if(!b||b.groundPass)return 0;let q=b.near({x:x*45,y:z*45});return q.distance<b.halfWidth+4?lfHeight(b,q.t):0;},
- olio(o){const b=LFT.shortcuts[1],q=b.near(o);return o.deskDeck&&q.distance<b.halfWidth+4?{y:lfHeight(b,q.t)+.025}:null;}
-};
-const lfPilotScene={T:lfT,terreno:()=>0,scena:lfScene,stato:lfState,telecamera:{gradi:TTR_NATIVE_RACE_ELEVATION,distanza:23,campo:28.300286203955547},prova:{da:{...LFT.point(0),a:LFT.tangent(0)},stato:{lfGate:[1,1],lfMoving:[],lfEvent:null}}};
-
 /*
  * Isolated native 3D GLB renderer proof. Inject into the existing Three r170 closure
  * immediately before "var Ps="; call hgInstall(Ps) after Ps declaration and await
  * hgPrepare(track) before AM(track). No physics, routes, cars or server mutations.
  * Only explicitly staged, validated manifests are enabled (Terrazza in R1).
  */
-const hgFiles=Object.fromEntries(['garage-grid','giardino-mini-gp'].map(id=>[id,id+'-r5.glb']).concat([['lab-finale','lab-finale-r4.glb']]));
-hgFiles['garage-grid']='garage-grid-night-r6-curb-r10.glb';hgFiles['giardino-mini-gp']='giardino-mini-gp-night-r7.glb';hgFiles['lab-finale']='lab-finale-night-r5-curb-r10.glb';
+const hgFiles=Object.fromEntries(['garage-grid','giardino-mini-gp'].map(id=>[id,id+'-r5.glb']));
+hgFiles['garage-grid']='garage-grid-night-r6-curb-r10.glb';hgFiles['giardino-mini-gp']='giardino-mini-gp-night-r7.glb';
 const hgStats={};let hgAsset=null;
 function hgReleaseAsset(){if(hgAsset){for(const x of hgAsset.textures||[])try{x?.close?.()}catch{}hgAsset=null;}}
 function hgAssert(v,msg){if(!v)throw Error('GLB scene: '+msg);}
@@ -9202,26 +8876,9 @@ function hgAssertUniqueSemanticNodes(a){
  for(const [id,w] of a.matrices.world){const n=a.doc.nodes[id];if(n.mesh===undefined||n.extras?.runtime_visible===false)continue;const name=(n.name||'').replace(/\.\d{3}$/,'');if(!name)continue;const geom=a.doc.meshes[n.mesh].primitives.map(p=>{const x=a.doc.accessors[p.attributes.POSITION];return [x.count,...(x.min||[]),...(x.max||[])].map(v=>Number(v).toFixed(5)).join(',');}).join(';');const key=name+'|'+w.elements.map(v=>v.toFixed(5)).join(',')+'|'+geom;hgAssert(!byName.has(key),'duplicate semantic geometry: '+name);byName.set(key,id);}
  return new Set();
 }
-const R24_CURB_THEMES=Object.freeze({
- 'lab-finale':{name:'Tamponi da banco',pattern:[1,0,0,1]}
-});
-function hgCurbSourcePattern(track){return track==='lab-finale'?/^Fixed rack anti-slip curb batch/i:/immovable fired-clay curb modules/i;}
-function hgValidateExtraCurbs(track,a,sgn){
- const curbs=window.TTRExtraPilot.curbs(track),pattern=hgCurbSourcePattern(track);
- const rows=curbs.map(({x,y})=>({x:x/45,z:sgn*y/45,count:0,far:0,x0:Infinity,x1:-Infinity,y0:Infinity,z0:Infinity,z1:-Infinity})),grid=new Map(),cell=.6;
- for(const q of rows){const key=Math.floor(q.x/cell)+','+Math.floor(q.z/cell);if(!grid.has(key))grid.set(key,[]);grid.get(key).push(q);}
- let meshes=0,far=0;const v=new C();
- for(const [id,w] of a.matrices.world){const n=a.doc.nodes[id];if(n.mesh===undefined||!pattern.test(n.name||''))continue;meshes++;for(const p of a.doc.meshes[n.mesh].primitives){const pos=hgAccessor(a,p.attributes.POSITION).data;for(let i=0;i<pos.length;i+=3){v.fromArray(pos,i).applyMatrix4(w);const cx=Math.floor(v.x/cell),cz=Math.floor(v.z/cell);let best=null,d2=Infinity;for(let x=cx-1;x<=cx+1;x++)for(let z=cz-1;z<=cz+1;z++)for(const q of grid.get(x+','+z)||[]){const d=(q.x-v.x)**2+(q.z-v.z)**2;if(d<d2){best=q;d2=d;}}hgAssert(best&&d2<=.45**2,'extra curb vertex outside retained native anchors '+track);const d=Math.sqrt(d2);far=Math.max(far,d);best.far=Math.max(best.far,d);best.count++;best.x0=Math.min(best.x0,v.x);best.x1=Math.max(best.x1,v.x);best.y0=Math.min(best.y0,v.y);best.z0=Math.min(best.z0,v.z);best.z1=Math.max(best.z1,v.z);}}}
- hgAssert(meshes>0,'missing fixed curb geometry '+track);let max=0;for(const q of rows){hgAssert(q.count>=3&&q.far>.035,'missing retained curb mesh coverage '+track);max=Math.max(max,Math.hypot((q.x0+q.x1)/2-q.x,(q.z0+q.z1)/2-q.z));}hgAssert(max<=.15,'visible curb center mismatch '+track+' '+max);a.r24CurbBases=rows.map(q=>q.y0);hgAssert(a.r24CurbBases.every(Number.isFinite),'invalid fixed curb heights');return {count:rows.length,maxVertexDistance:far,maxCenterError:max,meshes};
-}
 function hgRegister(track,asset){
- if(hgHybrid(track))return hgHybridRegister(track,asset);
- const T=window.TTRSeason?.get(track)?.track;
- hgAssert(T,'missing authoritative TTRSeason');
- const props=new Map([...(T.props||[]),...(T.movable||[])].map((o,i)=>[o.id??'market#'+i,o])),rows=[];for(const [i,w] of asset.matrices.world){if(asset.drops?.has(i))continue;const n=asset.doc.nodes[i],id=hgId(n,props);if(!id||n.mesh===undefined||n.extras?.runtime_visible===false||n.extras?.replace_race_prop_id)continue;const o=props.get(id),v=new C().setFromMatrixPosition(w);rows.push({id,x:v.x,z:v.z,sourceX:o.x/45,sourceZ:o.y/45});}
- hgAssert(rows.length>=6,'not enough exact anchors to register');
- const error=sgn=>Math.max(...rows.map(q=>Math.hypot(q.x-q.sourceX,q.z*sgn-q.sourceZ))),plus=error(1),minus=error(-1),sign=plus<=minus?1:-1,best=Math.min(plus,minus);
- hgAssert(best<=.06,'anchor mismatch (native units): '+best.toFixed(3));const curbAudit=hgValidateExtraCurbs(track,asset,sign);return {sign,props,anchors:rows.length,error:best,curbAudit};
+ hgAssert(hgHybrid(track),'unknown modelled track '+track);
+ return hgHybridRegister(track,asset);
 }
 // One speculative scene, only in a visible selector/lobby and after the cache worker
 // controls the page. Drain the response rather than keeping GLBs or textures decoded.
@@ -9245,7 +8902,7 @@ async function hgPrepare(track){
   const img=a.doc.images?.[tex.source],view=a.doc.bufferViews?.[img?.bufferView];hgAssert(img&&!img.uri&&view&&['image/png','image/jpeg','image/webp'].includes(img.mimeType),'external/unsupported texture');
   const blob=new Blob([a.bin.subarray(view.byteOffset||0,(view.byteOffset||0)+view.byteLength)],{type:img.mimeType});if(track==='giardino-mini-gp'){const url=URL.createObjectURL(blob);try{const image=new Image();image.src=url;await image.decode();a.textures.push(image);}finally{URL.revokeObjectURL(url);}}else a.textures.push(await createImageBitmap(blob));
  }
- hgAsset=a;hgStats[track]={file,loadMs:Math.round(performance.now()-start),anchorCount:a.reg.anchors,maxAnchorError:a.reg.error,zSign:a.reg.sign,sourcePrimitiveCount:a.doc.meshes.reduce((s,m)=>s+m.primitives.length,0),semanticDuplicatesOmitted:a.drops.size,curbMode:a.reg.curbMode,maxMetadataError:a.reg.maxMetadataError,curbAudit:a.reg.curbAudit};
+ hgAsset=a;hgStats[track]={file,loadMs:Math.round(performance.now()-start),anchorCount:a.reg.anchors,maxAnchorError:a.reg.error,zSign:a.reg.sign,sourcePrimitiveCount:a.doc.meshes.reduce((s,m)=>s+m.primitives.length,0),semanticDuplicatesOmitted:a.drops.size,curbMode:a.reg.curbMode,maxMetadataError:a.reg.maxMetadataError};
 }
 function hgMaterial(a,i,cache,textureCache){
  if(cache.has(i))return cache.get(i);const d=a.doc.materials?.[i]||{},p=d.pbrMetallicRoughness||{},c=p.baseColorFactor||[1,1,1,1];let map=null;
@@ -9287,7 +8944,7 @@ function hgActivationFraction(h,p,act){
  const ids=track==='giardino-mini-gp'?window.TTRGardenPilot.gates:track==='garage-grid'?[{id:'garage-lift'}]:window.TTRExtraPilot.gates(track);
  const i=Number.isInteger(act.index)?act.index:ids.findIndex(g=>g.id===act.id);
  if(i<0||i>=ids.length)throw Error('environment activation branch missing: '+track+' '+act.id);
- const states=track==='giardino-mini-gp'?p.gdGate:track==='garage-grid'?[p.ggGate]:track==='lab-finale'?p.lfGate:[p.tvGate];
+ const states=track==='giardino-mini-gp'?p.gdGate:track==='garage-grid'?[p.ggGate]:null;
  const k=states?.[i];return {i,k:Math.max(0,Math.min(1,Number.isFinite(k)?k:0))};
 }
 function hgEnvironmentAnim(h,p){
@@ -9332,43 +8989,6 @@ function hgEnvironmentAnim(h,p){
 }
 function hgEventKind(n){if(hgActivation(n))return null;const e=n.extras||{};return e.event||e.runtime_kind||e.ttr_event||e.event_kind||(n.name==='BATTERY_EVENT_DYNAMIC'?'battery':null)||(e.runtime_pose&&n.name?.startsWith('EVENT | ')?n.name.split(' | ')[1]:null);}
 function hgGateKind(a,n,i){if(hgActivation(n))return false;const e=n.extras||{},parent=a.doc.nodes[a.matrices.parents.get(i)],p=parent?.extras||{};return e.open_rotation_x!==undefined||e.ttr_open_x_radians!==undefined||e.runtime_opening_rad!==undefined||e.role==='GATE_PIVOT'||n.name==='REMOTE_GATE_ARM_DYNAMIC'||(p.open_rotation_x!==undefined&&/animated.*arm/i.test(n.name||''));}
-// R24: visually staggered, theme-specific, low and fixed kerb pieces. All
-// canonical anchors are still covered by physical-looking solid shapes; the
-// original GLB is validated unchanged first and supplies every exact base Y.
-function hgR24CurbArt(track,a){
- const theme=R24_CURB_THEMES[track];if(!theme)return null;
- const curbs=window.TTRExtraPilot.curbs(track),bases=a.r24CurbBases;
- hgAssert(bases?.length===curbs.length,'R24 missing original curb bases');
- const Fkeep=new ze,Fgap=new ze,rows=[],seq=new Map(),gaps=new Set(window.TTRExtraPilot.spacingRemoved(track));let F=Fkeep,raisedCount=0;
- // Eight-corner chamfered pieces: retain a rounded visual edge while using
- // at most 38 triangles per shell instead of a high-resolution bevel.
- const round=(m,x,y,z,l,h,w,c,b=.035)=>{
-  const M=Me(m,x,y,z),color=X(c),L=l/2,W=w/2,k=Math.min(b,L*.40,W*.40),v=[[-L+k,W],[L-k,W],[L,W-k],[L,-W+k],[L-k,-W],[-L+k,-W],[-L,-W+k],[-L,W-k]],bevel=Math.min(.018,h*.24),top=v.map(([u,d])=>[u*.92,h,d*.92]);
-  for(let i=0;i<8;i++){const j=(i+1)%8,a=v[i],b=v[j],p=(q,H)=>F.v3(M,[q[0],H,q[1]]);F.quad(p(a,0),p(b,0),p(b,h-bevel),p(a,h-bevel),color.map(v=>v*.78),color);F.quad(p(a,h-bevel),p(b,h-bevel),F.v3(M,top[j]),F.v3(M,top[i]),color,color.map(v=>v*1.08));}
-  F.poli(M,top,color.map(v=>v*1.08));
- },box=(m,x,y,z,l,h,w,c)=>ggBox(F,m,x,y,z,l,h,w,X(c));
- const disk=(m,x,y,z,r,h,c,r2=r,n=12)=>ggCyl(F,m,x,y,z,r,h,X(c),r2,n);
- for(const [i,o] of curbs.entries()){
-  const side=o.side||1,last=seq.get(side),next=!last||Math.hypot(o.x-last.x,o.y-last.y)>64?0:last.step+1;seq.set(side,{x:o.x,y:o.y,step:next});
-  const raised=!!theme.pattern[(next+(side>0?2:0))%theme.pattern.length],m=K(o.x/45,bases[i]+.006,o.y/45,-o.a),l=o.length/45,w=o.r*2/45;
-  F=gaps.has(i)?Fgap:Fkeep;const start=F.p.length;raisedCount+=Number(raised);
-  if(track==='lab-finale'){
-   // Low rubber bench bumpers / stoppers. A circular profile deliberately
-   // distinguishes them from wooden clips, square cartons and clay tiles.
-   disk(m,0,0,0,w*.51,.041,'#385257',w*.48,10);
-   disk(m,0,.040,0,w*.45,raised?.107:.035,raised?'#477b80':'#698184',w*.39,10);
-   if(raised){disk(m,0,.146,0,w*.43,.020,'#7aa6a8',w*.40,10);disk(m,0,.165,0,w*.235,.022,'#c3d4d3',w*.215,8);}
-   else disk(m,0,.074,0,w*.23,.013,'#b5cdca',w*.20,8);
-  }
-  // Every anchor must produce visible, slightly raised geometry on its
-  // original GLB base, not an invisible trigger or a painted line.
-  const p=F.p;let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity,minZ=Infinity,maxZ=-Infinity;
-  for(let k=start;k<p.length;k+=3){minX=Math.min(minX,p[k]);maxX=Math.max(maxX,p[k]);minY=Math.min(minY,p[k+1]);maxY=Math.max(maxY,p[k+1]);minZ=Math.min(minZ,p[k+2]);maxZ=Math.max(maxZ,p[k+2]);}
-  hgAssert(p.length>start&&maxY-minY>=.035&&maxY-minY<=.25,'R24 curb is missing or oversized '+track+' '+i);
-  rows.push({index:i,raised,gap:gaps.has(i),x:o.x/45,z:o.y/45,base:bases[i],bounds:[minX,maxX,minY,maxY,minZ,maxZ]});
- }
- return {F:Fkeep,Fgap,rows,raisedCount,gaps:gaps.size,triangles:(Fkeep.p.length+Fgap.p.length)/9,theme:theme.name};
-}
 function hgBuild(h,track){
  const a=hgAsset;hgAssert(a?.track===track,'not prepared');const matCache=new Map(),texCache=new Map(),batches=new Map(),S=h.S,items=new Map(),moves=new Map(),replacements=new Map(),eventTemplates=new Map(),gates=[],activations=[],axis=new Pe().makeScale(1,1,a.reg.sign),root=new Mt;root.name='Higgsfield validated GLB';root.scale.z=a.reg.sign;S.add(root);
  const dynamicIndex=new Set(),props=a.reg.props;
@@ -9380,9 +9000,7 @@ function hgBuild(h,track){
  // Any mesh whose source ID shares an editable parent must follow that object.
  for(const [id,w] of a.matrices.world){const n=a.doc.nodes[id],ex=n.extras||{};if(ex.parent_race_prop_id&&[...dynamicIndex].some(i=>hgId(a.doc.nodes[i],props)===ex.parent_race_prop_id))dynamicIndex.add(id);}
  let totalTriangles=0,drawNodes=0,hidden=0,hybridExcluded=0;
- const curbArt=hgR24CurbArt(track,a),curbPattern=curbArt?hgCurbSourcePattern(track):null;let curbSources=0;
  for(const [i,world] of a.matrices.world){if(a.drops?.has(i))continue;const n=a.doc.nodes[i],ex=n.extras||{};if(n.mesh===undefined||n.camera!==undefined||n.extensions?.KHR_lights_punctual)continue;
-  if(curbPattern?.test(n.name||'')){curbSources++;continue;}
   if(a.reg.hybrid&&!hgActivation(n)&&(/^DYNAMIC_|^MOVABLE_|^EVENT_/.test(n.name||'')&&(track==='garage-grid'||!/^EVENT_green_garden_hose/.test(n.name||''))||track==='garage-grid'&&(/^PROP_cone_/.test(n.name||'')||/^SHORTCUT_steel_jack_ramp/.test(n.name||'')))){hybridExcluded++;continue;}
   if(/AUTHORITATIVE|reference path|collision proxy|centerline/i.test(n.name||'')){hidden++;continue;}
   const dynamic=dynamicIndex.has(i),mesh=a.doc.meshes[n.mesh],pid=hgId(n,props);hgAssert(mesh,'mesh missing');
@@ -9412,7 +9030,6 @@ function hgBuild(h,track){
   }
  }
  for(const {material,b} of batches.values()){h.metti(hgGeom(b),material,{ombra:!material.transparent,riceve:true});drawNodes++;}
- if(curbArt){hgAssert(curbSources>0,'R24 fixed source curbs not replaced');const mat=h.mat?.opaco||new we({vertexColors:true,roughness:.65}),mesh=h.metti(curbArt.F.geo(),mat,{ombra:true,riceve:true});if(mesh)mesh.name='R24 fixed low theme curbs';drawNodes++;if(curbArt.Fgap.p.length){const gapMesh=h.metti(curbArt.Fgap.geo(),mat,{ombra:true,riceve:true});if(gapMesh){gapMesh.name='R24 optional straight kerbs';h.r24CurbGapMesh=gapMesh;}drawNodes++;}totalTriangles+=curbArt.triangles;hgAssert(totalTriangles<=900000,'R24 curb triangle budget');hgStats[track].r24Curbs={theme:curbArt.theme,anchors:curbArt.rows.length,raised:curbArt.raisedCount,low:curbArt.rows.length-curbArt.raisedCount,spacingGaps:curbArt.gaps,sourceNodes:curbSources,triangles:curbArt.triangles};}
  if(!a.reg.hybrid)hgAssert(moves.size>0&&activations.length>0&&gates.length===0&&eventTemplates.size>=2,'missing dynamic anchor bindings');
  {const activeBranches=track==='giardino-mini-gp'?window.TTRGardenPilot.gates:track==='garage-grid'?[{id:'garage-lift'}]:window.TTRExtraPilot.gates(track);
  const bound=new Set(activations.map(a=>Number.isInteger(a.act.index)?a.act.index:activeBranches.findIndex(b=>b.id===a.act.id)));
@@ -9422,28 +9039,6 @@ function hgBuild(h,track){
  Object.assign(hgStats[track],{triangles:totalTriangles,drawMeshNodes:drawNodes,staticBatches:batches.size,movableIds:[...moves.keys()],gateNodes:gates.length,environmentalNodes:activations.length,eventKinds:[...eventTemplates.keys()],ignoredReferenceNodes:hidden,hybridExcluded,hybrid:!!a.reg.hybrid});
 }
 function hgMoveGroup(g,q,sign,y){g.position.set(q.x/45,y,sign*q.y/45);g.rotation.set(0,-sign*((q.a||0)+(q.spin||0)),0,'YXZ');}
-function hgFrameSync(h,p,dt,t){
- const v=h.hg;if(!v)return;const {moves,replacements,eventTemplates,gates,sign,props,warn,track}=v;
- const uf=p.lfGate||[1,1];
- const gateOrder=gates.slice().sort((a,b)=>a.group.name.localeCompare(b.group.name));
- for(let i=0;i<gateOrder.length;i++){const q=gateOrder[i],g=q.group,k=uf[i]??uf[0]??1;g.quaternion.copy(q.closed);g.rotateX(q.angle*k);}
- const list=p.lfMoving||[];
- const dyn=list instanceof Map?list:new Map(Array.isArray(list)?list.map(q=>[q.id,q]):Object.entries(list));
- for(const [id,arr] of moves){const q=dyn.get(id)||props.get(id);if(!q)continue;
-  for(const r of arr)hgMoveGroup(r.group,q,sign,r.originY);
- }
- for(const list of eventTemplates.values())for(const g of list)g.visible=false;
- warn.visible=false;
- const events=[p.lfEvent].filter(Boolean);
- const seen={};for(const e of events){if(e.warning){warn.visible=true;warn.position.set((e.sourceX??e.x)/45,.04,(e.sourceY??e.y)/45);continue;}
-  let kind=e.kind;const list=eventTemplates.get(kind);if(!list)continue;const i=seen[kind]||0;seen[kind]=i+1;const g=list[i];if(!g)continue;
-  const level=Math.max(0,Math.min(1,e.level??1));g.visible=level>0;
-  let y=e.z!==undefined?e.z/45:.022;
-  if(track==='lab-finale'&&kind==='chem-stopper-roll')y=(e.r||35)*.86/45;
-  hgMoveGroup(g,e,sign,y);if(kind==='chem-stopper-roll')g.rotation.set(e.spin||0,-Math.atan2(e.vy||0,e.vx||1)-Math.PI/2,0,'YXZ');if(e.rx&&e.ry)g.scale.set(e.rx/45,1,e.ry/45);else if(kind==='bounce-ball'||kind==='toy-top')g.scale.setScalar((e.r||g.userData.radius_units||29)/(g.userData.radius_units||e.r||29));else g.scale.setScalar(g.userData.initialScale||1);
- }
- hgStats[track].dynamicFrame={gateFraction:uf,gateRelativeAngles:gateOrder.map(q=>q.group.quaternion.angleTo(q.closed)),visibleEvents:[...eventTemplates].flatMap(([kind,list])=>list.filter(g=>g.visible).map(g=>({kind,x:g.position.x,z:g.position.z*sign,y:g.position.y})))};
-}
 function hgKeepNativeDynamic(h,track,build){
  const before=new Set(h.S.children);
  build(h);
@@ -9478,7 +9073,7 @@ function hgKeepNativeDynamic(h,track,build){
 function hgInstall(scenes){for(const track of Object.keys(hgFiles)){
  const s=scenes[track];hgAssert(s,'missing native configuration '+track);
  const old=s.scena,oc=old.costruisci,oa=old.anima;
- s.scena={...old,costruisci(h){if(hgAsset?.track!==track)throw Error('Environment GLB unavailable for '+track);const before=new Set(h.S.children);try{hgBuild(h,track);if(h.hg?.hybrid)hgKeepNativeDynamic(h,track,oc);}catch(err){for(const x of h.S.children.slice())if(!before.has(x)){h.S.remove(x);x.traverse?.(m=>{m.geometry?.dispose();m.material?.dispose?.()});}h.hg=null;h.FO=new ze;h.FL=new ze;h.FC=new ze;h.FN=new ze;hgStats[track]={fallback:String(err?.message||err)};throw err;}},anima(h,p,dt,t){if(h.hg){if(h.r24CurbGapMesh)h.r24CurbGapMesh.visible=p.r24CurbSpacingV1!==true;if(h.hg.hybrid){oa?.(h,p,dt,t);hgStats[track].dynamicFrame={native:true,gateFraction:p.ggGate??p.gdGate,gateRotations:track==='garage-grid'?[h.ggBarrier.rotation.x]:h.gdGates.map(g=>g.rotation.x)};}else hgFrameSync(h,p,dt,t);hgEnvironmentAnim(h,p);}else oa?.(h,p,dt,t);}};
+ s.scena={...old,costruisci(h){if(hgAsset?.track!==track)throw Error('Environment GLB unavailable for '+track);const before=new Set(h.S.children);try{hgBuild(h,track);if(h.hg?.hybrid)hgKeepNativeDynamic(h,track,oc);}catch(err){for(const x of h.S.children.slice())if(!before.has(x)){h.S.remove(x);x.traverse?.(m=>{m.geometry?.dispose();m.material?.dispose?.()});}h.hg=null;h.FO=new ze;h.FL=new ze;h.FC=new ze;h.FN=new ze;hgStats[track]={fallback:String(err?.message||err)};throw err;}},anima(h,p,dt,t){if(h.hg){if(h.hg.hybrid){oa?.(h,p,dt,t);hgStats[track].dynamicFrame={native:true,gateFraction:p.ggGate??p.gdGate,gateRotations:track==='garage-grid'?[h.ggBarrier.rotation.x]:h.gdGates.map(g=>g.rotation.x)};}hgEnvironmentAnim(h,p);}else oa?.(h,p,dt,t);}};
 }}
 window.TTRHiggsGLBQA=Object.freeze({get tracks(){return Object.keys(hgFiles)},diagnostics:()=>JSON.parse(JSON.stringify(hgStats))});
 
@@ -11324,19 +10919,19 @@ const adaptScene={...scena,tracce:{opaco:.36,colore:c=>c.c?.gardenSurface==='dam
 }};
 return {T:pista,terreno:()=>0,scena:adaptScene,stato:state,telecamera:{gradi:TTR_NATIVE_RACE_ELEVATION,distanza:23,campo:28.300286203955547},prova:{da:{...G.main.point(0),a:G.tangent(0)},stato:{apri:[0,0],acqua:0,oscilla:0,mobili:mobili().map(o=>({...o,gx:0,gz:0}))}}};
 })():null;
-/* Scenes that live in their own readable files, next to this one: bagno.js, market.js, sofa.js, playroom.js, laundry.js and terrazza.js, plus the shared attrezzi.js. They are downloaded only when that circuit is
+/* Scenes that live in their own readable files, next to this one: bagno.js, market.js, sofa.js, playroom.js, laundry.js, terrazza.js and laboratorio.js, plus the shared attrezzi.js. They are downloaded only when that circuit is
  * chosen and are built with the three.js classes of this bundle, so the phone holds a single copy. A failed download can be tried again. */
 const ttrTre=Object.freeze({Vector2:ae,Vector3:C,Vector4:gt,Matrix3:We,Matrix4:Pe,Quaternion:ct,Euler:Tt,Color:_e,Mesh:xe,InstancedMesh:Mn,Group:Mt,
  BufferGeometry:Be,BufferAttribute:lt,Float32BufferAttribute:Te,CanvasTexture:Ol,BoxGeometry:ht,CylinderGeometry:Ve,SphereGeometry:At,TorusGeometry:Lt,
  PlaneGeometry:tt,RingGeometry:yr,CircleGeometry:_t,CapsuleGeometry:Kr,LatheGeometry:Wt,TubeGeometry:so,ExtrudeGeometry:wn,ShapeGeometry:hi,ConeGeometry:Zn,
  Shape:zt,ShapeUtils:Ei,CatmullRomCurve3:no,MeshBasicMaterial:je,MeshStandardMaterial:we,MeshPhysicalMaterial:hn,ShaderMaterial:yn,
  DoubleSide:Ot,AdditiveBlending:Mr,SRGBColorSpace:cn,RepeatWrapping:mr,NearestFilter:On,LinearFilter:ai});
-const ttrSceneFiles={"bagno-sprint":"bagno.js","market-rush":"market.js","sofa-loop":"sofa.js","playroom-panic":"playroom.js","laundry-slide":"laundry.js","terrazza-veloce":"terrazza.js"},ttrSceneJobs={},ttrSceneQuery=new URL(document.currentScript?.src||document.baseURI).search;
+const ttrSceneFiles={"bagno-sprint":"bagno.js","market-rush":"market.js","sofa-loop":"sofa.js","playroom-panic":"playroom.js","laundry-slide":"laundry.js","terrazza-veloce":"terrazza.js","lab-finale":"laboratorio.js"},ttrSceneJobs={},ttrSceneQuery=new URL(document.currentScript?.src||document.baseURI).search;
 function ttrSceneScript(file){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=new URL("../"+file,jg).href+ttrSceneQuery;
  s.onload=()=>ok();s.onerror=()=>{s.remove();no(Error("scene "+file));};document.head.append(s);});}
 function ttrSceneLoad(id){return ttrSceneJobs[id]??=(async()=>{await Promise.all([window.TTRAttrezzi3D||ttrSceneScript("attrezzi.js"),window.TTRScene3D?.[id]||ttrSceneScript(ttrSceneFiles[id])]);
  return window.TTRScene3D[id](ttrTre,window.TTRAttrezzi3D(ttrTre));})().catch(e=>{ttrSceneJobs[id]=null;throw e;});}
-var Ps={"bagno-sprint":null,"colazione-turbo":E0,"box-di-biliardo":ng,"desk-drift":Xg,"garage-grid":ggPilotScene,"giardino-mini-gp":gdPilotScene,"market-rush":null,"sofa-loop":null,"playroom-panic":null,"laundry-slide":null,"terrazza-veloce":null,"lab-finale":lfPilotScene},Ut=null,No=null,Mi=null,zs=null,ya=null,Is=!1,Kc=0,pn={avvii:0,caricamentoMs:0,tappe:null,
+var Ps={"bagno-sprint":null,"colazione-turbo":E0,"box-di-biliardo":ng,"desk-drift":Xg,"garage-grid":ggPilotScene,"giardino-mini-gp":gdPilotScene,"market-rush":null,"sofa-loop":null,"playroom-panic":null,"laundry-slide":null,"terrazza-veloce":null,"lab-finale":null},Ut=null,No=null,Mi=null,zs=null,ya=null,Is=!1,Kc=0,pn={avvii:0,caricamentoMs:0,tappe:null,
 scorta:0,errore:null,perdite:0},Wg=()=>({quadri:0,secondi:0,lenti:0,lentissimi:0,scala:new Array(12).fill(0),cambi:[],chiamate:0,triangoli:0,disegnoMs:0,stateMs:0,stateMaxMs:0,submitMaxMs:0,prevStateMs:0,prevSubmitMs:0,prevEvent:null,prevAge:null,prevSampleValid:!1,picchi:[]}),
 xt=Wg(),Uo=[],Rs=null,wp=!1,jg=new URL("auto/",document.currentScript?.src||new URL("assets/palco3d/palco3d.js",document.baseURI)).href,Ep=()=>"dot-b192-wheel-full",EM=(n,e,t)=>Promise.race([n,new Promise((i,r)=>setTimeout(()=>r(Error("tempo \
 scaduto: "+t)),e))]);function qg(){try{let n=document.createElement("canvas"),e=n.getContext("webgl2");if(!e)return!1;let t=e.getParameter(e.MAX_TEXTURE_SIZE)>=

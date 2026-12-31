@@ -137,12 +137,13 @@ function perLivello(S, n) {
   return (S.livelli ??= [])[n] ??= { ...S, linea: S.linea.map((v, i) => clamp(v * LIVELLI[n].taglio, S.da[i], S.a[i])) };
 }
 /* `corta` è la strada di chi prende la scorciatoia, dove il circuito la dà (`traiettoria.corta`): la guida questo pilota, come tutto il resto. Dove manca
- * ci pensa quello di sempre. `c` serve alle auto larghe, che sul coltello della colazione passano più a destra. */
+ * ci pensa quello di sempre. Chi ne ha più di una le dà in `traiettoria.corte`, ognuna con il suo nome, e `quale(c)` dice quale sta prendendo un'auto: allora
+ * `corta` è quel nome. `c` serve alle auto larghe, che sul coltello della colazione passano più a destra. */
 function strada(race, corta = false, c = null) {
   const wide = !corta && race.balanceV1 === true && !!c && c.width > 36 && race.trackId === 'colazione-turbo';
-  const nome = race.trackId + (corta ? ':corta' : ''), key = nome + (wide ? ':wide' : '');
+  const nome = race.trackId + (corta ? ':' + (corta === true ? 'corta' : corta) : ''), key = nome + (wide ? ':wide' : '');
   if (STRADE[key]) return STRADE[key];
-  const R = race.regole3d, di = q => window.TTRRegole3D.di(race, q), tutta = di('traiettoria') || {}, mio = {...(corta ? tutta.corta : tutta)};
+  const R = race.regole3d, di = q => window.TTRRegole3D.di(race, q), tutta = di('traiettoria') || {}, mio = {...(corta ? corta === true ? tutta.corta : tutta.corte[corta] : tutta)};
   const G = (corta ? mio.giro : di('giro'))(), S = campiona(G);
   if(wide&&mio.porta)mio.porta={...mio.porta,da:.71,a:.755,oltre:54};
   if (corta) {
@@ -336,7 +337,7 @@ const LIVELLI = [{ ...GUIDA, andatura: .885, sparsi: .045, taglio: .8, vento: .2
 const GUSTI = [0, -6, 6, -3, 3, -9, 9]; // non tutti in fila indiana: ognuno passa un po' più di qua o di là
 function guida(c, race, ctl) {
   const f = race.aiFactor || 1, n = f < .95 ? 0 : f < 1.1 ? 1 : 2, L = LIVELLI[n], altrove = window.TTRRegole3D.di(race, 'altrove');
-  const via = window.TTRRegole3D.di(race, 'traiettoria') || {}, corta = !!via.corta && race.regole3d.aperto && (via.corta.su ? via.corta.su(c) : !!c.onBridge || !!c.deskTry);
+  const via = window.TTRRegole3D.di(race, 'traiettoria') || {}, corta = via.corte ? via.quale(c) || false : !!via.corta && race.regole3d.aperto && (via.corta.su ? via.corta.su(c) : !!c.onBridge || !!c.deskTry);
   const fermo = occupato(c, via.salti, corta), p = c.routeStableP ?? c.p;
   const scorcia = c.tryShortcut && !(p > .79) || c.boxTryPocket; // il ponte della colazione finisce a .79: da lì si torna a correre
   if (fermo || c.aiRecoveryUntil > race.time || scorcia || c.deskTry && !corta || altrove?.(c, race)) {
