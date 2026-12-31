@@ -2,7 +2,7 @@
 
 Base unica: `dot-rc35-r47-modellini-qa` (`a2f194e574219f7d67686c3d2d0097d1f68eed6d`), che contiene R46. Versione: `R45-RC35-POST-COLLAUDO-R48-ONLINE-QA`.
 Restano identici: circuiti, modelli, fisica, statistiche, CPU, 60 passi al secondo, 30 fotogrammi di rete, protocollo, account, premi, Carriera, prove in attesa, database.
-Non serve nessuna variabile nuova su Altare e non va tolta nessuna di quelle che ci sono.
+Non serve nessuna variabile nuova su Altare e non va tolta nessuna di quelle che ci sono. In particolare deve restare `TTR_R18_PRIVATE_RELEASE=1`: senza, stanze private e gare pubbliche tornano tutte alla pagina di prima.
 
 ## 1. Tutte le modalità pubbliche sono la gara di oggi
 
