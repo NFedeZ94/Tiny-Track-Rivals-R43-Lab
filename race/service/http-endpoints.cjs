@@ -90,6 +90,7 @@ module.exports = function createHttpEndpoints(serviceContext) {
           ),
           eliminationOnline: serviceContext.eliminationEnabled,
           privateSceneRevision: serviceContext.palco.privateRevision?.()??null,
+          publicSceneRevision: serviceContext.palco.publicRevision?.()??null,
           protocol: serviceContext.PROTOCOL,
           engine: serviceContext.BUILD,
           tracks: serviceContext.TRACKS,
@@ -120,12 +121,14 @@ module.exports = function createHttpEndpoints(serviceContext) {
             activeRaces: serviceContext.MAX_ACTIVE,
             maxPeers: serviceContext.MAX_PEERS,
             maxQueue: serviceContext.MAX_QUEUE,
+            raceThreads: !!serviceContext.raceThreads,
             resumeMs: serviceContext.resumeMs
           },
           hostMetrics: {
             ...serviceContext.hostMetrics,
             compactSnapshots: serviceContext.compactSnapshots
           },
+          raceThreads: serviceContext.raceThreads ? { alive: serviceContext.raceThreads.size(), ...serviceContext.raceThreads.counters } : null,
           counters: serviceContext.counters,
           wsAdmission: serviceContext.wsAdmission
         })

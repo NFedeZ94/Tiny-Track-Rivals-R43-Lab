@@ -36,7 +36,7 @@ test('they have to be won, like every other car; Aero R and Roccia SUV are refus
 }));
 test('public races and pages of before: the usual twenty numbers, the new cars refused with a message, no list of CPU cars',()=>hall(EVERY,async connect=>{
   const a=await connect(),old=await connect(flags);
-  a.send({type:'find_public',ticket:ticket('d'),car:0,capacity:4});assert.match((await a.wait('error')).message,/sale private/,'the page of private rooms does not queue for public ones');
+  for(const car of [4,9]){a.send({type:'find_public',ticket:ticket('c'),car,capacity:4});assert.match((await a.wait('error')).message,/Vettura non sbloccata/,'since R48 today’s page races in public with today’s garage: the two retired numbers are not in it');}for(const car of [20,21]){a.send({type:'find_public',ticket:ticket('c'),car,capacity:4});assert.equal((await a.wait('joined')).slot,0);a.send({type:'leave'});await a.wait('left');}
   for(const car of [20,21]){old.send({type:'find_public',ticket:ticket('d'),car,capacity:4});assert.match((await old.wait('error')).message,/Vettura non sbloccata/);}
   for(const car of [20,21]){old.send({type:'create',ticket:ticket('e'),car,capacity:4,track});assert.match((await old.wait('error')).message,/Vettura non sbloccata/);}
   old.send({type:'create',ticket:ticket('e'),car:4,capacity:4,track});const j=await old.wait('joined');assert.equal(j.car??4,4);old.send({type:'car',car:20});assert.match((await old.wait('error')).message,/Vettura non valida/);

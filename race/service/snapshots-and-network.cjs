@@ -20,6 +20,7 @@ module.exports = function createSnapshotsAndNetwork(serviceContext) {
     if (!r.sim?.diagnostics) return;
     const d = r.sim.diagnostics(),
       out = (msg) => (p ? send(p, msg) : broadcast(r, msg));
+    if (!d) return; // a race in its thread tells them at the end
     d.recoveries = d.recoveries.map((e, i) => {
       const { trajectory, ...rest } = e;
       return {
@@ -153,5 +154,59 @@ module.exports = function createSnapshotsAndNetwork(serviceContext) {
     serviceContext.hostMetrics.snapshotFanoutMs += serviceContext.performance.now() - fanoutStart;
   }
 
-  return { send, broadcast, sendDiagnostics, broadcastSnapshot };
+  /** A snapshot made by the thread of the race: the bytes are ready, each pilot gets the difference if it has the one before, the whole state if not. */
+  function forwardSnapshot(r, s) {
+    const began = serviceContext.performance.now(),
+      host = serviceContext.hostMetrics,
+      wire = (x) => x && { ...x, buffer: Buffer.from(x.wire.buffer, x.wire.byteOffset, x.wire.byteLength) },
+      delta = wire(s.delta),
+      full = wire(s.full);
+    if (s.metrics) r.metrics = { ...r.metrics, ...s.metrics, skippedSlowPeers: r.metrics.skippedSlowPeers, wirePayloadBytes: r.metrics.wirePayloadBytes, wireDeltaFrames: r.metrics.wireDeltaFrames, wireFullFrames: r.metrics.wireFullFrames };
+    if (r.heardAt && r.lastDispatchAt !== null && r.lastDispatchAt !== undefined) {
+      const gap = began - r.lastDispatchAt;
+      host.snapshotDispatchGaps++;
+      if (gap > 100) host.snapshotDispatchGapsOver100++;
+      host.snapshotDispatchGapMaxMs = Math.max(host.snapshotDispatchGapMaxMs, gap);
+    }
+    r.heardAt = r.lastDispatchAt = began;
+    r.accum = s.debt;
+    serviceContext.counters.maxDebtMs = Math.max(serviceContext.counters.maxDebtMs, s.debt);
+    serviceContext.counters.snapshots++;
+    host.snapshotMissedDeadlines += s.missed;
+    host.snapshotMaxLatenessMs = Math.max(host.snapshotMaxLatenessMs, s.lateness);
+    host.snapshotBuildMs += s.cost;
+    let lacking = false;
+    for (const p of r.players.values()) {
+      if (!p.ws || p.ws.closed || p.ws.closing) continue;
+      if (p.ws.socket.writableLength > 24000) {
+        r.metrics.skippedSlowPeers++;
+        continue;
+      }
+      const follows = delta && p.lastWireTick !== null && p.lastWireTick === s.previous,
+        x = follows ? delta : full;
+      if (!x) {
+        lacking = true;
+        continue;
+      }
+      p.ws.ready(x.buffer);
+      p.lastWireTick = s.tick;
+      if (!x.text) {
+        host.binarySnapshotsSent++;
+        host.binaryPayloadBytes += x.bytes;
+      }
+      host.snapshotPayloadBytes += x.bytes;
+      r.metrics.wirePayloadBytes += x.bytes;
+      if (follows) {
+        host.deltaSnapshotsSent++;
+        r.metrics.wireDeltaFrames++;
+      } else {
+        host.fullSnapshotsSent++;
+        r.metrics.wireFullFrames++;
+      }
+    }
+    if (lacking) r.sim.wantFull();
+    host.snapshotFanoutMs += serviceContext.performance.now() - began;
+  }
+
+  return { send, broadcast, sendDiagnostics, broadcastSnapshot, forwardSnapshot };
 };

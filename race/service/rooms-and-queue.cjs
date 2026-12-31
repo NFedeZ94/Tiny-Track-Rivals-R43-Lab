@@ -35,7 +35,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
     elimination: !!r.elimination,
     event: serviceContext.Events.view(r.event),
     track: r.track,
-    started: !!r.sim,
+    started: !!r.sim && !r.starting,
     running: !!r.running,
     finished: !!r.finished,
     authority: 'server',
@@ -121,7 +121,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
           ? d.cpuDifficulty
           : 'hard',
       public: publicRoom,
-      privateSceneR18:!publicRoom&&d.privateSceneR18===true,
+      privateSceneR18: d.privateSceneR18 === true, // today's scene, private or public
       ranked: publicRoom && !eventPlan && d.ranked === true,
       event: eventPlan ? serviceContext.Events.start(eventPlan) : null,
       elimination: elimination === true,
@@ -140,7 +140,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
     (0, serviceContext.send)(p, {
       type: 'public_rooms',
       rooms: [...serviceContext.rooms.values()]
-        .filter((r) => r.public && !r.ranked && !r.event && !r.elimination)
+        .filter((r) => r.public && !r.ranked && !r.event && !r.elimination && !!r.privateSceneR18 === (p.privateSceneR18 === 1))
         .map((r) => ({
           code: r.code,
           capacity: r.capacity,
@@ -160,7 +160,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
     const positions = new Map();
     for (let i = 0; i < serviceContext.queue.length; i++) {
       const q = serviceContext.queue[i],
-        group = q.code ? 'room:' + q.code : 'public:' + q.capacity + ':' + q.ranked,
+        group = q.code ? 'room:' + q.code : 'public:' + q.capacity + ':' + q.ranked + ':' + q.today,
         position = (positions.get(group) || 0) + 1;
       positions.set(group, position);
       const key = q.code + '|' + position;
@@ -189,7 +189,8 @@ module.exports = function createRoomsAndQueue(serviceContext) {
   }
 
   function enqueue(p, d, r = null) {
-    if (!(0, serviceContext.allowedCar)(p.identity, d.car))
+    const today = p.privateSceneR18 === 1;
+    if (!(0, serviceContext.allowedCar)(p.identity, d.car, r ?? { privateSceneR18: today, public: true }))
       return (0, serviceContext.error)(p, 'Vettura non sbloccata nel profilo cloud.');
     if (p.room || p.queued) return (0, serviceContext.error)(p, 'Sei già in sala o in coda.');
     if (serviceContext.queue.length >= serviceContext.MAX_QUEUE)
@@ -200,6 +201,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
       code: r?.code ?? null,
       capacity: r?.capacity ?? d.capacity,
       ranked: r?.ranked ?? d.ranked === true,
+      today,
       data: { name: d.name, car: d.car, ranked: d.ranked === true },
       last: null
     });
@@ -207,18 +209,27 @@ module.exports = function createRoomsAndQueue(serviceContext) {
     queueStatus();
   }
 
-  function openPublic(capacity, ranked = false, elimination = false) {
-    return [...serviceContext.rooms.values()]
+  /** A public room with a free place. The number of cars somebody asks for comes first; if nobody waits in such a room, in today's casual races a room with
+   * another number where pilots are already waiting is better than waiting alone: the CPU fills the grid anyway, and it takes two to start.
+   * A duel, two cars and nobody else, stays a duel. */
+  function openPublic(capacity, ranked = false, elimination = false, today = false) {
+    const open = [...serviceContext.rooms.values()]
       .filter(
         (r) =>
           r.public &&
           !r.event &&
           !!r.ranked === ranked &&
           !!r.elimination === elimination &&
-          r.capacity === capacity &&
+          !!r.privateSceneR18 === today &&
           canJoin(r)
       )
-      .sort((a, b) => b.players.size - a.players.size)[0];
+      .sort((a, b) => b.players.size - a.players.size);
+    return (
+      open.find((r) => r.capacity === capacity) ??
+      (today && !ranked && capacity > 2
+        ? open.find((r) => r.capacity > 2 && [...r.players.values()].some((p) => p.ws))
+        : undefined)
+    );
   }
 
   function drainQueues() {
@@ -227,13 +238,13 @@ module.exports = function createRoomsAndQueue(serviceContext) {
         unqueue(q.p);
         continue;
       }
-      let r = q.code ? serviceContext.rooms.get(q.code) : openPublic(q.capacity, q.ranked);
+      let r = q.code ? serviceContext.rooms.get(q.code) : openPublic(q.capacity, q.ranked, false, q.today);
       if (q.code && !r) {
         q.code = null;
         q.last = null;
       }
       if (!r && !q.code && serviceContext.rooms.size < serviceContext.MAX_ROOMS)
-        r = createRoom({ capacity: q.capacity, ranked: q.ranked }, true);
+        r = createRoom({ capacity: q.capacity, ranked: q.ranked, privateSceneR18: q.today }, true);
       if (!r || !canJoin(r)) continue;
       unqueue(q.p);
       join(q.p, r, q.data);
@@ -294,7 +305,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
         );
         return;
       }
-      r.sim = null;
+      dropRace(r);
       r.running = false;
       r.finished = false;
       r.grid = null;
@@ -335,7 +346,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
     r.rankMatch = null;
     r.rankRoster = null;
     r.rankPending = false;
-    r.sim = null;
+    dropRace(r);
     r.running = false;
     r.finished = false;
     r.grid = null;
@@ -365,6 +376,13 @@ module.exports = function createRoomsAndQueue(serviceContext) {
     (0, serviceContext.broadcast)(r, roomState(r));
   }
 
+  // The race of a room is over for good: if it has a thread, the thread goes back to waiting.
+  function dropRace(r) {
+    r.sim?.release?.();
+    r.sim = null;
+    r.starting = false;
+  }
+
   function closeRoom(r, reason) {
     removeStart(r);
     for (const q of serviceContext.queue)
@@ -388,7 +406,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
       p.slot = null;
     }
     r.players.clear();
-    r.sim = null;
+    dropRace(r);
     serviceContext.rooms.delete(r.code);
   }
 
@@ -435,6 +453,12 @@ module.exports = function createRoomsAndQueue(serviceContext) {
     (0, serviceContext.readyToRun)(r);
     if (r.public && r.finished && [...r.players.values()].every((x) => x.returned && x.ws))
       finishRound(r);
+  }
+
+  /** Out of the room, told why; the computer drives the car. */
+  function putOut(p, reason) {
+    (0, serviceContext.send)(p, { type: 'room_closed', reason });
+    depart(p);
   }
 
   function roomCode() {
@@ -581,6 +605,10 @@ module.exports = function createRoomsAndQueue(serviceContext) {
       (0, serviceContext.send)(p, { type: 'resume_rejected', message: 'Aggiorna il gioco per riconnetterti a questa gara.' });
       return;
     }
+    if (r.sim?.remote && !r.finished && !(p.binarySnapshots && p.binaryVersion === 2 && p.deltaSnapshots)) {
+      (0, serviceContext.send)(p, { type: 'resume_rejected', message: 'Aggiorna il gioco per riconnetterti a questa gara.' });
+      return;
+    }
     // A fresh connection can replace a half-open socket; stale callbacks cannot detach the new one.
     const prior = old.ws;
     serviceContext.peers.delete(p);
@@ -651,7 +679,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
         loaded: old.loaded
       });
       (0, serviceContext.send)(old, roomState(r));
-      if (r.sim) {
+      if (r.sim && !r.starting) {
         if (!r.running && !r.finished && !old.loaded)
           (0, serviceContext.send)(old, {
             type: 'start',
@@ -666,13 +694,15 @@ module.exports = function createRoomsAndQueue(serviceContext) {
             ...(r.rankMatch ? { rankMatch: r.rankMatch } : {}),
             ...(r.event ? { event: serviceContext.Events.view(r.event) } : {})
           });
-        const state = r.sim.state();
+        // A race in its thread sends the whole state itself, with its next snapshot.
+        const live = r.sim.remote && r.running && !r.finished;
+        const state = live ? {} : { ...r.sim.state() };
         state.inputAcks = Array.from(
           { length: r.capacity },
           (_, i) => r.players.get(i)?.appliedSeq ?? -1
         );
         state.server = { ...r.metrics, debtMs: r.accum ?? 0 };
-        (0, serviceContext.send)(old, { type: 'snapshot', state });
+        if (!live) (0, serviceContext.send)(old, { type: 'snapshot', state });
         if (r.finished) {
           (0, serviceContext.sendDiagnostics)(r, old);
           if (r.event?.result)
@@ -719,6 +749,7 @@ module.exports = function createRoomsAndQueue(serviceContext) {
     publish,
     closeRoom,
     depart,
+    putOut,
     roomCode,
     join,
     detach,

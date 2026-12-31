@@ -15,7 +15,7 @@ module.exports = function createRaceLifecycle(serviceContext) {
         if (serviceContext.rooms.has(r.code)) (0, serviceContext.cancelRound)(r);
         continue;
       }
-      if (!canStart()) break;
+      if (!canStart(r)) break;
       if (!(0, serviceContext.moderationReady)(r)) break;
       if (r.event?.rewarded && !r.event.match) {
         if (!r.event.pending) (0, serviceContext.prepareRewardedEvent)(r);
@@ -32,12 +32,18 @@ module.exports = function createRaceLifecycle(serviceContext) {
     }
   }
 
-  function canStart() {
+  // Races in threads start as long as the processor has room for them (race/r48-capacity.cjs). A race that has to run here, for a page that cannot read
+  // the bytes of a thread, starts only on an empty server: building it would freeze the others.
+  function canStart(r = null) {
+    const threads = serviceContext.raceThreads,
+      elsewhere = !!threads?.usable() && (!r || serviceContext.palco.everyBinary(r));
     return (
       (0, serviceContext.active)() < serviceContext.MAX_ACTIVE &&
       ((0, serviceContext.active)() === 0 ||
-        (serviceContext.performance.now() - serviceContext.lastRaceAdmission >= 1500 &&
+        ((!threads || elsewhere) &&
+          serviceContext.performance.now() - serviceContext.lastRaceAdmission >= 1500 &&
           serviceContext.hostMetrics.eventLoopUtilization <= 0.7 &&
+          (!threads || (0, serviceContext.roomForRace)()) &&
           ![...serviceContext.rooms.values()].some(
             (room) => room.running && !room.finished && (room.accum ?? 0) > 75
           )))
@@ -52,6 +58,7 @@ module.exports = function createRaceLifecycle(serviceContext) {
 
   // No simulation steps while preparing the shared view. Monotonic delays, only connected humans.
   function readyToRun(r) {
+    if (r.starting) return; // its thread is still building it
     if(r.sharedOverviewV1&&r.sim&&!r.running&&!r.finished){
       const o=r.overview, peers=[...r.players.values()], now=serviceContext.performance.now();
       // A detached human still holds a reserved seat until resume expiry or explicit departure.
@@ -71,6 +78,7 @@ module.exports = function createRaceLifecycle(serviceContext) {
     try {
       r.sim.loaded();
       r.running = true;
+      r.heardAt = r.runningAt = serviceContext.performance.now();
       r.accum = 0;
       r.lastLoop = serviceContext.performance.now();
       r.nextSnapshot = r.lastLoop + serviceContext.snapshotPhase;
@@ -116,11 +124,64 @@ module.exports = function createRaceLifecycle(serviceContext) {
         elimination: !!r.elimination,
         ...(r.event ? { event: serviceContext.Events.config(r.event) } : {})
       };
-      r.sim = serviceContext.palco.start(r, config, serviceContext.factory);
+      r.overview = null;
+      r.createdSim = now;
+      r.sim = serviceContext.palco.start(r, config, serviceContext.factory, serviceContext.raceThreads);
+      if (r.sim.remote) return awaitRace(r, r.sim, config, initBegan);
+      raceBuilt(r, config, initBegan);
+    } catch (e) {
+      engineFail(r, e);
+    }
+  }
+
+  // The race is being built in its thread: the room is taken, nobody waits. If the room closes or the pilots leave in the meantime, `r.sim` is no longer this one.
+  function awaitRace(r, sim, config, began) {
+    const mine = (work) => (m) => {
+      if (r.sim !== sim) return;
+      try {
+        work(m);
+      } catch (e) {
+        engineFail(r, e);
+      }
+    };
+    r.starting = true;
+    sim
+      .on('ready', mine(() => {
+        r.starting = false;
+        raceBuilt(r, config, began);
+      }))
+      .on('snap', mine((m) => (0, serviceContext.forwardSnapshot)(r, m)))
+      .on('end', mine((m) => {
+        r.metrics = { ...r.metrics, ...m.metrics };
+        for (const [slot, seen] of m.automation) {
+          const p = r.players.get(slot);
+          if (p) p.automation = seen;
+        }
+        (0, serviceContext.completeRace)(r, m.state, Date.now());
+      }))
+      // One phone put down must not hold a public race open for a quarter of an hour: its car goes to the computer. Friends and events are left alone.
+      .on('still', mine((m) => {
+        const p = r.players.get(m.slot);
+        if (p && r.public && !r.event) (0, serviceContext.putOut)(p, 'Sei rimasto fermo troppo a lungo: la tua auto ora la guida il computer.');
+      }))
+      .on('overload', mine((m) => {
+        serviceContext.counters.overloads++;
+        r.metrics = { ...r.metrics, ...m.metrics };
+        (0, serviceContext.closeRoom)(r, 'Server sovraccarico persistente, gara interrotta.');
+      }))
+      .on('error', mine((m) => {
+        throw Error(m.message);
+      }));
+  }
+
+  function raceBuilt(r, config, initBegan) {
+    const now = Date.now();
+    try {
       r.initialGrid=r.privateSceneR18?r.sim.initialGrid?.()??null:null;
       if(r.privateSceneR18&&!r.initialGrid)throw Error('Missing authoritative R20 grid');
       serviceContext.hostMetrics.raceInitMs += serviceContext.performance.now() - initBegan;
-      r.grid = (0, serviceContext.members)(r);
+      // Who was there when the race was built: the cars of the race are theirs, also if somebody has left since.
+      r.grid = r.sim.remote ? config.members : (0, serviceContext.members)(r);
       r.lastWireState = null;
       for (const x of r.players.values()) x.lastWireTick = null;
       r.metrics = {

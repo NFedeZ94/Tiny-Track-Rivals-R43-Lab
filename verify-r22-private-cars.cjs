@@ -23,7 +23,7 @@ async function run(enabled){
  const create={type:'create',car:19,capacity:4,track};
  a.send(create);assert.match((await a.wait('error')).message,/Account/);
  legacy.send({...create,ticket:ticket('z')});assert.match((await legacy.wait('error')).message,/Vettura non sbloccata/);
- a.send({type:'find_public',ticket:ticket('x'),car:19,capacity:4});assert.match((await a.wait('error')).message,/sale private/);
+ a.send({type:'find_public',ticket:ticket('x'),car:19,capacity:4});assert.match((await a.wait('error')).message,/Vettura non sbloccata/,'the loan never reaches a public race');
  for(const car of [4,9,22,-1,1.5,'20']){a.send({...create,car,ticket:ticket('x')});assert.match((await a.wait('error')).message,/Vettura non sbloccata/,'car '+car);}
  if(!enabled){
    a.send({...create,ticket:ticket('x')});assert.match((await a.wait('error')).message,/Vettura non sbloccata/);
@@ -57,5 +57,5 @@ test('client retains real ownership and enables only negotiated roster loan opti
  vm.runInContext(block,ctx);vm.runInContext('r45ApplyOwnership(["scatto"]);',ctx);assert.equal(opts.filter(o=>!o.disabled).length,1);
  ctx.loan=profiles.slice(0,20).map(p=>p.id);vm.runInContext('r45QaLoan=loan;r45ApplyOwnership(["scatto"]);',ctx);assert.equal(opts.filter(o=>!o.disabled).length,20);assert.equal(vm.runInContext('r45Owned.size',ctx),1);
  vm.runInContext('r45QaLoan=[];r45ApplyOwnership([...r45Owned]);',ctx);assert.equal(opts.filter(o=>!o.disabled).length,1);
- assert.match(js,/window.TTRR18PrivatePage&&d.features\?\.includes\('qa_private_all_cars_v1'\)/);
+ assert.match(js,/window.TTRR18PrivatePage&&document\.getElementById\('onlineModal'\)\?\.dataset\.r44Kind==='private'&&d.features\?\.includes\('qa_private_all_cars_v1'\)/,'and only where friends play');
 });

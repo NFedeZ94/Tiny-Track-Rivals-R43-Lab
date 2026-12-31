@@ -1,6 +1,6 @@
 {
-  "build": "8751da9773da10390555",
-  "bytes": 161134157,
+  "build": "ef0fdace40a2f2867f5e",
+  "bytes": 161134770,
   "files": [
     {
       "path": "RELEASE_NOTES.txt",
@@ -4264,8 +4264,8 @@
     },
     {
       "path": "index.html",
-      "size": 46012,
-      "sha256": "fadf330b9569530dbdd9c43b0f38ee609efecd302a93a9a94f0999fabe2e6c59"
+      "size": 46004,
+      "sha256": "8a1eb0f815536963abacce60460f5ed48c1c7224ffe7b29fdc0b187194dfbefc"
     },
     {
       "path": "js/01-core.js",
@@ -4814,8 +4814,8 @@
     },
     {
       "path": "js/62-r44-online-shell.js",
-      "size": 4882,
-      "sha256": "987b8ed12522a9256382aa9bfc58e0ace332d6c0aaa34ff116cc8db86b4486ca"
+      "size": 5503,
+      "sha256": "c6d1eb467a4dd03ef90d83ed335f52bc2f3bda661d8ba37d53283953f03424e7"
     },
     {
       "path": "js/63-r44-pilot.js",

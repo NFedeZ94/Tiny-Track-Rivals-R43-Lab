@@ -8,7 +8,16 @@
 //   requestStart, resultMs, rooms, sendDiagnostics, settleCertified, settleRanked,
 //   settleRewardedEvent, snapshotDeadline, spinMs, weightedDraw.
 module.exports = function createScheduler(serviceContext) {
+  /** With many rooms, a fault in one must not take the others with it: that room closes, the server goes on. */
   function visitRoom(r, now, wall) {
+    try {
+      visit(r, now, wall);
+    } catch (e) {
+      (0, serviceContext.engineFail)(r, e);
+    }
+  }
+
+  function visit(r, now, wall) {
     // The room may have been closed while another room yielded to network I/O.
     if (serviceContext.rooms.get(r.code) !== r) return;
     for (const p of [...r.players.values()])
@@ -49,8 +58,15 @@ module.exports = function createScheduler(serviceContext) {
     }
     if (!r.running) {
       if(r.sharedOverviewV1)(0,serviceContext.readyToRun)(r);
+      if (!r.running && !r.starting && r.public && !r.ranked && !r.event) leaveBehind(r, wall);
       if (!r.running && wall - r.createdSim > 120000)
         (0, serviceContext.closeRoom)(r, 'Timeout caricamento piloti.');
+      return;
+    }
+    // A race in its own thread keeps its own time: here only its silence is watched.
+    if (r.sim.remote) {
+      if (now - r.heardAt > 10000) (0, serviceContext.engineFail)(r, Error('Race thread silent'));
+      else if (wall - r.createdSim > 15 * 60e3) (0, serviceContext.closeRoom)(r, 'Durata massima gara.');
       return;
     }
     try {
@@ -203,86 +219,7 @@ module.exports = function createScheduler(serviceContext) {
           m.maxSnapshotBuildMs = Math.max(m.maxSnapshotBuildMs, cost);
           serviceContext.counters.snapshots++;
           if (st.finished) {
-            r.finished = true;
-            r.finishedAt = wall;
-            // Do not run motif searches in the simulation/snapshot loop. Only completed
-            // authenticated races; no raw traces or account secrets in logs.
-            const reviewInputs = [...r.players.values()]
-              .filter((p) => p.ws && p.identity?.pilot && p.automation)
-              .map((p) => ({ pilot: p.identity.pilot, data: p.automation }));
-            const reviewTrack = r.track,
-              reviewRound = r.round,
-              reviewId = r.reviewId;
-            if (reviewInputs.length)
-              setImmediate(() => {
-                try {
-                  const began = serviceContext.performance.now(),
-                    entries = [];
-                  for (const entry of reviewInputs) {
-                    serviceContext.hostMetrics.automationReviews++;
-                    const result = serviceContext.Automation.inspect(entry.data);
-                    if (result) {
-                      serviceContext.hostMetrics.automationSignals++;
-                      entries.push({
-                        pilot: entry.pilot,
-                        race: reviewId,
-                        track: reviewTrack,
-                        review: result
-                      });
-                      console.info(
-                        '[TTR AUTOMATION REVIEW] ' +
-                          JSON.stringify({
-                            pilot: serviceContext.crypto
-                              .createHash('sha256')
-                              .update(entry.pilot)
-                              .digest('hex')
-                              .slice(0, 24),
-                            track: reviewTrack,
-                            round: reviewRound,
-                            ...result
-                          })
-                      );
-                    }
-                  }
-                  serviceContext.hostMetrics.automationReviewMs +=
-                    serviceContext.performance.now() - began;
-                  if (
-                    entries.length &&
-                    typeof serviceContext.rankedHost?.automationReview === 'function'
-                  )
-                    Promise.resolve()
-                      .then(() => serviceContext.rankedHost.automationReview(entries))
-                      .catch(() => {
-                        serviceContext.hostMetrics.automationReviewFailures++;
-                      });
-                } catch (e) {
-                  console.warn('[TTR AUTOMATION REVIEW] diagnostic failed');
-                }
-              });
-            r.previousGrid = serviceContext.Grid.capture(
-              (0, serviceContext.gridPlayers)(r),
-              r.sim.results(),
-              st,
-              r.elimination
-            );
-            if (r.event) {
-              serviceContext.Events.finish(r.event, r.sim.results(), st);
-              if (r.event.rewarded) (0, serviceContext.settleRewardedEvent)(r, st);
-              (0, serviceContext.broadcast)(r, {
-                type: 'event_result',
-                event: serviceContext.Events.view(r.event)
-              });
-            }
-            (0, serviceContext.settleRanked)(r, st);
-            (0, serviceContext.settleCertified)(r);
-            for (const p of r.players.values()) p.returned = false;
-            (0, serviceContext.sendDiagnostics)(r);
-            (0, serviceContext.broadcast)(r, {
-              type: 'finish',
-              results: r.sim.results(),
-              ...(r.elimination ? { elimination: r.sim.state().elimination } : {})
-            });
-            (0, serviceContext.publish)(r);
+            completeRace(r, st, wall);
           }
         } else {
           m.skippedSnapshots++;
@@ -295,5 +232,101 @@ module.exports = function createScheduler(serviceContext) {
     }
   }
 
-  return { visitRoom };
+  /** Strangers do not wait two minutes for a phone that does not finish loading, only to see the room close for everybody: after a while the race starts without it
+   * and the computer drives its car. Friends in a private room, ranked races and events, where leaving costs something, wait as before. */
+  function leaveBehind(r, wall) {
+    const here = [...r.players.values()],
+      late = here.filter((p) => !(r.sharedOverviewV1 ? p.overviewReady : p.loaded));
+    if (!late.length || late.length === here.length) return void (r.waitingSince = null);
+    r.waitingSince ??= wall;
+    if (wall - r.createdSim < serviceContext.loadMs || wall - r.waitingSince < serviceContext.loadMs / 3) return;
+    r.waitingSince = null;
+    for (const p of late) (0, serviceContext.putOut)(p, 'Caricamento troppo lungo: la gara è partita senza di te.');
+  }
+
+  /** The chequered flag: results, rewards, ratings and the way back to the lobby, for a race run here or in its thread. */
+  function completeRace(r, st, wall) {
+    r.finished = true;
+    r.finishedAt = wall;
+    // Do not run motif searches in the simulation/snapshot loop. Only completed
+    // authenticated races; no raw traces or account secrets in logs.
+    const reviewInputs = [...r.players.values()]
+      .filter((p) => p.ws && p.identity?.pilot && p.automation)
+      .map((p) => ({ pilot: p.identity.pilot, data: p.automation }));
+    const reviewTrack = r.track,
+      reviewRound = r.round,
+      reviewId = r.reviewId;
+    if (reviewInputs.length)
+      setImmediate(() => {
+        try {
+          const began = serviceContext.performance.now(),
+            entries = [];
+          for (const entry of reviewInputs) {
+            serviceContext.hostMetrics.automationReviews++;
+            const result = serviceContext.Automation.inspect(entry.data);
+            if (result) {
+              serviceContext.hostMetrics.automationSignals++;
+              entries.push({
+                pilot: entry.pilot,
+                race: reviewId,
+                track: reviewTrack,
+                review: result
+              });
+              console.info(
+                '[TTR AUTOMATION REVIEW] ' +
+                  JSON.stringify({
+                    pilot: serviceContext.crypto
+                      .createHash('sha256')
+                      .update(entry.pilot)
+                      .digest('hex')
+                      .slice(0, 24),
+                    track: reviewTrack,
+                    round: reviewRound,
+                    ...result
+                  })
+              );
+            }
+          }
+          serviceContext.hostMetrics.automationReviewMs +=
+            serviceContext.performance.now() - began;
+          if (
+            entries.length &&
+            typeof serviceContext.rankedHost?.automationReview === 'function'
+          )
+            Promise.resolve()
+              .then(() => serviceContext.rankedHost.automationReview(entries))
+              .catch(() => {
+                serviceContext.hostMetrics.automationReviewFailures++;
+              });
+        } catch (e) {
+          console.warn('[TTR AUTOMATION REVIEW] diagnostic failed');
+        }
+      });
+    r.previousGrid = serviceContext.Grid.capture(
+      (0, serviceContext.gridPlayers)(r),
+      r.sim.results(),
+      st,
+      r.elimination
+    );
+    if (r.event) {
+      serviceContext.Events.finish(r.event, r.sim.results(), st);
+      if (r.event.rewarded) (0, serviceContext.settleRewardedEvent)(r, st);
+      (0, serviceContext.broadcast)(r, {
+        type: 'event_result',
+        event: serviceContext.Events.view(r.event)
+      });
+    }
+    (0, serviceContext.settleRanked)(r, st);
+    (0, serviceContext.settleCertified)(r);
+    for (const p of r.players.values()) p.returned = false;
+    (0, serviceContext.sendDiagnostics)(r);
+    (0, serviceContext.broadcast)(r, {
+      type: 'finish',
+      results: r.sim.results(),
+      ...(r.elimination ? { elimination: r.sim.state().elimination } : {})
+    });
+    (0, serviceContext.publish)(r);
+  }
+
+  return { visitRoom, completeRace };
 };

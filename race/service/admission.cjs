@@ -39,11 +39,14 @@ module.exports = function createAdmission(serviceContext) {
     return serviceContext.ROSTER[index]?.id ?? null;
   }
 
+  // "Everybody in the same car": in such an event the car is lent to whoever enters, or only its owners could race.
+  const eventCar = (index, room) => room?.event?.plan.forcedCar === index;
+
   function allowedCar(identity, index, room = null) {
     const id = carId(index, room);
     return (
       id !== null &&
-      (!serviceContext.requireRegistered || qaCarLoan(identity, room) ||
+      (!serviceContext.requireRegistered || qaCarLoan(identity, room) || eventCar(index, room) ||
         !!identity?.unlockedCars?.includes(id))
     );
   }
@@ -133,7 +136,7 @@ module.exports = function createAdmission(serviceContext) {
           ? { privateSceneR18: true }
           : d.type === 'join'
             ? serviceContext.rooms.get(String(d.code ?? '').trim().toUpperCase())
-            : null);
+            : { privateSceneR18: true, public: true }); // today's garage, but no loans
         if (!allowedCar(id, d.car, candidate))
           return (0, serviceContext.error)(p, 'Vettura non sbloccata nel profilo cloud.');
         p.identity = id;

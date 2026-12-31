@@ -43,22 +43,23 @@ module.exports = function createRankedEvents(serviceContext) {
           )
         )
           return (0, serviceContext.error)(p, 'Account già in una sala classificata.');
-        if (!(0, serviceContext.allowedCar)(id, d.car))
+        const today = p.privateSceneR18 === 1;
+        if (!(0, serviceContext.allowedCar)(id, d.car, { privateSceneR18: today, public: true, ranked: true }))
           return (0, serviceContext.error)(p, 'Vettura non sbloccata nel profilo cloud.');
         p.identity = id;
         p.rankAdmission = id.admission;
         const elimination = d.type === 'find_ranked_elimination';
-        const r = (0, serviceContext.openPublic)(d.capacity, true, elimination);
+        const r = (0, serviceContext.openPublic)(d.capacity, true, elimination, today);
         if (r) return (0, serviceContext.join)(p, r, { ...d, ranked: true, name: id.name });
         if (serviceContext.rooms.size < serviceContext.MAX_ROOMS)
           return (0, serviceContext.join)(
             p,
-            (0, serviceContext.createRoom)({ ...d, ranked: true }, true, null, elimination),
+            (0, serviceContext.createRoom)({ ...d, ranked: true, privateSceneR18: today }, true, null, elimination),
             { ...d, ranked: true, name: id.name }
           );
         if (elimination) return (0, serviceContext.error)(p, 'Sale Eliminazione occupate.');
         const target = [...serviceContext.rooms.values()].find(
-          (r) => r.ranked && !r.elimination && r.capacity === d.capacity
+          (r) => r.ranked && !r.elimination && r.capacity === d.capacity && !!r.privateSceneR18 === today
         );
         return (0, serviceContext.enqueue)(
           p,
@@ -105,7 +106,7 @@ module.exports = function createRankedEvents(serviceContext) {
         const id = serviceContext.Ranked.identity(v);
         if (id.pilot !== p.identity?.pilot)
           return (0, serviceContext.error)(p, 'Account differente dalla sala.');
-        if (!(0, serviceContext.allowedCar)(id, p.car))
+        if (!(0, serviceContext.allowedCar)(id, p.car, r))
           return (0, serviceContext.error)(p, 'Vettura non sbloccata nel profilo cloud.');
         p.identity = id;
         p.rankAdmission = id.admission;
@@ -286,6 +287,7 @@ module.exports = function createRankedEvents(serviceContext) {
           )
         )
           return (0, serviceContext.error)(p, 'Account già in una competizione.');
+        const today = p.privateSceneR18 === 1;
         const plan = serviceContext.Events.plan(
           (0, serviceContext.eventClock)(),
           serviceContext.TRACKS,
@@ -294,6 +296,7 @@ module.exports = function createRankedEvents(serviceContext) {
         let r = [...serviceContext.rooms.values()].find(
           (r) =>
             r.event?.rewarded &&
+            !!r.privateSceneR18 === today &&
             r.event.plan.week === plan.week &&
             r.capacity === d.capacity &&
             (0, serviceContext.canJoin)(r)
@@ -301,7 +304,7 @@ module.exports = function createRankedEvents(serviceContext) {
         if (!r) {
           if (serviceContext.rooms.size >= serviceContext.MAX_ROOMS)
             return (0, serviceContext.error)(p, 'Sale evento occupate.');
-          r = (0, serviceContext.createRoom)({ capacity: d.capacity, ranked: false }, true, plan);
+          r = (0, serviceContext.createRoom)({ capacity: d.capacity, ranked: false, privateSceneR18: today }, true, plan);
           r.event.rewarded = true;
         }
         p.identity = id;

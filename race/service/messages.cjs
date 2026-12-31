@@ -68,6 +68,7 @@ module.exports = function createMessages(serviceContext) {
       if (p.room?.sim && now - (p.lastResyncAt || 0) >= 350) {
         p.lastResyncAt = now;
         p.lastWireTick = null;
+        p.room.sim.wantFull?.();
       }
       return;
     }
@@ -117,8 +118,8 @@ module.exports = function createMessages(serviceContext) {
       (0, serviceContext.unqueue)(p, true);
       return;
     }
-    // A current authored client must never enter a legacy/public/competitive scene.
-    if(p.privateSceneR18===1&&(['find_public','queue_public','find_elimination','find_ranked','find_ranked_elimination','find_event','find_event_rewarded'].includes(d.type)||d.type==='create'&&d.public===true))return error(p,'La versione R18 è disponibile soltanto nelle sale private compatibili.');
+    // A current authored client must never enter a legacy/public/competitive scene: its public rooms are of its own kind, and only if the server has them.
+    if(p.privateSceneR18===1&&!serviceContext.palco.publicRevision?.()&&(['find_public','queue_public','find_elimination','find_ranked','find_ranked_elimination','find_event','find_event_rewarded'].includes(d.type)||d.type==='create'&&d.public===true))return error(p,'La versione R18 è disponibile soltanto nelle sale private compatibili.');
     if (d.type === 'career_start') return error(p, 'La Carriera si svolge sul dispositivo.');
     if (
       serviceContext.requireRegistered &&
@@ -126,6 +127,8 @@ module.exports = function createMessages(serviceContext) {
       !admitted
     )
       return (0, serviceContext.casualAdmission)(p, d);
+    // The kind of room this pilot can enter comes from what its page negotiated, never from the request.
+    const today = p.privateSceneR18 === 1;
     if (d.type === 'find_ranked' || d.type === 'find_ranked_elimination') {
       if (d.type === 'find_ranked_elimination' && !serviceContext.eliminationEnabled)
         return error(p, 'Eliminazione non disponibile.');
@@ -142,9 +145,9 @@ module.exports = function createMessages(serviceContext) {
       )
         return error(p, 'Eliminazione non disponibile.');
       const r =
-        (0, serviceContext.openPublic)(d.capacity, false, true) ||
+        (0, serviceContext.openPublic)(d.capacity, false, true, today) ||
         (serviceContext.rooms.size < serviceContext.MAX_ROOMS
-          ? (0, serviceContext.createRoom)({ ...d, ranked: false }, true, null, true)
+          ? (0, serviceContext.createRoom)({ ...d, ranked: false, privateSceneR18: today }, true, null, true)
           : null);
       if (!r) return error(p, 'Sale Eliminazione occupate.');
       return (0, serviceContext.join)(p, r, d);
@@ -168,6 +171,7 @@ module.exports = function createMessages(serviceContext) {
         (r) =>
           r.event &&
           !r.event.rewarded &&
+          !!r.privateSceneR18 === today &&
           r.event.plan.week === plan.week &&
           r.capacity === d.capacity &&
           (0, serviceContext.canJoin)(r)
@@ -175,7 +179,7 @@ module.exports = function createMessages(serviceContext) {
       if (!r) {
         if (serviceContext.rooms.size >= serviceContext.MAX_ROOMS)
           return error(p, 'Sale evento occupate. Riprova.');
-        r = (0, serviceContext.createRoom)({ capacity: d.capacity, ranked: false }, true, plan);
+        r = (0, serviceContext.createRoom)({ capacity: d.capacity, ranked: false, privateSceneR18: today }, true, plan);
       }
       return (0, serviceContext.join)(p, r, { name: d.name, car: d.car });
     }
@@ -187,7 +191,7 @@ module.exports = function createMessages(serviceContext) {
           .trim()
           .toUpperCase()
       );
-      if (!target?.public || target.ranked || target.event || target.elimination)
+      if (!target?.public || target.ranked || target.event || target.elimination || !!target.privateSceneR18 !== today)
         return error(p, 'Sala pubblica non disponibile.');
       if ((0, serviceContext.canJoin)(target)) return (0, serviceContext.join)(p, target, d);
       return (0, serviceContext.enqueue)(p, d, target);
@@ -196,17 +200,17 @@ module.exports = function createMessages(serviceContext) {
       if (p.room || p.queued) return error(p, 'Sei già in sala o in coda.');
       if (!serviceContext.CAP.includes(d.capacity)) return error(p, 'Configurazione non valida.');
       (0, serviceContext.drainQueues)();
-      const r = (0, serviceContext.openPublic)(d.capacity, false);
+      const r = (0, serviceContext.openPublic)(d.capacity, false, false, today);
       if (r) return (0, serviceContext.join)(p, r, { ...d, ranked: false });
       if (serviceContext.rooms.size < serviceContext.MAX_ROOMS)
         return (0, serviceContext.join)(
           p,
-          (0, serviceContext.createRoom)({ ...d, ranked: false }, true),
+          (0, serviceContext.createRoom)({ ...d, ranked: false, privateSceneR18: today }, true),
           d
         );
       const target = [...serviceContext.rooms.values()]
         .filter(
-          (r) => r.public && !r.ranked && !r.event && !r.elimination && r.capacity === d.capacity
+          (r) => r.public && !r.ranked && !r.event && !r.elimination && r.capacity === d.capacity && !!r.privateSceneR18 === today
         )
         .sort(
           (a, b) =>
@@ -229,7 +233,7 @@ module.exports = function createMessages(serviceContext) {
       return (0, serviceContext.join)(
         p,
         (0, serviceContext.createRoom)(
-          { ...d, ranked: false, privateSceneR18:p.privateSceneR18===1 },
+          { ...d, ranked: false, privateSceneR18: today },
           d.public === true,
           null,
           d.mode === 'elimination'
@@ -399,6 +403,10 @@ module.exports = function createMessages(serviceContext) {
       p.seq = d.seq;
       if (r.career) p.careerInput = true;
       serviceContext.hostMetrics.inputs++;
+      if (r.sim.remote) {
+        r.sim.input(p.slot, { steer: (0, serviceContext.clamp)(d.steer, -1, 1), gas: d.gas, brake: d.brake }, d.seq);
+        return;
+      }
       if (p.pendingInput) r.metrics.coalescedInputs++;
       p.pendingInput = {
         seq: d.seq,
@@ -410,7 +418,10 @@ module.exports = function createMessages(serviceContext) {
     if (d.type === 'action' && d.action === 'item') {
       if (!Number.isSafeInteger(d.id) || d.id < 1) return error(p, 'ID azione non valido.');
       const results = (p.itemResults ??= new Map());
-      if (results.has(d.id)) return (0, serviceContext.send)(p, results.get(d.id));
+      if (results.has(d.id)) {
+        const known = results.get(d.id); // null: its race has not answered yet, and will
+        return known ? (0, serviceContext.send)(p, known) : undefined;
+      }
       if (d.id <= (p.lastItemId || 0))
         return (0, serviceContext.send)(p, {
           type: 'action_ack',
@@ -425,10 +436,18 @@ module.exports = function createMessages(serviceContext) {
       else if (now - (p.itemAt || 0) < 100) outcome = { ok: false, reason: 'rate_limit' };
       else {
         p.itemAt = now;
-        outcome = r.sim.item(
-          p.slot,
-          (['turbo', 'oil', 'claw'].includes(d.expected) || (r.shieldV1 && d.expected==='shield')) ? d.expected : null
-        ) || { ok: false, reason: 'unknown' };
+        const expected = (['turbo', 'oil', 'claw'].includes(d.expected) || (r.shieldV1 && d.expected==='shield')) ? d.expected : null;
+        if (r.sim.remote) {
+          results.set(d.id, null);
+          r.sim.item(p.slot, expected, (answer) => {
+            const ack = { type: 'action_ack', id: d.id, ...(answer || { ok: false, reason: 'unknown' }) };
+            results.set(d.id, ack);
+            (0, serviceContext.send)(p, ack);
+          });
+          if (results.size > 64) results.delete(results.keys().next().value);
+          return;
+        }
+        outcome = r.sim.item(p.slot, expected) || { ok: false, reason: 'unknown' };
       }
       const ack = { type: 'action_ack', id: d.id, ...outcome };
       results.set(d.id, ack);

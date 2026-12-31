@@ -7,7 +7,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {browser}=require('./r45-pageless.cjs');
 const {read}=require('./replay-source.cjs');
 // The engine of every private room of this release (race/service/palco.cjs).
-const quicker=require('./r45-rc12-engine-patch.cjs');
+const lean=require('./r48-engine-patch.cjs');
 const SITE=path.join(__dirname,'../site'),TRACKS=['colazione-turbo','box-di-biliardo','desk-drift','bagno-sprint','garage-grid','market-rush','sofa-loop','playroom-panic','laundry-slide','terrazza-veloce','lab-finale'],VERSION=1,INTRO=2.8;
 const EXTRA_TRACKS=require('../site/js/71-r18-extra-online-presentation.js').TRACKS;
 const CORE='06-game-legacy.js',VIEW={w:926,h:428};
@@ -122,7 +122,7 @@ window.__TTRServer=Object.freeze({
   onlineSession.r16Reserved=onlineSession.members.slice();onlineSession.grid=onlineSession.members.slice();onlineSession.gridSlots=config.gridSlots;
   // The page is born on Colazione Turbo and would take it for ready: here nobody has put its objects on the table yet (knife, ramp).
   preparedCircuitId=null;
-  onlineRemoteInputs={};selectedTrackId=config.track;initRaceR39Base('online','palco-r4');race.intro3d=${INTRO};if(race.r40Network)palcoEliminationGridCamera();if(config.event?.pure)race.pickups.length=0;
+  onlineRemoteInputs={};selectedTrackId=config.track;initRaceR39Base('online','palco-r4');race.intro3d=${INTRO};if(race.r40Network)palcoEliminationGridCamera();if((config.event||config.todayEvent)?.pure)race.pickups.length=0;
   if(!race?.regole3d)throw Error('No 3D rules for '+config.track);if(config.r11ExtraLab&&!race?.extraPilot&&!race?.gardenPilot)throw Error('No R11 extra track lab rules');
   race.seasonAuthoritative=true;race.humanSlots=config.members.map(m=>m.slot);race.aiFactor=({easy:.8,medium:1,hard:1.2})[config.cpuDifficulty]??1.2;
   if(config.members.some(m=>!profiles[m.car]||race.cars[m.slot]?.profile.id!==profiles[m.car].id))throw Error('Invalid profile');
@@ -167,19 +167,20 @@ const QUIET=`{const no=()=>{},mute={sfx:()=>true,music:no,stopMusic:no,syncEngin
  status:()=>({muted:true}),getSettings:()=>({muted:true})};
  window.TTRSound=new Proxy(mute,{get:(o,k)=>k in o?o[k]:no});window.TTRBoxVisuals={render:no};}`;
 
-function edited(file){
+function edited(file,plain){
  const name=path.basename(file),p=patcher(name,read(file,'r20'));
  for(const [a,b] of EDITS[name]||[])p.change(a,b);
- let text=p.text();
+ let text=plain?p.text():lean(name,p.text());
  if(name===CORE){const at=text.split(START);if(at.length!==2)throw Error('Palco adapter: the core does not end as expected');text=at[0]+HOST+'})();';}
  return new vm.Script(text,{filename:file});
 }
 // Every script of the page up to the race, in the order of the page. What follows is menus and accounts.
-function loadScripts(){
+// `plain`: without the lighter passages of r48-engine-patch.cjs, to compare one with the other.
+function loadScripts(plain=false){
  const page=read('index.html','r20'),all=[...page.matchAll(/<script src="(js\/[^"?]+)/g)].map(m=>m[1]),end=all.indexOf('js/'+CORE);
  if(all[0]!=='js/steady-math.js'||end<0)throw Error('Unexpected page');
  const said=(code,filename)=>new vm.Script(code,{filename});
- return [edited(all[0]),said(NAMES,'names'),said(CAMERA,'camera'),...all.slice(1,end).map(edited),said(QUIET,'quiet'),edited(all[end])];
+ const file=f=>edited(f,plain);return [file(all[0]),said(NAMES,'names'),said(CAMERA,'camera'),...all.slice(1,end).map(file),said(QUIET,'quiet'),file(all[end])];
 }
 function makeFactory(scripts=loadScripts()){
  return config=>{

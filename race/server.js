@@ -49,7 +49,7 @@ function boundedEnv(name, fallback, min, max) {
   if (!Number.isSafeInteger(n) || n < min || n > max) throw Error('Out of range ' + name);
   return n;
 }
-const MAX_ROOMS = boundedEnv('TTR_MAX_ROOMS', 10, 1, 12),
+const MAX_ROOMS = boundedEnv('TTR_MAX_ROOMS', 10, 1, 40),
   MAX_QUEUE = boundedEnv('TTR_MAX_QUEUE', 40, 0, 40),
   MAX_PEERS = MAX_ROOMS * 8 + MAX_QUEUE;
 const { chooseCandidates, weightedDraw } = require('./public-vote');
@@ -83,6 +83,8 @@ const createSnapshotsAndNetwork = require('./service/snapshots-and-network.cjs')
 const createScheduler = require('./service/scheduler.cjs');
 const createHttpEndpoints = require('./service/http-endpoints.cjs');
 const createPalco = require('./service/palco.cjs');
+const createRaceThreads = require('./service/race-threads.cjs'),
+  Capacity = require('./r48-capacity.cjs');
 
 function createService({
   factory = makeFactory(),
@@ -101,11 +103,15 @@ function createService({
   eliminationEnabled = false,
   requireRegistered = false,
   soloPrivate = boundedEnv('TTR_SOLO_PRIVATE', 0, 0, 1) === 1,
+  threads = false, // R48: every race in a thread of its own; without, they run here one after the other
+  loadMs = 45000, // in public, how long the others wait for a phone that does not finish loading
+  stillMs = 60000, // in public, how long a pilot can leave the controls untouched during a race
   palco = createPalco({
     enabled: boundedEnv('TTR_PALCO_ONLINE', 1, 0, 1) === 1,
     engine: require('./r45-palco-engine.cjs'),
     privateRelease: requireRegistered && boundedEnv('TTR_R18_PRIVATE_RELEASE',0,0,1)===1,
     privateAllCarsQA: boundedEnv('TTR_R22_PRIVATE_ALL_CARS',1,0,1)===1,
+    publicToday: boundedEnv('TTR_PUBLIC_3D',1,0,1)===1,
     extraLab: (requireRegistered && boundedEnv('TTR_R18_PRIVATE_RELEASE',0,0,1)===1 || (process.env.TTR_STAGE_LOCAL === '1' && boundedEnv('TTR_EXTRA_R11_LAB',0,0,1)===1 && !requireRegistered && process.env.NODE_ENV!=='production' && process.env.TTR_R45_REAL_PLAY!=='1')) ? require('./r45-bagno-r11-online-lab.cjs') : null,
     extraElim: (requireRegistered && boundedEnv('TTR_R18_PRIVATE_RELEASE',0,0,1)===1 || (process.env.TTR_STAGE_LOCAL === '1' && boundedEnv('TTR_EXTRA_R18_ELIM_LAB',0,0,1)===1 && !requireRegistered && process.env.NODE_ENV!=='production' && process.env.TTR_R45_REAL_PLAY!=='1')),
   })
@@ -193,6 +199,18 @@ function createService({
     get broadcastSnapshot() {
       return broadcastSnapshot;
     },
+    get forwardSnapshot() {
+      return forwardSnapshot;
+    },
+    get completeRace() {
+      return completeRace;
+    },
+    get raceThreads() {
+      return raceThreads;
+    },
+    get roomForRace() {
+      return roomForRace;
+    },
     get BUILD() {
       return BUILD;
     },
@@ -255,6 +273,12 @@ function createService({
     },
     get crypto() {
       return crypto;
+    },
+    get putOut() {
+      return putOut;
+    },
+    get loadMs() {
+      return loadMs;
     },
     get depart() {
       return depart;
@@ -564,6 +588,7 @@ function createService({
     publish,
     closeRoom,
     depart,
+    putOut,
     roomCode,
     join,
     detach,
@@ -582,9 +607,9 @@ function createService({
   } = createRankedEvents(serviceContext);
   const { startCertified, settleCertified } = createCertifiedCareer(serviceContext);
   const { receive, error } = createMessages(serviceContext);
-  const { send, broadcast, sendDiagnostics, broadcastSnapshot } =
+  const { send, broadcast, sendDiagnostics, broadcastSnapshot, forwardSnapshot } =
     createSnapshotsAndNetwork(serviceContext);
-  const { visitRoom } = createScheduler(serviceContext);
+  const { visitRoom, completeRace } = createScheduler(serviceContext);
   const { availability, handleHttp } = createHttpEndpoints(serviceContext);
   let closing = false,
     closePromise = null;
@@ -628,6 +653,7 @@ function createService({
     snapshotDispatchGapsOver100: 0,
     snapshotDispatchGapMaxMs: 0
   };
+  let lastHeld = NaN;
   const healthTimer = setInterval(() => {
     const now = performance.now(),
       u = performance.eventLoopUtilization(lastUtil),
@@ -640,6 +666,11 @@ function createService({
     eventLoopDelay.reset();
     hostMetrics.rssBytes = mem.rss;
     hostMetrics.heapUsedBytes = mem.heapUsed;
+    // Processor time the hosting has held back in the last second, if it says so.
+    const held = cpuStats()?.throttled_usec;
+    hostMetrics.heldBackMsPerSec =
+      Number.isFinite(held) && Number.isFinite(lastHeld) ? +(Math.max(0, held - lastHeld) / Math.max(1, now - lastHealthAt)).toFixed(2) : 0;
+    lastHeld = held;
     lastUtil = performance.eventLoopUtilization();
     lastCpu = process.cpuUsage();
     lastHealthAt = now;
@@ -695,6 +726,26 @@ function createService({
     } catch {
       return null;
     }
+  };
+  const cpuStatFile = fs.existsSync(path.join(ownCgroup, 'cpu.stat')) ? path.join(ownCgroup, 'cpu.stat') : null;
+  const raceThreads = threads
+    ? createRaceThreads({ hz: SNAPSHOT_HZ, fast: SNAPSHOT_FAST, compact: compactSnapshots, cpuStat: cpuStatFile, still: stillMs })
+    : null;
+  raceThreads?.warm();
+  const cores = Capacity.cores(cpuQuota()),
+    memoryLimit = Capacity.memory();
+  /** One more race, with the processor there is now? Only for races in threads: the others keep the rule of always (race-lifecycle.cjs). */
+  const roomForRace = () => {
+    const racing = [...rooms.values()].filter((r) => r.sim?.remote && !r.finished);
+    return Capacity.fits({
+      cores,
+      busy: hostMetrics.cpuMsPerSec, // whole process, threads included
+      races: racing.map((r) => ({ cost: r.metrics?.cpuMsPerSec ?? NaN, running: r.running ? performance.now() - r.runningAt : 0 })),
+      building: racing.filter((r) => r.starting).length,
+      heldBack: hostMetrics.heldBackMsPerSec ?? 0,
+      used: process.memoryUsage.rss(),
+      limit: memoryLimit
+    });
   };
   let cachedCpuStats = null,
     cpuStatsAt = -Infinity;
@@ -805,6 +856,7 @@ function createService({
     tickTimer = null;
     clearInterval(heartbeat);
     clearInterval(healthTimer);
+    raceThreads?.close();
     eventLoopDelay.disable();
     closePromise = new Promise((resolve) => {
       for (const p of [...peers]) {
@@ -828,6 +880,8 @@ function createService({
       active() < MAX_ACTIVE &&
       startQueue.length === 0 &&
       hostMetrics.eventLoopUtilization < 0.6 &&
+      // Checking a Career proof takes most of a core for a while: with races in threads, only when the server is almost at rest.
+      (!raceThreads || (hostMetrics.cpuMsPerSec < cores * 350 && !hostMetrics.heldBackMsPerSec)) &&
       ![...rooms.values()].some((r) => r.running && !r.finished && (r.accum ?? 0) > 50)
   };
 }

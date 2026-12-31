@@ -12,12 +12,20 @@ if(MULTI&&(!REAL||!SINGLE))throw Error('R33 multi-room requires guarded RC25 sin
 if(MULTI&&process.env.TTR_MAX_ACTIVE_RACES!==undefined&&!['1','2'].includes(process.env.TTR_MAX_ACTIVE_RACES))throw Error('R33 multi-room requires TTR_MAX_ACTIVE_RACES=1 or 2');
 // The second active race needs its own explicit opt-in; three lobbies can safely be tested first.
 const MULTI_ACTIVE=MULTI&&process.env.TTR_MAX_ACTIVE_RACES==='2'?'2':'1';
+// R48: every race runs in a thread of its own and starts only if the processor and the memory have room for it (race/r48-capacity.cjs). The numbers below are a ceiling, not a promise.
+// TTR_RACE_THREADS=0 goes back to the one race at a time of R47, with its limits. TTR_ONLINE_RACES (1-24) lowers or raises the ceiling. Neither is needed.
+const threadsValue=process.env.TTR_RACE_THREADS;
+if(threadsValue!==undefined&&threadsValue!=='0'&&threadsValue!=='1')throw Error('TTR_RACE_THREADS must be 0 or 1');
+const THREADS=threadsValue===undefined?REAL:threadsValue==='1',RACES=process.env.TTR_ONLINE_RACES===undefined?12:Number(process.env.TTR_ONLINE_RACES);
+if(!Number.isInteger(RACES)||RACES<1||RACES>24)throw Error('TTR_ONLINE_RACES must be between 1 and 24');
+// The limits of one race at a time may still be among the variables of the hosting: with threads they no longer say anything, so they are put aside and nobody has to touch them.
+if(THREADS)for(const [k,v] of Object.entries({TTR_MAX_ACTIVE_RACES:String(RACES),TTR_MAX_ROOMS:String(Math.min(40,RACES*2)),TTR_MAX_QUEUE:'40'})){if(process.env[k]!==undefined&&process.env[k]!==v)console.log('[TTR] '+k+'='+process.env[k]+' is no longer used: races run in threads, ceiling '+v);process.env[k]=v;}
 const SINGLE_ORIGIN='https://tiny-track-rivals-online.go.altare.global';
 if(SINGLE&&(!REAL||process.env.TTR_RC25_BACKUP_CONFIRMED!=='1'||process.env.TTR_RC25_ORIGIN!==SINGLE_ORIGIN))throw Error('RC25 single slot requires real play, explicit backup confirmation and exact existing origin');
 if(REAL&&!SINGLE&&process.env.TTR_RC25_ORIGIN===SINGLE_ORIGIN)throw Error('RC25 existing origin requires explicit single slot mode');
 const TEST_DIR=SINGLE?'ttr-rc25-single-slot-test-data':'ttr-rc25-test-data';
 const MARKER_TEXT=SINGLE?'RC25 SINGLE SLOT TEST ONLY\n':'RC25 ISOLATED TEST ONLY\n';
-if(REAL){for(const [k,v] of Object.entries({TTR_LAB_PACED_LOOP:'0',TTR_LAB_ROOM_SLICE_MS:'3',TTR_LAB_SNAPSHOT_HZ:'30',TTR_LAB_SNAPSHOT_FAST:'1',TTR_MAX_ROOMS:MULTI?'3':'2',TTR_MAX_ACTIVE_RACES:MULTI_ACTIVE,TTR_MAX_QUEUE:'8'})){if(process.env[k]!==undefined&&process.env[k]!==v)throw Error('RC25 real play requires '+k+'='+v);process.env[k]=v;}}
+if(REAL){for(const [k,v] of Object.entries({TTR_LAB_PACED_LOOP:'0',TTR_LAB_ROOM_SLICE_MS:'3',TTR_LAB_SNAPSHOT_HZ:'30',TTR_LAB_SNAPSHOT_FAST:'1',...(THREADS?{}:{TTR_MAX_ROOMS:MULTI?'3':'2',TTR_MAX_ACTIVE_RACES:MULTI_ACTIVE,TTR_MAX_QUEUE:'8'})})){if(process.env[k]!==undefined&&process.env[k]!==v)throw Error('RC25 real play requires '+k+'='+v);process.env[k]=v;}}
 const {createService}=require('./race/server.js'),Ranked=require('./race/ranked-runtime.cjs'),Durable=require('./race/durable-finish.cjs');
 const PORT=Number(process.env.PORT||process.env.SERVER_PORT||10000);
 if(!Number.isInteger(PORT)||PORT<1||PORT>65535)throw Error('Invalid public port');
@@ -46,7 +54,7 @@ function cloudProxy(req,res){const critical=req.url==='/v1/race/ticket'||req.url
 }
 child.once('message',m=>{try{if(stopping)return;if(!Number.isInteger(m?.port)||m.port<1||m.port>65535)throw Error('Invalid cloud port');cloudPort=m.port;
  ranked=Durable.wrap(Ranked.fromEnv({TTR_ENABLE_RANKED:'1',TTR_CLOUD_URL:'http://127.0.0.1:'+cloudPort,TTR_RACE_HOST_SECRET:secret,TTR_STAGE_LOCAL:'1'}),{TTR_RANKED_OUTBOX_DIR:path.join(DATA,'outbox')});
- service=createService({origins,maxActive:Number(process.env.TTR_MAX_ACTIVE_RACES||1),rankedHost:ranked,eventsEnabled:true,eventRewardsEnabled:true,eliminationEnabled:true,requireRegistered:true});
+ service=createService({origins,maxActive:Number(process.env.TTR_MAX_ACTIVE_RACES||1),rankedHost:ranked,eventsEnabled:true,eventRewardsEnabled:true,eliminationEnabled:true,requireRegistered:true,threads:THREADS});
  const licenseHeartbeat=setInterval(()=>{if(child.connected)child.send({type:'license-budget',allow:service.licenseBudget()});},1000);licenseHeartbeat.unref();
  const original=service.server.listeners('request');if(original.length!==1)throw Error('Unexpected HTTP handler');service.server.removeListener('request',original[0]);
  service.server.on('request',(req,res)=>{res.setHeader('X-TTR-Deployment',MULTI?'R45-RC35-MULTI-ROOM-TEST':SINGLE?'R45-RC25-SINGLE-SLOT-TEST':REAL?'R45-RC25-REAL-PLAY-TEST':'R44-ONLINE-RECONNECT');res.setHeader('X-TTR-Gameplay','R45-DRIVING-C6');res.setHeader('X-TTR-Candidate','RC35-POST-COLLAUDO-R24-QA');const gitCommit=process.env.ALTARE_GIT_COMMIT_SHA;if(/^[0-9a-f]{40}$/i.test(gitCommit||''))res.setHeader('X-TTR-Commit',gitCommit);res.setHeader('X-TTR-Account-Policy','registered-only-v1');res.setHeader('X-TTR-Polish','R44-FINAL-1');if(req.url==='/cloud/health'||req.url?.startsWith('/v1/'))return cloudProxy(req,res);if(req.url?.startsWith('/internal/')){res.writeHead(404,{'Cache-Control':'no-store'});return res.end('Not found');}if(serveSite&&serveSite(req,res))return;return original[0].call(service.server,req,res);});

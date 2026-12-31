@@ -20,6 +20,8 @@ class WSConnection {
     this.socket.write(Buffer.concat([hdr,data]));
   }
   // Only for immutable broadcast payloads. A single wire frame per payload/opcode.
+  /** A whole frame made elsewhere (race/r48-snapshot-encoder.cjs), the same bytes for everybody. */
+  ready(wire){if(this.closed||this.socket.destroyed)return;if(this.socket.writableLength>180000){this.close(1013,'slow client');return;}this.socket.write(wire);}
   frameShared(op,data){
     if(this.closed||this.socket.destroyed)return;
     if(op!==1&&op!==2||!Buffer.isBuffer(data))return this.frame(op,data);
