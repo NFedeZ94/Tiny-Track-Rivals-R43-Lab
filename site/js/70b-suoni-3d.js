@@ -37,7 +37,6 @@ const RICETTE = {
   scOfficina: {v:.88,colpi:[...tin(0,.8,.65),soffio(.08,.15,.65,160,2300,13,.65),campana(.12,102,.14,.65,.3),...tin(.45,.65,.55),campana(.58,88,.10,.9,.55)]},
   scGardenBridge: {v:.76,colpi:[...legnetto(0,.8,1),soffio(.03,.20,.63,250,2900,8,.7),...legnetto(.31,.6,3),...legnetto(.65,.9,2),campana(.65,100,.07,.8,.4)]},
   scGardenSaucer: {v:.78,colpi:[soffio(0,.20,.75,260,3800,12,.70),campana(.12,540,.07,.65,-.25),...tin(.47,.5,.75),campana(.53,155,.085,.8,.45)]},
-  scIroning: {v:.86,colpi:[...tin(0,.62,.65),soffio(.04,.23,.65,230,2000,9,.8),campana(.23,190,.05,.6,.35),...tin(.49,.6,.57),soffio(.58,.14,.8,180,3200),campana(.64,93,.09,.9,.5)]},
   scTerrace: {v:.77,colpi:[soffio(0,.19,.72,230,3000,11,.65),...legnetto(.15,.55,2),...tin(.34,.4,.7),campana(.59,105,.085,.87,.45),...legnetto(.61,.74,4)]},
   scLabRack: {v:.72,colpi:[...tin(0,.6,.9),campana(.09,930,.055,.52,.35),...tin(.26,.65,.72),campana(.48,510,.10,.63,.1),campana(.56,153,.06,.82,.4)]},
   scLabTray: {v:.76,colpi:[soffio(0,.16,.68,280,3200,12,.55),...tin(.15,.51,.76),...tin(.39,.66,.63),campana(.57,195,.09,.82,.5)]},
@@ -185,6 +184,39 @@ const RICETTE = {
   // Il cassettino di legno che si rovescia, e le biglie di vetro che toccano il pavimento e rotolano.
   cassetto: { v: .7, colpi: [campana(0, 210, .03, .8, .3), ...legnetto(0, .9, 2), ...legnetto(.09, .6, 0), ...Array.from({ length: 9 }, (_, i) => biglietta(.12 + i * .035 + i * 7 % 4 * .01, .5, i)).flat()] },
   biglia: { v: .4, colpi: [...biglietta(0, 1, 1), ...biglietta(.09, .5, 2), soffio(.02, .42, .16, 700, 2600, 16, .5)] },
+  // La lavanderia. La centrifuga prende giri: il motore che sale, il cestello che batte sempre più fitto. Da vicino, a regime, ronza e basta.
+  centrifuga: { v: .8, colpi: [...Array.from({ length: 46 }, (_, i) => { const u = i / 45, t = i * .052, v = Math.min(1, .3 + u * 1.7) * Math.min(1, (1 - u) * 6 + .12);
+    return [campana(t, 46 + 86 * u * u, .046, .55 * v), campana(t, (46 + 86 * u * u) * 2.03, .03, .22 * v * u)]; }).flat(), soffio(0, 2.3, .4, 90, 900, 17, 2.2, .9),
+    ...Array.from({ length: 13 }, (_, i) => tin(.35 + i * .148 + i * 7 % 4 * .012, .14 + .026 * i, .42 + i * 5 % 4 * .05)).flat()] },
+  ronza: { v: .3, colpi: [...Array.from({ length: 30 }, (_, i) => campana(i * .055, 128 + i * 7 % 3 * 3, .046, .5 * Math.min(1, i / 6 + .1) * Math.min(1, (29 - i) / 8 + .08))), soffio(0, 1.6, .3, 90, 800, 21, 1.5, .4)] },
+  // Una gamba di ferro che cede, l'asse che piomba sugli asciugamani, lo schizzo.
+  gambe: { v: .6, colpi: [...tin(0, .7, .5), campana(0, 318, .03, .6, .2), ...tin(.045, .45, .62), campana(.045, 262, .025, .4)] },
+  tonfo: { v: .9, colpi: [campana(0, 82, .075, 1, .8), soffio(0, .05, .7, 120, 1000), campana(.004, 196, .03, .4, .3), campana(.13, 94, .045, .4, .5), soffio(.13, .03, .3, 150, 900)] },
+  acqua: { v: .62, colpi: [soffio(0, .2, .8, 500, 6800, 14, .5), soffio(.05, .34, .35, 900, 4200, 9, .4), ...[.06, .13, .19, .28, .37].map((t, i) => scoppio(t, .5 - i * .06, .6 + i * 5 % 4 * .13)).flat()] },
+  // Le ruote sulla stoffa imbottita, contro la pila di asciugamani, sulla curva saponata.
+  asse: { v: .5, colpi: [campana(0, 138, .028, .8, .4), soffio(0, .05, .5, 200, 1700), campana(.075, 122, .026, .6, .4), soffio(.075, .05, .4, 200, 1500)] },
+  asciugamani: { v: .55, colpi: [campana(0, 104, .035, .8, .6), soffio(0, .07, .6, 140, 1300)] },
+  schiuma: { v: .4, colpi: [soffio(0, .2, .6, 900, 7000, 23, .3), soffio(.08, .3, .3, 1800, 8500, 11, .5), ...[.05, .14, .24].map((t, i) => scoppio(t, .4, .8 + i * .22)).flat()] },
+  // La lamiera a onde dell'asse per lavare: un colpetto secco per volta. Il manico del rullo: su, e giù.
+  lamiera: { v: .36, colpi: [campana(0, 640, .011, .7), campana(0, 1510, .007, .45), campana(0, 2870, .004, .25), soffio(0, .004, .5, 900, 6500)] },
+  saltello: { v: .45, colpi: [campana(0, 286, .02, .7, .4), soffio(0, .008, .5, 300, 3000), campana(.26, 148, .032, .6, .5), soffio(.26, .02, .35, 200, 1800)] },
+  // Il ferro che sbuffa, la sua piastra, un mucchio di panni, il fianco di lamiera della lavatrice.
+  vapore: { v: .5, colpi: [soffio(0, 1.5, .75, 2600, 11000, 31, 1.2, .16), soffio(0, 1.3, .35, 900, 4200, 19, 1, .12), campana(0, 1240, .02, .2)] },
+  ferro: { v: .6, colpi: [...tin(0, .8, .72), campana(0, 402, .05, .7, .1), campana(.002, 158, .03, .5, .4)] },
+  panni: { v: .6, colpi: [campana(0, 92, .04, .9, .6), soffio(0, .09, .7, 130, 1200)] },
+  pannello: { v: .7, colpi: [campana(0, 118, .11, 1, .25), campana(0, 243, .06, .5, .15), soffio(0, .02, .5, 200, 2400), ...tin(.012, .35, .5)] },
+  // Quello che c'è sulla strada: la suola di gomma, la rocca di cartone, il sapone bagnato, la carta adesiva che si stacca.
+  ciabatta: { v: .6, colpi: [campana(0, 172, .034, .9, .6), soffio(0, .014, .7, 300, 2600)] },
+  rocca: { v: .56, colpi: [campana(0, 436, .018, .8, .2), campana(0, 985, .011, .4), soffio(0, .006, .5, 700, 5000), campana(.05, 470, .012, .3)] },
+  saponetta: { v: .55, colpi: [campana(0, 148, .03, .8, .5), soffio(0, .035, .45, 600, 3800), ...scoppio(.05, .35, .7)] },
+  rotolo: { v: .55, colpi: [campana(0, 204, .028, .8, .3), soffio(.02, .08, .5, 1800, 8500, 40, .7)] },
+  // La pallina di gomma con le punte: contro un'auto, e quando rimbalza lì vicino.
+  palla: { v: .66, colpi: [campana(0, 214, .06, 1, .9), campana(0, 436, .03, .4, .7), soffio(0, .01, .4, 300, 2600), campana(.18, 232, .04, .3, .7)] },
+  pallina: { v: .34, colpi: [campana(0, 246, .05, .9, .8), campana(0, 497, .024, .35, .6), soffio(0, .008, .4, 400, 3000)] },
+  // I cordoli: mollette di legno, un tic di striscio, due toc e la molla di petto. I calzini che cadono: stoffa.
+  molletta: { v: .24, colpi: [campana(0, 1560, .008, .6), campana(0, 2950, .004, .3), soffio(0, .002, .45, 1500, 9000)] },
+  mollette: { v: .44, colpi: [...legnetto(0, .8, 1), ...legnetto(.033, .5, 3), campana(.012, 3620, .035, .12)] },
+  calzino: { v: .3, colpi: [soffio(0, .06, .6, 180, 1500), campana(0, 118, .022, .35, .4)] },
 };
 // Un caso tutto suo: un suono non deve mai spostare i numeri casuali della gara.
 const dado = seme => () => { seme = (Math.imul(seme, 1664525) + 1013904223) >>> 0; return seme / 2147483648 - 1; };
@@ -241,7 +273,6 @@ window.TTRSuoni3D = Object.freeze({ nomi, ha: nome => Object.hasOwn(RICETTE, nom
 const openingCues = Object.freeze({
   'bagno-sprint':['scLavabo'], 'garage-grid':['scOfficina'],
   'giardino-mini-gp':['scGardenBridge','scGardenSaucer'],
-  'laundry-slide':['scIroning'],
   'terrazza-veloce':['scTerrace'], 'lab-finale':['scLabRack','scLabTray'],
 });
 const heard = new WeakMap();

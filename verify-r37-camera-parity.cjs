@@ -10,8 +10,8 @@ test('the actual camera uses the same central size and 50° through the entire n
  const ctx=vm.createContext({Math,A:{gradi:50},P:{},fe:(a,b,t)=>a+(b-a)*t,elimCam:{position:{set(...a){eye=a}},lookAt(...a){aim=a},updateProjectionMatrix(){calls++}}});
  const pg=require('./race/r45-pageless.cjs').browser({w:926,h:428});pg.TTR_PAGELESS=true;pg.document.baseURI='http://localhost/index.html';
  for(const x of Lab.loadScripts())x.runInContext(pg,{timeout:20000});
- for(const n of ['attrezzi','bagno','market','sofa','playroom'])new vm.Script(fs.readFileSync('site/assets/palco3d/'+n+'.js','utf8')).runInContext(pg);
- const aug=s.replace('window.TTRPalco3D=',`window.r37SceneCameraAudit=()=>{for(const id of ['bagno-sprint','market-rush','sofa-loop','playroom-panic'])Ps[id]=window.TTRScene3D[id](ttrTre,window.TTRAttrezzi3D(ttrTre));return Object.entries({...Ps,'garage-chat':ggChatScene,'garden-chat':gdChatScene}).map(([id,n])=>({id,tele:n.telecamera,pano:n.scena.pano.largo}));};window.TTRPalco3D=`);
+ for(const n of ['attrezzi','bagno','market','sofa','playroom','laundry'])new vm.Script(fs.readFileSync('site/assets/palco3d/'+n+'.js','utf8')).runInContext(pg);
+ const aug=s.replace('window.TTRPalco3D=',`window.r37SceneCameraAudit=()=>{for(const id of ['bagno-sprint','market-rush','sofa-loop','playroom-panic','laundry-slide'])Ps[id]=window.TTRScene3D[id](ttrTre,window.TTRAttrezzi3D(ttrTre));return Object.entries({...Ps,'garage-chat':ggChatScene,'garden-chat':gdChatScene}).map(([id,n])=>({id,tele:n.telecamera,pano:n.scena.pano.largo}));};window.TTRPalco3D=`);
  A.notEqual(s,aug);new vm.Script(aug).runInContext(pg,{timeout:30000});const scene=pg.r37SceneCameraAudit();A.equal(scene.length,14);
  for(const {id,tele,pano} of scene){
   A.equal(tele.gradi,50,id);A.equal(tele.distanza,23,id);A.equal(tele.campo,28.300286203955547,id);

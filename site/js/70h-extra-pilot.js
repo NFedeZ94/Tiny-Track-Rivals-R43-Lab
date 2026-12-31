@@ -1,9 +1,9 @@
 /* TTR native extra-track preview, isolated local build only. Existing route validators remain authoritative. */
 (()=>{'use strict';
 const K=window.TTRCore,cell=80;
-const specs={'laundry-slide':[.50],'terrazza-veloce':[.50],'lab-finale':[.35,.30]};
+const specs={'terrazza-veloce':[.50],'lab-finale':[.35,.30]};
 const cache=new Map;
-const HG_CURB_EXCLUSIONS=/*HG_CURB_EXCLUSIONS*/{"laundry-slide":[{"index":181,"x":2069.8227721518992,"y":1930},{"index":184,"x":2137.628601265824,"y":1930}]};
+const HG_CURB_EXCLUSIONS=/*HG_CURB_EXCLUSIONS*/{};
 function filterCurbs(id,curbs,grid){const rows=HG_CURB_EXCLUSIONS[id]||[];if(!rows.length)return;const seen=new Set();for(const r of rows){const o=curbs[r.index];if(!o||Math.hypot(o.x-r.x,o.y-r.y)>.005||seen.has(r.index))throw Error('curb exclusion mismatch '+id+' '+r.index);seen.add(r.index);}const keep=curbs.filter((_,i)=>!seen.has(i));curbs.splice(0,curbs.length,...keep);grid.clear();for(const o of curbs){const key=Math.floor(o.x/cell)+','+Math.floor(o.y/cell);if(!grid.has(key))grid.set(key,[]);grid.get(key).push(o);}}
 
 function track(id){return window.TTRSeason.get(id)?.track;}
@@ -40,7 +40,7 @@ function compile(id){if(cache.has(id))return cache.get(id);const T=track(id),bs=
   curbs.push(Object.freeze(o));const key=Math.floor(o.x/cell)+','+Math.floor(o.y/cell);if(!grid.has(key))grid.set(key,[]);grid.get(key).push(o);
  }}
  filterCurbs(id,curbs,grid);
- const gates=bs.map((b,i)=>{const u=specs[id][i],q=b.at(u),before=b.at(u-.003),after=b.at(u+.003),a=Math.atan2(after.y-before.y,after.x-before.x),w=b.halfWidth??T.bridgeHalf,postCount=Math.max(2,Math.ceil(w*2/20)),posts=Array.from({length:postCount+1},(_,j)=>{const d=-w+2*w*j/postCount;return{x:q.x-Math.sin(a)*d,y:q.y+Math.cos(a)*d,r:11,solid:true}}); const clearance=Math.min(...posts.map(o=>{const n=road(o);return n.distance-width(n.p)-o.r;}));if(clearance<8)throw Error(id+' gate conflicts with ordinary road: '+clearance);return Object.freeze({id:b.id,u,q,a,w,posts,clearance,entry:b.entry,exit:b.exit,trigger:id==='laundry-slide'?0:Math.max(.01,b.entry-.075),duration:1.5+i*.1});});
+ const gates=bs.map((b,i)=>{const u=specs[id][i],q=b.at(u),before=b.at(u-.003),after=b.at(u+.003),a=Math.atan2(after.y-before.y,after.x-before.x),w=b.halfWidth??T.bridgeHalf,postCount=Math.max(2,Math.ceil(w*2/20)),posts=Array.from({length:postCount+1},(_,j)=>{const d=-w+2*w*j/postCount;return{x:q.x-Math.sin(a)*d,y:q.y+Math.cos(a)*d,r:11,solid:true}}); const clearance=Math.min(...posts.map(o=>{const n=road(o);return n.distance-width(n.p)-o.r;}));if(clearance<8)throw Error(id+' gate conflicts with ordinary road: '+clearance);return Object.freeze({id:b.id,u,q,a,w,posts,clearance,entry:b.entry,exit:b.exit,trigger:Math.max(.01,b.entry-.075),duration:1.5+i*.1});});
  const v={T,curbs:Object.freeze(curbs),grid,gates,spacingRemoved:spacingMask(id,T,curbs)};cache.set(id,v);return v;
 }
 function create(r){const cfg=compile(r.trackId);r.extraPilot={gates:cfg.gates.map(g=>({id:g.id,u:g.u,state:'closed',openingAt:null,openedAt:null,duration:g.duration})),curbContacts:0,gateContacts:0};}

@@ -9,7 +9,7 @@ function peer(url){const ws=new WebSocket(url);ws.binaryType='arraybuffer';const
   ws.onclose=()=>{for(const w of waiters.splice(0)){clearTimeout(w.timer);w.reject(Error('socket closed'));}};
   return {ws,messages,send:d=>ws.send(JSON.stringify({...d,ruleset:'R45-DRIVING-C6'})),wait(type,fn=()=>true,timeout=20000){const i=messages.findIndex(x=>x.type===type&&fn(x));if(i>=0)return Promise.resolve(messages.splice(i,1)[0]);return new Promise((resolve,reject)=>{const w={type,fn,resolve,reject,timer:setTimeout(()=>{const i=waiters.indexOf(w);if(i>=0)waiters.splice(i,1);reject(Error('timeout '+type));},timeout)};waiters.push(w);});}};}
 const flags={palco3d:1,palco3dGarage:1,palco3dExtraR11:1,palco3dElimination:1,palco3dExtraElimR18:1,palco3dDeskPower:1,palco3dClawSurface:1,palco3dOverdrive:1,palco3dFixedCurbs:1,palco3dRoadReturn:1,powerBalance:1,shield:1,rankPickup:1,clawRange:2,clawPass:2};
-const today={...flags,sharedOverview:1,privateSceneRevision:'r41-playroom-v1'},ticket=c=>c.repeat(43);
+const today={...flags,sharedOverview:1,privateSceneRevision:'r43-laundry-v1'},ticket=c=>c.repeat(43);
 async function hall(unlocked,run){const keep=['TTR_R18_PRIVATE_RELEASE','TTR_R22_PRIVATE_ALL_CARS'].map(k=>[k,process.env[k]]);process.env.TTR_R18_PRIVATE_RELEASE='1';process.env.TTR_R22_PRIVATE_ALL_CARS='0';const peers=[];
   const host={admit:async t=>({pilot:t,admission:'a'+t,name:'Synthetic '+t[0],unlockedCars:unlocked}),moderationCheck:async()=>({blocked:[]})},svc=createService({allowNoOrigin:true,requireRegistered:true,rankedHost:host,maxActive:2,eliminationEnabled:true,resumeMs:45000});
   try{await new Promise(r=>svc.server.listen(0,'127.0.0.1',r));const url='ws://127.0.0.1:'+svc.server.address().port+'/ws-r16';

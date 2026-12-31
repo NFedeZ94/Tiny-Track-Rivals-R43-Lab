@@ -25,9 +25,9 @@ test('two real connections see the same train all along; who drops out and comes
   const host={admit:async t=>({pilot:t,admission:'a'+t,name:'Synthetic '+t[0],unlockedCars:['scatto','tuono']}),moderationCheck:async()=>({blocked:[]})},svc=createService({allowNoOrigin:true,requireRegistered:true,rankedHost:host,maxActive:1,eliminationEnabled:true,resumeMs:45000});
   const flags={palco3d:1,palco3dGarage:1,palco3dExtraR11:1,palco3dElimination:1,palco3dExtraElimR18:1,palco3dDeskPower:1,palco3dClawSurface:1,palco3dOverdrive:1,palco3dFixedCurbs:1,palco3dRoadReturn:1,powerBalance:1,shield:1,rankPickup:1,clawRange:2,clawPass:2,sharedOverview:1};
   try{await new Promise(r=>svc.server.listen(0,'127.0.0.1',r));const url='ws://127.0.0.1:'+svc.server.address().port+'/ws-r16';
-    const connect=async(revision='r41-playroom-v1')=>{const p=peer(url);peers.push(p);const h=await p.wait('hello');assert.ok(h.features.includes('r39_garage_v1'));p.send({type:'snapshot_mode',mode:'binary-v2',...flags,privateSceneRevision:revision});return p;};
+    const connect=async(revision='r43-laundry-v1')=>{const p=peer(url);peers.push(p);const h=await p.wait('hello');assert.ok(h.features.includes('r39_garage_v1'));p.send({type:'snapshot_mode',mode:'binary-v2',...flags,privateSceneRevision:revision});return p;};
     const a=await connect(),b=await connect();a.send({type:'create',ticket:ticket('a'),car:0,capacity:4,track});const j=await a.wait('joined');
-    const old=await connect('r40-'+'duel-v1');old.send({type:'join',ticket:ticket('c'),car:0,code:j.code});assert.match((await old.wait('error')).message,/Versione della sala/);old.ws.close();
+    const old=await connect('r41-'+'playroom-v1');old.send({type:'join',ticket:ticket('c'),car:0,code:j.code});assert.match((await old.wait('error')).message,/Versione della sala/);old.ws.close();
     b.send({type:'join',ticket:ticket('b'),car:0,code:j.code});const k=await b.wait('joined');await a.wait('room_state',x=>x.members.length===2);for(const p of [a,b])p.send({type:'ready',ready:true});await a.wait('room_state',x=>x.members.length===2&&x.members.every(m=>m.ready));a.send({type:'start'});
     const [x]=await Promise.all([a.wait('start'),b.wait('start')]);assert.equal(x.palco3d,1);assert.equal('palco3dExtraR11' in x,false);const epoch=(await a.wait('room_state',m=>m.overview?.phase==='waiting')).overview.epoch;for(const p of [a,b])p.send({type:'overview_ready',track,epoch});await Promise.all([a.wait('all_loaded'),b.wait('all_loaded')]);
     const s=await a.wait('snapshot',m=>m.state.tick>0),t=await b.wait('snapshot',m=>m.state.tick===s.state.tick);assert.deepEqual(s.state.r3,t.state.r3);assert.equal(s.state.r3.a,0);
@@ -46,7 +46,7 @@ test('the player\'s own car is predicted along the road; in the castle, as on ev
 });
 test('the train is seen by everybody at the time of the player\'s own car, and touches where it is seen',()=>{
   const w=world(),M=w.TTRPlayroom3D,r={trackId:track,countdown:0,time:30,cars:[],palco:{time:29.85,offset:1},player:{netPoseMs:29200,done:false}},ctx=vm.createContext({Map,Object,Number,race:r,palcoHop:()=>null,window:{}}),view=vm.runInContext(cut('const palcoOra=','\nfunction palcoAttach(')+';palcoView',ctx)(r);
-  assert.ok(Math.abs(M.ora(view)-30.2)<1e-9);assert.equal(M.ora({time:12}),12);assert.match(read('assets/palco3d/playroom.js'),/g\.t = race\.mia \?\? race\.time/);assert.match(page,/'playroom-panic':'tavole'\}\[race\.trackId\]/);
+  assert.ok(Math.abs(M.ora(view)-30.2)<1e-9);assert.equal(M.ora({time:12}),12);assert.match(read('assets/palco3d/playroom.js'),/g\.t = race\.mia \?\? race\.time/);assert.match(page,/'playroom-panic':'tavole'[^}]*\}\[race\.trackId\]/);
 });
 test('ball and spinning top of the old map cross the road neither on the phone nor in a room',()=>{
   for(const f of ['js/06-game-legacy.js','lab-r22d/js/06-game-legacy.js'])assert.match(read(f),/if\(isSeason\(\)&&!\(race\.regole3d&&window\.TTRRegole3D\.di\(race,'eventi'\)===false\)\)DR\.stepRace\(race,props,dt,SND\);/,f);

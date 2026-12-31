@@ -4,7 +4,7 @@ const E=require('./race/r45-bagno-r11-online-lab.cjs'),{browser}=require('./race
 function context(){const p=browser({w:926,h:428});p.TTR_PAGELESS=true;p.document.baseURI='http://localhost/index.html';for(const s of E.loadScripts())s.runInContext(p,{timeout:20000});
  let script=fs.readFileSync('site/assets/palco3d/palco3d.js','utf8');const anchor='window.TTRPalco3D=';
  assert.ok(script.includes(anchor));script=script.replace(anchor,`window.r22VisualProof=()=>{
- for(const id of ['bagno-sprint','market-rush','sofa-loop','playroom-panic'])Ps[id]??=window.TTRScene3D[id](ttrTre,window.TTRAttrezzi3D(ttrTre));
+ for(const id of ['bagno-sprint','market-rush','sofa-loop','playroom-panic','laundry-slide'])Ps[id]??=window.TTRScene3D[id](ttrTre,window.TTRAttrezzi3D(ttrTre));
  const configs={...Ps,'garage-chat':ggChatScene,'garden-chat':gdChatScene};
  const results=[];
  for(const [id,n] of Object.entries(configs)){
@@ -26,7 +26,7 @@ function context(){const p=browser({w:926,h:428});p.TTR_PAGELESS=true;p.document
  const hose={endpoints,tris:(h.FO.p.length+h.FL.p.length)/9};
  const h2={S:new eo,C:Ps["colazione-turbo"]};Wx(h2); const mat=h2.matAuto[0];
  return{results,hose,paint:{explicitEnv:mat.envMap!==null,roughness:mat.roughness,metalness:mat.metalness}};
- };${anchor}`);for(const n of ['attrezzi','bagno','market','sofa','playroom'])new vm.Script(fs.readFileSync('site/assets/palco3d/'+n+'.js','utf8'),{filename:n+'.js'}).runInContext(p);new vm.Script(script).runInContext(p,{timeout:30000});return p;}
+ };${anchor}`);for(const n of ['attrezzi','bagno','market','sofa','playroom','laundry'])new vm.Script(fs.readFileSync('site/assets/palco3d/'+n+'.js','utf8'),{filename:n+'.js'}).runInContext(p);new vm.Script(script).runInContext(p,{timeout:30000});return p;}
 test('all 12 configured native tracks and 2 exact Chat replacements preserve snapshot oil visibility with actual Three matrices',()=>{
  const p=context(),proof=p.r22VisualProof();assert.equal(proof.results.length,14);
  for(const {id,matrices,stress,depth,offset} of proof.results){assert.equal(stress,75,id);assert.equal(depth,true,id);assert.equal(offset,true,id);

@@ -201,13 +201,13 @@ const manca = (c, k) => { // quanta strada c'è fino ai binari `k`; 2 e 3 = il p
   return k < 2 && d > -40 && d < 220 && Math.abs(c.x - STRADA) < 130 ? Math.min(d, RIGHE[k] - c.y) : d;
 };
 const FERMA = 80, TOCCA = 57, SPUNTO = 260; // dove ci si ferma e da dove si tocca il treno, in pixel dai binari; quanto accelera un'auto
-const tempo = (d, v) => d <= 0 ? 0 : (Math.sqrt(v * v + 2 * SPUNTO * d) - v) / SPUNTO; // per fare `d` pixel partendo a `v`
+const tempo = (d, v, a = SPUNTO) => d <= 0 ? 0 : (Math.sqrt(v * v + 2 * a * d) - v) / a; // per fare `d` pixel partendo a `v`
 // Se da adesso continuo così, trovo il treno? Restituisce fra quanto è di nuovo libero, 0 se passo prima o dopo.
-function incrocia(c, race, k, x, margine = 0) {
+function incrocia(c, race, k, x, margine = 0, spunto = SPUNTO) {
   const t = viaggio(race);
   if (t === null) return 0;
   const d = manca(c, k), v = Math.max(0, c.speed), svelta = v > 200, [da, a] = occupa(t, k, x);
-  const esce = svelta ? (d + TOCCA) / v : tempo(d + TOCCA, v), arriva = svelta ? (d - TOCCA) / v : tempo(d - TOCCA, v);
+  const esce = svelta ? (d + TOCCA) / v : tempo(d + TOCCA, v, spunto), arriva = svelta ? (d - TOCCA) / v : tempo(d - TOCCA, v, spunto);
   return esce + .14 + margine < da || arriva > a + .06 ? 0 : a + .1;
 }
 /* Se arriva il treno si va sulla rampa di quel passaggio; ogni tanto qualcuno la prende anche solo per il gusto di saltare. Si decide una volta. */
@@ -225,7 +225,7 @@ function vuoleRampa(c, race, k) {
   return S[k];
 }
 /* A che velocità conviene arrivare ai binari: quella di chi li trova appena liberi. A 150 pixel si decide, e poi non si cambia idea a metà: chi ha scelto di
- * passare prima tiene il gas, chi si è fermato riparte solo quando il treno è passato. */
+ * passare prima tiene il gas (a meno che un'altra auto non lo fermi quasi), chi si è fermato riparte solo quando il treno è passato. */
 function aspetta(c, race) {
   if (c.jump > 0 || c.seasonBranch || race.regole3d.mossa === null) return Infinity;
   let v = Infinity;
@@ -237,6 +237,8 @@ function aspetta(c, race) {
     if (d < 150) {
       if (c.binari3d?.k !== k) c.binari3d = { k, va: libero === 0 };
       if (libero === 0) c.binari3d.va = true;
+      // rallentato da un'altra auto: rifà i conti con quello che accelera davvero la sua, e se fa ancora in tempo si ferma
+      if (c.binari3d.va && c.speed < 170 && d > TOCCA + 4 + c.speed * c.speed / 500 && incrocia(c, race, k, clamp(c.x, STRADA - 90, STRADA + 90), 0, .8 * Math.min(SPUNTO, c.profile?.acc ?? SPUNTO)) > 0) c.binari3d.va = false;
       if (c.binari3d.va) continue;
     }
     if (libero > 0) v = Math.min(v, Math.max(0, d - FERMA) / libero);

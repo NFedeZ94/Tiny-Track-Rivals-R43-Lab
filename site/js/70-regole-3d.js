@@ -8,9 +8,9 @@
  *  5. gli oggetti solidi sono quelli che si vedono in 3D, ponte della colazione compreso: ci si sta sopra finché c'è, di fianco ci si sbatte;
  *  6. chi resta appoggiato a un oggetto fermo viene girato verso il lato libero, invece di restare lì;
  *  7. all'ultimo giro cade qualcosa: mandorle a colazione, fiches sul biliardo, matite sulla scrivania, perle nel bagno, pelati al supermercato, popcorn sul
- *     divano, biglie nella stanza dei giochi. È solo scena: non rallenta nessuno.
- * Le differenze fra un circuito e l'altro stanno in CIRCUITI (scrivania, bagno, supermercato, divano e stanza dei giochi hanno un file loro:
- * `70c-scrivania-3d.js`, `70f-bagno-3d.js`, `70f-market-3d.js`, `70f-sofa-3d.js`, `70f-playroom-3d.js`); pezzi, cancelli e oggetti in `70a-cordoli-*.js`, scritti dagli strumenti del palco. */
+ *     divano, biglie nella stanza dei giochi, calzini in lavanderia. È solo scena: non rallenta nessuno.
+ * Le differenze fra un circuito e l'altro stanno in CIRCUITI (scrivania, bagno, supermercato, divano, stanza dei giochi e lavanderia hanno un file
+ * loro: `70c-scrivania-3d.js`, `70f-bagno-3d.js`, `70f-market-3d.js`, `70f-sofa-3d.js`, `70f-playroom-3d.js`, `70f-laundry-3d.js`); pezzi, cancelli e oggetti in `70a-cordoli-*.js`, scritti dagli strumenti del palco. */
 (() => {
 'use strict';
 const VIA = 6, CELLA = 64, RAGGIO = 11, SOGLIA = 50, RINCORSA = 340, SEMPRE = 1e9;
@@ -70,6 +70,7 @@ const CIRCUITI = {
   'market-rush': window.TTRMarket3D?.circuito,
   'sofa-loop': window.TTRSofa3D?.circuito,
   'playroom-panic': window.TTRPlayroom3D?.circuito,
+  'laundry-slide': window.TTRLaundry3D?.circuito,
 };
 for(const id of window.TTRExtraPilot?.ids||[]){CIRCUITI[id]={online: { prevedi: true, recupera: true },durata:1.5,suoni:[],cordolo:['tic','impact'],pioggia:{da:1e9,suoni:[],x:0,y:0},giro:()=>{const t=window.TTRExtraPilot.track(id);return {lungo:t.length,punto:t.point,verso:t.tangent,mezza:t.laneHalf};},oltre:c=>{const t=window.TTRExtraPilot.track(id);return window.TTRCore.edgeOfTable(c,t.world.w,t.world.h)}};}
 // Per trovare in fretta i pezzi vicini a un'auto: una griglia di caselle da 64 pixel, costruita una volta sola.
@@ -167,7 +168,7 @@ function segui(race, mossa, pioggia, SND) {
   if(race.extraPilot||race.gardenPilot)return; // offline pilot only; not a network contract
   if(race.garagePilot){window.TTRGaragePilot.follow(race,mossa,SND);return;}
   const R = race.regole3d, C = CIRCUITI[race.trackId];
-  C.ogni?.(race, R, SND);
+  C.ogni?.(race, R, SND, true); // qui decide il server: quello che si urta e si sposta lo dice lui
   if (R.pioggia === null && pioggia !== null) piove(R, C, pioggia, race.time);
   if (R.pioggia !== null) cade(race, R, C.pioggia, SND);
   if (R.mossa === null && mossa !== null) muove(R, C, mossa, race.time);
@@ -337,8 +338,6 @@ function schiva(c, race, s, target, ostacoli = []) {
  * o verso quello scelto da chi guida. Vale per tutti, CPU compresa. */
 const segna = (c, o, race) => {
   c.tocco3d = { x: o.x, y: o.y, t: race.time };
-  // R22 report-confirmed fixed obstacles, not arbitrary movable props.
-  if(r22Ordinary(race)&&o.solid&&!o.movable&&((race.trackId==='laundry-slide'&&o.rollerBody)||(race.trackId==='playroom-panic'&&o.colliderOnly&&o.id?.startsWith('tunnel-post-'))))c.r22FixedTouch={o,t:race.time};
   // Quello che chiude la scorciatoia può ributtare indietro chi ci finisce contro: l'elastico della scrivania, la papera del bagno.
   const R = race.regole3d, B = CIRCUITI[race.trackId].rimbalzo;
   if (o.type !== 'palco-cancello' || !B || race.time - (R.pizzico?.t ?? -1) < .15) return;
@@ -391,33 +390,8 @@ function curbEscapeStep(c,dt,race) {
   if(!s.used){s.used=true;R.conti.svincoli=(R.conti.svincoli||0)+1;}
 }
 const r22Ordinary=r=>window.TTRExtraPilot?.r22Enabled(r)===true;
-function r22ReleaseFixed(c,dt,race){
-  if(!r22Ordinary(race))return;
-  const hit=c.r22FixedTouch,clear=()=>{c.r22FixedState=null;};
-  if(!hit||race.time-hit.t>.12||c.done||c.eliminated||c.jump>0||c.tableFalling>0||c.bridgeFalling>0||c.respawnGrace>0||c.reverseRecovery>0||c.oilSpin>0||c.claw>0||c.speed<-5||c.speed>65){clear();return;}
-  const o=hit.o,dx=o.x-c.x,dy=o.y-c.y,d=Math.hypot(dx,dy),forward=dx*Math.cos(c.a)+dy*Math.sin(c.a);
-  if(d<1||forward<d*.20){clear();return;}
-  let st=c.r22FixedState;
-  if(!st||race.time-st.last>.13||Math.hypot(c.x-st.x,c.y-st.y)>10)st=c.r22FixedState={x:c.x,y:c.y,seconds:0,last:race.time,used:false};
-  st.seconds+=Math.max(0,Math.min(dt,.05));st.last=race.time;if(st.seconds<.28)return;
-  let target;
-  if(race.trackId==='laundry-slide'&&!c.onBridge&&!c.seasonBranch){
-   // The existing thin handle lies north of the three solid roller bodies.
-   const roller=window.TTRExtraPilot.track(race.trackId).props.find(p=>p.roller);
-   if(roller)target={x:c.x,y:roller.y-44};
-  }else if(race.trackId==='playroom-panic'&&c.seasonBranch?.s?.tunnel){
-   // The post is beside the tunnel: turn back into its actual centerline.
-   const b=c.seasonBranch.s,n=b.near(c);target=b.at(n.t);
-  }
-  if(!target||Math.hypot(target.x-c.x,target.y-c.y)<4)return;
-  const heading=Math.atan2(target.y-c.y,target.x-c.x);
-  if(Math.cos(heading)*dx+Math.sin(heading)*dy>d*.25)return;
-  const turn=window.TTRCore.angleDiff(heading,c.a);
-  c.a+=Math.max(-2.6*dt,Math.min(2.6*dt,turn));
-  if(!st.used){st.used=true;race.regole3d.conti.fixedRelease=(race.regole3d.conti.fixedRelease||0)+1;}
-}
 function libera(c, dt, race) {
-  if(race.extraPilot&&r22Ordinary(race)){r22ReleaseFixed(c,dt,race);return;}
+  if(race.extraPilot&&r22Ordinary(race))return;
   if(race.garagePilot||race.gardenPilot||race.extraPilot)return curbEscapeStep(c,dt,race);
   if (c.onBridge) return race.trackId === 'colazione-turbo' && ponte.accompagna(c, dt);
   const o = c.tocco3d;
@@ -425,7 +399,8 @@ function libera(c, dt, race) {
   c.fermo3d = (c.fermo3d || 0) + dt;
   const dx = o.x - c.x, dy = o.y - c.y, davanti = Math.cos(c.a) * dx + Math.sin(c.a) * dy, destra = -Math.sin(c.a) * dx + Math.cos(c.a) * dy;
   if (c.fermo3d < .2 || davanti <= 0) return;
-  c.a += (Math.abs(c.steer || 0) > .3 ? Math.sign(c.steer) : destra > 0 ? -1 : 1) * 2.6 * dt;
+  // il circuito può sapere da che parte è libero (`svincola`), se guida la CPU
+  c.a += (CIRCUITI[race.trackId].svincola?.(c, o, race) || (Math.abs(c.steer || 0) > .3 ? Math.sign(c.steer) : destra > 0 ? -1 : 1)) * 2.6 * dt;
 }
 
 /* I cordoli. `n` guarda verso l'esterno della corsia, quindi il segno di `vn` dice se si esce o si rientra. */

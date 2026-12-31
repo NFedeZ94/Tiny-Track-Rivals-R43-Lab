@@ -8,7 +8,7 @@ const {browser}=require('./r45-pageless.cjs');
 const {read}=require('./replay-source.cjs');
 // The engine of every private room of this release (race/service/palco.cjs).
 const quicker=require('./r45-rc12-engine-patch.cjs');
-const SITE=path.join(__dirname,'../site'),TRACKS=['colazione-turbo','box-di-biliardo','desk-drift','bagno-sprint','garage-grid','market-rush','sofa-loop','playroom-panic'],VERSION=1,INTRO=2.8;
+const SITE=path.join(__dirname,'../site'),TRACKS=['colazione-turbo','box-di-biliardo','desk-drift','bagno-sprint','garage-grid','market-rush','sofa-loop','playroom-panic','laundry-slide'],VERSION=1,INTRO=2.8;
 const EXTRA_TRACKS=require('../site/js/71-r18-extra-online-presentation.js').TRACKS;
 const CORE='06-game-legacy.js',VIEW={w:926,h:428};
 
@@ -86,6 +86,7 @@ function palcoState(){
  if(R.pioggia!==null)s.p=R.pioggia;
  if(palcoLog.length)s.k=palcoLog.map(e=>e.row);
  if(R.pizzico&&race.time-R.pizzico.t<1.2)s.z=[R.pizzico.t,Math.round(R.pizzico.x),Math.round(R.pizzico.y),R.pizzico.auto??-1];
+ const loose=window.TTRRegole3D.di(race,'sparsi')?.scrive(race);if(loose)s.o=loose; // light things somebody has pushed
  return s;
 }
 // Only what is not zero travels: most cars, most of the time, add nothing.
@@ -112,7 +113,7 @@ function deskPickupCoverage(){
 }
 window.__TTRServer=Object.freeze({
  start(config){
-  if(!((config.r11ExtraLab&&['giardino-mini-gp', 'laundry-slide', 'terrazza-veloce', 'lab-finale'].includes(config.track))||(config.r18Private&&['colazione-turbo','box-di-biliardo','desk-drift','bagno-sprint','garage-grid','market-rush','sofa-loop','playroom-panic'].includes(config.track)))||config.ranked||config.event||config.elimination&&!config.r18ElimLab)throw Error('R11 track lab only');
+  if(!((config.r11ExtraLab&&['giardino-mini-gp', 'terrazza-veloce', 'lab-finale'].includes(config.track))||(config.r18Private&&['colazione-turbo','box-di-biliardo','desk-drift','bagno-sprint','garage-grid','market-rush','sofa-loop','playroom-panic','laundry-slide'].includes(config.track)))||config.ranked||config.event||config.elimination&&!config.r18ElimLab)throw Error('R11 track lab only');
   if(config.trial||config.career)throw Error('Certified races require the established scene');
   if(config.event?.forcedCar!=null&&(!Number.isInteger(config.event.forcedCar)||config.members.some(m=>m.car!==config.event.forcedCar)))throw Error('Invalid event forced car');
   onlineSession={host:true,started:true,cpuCars:Array.isArray(config.cpuCars)?config.cpuCars:null,chatTracksV1:config.chatTracksV1===true,r22CurbsV1:config.r22CurbsV1===true,r23SceneV1:config.r23SceneV1===true,marketCartContactV1:config.marketCartContactV1===true,r24CurbSpacingV1:config.r24CurbSpacingV1===true,r24BilliardUniqueV1:config.r24BilliardUniqueV1===true,trackId:config.track,slot:config.members[0].slot,capacity:config.capacity,members:Array(config.capacity).fill(null),

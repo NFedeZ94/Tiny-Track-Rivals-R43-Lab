@@ -10,14 +10,14 @@ function run(g,shortcut=true){const r=g.race(),D=g.page.TTRSeason.get(track).tra
     const q=[1,Math.max(-8,Math.min(8,Math.round(u.steer*8))),u.pedal?1:0,c.item&&i%30===0?1:0];g.run([q]);if(last&&last[1]===q[1]&&last[2]===q[2]&&!last[3]&&!q[3]&&last[0]<600)last[0]++;else T.push(last=q.slice());}
   return T;}
 test('Career mission of the playroom: new scene, same mission; the server replays it to the same record and notices touched commands',()=>{
-  const e=Career.event(8);assert.equal(e.trackId,track);assert.equal(Career.validCareerScene(SCENE,track),true);assert.equal(Career.R41,SCENE);assert.equal(Career.NOW,Career.R42);
+  const e=Career.event(8);assert.equal(e.trackId,track);assert.equal(Career.validCareerScene(SCENE,track),true);assert.equal(Career.R41,SCENE);
   const config={...e,car:e.forcedCar||'scatto',view,grid:4,scene:SCENE},g=Career.open({config,seed:7}),r=g.race();
   assert.equal(r.careerScene,SCENE);assert.equal(r.regole3d.versione,'R4');assert.equal(r.fixedCurbsV1,true);assert.equal(!!r.extraPilot,false);assert.ok(r.regole3d.treno);
   const trace=run(g);assert.ok(r.finished);assert.ok(r.player.shortcutCompleted>=1);const v=Career.verify({config,seed:7,trace});assert.equal(v.valid,true,v.reason);assert.deepEqual(plain(v.record),plain(r.careerRecord));assert.equal(v.record.scene,SCENE);
   const touched=trace.map(q=>q.slice());touched[touched.length>>1][1]=touched[touched.length>>1][1]===8?-8:8;const w=Career.verify({config,seed:7,trace:touched});assert.ok(!w.valid||JSON.stringify(w.record)!==JSON.stringify(v.record));
 });
-test('the Career service accepts the version of today and goes on accepting the ones of before, each with its own files',()=>{
-  const text=require('node:fs').readFileSync(require('node:path').join(__dirname,'cloud/server-foundation/r45-career-online.cjs'),'utf8');assert.equal(text.split('C.R41_CAREER_SCENE').length-1,2);assert.ok(Online);
+test('the Career service goes on accepting the version of the playroom and the ones of before, each with its own files',()=>{
+  const text=require('node:fs').readFileSync(require('node:path').join(__dirname,'cloud/server-foundation/r45-career-online.cjs'),'utf8');assert.ok(text.includes('C.R41_CAREER_SCENE'));assert.ok(Online);
   require('./site/js/08-career-core.js');const core=globalThis.TTRCareerCore;assert.equal(core.R41_CAREER_SCENE,SCENE);assert.equal(core.R40_CAREER_SCENE,'palco-r40-duel-v1');assert.equal(core.R39_CAREER_SCENE,'palco-r39-roster-v1');
   for(const old of ['palco-r24-curb-spacing-v1','palco-r39-roster-v1','palco-r40-duel-v1']){assert.equal(Career.validCareerScene(old,track),true,old);const e=Career.event(8),g=Career.open({config:{...e,car:e.forcedCar||'scatto',view,grid:0,scene:old},seed:7});assert.ok(g,old);assert.ok(g.race().extraPilot,old+' runs on the old scene, with the old files');assert.equal(!!g.race().regole3d?.treno,false);}
 });

@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),test=require('node:test'),{createService}=require('./race/server.js'),Wire=require('./race/snapshot-wire'),Binary=require('./race/snapshot-binary');
-const cap='palco3d_extra_r18_lab_v1',track='laundry-slide';
+const cap='palco3d_extra_r18_lab_v1',track='terrazza-veloce'; // the laundry has its own rules since R43: the terrace is the first circuit still run by the shared pilot
 function peer(url){const ws=new WebSocket(url);ws.binaryType='arraybuffer';const dec=Wire.decoder(),messages=[],waiters=[];
  ws.onmessage=e=>{let m=typeof e.data==='string'?JSON.parse(e.data):Binary.decode(e.data);if(m?.type==='snapshot'||m?.type==='snapshot_delta'){m=dec.decode(m);if(!m)return;}if(!m)return;const i=waiters.findIndex(x=>m.type===x.type&&x.fn(m));if(i>=0){const w=waiters.splice(i,1)[0];clearTimeout(w.timer);w.resolve(m);}else{messages.push(m);if(messages.length>800)messages.shift();}};
  ws.onclose=()=>{for(const w of waiters.splice(0)){clearTimeout(w.timer);w.reject(Error('socket closed'));}};
@@ -19,10 +19,10 @@ async function room(lab,all,exerciseResume=false){const prev=[process.env.TTR_ST
  const same=await newb.wait('snapshot',m=>m.state.tick===open.state.tick,10000);
  assert.deepEqual(open.state.r3.extraR11,same.state.r3.extraR11);
  assert(Math.abs(open.state.r3.extraR11[0].openedAt-opening.state.r3.extraR11[0].openingAt-1.5)<.001);
- assert(open.state.season.activations>0);console.log('Natural WS Laundry gate',JSON.stringify({gate:open.state.r3.extraR11,events:open.state.season.activations,laps:open.state.cars.map(c=>c.l)}));
+ assert(open.state.season.activations>0);console.log('Natural WS terrace gate',JSON.stringify({gate:open.state.r3.extraR11,events:open.state.season.activations,laps:open.state.cars.map(c=>c.l)}));
  newb.ws.close();await a.wait('player_disconnected');const late=await connect(true);late.send({type:'resume',code:k.code,token:k.resumeToken});assert.equal((await late.wait('resumed')).palco3dExtraR11,1);const restored=await late.wait('snapshot');assert.equal(restored.state.r3.extraR11[0].state,'open');
  }
  }finally{for(const p of peers)try{p.ws.close();}catch{}await svc.close();for(const [i,n] of ['TTR_STAGE_LOCAL','TTR_EXTRA_R11_LAB'].entries())if(prev[i]===undefined)delete process.env[n];else process.env[n]=prev[i];}}
-test('R11 Laundry local opt-in, both peers capability, same snapshots, old resume rejected/new resume rehydrates',()=>room(true,true,true));
-test('mixed cached peer keeps legacy Laundry',()=>room(true,false));
+test('R11 extra circuit local opt-in, both peers capability, same snapshots, old resume rejected/new resume rehydrates',()=>room(true,true,true));
+test('mixed cached peer keeps the legacy scene',()=>room(true,false));
 test('feature environment disabled, both capabilities cannot activate R11',()=>room(false,true));

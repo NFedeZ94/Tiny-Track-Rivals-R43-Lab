@@ -7,7 +7,7 @@ function whole(o,each=()=>{}){const g=race(o),r=g.race,me=r.player;for(let i=0;i
   const cpu=r.cars.filter(c=>c!==me);return {r,cpu,times:cpu.map(c=>c.done?c.finishTime:Infinity),again:(r.recoveryHistory||[]).filter(h=>h.car!==me.id)};}
 const mean=l=>l.reduce((a,b)=>a+b,0)/l.length;
 test('three levels: everybody finishes, almost nobody starts again, and harder is quicker',()=>{
-  const by={};for(const [diff,n,seed] of [[.86,4,12],[.86,8,31],[1,4,12],[1,8,31],[1.13,4,12],[1.13,8,31]]){const x=whole({diff,n,seed,car:seed%20});assert.ok(x.times.every(Number.isFinite),`${diff}, ${n} cars: ${x.times}`);
+  const by={};for(const [diff,n,seed] of [.86,1,1.13].flatMap(d=>[[d,4,12],[d,8,31],[d,4,13],[d,8,32]])){const x=whole({diff,n,seed,car:seed%20});assert.ok(x.times.every(Number.isFinite),`${diff}, ${n} cars: ${x.times}`);
     assert.ok(x.again.length<=2,JSON.stringify(x.again.map(h=>[h.reason,h.time])));(by[diff]??=[]).push(...x.times);}
   const [easy,mid,hard]=[.86,1,1.13].map(d=>mean(by[d]));console.log('mean of three laps',easy.toFixed(1),mid.toFixed(1),hard.toFixed(1));assert.ok(hard<mid-3&&mid<easy-3,[easy,mid,hard].join());assert.ok(hard<104,'a hard driver is worth beating: '+hard);
 });

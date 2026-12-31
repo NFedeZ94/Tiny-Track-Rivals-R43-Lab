@@ -6558,7 +6558,7 @@ u.computeBoundingSphere(),u.userData.crudi=h,u.userData.sourceDoubleSided=id==="
 has(t))return a.get(t);let{crudi:s}=n.userData,o=s.slice();if(!r(o,e,t,i))return n;let l=n.attributes.color.array.slice(),c=new _e,h=new Be;h.userData.sourceDoubleSided=n.userData.sourceDoubleSided;for(let d=0;d<
 o.length/4;d++)s[d*4+3]>200&&Lm(l,d,o,zm[255-s[d*4+3]],c);for(let d of["position","normal","liscia"])h.setAttribute(d,n.attributes[d]);if(n.userData.flame){h.setAttribute("ttrFlamePaint",n.attributes.ttrFlamePaint);h.userData.flame=String(t).replace(/^#/,"").toLowerCase();}h.setAttribute(
 "color",new lt(l,3)),h.setIndex(n.index);for(let d of n.groups)h.addGroup(d.start,d.count,d.materialIndex);return h.boundingBox=n.boundingBox,h.boundingSphere=
-n.boundingSphere,a.set(t,h),h}function oo(n,e,t=""){if(!Ql.has(n)){let i=fetch(`${e}${n}.bin${t&&"?v="+t+"-r25-catalogue"+(n==="tuono"?"-r38-glass":"")}`).then(r=>{if(!r.ok)throw Error(`auto ${n}: ${r.
+n.boundingSphere,a.set(t,h),h}function oo(n,e,t=""){if(!Ql.has(n)){let i=fetch(`${e}${n}.bin${t&&"?v="+t+"-r25-catalogue"+(n==="tuono"?"-r38-glass":/^(?:apex|campanella|interceptor|martello|metrocab|neon|polvere|tempesta|titan)$/.test(n)?"-r42-models":"")}`).then(r=>{if(!r.ok)throw Error(`auto ${n}: ${r.
 status}`);return r.arrayBuffer()}).then(data=>Hx(data,n));i.catch(()=>Ql.delete(n)),Ql.set(n,i)}return Ql.get(n)}var Xx=()=>it(64,64,n=>{let e=n.createRadialGradient(
 32,32,0,32,32,32);e.addColorStop(0,"rgba(255,255,255,1)"),e.addColorStop(.55,"rgba(255,255,255,.85)"),e.addColorStop(1,"rgba(255,255,255,0)"),n.fillStyle=
 e,n.fillRect(0,0,64,64)},{srgb:!1});function Wx(n){n.matAuto??(n.matAuto=[new we({vertexColors:!0,roughness:.38,metalness:.12}),
@@ -7066,7 +7066,7 @@ function ttrOilVisualRadius(p){return p.resta>0?p.r*Math.max(.9,me(p.eta/.12)):0
 function ttrOilVisualPose(p,n,t){
  const x=p.x/45,z=p.y/45,resta=Math.max(0,p.t),eta=Math.max(.02,9-resta);
  const explicit=n.stato.olio?.(p,t);
- const floor=(x,z)=>n===lsPilotScene?lsWedgeHeight(x*45,z*45):n.terreno(x,z);
+ const floor=(x,z)=>n.terreno(x,z);
  const y=floor(x,z);
  return {x,z,r:p.r/45,fase:p.phase||0,resta,eta,y:Number.isFinite(y)?y:0,...explicit};
 }
@@ -8777,302 +8777,6 @@ const gdState={
 const gdPilotScene={T:gdT,terreno:()=>0,scena:gdScene,stato:gdState,telecamera:{gradi:TTR_NATIVE_RACE_ELEVATION,distanza:23,campo:28.300286203955547},prova:{da:{...GD.main.point(0),a:GD.tangent(0)},stato:{gdGate:[0,0],gdLoose:[],gdZone:null,gdActive:null}}};
 
 
-/* Tiny Track Rivals - Laundry Slide, native 3D local candidate R2.
- * RC33 route/props/events authoritative; no new collision or gameplay code.
- * S3.1 laundry references: pale ceramic, turquoise bath runner, appliance fronts,
- * colored towels in baskets, ironing board and iron. All solids below are procedural.
- */
-const lsTrack=window.TTRSeason.get('laundry-slide').track,lsRules=window.TTRSeason.get('laundry-slide').rules,lsu=n=>n/45,lsBranch=lsTrack.shortcuts[0];
-const lsP=lsTrack.points.map((q,i)=>{const a=lsTrack.tangent(i/lsTrack.points.length);return{x:lsu(q.x),z:lsu(q.y),a,nx:-Math.sin(a),nz:Math.cos(a),w:lsu(lsTrack.laneHalf),h:0,i,s:i/lsTrack.points.length*lsu(lsTrack.length)};});
-const lsT={P:lsP,N:lsP.length,LUNG:lsu(lsTrack.length),passo:lsu(lsTrack.length)/lsP.length,sDi:p=>p*lsu(lsTrack.length)};
-const lsC={white:X('#e8edef'),base:X('#becfd0'),dark:X('#365363'),chrome:X('#b9dbe0'),black:X('#253e4a'),teal:X('#5b9c9b'),green:X('#519a92'),pale:X('#b5d8cc'),gold:X('#d6a559'),wood:X('#e6b170'),blue:X('#438cb4'),pink:X('#cd7597'),purple:X('#9475bd'),grey:X('#859c9e'),cream:X('#efe5bc')};
-const lsGateT=.45;
-function lsAngle(t){const a=lsBranch.at(Math.max(0,t-.005)),b=lsBranch.at(Math.min(1,t+.005));return Math.atan2(b.y-a.y,b.x-a.x);}
-function lsCoord(t,side=0){const p=lsBranch.at(t),a=lsAngle(t);return [lsu(p.x-Math.sin(a)*side),lsu(p.z),lsu(p.y+Math.cos(a)*side)];}
-function lsTexture(){return it(2048,1536,(c,w,h)=>{
- c.save();c.scale(w/lsTrack.world.w,h/lsTrack.world.h);
- const rnd=Sr(1945),W=lsTrack.world.w,H=lsTrack.world.h, tiles=['#becfce','#c6d6d3','#b7ccca','#cedbd8','#b5cccb','#c2d3d0'];
- c.fillStyle='#9fb7b5';c.fillRect(0,0,W,H);
- // staggered matte ceramic squares with two-tone grout and tiny mineral flecks.
- for(let y=-10,i=0;y<H;y+=133,i++)for(let x=(i%2)*64-128;x<W;x+=128){c.fillStyle=tiles[Math.floor(rnd()*tiles.length)];c.fillRect(x+2,y+2,124,129);c.fillStyle='#edf4ea55';c.fillRect(x+3,y+3,122,2);c.fillStyle='#719c9d35';c.fillRect(x+3,y+128,122,2);}
- const route=()=>{c.beginPath();lsTrack.points.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.lineJoin='round';c.lineCap='round';};
- // the mat is the approved original lower-zone textile, not a fictional asphalt track.
- const rect=(x,y,W,H,r)=>{c.beginPath();c.roundRect(x,y,W,H,r);};
- rect(185,1485,2930,725,60);c.fillStyle='#427d7e';c.fill();c.strokeStyle='#417677';c.lineWidth=7;c.stroke();
- rect(205,1505,2890,685,49);c.fillStyle='#639b98';c.fill();c.strokeStyle='#82bcb2';c.lineWidth=4;c.stroke();
- for(let i=0;i<22000;i++){let x=rnd()*W,y=rnd()*H;if(y>1505&&y<2190&&x>205&&x<3095){c.fillStyle=['#427b7929','#c0ded02e','#528e8a33'][i%3];c.fillRect(x,y,2+rnd()*3,2+rnd()*7);}else{c.fillStyle=['#73979716','#ffffff23','#8fb0ae19'][i%3];c.fillRect(x,y,2+rnd()*5,1+rnd()*3);}}
- // a washed-in bright band makes intended route legible among the same ceramic/fabric.
- // no dashed road paint, arrows, or false drive surface.
- route();c.strokeStyle='#e7f3e827';c.lineWidth=lsTrack.laneHalf*2-12;c.stroke();
- route();c.lineWidth=lsTrack.laneHalf*2+10;c.strokeStyle='#456b6e20';c.stroke();
- route();c.lineWidth=lsTrack.laneHalf*2-4;c.strokeStyle='#d3e2d715';c.stroke();
- // finish checkerboard alone, exact phase zero.
- const p=lsTrack.point(0),a=lsTrack.tangent(0);c.save();c.translate(p.x,p.y);c.rotate(a);for(let i=0;i<12;i++)for(let j=0;j<2;j++){c.fillStyle=(i+j)%2?'#314652':'#ebf2ed';c.fillRect(-18+18*j,-lsTrack.laneHalf+i*lsTrack.laneHalf/6,18,lsTrack.laneHalf/6);}c.restore();c.restore();
-});}
-function lsLoft(z,m,r,rings,col,segments=32,exp=.60){
- const vv=rings.map(([y,rx,rz,x=0,d=0])=>Array.from({length:segments},(_,i)=>{const a=i/segments*Math.PI*2,C=Math.cos(a),S=Math.sin(a);return z.v3(m,[(x+rx*Math.sign(C)*Math.abs(C)**exp)*r,y*r,(d+rz*Math.sign(S)*Math.abs(S)**exp)*r]);}));
- for(let i=0;i<vv.length-1;i++)for(let j=0;j<segments;j++){const k=(j+1)%segments;z.quad(vv[i][k],vv[i][j],vv[i+1][j],vv[i+1][k],Array.isArray(col[0])?col[Math.min(i,col.length-1)]:col);}
- const last=rings.at(-1),first=rings[0],top=z.v3(m,[(last[3]||0)*r,last[0]*r,(last[4]||0)*r]),bottom=z.v3(m,[(first[3]||0)*r,first[0]*r,(first[4]||0)*r]);
- for(let j=0;j<segments;j++){const k=(j+1)%segments;z.tri(top,vv.at(-1)[k],vv.at(-1)[j],Array.isArray(col[0])?col.at(-1):col);z.tri(bottom,vv[0][j],vv[0][k],Array.isArray(col[0])?col[0]:col);}
-}
-function lsFacesRoad(o){let q=lsTrack.points.reduce((best,p)=>Math.hypot(p.x-o.x,p.y-o.y)<Math.hypot(best.x-o.x,best.y-o.y)?p:best,lsTrack.points[0]);return Math.atan2(q.x-o.x,q.y-o.y);}
-function lsModel(z,m,type,r,variant=0){
- const steel=lsC.chrome,dark=lsC.dark,white=lsC.white,blue=lsC.blue,pink=lsC.pink,purple=lsC.purple,teal=lsC.teal,grey=lsC.grey;
- const round=(x,y,d,w,h,l,c,v=.1)=>ggRound(z,m,x*r,y*r,d*r,w*r,h*r,l*r,c,v*r);
- const box=(x,y,d,w,h,l,c)=>ggBox(z,m,x*r,y*r,d*r,w*r,h*r,l*r,c);
- const rod=(a,b,rad,c,rr=rad,n=12)=>ggRod(z,m,a.map(v=>v*r),b.map(v=>v*r),rad*r,c,rr*r,n);
- const cyl=(x,y,d,rad,h,c,rr=rad,n=24)=>ggCyl(z,m,x*r,y*r,d*r,rad*r,h*r,c,rr*r,n);
- const sphere=(x,y,d,rx,ry,rz,c)=>z.da(Me(m,x*r,y*r,d*r),new At(1,16,10).scale(rx*r,ry*r,rz*r),c,{ao:.8,su:1.04});
- const tube=(p,r0,c)=>ggTube(z,m,p.map(v=>v.map(n=>n*r)),r0*r,c,Math.min(24,p.length*2));
- if(type==='washer'||type==='dryer'){
-  // Appliance front turned toward the nearest racing lane: recessed porthole,
-  // visible control console across the top lip; pressed case panels at both sides.
-  const hot=type==='dryer',a=hot?X('#ad7138'):X('#18556d'),glass=hot?X('#d99e49'):X('#3b9ab2'),caseC=X('#c2d5d9'),trim=X('#a9c5cc'),rubber=X('#2a4856');
-  lsLoft(z,m,r,[[0,.61,.53],[.04,.68,.59],[.10,.712,.625],[1.76,.712,.625],[1.83,.675,.595]],caseC,28,.32);
-  round(0,.045,0,1.42,.090,1.24,grey,.045);
-  round(0,1.80,0,1.44,.095,1.27,white,.05);
-  // Recessed top perimeter seam and contrasting control console set into lid, not a featureless block.
-  round(0,1.893,-.07,1.26,.025,1.03,X('#cedfe0'),.06);
-  round(0,1.918,.34,1.34,.075,.48,dark,.045);
-  round(0,1.985,.34,.58,.018,.30,X('#193946'),.025);
-  for(let i=0;i<6;i++)round(-.23+i*.091,2.006,.35,.052,.010,.11,i===5?X('#f2b34e'):X('#52d4c0'),.01);
-  for(const x of [-.49,.49]){cyl(x,1.979,.34,.121,.07,steel,.112,28);cyl(x,2.044,.34,.10,.018,X('#829da9'),.10,24);round(x,2.066,.36,.025,.014,.14,dark,.006);}
-  for(const x of [-.24,-.12,.12,.24])cyl(x,1.998,.49,.032,.02,X('#d2dee0'),.032,12);
-  for(let i=0;i<4;i++){round(-.38+i*.25,1.927,-.22,.13,.021,.34,X('#e3ebeb'),.012);round(-.38+i*.25,1.951,-.26,.075,.011,.10,trim,.005);}
-  // Deep drum face: stepped rubber seal and concentric stamped steel. Actual geometry along +Z.
-  round(0,.20,.612,1.34,1.42,.097,X('#d8e6e8'),.065);
-  rod([0,.92,.654],[0,.92,.677],.596,trim,.59,48);
-  rod([0,.92,.677],[0,.92,.728],.554,dark,.55,48);
-  rod([0,.92,.728],[0,.92,.775],.51,steel,.49,48);
-  rod([0,.92,.775],[0,.92,.787],.436,rubber,.436,48);
-  rod([0,.92,.787],[0,.92,.798],.352,a,.352,40);
-  sphere(0,.92,.805,.348,.348,.070,glass);
-  // Porthole highlight and inner drum holes, readable even when camera is oblique.
-  for(let i=0;i<12;i++){const a=i*Math.PI/6;rod([.395*Math.cos(a),.92+.395*Math.sin(a),.789],[.395*Math.cos(a),.92+.395*Math.sin(a),.803],.018,X('#9ab7bf'),.018,8);}
-  tube([[-.24,1.10,.855],[-.275,.98,.869],[-.262,.87,.86]],.024,X('#b1e0e5'));
-  round(.52,.76,.756,.105,.27,.12,white,.044);round(.51,.80,.820,.053,.18,.015,rubber,.012);
-  round(0,1.59,.66,1.33,.16,.095,dark,.035);
-  for(let i=0;i<4;i++)round(-.16+i*.106,.16,.66,.048,.045,.02,blue,.008);
-  for(const x of [-.55,.55])for(const d of [-.44,.44])round(x,0,d,.16,.05,.16,dark,.025);
-  // Pressed damping channels and ventilation perforations on both visible side walls.
-  for(const x of [-.716,.716]){for(const d of [-.40,.40])round(x,.35,d,.023,1.15,.06,trim,.011);
-    for(let i=0;i<6;i++)round(x,.37+i*.165,0,.025,.045,.65,hot?X('#668c99'):X('#adbec5'),.009);
-    if(hot)for(let i=0;i<5;i++)round(x,.38+i*.10,-.27,.030,.055,.23,dark,.006);}
-  for(let i=0;i<7;i++)round(0,.42+i*.14,-.63,.66,.035,.026,grey,.006);
-  rod([.42,.39,-.61],[.42,.39,-.70],.08,steel,.08,16);
- }else if(type==='detergent'||type==='softener'){
-  // Sculpted asymmetrical HDPE bottle; neck and handle are separately modeled,
-  // leaving a real hole through the right shoulder. No cuboid masquerading as plastic.
-  const isD=type==='detergent',body=isD?X('#317f8a'):X('#7853a8'),light=isD?X('#4ba8a5'):X('#9d78ca'),cap=isD?X('#eec16a'):X('#e9e9df'),shadow=isD?X('#276573'):X('#60448a');
-  const bodyRings=isD?[[0,.48,.33,-.03],[.04,.60,.43,-.03],[.16,.65,.47,-.02],[.47,.66,.48,-.02],[.82,.64,.47,-.04],[1.00,.59,.44,-.06],[1.11,.48,.37,-.13],[1.22,.32,.28,-.26],[1.28,.25,.24,-.28]]:[[0,.43,.33],[.045,.58,.46],[.18,.66,.49],[.42,.69,.50],[.76,.67,.48],[1.02,.58,.42],[1.15,.36,.31,-.13],[1.24,.25,.23,-.19]];
-  lsLoft(z,m,r,bodyRings,[shadow,body,body,body,body,light,light,body],40,.66);
-  const x=isD?-.28:-.19,y=isD?1.27:1.23;
-  cyl(x,y,0,.235,.14,shadow,.225,28);cyl(x,y+.10,0,.29,.26,cap,.28,32);cyl(x,y+.35,0,.275,.04,cap,.25,32);
-  for(let i=0;i<28;i++){let a=i*2*Math.PI/28;rod([x+.283*Math.cos(a),y+.13,.283*Math.sin(a)],[x+.281*Math.cos(a),y+.33,.281*Math.sin(a)],.015,isD?X('#c79d4d'):X('#acbdbb'),.013,6);}
-  for(let i=0;i<3;i++){const a=i*Math.PI*2/3;cyl(x+Math.cos(a)*.10,y+.395,Math.sin(a)*.10,.025,.009,shadow,.025,12);}
-  if(isD){
-   // Hollow molded carry grip with reinforced roots and actual daylight beneath it.
-   tube([[.32,.82,0],[.57,.96,0],[.73,1.14,0],[.74,1.35,0],[.60,1.47,0],[.36,1.45,0],[.04,1.27,0]],.112,body);
-   tube([[.47,.98,.014],[.67,1.17,.014],[.66,1.36,.014],[.50,1.41,.014],[.29,1.34,.014]],.061,light);
-   for(let i=0;i<5;i++)rod([.67,1.12+i*.045,-.064],[.76,1.12+i*.045,.064],.011,shadow,.011,7);
-  }else{
-   // Comfort grip: side indentation indicated by molded sweeping ridges, not painted lines.
-   tube([[.53,.32,-.18],[.59,.53,-.18],[.52,.79,-.18],[.36,1.05,-.18]],.044,light);
-   tube([[.53,.32,.18],[.59,.53,.18],[.52,.79,.18],[.36,1.05,.18]],.044,light);
-  }
-  // Wrap a raised label gently around the convex front and back faces. Distinct,
-  // high contrast original laundry motifs, avoid real commercial wordmarks.
-  for(const sd of [-1,1]){
-   const labelC=isD?X('#e8f1d8'):X('#e7c9ee'),band=isD?X('#27796d'):X('#8a61b2');
-   const m2=Me(m,0,.25*r,sd*.47*r,sd===1?0:Math.PI);
-   for(let i=0;i<15;i++){let a=(i-7)/7*.43,x=Math.sin(a)*.96;
-    ggRound(z,Me(m2,x*r,0,-.045*r*(x*x/.16)),0,0,0,.065*r,.62*r,.025*r,labelC,.012*r);
-    ggBox(z,Me(m2,x*r,.12*r,-.041*r*(x*x/.16)),0,0,0,.067*r,.09*r,.032*r,band);
-   }
-   for(let k=0;k<5;k++){const a=k*Math.PI*2/5;z.da(Me(m2,(.12+Math.cos(a)*.109)*r,(.38+Math.sin(a)*.109)*r,.026*r),new At(1,12,8).scale(.095*r,.082*r,.018*r),isD?X('#61ac9b'):white,{ao:.8});}
-   z.da(Me(m2,.12*r,.38*r,.044*r),new At(1,12,8).scale(.063*r,.063*r,.022*r),isD?X('#e3ac48'):X('#caa052'),{ao:.82});
-   for(let k=0;k<3;k++)ggRound(z,m2,-.08*r,(.06+k*.053)*r,.027*r,(.46-k*.07)*r,.022*r,.012*r,band,.005*r);
-  }
- }else if(type==='basket'||type==='basket-pink'){
-  // Woven open basket rather than a solid bin. Tapered rails with a slightly
-  // bowed silhouette; staggered over/under strap thickness and dark inner cavity.
-  const c=type==='basket'?X('#347eab'):X('#ba638c'),hi=type==='basket'?X('#67a9cc'):X('#e296b0'),sh=type==='basket'?X('#2a658a'):X('#a45177');
-  round(0,0,0,1.34,.083,1.12,sh,.08);
-  round(0,.07,0,1.28,.035,1.06,dark,.07);
-  for(const d of [-1,1]){for(let k=0;k<5;k++){const y=.10+k*.135,R=d*(.49+k*.022);round(0,y,R,1.30+k*.033,.042,.054,k%2?hi:c,.013);}
-    for(let k=0;k<11;k++){const x=-.61+k*.122;const pts=Array.from({length:6},(_,j)=>[x*(1+.015*j),.09+j*.127,d*(.492+j*.020+((j+k)%2?.017:-.015))]);tube(pts,.027,k%2?c:sh);}
-  }
-  for(const x of [-1,1]){for(let k=0;k<5;k++){const y=.10+k*.135,R=x*(.62+k*.020);round(R,y,0,.053,.042,1.08+k*.034,k%2?hi:c,.013);}
-    for(let k=0;k<9;k++){const d=-.51+k*.1275;const pts=Array.from({length:6},(_,j)=>[x*(.62+j*.023+((j+k)%2?.017:-.015)),.09+j*.127,d*(1+.01*j)]);tube(pts,.026,k%2?c:sh);}
-  }
-  for(const x of [-.67,.67])for(const d of [-.56,.56])tube([[x*.91,.06,d*.88],[x,.38,d],[x*1.07,.75,d*1.05]],.062,c);
-  for(const d of [-.59,.59])round(0,.75,d,1.49,.105,.095,hi,.04);
-  for(const x of [-.72,.72]){round(x,.75,0,.105,.105,1.26,hi,.035);tube([[x,.79,-.36],[x,.98,-.20],[x,1.0,.19],[x,.79,.36]],.052,dark);}
-  const cols=[X('#fff1ce'),X('#e393ac'),X('#76b99e'),X('#477da5'),X('#d1a85d'),X('#9a78b5')],edge=[X('#cfc4a5'),X('#b36b90'),X('#4e8d77'),X('#315e87'),X('#a88548'),X('#77599b')];
-  for(let j=0;j<6;j++){
-   const x=-.43+(j%3)*.43,d=-.29+Math.floor(j/3)*.57,idx=(j+variant)%6,col=cols[idx],seam=edge[idx],y=.22+(j%2)*.04;
-   const q=Me(m,x*r,y*r,d*r,(j%3-1)*.07);
-   if(j===0||j===4){
-    // Firm rolled towels with a visible concentric spiral on both ends.
-    ggRod(z,q,[-.17*r,.31*r,0],[.17*r,.31*r,0],.25*r,col,.25*r,24);
-    for(const side of [-1,1]){ggRod(z,q,[side*.17*r,.31*r,0],[side*.175*r,.31*r,0],.22*r,seam,.22*r,24);let sp=[];for(let i=0;i<=36;i++){const a=i/36*Math.PI*4,rr=.025+.18*i/36;sp.push([side*.18*r,(.31+rr*Math.cos(a))*r,rr*Math.sin(a)*r]);}ggTube(z,q,sp,.014*r,col,36);}
-    for(let i=0;i<4;i++)ggBox(z,q,(-.12+i*.08)*r,.545*r,0,.016*r,.012*r,.14*r,seam);
-   }else{
-    // Irregular folded textile slabs, separate turned-over edges, piping and sewn folds.
-    for(let k=0;k<3;k++){const yy=k*.16,xx=(k%2?-.018:.012),zz=(k%2?.025:-.015);
-      lsLoft(z,q,r,[[yy,.155,.238,xx,zz],[yy+.026,.205,.277,xx,zz],[yy+.095,.206,.28,xx,zz],[yy+.15,.178,.245,xx+.014,zz]],col,24,.42);
-      ggTube(z,q,[[-.17*r,(yy+.076)*r,.255*r],[-.05*r,(yy+.067)*r,.280*r],[.07*r,(yy+.082)*r,.278*r],[.17*r,(yy+.071)*r,.253*r]],.014*r,seam,14);
-    }
-    const top=.455;for(let k=0;k<4;k++){const d=(-.17+k*.105)*r;ggTube(z,q,[[-.14*r,(top+.014)*r,d],[-.03*r,(top+.028)*r,d+.015*r],[.10*r,(top+.013)*r,d-.012*r]],.009*r,seam,10);}
-    ggRound(z,q,0,.437*r,-.12*r,.28*r,.025*r,.046*r,seam,.008*r);
-   }
-  }
- }else if(type==='peg'){
-  // Individually sculpted wooden jaws, deep tooth relief and visible central spring.
-  const c=X('#c8955d'),hi=X('#e9bd7a'),grain=X('#a97746');
-  for(const d of [-.16,.16]){
-   const q=Me(m,0,0,d*r);lsLoft(z,q,r,[[.02,.76,.094,-.01],[.05,.84,.105,-.01],[.17,.82,.104,-.01],[.23,.73,.081,-.02]],c,24,.44);
-   round(-.62,.06,d,.48,.20,.215,hi,.07);round(.57,.05,d,.44,.155,.215,c,.06);
-   for(let i=0;i<4;i++)round(-.72+i*.11,.225,d,.032,.027,.13,grain,.008);
-   for(let k=0;k<4;k++){let zz=d-.067+k*.043;tube([[-.42,.236,zz],[-.14,.244,zz+.012],[.16,.235,zz-.007],[.43,.203,zz]],.009,hi);}
-   round(.56,.05,d*.76,.35,.095,.15,X('#a4794b'),.04);
-  }
-  let ps=[];for(let i=0;i<=72;i++){const a=i/72*8*Math.PI;ps.push([-.17+.34*i/72,.265+.14*Math.cos(a),.17*Math.sin(a)])}tube(ps,.025,steel);
-  rod([-.18,.10,-.31],[.05,.16,-.31],.024,steel);rod([-.18,.10,.31],[.05,.16,.31],.024,steel);rod([-.16,.24,0],[.18,.24,0],.062,dark,.062,12);
- }else if(type==='button'){
-  const c=variant%3===0?pink:variant%3===1?teal:purple;
-  cyl(0,0,0,.82,.16,c);cyl(0,.13,0,.91,.1,c);cyl(0,.22,0,.68,.035,c);
-  for(const x of [-.22,.22])for(const d of [-.22,.22])cyl(x,.248,d,.12,.017,dark,.12,12);
-  z.da(Me(m,0,.22*r,0),new Lt(.73*r,.026*r,5,24).rotateX(-Math.PI/2),white,{ao:.82});
- }else if(type==='measuring-cup'){
-  const c=X('#85c8d6');z.tornio(m,[[.65*r,0],[.72*r,.055*r],[.89*r,1.04*r],[.92*r,1.10*r],[.80*r,1.10*r],[.75*r,1.03*r],[.55*r,.09*r],[0,.09*r]],32,c,{ao:.78,su:1.05});
-  tube([[.69,.24,0],[1.02,.37,0],[1.08,.72,0],[.83,.90,0]],.08,c);
-  for(let i=0;i<4;i++)round(0,.24+i*.16,.79+(i*.02),.39-i*.045,.026,.037,white,.006);
- }else if(type==='pod'){
-  round(0,0,0,1.63,.31,1.20,X('#c2e0e0'),.18);
-  round(-.38,.18,0,.64,.30,.83,blue,.18);round(.36,.19,-.25,.62,.34,.48,X('#84c987'),.15);round(.36,.20,.25,.62,.28,.46,X('#d4a0ce'),.15);
- }else if(type==='dryer-ball'){
-  sphere(0,1,0,.95,.95,.95,X('#dfc29b'));
-  for(let j=0;j<4;j++){let pts=[];for(let i=0;i<=32;i++){const a=i/32*Math.PI*2,b=.46*Math.sin(a*2+j*.81);pts.push([.951*Math.cos(a)*Math.cos(b),1+.951*Math.sin(b),.951*Math.sin(a)*Math.cos(b)]);}tube(pts,.024,j%2?X('#c5a77e'):X('#f0d7b4'));}
-  for(let i=0;i<14;i++){let v=i/13,a=i*2.399,ny=1-2*v,rr=Math.sqrt(Math.max(0,1-ny*ny));sphere(.91*Math.cos(a)*rr,1+.91*ny,.91*Math.sin(a)*rr,.06,.05,.06,X('#ede0bb'));}
-
- }
-}
-function lsRoller(z,m){
- // Exact RC33 axial geometry: local x -88..-5 adhesive roll; +2..88 handle.
- // At yaw -pi/2 the handle is in the positive world-Y static collider span, because
- // the archived sprite's rotation in Three uses negative yaw.
- const c=lsC.chrome,cold=X('#dbefed'),paper=X('#e7e5d7'),handle=X('#398c98'),shadow=X('#315b65');
- // negative world-Y is the jumpable part, positive world-Y the body; deliberately orient local X world-Y.
- const rod=(a,b,r,col,r2=r,n=24)=>ggRod(z,m,a.map(lsu),b.map(lsu),lsu(r),col,lsu(r2),n);
- rod([-88,20,0],[-84,20,0],16,paper,20);rod([-84,20,0],[-5,20,0],20,paper,20);rod([-5,20,0],[2,20,0],20,cold,17);
- rod([-88,20,0],[-90,20,0],13,X('#c9b797'),13);rod([-90,20,0],[-91,20,0],8,shadow,8);rod([2,20,0],[23,11,0],6,c,6);rod([23,11,0],[29,11,0],6,handle,10);rod([29,11,0],[81,11,0],10,handle,10);rod([81,11,0],[88,11,0],10,shadow,6);
- for(let j=0;j<13;j++){const x=-83+j*6;let pts=[];for(let k=0;k<=18;k++){let a=2*Math.PI*k/18;pts.push([lsu(x),lsu(20+20.1*Math.cos(a)),lsu(20.1*Math.sin(a))]);}ggTube(z,m,pts,.012,X('#b7c8c0'),18);}
- for(let j=0;j<7;j++){ggBox(z,m,lsu(35+j*6),lsu(19),0,lsu(2),lsu(1.5),lsu(15),X('#223e4c'));}const helix=[];for(let i=0;i<=96;i++){const a=i/96*5*Math.PI*2;helix.push([lsu(-83+i/96*76),lsu(20+20.35*Math.cos(a)),lsu(20.35*Math.sin(a))]);}ggTube(z,m,helix,.013,X('#bfbca6'),96);rod([86,11,0],[89,11,0],7,c,5);
-}
-function lsTowel(h){
- const F=h.FO,half=lsBranch.halfWidth,N=96;
- // continuous terrycloth ribbon exactly spans original curved driving branch.
- for(let i=0;i<N;i++){const a=i/N,b=(i+1)/N;
-  for(let j=0;j<10;j++){let u=-half+half*j/5,v=-half+half*(j+1)/5,pp=[lsCoord(a,u),lsCoord(a,v),lsCoord(b,v),lsCoord(b,u)];
-   for(const p of pp)p[1]+=.019;
-   F.quad(...pp,j===0||j===9?X('#397f7d'):[X('#82b4af'),X('#88b9b1'),X('#8ebdb2'),X('#86b8b0')][(j+Math.floor(i/3))%4]);
-  }
-  for(const side of [-1,1]){const p=lsCoord(a,side*half),q=lsCoord(b,side*half);p[1]+=.02;q[1]+=.02;const p0=[p[0],Math.max(.006,p[1]-.08),p[2]],q0=[q[0],Math.max(.006,q[1]-.08),q[2]];F.quad(p0,q0,q,p,X('#5b9d95'));}
- }
- for(const side of [-1,1]){
-  const pts=Array.from({length:54},(_,i)=>{const p=lsCoord(i/53,side*(half-2));p[1]+=.030;return p;});ggTube(F,null,pts,.035,X('#d0e7d6'),54);
-  for(let i=0;i<=95;i++){let p=lsCoord(i/95,side*(half-4)),a=lsAngle(i/95);ggBox(F,K(p[0],p[1]+.028,p[2],-a),0,0,0,.030,.012,.08,X('#f0f3db'));}
- }
- // Small woven threads across the cloth surface; the pattern is a material, not painted road markings.
- for(let i=2;i<N;i+=2){const t=i/N;for(let j=0;j<8;j++){const d=-half+half*(j+.5)/4,p=lsCoord(t,d),a=lsAngle(t);ggBox(F,K(p[0],p[1]+.027,p[2],-a),0,0,0,.015,.008,.125,j%2?X('#b0cec1'):X('#9dc7bc'));}}
- // Folded towel supports: rolled textile nestled under plateau, never above the drive surface.
- for(const t of [.29,.50,.70]){const p=lsCoord(t),a=lsAngle(t),m=K(p[0],0,p[2],-a);
-  ggRound(F,m,0,.028,0,.68,.31,lsu(half*2-5),X('#6ba9a5'),.13);
-  ggRound(F,m,0,.14,0,.58,.22,lsu(half*2-8),X('#8dc6b9'),.11);
- }
- // physical fold-gate, exactly the station chosen by the integration owner.
- const gp=lsCoord(lsGateT,half+7),yaw=lsAngle(lsGateT),root=new Mt;root.position.set(...gp);root.rotation.y=-yaw;h.S.add(root);
- const support=new ze;ggRound(support,null,0,0,0,.15,.57,.18,lsC.teal,.035);ggRound(support,null,0,.50,0,.22,.12,.20,lsC.dark,.035);
- let post=new xe(support.geo(),h.mat.opaco);post.castShadow=true;root.add(post);
- const pivot=new Mt;pivot.position.y=.36;root.add(pivot);let bar=new ze,len=lsu(2*(half+7));
- // miniature spring clothespin bar: navy edge with beige body and bright tip.
- ggRound(bar,null,0,-.08,-len/2,.095,.15,len,lsC.wood,.022);
- ggRound(bar,null,0,.025,-len/2,.10,.032,len,X('#f6d2a4'),.012);
- ggRound(bar,null,0,-.08,-len+.12,.105,.17,.23,lsC.teal,.026);
- const gate=new xe(bar.geo(),h.mat.opaco);gate.castShadow=true;pivot.add(gate);h.lsGate=pivot;
- const gm=new we({color:'#4cbd91',emissive:'#286341',emissiveIntensity:.3});let sig=new xe(new At(.067,10,7),gm);sig.position.set(0,.60,0);root.add(sig);h.lsGateSignal=sig;
-}
-function lsIronBoard(z,m){
- // Archived S3.1 patterned board and ironing hardware, relocated to a clear
- // scenery pocket at (1280,1725). It is not a second driveable bridge.
- const c=X('#66a6ac'),rim=X('#e8b6a2'),steel=lsC.chrome;
- for(const side of [-1,1]){ggRod(z,m,[-2.65,.04,side*.54],[2.12,1.06,side*.54],.058,steel,.058,12);ggRod(z,m,[2.65,.04,side*.54],[-2.12,1.06,side*.54],.058,steel,.058,12);}
- for(const x of [-2.65,2.65])ggRod(z,m,[x,.04,-.73],[x,.04,.73],.073,lsC.dark,.073,14);
- ggRound(z,m,0,1.06,0,6.12,.13,1.52,rim,.30);ggRound(z,m,0,1.18,0,5.86,.13,1.39,c,.28);
- for(let i=0;i<14;i++){const x=-2.55+i*.37;for(const d of [-.37,.37]){ggRound(z,m,x,1.312,d,.11,.009,.038,X('#e5e9bb'),.008);ggRound(z,m,x,1.312,d,.039,.009,.11,X('#d4e5cb'),.008);}}
- ggRound(z,m,-2.8,1.2,0,.46,.045,1.32,X('#d87970'),.04);ggRound(z,m,2.8,1.2,0,.46,.045,1.32,X('#d87970'),.04);
- // Steam iron on board: pointed soleplate, blue body, raised navy handle.
- const q=Me(m,1.65,1.32,0);const outline=[[-.82,0,0],[-.39,0,-.30],[.49,0,-.34],[.62,0,-.25],[.62,0,.25],[.49,0,.34],[-.39,0,.30]],top=outline.map(p=>[p[0]*.91,.12,p[2]*.94]);for(let i=0;i<outline.length;i++){const j=(i+1)%outline.length;z.quad(z.v3(q,outline[j]),z.v3(q,outline[i]),z.v3(q,top[i]),z.v3(q,top[j]),steel);z.tri(z.v3(q,[0,.12,0]),z.v3(q,top[j]),z.v3(q,top[i]),lsC.white);}
- ggRound(z,q,.03,.13,0,1.0,.29,.56,X('#40a9bd'),.17);
- ggRound(z,q,.03,.36,0,.78,.13,.48,lsC.white,.09);ggTube(z,q,[[-.34,.40,0],[-.26,.78,0],[.20,.85,0],[.40,.43,0]],.092,lsC.dark,18);
- ggRound(z,q,-.29,.49,0,.16,.06,.12,X('#d27869'),.02);ggTube(z,q,[[.53,.28,0],[.9,.26,.12],[1.1,.11,.31],[1.15,.02,.65]],.026,lsC.dark,12);
-}
-function lsBuild(h){
- const F=h.FO,ww=lsu(lsTrack.world.w),hh=lsu(lsTrack.world.h),tex=lsTexture();let base=h.metti(new tt(ww,hh).rotateX(-Math.PI/2),new we({map:tex,color:'#e6e9e3',roughness:.92}),{ombra:false});base.position.set(ww/2,0,hh/2);
- // very low rounded textile edging, below collider and matching archival route.
- // RC33 has no new fixed-collision row in this season, so do not paint raised fake walls.
- const curbs=window.TTRExtraPilot?.curbs?.('laundry-slide');
- if(curbs?.length){for(const [i,p] of curbs.entries()){const m=K(lsu(p.x),0,lsu(p.y),-p.a),l=lsu(p.length),w=lsu(p.r)*2;
-   // Fixed miniature laundry clips. Exactly the supplied collision envelope,
-   // palette matches terrycloth and wood; two jaws and a visible steel spring bridge.
-   const body=i%3===0?X('#bd9a69'):X('#8aa99d'),hi=i%3===0?X('#e1c28e'):X('#afd0be');
-   for(const side of [-1,1]){const d=side*w*.24;lsLoft(F,m,1,[[0,l*.435,w*.185,0,d],[.035,l*.477,w*.225,0,d],[.112,l*.477,w*.225,0,d],[.132,l*.435,w*.19,0,d]],body,8,.35);ggBox(F,m,-l*.19,.130,d,l*.37,.022,w*.34,hi);}
-   ggBox(F,m,l*.02,.133,0,l*.15,.028,w*.90,X('#a8b8b9'));
-   ggBox(F,m,-l*.06,.155,0,l*.032,.012,w*.90,X('#e0e5df'));
- }}
- else for(let side of [-1,1])for(let i=0;i<lsP.length;i+=5){const p=lsTrack.offset(i/lsP.length,side*lsTrack.laneHalf),b=lsBranch.near(p);if(b.distance<lsBranch.halfWidth+30||lsTrack.props.some(o=>Math.hypot(p.x-o.x,p.y-o.y)<o.r+18))continue;let m=K(lsu(p.x),.007,lsu(p.y),-p.a);ggRound(F,m,0,0,0,lsu(46),.026,.082,side>0?X('#9dafaa'):X('#b9c9c2'),.020);}
- // preserve every static prop centre, orientation and radial visual footprint; invisible body colliders are not drawn a second time.
- h.lsMoving=new Map();for(const [i,o] of lsTrack.props.entries()){
-  if(o.colliderOnly)continue;const kind=o.kind.slice(8),r=lsu(o.r);
-  if(o.roller){lsRoller(F,K(lsu(o.x),0,lsu(o.y),-Math.PI/2));continue;}
-  if(o.movable){let z=new ze;lsModel(z,null,kind,r,i);let mesh=h.metti(z.geo(),h.mat.opaco);mesh.position.set(lsu(o.x),.02,lsu(o.y));mesh.rotation.y=-(o.a||0);h.lsMoving.set(o.id,{mesh,kind});}
-  else lsModel(F,K(lsu(o.x),0,lsu(o.y),['washer','dryer','detergent','softener'].includes(kind)?lsFacesRoad(o):-(o.a||0)),kind,r,i);
- }
- lsTowel(h);lsIronBoard(F,K(lsu(1280),0,lsu(1725),0));
- // Perimeter wall, simple white skirting, low warm shelf outside the route. No intrusive objects.
- for(let x=0;x<=ww;x+=1.75){ggRound(F,K(x,0,-.33),0,0,0,1.73,1.16,.20,X('#edf1e9'),.045);ggBox(F,K(x,0,-.21),0,0,0,1.74,.17,.15,lsC.grey);ggBox(F,K(x,1.13,-.30),0,0,0,1.74,.07,.27,lsC.white);}
- for(let z=0;z<=hh;z+=1.75){ggRound(F,K(-.34,0,z),0,0,0,.20,.48,1.73,X('#d5e0dc'),.045);ggRound(F,K(ww+.34,0,z),0,0,0,.20,.48,1.73,X('#d5e0dc'),.045);}
- // Event meshes and reusable surfaces. No allocation of geometry during races.
- let ball=new ze;lsModel(ball,K(0,-lsu(24),0),'dryer-ball',lsu(24));h.lsBall=h.metti(ball.geo(),h.mat.opaco);h.lsBall.visible=false;
- h.lsSpills=[];for(let i=0;i<8;i++){const spill=new xe(new _t(1,48).rotateX(-Math.PI/2),new we({color:'#4aaba8',roughness:.17,metalness:.1,transparent:true,opacity:.65}));spill.visible=false;h.S.add(spill);h.lsSpills.push(spill);}
- h.lsWarning=new xe(new Lt(.7,.025,6,40).rotateX(-Math.PI/2),new je({color:'#ffce77',transparent:true,opacity:.68}));h.lsWarning.visible=false;h.S.add(h.lsWarning);
- h.lsDrops=[];const dm=new we({color:'#b8e4de',roughness:.25,transparent:true,opacity:.86});for(let i=0;i<18;i++){let d=new xe(new At(.052,8,6),dm);d.visible=false;h.lsDrops.push(d);h.S.add(d);}
-}
-const lsScene={
- sfondo:'#a4b9b8',strada:'#bbceca',nebbia:{colore:'#c1d3d3',gara:[40,113],pano:[112,220]},
- cielo:['#f3f5ef','#9ebdbd'],riflessi:{fondo:'#b3d2d3',luci:[[-8,10,-3,8,.35,6,'#efffff',5],[9,8,3,7,.35,7,'#fff2dc',3],[0,-3,0,20,.4,20,'#a5bac5',1.4]]},
- immagine:{soglia:[1.18,2.4],bagliore:[.10,.14],esposizione:.80,vignetta:.20,colore:1.13},
- ombre:{lato:22,su:22,giu:22,lontano:140,pano:2.6},freccia:'#9edac9',
- luci:[{cielo:.72,sole:2.65,colore:'#fff1db',da:[-24,35,-22],ambiente:.32,sera:0}],
- pano:{largo:{centro:[lsTrack.world.w/90,lsTrack.world.h/90],raggio:60,quota:62,angolo:.02,oscilla:0,guarda:[lsTrack.world.w/90,0,lsTrack.world.h/90],campo:43}},
- costruisci:lsBuild,tracce:{opaco:.21,colore:n=>n.deriva>.18&&n.speed>95?'#758c8d':null},
- prepara(n){n.W.contorno.uniforms.s.value=.00175;n.W.contornoForte.uniforms.s.value=.00175;},
- anima(h,p,dt,t){
-  const k=p.lsGate??1;h.lsGate.rotation.x=-Math.PI*.52*k;h.lsGateSignal.material.color.set(k>=.999?'#4cbd91':k>0?'#e7c05d':'#d67665');
-  for(const [id,rec] of h.lsMoving){const o=p.lsProps?.get(id);rec.mesh.visible=!o||!o.laundrySpill;if(o){rec.mesh.position.set(lsu(o.x),.018,lsu(o.y));rec.mesh.rotation.y=-(o.a||0);}}
-  h.lsBall.visible=false;h.lsWarning.visible=false;for(const m of h.lsSpills)m.visible=false;for(const d of h.lsDrops)d.visible=false;
-  const props=p.lsProps;let j=0;if(props)for(const o of props.values()){
-   if(o.laundrySpill&&!o.warning&&o.level>0&&j<h.lsSpills.length){const m=h.lsSpills[j++];m.visible=true;m.position.set(lsu(o.x),.038,lsu(o.y));m.rotation.y=-(o.a||0);m.scale.set(lsu((o.rx||38)*o.level),1,lsu((o.ry||27)*o.level));}
-   if(o.laundryCloth&&!o.warning&&o.seasonEvent){h.lsBall.visible=true;h.lsBall.position.set(lsu(o.x),lsu(Math.max(0,o.z||0)+24),lsu(o.y));h.lsBall.rotation.set(o.spin||0,-(o.a||0),0);}
-  }
-  const o=p.lsActive;
-  if(o?.warning){h.lsWarning.visible=true;h.lsWarning.position.set(lsu(o.x),.039,lsu(o.y));h.lsWarning.material.opacity=.35+.33*Math.sin(t*11)**2;}
-  if(o?.laundrySpill&&!o.warning&&o.level>.025&&Number.isFinite(o.sourceX)&&Number.isFinite(o.sourceY)){
-   let sx=lsu(o.sourceX),sy=lsu(o.sourceY),tx=lsu(o.x),ty=lsu(o.y);h.lsDrops.forEach((d,i)=>{const u=(t*1.35+i/18)%1;d.visible=true;d.position.set(sx+(tx-sx)*u+Math.sin(i*2.399)*.10*(1-u),.045+.70*(1-u)+.28*Math.sin(Math.PI*u),sy+(ty-sy)*u);d.scale.setScalar(.68+.30*Math.sin(Math.PI*u));});
-  }
- }
-};
 // R22: use the actual take-off height once. The existing authoritative jump
 // clock remains the sole timer; the pitch is the tangent of this visual arc.
 function ttrR22LaunchPose(launch,lift,u,duration,speed){
@@ -9081,33 +8785,6 @@ function ttrR22LaunchPose(launch,lift,u,duration,speed){
  const slope=(-launch+4*lift*(1-2*u))/Math.max(.01,duration);
  return {height,pitch:Ce(Math.atan2(slope*Math.sign(speed||1),Math.max(1,Math.abs(speed)/45)),-.36,.40)};
 }
-const lsRollerProp=lsTrack.props.find(o=>o.roller);
-// The adhesive cylinder is 40 world-pixels tall (20 radius); its handle is
-// deliberately excluded. A short approach envelope represents tyre climb.
-function lsRollerHeight(x,y){
- if(!lsRollerProp)return 0;
- const d=Math.abs(x-lsRollerProp.x),lat=y-lsRollerProp.y;
- if(lat<=-88||lat>=2||d>=44)return 0;
- const axial=me((lat+88)/5)*me((2-lat)/5);
- const cylinder=d<=20?20+Math.sqrt(400-d*d):0;
- return lsu(Math.max(cylinder,40*me(1-(d/44)**1.5))*axial);
-}
-let lsWedgeFraction=0;
-function lsWedgeHeight(x,y){const q=lsBranch.near({x,y}),u0=.2725,u1=.7275,m=54/lsBranch.length,e0=u0-m,e1=u1+m,half=lsBranch.halfWidth,t=q.t;if(t<e0||t>e1)return 0;let factor=(t<=u0||t>=u1)&&hgFiles['laundry-slide']==='laundry-slide-night-r17b.glb'?1:lsWedgeFraction,near=half,far=half;if(t<=u0){const f=Math.max(0,Math.min(1,(t-e0)/m));far=half*(.85+.15*f);near=Math.max(.675,Math.min(half,(q.x-430-114)/Math.sin(q.a)));}else if(t>=u1){const f=Math.max(0,Math.min(1,(e1-t)/m));far=half*(.85+.15*f);near=Math.max(.675,Math.min(half,(2050-q.y-114)/Math.cos(q.a)));}else{if(factor<.99999)return 0;factor=1;const f=(t-u0)/(u1-u0),extra=f<.12?8*Math.sin(Math.PI/2*f/.12):f<.61?8:8*Math.cos(Math.PI/2*(f-.61)/.39);near=far=half+extra;}const signed=-(x-q.x)*Math.sin(q.a)+(y-q.y)*Math.cos(q.a);if(signed>near||signed<-far)return 0;return lsu(lsBranch.at(t).z||0)*factor;}
-const lsState={
- nuova(n,r){n.lsGate=1;n.lsProps=new Map();n.lsActive=null;},
- quadro(n,r){const gate=r.extraPilot?.gates?.[0];n.lsGate=!gate||gate.state==='open'?1:gate.state==='opening'?me((r.time-gate.openingAt)/(gate.duration||1.5)):0;lsWedgeFraction=n.lsGate;const props=n.lsProps??=new Map;props.clear();for(const o of r.deskProps||[])props.set(o.id,o);n.lsActive=r.seasonEvents?.active||null;},
- quota(n,c,v,{vola,u,tot}){const height=Math.max(lsWedgeHeight(v.x,v.y),lsRollerHeight(v.x,v.y));
-  n.appoggiata=height>0&&!vola;n.inAlto=height>0||vola;
-  // .38 s is the existing roller crossing timer, not a new physics limit.
-  if(vola&&Math.abs(tot-.38)<.005){const arc=ttrR22LaunchPose(40/45,.62,u,tot,c.speed);n.pend=arc.pitch;return Math.max(height,arc.height);}
-  return height+(vola?.55*Math.sin(u*Math.PI):0);
- },
- suolo(x,z,n){return Math.max(lsWedgeHeight(x*45,z*45),lsRollerHeight(x*45,z*45));},
- olio(o){return o.deskDeck?{y:lsu(lsBranch.at(lsBranch.near(o).t).z||0)+.03}:null;}
-};
-const lsPilotScene={T:lsT,terreno:()=>0,scena:lsScene,stato:lsState,telecamera:{gradi:TTR_NATIVE_RACE_ELEVATION,distanza:23,campo:28.300286203955547},prova:{da:{...lsTrack.point(0),a:lsTrack.tangent(0)},stato:{lsGate:1,lsProps:new Map(),lsActive:null}}};
-
 /* TERRAZZA VELOCE R2 — native geometry, original Season track and event coordinates.
    Local visual pilot only. Never mutates track, collider, race or shortcut rules.
    Matrices/geometry helpers supplied by native renderer. World-to-scene scale = 45. */
@@ -9795,8 +9472,8 @@ const lfPilotScene={T:lfT,terreno:()=>0,scena:lfScene,stato:lfState,telecamera:{
  * hgPrepare(track) before AM(track). No physics, routes, cars or server mutations.
  * Only explicitly staged, validated manifests are enabled (Terrazza in R1).
  */
-const hgFiles=Object.fromEntries(['garage-grid','giardino-mini-gp','laundry-slide','terrazza-veloce'].map(id=>[id,id+'-r5.glb']).concat([['lab-finale','lab-finale-r4.glb']]));
-hgFiles['terrazza-veloce']='terrazza-veloce-r6.glb';hgFiles['laundry-slide']='laundry-slide-night-r17b.glb';
+const hgFiles=Object.fromEntries(['garage-grid','giardino-mini-gp','terrazza-veloce'].map(id=>[id,id+'-r5.glb']).concat([['lab-finale','lab-finale-r4.glb']]));
+hgFiles['terrazza-veloce']='terrazza-veloce-r6.glb';
 hgFiles['garage-grid']='garage-grid-night-r6-curb-r10.glb';hgFiles['giardino-mini-gp']='giardino-mini-gp-night-r7.glb';hgFiles['terrazza-veloce']='terrazza-veloce-night-r10.glb';hgFiles['lab-finale']='lab-finale-night-r5-curb-r10.glb';
 const hgStats={};let hgAsset=null;
 function hgReleaseAsset(){if(hgAsset){for(const x of hgAsset.textures||[])try{x?.close?.()}catch{}hgAsset=null;}}
@@ -9867,15 +9544,14 @@ function hgHybridRegister(track,a){
 function hgAssertUniqueSemanticNodes(a){
  // Export must be clean: the loader must never mask duplicate original geometry.
  const byName=new Map();
- for(const [id,w] of a.matrices.world){const n=a.doc.nodes[id];if(n.mesh===undefined||n.extras?.runtime_visible===false)continue;const name=(n.name||'').replace(/\.\d{3}$/,'');if(!name)continue;const geom=a.doc.meshes[n.mesh].primitives.map(p=>{const x=a.doc.accessors[p.attributes.POSITION];return [x.count,...(x.min||[]),...(x.max||[])].map(v=>Number(v).toFixed(5)).join(',');}).join(';');const key=name+'|'+w.elements.map(v=>v.toFixed(5)).join(',')+(['terrazza-veloce','laundry-slide'].includes(a.track)?'':'|'+geom);hgAssert(!byName.has(key),'duplicate semantic geometry: '+name);byName.set(key,id);}
+ for(const [id,w] of a.matrices.world){const n=a.doc.nodes[id];if(n.mesh===undefined||n.extras?.runtime_visible===false)continue;const name=(n.name||'').replace(/\.\d{3}$/,'');if(!name)continue;const geom=a.doc.meshes[n.mesh].primitives.map(p=>{const x=a.doc.accessors[p.attributes.POSITION];return [x.count,...(x.min||[]),...(x.max||[])].map(v=>Number(v).toFixed(5)).join(',');}).join(';');const key=name+'|'+w.elements.map(v=>v.toFixed(5)).join(',')+(a.track==='terrazza-veloce'?'':'|'+geom);hgAssert(!byName.has(key),'duplicate semantic geometry: '+name);byName.set(key,id);}
  return new Set();
 }
 const R24_CURB_THEMES=Object.freeze({
- 'laundry-slide':{name:'Mollette di legno',pattern:[1,0,0,1,0]},
  'terrazza-veloce':{name:'Frammenti di cotto',pattern:[0,1,0,1,0]},
  'lab-finale':{name:'Tamponi da banco',pattern:[1,0,0,1]}
 });
-function hgCurbSourcePattern(track){return track==='laundry-slide'?/^CURB \|/i:track==='lab-finale'?/^Fixed rack anti-slip curb batch/i:/immovable fired-clay curb modules/i;}
+function hgCurbSourcePattern(track){return track==='lab-finale'?/^Fixed rack anti-slip curb batch/i:/immovable fired-clay curb modules/i;}
 function hgValidateExtraCurbs(track,a,sgn){
  const curbs=window.TTRExtraPilot.curbs(track),pattern=hgCurbSourcePattern(track);
  const rows=curbs.map(({x,y})=>({x:x/45,z:sgn*y/45,count:0,far:0,x0:Infinity,x1:-Infinity,y0:Infinity,z0:Infinity,z1:-Infinity})),grid=new Map(),cell=.6;
@@ -9957,7 +9633,7 @@ function hgActivationFraction(h,p,act){
  const ids=track==='giardino-mini-gp'?window.TTRGardenPilot.gates:track==='garage-grid'?[{id:'garage-lift'}]:window.TTRExtraPilot.gates(track);
  const i=Number.isInteger(act.index)?act.index:ids.findIndex(g=>g.id===act.id);
  if(i<0||i>=ids.length)throw Error('environment activation branch missing: '+track+' '+act.id);
- const states=track==='giardino-mini-gp'?p.gdGate:track==='garage-grid'?[p.ggGate]:track==='laundry-slide'?[p.lsGate]:track==='lab-finale'?p.lfGate:[p.tvGate];
+ const states=track==='giardino-mini-gp'?p.gdGate:track==='garage-grid'?[p.ggGate]:track==='lab-finale'?p.lfGate:[p.tvGate];
  const k=states?.[i];return {i,k:Math.max(0,Math.min(1,Number.isFinite(k)?k:0))};
 }
 function hgEnvironmentAnim(h,p){
@@ -10006,7 +9682,7 @@ function hgGateKind(a,n,i){if(hgActivation(n))return false;const e=n.extras||{},
 // canonical anchors are still covered by physical-looking solid shapes; the
 // original GLB is validated unchanged first and supplies every exact base Y.
 function hgR24CurbArt(track,a){
- const theme=R24_CURB_THEMES[track];if(!theme||track==='laundry-slide')return null;
+ const theme=R24_CURB_THEMES[track];if(!theme)return null;
  const curbs=window.TTRExtraPilot.curbs(track),bases=a.r24CurbBases;
  hgAssert(bases?.length===curbs.length,'R24 missing original curb bases');
  const Fkeep=new ze,Fgap=new ze,rows=[],seq=new Map(),gaps=new Set(window.TTRExtraPilot.spacingRemoved(track));let F=Fkeep,raisedCount=0;
@@ -10046,29 +9722,6 @@ function hgR24CurbArt(track,a){
  }
  return {F:Fkeep,Fgap,rows,raisedCount,gaps:gaps.size,triangles:(Fkeep.p.length+Fgap.p.length)/9,theme:theme.name};
 }
-// Laundry's authored source clips already have better open jaws and real
-// springs than the generic low-poly replacement. Preserve their exact source
-// vertices/materials, separating only the triangles of R24 gap anchors.
-function hgR24LaundryOriginal(a,axis,matCache,texCache){
- if(a.track!=='laundry-slide')return null;
- const curbs=window.TTRExtraPilot.curbs(a.track),gaps=new Set(window.TTRExtraPilot.spacingRemoved(a.track)),cell=.65,grid=new Map(),keep=new Map(),optional=new Map(),counts=new Array(curbs.length).fill(0),v=new C();
- for(const [i,o] of curbs.entries()){const x=o.x/45,z=o.y/45,key=Math.floor(x/cell)+','+Math.floor(z/cell);if(!grid.has(key))grid.set(key,[]);grid.get(key).push({i,x,z});}
- const nearest=(x,z)=>{let ix=-1,best=Infinity,cx=Math.floor(x/cell),cz=Math.floor(z/cell);for(let i=cx-1;i<=cx+1;i++)for(let j=cz-1;j<=cz+1;j++)for(const p of grid.get(i+','+j)||[]){const d=(x-p.x)**2+(z-p.z)**2;if(d<best){best=d;ix=p.i;}}hgAssert(ix>=0&&best<=.45**2,'Laundry peg triangle outside anchor');return ix;};
- const compact=(q,indices)=>{const map=new Map(),P=[],N=[],U=q.U?[]:null,I=[];for(const old of indices){let ix=map.get(old);if(ix===undefined){ix=P.length/3;map.set(old,ix);P.push(q.P[old*3],q.P[old*3+1],q.P[old*3+2]);N.push(q.N[old*3],q.N[old*3+1],q.N[old*3+2]);if(U)U.push(q.U[old*2],q.U[old*2+1]);}I.push(ix);}return {P,N,U,I};};
- let sourceNodes=0,triangles=0,keptTriangles=0,gapTriangles=0;
- for(const [i,w] of a.matrices.world){const node=a.doc.nodes[i];if(node.mesh===undefined||!hgCurbSourcePattern(a.track).test(node.name||''))continue;sourceNodes++;
-  const transform=new Pe().multiplyMatrices(axis,w);
-  for(const p of a.doc.meshes[node.mesh].primitives){const q=hgPrimitive(a,p),keepIndices=[],gapIndices=[],xyz=[];
-   for(let j=0;j<q.P.length;j+=3){v.fromArray(q.P,j).applyMatrix4(transform);xyz.push(v.x,v.z);}
-   const owners=Array.from({length:xyz.length/2},(_,j)=>nearest(xyz[j*2],xyz[j*2+1]));
-   for(let j=0;j<q.I.length;j+=3){const i0=q.I[j],i1=q.I[j+1],i2=q.I[j+2],x=(xyz[2*i0]+xyz[2*i1]+xyz[2*i2])/3,z=(xyz[2*i0+1]+xyz[2*i1+1]+xyz[2*i2+1])/3,ix=owners[i0]===owners[i1]&&owners[i1]===owners[i2]?owners[i0]:nearest(x,z),gapped=gaps.has(ix);hgAssert(gaps.has(owners[i0])===gapped&&gaps.has(owners[i1])===gapped&&gaps.has(owners[i2])===gapped,'Laundry gap would cut a source peg');counts[ix]++;triangles++;if(gapped){gapIndices.push(i0,i1,i2);gapTriangles++;}else{keepIndices.push(i0,i1,i2);keptTriangles++;}}
-   const key=p.material??-1,material=hgMaterial(a,key,matCache,texCache);
-   for(const [dest,indices] of [[keep,keepIndices],[optional,gapIndices]])if(indices.length){if(!dest.has(key))dest.set(key,{material,b:hgBatch()});hgAppend(dest.get(key).b,compact(q,indices),transform);}
-  }
- }
- hgAssert(sourceNodes>0&&counts.every(n=>n>0)&&keptTriangles+gapTriangles===triangles,'Laundry original peg split invariant');
- return {keep,optional,counts,sourceNodes,triangles,keptTriangles,gapTriangles,gaps:gaps.size,anchors:curbs.length};
-}
 function hgBuild(h,track){
  const a=hgAsset;hgAssert(a?.track===track,'not prepared');const matCache=new Map(),texCache=new Map(),batches=new Map(),S=h.S,items=new Map(),moves=new Map(),replacements=new Map(),eventTemplates=new Map(),gates=[],activations=[],axis=new Pe().makeScale(1,1,a.reg.sign),root=new Mt;root.name='Higgsfield validated GLB';root.scale.z=a.reg.sign;S.add(root);
  const dynamicIndex=new Set(),props=a.reg.props;
@@ -10080,7 +9733,7 @@ function hgBuild(h,track){
  // Any mesh whose source ID shares an editable parent must follow that object.
  for(const [id,w] of a.matrices.world){const n=a.doc.nodes[id],ex=n.extras||{};if(ex.parent_race_prop_id&&[...dynamicIndex].some(i=>hgId(a.doc.nodes[i],props)===ex.parent_race_prop_id))dynamicIndex.add(id);}
  let totalTriangles=0,drawNodes=0,hidden=0,hybridExcluded=0;
- const laundryArt=hgR24LaundryOriginal(a,axis,matCache,texCache),curbArt=laundryArt?null:hgR24CurbArt(track,a),curbPattern=curbArt||laundryArt?hgCurbSourcePattern(track):null;let curbSources=0;
+ const curbArt=hgR24CurbArt(track,a),curbPattern=curbArt?hgCurbSourcePattern(track):null;let curbSources=0;
  for(const [i,world] of a.matrices.world){if(a.drops?.has(i))continue;const n=a.doc.nodes[i],ex=n.extras||{};if(n.mesh===undefined||n.camera!==undefined||n.extensions?.KHR_lights_punctual)continue;
   if(curbPattern?.test(n.name||'')){curbSources++;continue;}
   if(a.reg.hybrid&&!hgActivation(n)&&(/^DYNAMIC_|^MOVABLE_|^EVENT_/.test(n.name||'')&&(track==='garage-grid'||!/^EVENT_green_garden_hose/.test(n.name||''))||track==='garage-grid'&&(/^PROP_cone_/.test(n.name||'')||/^SHORTCUT_steel_jack_ramp/.test(n.name||'')))){hybridExcluded++;continue;}
@@ -10112,7 +9765,6 @@ function hgBuild(h,track){
   }
  }
  for(const {material,b} of batches.values()){h.metti(hgGeom(b),material,{ombra:!material.transparent,riceve:true});drawNodes++;}
- if(laundryArt){hgAssert(curbSources===laundryArt.sourceNodes,'Laundry source clip nodes duplicated');const build=(groups,name)=>{const g=new Mt;g.name=name;for(const {material,b} of groups.values()){const mesh=new xe(hgGeom(b),material);mesh.castShadow=!material.transparent;mesh.receiveShadow=true;g.add(mesh);drawNodes++;}S.add(g);return g;};build(laundryArt.keep,'R24 retained original laundry clips');h.r24CurbGapMesh=build(laundryArt.optional,'R24 optional straight kerbs');totalTriangles+=laundryArt.triangles;hgAssert(totalTriangles<=900000,'Laundry original clip triangle budget');hgStats[track].r24Curbs={theme:'Mollette originali con molla',anchors:laundryArt.anchors,spacingGaps:laundryArt.gaps,sourceNodes:curbSources,triangles:laundryArt.triangles,drawnWithSpacing:laundryArt.keptTriangles,optionalTriangles:laundryArt.gapTriangles,originalGeometry:true};}
  if(curbArt){hgAssert(curbSources>0,'R24 fixed source curbs not replaced');const mat=h.mat?.opaco||new we({vertexColors:true,roughness:.65}),mesh=h.metti(curbArt.F.geo(),mat,{ombra:true,riceve:true});if(mesh)mesh.name='R24 fixed low theme curbs';drawNodes++;if(curbArt.Fgap.p.length){const gapMesh=h.metti(curbArt.Fgap.geo(),mat,{ombra:true,riceve:true});if(gapMesh){gapMesh.name='R24 optional straight kerbs';h.r24CurbGapMesh=gapMesh;}drawNodes++;}totalTriangles+=curbArt.triangles;hgAssert(totalTriangles<=900000,'R24 curb triangle budget');hgStats[track].r24Curbs={theme:curbArt.theme,anchors:curbArt.rows.length,raised:curbArt.raisedCount,low:curbArt.rows.length-curbArt.raisedCount,spacingGaps:curbArt.gaps,sourceNodes:curbSources,triangles:curbArt.triangles};}
  if(!a.reg.hybrid)hgAssert(moves.size>0&&activations.length>0&&gates.length===0&&eventTemplates.size>=2,'missing dynamic anchor bindings');
  {const activeBranches=track==='giardino-mini-gp'?window.TTRGardenPilot.gates:track==='garage-grid'?[{id:'garage-lift'}]:window.TTRExtraPilot.gates(track);
@@ -10142,22 +9794,22 @@ function hgTerrazzaAnim(h,p,dt,t){
 }
 function hgFrameSync(h,p,dt,t){
  const v=h.hg;if(!v)return;const {moves,replacements,eventTemplates,gates,sign,props,warn,track}=v;
- const uf=track==='laundry-slide'?[p.lsGate??1]:(p.lfGate||[1,1]);
+ const uf=p.lfGate||[1,1];
  const gateOrder=gates.slice().sort((a,b)=>a.group.name.localeCompare(b.group.name));
  for(let i=0;i<gateOrder.length;i++){const q=gateOrder[i],g=q.group,k=uf[i]??uf[0]??1;g.quaternion.copy(q.closed);g.rotateX(q.angle*k);}
- const list=track==='laundry-slide'?(p.lsProps||new Map()):(p.lfMoving||[]);
+ const list=p.lfMoving||[];
  const dyn=list instanceof Map?list:new Map(Array.isArray(list)?list.map(q=>[q.id,q]):Object.entries(list));
  for(const [id,arr] of moves){const q=dyn.get(id)||props.get(id);if(!q)continue;
   for(const r of arr)hgMoveGroup(r.group,q,sign,r.originY);
  }
  for(const list of eventTemplates.values())for(const g of list)g.visible=false;
  warn.visible=false;
- const events=[track==='laundry-slide'?p.lsActive:p.lfEvent].filter(Boolean);
+ const events=[p.lfEvent].filter(Boolean);
  const seen={};for(const e of events){if(e.warning){warn.visible=true;warn.position.set((e.sourceX??e.x)/45,.04,(e.sourceY??e.y)/45);continue;}
   let kind=e.kind;const list=eventTemplates.get(kind);if(!list)continue;const i=seen[kind]||0;seen[kind]=i+1;const g=list[i];if(!g)continue;
   const level=Math.max(0,Math.min(1,e.level??1));g.visible=level>0;
   let y=e.z!==undefined?e.z/45:.022;
-  if(track==='laundry-slide'&&kind==='laundry-dryer-ball')y=Math.max(0,(e.z??e.r)/45-(e.r||24)/45);if(track==='lab-finale'&&kind==='chem-stopper-roll')y=(e.r||35)*.86/45;
+  if(track==='lab-finale'&&kind==='chem-stopper-roll')y=(e.r||35)*.86/45;
   hgMoveGroup(g,e,sign,y);if(kind==='chem-stopper-roll')g.rotation.set(e.spin||0,-Math.atan2(e.vy||0,e.vx||1)-Math.PI/2,0,'YXZ');if(e.rx&&e.ry)g.scale.set(e.rx/45,1,e.ry/45);else if(kind==='bounce-ball'||kind==='toy-top')g.scale.setScalar((e.r||g.userData.radius_units||29)/(g.userData.radius_units||e.r||29));else g.scale.setScalar(g.userData.initialScale||1);
  }
  hgStats[track].dynamicFrame={gateFraction:uf,gateRelativeAngles:gateOrder.map(q=>q.group.quaternion.angleTo(q.closed)),visibleEvents:[...eventTemplates].flatMap(([kind,list])=>list.filter(g=>g.visible).map(g=>({kind,x:g.position.x,z:g.position.z*sign,y:g.position.y})))};
@@ -12052,19 +11704,19 @@ const adaptScene={...scena,tracce:{opaco:.36,colore:c=>c.c?.gardenSurface==='dam
 }};
 return {T:pista,terreno:()=>0,scena:adaptScene,stato:state,telecamera:{gradi:TTR_NATIVE_RACE_ELEVATION,distanza:23,campo:28.300286203955547},prova:{da:{...G.main.point(0),a:G.tangent(0)},stato:{apri:[0,0],acqua:0,oscilla:0,mobili:mobili().map(o=>({...o,gx:0,gz:0}))}}};
 })():null;
-/* Scenes that live in their own readable files, next to this one: bagno.js, market.js, sofa.js and playroom.js, plus the shared attrezzi.js. They are downloaded only when that circuit is
+/* Scenes that live in their own readable files, next to this one: bagno.js, market.js, sofa.js, playroom.js and laundry.js, plus the shared attrezzi.js. They are downloaded only when that circuit is
  * chosen and are built with the three.js classes of this bundle, so the phone holds a single copy. A failed download can be tried again. */
 const ttrTre=Object.freeze({Vector2:ae,Vector3:C,Vector4:gt,Matrix3:We,Matrix4:Pe,Quaternion:ct,Euler:Tt,Color:_e,Mesh:xe,InstancedMesh:Mn,Group:Mt,
  BufferGeometry:Be,BufferAttribute:lt,Float32BufferAttribute:Te,CanvasTexture:Ol,BoxGeometry:ht,CylinderGeometry:Ve,SphereGeometry:At,TorusGeometry:Lt,
  PlaneGeometry:tt,RingGeometry:yr,CircleGeometry:_t,CapsuleGeometry:Kr,LatheGeometry:Wt,TubeGeometry:so,ExtrudeGeometry:wn,ShapeGeometry:hi,ConeGeometry:Zn,
  Shape:zt,ShapeUtils:Ei,CatmullRomCurve3:no,MeshBasicMaterial:je,MeshStandardMaterial:we,MeshPhysicalMaterial:hn,ShaderMaterial:yn,
  DoubleSide:Ot,AdditiveBlending:Mr,SRGBColorSpace:cn,RepeatWrapping:mr,NearestFilter:On,LinearFilter:ai});
-const ttrSceneFiles={"bagno-sprint":"bagno.js","market-rush":"market.js","sofa-loop":"sofa.js","playroom-panic":"playroom.js"},ttrSceneJobs={},ttrSceneQuery=new URL(document.currentScript?.src||document.baseURI).search;
+const ttrSceneFiles={"bagno-sprint":"bagno.js","market-rush":"market.js","sofa-loop":"sofa.js","playroom-panic":"playroom.js","laundry-slide":"laundry.js"},ttrSceneJobs={},ttrSceneQuery=new URL(document.currentScript?.src||document.baseURI).search;
 function ttrSceneScript(file){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=new URL("../"+file,jg).href+ttrSceneQuery;
  s.onload=()=>ok();s.onerror=()=>{s.remove();no(Error("scene "+file));};document.head.append(s);});}
 function ttrSceneLoad(id){return ttrSceneJobs[id]??=(async()=>{await Promise.all([window.TTRAttrezzi3D||ttrSceneScript("attrezzi.js"),window.TTRScene3D?.[id]||ttrSceneScript(ttrSceneFiles[id])]);
  return window.TTRScene3D[id](ttrTre,window.TTRAttrezzi3D(ttrTre));})().catch(e=>{ttrSceneJobs[id]=null;throw e;});}
-var Ps={"bagno-sprint":null,"colazione-turbo":E0,"box-di-biliardo":ng,"desk-drift":Xg,"garage-grid":ggPilotScene,"giardino-mini-gp":gdPilotScene,"market-rush":null,"sofa-loop":null,"playroom-panic":null,"laundry-slide":lsPilotScene,"terrazza-veloce":tvPilotScene,"lab-finale":lfPilotScene},Ut=null,No=null,Mi=null,zs=null,ya=null,Is=!1,Kc=0,pn={avvii:0,caricamentoMs:0,tappe:null,
+var Ps={"bagno-sprint":null,"colazione-turbo":E0,"box-di-biliardo":ng,"desk-drift":Xg,"garage-grid":ggPilotScene,"giardino-mini-gp":gdPilotScene,"market-rush":null,"sofa-loop":null,"playroom-panic":null,"laundry-slide":null,"terrazza-veloce":tvPilotScene,"lab-finale":lfPilotScene},Ut=null,No=null,Mi=null,zs=null,ya=null,Is=!1,Kc=0,pn={avvii:0,caricamentoMs:0,tappe:null,
 scorta:0,errore:null,perdite:0},Wg=()=>({quadri:0,secondi:0,lenti:0,lentissimi:0,scala:new Array(12).fill(0),cambi:[],chiamate:0,triangoli:0,disegnoMs:0,stateMs:0,stateMaxMs:0,submitMaxMs:0,prevStateMs:0,prevSubmitMs:0,prevEvent:null,prevAge:null,prevSampleValid:!1,picchi:[]}),
 xt=Wg(),Uo=[],Rs=null,wp=!1,jg=new URL("auto/",document.currentScript?.src||new URL("assets/palco3d/palco3d.js",document.baseURI)).href,Ep=()=>"dot-b192-wheel-full",EM=(n,e,t)=>Promise.race([n,new Promise((i,r)=>setTimeout(()=>r(Error("tempo \
 scaduto: "+t)),e))]);function qg(){try{let n=document.createElement("canvas"),e=n.getContext("webgl2");if(!e)return!1;let t=e.getParameter(e.MAX_TEXTURE_SIZE)>=

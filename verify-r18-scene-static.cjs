@@ -2,7 +2,7 @@
 const {test}=require('node:test'),a=require('node:assert/strict'),http=require('node:http'),path=require('node:path'),fs=require('node:fs');
 const {staticHandler}=require('./r45-real-play-static.cjs');
 test('R18 scene is available on actual gateway static path, with streaming ranges and revalidation',async()=>{
- const root=path.join(__dirname,'site'),rel='assets/palco3d/scenes/laundry-slide-night-r17b.glb',file=path.join(root,rel),handler=staticHandler(root);
+ const root=path.join(__dirname,'site'),rel='assets/palco3d/scenes/terrazza-veloce-night-r10.glb',file=path.join(root,rel),handler=staticHandler(root);
  const server=http.createServer((req,res)=>{if(!handler(req,res)){res.writeHead(404);res.end();}});await new Promise(r=>server.listen(0,'127.0.0.1',r));
  try{const u=`http://127.0.0.1:${server.address().port}/${rel}`,size=fs.statSync(file).size;
   const head=await fetch(u,{method:'HEAD'});a.equal(head.status,200);a.equal(head.headers.get('content-type'),'model/gltf-binary');a.equal(Number(head.headers.get('content-length')),size);a.ok(head.headers.get('etag'));a.equal(head.headers.get('accept-ranges'),'bytes');a.equal(head.headers.get('content-encoding'),null);

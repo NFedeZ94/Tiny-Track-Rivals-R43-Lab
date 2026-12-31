@@ -36,7 +36,7 @@ function localRace({track='bagno-sprint',mode='race',n=8,diff=1.13,car=0,seed=1}
   const g=page.__race,race=g.make(track,mode,{n,diff},car);if(!race)throw Error('no race');race.cameraIntro=0;race.intro3d=0;
   // whoever plays is driven here: like the CPU, or as `steer` says
   const drive=(c=race.player,ahead=80)=>{const u=page.TTRPilota3D.guida(c,race,{steer:0,gas:true});if(u)return {steer:u.steer,gas:u.gas,brake:!!u.pedal};
-    const D={'market-rush':page.TTRMarketTrack,'sofa-loop':page.TTRSofaTrack,'playroom-panic':page.TTRSeason.get('playroom-panic')?.track}[track]||page.TTRBathTrack,p=c.routeStableP??c.p,m=c.onBridge?D.shortcutPoint(Math.min(1,D.shortcutNearest(c).t+.09)):D.point((p+ahead/D.length)%1),e=Math.atan2(m.y-c.y,m.x-c.x)-c.a;
+    const D={'market-rush':page.TTRMarketTrack,'sofa-loop':page.TTRSofaTrack,'playroom-panic':page.TTRSeason.get('playroom-panic')?.track,'laundry-slide':page.TTRSeason.get('laundry-slide')?.track}[track]||page.TTRBathTrack,p=c.routeStableP??c.p,m=c.onBridge?D.shortcutPoint(Math.min(1,D.shortcutNearest(c).t+.09)):D.point((p+ahead/D.length)%1),e=Math.atan2(m.y-c.y,m.x-c.x)-c.a;
     return {steer:Math.max(-1,Math.min(1,Math.atan2(Math.sin(e),Math.cos(e))*2.6)),gas:true,brake:false};};
   let seen=null; // what the phone shows in Elimination
   return {page,race,props:g.props,drive,step(k=1,input=null){for(let i=0;i<k&&!race.finished;i++){race.r39={input:input||drive()};g.update(1/60,false);if(race.mode==='elimination')seen=g.followElimination();}return race;},view:()=>seen};
@@ -74,18 +74,18 @@ function built(file='bagno.js',id='bagno-sprint',skip=()=>false){
   const Z=page.__stage;page.document.createElement=()=>nothing;page.matchMedia=()=>({matches:false});
   const S=page.TTRScene3D[id](Z.three,page.TTRAttrezzi3D(Z.three)),h=Z.prepare(nothing,S);h.strada=S.scena.strada;S.scena.costruisci(h);h.chiudi();h.S.updateMatrixWorld(true);
   const CELL=.5,grid=new Map(),key=(i,j)=>i*4096+j,v=new Z.three.Vector3();let triangles=0,meshes=0;
-  h.S.traverse(o=>{if(!o.isMesh)return;meshes++;const p=o.geometry.attributes.position,ix=o.geometry.index,n=ix?ix.count:p.count;triangles+=n/3*(o.isInstancedMesh?o.count:1);
+  const look=()=>{grid.clear();triangles=meshes=0;h.S.updateMatrixWorld(true);h.S.traverse(o=>{if(!o.isMesh)return;meshes++;const p=o.geometry.attributes.position,ix=o.geometry.index,n=ix?ix.count:p.count;triangles+=n/3*(o.isInstancedMesh?o.count:1);
     let q=o;while(q){if(q.visible===false)return;q=q.parent;}if(o.isInstancedMesh||skip(o)||!/Standard|Physical/.test(o.material.type)||o.material.transparent&&o.material.opacity<.5)return;
     const A=Array.from({length:p.count},(_,i)=>{v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);return [v.x,v.y,v.z];}),at=i=>A[ix?ix.getX(i):i];
     for(let i=0;i<n;i+=3){const a=at(i),b=at(i+1),c=at(i+2),x0=Math.min(a[0],b[0],c[0]),x1=Math.max(a[0],b[0],c[0]),z0=Math.min(a[2],b[2],c[2]),z1=Math.max(a[2],b[2],c[2]);if(x1-x0<1e-5||z1-z0<1e-5||x1-x0>30)continue;
-      for(let g=Math.floor(x0/CELL);g<=Math.floor(x1/CELL);g++)for(let j=Math.floor(z0/CELL);j<=Math.floor(z1/CELL);j++){const k=key(g+50,j+50);(grid.get(k)||grid.set(k,[]).get(k)).push([a,b,c]);}}});
+      for(let g=Math.floor(x0/CELL);g<=Math.floor(x1/CELL);g++)for(let j=Math.floor(z0/CELL);j<=Math.floor(z1/CELL);j++){const k=key(g+50,j+50);(grid.get(k)||grid.set(k,[]).get(k)).push([a,b,c]);}}});};look();
   const seen=(x,z,below=1e9)=>{let best=-1e9;for(const [a,b,c] of grid.get(key(Math.floor(x/CELL)+50,Math.floor(z/CELL)+50))||[]){const d=(b[2]-c[2])*(a[0]-c[0])+(c[0]-b[0])*(a[2]-c[2]);if(Math.abs(d)<1e-12)continue;
     const u=((b[2]-c[2])*(x-c[0])+(c[0]-b[0])*(z-c[2]))/d,w=((c[2]-a[2])*(x-c[0])+(a[0]-c[0])*(z-c[2]))/d,t=1-u-w;if(u<-1e-6||w<-1e-6||t<-1e-6)continue;const y=u*a[1]+w*b[1]+t*c[1];if(y>best&&y<below)best=y;}return best;};
   const model=n=>{const b=fs.readFileSync(path.join(SITE,`assets/palco3d/auto/${n}.bin`)),k=b.readUInt32LE(4),p=new Float32Array(k*3);for(let i=0;i<k;i++)for(let j=0;j<3;j++)p[i*3+j]=b.readInt16LE(20+i*16+j*2)/8192;return Z.wheels(p);};
   // the four wheels of a car that stands at (x,z) turned by `a`: where each touches and at what height
   const stand=(four,x,z,a,ground)=>{const {bec,rol}=Z.tilt(four,Z.ground(four,x,z,a,ground)),h0=ground(x,z),up=Z.lift(four,x,h0,z,a,rol,bec,ground),cs=Math.cos(a),sn=Math.sin(a);
     return four.map(({a:f,b:g})=>{const u=f*Math.cos(bec),w=f*Math.sin(bec)*Math.sin(rol)+g*Math.cos(rol);return {x:x+cs*u-sn*w,z:z+sn*u+cs*w,y:h0+up+f*Math.sin(bec)*Math.cos(rol)-g*Math.sin(rol),h0};});};
-  return {page,S,W:h,stage:Z,seen,model,stand,triangles:Math.round(triangles),meshes};
+  return {page,S,W:h,stage:Z,seen,look,model,stand,triangles:Math.round(triangles),meshes};
 }
 module.exports={ROOT,SITE,read,world,scene,localRace,kerbFile,built};
 if(require.main===module&&process.argv.includes('--write')){fs.writeFileSync(path.join(SITE,'js/70a-cordoli-bagno.js'),kerbFile());console.log('written');}

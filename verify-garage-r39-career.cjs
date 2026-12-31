@@ -25,7 +25,7 @@ if(!only||only.includes(12))test('the final duel is still against Neon EV, and C
 test('versions keep to their own cars',()=>{
   const e=R.event(6),ask=(car,s)=>R.verify({config:{...e,car,view,grid:0,scene:s},seed:1,trace:[[1,0,0,0]]}).reason;
   for(const car of ['campanella','cava']){assert.equal(ask(car,scene),'unfinished');for(const old of ['palco-r35-career-parity-v1','palco-r33-market-v1'])assert.equal(ask(car,old),'invalid_config',old);}
-  for(const car of ['campanella','cava','scatto'])for(const old of [R.R39,R.R40])assert.equal(ask(car,old),'unfinished','a race of R39 or R40 is still judged');for(const car of ['aero','roccia'])assert.equal(ask(car,R.R39),'invalid_config');
+  for(const car of ['campanella','cava','scatto'])for(const old of [R.R39,R.R40,R.R41,R.R42])assert.equal(ask(car,old),'unfinished','a race of R39, R40, R41 or R42 is still judged');for(const car of ['aero','roccia'])assert.equal(ask(car,R.R39),'invalid_config');
   for(const car of ['aero','roccia']){assert.equal(ask(car,scene),'invalid_config');assert.equal(ask(car,'palco-r35-career-parity-v1'),'unfinished');}
 });
 if(!only||only.includes(13))test('time trial: both cars finish their three laps alone, with a ghost that can be raced against',()=>{
