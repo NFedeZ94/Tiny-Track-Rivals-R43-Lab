@@ -1,1 +1,1 @@
-window.TTRLampoStyle58=Object.freeze({version:'0.13.6.58',base:'0.13.6.57',asset:'lampo_turntable',frames:192,render:'prebaked-palette-calibration',menuGarageShared:true,raceUntouched:true,physicsUntouched:true});
+window.TTRLampoStyle58=Object.freeze({version:'r47-s7',base:'r46-laboratorio',asset:'lampo_turntable',frames:192,render:'approved-S7-exact',menuGarageShared:true,raceUntouched:false,physicsUntouched:true});

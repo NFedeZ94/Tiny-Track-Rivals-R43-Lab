@@ -1,0 +1,109 @@
+{
+  "modello": "Guscio 63",
+  "id": "guscio_63_s7",
+  "indici": [
+    101,
+    87
+  ],
+  "atlanti": [
+    {
+      "file": "garage-HD.webp",
+      "cella": [
+        192,
+        144
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "pose": 192,
+      "inizio_gradi": 45,
+      "passo_gradi": 1.875,
+      "elevazione": 22,
+      "centro_al_suolo": [
+        96.0,
+        104.41495014942753
+      ],
+      "pixel_per_unita": 50.306139,
+      "bordo_B_px": 1.0,
+      "alfa_invariata_campioni": [
+        0,
+        48,
+        96,
+        191
+      ],
+      "sha256": "6f96a3c2ab2e49f14ca49ee1d1efee521dc1147ac0219a804b283d5b7315d2b4",
+      "distinte": 192,
+      "margine_minimo_px": 15,
+      "IoU_ultima_prima": 0.98396,
+      "IoU_minimo_adiacenti": 0.9595,
+      "rgba_lossless": true
+    },
+    {
+      "file": "garage.webp",
+      "cella": [
+        80,
+        60
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "pose": 192,
+      "inizio_gradi": 45,
+      "passo_gradi": 1.875,
+      "elevazione": 22,
+      "centro_al_suolo": [
+        40.0,
+        43.506229228928134
+      ],
+      "pixel_per_unita": 20.960891250000003,
+      "bordo_B_px": 0.4166666666666667,
+      "alfa_invariata_campioni": [
+        0,
+        48,
+        96,
+        191
+      ],
+      "sha256": "5c6e4db1e8fab617bc6eb41040e8d465634fef664493f3d845fba66d4fb12694",
+      "distinte": 192,
+      "margine_minimo_px": 6,
+      "IoU_ultima_prima": 0.98473,
+      "IoU_minimo_adiacenti": 0.9578,
+      "rgba_lossless": true
+    },
+    {
+      "file": "gara-70.webp",
+      "cella": [
+        128,
+        128
+      ],
+      "griglia": [
+        8,
+        4
+      ],
+      "pose": 32,
+      "inizio_gradi": -90,
+      "passo_gradi": -11.25,
+      "elevazione": 70,
+      "centro_al_suolo": [
+        64.0,
+        64.0
+      ],
+      "pixel_per_unita": 20.2375,
+      "bordo_B_px": 1.75,
+      "alfa_invariata_campioni": [
+        0,
+        8,
+        16,
+        31
+      ],
+      "sha256": "6c3050138bdd86e1c97c3aedd0805174aa8fc5c69eaec08db9cf41ceb4549a90",
+      "distinte": 32,
+      "margine_minimo_px": 31,
+      "IoU_ultima_prima": 0.86296,
+      "IoU_minimo_adiacenti": 0.85502,
+      "rgba_lossless": true
+    }
+  ]
+}

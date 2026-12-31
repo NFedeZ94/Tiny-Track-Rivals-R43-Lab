@@ -21,7 +21,7 @@ test('20 active .bin palettes × 7 variants; exact semantic vertices only',()=>{
     const dec=Object.entries(p.mesh.decal).find(([,v])=>v.rgb===key&&(!v.ranges||v.ranges.some(([a,b])=>i>=a&&i<=b)));
     const newDec=dec&&api.decalColors(id,k)?.[Number(dec[0])];
     let expected=old;
-    if(orig[j+3]>200){if(coat)expected=Array.from(api.paintBodyTargets(hex.slice(1))[['vernice','bordo','spalla'].indexOf(coat[0])]);if(newDec){expected=bytes(newDec);secondary++;}}
+    if(orig[j+3]>200){if(p.exact){const q=p.exact.from.indexOf(key);if(q>=0)expected=bytes(p.exact['color'+k][q]);}else if(coat)expected=Array.from(api.paintBodyTargets(hex.slice(1))[['vernice','bordo','spalla'].indexOf(coat[0])]);if(newDec){expected=bytes(newDec);secondary++;}}
     assert.deepEqual(actual,expected,id+':'+k+':'+i);
     if(actual.some((x,l)=>x!==old[l]))changed++;
     if(id==='turbovan'&&(key==='0e141e'||key==='282f39')){assert.deepEqual(actual,old);turboProtected++;}

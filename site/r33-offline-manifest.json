@@ -1,6 +1,6 @@
 {
-  "build": "ed2beb7b574dd3c91011",
-  "bytes": 159558605,
+  "build": "8751da9773da10390555",
+  "bytes": 161134157,
   "files": [
     {
       "path": "RELEASE_NOTES.txt",
@@ -199,13 +199,13 @@
     },
     {
       "path": "assets/garage-r15k/lampo.webp",
-      "size": 777016,
-      "sha256": "46fc285c03ff4cc2629426577a057a9826c9526dcbe59f08cd3ae4df4809284d"
+      "size": 613410,
+      "sha256": "a0692ed14ba89390935d6172f3481bbf91de616eb80f17154444370ddb680f6e"
     },
     {
       "path": "assets/garage-r15k/martello.webp",
-      "size": 695944,
-      "sha256": "25102e21b31fc14b9b1a65c84b0c0499c36a6bb1c6e11032d275b341f7301c6a"
+      "size": 572916,
+      "sha256": "6b70c57e9fe0d0e30a13b3c12fcd135d15c08adde7d58ac9ec89b3e31da3ce04"
     },
     {
       "path": "assets/garage-r15k/metrocab.webp",
@@ -239,8 +239,8 @@
     },
     {
       "path": "assets/garage-r15k/tempesta.webp",
-      "size": 953934,
-      "sha256": "83df76cb663a8ceeae5e36f4118fdcbeb653dd2cbde7ed73edb4b292157111c1"
+      "size": 663002,
+      "sha256": "4585d283539e2638a940f3de0b57514c82b973075ea9bf6778a196e7439c32ac"
     },
     {
       "path": "assets/garage-r15k/titan.webp",
@@ -574,63 +574,63 @@
     },
     {
       "path": "assets/images/lampo.png",
-      "size": 45423,
-      "sha256": "09783f503dd06b118afb4c505ba53b56d0e576f654b4c31f7f3c7def10bd1764"
+      "size": 47415,
+      "sha256": "3e61cef81821f80e313202fe6e38d8b3f083a08ca1ee59b75959cefb6d345687"
     },
     {
       "path": "assets/images/lampo_color1.png",
-      "size": 43780,
-      "sha256": "971e8bec0a57680b4e9fa85d406c38cdf0ee8431831db88fb52992003724d53a"
+      "size": 47721,
+      "sha256": "d0787074f842056bf6fc1edc78233ce0cec64ac7e60fc68c7a2f96fc74b014de"
     },
     {
       "path": "assets/images/lampo_color2.png",
-      "size": 44459,
-      "sha256": "15dfd0920ba22d4b3e80d5686e188df1adb3e21630c93eca7b9626d768f3c892"
+      "size": 47790,
+      "sha256": "dfad26e024b713d17cc7d73a617650907d4fcd5de42ecfa814a2d6db0749eed6"
     },
     {
       "path": "assets/images/lampo_color3.png",
-      "size": 44493,
-      "sha256": "c414481bafa9cd3fc23818f9d261e10c6a096e0e08b6107d66c6fc2b54e1899b"
+      "size": 47623,
+      "sha256": "e802866017422bc6034d4e82bee2a79198f3b2ec6b6e8a935784b8326068747b"
     },
     {
       "path": "assets/images/lampo_showroom.png",
-      "size": 50563,
-      "sha256": "1fd6cac9f54bcb0487eb11b5444ced31eb706e9487076ea0351ccda3a1fa4aad"
+      "size": 76221,
+      "sha256": "b06a4a505dab1f40d86419852042950b9b4ce2ebed3a10f092330bb8f75c30e1"
     },
     {
       "path": "assets/images/lampo_turntable_compact.webp",
-      "size": 1960680,
-      "sha256": "e0de17082cc450b78dade76cb86820790681c29c1cba68a31d6ee8e6b5f9cf34"
+      "size": 2350762,
+      "sha256": "0c113ea8fae05d643c40cb5c785ead41fce6666e6be08bac2583f7b72b390a4d"
     },
     {
       "path": "assets/images/martello.png",
-      "size": 40796,
-      "sha256": "c8fd3c167b169101bf5615389d94422a18a9a2ba82341a77ad3ddc673b1257a9"
+      "size": 38492,
+      "sha256": "bf78c70987b83ec761648d2e8228f463e1611b262bf78275f1a9ccf2789d17e0"
     },
     {
       "path": "assets/images/martello_color1.png",
-      "size": 40797,
-      "sha256": "6825850cbd28a53447249986df7681d3a71f08ef0ade02f048b82ffe63838acf"
+      "size": 37635,
+      "sha256": "ab044799f443bde8ea2f41954f385450c6525594333b70da25428fd34e840a12"
     },
     {
       "path": "assets/images/martello_color2.png",
-      "size": 42953,
-      "sha256": "9ec5609f76fe6172daddff5653fbf899c45d71de53704a2eef3d0a60d4d8f395"
+      "size": 39746,
+      "sha256": "4c5c253b711ed27fdc30c78fd9a8d9842dedfd96d9d105610b8f085270d067b0"
     },
     {
       "path": "assets/images/martello_color3.png",
-      "size": 39970,
-      "sha256": "de6d6208e5d6e6c9e44370c1d963404cc3b1fdc04b53c71ae7635064b27ead67"
+      "size": 36404,
+      "sha256": "8cd3b5eea449d511118c310de944ce7b3e7955c3b9c43255629c8ad5d91508e5"
     },
     {
       "path": "assets/images/martello_showroom.png",
-      "size": 19708,
-      "sha256": "b49e5c70085932a13bcd0c6e81aa2833ed3ddeda6e80199e0204c3e93f1747b3"
+      "size": 83835,
+      "sha256": "8af09f858b0e8a3f46c997773a85c383cdac1ec041fc9ea848f03b76b5e7a553"
     },
     {
       "path": "assets/images/martello_turntable_compact.webp",
-      "size": 1769668,
-      "sha256": "c0b56b2cfd9ac944910ee69878b9503d38868f4770320bcb3993c9695b684809"
+      "size": 2257662,
+      "sha256": "fc225040d302f89d33ba53b7628ab8384bb8cf1a1dec8a43fefae478a894e510"
     },
     {
       "path": "assets/images/metrocab.png",
@@ -849,33 +849,33 @@
     },
     {
       "path": "assets/images/tempesta.png",
-      "size": 54536,
-      "sha256": "ebfe4408e51c6433985b0de6f8c76f2c4d81f72ebe3e84c21000c4c7a4c2f47b"
+      "size": 47972,
+      "sha256": "128a376f90f9eef06fdb983a65f8da7c578528f1d44ca2be000fbc959567e457"
     },
     {
       "path": "assets/images/tempesta_color1.png",
-      "size": 54402,
-      "sha256": "439124ce7440ce1612bf5483e91e5accda0c8d980191837cc1340ce63c02dafe"
+      "size": 47612,
+      "sha256": "3a4964250bbf0179980e8962228f344e923e72b222b727f9dc386b82eab55a0f"
     },
     {
       "path": "assets/images/tempesta_color2.png",
-      "size": 54449,
-      "sha256": "1b529e494acfd60c881fd284aef9bdd9e9cdcc34844b1f7055484f00b5fc4f25"
+      "size": 47598,
+      "sha256": "f175339889fd25e8a9083f387179a580710b95e93e589a07f06df638b986fa52"
     },
     {
       "path": "assets/images/tempesta_color3.png",
-      "size": 55250,
-      "sha256": "a6ba7448f7a5a2c949ed50e3c0cfda67f960cf468de2f1e0450e62171b5d0c9d"
+      "size": 48232,
+      "sha256": "e622e92b127d43b5cea6524b91ae9e58242732a49fde86a87f95e9b5e43d1f29"
     },
     {
       "path": "assets/images/tempesta_showroom.png",
-      "size": 24964,
-      "sha256": "36faa00bd47a52752efc47cf9ccbf72c37e1366529aa8f137be6810da4f3325f"
+      "size": 79000,
+      "sha256": "7e904fddfeca5653083de4784288c3db6039403f5253c71ca6e4f26f3042a905"
     },
     {
       "path": "assets/images/tempesta_turntable_compact.webp",
-      "size": 2627006,
-      "sha256": "c90c10160e556be9d2eb5236fedbf103ae6795f7eab9bda606c9199eb3ca6e47"
+      "size": 2633066,
+      "sha256": "7869481e7e3676894b52a0051825596423a968be187d00ba6aecdeb35cd4e402"
     },
     {
       "path": "assets/images/titan.png",
@@ -1244,13 +1244,13 @@
     },
     {
       "path": "assets/palco3d/auto/lampo.bin",
-      "size": 193848,
-      "sha256": "b9a33389ab890b87ffc45953c2f985561a516fa6d79e40f4ee18a7d822533b8a"
+      "size": 373722,
+      "sha256": "95c523a6ed40962e3bee548e445682259e89762fc04ade87eb7304fb4001e049"
     },
     {
       "path": "assets/palco3d/auto/martello.bin",
-      "size": 329790,
-      "sha256": "e350e99448d5401cc0295787484e8a78acaca681115c448ce612d83566e671ed"
+      "size": 508338,
+      "sha256": "44065f25101a2868d211d55491a6032d9525f6903d10947057b94f159af83e5f"
     },
     {
       "path": "assets/palco3d/auto/metrocab.bin",
@@ -1284,8 +1284,8 @@
     },
     {
       "path": "assets/palco3d/auto/tempesta.bin",
-      "size": 334848,
-      "sha256": "33a154b7618952699379f681ba750039cf16141ca04d44bf4f6693cb769e0a3f"
+      "size": 444468,
+      "sha256": "237e4aaf35621e304008b2f7c8771fdb801ad53845473511365c2a3d23f108cb"
     },
     {
       "path": "assets/palco3d/auto/titan.bin",
@@ -1329,8 +1329,8 @@
     },
     {
       "path": "assets/palco3d/palco3d.js",
-      "size": 1088271,
-      "sha256": "f31c2022e39cde06cad95769c7f1cd1cb1d88c12f0ecd351c8444d239c170a65"
+      "size": 1088366,
+      "sha256": "261f49f9a3d3599d8a1dcb728fc3bf43a27362a3cdb93b9e3ebe18ac2aca089e"
     },
     {
       "path": "assets/palco3d/playroom.js",
@@ -1614,38 +1614,38 @@
     },
     {
       "path": "assets/r37/liveries/lampo-gold-r45-garage-low.webp",
-      "size": 514444,
-      "sha256": "edfabcfc6b318d35ad97c5fe33749921d93dd5b2e349d753ea3611cd376dc404"
+      "size": 598284,
+      "sha256": "07d172c3389fdb28d67ebb59f78fab44b453bca9149805dbe41e0db3f21180b0"
     },
     {
       "path": "assets/r37/liveries/lampo-gold-r45-race.webp",
-      "size": 76170,
-      "sha256": "96fe8da0bc295735f4fdbc4ff5f5e0a335587c0e8c0470b03084e98aea30afe0"
+      "size": 130450,
+      "sha256": "6b27f66b005d3377d0f7f64b7821c9ef365c9843497b41c5e636b99d53e3688b"
     },
     {
       "path": "assets/r37/liveries/lampo-ice-garage.webp",
-      "size": 796622,
-      "sha256": "cca3bd7028ef1be14ec7ca8ac67b362a22aab46b8e93a747f7793cc79ee3742e"
+      "size": 503210,
+      "sha256": "b4943f64d446c3ce0ccf6197d8b9d1033cdf1110c6b4fd5155b4881a3180bf0f"
     },
     {
       "path": "assets/r37/liveries/lampo-ice-preview.png",
-      "size": 7836,
-      "sha256": "3e5caac743e0d29809b365c209ed78a14538b470d2fc97e1c549c414b5fcf343"
+      "size": 10938,
+      "sha256": "a1b0b9aefddfab7316cc43a851325126883dd1229b56a12fd6cdcca85e04d65c"
     },
     {
       "path": "assets/r37/liveries/lampo-ice-race.webp",
-      "size": 160532,
-      "sha256": "2443dde2e6585258311f2f3dde1cedea1dea08885abf5aa6e5c0dec8875eba32"
+      "size": 110552,
+      "sha256": "b7bc119a6374707e55758e71fc8bbac5f7a5e5aee6dfa0c43898d308ab07cfc1"
     },
     {
       "path": "assets/r37/liveries/martello-gold-r45-garage-low.webp",
-      "size": 489960,
-      "sha256": "382abae135cb9de3262b4fde8e756b7713e6572211965d655b3e67f3d6b2c163"
+      "size": 596554,
+      "sha256": "4c6cdfadf8d424e23c8e99029308e3b1ab56a5fc8b4c934a7b7ebb7e64be6cff"
     },
     {
       "path": "assets/r37/liveries/martello-gold-r45-race.webp",
-      "size": 173686,
-      "sha256": "4918ce43b12eb0d77a2d09968dad4ed0df30a3d5bf9edeb62074ace77d7867b8"
+      "size": 159872,
+      "sha256": "2d29860784558fdb37c391e0c78ff3eec74564d925bbb42999e769ec7366297f"
     },
     {
       "path": "assets/r37/liveries/metrocab-gold-r45-garage-low.webp",
@@ -1739,13 +1739,13 @@
     },
     {
       "path": "assets/r37/liveries/tempesta-gold-r45-garage-low.webp",
-      "size": 674400,
-      "sha256": "6afb532edcd9da4604f81da6dd80c0a2de74cbfb84e6d32a2dd431e0a47bc090"
+      "size": 685226,
+      "sha256": "0cc6efb8d062ffe72f2498969d5fa8e03f1af3804eb6988307dc1d67debc2c15"
     },
     {
       "path": "assets/r37/liveries/tempesta-gold-r45-race.webp",
-      "size": 135246,
-      "sha256": "e19a920642d68d0a8eeae17bc4a9f04c0edaa17334e717bd9cc434222ba078ae"
+      "size": 149366,
+      "sha256": "93f5a7d8d3fed7ffb90e39e50c29ecb30f07e4a4457f634929e559eabb8054f7"
     },
     {
       "path": "assets/r37/liveries/titan-gold-r45-garage-low.webp",
@@ -2739,13 +2739,13 @@
     },
     {
       "path": "assets/showroom-r15i/lampo.png",
-      "size": 49327,
-      "sha256": "bb1a0d770bf53f1a2aa1fece67c22fdbf7ffd7dcff6ea485bab9f31251700139"
+      "size": 69639,
+      "sha256": "a8b58397a52d67df0405b3f957559649f4c52924bfc8e7546c49aa55df4ea56d"
     },
     {
       "path": "assets/showroom-r15i/martello.png",
-      "size": 40093,
-      "sha256": "c8be84b19b71c8699382a2a14509be6eeb56246dd736af573288f1452ed0aaaa"
+      "size": 51020,
+      "sha256": "358af1f385501f232622498e0e990ec45b2061624274896b5087fa06d4dae02b"
     },
     {
       "path": "assets/showroom-r15i/metrocab.png",
@@ -2779,8 +2779,8 @@
     },
     {
       "path": "assets/showroom-r15i/tempesta.png",
-      "size": 54210,
-      "sha256": "7c17585c65cfb3f2179ed5fb69ec532564cb5250e62c923aacf0cb0b1711d285"
+      "size": 54252,
+      "sha256": "56e80334530d49a0a82c768c6331ec5700fcbaf19653bbc9d215ae3e8af9966f"
     },
     {
       "path": "assets/showroom-r15i/titan.png",
@@ -3009,13 +3009,13 @@
     },
     {
       "path": "assets/track-previews-r25-proportions/lab-finale.webp",
-      "size": 27716,
-      "sha256": "77dcdceadfc9ec37e56fe7a16640ac543a21099058b329606d55af6853ca5e2a"
+      "size": 41460,
+      "sha256": "563326e76cbaff892397ec101e78d88a00d4f6f04868c10aa455c5171fdfb4fd"
     },
     {
       "path": "assets/track-previews-r25-proportions/laundry-slide.webp",
-      "size": 28512,
-      "sha256": "4a4f4128a6d6312cc845ac19b72b2927c5ee5dffd969d3fded8861bd483f3356"
+      "size": 33656,
+      "sha256": "9b97e42d610b42003fb86b5bc9fab1a3eeaea52e88c0cc1213f9f8118e0b932e"
     },
     {
       "path": "assets/track-previews-r25-proportions/market-rush.webp",
@@ -3034,8 +3034,8 @@
     },
     {
       "path": "assets/track-previews-r25-proportions/terrazza-veloce.webp",
-      "size": 36674,
-      "sha256": "01e20e3acc9f8067ea29a93801bc30491cc64a7e0d33416304546aba2c221a04"
+      "size": 56812,
+      "sha256": "a968b8fa0d3cf7ca0f90613b4ba9d63f87b9bb3656d4ca92cd9f3385e415a007"
     },
     {
       "path": "assets/vehicles-r15/aero-result-paints.webp",
@@ -3404,88 +3404,108 @@
     },
     {
       "path": "assets/vehicles-r15/lampo-result-paints.webp",
-      "size": 86066,
-      "sha256": "ac3524650059750a412f07a6e59af5c965170f0623f35fa75773f391e421ea92"
+      "size": 96338,
+      "sha256": "ae4e3ab40c46e151869bbec330e25a03d8181160abe5a5b6f3c3bd31a7c57bea"
     },
     {
       "path": "assets/vehicles-r15/lampo_70.webp",
-      "size": 125130,
-      "sha256": "d38b4e105a68437dcd6e77f85cd00982e96fd2cbf9f839c636d1b23b984b20d0"
+      "size": 132688,
+      "sha256": "ca4d2e92f4c186c61ba0302d92857c48981888a9ee04dab03ce0542428840a3a"
     },
     {
       "path": "assets/vehicles-r15/lampo_color1_70.webp",
-      "size": 119752,
-      "sha256": "bdcc3ed88a1fe4e18869883d6c02740e4dbc90a424c9faca5c9e9fdc69c8e167"
+      "size": 129264,
+      "sha256": "8458a732b9dabc6b8ae738901eeba98debc460f4565c056514950c0c082349b7"
     },
     {
       "path": "assets/vehicles-r15/lampo_color2_70.webp",
-      "size": 119836,
-      "sha256": "83bd7a2928f79168a560109fd4608802977a9613eb9999fe0b0f5a0df2ba4244"
+      "size": 126598,
+      "sha256": "773dea48cebb13ba0117d2910cb9b2a1ccedb5e310e65cf4bc5d8af2a09b27a0"
     },
     {
       "path": "assets/vehicles-r15/lampo_color3_70.webp",
-      "size": 123838,
-      "sha256": "07cf5e45d3f2d5a6385b387a37e538f34202d8e5fde4fef9868cfe63741de59f"
+      "size": 129118,
+      "sha256": "aa626190f7b49b544fdda3dadfab78b330ba3c0780ac9ae3bff66def719e90b1"
+    },
+    {
+      "path": "assets/vehicles-r15/lampo_color4_70.webp",
+      "size": 121086,
+      "sha256": "8065a821efd99adc9a832555f996de6f7f2e8baf1598c0a595375cb393560889"
+    },
+    {
+      "path": "assets/vehicles-r15/lampo_color5_70.webp",
+      "size": 125804,
+      "sha256": "1ce903fcb8ccf95c62c441e7fed98d78c2be5e87fff077a02460465790e762ba"
+    },
+    {
+      "path": "assets/vehicles-r15/lampo_color6_70.webp",
+      "size": 104032,
+      "sha256": "7b877ae11c24649fdba9167566d9cae8267aefc73e4c1bed9533e0547a14bbce"
+    },
+    {
+      "path": "assets/vehicles-r15/lampo_color7_70.webp",
+      "size": 124214,
+      "sha256": "8c3182ba0483bb667d8f236a110f23b00781b3a513fe7f88e8c53ce9a66b7a55"
     },
     {
       "path": "assets/vehicles-r15/lampo_preview.png",
-      "size": 9419,
-      "sha256": "c60ab92893f4aef68d380149550e2f938cc29952e0cd8e86ae988513a06723df"
+      "size": 10990,
+      "sha256": "d1d46e20ebb3e487e5ad51f4e248ecbca1d49982374cd15dc91de73617e0d2ca"
     },
     {
       "path": "assets/vehicles-r15/manifest.json",
-      "size": 95993,
-      "sha256": "26ebac34ebc4f39fac14ed3fa18d2f26bf39f5c02dbe1a1e59b7df2388168f99"
+      "size": 96787,
+      "sha256": "4f679f3ce528163c51e4615c1d9666e55708ab9b60b915bf16988610bdf2a9b0"
     },
     {
       "path": "assets/vehicles-r15/martello-result-paints.webp",
-      "size": 77146,
-      "sha256": "223a48667dcf8d4a5a44fb9cc8a42815e80c147f9ef5bef1940e85c2c2ee14e0"
+      "size": 88902,
+      "sha256": "d943393a916b2d647839cb7c42226929e062657afc0dc85eb3eb13360e6949f2"
     },
     {
       "path": "assets/vehicles-r15/martello_70.webp",
-      "size": 164126,
-      "sha256": "cdf5a6cc7de0a15633e571f7b5bac91d98965a47a0a9f2f98862e759bd66bbaa"
+      "size": 154018,
+      "sha256": "df9c8fc7e8c194570569b2dfbdb9a5ffe85a89a5063f472ca17bb5a3d6f7d01f"
     },
     {
       "path": "assets/vehicles-r15/martello_color1_70.webp",
-      "size": 155396,
-      "sha256": "4c6c3f21a0fcc791ffe04ce97f2a8770d324bd9eddc9dd650cbc318e5f144784"
+      "size": 140366,
+      "sha256": "32e943e4ca789b827e3fe2f63c3e81024820e264eb17f683587ee9fb074a5f6f"
     },
     {
       "path": "assets/vehicles-r15/martello_color2_70.webp",
-      "size": 172484,
-      "sha256": "41c0188eea0111ed18e1579d8b0920809b7e44ccb15de67a3775b5c7100897fe"
+      "size": 160174,
+      "sha256": "f06f8006124d544905a4a0a888b39bd11a2bf6092255e633c86ee796a75b767d"
     },
     {
       "path": "assets/vehicles-r15/martello_color3_70.webp",
-      "size": 80496,
-      "sha256": "160412aaf0c6f6f43835a4ab52755aeb17c63b204d90914855a937534bb1a6e8"
+      "size": 137538,
+      "sha256": "ad890453a5dad974c64c10e46f848214611101ce199ed94ea40662af95eedf33"
     },
     {
       "path": "assets/vehicles-r15/martello_color4_70.webp",
-      "size": 95746,
-      "sha256": "ae438ba1d31f1672a0b04c693c2c9ac433bbdbb5ed08617ceb11c6ffa8b12a91"
+      "size": 147134,
+      "sha256": "c5385fab2560b3519c9c58e52c0aeac8c0d043379316475aab780605433d377b"
     },
     {
       "path": "assets/vehicles-r15/martello_color5_70.webp",
-      "size": 178250,
-      "sha256": "e6aaf6b4d8639cc4913eb7a0f76235b4dd7f56d750a98673a8a5b75274a612d4"
+      "size": 164626,
+      "sha256": "749db7da6824066ebcec2c6b27026fb9f5791603d7d9333807d15e487a126bed"
     },
     {
       "path": "assets/vehicles-r15/martello_color6_70.webp",
-      "size": 171098,
-      "sha256": "b38619d6c2fec30d1fdb6fe4f7e728a25edc3ee73e5d25d9c191cf31ac0387cc"
+      "size": 157358,
+      "sha256": "a3b812346bed3b608575c6edfaee6f56e86525c2ecd1a30c086a99583f6338d3"
     },
     {
       "path": "assets/vehicles-r15/martello_color7_70.webp",
-      "size": 176352,
-      "sha256": "00f5bcef4d6555ed9cab3ffb2f3d7b98801eceb891adedde773fbdd7e8bba8b1"
+      "size": 159320,
+      "sha256": "a50d6dbfa2cbfae1351f95d56bd267fbda224587fbd5040dcac8521463cf515f"
     },
     {
       "path": "assets/vehicles-r15/martello_preview.png",
-      "size": 9936,
-      "sha256": "753914e03baeec5417cc0ea2e2809758f2ed00b21be6f60ed160dc3304b42ff3"
+      "size": 12614,
+      "sha256": "25602f48d7ab2ba1bb838882a77c516f432e233fb49c35876f227ff906d77576"
     },
     {
       "path": "assets/vehicles-r15/metrocab-result-paints.webp",
@@ -3804,53 +3824,53 @@
     },
     {
       "path": "assets/vehicles-r15/tempesta-result-paints.webp",
-      "size": 110848,
-      "sha256": "19d2eef8cb80901fcb36f73058896f94c43b77945fa8d73b6130a0cd2d8d797b"
+      "size": 123136,
+      "sha256": "4b2be2c5c1a7a5aaa79b10f0d6bd05936abda4addd0e7d9747cbc51c7e9dbd34"
     },
     {
       "path": "assets/vehicles-r15/tempesta_70.webp",
-      "size": 132054,
-      "sha256": "002e192808fcc5ac01fd38a0ac252d61c758c645f5bfe0a61c5c2db1a58d5d5c"
+      "size": 148434,
+      "sha256": "1a33db51b4b950f7c475867a618b76d1cfba3492b67cd0379ee6601c522f6158"
     },
     {
       "path": "assets/vehicles-r15/tempesta_color1_70.webp",
-      "size": 130892,
-      "sha256": "bf221e9a280cd579c0652aac3cf6bef3013e22f4e8f1a583b52dde25da29e798"
+      "size": 146896,
+      "sha256": "7795b71fac831f4eb3ee6572d9bdc09571da9198c433aac464493f1921a13424"
     },
     {
       "path": "assets/vehicles-r15/tempesta_color2_70.webp",
-      "size": 131036,
-      "sha256": "21ec332389fb6460ae92990e78d1be5dc8d8c6918d5dc35dc61455c34e23e26d"
+      "size": 145680,
+      "sha256": "ca8fcc704c9b1f60770091b481c438cbad8ea9183bf6550afcdaf04a8fc01dbc"
     },
     {
       "path": "assets/vehicles-r15/tempesta_color3_70.webp",
-      "size": 136282,
-      "sha256": "9036b2153b31389002372f8dfc25fa13e7d1cf1902ca0eb14759014a5e8e5302"
+      "size": 149734,
+      "sha256": "0b804f60180e1df0f09ba2f6e788abedb065e6e6f73c859d2017f4a5c0519930"
     },
     {
       "path": "assets/vehicles-r15/tempesta_color4_70.webp",
-      "size": 122514,
-      "sha256": "c65e98d1aa4bc4bf370f466f4740c568ad33d8f55d2111652fe9d5917f5895b1"
+      "size": 133372,
+      "sha256": "c613d83c91aa04578d526d8fbe138d73ec2aea06e24e4e3eec4ecf1bb7234c05"
     },
     {
       "path": "assets/vehicles-r15/tempesta_color5_70.webp",
-      "size": 140754,
-      "sha256": "6663af47e4fb50c9cb85757a14b540de16fe28286c792b2e570261a9ff9f3d98"
+      "size": 155726,
+      "sha256": "3e2b7c924ae40bd37e09ab838e96c7104ca1e80d851971e3ba7407928bb54149"
     },
     {
       "path": "assets/vehicles-r15/tempesta_color6_70.webp",
-      "size": 132218,
-      "sha256": "ef70b237c85ad5a3631a6240a369f9378f9fd6a622cfc882065d2964e0d816e5"
+      "size": 144660,
+      "sha256": "e5fdc84e0f2227000608eac479633a10e9346c4f3344b22977f338f8300b65c2"
     },
     {
       "path": "assets/vehicles-r15/tempesta_color7_70.webp",
-      "size": 136020,
-      "sha256": "f5705cc082d6cee0c850e016c76c9c074e9ef6d3829ac6cb1d4ce1778d85209b"
+      "size": 149662,
+      "sha256": "974e9aa406c2e6e0ea6986611cb3729b115bef51eb335c0726b0de19d65ad60b"
     },
     {
       "path": "assets/vehicles-r15/tempesta_preview.png",
-      "size": 11566,
-      "sha256": "94f3d4ccdc0d2b8c6312867a375bd6ef80c8e1f86bfaaaa69f7bbe4e1a8c5073"
+      "size": 13356,
+      "sha256": "6443c6d30617a64a3cf4af9f2ac1ba29137deaf16c965a799ffb6a70f4302d7a"
     },
     {
       "path": "assets/vehicles-r15/titan-result-paints.webp",
@@ -4244,8 +4264,8 @@
     },
     {
       "path": "index.html",
-      "size": 46018,
-      "sha256": "309ecc964344aadd317bae3888df8409c2096c2944fb12899b224628948d2a29"
+      "size": 46012,
+      "sha256": "fadf330b9569530dbdd9c43b0f38ee609efecd302a93a9a94f0999fabe2e6c59"
     },
     {
       "path": "js/01-core.js",
@@ -4254,8 +4274,8 @@
     },
     {
       "path": "js/02-i18n.js",
-      "size": 127731,
-      "sha256": "3cf0bb5da6d48167e80eb1f00a3724b9a604e4c29a7a7c9d9a570e74886c1cb8"
+      "size": 136538,
+      "sha256": "2fbe4b012850334ce6c1eb0390a4a647bd47d54549b69dfcbee99233acf89810"
     },
     {
       "path": "js/03-vehicle-art.js",
@@ -4264,8 +4284,8 @@
     },
     {
       "path": "js/04-assets.js",
-      "size": 28301,
-      "sha256": "bb23c920125773bf339036dd65118d6fdea5a64ba0eb5f2a55c9c521d2ed2b7d"
+      "size": 28613,
+      "sha256": "ac5d8834d721cd8b038a7cd6f6c2384aa87a29a01e4e23e04631c8f4a9b58ebd"
     },
     {
       "path": "js/05-audio.js",
@@ -4279,8 +4299,8 @@
     },
     {
       "path": "js/06-game-legacy.js",
-      "size": 461312,
-      "sha256": "358984d0ad39721c60d81090cd7077c7405d57f08348268bed5efeece9fe50d2"
+      "size": 461595,
+      "sha256": "f7a6864d7a44fbbd5eba875c5d1e2348266410911321f8cbf5d673a79b9c0831"
     },
     {
       "path": "js/06a-game-draw-utils.js",
@@ -4289,8 +4309,8 @@
     },
     {
       "path": "js/06b-game-results-visuals.js",
-      "size": 20952,
-      "sha256": "232ed8266bfd179c0475fb35f5335247bed150ffddfec69211d716d2dcc74010"
+      "size": 22494,
+      "sha256": "b937fa388c60b57c5f51e5542b219a511aaf0fde55d929974514b6b2b25feeac"
     },
     {
       "path": "js/06c-game-effects-visuals.js",
@@ -4309,8 +4329,8 @@
     },
     {
       "path": "js/06f-game-vehicle-visuals.js",
-      "size": 113730,
-      "sha256": "2fb93745e98d2b58bb9060e39143fcfb1039c492bd66dd8214d29ba58f19a643"
+      "size": 113998,
+      "sha256": "2b6ac935873956e3a88dc26a5174120b8eae654207c3bb311e880c92ab164c21"
     },
     {
       "path": "js/06g-game-canvas-primitives.js",
@@ -4359,8 +4379,8 @@
     },
     {
       "path": "js/08-career-core.js",
-      "size": 20718,
-      "sha256": "1898eadb3c436eae486421086245216eaae1820dd2106d65b52c1612dabd5020"
+      "size": 22647,
+      "sha256": "da5cfefc3d863b9e89ae291862827de810f0c305ac946828f2671f3f42ce4a8d"
     },
     {
       "path": "js/08a-race-progress-logic.js",
@@ -4444,8 +4464,8 @@
     },
     {
       "path": "js/13-lampo-style-audit.js",
-      "size": 213,
-      "sha256": "da78fbd7679b2f76bc9b2a312f2c93bc11ef3cdff4561779de123e4048cee944"
+      "size": 207,
+      "sha256": "bd7913feaa468a88e5f493c0a3c641b87d5f343ea25b2a4daaebfca43583bc2b"
     },
     {
       "path": "js/14-aero-build-audit.js",
@@ -4529,8 +4549,8 @@
     },
     {
       "path": "js/18-diagnostics-upload.js",
-      "size": 12078,
-      "sha256": "e5d363064853235972b1d009a870d15adb09bca6ec85d7ad52f05b03b79a9e57"
+      "size": 12467,
+      "sha256": "749c89013b13e3c97992e7ed9970d4fd8546a8eab59694d5b2e9bf984cfb16ac"
     },
     {
       "path": "js/19-environment-events.js",
@@ -4554,13 +4574,13 @@
     },
     {
       "path": "js/23-vehicle-art-70.js",
-      "size": 14833,
-      "sha256": "a362a0b07f482908d012776ab0d1f1dc7554a55eed98d07b16766ed65d49841e"
+      "size": 15005,
+      "sha256": "5f495fdee2e92b65667d9e2eedc728cbf9e4203b14fe0ab5dcb8ea1b58bfd462"
     },
     {
       "path": "js/24-showroom-r15i.js",
-      "size": 45241,
-      "sha256": "95198f3d817e4ef5147e9b0cb927db80c81868cabd73fea12b1a0a73fcebe708"
+      "size": 45308,
+      "sha256": "a011dbfe64982fb91b3b33e97a395d1df82e7e0e370de5545989f1b3316e9520"
     },
     {
       "path": "js/24b-vehicle-reserve-26.js",
@@ -4759,8 +4779,8 @@
     },
     {
       "path": "js/55-r37-livery.js",
-      "size": 7581,
-      "sha256": "f27dc87815c85a2e05cabc8c0781ea5298ba090373b99741ac2a9d25d565aab8"
+      "size": 7679,
+      "sha256": "04ed79cee8e59315233b0dbc4cdddfd1795bc936ab947b179e76c1bffe591f56"
     },
     {
       "path": "js/56-r39-input.js",
@@ -4944,8 +4964,8 @@
     },
     {
       "path": "js/r24-track-stills.js",
-      "size": 2119,
-      "sha256": "2a1886e71f57c3b6724b28ffb841bd97cb93a8a5bbf6800b1bef063db3e4b61c"
+      "size": 2116,
+      "sha256": "331abd13b3fb8644f0b41c4177b3a50a5466a2c0d7e9f1d03ea5a2160111c212"
     },
     {
       "path": "js/r25-beta-badge.js",

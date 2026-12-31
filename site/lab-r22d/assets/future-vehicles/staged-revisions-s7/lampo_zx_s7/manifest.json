@@ -1,0 +1,109 @@
+{
+  "modello": "Lampo ZX",
+  "id": "lampo_zx_s7",
+  "indici": [
+    104,
+    93
+  ],
+  "atlanti": [
+    {
+      "file": "garage-HD.webp",
+      "cella": [
+        192,
+        144
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "pose": 192,
+      "inizio_gradi": 45,
+      "passo_gradi": 1.875,
+      "elevazione": 22,
+      "centro_al_suolo": [
+        96.0,
+        97.04416728395627
+      ],
+      "pixel_per_unita": 46.910092,
+      "bordo_B_px": 1.0,
+      "alfa_invariata_campioni": [
+        0,
+        48,
+        96,
+        191
+      ],
+      "sha256": "0c113ea8fae05d643c40cb5c785ead41fce6666e6be08bac2583f7b72b390a4d",
+      "distinte": 192,
+      "margine_minimo_px": 17,
+      "IoU_ultima_prima": 0.97346,
+      "IoU_minimo_adiacenti": 0.95092,
+      "rgba_lossless": true
+    },
+    {
+      "file": "garage.webp",
+      "cella": [
+        80,
+        60
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "pose": 192,
+      "inizio_gradi": 45,
+      "passo_gradi": 1.875,
+      "elevazione": 22,
+      "centro_al_suolo": [
+        40.0,
+        40.435069701648445
+      ],
+      "pixel_per_unita": 19.545871666666667,
+      "bordo_B_px": 0.4166666666666667,
+      "alfa_invariata_campioni": [
+        0,
+        48,
+        96,
+        191
+      ],
+      "sha256": "a0692ed14ba89390935d6172f3481bbf91de616eb80f17154444370ddb680f6e",
+      "distinte": 192,
+      "margine_minimo_px": 7,
+      "IoU_ultima_prima": 0.96294,
+      "IoU_minimo_adiacenti": 0.94729,
+      "rgba_lossless": true
+    },
+    {
+      "file": "gara-70.webp",
+      "cella": [
+        128,
+        128
+      ],
+      "griglia": [
+        8,
+        4
+      ],
+      "pose": 32,
+      "inizio_gradi": -90,
+      "passo_gradi": -11.25,
+      "elevazione": 70,
+      "centro_al_suolo": [
+        64.0,
+        64.0
+      ],
+      "pixel_per_unita": 20.2375,
+      "bordo_B_px": 1.75,
+      "alfa_invariata_campioni": [
+        0,
+        8,
+        16,
+        31
+      ],
+      "sha256": "7694f9d61afaa5d8ec4ed7960ced234c5385eab1225edd6dbb79a06f2eb275d3",
+      "distinte": 32,
+      "margine_minimo_px": 25,
+      "IoU_ultima_prima": 0.8507,
+      "IoU_minimo_adiacenti": 0.83359,
+      "rgba_lossless": true
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "schema": 1,
+  "baseBranch": "claude-rc35-r46-laboratorio",
+  "baseCommit": "0a59cf1716a1f4ad45edea193498a74ba994b2f2",
+  "sourceArchive": "TTR-S7-Modellini.zip",
+  "sourceArchiveSha256": "3af2b9b39e1de775170d5460c90a8b60d926a6315364b5bd3149501d8ef94bc3",
+  "previousReviewManifest": "staged-revisions/manifest.json",
+  "activeRosterUnchanged": true,
+  "runtimeIdsUnchanged": true,
+  "offlinePreload": false,
+  "reviewVehicles": [
+    {
+      "studyId": "tascorri_s7",
+      "displayName": "Tascorri",
+      "revision": "S7",
+      "catalogueVehicleId": "future-tascorri",
+      "sourceExact": true,
+      "sourceGlb": "staged-revisions-s7/tascorri_s7/tascorri_s7.glb",
+      "sourceSha256": "4931cdeca7277603688cf7faaf6c7391e6c0d227468f542c5508001b4b42cd2c",
+      "sourceTriangles": 73199,
+      "sourceAtlasManifest": "staged-revisions-s7/tascorri_s7/manifest.json",
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 88,
+        "width": 83
+      },
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "runtimeReady": false,
+      "status": "approved-study-source",
+      "files": {
+        "staged-revisions-s7/tascorri_s7/manifest.json": {
+          "sha256": "fc17e5f6eda1bfc3d7e476663e991811d33e809eee0a2c67c06e04eec49a5a28",
+          "bytes": 2231
+        },
+        "staged-revisions-s7/tascorri_s7/tascorri_s7.glb": {
+          "sha256": "4931cdeca7277603688cf7faaf6c7391e6c0d227468f542c5508001b4b42cd2c",
+          "bytes": 1037260
+        },
+        "staged-revisions-s7/tascorri_s7/asset/miniatura.png": {
+          "sha256": "e0f912e19144615b1b6aba0bb7d94d5e69fcd474fafafb5b7f8160167c2e9740",
+          "bytes": 11632
+        },
+        "staged-revisions-s7/tascorri_s7/asset/garage.webp": {
+          "sha256": "d12d7f8ec662fbd7839306febcc4e40f288c39b40dac186ec614d2eca8589af5",
+          "bytes": 604892
+        },
+        "staged-revisions-s7/tascorri_s7/asset/garage-HD.webp": {
+          "sha256": "c8a0dd93f6e3d0f28f7a794b5839178118293670b789c94c7aa883454530a68c",
+          "bytes": 2530172
+        },
+        "staged-revisions-s7/tascorri_s7/asset/gara-70.webp": {
+          "sha256": "8227dc6209fbd7316fb69c60501ce62297ba641ef9d991ec0d9a8ac182563e6c",
+          "bytes": 115530
+        }
+      }
+    },
+    {
+      "studyId": "guscio_63_s7",
+      "displayName": "Guscio 63",
+      "revision": "S7",
+      "catalogueVehicleId": "future-guscio63",
+      "sourceExact": true,
+      "sourceGlb": "staged-revisions-s7/guscio_63_s7/guscio_63_s7.glb",
+      "sourceSha256": "d811e1697dc8c306f998f4d2baae67feef30efd6542fee870d307df3663d43f5",
+      "sourceTriangles": 87713,
+      "sourceAtlasManifest": "staged-revisions-s7/guscio_63_s7/manifest.json",
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 101,
+        "width": 87
+      },
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "runtimeReady": false,
+      "status": "approved-study-source",
+      "files": {
+        "staged-revisions-s7/guscio_63_s7/guscio_63_s7.glb": {
+          "sha256": "d811e1697dc8c306f998f4d2baae67feef30efd6542fee870d307df3663d43f5",
+          "bytes": 1226560
+        },
+        "staged-revisions-s7/guscio_63_s7/manifest.json": {
+          "sha256": "61653ccb9f5bd93b20ef79854b1c983ef2ee2bba6ce1e398d8f34972170f928f",
+          "bytes": 2240
+        },
+        "staged-revisions-s7/guscio_63_s7/asset/miniatura.png": {
+          "sha256": "da9dd4073ebeb6eb5691617eec9fe144033e2aaa3a03983abd1e03e6709905cd",
+          "bytes": 11304
+        },
+        "staged-revisions-s7/guscio_63_s7/asset/garage.webp": {
+          "sha256": "5c6e4db1e8fab617bc6eb41040e8d465634fef664493f3d845fba66d4fb12694",
+          "bytes": 679122
+        },
+        "staged-revisions-s7/guscio_63_s7/asset/garage-HD.webp": {
+          "sha256": "6f96a3c2ab2e49f14ca49ee1d1efee521dc1147ac0219a804b283d5b7315d2b4",
+          "bytes": 2852216
+        },
+        "staged-revisions-s7/guscio_63_s7/asset/gara-70.webp": {
+          "sha256": "6c3050138bdd86e1c97c3aedd0805174aa8fc5c69eaec08db9cf41ceb4549a90",
+          "bytes": 142628
+        }
+      }
+    },
+    {
+      "studyId": "lampo_zx_s7",
+      "displayName": "Lampo ZX",
+      "revision": "S7",
+      "catalogueVehicleId": null,
+      "sourceExact": true,
+      "sourceGlb": "staged-revisions-s7/lampo_zx_s7/lampo_zx_s7.glb",
+      "sourceSha256": "2931bfac87db859e21601a603e7a79d5ad4fbc90cf663b73fee87a5b643cee57",
+      "sourceTriangles": 63853,
+      "sourceAtlasManifest": "staged-revisions-s7/lampo_zx_s7/manifest.json",
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 104,
+        "width": 93
+      },
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "runtimeReady": false,
+      "status": "approved-study-source",
+      "files": {
+        "staged-revisions-s7/lampo_zx_s7/lampo_zx_s7.glb": {
+          "sha256": "2931bfac87db859e21601a603e7a79d5ad4fbc90cf663b73fee87a5b643cee57",
+          "bytes": 880580
+        },
+        "staged-revisions-s7/lampo_zx_s7/manifest.json": {
+          "sha256": "5c57d2a48169b657258071fc629399ca0357b8034bfd69982233803ac89b04bb",
+          "bytes": 2238
+        },
+        "staged-revisions-s7/lampo_zx_s7/asset/miniatura.png": {
+          "sha256": "d1d46e20ebb3e487e5ad51f4e248ecbca1d49982374cd15dc91de73617e0d2ca",
+          "bytes": 10990
+        },
+        "staged-revisions-s7/lampo_zx_s7/asset/garage.webp": {
+          "sha256": "a0692ed14ba89390935d6172f3481bbf91de616eb80f17154444370ddb680f6e",
+          "bytes": 613410
+        },
+        "staged-revisions-s7/lampo_zx_s7/asset/garage-HD.webp": {
+          "sha256": "0c113ea8fae05d643c40cb5c785ead41fce6666e6be08bac2583f7b72b390a4d",
+          "bytes": 2350762
+        },
+        "staged-revisions-s7/lampo_zx_s7/asset/gara-70.webp": {
+          "sha256": "7694f9d61afaa5d8ec4ed7960ced234c5385eab1225edd6dbb79a06f2eb275d3",
+          "bytes": 128276
+        }
+      }
+    }
+  ],
+  "spirito350": {
+    "status": "catalogue-only-confirmed",
+    "sourceUnchanged": true,
+    "manifest": "staged-revisions/manifest.json",
+    "studyId": "spirito_350",
+    "activeSlot": null
+  },
+  "activationRequirements": [
+    "Tascorri and Guscio remain dormant; no active roster replacement without explicit selection.",
+    "Lampo source retained for approved native/runtime LOD validation; no new runtime ID.",
+    "Spirito stays in catalogue; no silent Lampo replacement."
+  ]
+}

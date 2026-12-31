@@ -1,5 +1,8 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const root=__dirname, manifest=JSON.parse(fs.readFileSync(path.join(root,'catalogue/garage-r42-rigid.json')));
+// R42 evidence stays frozen; use the independently audited R47 current-art record only for Lampo.
+const revision=JSON.parse(fs.readFileSync(path.join(root,'catalogue/revisions-r47-s7.json')));assert.equal(revision.id,'lampo');manifest.cars=manifest.cars.map(x=>x.id==='lampo'?revision.garage:x);
+const revisionS8=JSON.parse(fs.readFileSync(path.join(root,'catalogue/revisions-r47-s8.json')));assert.deepEqual(revisionS8.models.map(x=>x.id).sort(),['martello','tempesta']);manifest.cars=manifest.cars.map(x=>revisionS8.models.find(v=>v.id===x.id)?.garage||x);
 const hash=f=>crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
 for(const client of ['site','site/lab-r22d']){
  const js=n=>fs.readFileSync(path.join(root,client,'js',n+'.js'),'utf8'),sandbox={window:{}};

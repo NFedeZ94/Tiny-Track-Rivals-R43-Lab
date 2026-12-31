@@ -1112,6 +1112,12 @@
         "studyId": "tascorri_s3",
         "manifest": "staged-revisions/manifest.json",
         "activationPending": true
+      },
+      "preferredRevision": {
+        "studyId": "tascorri_s7",
+        "manifest": "staged-revisions-s7/manifest.json",
+        "activationPending": true,
+        "supersedes": "tascorri_s3"
       }
     },
     {
@@ -1237,6 +1243,12 @@
         },
         "runtimeProfile": false,
         "requiresPlaytest": true
+      },
+      "preferredRevision": {
+        "studyId": "guscio_63_s7",
+        "manifest": "staged-revisions-s7/manifest.json",
+        "activationPending": true,
+        "supersedes": "R2"
       }
     },
     {
@@ -1489,7 +1501,45 @@
     "staged-revisions/spirito_350/asset/garage.webp": "812e180836085af1d9601da827f0bab2f2d2ccce9605c4b9e4322d2b9f532f85",
     "staged-revisions/spirito_350/asset/garage-HD.webp": "1b8f37ddc789e477ffe3e6745f99d09f5fae54bd9534c11f86b68a9f85ab4c2f",
     "staged-revisions/spirito_350/asset/miniatura.png": "67c29f2b1ab0008ab0deaaf1a95ebe8ee084c6deff543f660ed75ed052c24843",
-    "staged-revisions/manifest.json": "a4b1e16239ec945bd89420d1232ce4dfa01136a47a721cabf64271449e255efa"
+    "staged-revisions/manifest.json": "a4b1e16239ec945bd89420d1232ce4dfa01136a47a721cabf64271449e255efa",
+    "staged-revisions-s7/tascorri_s7/manifest.json": "fc17e5f6eda1bfc3d7e476663e991811d33e809eee0a2c67c06e04eec49a5a28",
+    "staged-revisions-s7/tascorri_s7/tascorri_s7.glb": "4931cdeca7277603688cf7faaf6c7391e6c0d227468f542c5508001b4b42cd2c",
+    "staged-revisions-s7/tascorri_s7/asset/miniatura.png": "e0f912e19144615b1b6aba0bb7d94d5e69fcd474fafafb5b7f8160167c2e9740",
+    "staged-revisions-s7/tascorri_s7/asset/garage.webp": "d12d7f8ec662fbd7839306febcc4e40f288c39b40dac186ec614d2eca8589af5",
+    "staged-revisions-s7/tascorri_s7/asset/garage-HD.webp": "c8a0dd93f6e3d0f28f7a794b5839178118293670b789c94c7aa883454530a68c",
+    "staged-revisions-s7/tascorri_s7/asset/gara-70.webp": "8227dc6209fbd7316fb69c60501ce62297ba641ef9d991ec0d9a8ac182563e6c",
+    "staged-revisions-s7/guscio_63_s7/guscio_63_s7.glb": "d811e1697dc8c306f998f4d2baae67feef30efd6542fee870d307df3663d43f5",
+    "staged-revisions-s7/guscio_63_s7/manifest.json": "61653ccb9f5bd93b20ef79854b1c983ef2ee2bba6ce1e398d8f34972170f928f",
+    "staged-revisions-s7/guscio_63_s7/asset/miniatura.png": "da9dd4073ebeb6eb5691617eec9fe144033e2aaa3a03983abd1e03e6709905cd",
+    "staged-revisions-s7/guscio_63_s7/asset/garage.webp": "5c6e4db1e8fab617bc6eb41040e8d465634fef664493f3d845fba66d4fb12694",
+    "staged-revisions-s7/guscio_63_s7/asset/garage-HD.webp": "6f96a3c2ab2e49f14ca49ee1d1efee521dc1147ac0219a804b283d5b7315d2b4",
+    "staged-revisions-s7/guscio_63_s7/asset/gara-70.webp": "6c3050138bdd86e1c97c3aedd0805174aa8fc5c69eaec08db9cf41ceb4549a90",
+    "staged-revisions-s7/lampo_zx_s7/lampo_zx_s7.glb": "2931bfac87db859e21601a603e7a79d5ad4fbc90cf663b73fee87a5b643cee57",
+    "staged-revisions-s7/lampo_zx_s7/manifest.json": "5c57d2a48169b657258071fc629399ca0357b8034bfd69982233803ac89b04bb",
+    "staged-revisions-s7/lampo_zx_s7/asset/miniatura.png": "d1d46e20ebb3e487e5ad51f4e248ecbca1d49982374cd15dc91de73617e0d2ca",
+    "staged-revisions-s7/lampo_zx_s7/asset/garage.webp": "a0692ed14ba89390935d6172f3481bbf91de616eb80f17154444370ddb680f6e",
+    "staged-revisions-s7/lampo_zx_s7/asset/garage-HD.webp": "0c113ea8fae05d643c40cb5c785ead41fce6666e6be08bac2583f7b72b390a4d",
+    "staged-revisions-s7/lampo_zx_s7/asset/gara-70.webp": "7694f9d61afaa5d8ec4ed7960ced234c5385eab1225edd6dbb79a06f2eb275d3",
+    "staged-revisions-s7/manifest.json": "ab38cfe242c8714ac655d0f48939ddefdba38a11b16d8cfbd6137ab76da00650",
+    "staged-revisions-s8/tempesta_rx_s8/tempesta_rx_s8.glb": "8ffc18770cac3bb42f6acb34b3e6f3d531b090b5e3cb394faede1b5b98fddb2b",
+    "staged-revisions-s8/tempesta_rx_s8/manifest.json": "506d075d30c7e886efd1951307c9d300f1c939e0ddb6471a1cb40aabee0d3079",
+    "staged-revisions-s8/tempesta_rx_s8/asset/miniatura.png": "6443c6d30617a64a3cf4af9f2ac1ba29137deaf16c965a799ffb6a70f4302d7a",
+    "staged-revisions-s8/tempesta_rx_s8/asset/garage.webp": "4585d283539e2638a940f3de0b57514c82b973075ea9bf6778a196e7439c32ac",
+    "staged-revisions-s8/tempesta_rx_s8/asset/garage-HD.webp": "7869481e7e3676894b52a0051825596423a968be187d00ba6aecdeb35cd4e402",
+    "staged-revisions-s8/tempesta_rx_s8/asset/gara-70.webp": "1d2fbf74cc7941251d5819879d31daddb64f205556801fd8148f34f47850c4fb",
+    "staged-revisions-s8/martello_px_s8/martello_px_s8.glb": "b97a3812569380da6ec9de9aecc3398b570d59de822d81b011635fd2dac2b1ba",
+    "staged-revisions-s8/martello_px_s8/manifest.json": "d455429af148522e72ae108f057faf586eb2e193df1336a1ffa844f3a072c75d",
+    "staged-revisions-s8/martello_px_s8/asset/miniatura.png": "25602f48d7ab2ba1bb838882a77c516f432e233fb49c35876f227ff906d77576",
+    "staged-revisions-s8/martello_px_s8/asset/garage.webp": "6b70c57e9fe0d0e30a13b3c12fcd135d15c08adde7d58ac9ec89b3e31da3ce04",
+    "staged-revisions-s8/martello_px_s8/asset/garage-HD.webp": "fc225040d302f89d33ba53b7628ab8384bb8cf1a1dec8a43fefae478a894e510",
+    "staged-revisions-s8/martello_px_s8/asset/gara-70.webp": "61fe8ae97be12cb3fb0575d03b0017d5737818b0174369ea4ab0900712b4788e",
+    "staged-revisions-s8/roccia_suv_s8/manifest.json": "baaddf5a83cc7aa69ef9ade5ec122f144f31d449e29d15a8c8e117cd4ee7d4d9",
+    "staged-revisions-s8/roccia_suv_s8/roccia_suv_s8.glb": "1a77b908d22e873f42b1cd51599f630889cf0e0ee1eb0507bf823eedd5483adc",
+    "staged-revisions-s8/roccia_suv_s8/asset/miniatura.png": "fa25c5d547f317b5d06d34ce4f608eb4d5efa8dce7f22b330736ed6eeb8181d2",
+    "staged-revisions-s8/roccia_suv_s8/asset/garage.webp": "86265e5747da4bd0d8ba81af700f11a170d430163d711ce71fadc4ce7cd9bd70",
+    "staged-revisions-s8/roccia_suv_s8/asset/garage-HD.webp": "49404d1908359b204c8936c9e4a2b25f06298067d0017c12df7e1a5eb5b2df90",
+    "staged-revisions-s8/roccia_suv_s8/asset/gara-70.webp": "5318e1b8483e839f58d5ce0516c0e540140c856f2fae74a56021399f4596a808",
+    "staged-revisions-s8/manifest.json": "1e018c05c77ef79e191f294b4524a9a9a95452bf90d28635b96fc6ed140d776c"
   },
   "statsSchema": {
     "fields": [
@@ -1506,5 +1556,14 @@
     "calibration": "FIS05 / R45 land tuning; water scores are conceptual only",
     "massUnit": "relative to Scatto GT = 1.0, not kg"
   },
-  "stagedRevisionManifest": "staged-revisions/manifest.json"
+  "stagedRevisionManifest": "staged-revisions/manifest.json",
+  "preferredRevisionManifest": "staged-revisions-s7/manifest.json",
+  "preferredRevisionManifestS8": "staged-revisions-s8/manifest.json",
+  "preferredRetiredRevision": {
+    "studyId": "roccia_suv_s8",
+    "manifest": "staged-revisions-s8/manifest.json",
+    "activationPending": true,
+    "historicalRuntimeKey": "roccia",
+    "supersedes": "roccia_suv_s3"
+  }
 }

@@ -1,0 +1,170 @@
+{
+  "schema": 1,
+  "baseBranch": "dot-rc35-r47-consolidata-local",
+  "baseCommit": "6831d12428d9484ee6206b013f873aa454af8d20",
+  "sourceArchive": "TTR-S8-Modellini.zip",
+  "sourceArchiveSha256": "1fcab388b396ac9fa20e604931a3b8b5125c9e29ff49fd3a7793576bc2f46db2",
+  "previousReviewManifests": [
+    "staged-revisions/manifest.json",
+    "staged-revisions-s7/manifest.json"
+  ],
+  "activeRosterUnchanged": true,
+  "runtimeIdsUnchanged": true,
+  "offlinePreload": false,
+  "reviewVehicles": [
+    {
+      "studyId": "tempesta_rx_s8",
+      "displayName": "Tempesta RX",
+      "revision": "S8",
+      "runtimeId": "tempesta",
+      "sourceExact": true,
+      "sourceGlb": "staged-revisions-s8/tempesta_rx_s8/tempesta_rx_s8.glb",
+      "sourceSha256": "8ffc18770cac3bb42f6acb34b3e6f3d531b090b5e3cb394faede1b5b98fddb2b",
+      "sourceTriangles": 73603,
+      "sourceAtlasManifest": "staged-revisions-s8/tempesta_rx_s8/manifest.json",
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 103,
+        "width": 92
+      },
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "runtimeReady": false,
+      "status": "approved-study-source",
+      "files": {
+        "staged-revisions-s8/tempesta_rx_s8/tempesta_rx_s8.glb": {
+          "sha256": "8ffc18770cac3bb42f6acb34b3e6f3d531b090b5e3cb394faede1b5b98fddb2b",
+          "bytes": 1070972
+        },
+        "staged-revisions-s8/tempesta_rx_s8/manifest.json": {
+          "sha256": "506d075d30c7e886efd1951307c9d300f1c939e0ddb6471a1cb40aabee0d3079",
+          "bytes": 2241
+        },
+        "staged-revisions-s8/tempesta_rx_s8/asset/miniatura.png": {
+          "sha256": "6443c6d30617a64a3cf4af9f2ac1ba29137deaf16c965a799ffb6a70f4302d7a",
+          "bytes": 13356
+        },
+        "staged-revisions-s8/tempesta_rx_s8/asset/garage.webp": {
+          "sha256": "4585d283539e2638a940f3de0b57514c82b973075ea9bf6778a196e7439c32ac",
+          "bytes": 663002
+        },
+        "staged-revisions-s8/tempesta_rx_s8/asset/garage-HD.webp": {
+          "sha256": "7869481e7e3676894b52a0051825596423a968be187d00ba6aecdeb35cd4e402",
+          "bytes": 2633066
+        },
+        "staged-revisions-s8/tempesta_rx_s8/asset/gara-70.webp": {
+          "sha256": "1d2fbf74cc7941251d5819879d31daddb64f205556801fd8148f34f47850c4fb",
+          "bytes": 144418
+        }
+      }
+    },
+    {
+      "studyId": "martello_px_s8",
+      "displayName": "Martello PX",
+      "revision": "S8",
+      "runtimeId": "martello",
+      "sourceExact": true,
+      "sourceGlb": "staged-revisions-s8/martello_px_s8/martello_px_s8.glb",
+      "sourceSha256": "b97a3812569380da6ec9de9aecc3398b570d59de822d81b011635fd2dac2b1ba",
+      "sourceTriangles": 96427,
+      "sourceAtlasManifest": "staged-revisions-s8/martello_px_s8/manifest.json",
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 116,
+        "width": 95
+      },
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "runtimeReady": false,
+      "status": "approved-study-source",
+      "files": {
+        "staged-revisions-s8/martello_px_s8/martello_px_s8.glb": {
+          "sha256": "b97a3812569380da6ec9de9aecc3398b570d59de822d81b011635fd2dac2b1ba",
+          "bytes": 1316640
+        },
+        "staged-revisions-s8/martello_px_s8/manifest.json": {
+          "sha256": "d455429af148522e72ae108f057faf586eb2e193df1336a1ffa844f3a072c75d",
+          "bytes": 2229
+        },
+        "staged-revisions-s8/martello_px_s8/asset/miniatura.png": {
+          "sha256": "25602f48d7ab2ba1bb838882a77c516f432e233fb49c35876f227ff906d77576",
+          "bytes": 12614
+        },
+        "staged-revisions-s8/martello_px_s8/asset/garage.webp": {
+          "sha256": "6b70c57e9fe0d0e30a13b3c12fcd135d15c08adde7d58ac9ec89b3e31da3ce04",
+          "bytes": 572916
+        },
+        "staged-revisions-s8/martello_px_s8/asset/garage-HD.webp": {
+          "sha256": "fc225040d302f89d33ba53b7628ab8384bb8cf1a1dec8a43fefae478a894e510",
+          "bytes": 2257662
+        },
+        "staged-revisions-s8/martello_px_s8/asset/gara-70.webp": {
+          "sha256": "61fe8ae97be12cb3fb0575d03b0017d5737818b0174369ea4ab0900712b4788e",
+          "bytes": 150076
+        }
+      }
+    },
+    {
+      "studyId": "roccia_suv_s8",
+      "displayName": "Roccia SUV",
+      "revision": "S8",
+      "runtimeId": "roccia",
+      "sourceExact": true,
+      "sourceGlb": "staged-revisions-s8/roccia_suv_s8/roccia_suv_s8.glb",
+      "sourceSha256": "1a77b908d22e873f42b1cd51599f630889cf0e0ee1eb0507bf823eedd5483adc",
+      "sourceTriangles": 76401,
+      "sourceAtlasManifest": "staged-revisions-s8/roccia_suv_s8/manifest.json",
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 110,
+        "width": 96
+      },
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "runtimeReady": false,
+      "status": "preferred-retired-revision",
+      "files": {
+        "staged-revisions-s8/roccia_suv_s8/manifest.json": {
+          "sha256": "baaddf5a83cc7aa69ef9ade5ec122f144f31d449e29d15a8c8e117cd4ee7d4d9",
+          "bytes": 2238
+        },
+        "staged-revisions-s8/roccia_suv_s8/roccia_suv_s8.glb": {
+          "sha256": "1a77b908d22e873f42b1cd51599f630889cf0e0ee1eb0507bf823eedd5483adc",
+          "bytes": 1072996
+        },
+        "staged-revisions-s8/roccia_suv_s8/asset/miniatura.png": {
+          "sha256": "fa25c5d547f317b5d06d34ce4f608eb4d5efa8dce7f22b330736ed6eeb8181d2",
+          "bytes": 13077
+        },
+        "staged-revisions-s8/roccia_suv_s8/asset/garage.webp": {
+          "sha256": "86265e5747da4bd0d8ba81af700f11a170d430163d711ce71fadc4ce7cd9bd70",
+          "bytes": 508970
+        },
+        "staged-revisions-s8/roccia_suv_s8/asset/garage-HD.webp": {
+          "sha256": "49404d1908359b204c8936c9e4a2b25f06298067d0017c12df7e1a5eb5b2df90",
+          "bytes": 2099196
+        },
+        "staged-revisions-s8/roccia_suv_s8/asset/gara-70.webp": {
+          "sha256": "5318e1b8483e839f58d5ce0516c0e540140c856f2fae74a56021399f4596a808",
+          "bytes": 121228
+        }
+      }
+    }
+  ],
+  "interceptor": {
+    "status": "retain-existing-S3",
+    "sourceSha256": "cfb1affa37b0bc6906bab7cd6c20c76eb41895a0ae9e1c9fa6bd989d8aa0f558",
+    "runtimeUnchanged": true
+  },
+  "activationRequirements": [
+    "Tempesta and Martello are existing active IDs, visual only, no physics or roster change.",
+    "Roccia SUV is retired from active roster; S8 stored as preferred catalogue source, do not modify historical runtime or reactivate.",
+    "Interceptor S3 explicitly retained; no fourth new model in S8."
+  ]
+}
