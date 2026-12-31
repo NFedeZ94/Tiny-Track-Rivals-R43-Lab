@@ -1,0 +1,109 @@
+{
+  "modello": "Vampa VX",
+  "id": "vampa_vx_s91",
+  "indici": [
+    104,
+    96
+  ],
+  "atlanti": [
+    {
+      "file": "garage-HD.webp",
+      "cella": [
+        192,
+        144
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "pose": 192,
+      "inizio_gradi": 45,
+      "passo_gradi": 1.875,
+      "elevazione": 22,
+      "centro_al_suolo": [
+        96.0,
+        95.18101569244874
+      ],
+      "pixel_per_unita": 43.995822,
+      "bordo_B_px": 1.0,
+      "alfa_invariata_campioni": [
+        0,
+        48,
+        96,
+        191
+      ],
+      "sha256": "6a39b82e8d3480a3ddf5eb118e5ed674eefc9c0e990f419d715cf1baca6446d1",
+      "distinte": 192,
+      "margine_minimo_px": 19,
+      "IoU_ultima_prima": 0.97109,
+      "IoU_minimo_adiacenti": 0.95541,
+      "rgba_lossless": true
+    },
+    {
+      "file": "garage.webp",
+      "cella": [
+        80,
+        60
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "pose": 192,
+      "inizio_gradi": 45,
+      "passo_gradi": 1.875,
+      "elevazione": 22,
+      "centro_al_suolo": [
+        40.0,
+        39.65875653852031
+      ],
+      "pixel_per_unita": 18.3315925,
+      "bordo_B_px": 0.4166666666666667,
+      "alfa_invariata_campioni": [
+        0,
+        48,
+        96,
+        191
+      ],
+      "sha256": "106df4ab75c2144420d4ecbab5bb9ee728f9195c479f1f6ef44b75fa64bf072f",
+      "distinte": 192,
+      "margine_minimo_px": 8,
+      "IoU_ultima_prima": 0.96966,
+      "IoU_minimo_adiacenti": 0.94753,
+      "rgba_lossless": true
+    },
+    {
+      "file": "gara-70.webp",
+      "cella": [
+        128,
+        128
+      ],
+      "griglia": [
+        8,
+        4
+      ],
+      "pose": 32,
+      "inizio_gradi": -90,
+      "passo_gradi": -11.25,
+      "elevazione": 70,
+      "centro_al_suolo": [
+        64.0,
+        64.0
+      ],
+      "pixel_per_unita": 20.2375,
+      "bordo_B_px": 1.75,
+      "alfa_invariata_campioni": [
+        0,
+        8,
+        16,
+        31
+      ],
+      "sha256": "4aafd0d36e01bd09a80a2ed488d575a818c7f69ab640d3874a5272db7a04b2cc",
+      "distinte": 32,
+      "margine_minimo_px": 23,
+      "IoU_ultima_prima": 0.86467,
+      "IoU_minimo_adiacenti": 0.84187,
+      "rgba_lossless": true
+    }
+  ]
+}

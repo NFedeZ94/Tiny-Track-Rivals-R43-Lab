@@ -1183,6 +1183,12 @@
         "studyId": "vampa_vx_s2",
         "manifest": "staged-revisions/manifest.json",
         "activationPending": true
+      },
+      "preferredStagedRevision": {
+        "studyId": "vampa_vx_s91",
+        "manifest": "staged-revisions-s9/manifest.json",
+        "activationPending": true,
+        "supersedes": "vampa_vx_s2"
       }
     },
     {
@@ -1539,7 +1545,26 @@
     "staged-revisions-s8/roccia_suv_s8/asset/garage.webp": "86265e5747da4bd0d8ba81af700f11a170d430163d711ce71fadc4ce7cd9bd70",
     "staged-revisions-s8/roccia_suv_s8/asset/garage-HD.webp": "49404d1908359b204c8936c9e4a2b25f06298067d0017c12df7e1a5eb5b2df90",
     "staged-revisions-s8/roccia_suv_s8/asset/gara-70.webp": "5318e1b8483e839f58d5ce0516c0e540140c856f2fae74a56021399f4596a808",
-    "staged-revisions-s8/manifest.json": "1e018c05c77ef79e191f294b4524a9a9a95452bf90d28635b96fc6ed140d776c"
+    "staged-revisions-s8/manifest.json": "1e018c05c77ef79e191f294b4524a9a9a95452bf90d28635b96fc6ed140d776c",
+    "staged-revisions-s9/apex_1_s9/apex_1_s9.glb": "01e35358c86705264c6f432728be9d1024e3661e7df0ef6fe264a2454c197a21",
+    "staged-revisions-s9/apex_1_s9/manifest.json": "afd6e15f7de078ddc2f50f2283b1b84a7c961a35d5652d2fff2e49b5f4e8b613",
+    "staged-revisions-s9/apex_1_s9/asset/garage.webp": "c1b6a5ca75df58a679d28b68ed36900ea1a770ed70c1fafa266b7eb1a2bc645c",
+    "staged-revisions-s9/apex_1_s9/asset/miniatura.png": "5675a40528d41720c627c330c494c63610f2343bb70f4e9123f6d85c01da6960",
+    "staged-revisions-s9/apex_1_s9/asset/gara-70.webp": "ee019611ac7ef291b37b6919c2e6c522859d91ab817347f5aabae9922fe071dc",
+    "staged-revisions-s9/apex_1_s9/asset/garage-HD.webp": "1fd8af1810317cbba1f7bbc09de6a17eeef3b054d3649d93cc7e6537aedef171",
+    "staged-revisions-s9/neon_ev_s91/neon_ev_s91.glb": "06aa9a985cf86768a1dad0582891c128626e56e7658b69125c23cdeaf8a76ce0",
+    "staged-revisions-s9/neon_ev_s91/manifest.json": "37aae7be8a2204c3e2d7b0c5f8dae276792cced805b551f7cf5f3447e8913d48",
+    "staged-revisions-s9/neon_ev_s91/asset/garage.webp": "ffe3c6ad6a8df6f2d039e0ae239850b5eb4372a7b5b2c2ace8cdf7a79ad0b8ab",
+    "staged-revisions-s9/neon_ev_s91/asset/miniatura.png": "b3a2f7f212b4dc9d57bb161fc0efced288c189d263b98a23054fe3cb79f172e6",
+    "staged-revisions-s9/neon_ev_s91/asset/gara-70.webp": "e4e655be9fcc10c6327d35a0ec833e77869bcc6e1da715eb58909dbea4002128",
+    "staged-revisions-s9/neon_ev_s91/asset/garage-HD.webp": "4e0c07c9fe70071afe241adeee2c214fd18df868c635e3c5e495a4f841bbe6de",
+    "staged-revisions-s9/vampa_vx_s91/vampa_vx_s91.glb": "dcfdd60fc1ae88825fc1f60e29e6e527f6e53174b1955dc7881cd3b348616aa2",
+    "staged-revisions-s9/vampa_vx_s91/manifest.json": "1293c62199dbc234b12c5f20113ff565cfc3b6e26d1cf2b94cca386087324e03",
+    "staged-revisions-s9/vampa_vx_s91/asset/garage.webp": "106df4ab75c2144420d4ecbab5bb9ee728f9195c479f1f6ef44b75fa64bf072f",
+    "staged-revisions-s9/vampa_vx_s91/asset/miniatura.png": "62b34a13cf81060ffc6a5f90c8341bda8be799cb265a6190f1f2507c30852040",
+    "staged-revisions-s9/vampa_vx_s91/asset/gara-70.webp": "4aafd0d36e01bd09a80a2ed488d575a818c7f69ab640d3874a5272db7a04b2cc",
+    "staged-revisions-s9/vampa_vx_s91/asset/garage-HD.webp": "6a39b82e8d3480a3ddf5eb118e5ed674eefc9c0e990f419d715cf1baca6446d1",
+    "staged-revisions-s9/manifest.json": "b08730cacd5be578a34e777e4531dc81610b44c76eab6c47e0f3581d325b24a0"
   },
   "statsSchema": {
     "fields": [
@@ -1565,5 +1590,6 @@
     "activationPending": true,
     "historicalRuntimeKey": "roccia",
     "supersedes": "roccia_suv_s3"
-  }
+  },
+  "preferredRevisionManifestS9": "staged-revisions-s9/manifest.json"
 }

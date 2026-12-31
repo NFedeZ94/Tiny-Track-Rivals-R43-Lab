@@ -1,0 +1,162 @@
+{
+  "schema": 1,
+  "baseBranch": "claude-rc35-r48-online",
+  "baseCommit": "a21e85b72580a0fcfdb954367e3b892440c27e5c",
+  "sourceArchives": {
+    "S9": "0a81aa7bb61630b6aa2e53d33beb15985b676ed96cc80e95a3bd5f3274f76d22",
+    "S9.1": "869267cc21c85a86efc14e16c7caa289723a3893c5c33e434c1fbafbbb013bb3"
+  },
+  "activeRosterUnchanged": true,
+  "runtimeIdsUnchanged": true,
+  "offlinePreload": false,
+  "reviewVehicles": [
+    {
+      "studyId": "apex_1_s9",
+      "displayName": "Apex 1",
+      "revision": "S9",
+      "runtimeId": "apex",
+      "sourceExact": true,
+      "sourceGlb": "staged-revisions-s9/apex_1_s9/apex_1_s9.glb",
+      "sourceSha256": "01e35358c86705264c6f432728be9d1024e3661e7df0ef6fe264a2454c197a21",
+      "sourceTriangles": 36146,
+      "sourceAtlasManifest": "staged-revisions-s9/apex_1_s9/manifest.json",
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 105,
+        "width": 100
+      },
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "runtimeReady": false,
+      "status": "approved-live-art-source",
+      "files": {
+        "staged-revisions-s9/apex_1_s9/apex_1_s9.glb": {
+          "sha256": "01e35358c86705264c6f432728be9d1024e3661e7df0ef6fe264a2454c197a21",
+          "bytes": 529208
+        },
+        "staged-revisions-s9/apex_1_s9/manifest.json": {
+          "sha256": "afd6e15f7de078ddc2f50f2283b1b84a7c961a35d5652d2fff2e49b5f4e8b613",
+          "bytes": 2229
+        },
+        "staged-revisions-s9/apex_1_s9/asset/garage.webp": {
+          "sha256": "c1b6a5ca75df58a679d28b68ed36900ea1a770ed70c1fafa266b7eb1a2bc645c",
+          "bytes": 524934
+        },
+        "staged-revisions-s9/apex_1_s9/asset/miniatura.png": {
+          "sha256": "5675a40528d41720c627c330c494c63610f2343bb70f4e9123f6d85c01da6960",
+          "bytes": 10162
+        },
+        "staged-revisions-s9/apex_1_s9/asset/gara-70.webp": {
+          "sha256": "ee019611ac7ef291b37b6919c2e6c522859d91ab817347f5aabae9922fe071dc",
+          "bytes": 143268
+        },
+        "staged-revisions-s9/apex_1_s9/asset/garage-HD.webp": {
+          "sha256": "1fd8af1810317cbba1f7bbc09de6a17eeef3b054d3649d93cc7e6537aedef171",
+          "bytes": 1955842
+        }
+      }
+    },
+    {
+      "studyId": "neon_ev_s91",
+      "displayName": "Neon EV",
+      "revision": "S9.1",
+      "runtimeId": "neon",
+      "sourceExact": true,
+      "sourceGlb": "staged-revisions-s9/neon_ev_s91/neon_ev_s91.glb",
+      "sourceSha256": "06aa9a985cf86768a1dad0582891c128626e56e7658b69125c23cdeaf8a76ce0",
+      "sourceTriangles": 61738,
+      "sourceAtlasManifest": "staged-revisions-s9/neon_ev_s91/manifest.json",
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 106,
+        "width": 97
+      },
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "runtimeReady": false,
+      "status": "approved-live-art-source",
+      "files": {
+        "staged-revisions-s9/neon_ev_s91/neon_ev_s91.glb": {
+          "sha256": "06aa9a985cf86768a1dad0582891c128626e56e7658b69125c23cdeaf8a76ce0",
+          "bytes": 881644
+        },
+        "staged-revisions-s9/neon_ev_s91/manifest.json": {
+          "sha256": "37aae7be8a2204c3e2d7b0c5f8dae276792cced805b551f7cf5f3447e8913d48",
+          "bytes": 2237
+        },
+        "staged-revisions-s9/neon_ev_s91/asset/garage.webp": {
+          "sha256": "ffe3c6ad6a8df6f2d039e0ae239850b5eb4372a7b5b2c2ace8cdf7a79ad0b8ab",
+          "bytes": 616214
+        },
+        "staged-revisions-s9/neon_ev_s91/asset/miniatura.png": {
+          "sha256": "b3a2f7f212b4dc9d57bb161fc0efced288c189d263b98a23054fe3cb79f172e6",
+          "bytes": 11129
+        },
+        "staged-revisions-s9/neon_ev_s91/asset/gara-70.webp": {
+          "sha256": "e4e655be9fcc10c6327d35a0ec833e77869bcc6e1da715eb58909dbea4002128",
+          "bytes": 148980
+        },
+        "staged-revisions-s9/neon_ev_s91/asset/garage-HD.webp": {
+          "sha256": "4e0c07c9fe70071afe241adeee2c214fd18df868c635e3c5e495a4f841bbe6de",
+          "bytes": 2501016
+        }
+      }
+    },
+    {
+      "studyId": "vampa_vx_s91",
+      "displayName": "Vampa VX",
+      "revision": "S9.1",
+      "runtimeId": "rovente",
+      "sourceExact": true,
+      "sourceGlb": "staged-revisions-s9/vampa_vx_s91/vampa_vx_s91.glb",
+      "sourceSha256": "dcfdd60fc1ae88825fc1f60e29e6e527f6e53174b1955dc7881cd3b348616aa2",
+      "sourceTriangles": 97524,
+      "sourceAtlasManifest": "staged-revisions-s9/vampa_vx_s91/manifest.json",
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 104,
+        "width": 96
+      },
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "runtimeReady": false,
+      "status": "preferred-catalogue-source",
+      "files": {
+        "staged-revisions-s9/vampa_vx_s91/vampa_vx_s91.glb": {
+          "sha256": "dcfdd60fc1ae88825fc1f60e29e6e527f6e53174b1955dc7881cd3b348616aa2",
+          "bytes": 1360896
+        },
+        "staged-revisions-s9/vampa_vx_s91/manifest.json": {
+          "sha256": "1293c62199dbc234b12c5f20113ff565cfc3b6e26d1cf2b94cca386087324e03",
+          "bytes": 2231
+        },
+        "staged-revisions-s9/vampa_vx_s91/asset/garage.webp": {
+          "sha256": "106df4ab75c2144420d4ecbab5bb9ee728f9195c479f1f6ef44b75fa64bf072f",
+          "bytes": 580564
+        },
+        "staged-revisions-s9/vampa_vx_s91/asset/miniatura.png": {
+          "sha256": "62b34a13cf81060ffc6a5f90c8341bda8be799cb265a6190f1f2507c30852040",
+          "bytes": 11202
+        },
+        "staged-revisions-s9/vampa_vx_s91/asset/gara-70.webp": {
+          "sha256": "4aafd0d36e01bd09a80a2ed488d575a818c7f69ab640d3874a5272db7a04b2cc",
+          "bytes": 144198
+        },
+        "staged-revisions-s9/vampa_vx_s91/asset/garage-HD.webp": {
+          "sha256": "6a39b82e8d3480a3ddf5eb118e5ed674eefc9c0e990f419d715cf1baca6446d1",
+          "bytes": 2349470
+        }
+      }
+    }
+  ],
+  "activationRequirements": [
+    "Apex and Neon replace only active visuals; original identities, stats, mass and collision footprints remain.",
+    "Vampa VX S9.1 preferred dormant source; historical S2 still preserved and no active runtime slot until explicit roster activation."
+  ]
+}

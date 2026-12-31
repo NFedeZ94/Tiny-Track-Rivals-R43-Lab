@@ -1,6 +1,6 @@
 {
-  "build": "ef0fdace40a2f2867f5e",
-  "bytes": 161134770,
+  "build": "666e8ff8938d4daa20e",
+  "bytes": 162376106,
   "files": [
     {
       "path": "RELEASE_NOTES.txt",
@@ -159,8 +159,8 @@
     },
     {
       "path": "assets/garage-r15k/apex.webp",
-      "size": 586362,
-      "sha256": "3b86e7ed77cec2dfa845cb5b4e7b3ecdd1c1a03cf7c671aa9ae1e8018972c5e3"
+      "size": 524934,
+      "sha256": "c1b6a5ca75df58a679d28b68ed36900ea1a770ed70c1fafa266b7eb1a2bc645c"
     },
     {
       "path": "assets/garage-r15k/behemoth.webp",
@@ -214,8 +214,8 @@
     },
     {
       "path": "assets/garage-r15k/neon.webp",
-      "size": 761146,
-      "sha256": "ccb434f33c8c6a7c4ecae7989a2c52811bef708e5427fca88834ea67e2df9288"
+      "size": 616214,
+      "sha256": "ffe3c6ad6a8df6f2d039e0ae239850b5eb4372a7b5b2c2ace8cdf7a79ad0b8ab"
     },
     {
       "path": "assets/garage-r15k/polvere.webp",
@@ -294,33 +294,33 @@
     },
     {
       "path": "assets/images/apex.png",
-      "size": 52501,
-      "sha256": "f8df9be15aef0fcd86e9e3cf36987d2053176f55c7670e7d5391c2dc3e487c69"
+      "size": 41065,
+      "sha256": "563f3c5c81e598d8ef457b5de2d1f0d17409b868f669e83afeddc7d59c3b0032"
     },
     {
       "path": "assets/images/apex_color1.png",
-      "size": 49020,
-      "sha256": "e40bc428d02994abf87e25e2119393add73abc73d302bfd529ba312cfe02ffd3"
+      "size": 39337,
+      "sha256": "88541192223d1caa50a02c52cd8fd74c3e57ac15cbe6482ca178361853ff599a"
     },
     {
       "path": "assets/images/apex_color2.png",
-      "size": 50241,
-      "sha256": "66eeec4ecb2e1821d950c22a017d3b3068a24f17e772213e33c5269ac04c45bf"
+      "size": 39614,
+      "sha256": "bc2621b20bc025577738e994ef3003b1645bf64c86a45f3d468f59412afab2ed"
     },
     {
       "path": "assets/images/apex_color3.png",
-      "size": 45276,
-      "sha256": "73ffeb9e2a4c201fb8de2dcd2eb87f6d7169a070679946cf464a8b4d47424da3"
+      "size": 36106,
+      "sha256": "014c95d6d8b737f4b092e4a86077f445a665eb000d343697cce2f38799b05d62"
     },
     {
       "path": "assets/images/apex_showroom.png",
-      "size": 22355,
-      "sha256": "29ee65b652bb729c17a17d7ebdaee90933a5a617e06e8b342f719787100994e0"
+      "size": 59160,
+      "sha256": "51113df454be81387c55817e94defb3078e57e510f4d607283f83515ae197999"
     },
     {
       "path": "assets/images/apex_turntable_compact.webp",
-      "size": 1342480,
-      "sha256": "8ee343ba29ebe06d2a4ef043d825ce8b62ff935d3e1941383f3cc8ca07ddab7c"
+      "size": 1955842,
+      "sha256": "1fd8af1810317cbba1f7bbc09de6a17eeef3b054d3649d93cc7e6537aedef171"
     },
     {
       "path": "assets/images/behemoth.png",
@@ -669,33 +669,33 @@
     },
     {
       "path": "assets/images/neon.png",
-      "size": 87616,
-      "sha256": "62ea2b7fee7555a7f91f4e2e5aa5f88f4b1fd62d0252fa05c2b05dd9be0353ef"
+      "size": 64727,
+      "sha256": "8371a21b346a265803e90035546ff08235beed94cae5f6a51ea391f8179be0b9"
     },
     {
       "path": "assets/images/neon_color1.png",
-      "size": 86562,
-      "sha256": "c583fba4e310e3b5a2f15ef37b75d8a55160d2e4d9f6b23e2cca339f49ceb990"
+      "size": 63671,
+      "sha256": "80aebc82eea218f3d9ca5164a17e9db329b8a7e3e69cac1f7bfea6ee90118e7e"
     },
     {
       "path": "assets/images/neon_color2.png",
-      "size": 86083,
-      "sha256": "8d2cae099bbec6e5cc6bea8bdcdd59dcc44ff23292b6b3c0fd053370955d9a95"
+      "size": 63697,
+      "sha256": "cffd1071f6a5d92e2ae71564a3043b9b777384d8660fd6dbae1a4411359609f7"
     },
     {
       "path": "assets/images/neon_color3.png",
-      "size": 84505,
-      "sha256": "20890e8d5cf2b78f23131ba81cec205dc9e9f04d27c45f11515d087eb1b86ccf"
+      "size": 62481,
+      "sha256": "f09f4ad16fae264e68c1f5a74ad2a63b1818df882c1e22a82a0308b0f6021d30"
     },
     {
       "path": "assets/images/neon_showroom.png",
-      "size": 57926,
-      "sha256": "7ed8ba17ad106a4230037647c25f296fa4d207b93aedf6e6cc6eeb0f719e680d"
+      "size": 75191,
+      "sha256": "fc6601acebf60755f4ad84edfc42657e6bc3fb424b102aca6a83987f2d541d14"
     },
     {
       "path": "assets/images/neon_turntable_compact.webp",
-      "size": 2158810,
-      "sha256": "85bf694294e3a601df9709ff69fb47ccfcfac2edf2c9c13ca5647bde41ed7dca"
+      "size": 2501016,
+      "sha256": "4e0c07c9fe70071afe241adeee2c214fd18df868c635e3c5e495a4f841bbe6de"
     },
     {
       "path": "assets/images/orange.png",
@@ -1204,8 +1204,8 @@
     },
     {
       "path": "assets/palco3d/auto/apex.bin",
-      "size": 188628,
-      "sha256": "62f8e727de99fd71586d5edb72f8cb40a4759d68097abecb0e7d8b6bc959b975"
+      "size": 301026,
+      "sha256": "937b67431518af18bf5d610c61875d0aedce66335d93b3039da570da2a093530"
     },
     {
       "path": "assets/palco3d/auto/behemoth.bin",
@@ -1259,8 +1259,8 @@
     },
     {
       "path": "assets/palco3d/auto/neon.bin",
-      "size": 338700,
-      "sha256": "d14de49c79cb3f6fab8efb5ee6539b51cffb764d169eace61b753e211b48de2c"
+      "size": 377358,
+      "sha256": "8694de113605e034e97313870ea3b15414604334b95ba1464796ba1ca3df8e60"
     },
     {
       "path": "assets/palco3d/auto/polvere.bin",
@@ -1329,8 +1329,8 @@
     },
     {
       "path": "assets/palco3d/palco3d.js",
-      "size": 1088366,
-      "sha256": "261f49f9a3d3599d8a1dcb728fc3bf43a27362a3cdb93b9e3ebe18ac2aca089e"
+      "size": 1088407,
+      "sha256": "929c44b0f2c4c2038f21b67ec7e9f3481c775322b651a8ab06cd8253a6172988"
     },
     {
       "path": "assets/palco3d/playroom.js",
@@ -1534,13 +1534,13 @@
     },
     {
       "path": "assets/r37/liveries/apex-gold-r45-garage-low.webp",
-      "size": 410746,
-      "sha256": "c0f1c5e4a8060760f0d61cc74e0ddca61ace97a3b07744ad006707c0fc61cfbf"
+      "size": 590148,
+      "sha256": "dd3a442f1778c0434cadeb45c4cfee16089917bbfc34ae0bc78ac5c83994e620"
     },
     {
       "path": "assets/r37/liveries/apex-gold-r45-race.webp",
-      "size": 151134,
-      "sha256": "ed618deba20083b3cf510b88f27c7bd4de6f09a80d182f0d83955f0f1812fc90"
+      "size": 155544,
+      "sha256": "c625d97050b027e60c0b905a7e8f61ca5999b68a52535f313fa436da18e0fb07"
     },
     {
       "path": "assets/r37/liveries/behemoth-gold-r45-garage-low.webp",
@@ -1659,13 +1659,13 @@
     },
     {
       "path": "assets/r37/liveries/neon-gold-r45-garage-low.webp",
-      "size": 566500,
-      "sha256": "e5c7943498588cdeae38a591964ff5ff2b9e44cb8c01cc6c8d689f7efd58ddc8"
+      "size": 657876,
+      "sha256": "6a992c338d7bc57a251397c2e0e5b7e09b8d1b1ed2e93b7f3a5f06454650fb25"
     },
     {
       "path": "assets/r37/liveries/neon-gold-r45-race.webp",
-      "size": 156966,
-      "sha256": "73fec96920dafe3ca925daff74dab5fd38bb454f92da54cbb11ea52452b164fa"
+      "size": 161368,
+      "sha256": "425c6ec4c77664a28362bff6b080ddf617735a9c278005e728dff612695abd24"
     },
     {
       "path": "assets/r37/liveries/polvere-gold-r45-garage-low.webp",
@@ -2699,8 +2699,8 @@
     },
     {
       "path": "assets/showroom-r15i/apex.png",
-      "size": 41012,
-      "sha256": "3d85e5e514d26c112fa19d02455115e4f4bb57e674e3d2abeb23a1638e61ae1b"
+      "size": 50403,
+      "sha256": "a0fce7a76ec780fd87e65da3b23fc37ce6fa3432d2904e473a2df6b49e6a605f"
     },
     {
       "path": "assets/showroom-r15i/behemoth.png",
@@ -2754,8 +2754,8 @@
     },
     {
       "path": "assets/showroom-r15i/neon.png",
-      "size": 55855,
-      "sha256": "61bf22ec7b338bf93ccf1861260a47be3a90a96e331926b8470f8244d57fd454"
+      "size": 64344,
+      "sha256": "2b773d72b59995d4e5a37cbcfe7955ff158a10385954fbf0aefcc43b61e17d9c"
     },
     {
       "path": "assets/showroom-r15i/polvere.png",
@@ -3069,53 +3069,53 @@
     },
     {
       "path": "assets/vehicles-r15/apex-result-paints.webp",
-      "size": 43028,
-      "sha256": "27a4ba0b95bbcbda56b70060ebe6fceb7c48a941372c6850eb5b68897158654f"
+      "size": 71132,
+      "sha256": "ea144d7c9b1d9c311a1f01b28c39a7ced1bc94ce0b08d5eabc1aafed4db6a7a2"
     },
     {
       "path": "assets/vehicles-r15/apex_70.webp",
-      "size": 142976,
-      "sha256": "7191d4837981bd8726f7f5863d49ef0ac48cffba3a0f7d24dc3365bb71358864"
+      "size": 146474,
+      "sha256": "9e526960ff1d1ee619700a5930584e6c63a714ddfb10db6e4f22d31d3deb76f4"
     },
     {
       "path": "assets/vehicles-r15/apex_color1_70.webp",
-      "size": 147184,
-      "sha256": "b5cc4d29add031976818cae0ede9ffc7bb2f04f47e3ed487afb29c70d5adebcf"
+      "size": 153880,
+      "sha256": "3bb8612076878adfea7b872531197c219092f3a7aa6622cea062fb0ec43354e2"
     },
     {
       "path": "assets/vehicles-r15/apex_color2_70.webp",
-      "size": 154746,
-      "sha256": "d127162605f9fdb3581f773affcff6df6ffe74ebbd0dde9fc195bfa703a85006"
+      "size": 157696,
+      "sha256": "cab175981eadf607425ab08ef601f395b7ce4f31e586865b3acead51102b0d6c"
     },
     {
       "path": "assets/vehicles-r15/apex_color3_70.webp",
-      "size": 131660,
-      "sha256": "a42b77c36abad3f858edd77b474620100cbac98af4e09948d4aa0f36811d16db"
+      "size": 135580,
+      "sha256": "f47558573d636e288990448b5a0ff1f8f7c0779303d81e399eec39fa3eeafb38"
     },
     {
       "path": "assets/vehicles-r15/apex_color4_70.webp",
-      "size": 138266,
-      "sha256": "7c29a277a3eb8e92eee298ca4deab2c20b11155b794e1db7a2ea3d26ca79e799"
+      "size": 143628,
+      "sha256": "fec0cde14560d1a903d5b45b6a1ed92a6bf38dadb2796ad2aff2adf688d87072"
     },
     {
       "path": "assets/vehicles-r15/apex_color5_70.webp",
-      "size": 151944,
-      "sha256": "f8aea7692022eb47326d73919402938eddf5cfc52ff2d0c2e67d4d3656fd7fa8"
+      "size": 156034,
+      "sha256": "088070a8952265912147d47dd94b143a191f5759b8ff679fef17a0ba2c738782"
     },
     {
       "path": "assets/vehicles-r15/apex_color6_70.webp",
-      "size": 146132,
-      "sha256": "28c66e824ebefb53969a485658edad1cd176d48c4980ec52bac6e2d1416b329e"
+      "size": 152388,
+      "sha256": "be8775191b93fa2c245b55deab3fa702fa38375d6a10e692f7905401825ba0d7"
     },
     {
       "path": "assets/vehicles-r15/apex_color7_70.webp",
-      "size": 152362,
-      "sha256": "b21859041e47fb3412bc14d09a0ffc8dc5d0df31df7e5086b84761ea64796f83"
+      "size": 156034,
+      "sha256": "bb11855ee54133607bbcb1de470b6feba86610bdbce820277a9ce86f2da546da"
     },
     {
       "path": "assets/vehicles-r15/apex_preview.png",
-      "size": 7951,
-      "sha256": "11ae64104062055cf11a0fc91512ba338a156300dd14ee97f7aa7a1514d9b65a"
+      "size": 10162,
+      "sha256": "5675a40528d41720c627c330c494c63610f2343bb70f4e9123f6d85c01da6960"
     },
     {
       "path": "assets/vehicles-r15/behemoth-result-paints.webp",
@@ -3454,8 +3454,8 @@
     },
     {
       "path": "assets/vehicles-r15/manifest.json",
-      "size": 96787,
-      "sha256": "4f679f3ce528163c51e4615c1d9666e55708ab9b60b915bf16988610bdf2a9b0"
+      "size": 97264,
+      "sha256": "dcee19846f540e2ac8b75b23783e7d4eedececdebc4521544c7b966715e4be47"
     },
     {
       "path": "assets/vehicles-r15/martello-result-paints.webp",
@@ -3559,53 +3559,53 @@
     },
     {
       "path": "assets/vehicles-r15/neon-result-paints.webp",
-      "size": 81698,
-      "sha256": "300097f8e36dc2caad8b20d59f8ce7ae52f124d9192650be77c1a01d722b7fbf"
+      "size": 103264,
+      "sha256": "a8ae37666a9393a2c27f171dbe432c61a7a5e5276d3270cfd464d728c7a9f23f"
     },
     {
       "path": "assets/vehicles-r15/neon_70.webp",
-      "size": 151902,
-      "sha256": "bd2a7f766c00273ab8f169de4ce71d8ad98264acdfcb997ea7aa5414f4dd8347"
+      "size": 154550,
+      "sha256": "6c7ed4a77613269ef52607cd92195b4f1438f8e939122c90815140a38c94770f"
     },
     {
       "path": "assets/vehicles-r15/neon_color1_70.webp",
-      "size": 146332,
-      "sha256": "71dab9e8a2c47327f53cedea73df4f9a2ffcd71fff9a181d8e88fde316e5eb0b"
+      "size": 148540,
+      "sha256": "782680d0b21c6e213e0762c2b564939b213edc91cf8915b778af9d617fc7fc0a"
     },
     {
       "path": "assets/vehicles-r15/neon_color2_70.webp",
-      "size": 155006,
-      "sha256": "da06d0c30a0faf9a9475892b722aa5cf6ffdce4a5128f39d1c4a5f30cb287f43"
+      "size": 158778,
+      "sha256": "c3382c24f37d110757f8d73c4e07caefe90ba0cc86f512bd9ae7c1067ac12ecf"
     },
     {
       "path": "assets/vehicles-r15/neon_color3_70.webp",
-      "size": 149160,
-      "sha256": "c71eaa0750d414e28b2fbbd70b26fbdac88a0e9ce733337cd7fc52bd62e426f0"
+      "size": 152736,
+      "sha256": "0b67630171db52b8a0e3c163e7094d47eac6e9342069c7ddfcf7bf0f6d51c166"
     },
     {
       "path": "assets/vehicles-r15/neon_color4_70.webp",
-      "size": 150536,
-      "sha256": "4c8a22f6846d4756baaa3d626862095f872ea6abafb3d12fdd9504eb3266727a"
+      "size": 151460,
+      "sha256": "d506d972c23e7dc3c855490e461114c3aeb045367e8df65673e0cdc5807fd830"
     },
     {
       "path": "assets/vehicles-r15/neon_color5_70.webp",
-      "size": 135708,
-      "sha256": "6f44950c0e8323291a751f48a63e458cfac78f3135e06dee2add7e6c407d1804"
+      "size": 134830,
+      "sha256": "19424cb2c898ca5d23db285e55aa9e64799994b02346e97eafbbbb71e3f75207"
     },
     {
       "path": "assets/vehicles-r15/neon_color6_70.webp",
-      "size": 159378,
-      "sha256": "54d009bda78e97b97c402b3d147ae79d0f88527c337b26691eeaccdeeb3b501a"
+      "size": 167250,
+      "sha256": "fd76108b5286dcf9e706d58c109e3244af27f41c28640778796d8ef5b60e5494"
     },
     {
       "path": "assets/vehicles-r15/neon_color7_70.webp",
-      "size": 155410,
-      "sha256": "23021591e12759a53301f7c231786dcccdb6788d1b7bb631e42913342e49f87f"
+      "size": 160786,
+      "sha256": "d2e644f586c8b9ff222a3c354bfd2c2d2885d84727c2b75d06ba606675335cb4"
     },
     {
       "path": "assets/vehicles-r15/neon_preview.png",
-      "size": 9144,
-      "sha256": "f74686bc285c994d88ac34d06193b4ba8be181f1a4b5aa3a27b9baccf7d938b2"
+      "size": 11129,
+      "sha256": "b3a2f7f212b4dc9d57bb161fc0efced288c189d263b98a23054fe3cb79f172e6"
     },
     {
       "path": "assets/vehicles-r15/paint-roles/aero-body.png",
@@ -4264,8 +4264,8 @@
     },
     {
       "path": "index.html",
-      "size": 46004,
-      "sha256": "8a1eb0f815536963abacce60460f5ed48c1c7224ffe7b29fdc0b187194dfbefc"
+      "size": 46027,
+      "sha256": "e4877290e0d3cb92801779a02650ce8aadf04843f0fd6e3b29776811d85b2543"
     },
     {
       "path": "js/01-core.js",
@@ -4284,8 +4284,8 @@
     },
     {
       "path": "js/04-assets.js",
-      "size": 28613,
-      "sha256": "ac5d8834d721cd8b038a7cd6f6c2384aa87a29a01e4e23e04631c8f4a9b58ebd"
+      "size": 28720,
+      "sha256": "65aa8b0d4e05eb7621c184eb02b62976da9dbe8653dcadb778a4cd5b02709186"
     },
     {
       "path": "js/05-audio.js",
@@ -4309,8 +4309,8 @@
     },
     {
       "path": "js/06b-game-results-visuals.js",
-      "size": 22494,
-      "sha256": "b937fa388c60b57c5f51e5542b219a511aaf0fde55d929974514b6b2b25feeac"
+      "size": 23380,
+      "sha256": "44796bf7da931e457bf3b6eb02ef2f9d8021dcc84333665ed6b434105bbcad0c"
     },
     {
       "path": "js/06c-game-effects-visuals.js",
@@ -4329,8 +4329,8 @@
     },
     {
       "path": "js/06f-game-vehicle-visuals.js",
-      "size": 113998,
-      "sha256": "2b6ac935873956e3a88dc26a5174120b8eae654207c3bb311e880c92ab164c21"
+      "size": 117140,
+      "sha256": "1efb5599551f247ad6168068b5e9bca670dae1695a9bca2ffc472f67ab97454b"
     },
     {
       "path": "js/06g-game-canvas-primitives.js",
@@ -4574,13 +4574,13 @@
     },
     {
       "path": "js/23-vehicle-art-70.js",
-      "size": 15005,
-      "sha256": "5f495fdee2e92b65667d9e2eedc728cbf9e4203b14fe0ab5dcb8ea1b58bfd462"
+      "size": 15082,
+      "sha256": "795ff7a36ad9bdec051de738c39c373d30294d9af3d581e5b377d58336f77350"
     },
     {
       "path": "js/24-showroom-r15i.js",
-      "size": 45308,
-      "sha256": "a011dbfe64982fb91b3b33e97a395d1df82e7e0e370de5545989f1b3316e9520"
+      "size": 45346,
+      "sha256": "87c245b1aab259c742512dbf8325a45ae7ff3a5988fb87b92f5713407a0855e3"
     },
     {
       "path": "js/24b-vehicle-reserve-26.js",
@@ -4779,8 +4779,8 @@
     },
     {
       "path": "js/55-r37-livery.js",
-      "size": 7679,
-      "sha256": "04ed79cee8e59315233b0dbc4cdddfd1795bc936ab947b179e76c1bffe591f56"
+      "size": 7718,
+      "sha256": "2ed042271e3c904503a4f1c50c023a632f84702afa5eff1f24dc23ce066ef5c8"
     },
     {
       "path": "js/56-r39-input.js",

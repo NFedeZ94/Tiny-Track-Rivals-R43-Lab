@@ -1,0 +1,109 @@
+{
+  "modello": "Neon EV",
+  "id": "neon_ev_s91",
+  "indici": [
+    106,
+    97
+  ],
+  "atlanti": [
+    {
+      "file": "garage-HD.webp",
+      "cella": [
+        192,
+        144
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "pose": 192,
+      "inizio_gradi": 45,
+      "passo_gradi": 1.875,
+      "elevazione": 22,
+      "centro_al_suolo": [
+        96.0,
+        96.68795388553552
+      ],
+      "pixel_per_unita": 43.918812,
+      "bordo_B_px": 1.0,
+      "alfa_invariata_campioni": [
+        0,
+        48,
+        96,
+        191
+      ],
+      "sha256": "4e0c07c9fe70071afe241adeee2c214fd18df868c635e3c5e495a4f841bbe6de",
+      "distinte": 192,
+      "margine_minimo_px": 15,
+      "IoU_ultima_prima": 0.96509,
+      "IoU_minimo_adiacenti": 0.94456,
+      "rgba_lossless": true
+    },
+    {
+      "file": "garage.webp",
+      "cella": [
+        80,
+        60
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "pose": 192,
+      "inizio_gradi": 45,
+      "passo_gradi": 1.875,
+      "elevazione": 22,
+      "centro_al_suolo": [
+        40.0,
+        40.28664745230647
+      ],
+      "pixel_per_unita": 18.299505000000003,
+      "bordo_B_px": 0.4166666666666667,
+      "alfa_invariata_campioni": [
+        0,
+        48,
+        96,
+        191
+      ],
+      "sha256": "ffe3c6ad6a8df6f2d039e0ae239850b5eb4372a7b5b2c2ace8cdf7a79ad0b8ab",
+      "distinte": 192,
+      "margine_minimo_px": 6,
+      "IoU_ultima_prima": 0.96563,
+      "IoU_minimo_adiacenti": 0.93518,
+      "rgba_lossless": true
+    },
+    {
+      "file": "gara-70.webp",
+      "cella": [
+        128,
+        128
+      ],
+      "griglia": [
+        8,
+        4
+      ],
+      "pose": 32,
+      "inizio_gradi": -90,
+      "passo_gradi": -11.25,
+      "elevazione": 70,
+      "centro_al_suolo": [
+        64.0,
+        64.0
+      ],
+      "pixel_per_unita": 20.2375,
+      "bordo_B_px": 1.75,
+      "alfa_invariata_campioni": [
+        0,
+        8,
+        16,
+        31
+      ],
+      "sha256": "e4e655be9fcc10c6327d35a0ec833e77869bcc6e1da715eb58909dbea4002128",
+      "distinte": 32,
+      "margine_minimo_px": 20,
+      "IoU_ultima_prima": 0.83233,
+      "IoU_minimo_adiacenti": 0.81975,
+      "rgba_lossless": true
+    }
+  ]
+}
