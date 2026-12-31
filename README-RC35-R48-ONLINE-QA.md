@@ -35,7 +35,7 @@ Prima tutte le gare giravano nello stesso filo che parla con i telefoni, e il li
 Valgono solo in pubblico; tra amici non cambia nulla.
 
 - Un telefono che non finisce di caricare non blocca più gli altri per due minuti fino alla chiusura della sala: dopo 45 secondi la gara parte senza di lui e la sua auto la guida il computer.
-- Un pilota che non tocca i comandi per 60 secondi durante la gara esce e la sua auto passa al computer. Prima un telefono appoggiato poteva tenere aperta la gara fino a 15 minuti. Non vale per gli eventi, dove uscire annulla l'evento per tutti. In classificata conta come abbandono.
+- Un pilota che non tocca i comandi per 60 secondi durante la gara esce e la sua auto passa al computer. Prima, se al traguardo non arrivava nessun altro pilota vero, un telefono appoggiato poteva tenere aperta la gara fino a 15 minuti. Non vale per gli eventi, dove uscire annulla l'evento per tutti. In classificata conta come abbandono.
 - Gara veloce ed eliminazione: se nessuno aspetta in una sala con il numero di vetture scelto, si entra in una sala da 4, 6 o 8 dove qualcuno sta già aspettando. Il duello a 2 resta un duello.
 
 ## 4. Misure
@@ -79,7 +79,7 @@ Sulle gare vere del 25/12 il processore di Altare spendeva 45–93 ms al secondo
 
 - Nessuna prova su un iPhone o un Samsung veri, nessuna su Altare, nessun carico sul server pubblico. Quante gare regga Altare si saprà solo usandolo: il tetto di 12 è un massimo, non una promessa.
 - Ogni telefono riceve circa 30 KB al secondo in una gara da 8. Se il piano gratuito di Altare ha un limite di traffico, conta quello.
-- Una gara finisce ancora quando finiscono tutti i piloti veri che stanno guidando (tetto 15 minuti). Un tempo massimo dopo l'arrivo del primo è una regola di gioco: va decisa a parte.
+- Una gara finisce quando arrivano tutti i piloti veri, o 26 secondi dopo il primo di loro (40 dalla R50, con il conto alla rovescia). Se non ne arriva nessuno, il tetto è 15 minuti.
 - Per partire in pubblico servono due piloti veri pronti, come prima.
 - I messaggi del server («Caricamento troppo lungo…», «Sei rimasto fermo troppo a lungo…») sono solo in italiano, come tutti gli altri suoi messaggi.
 

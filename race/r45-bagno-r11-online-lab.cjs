@@ -7,6 +7,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {browser}=require('./r45-pageless.cjs');
 const {read}=require('./replay-source.cjs');
 // The engine of every private room of this release (race/service/palco.cjs).
+const FINISH_WAIT=40; // seconds the others have after the first pilot is home: more than a whole lap on every circuit (18 to 36 s)
 const lean=require('./r48-engine-patch.cjs');
 const SITE=path.join(__dirname,'../site'),TRACKS=['colazione-turbo','box-di-biliardo','desk-drift','bagno-sprint','garage-grid','market-rush','sofa-loop','playroom-panic','laundry-slide','terrazza-veloce','lab-finale'],VERSION=1,INTRO=2.8;
 const EXTRA_TRACKS=require('../site/js/71-r18-extra-online-presentation.js').TRACKS;
@@ -50,6 +51,8 @@ const EDITS={
   ["function onlineSend(obj){obj.ruleset='R45-DRIVING-C6';if(onlineSocket?.readyState===WebSocket.OPEN)onlineSocket.send(JSON.stringify(obj));}",
    'function onlineSend(){}'],
   ['const members=onlineSession.members.filter(Boolean);const humans=','const members=onlineSession.r16Reserved.filter(Boolean);const humans='],
+  // R50: the first pilot home gives the others forty seconds. They were 26, and nobody saw them; now the limit travels with the state (finishBy) and the phones show it.
+  ['onlineFinishDeadline=race.time+26;',`onlineFinishDeadline=race.time+${FINISH_WAIT};`],
   ['function showResults(){','function showResults(){return;'],
   ['paintWorld();paintBridgeDeck();',''],['for(const o of props)prepareRaceProp(o);','']]
 };
@@ -140,7 +143,7 @@ window.__TTRServer=Object.freeze({
   delete onlineRemoteInputs[slot];if(!onlineSession.members[race.player.id])race.player=race.cars[slot];},
  leave(slot){this.suspend(slot);onlineSession.r16Reserved[slot]=null;},
  step(n){let i=0;for(;i<n&&!race.finished;i++){globalThis.__clock+=1000/60;update(1/60,false);globalThis.__tick++;if(race.deskPowerV1&&race.countdown<=0&&globalThis.__tick%12===0)deskApproachSample();}return i;},
- state(){const s=onlineAuthoritativeState();s.tick=globalThis.__tick;s.collisionCount=race.collisionCount??0;s.r3=palcoState();if(isSeason()){s.season=DR.snapshotNet(race,props);s.environment=null;}if(isGarden())s.oils.forEach((o,i)=>{o.gardenBranch=race.oils[i]?.gardenBranch||null;});if(isMarket())s.marketEvents=(race.marketEvents||[]).map(e=>({...e}));if(race.r40Network)s.elimination=palcoEliminationState();
+ state(){const s=onlineAuthoritativeState();if(onlineFinishDeadline>0&&race.mode==='online')s.finishBy=Math.round(onlineFinishDeadline*100)/100;s.tick=globalThis.__tick;s.collisionCount=race.collisionCount??0;s.r3=palcoState();if(isSeason()){s.season=DR.snapshotNet(race,props);s.environment=null;}if(isGarden())s.oils.forEach((o,i)=>{o.gardenBranch=race.oils[i]?.gardenBranch||null;});if(isMarket())s.marketEvents=(race.marketEvents||[]).map(e=>({...e}));if(race.r40Network)s.elimination=palcoEliminationState();
   const ct=race.onlineContacts||{seq:0,impulses:0,layerRejected:0,maxDeltaV:0,events:[]};
   s.contacts={seq:ct.seq,impulses:ct.impulses,layerRejected:ct.layerRejected,maxDeltaV:ct.maxDeltaV,events:ct.events.slice(-24)};
   const env=s.environment?window.TTREnvironmentEvents.snapshot(race.environmentEvents):null;

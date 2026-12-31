@@ -464,6 +464,7 @@ function onlineApplySnapshot(state){
  if(!race||race.mode!=='online'||!state||!Array.isArray(state.cars)||state.trackId!==race.trackId)return;
  const now=performance.now(),n=onlineNetStats,previous=onlineLatest;
  if(!Net.observe(onlineTimeline,state.tick,now))return;
+ race.finishBy=state.finishBy>0?state.finishBy:0; // R50: until when the others can arrive
  const r40Changed=!!state.elimination&&race.r40Elimination?.round!==state.elimination.round;
  if(r40Changed&&race.r40Elimination)perfKeepCareerRound(race);if(state.elimination)r40Apply(state.elimination);
  if(state.elimination?.camera&&race.palco){const F=r40Changed?race.palco.elimFrames=[]:race.palco.elimFrames??=[];F.push({t:state.time,...state.elimination.camera});if(F.length>26)F.shift();}
@@ -1553,7 +1554,7 @@ if(isGarden()&&c!==race.player){c.gardenRetryUntil=race.time+4;c.aiRecoveryUntil
 // An abrupt phase jump is only suspicious at the known adjacent hairpin pair.
 // Legitimate inside lines are allowed until the car physically commits to the other arm.
 function junctionContinuity(c,near,oldX,oldY,dt){return ttrRaceSafety.junctionContinuity(c,near,oldX,oldY,dt);}
-function hud(){if(race?.mode==='online')window.TTRModeElimination?.clock(race.r40Elimination?.phase==='race'&&!race.finished?window.TTRModeElimination.minute(race.r40Elimination):0,$('r40Scores'));if(!race)return;const c=race.player;const rank=race.cars.slice().sort((a,b)=>K.racePosition(b)-K.racePosition(a)||(a.gridSlot??a.id)-(b.gridSlot??b.id)).indexOf(c)+1;
+function hud(){window.TTRFinishClock?.show(race);if(race?.mode==='online')window.TTRModeElimination?.clock(race.r40Elimination?.phase==='race'&&!race.finished?window.TTRModeElimination.minute(race.r40Elimination):0,$('r40Scores'));if(!race)return;const c=race.player;const rank=race.cars.slice().sort((a,b)=>K.racePosition(b)-K.racePosition(a)||(a.gridSlot??a.id)-(b.gridSlot??b.id)).indexOf(c)+1;
  const position=race.r40Elimination?`${race.r40Elimination.active.length} / ${race.cars.length}`:race.mode==='elimination'?`${eliminationActive().length} / ${race.cars.length}`:`${rank} / ${race.cars.length}`;
  const lap=race.r40Elimination?`${race.r40Elimination.round}ª`:race.mode==='elimination'?`${race.elim.round}ª`:`${Math.min(3,c.lapsCompleted+1)} / 3`;
  window.TTRHudVisuals.render({position,lap,time:fmtTime(race.time),item:c.item,typeNames,clawCharges:race.clawChargesV1&&c.item==='claw'?(c.clawCharges??3):null,shield:race.shieldV1?c.shield:0,shieldBroken:!!(race.shieldV1&&c.shieldBreakAt!=null&&race.time-c.shieldBreakAt<.85),trial:race.trialSession?.hud(race.time),gadget:{race,time:race.time,active:!race.finished&&!c.done&&!c.eliminated&&race.countdown<=0,boost:c.boost,shield:race.shieldV1?c.shield:0,shieldBroken:!!(race.shieldV1&&c.shieldBreakAt!=null&&race.time-c.shieldBreakAt<.85),SND}});alignLapHud(innerWidth);const use=$('use');if(use){use.classList.toggle('net-item-pending',race.mode==='online'&&!!onlineItemPending);use.setAttribute('aria-busy',String(race.mode==='online'&&!!onlineItemPending));}
