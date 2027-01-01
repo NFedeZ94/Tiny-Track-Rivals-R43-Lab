@@ -40,7 +40,7 @@ test('real settings consent and actual completion hooks, shared embedded online 
  try{
   const main=harness('site',false),lab=harness('site/lab-r22d',true);
   // Embedded queue and consent are mapped to the exact same storage namespace in both HTML launchers.
-  for(const name of ['site/lab-r22d/index.html','site/lab-r22d/extra-lab.html'])A.match(read(name),/ttr_diagnostic_upload_consent_v1','ttr_diagnostic_upload_queue_v1','ttr_diagnostic_intro_decision_v1'\].includes\(k\)\?'TTR_NEXT_R15H::'/);
+  for(const name of ['site/lab-r22d/index.html','site/lab-r22d/extra-lab.html'])A.match(read(name),/ttr_diagnostic_upload_consent_v1','ttr_diagnostic_upload_queue_v1','ttr_diagnostic_intro_decision_v1','ttr_diagnostic_upload_receipt_v1'\].includes\(k\)\?'TTR_NEXT_R15H::'/);
   const checkbox=main.row.children[0].children[0];A.equal(checkbox.checked,false);
   main.emit('race','colazione-turbo');await advance(10000);A.equal(uploads.length,0);
   checkbox.checked=true;checkbox.handlers.change();A.equal(mem.get('ttr_diagnostic_upload_consent_v1'),'1');

@@ -1,6 +1,6 @@
 {
-  "build": "d0361c921a87cf5c42fc",
-  "bytes": 173265884,
+  "build": "21b58ab1ce5122c9e0d9",
+  "bytes": 173269734,
   "files": [
     {
       "path": "RELEASE_NOTES.txt",
@@ -4264,8 +4264,8 @@
     },
     {
       "path": "index.html",
-      "size": 45961,
-      "sha256": "9263d16087a1d2beb02c4974f7c28ca5cc59b06368e610b89990ab51fd281852"
+      "size": 45967,
+      "sha256": "22c2844c4af310ceac8d2a265da72bc2d1225d07ea1ebeaa1354b537f7da7809"
     },
     {
       "path": "js/01-core.js",
@@ -4544,13 +4544,13 @@
     },
     {
       "path": "js/18-diagnostics-upload-client.js",
-      "size": 9096,
-      "sha256": "d7ccc3d780c3ab3274d270fa5913447f8e65b3e464199725c67876424fd75235"
+      "size": 11494,
+      "sha256": "b60f69275cd930ee9706f8e78661724c6dc3c9493ffe33e627736e939244f3e6"
     },
     {
       "path": "js/18-diagnostics-upload.js",
-      "size": 12467,
-      "sha256": "749c89013b13e3c97992e7ed9970d4fd8546a8eab59694d5b2e9bf984cfb16ac"
+      "size": 13913,
+      "sha256": "4b91378d31c47b90432096b98b19c424b22a1ea03e487928e8e561cd6945cd71"
     },
     {
       "path": "js/19-environment-events.js",

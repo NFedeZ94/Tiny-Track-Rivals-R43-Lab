@@ -1,6 +1,6 @@
 /* Opt-in diagnostics only: never send account/session data or raw local history. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.TTRDiagnosticUpload=api;})(globalThis,()=>{'use strict';
-const CONSENT='ttr_diagnostic_upload_consent_v1',QUEUE='ttr_diagnostic_upload_queue_v1',MAX=16384,TTL=7*86400000;
+const CONSENT='ttr_diagnostic_upload_consent_v1',QUEUE='ttr_diagnostic_upload_queue_v1',RECEIPT='ttr_diagnostic_upload_receipt_v1',MAX=16384,TTL=7*86400000;
 const TRACKS=['colazione-turbo','box-di-biliardo','desk-drift','bagno-sprint','garage-grid','sofa-loop','market-rush','giardino-mini-gp','playroom-panic','laundry-slide','terrazza-veloce','laboratorio-lab','laboratory-lab','laboratorio','lab-chaos','lab-finale'];
 const MODES=['race','quick','quickrace','time-trial','trial','elimination','career','online','grand-prix','grandprix','cup','ghost','unknown'];
 const REASONS=['shortcut','shortcut-fall','shortcut-exit','shortcut-cut','offtrack','off-track','cut','cut-curve','cut-gap','wrong-way','fall','curb','blocked','outside','gate','road-return','edge','bridge-cut','route-cut','shortcut-failed','shortcut-void','wrong-route','table-fall','bordo-3d','fuori-3d','ponte-3d','knife-curve-cut','junction-cut','cup-cut','stuck','cpu-stuck','wide-corner','bath-route-cut','bath-shortcut-fall','bath-shortcut-cut','bath-water','bath-toothbrush-fall','box-pencil','box-pocket','box-route-cut','garden-route-cut','market-route-cut','market-shortcut-failed','garage-bridge-fall','desk-bridge-fall','desk-route-cut','garage-route-cut','sofa-route-cut','sofa-shortcut-fall','season-route-cut','season-shortcut-fall','garden-bridge-fall','garden-saucer-fall','season-shortcut-failed','sofa-shortcut-failed','other'];
@@ -48,19 +48,35 @@ function valid(r){try{if(!exact(r,['schema','id','build','track','mode','discipl
  if(c!==null&&(!exact(c,['count','lapCount','min','median','max','counts'])||!number(c.count,0,8)||!number(c.lapCount,0,240)||!['min','median','max'].every(k=>number(c[k],0,3600))||!numeric(c.counts,carCounts)))return false;
  if((r.mode==='online'||r.network!==null)&&c!==null)return false;
  return d===null||exact(d,['ready','animated','failed','participants','systemReducedMotion','profileAnimation'])&&['ready','animated','failed','participants'].every(k=>number(d[k],0,8))&&typeof d.systemReducedMotion==='boolean'&&typeof d.profileAnimation==='boolean';}catch{return false;}}
-function create({store,fetcher,base,clock=Date.now,busy=()=>false,visible=()=>true,online=()=>true,random=()=>globalThis.crypto.randomUUID(),delay=setTimeout,clear=clearTimeout}){
- let timer=null,flight=null,attempt=0,notBefore=0,suspended=false;
+function create({store,fetcher,base,clock=Date.now,busy=()=>false,visible=()=>true,online=()=>true,random=()=>globalThis.crypto.randomUUID(),delay=setTimeout,clear=clearTimeout,onChange=()=>{}}){
+ let timer=null,timerAt=Infinity,flight=null,attempt=0,notBefore=0,suspended=false,lastError=null;
+ const cancelled=new WeakSet();const notify=()=>{try{onChange();}catch{}};
  const read=()=>{try{const x=JSON.parse(store.getItem(QUEUE)||'[]');return Array.isArray(x)?x.filter(e=>valid(e?.report)&&Number.isFinite(e.at)&&e.at>=clock()-TTL).slice(-10):[];}catch{return [];}};
- const write=q=>{try{let rows=q.slice(-10);while(JSON.stringify(rows).length>131072)rows.shift();store.setItem(QUEUE,JSON.stringify(rows));return true;}catch{return false;}};
+ const write=q=>{try{let rows=q.slice(-10);while(JSON.stringify(rows).length>131072)rows.shift();store.setItem(QUEUE,JSON.stringify(rows));notify();return true;}catch{lastError='storage';notify();return false;}};
  const enabled=()=>{try{return store.getItem(CONSENT)==='1';}catch{return false;}};
- function stop(){if(timer!==null)clear(timer);timer=null;flight?.abort();}
- function setConsent(on){stop();suspended=false;try{if(on)store.setItem(CONSENT,'1');else{store.removeItem(CONSENT);store.removeItem(QUEUE);}}catch{return false;}if(on&&enabled())schedule();return enabled()===!!on;}
- function schedule(ms=2000){if(suspended||timer!==null||!enabled()||!base||!read().length)return;timer=delay(()=>{timer=null;void flush();},ms);}
- function enqueue(r,id=random()){if(!enabled())return false;const report=minimize(r,id);if(!report||!valid(report))return false;const rows=read();if(rows.some(e=>e.report.id===id))return false;const ok=write([...rows,{at:clock(),readyAt:clock()+8000,report}]);if(ok)schedule(8000);return ok;}
- function annotate(id,value){if(!enabled())return false;const rows=read(),row=rows.find(e=>e.report.id===id);if(!row)return false;row.report.podium=podium(value);return write(rows);}
- async function flush(){if(suspended||!enabled()||!base||flight)return false;const rows=read();if(!rows.length){try{store.removeItem(QUEUE);}catch{}return false;}if(busy()||!visible()||!online()||clock()<notBefore||clock()<(rows[0].readyAt||0)){schedule(4000);return false;}const row=rows[0],controller=new AbortController();flight=controller;const timeout=delay(()=>controller.abort(),8000);
- try{const response=await fetcher(base+'/v1/diagnostics/ingest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(row.report),signal:controller.signal,cache:'no-store',credentials:'omit',redirect:'error'});if(!enabled())return false;if(response.status===404){suspended=true;return false;}if(response.ok||[400,413,415].includes(response.status)){write(read().filter(e=>e.report.id!==row.report.id));attempt=0;notBefore=0;return response.ok;}const retry=Number(response.headers?.get?.('Retry-After'));notBefore=clock()+Math.max(Number.isFinite(retry)&&retry>0?Math.min(retry*1000,3600000):0,Math.min(3600000,15000*2**Math.min(attempt++,8)));return false;}catch{notBefore=clock()+Math.min(3600000,15000*2**Math.min(attempt++,8));return false;}finally{clear(timeout);flight=null;schedule(Math.max(2000,notBefore-clock()));}}
- return {enabled,setConsent,enqueue,annotate,flush,stop,schedule,pending:()=>read().length};
+ function stop(){if(timer!==null)clear(timer);timer=null;timerAt=Infinity;if(flight){cancelled.add(flight);flight.abort();}}
+ function setConsent(on){stop();suspended=false;lastError=null;try{if(on)store.setItem(CONSENT,'1');else{store.removeItem(CONSENT);store.removeItem(QUEUE);store.removeItem(RECEIPT);}}catch{lastError='storage';notify();return false;}if(on&&enabled())schedule();notify();return enabled()===!!on;}
+ function schedule(ms=2000){if(suspended||!enabled()||!base||!read().length)return;
+  const wait=Math.max(0,ms,notBefore-clock()),due=clock()+wait;
+  if(timer!==null){if(timerAt<=due)return;clear(timer);}
+  timerAt=due;timer=delay(()=>{timer=null;timerAt=Infinity;void flush();},wait);
+ }
+ // A new race pauses transport, not the queue. Poll only while reports remain,
+ // and the busy/visibility gate prevents all requests during active gameplay.
+ function pause(){stop();schedule(4000);}
+ function status(){let last=null;try{const v=Number(store.getItem(RECEIPT));if(Number.isFinite(v)&&v>0)last=v;}catch{}
+  return {enabled:enabled(),pending:read().length,lastReceipt:last,error:lastError,suspended,sending:!!flight};
+ }
+ function enqueue(r,id=random()){if(!enabled())return false;const report=minimize(r,id);if(!report||!valid(report)){lastError='invalid';notify();return false;}const rows=read();if(rows.some(e=>e.report.id===id))return false;const readyAt=r.podiumDiagnostic?.dismissed===true?clock():clock()+8000;const ok=write([...rows,{at:clock(),readyAt,report}]);if(ok)schedule(Math.max(0,readyAt-clock()));return ok;}
+ function annotate(id,value){if(!enabled())return false;const rows=read(),row=rows.find(e=>e.report.id===id);if(!row)return false;row.report.podium=podium(value);if(value?.dismissed===true)row.readyAt=Math.min(row.readyAt||clock(),clock());const ok=write(rows);if(ok&&value?.dismissed===true)schedule(0);return ok;}
+ async function flush(){if(suspended||!enabled()||!base||flight)return false;const rows=read();if(!rows.length){try{store.removeItem(QUEUE);}catch{}return false;}if(busy()||!visible()||!online()||clock()<notBefore||clock()<(rows[0].readyAt||0)){schedule(4000);return false;}const row=rows[0],controller=new AbortController();flight=controller;notify();const timeout=delay(()=>controller.abort(),8000);
+ try{const response=await fetcher(base+'/v1/diagnostics/ingest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(row.report),signal:controller.signal,cache:'no-store',credentials:'omit',redirect:'error'});if(!enabled())return false;if(response.status===404){suspended=true;lastError=404;notify();return false;}
+ if(response.ok||[400,413,415].includes(response.status)){
+  lastError=response.ok?null:response.status;
+  if(response.ok)try{store.setItem(RECEIPT,String(clock()));}catch{}
+  write(read().filter(e=>e.report.id!==row.report.id));attempt=0;notBefore=0;notify();return response.ok;
+ }lastError=response.status;notify();const retry=Number(response.headers?.get?.('Retry-After'));notBefore=clock()+Math.max(Number.isFinite(retry)&&retry>0?Math.min(retry*1000,3600000):0,Math.min(3600000,15000*2**Math.min(attempt++,8)));return false;}catch{if(!cancelled.has(controller)){lastError='network';notify();notBefore=clock()+Math.min(3600000,15000*2**Math.min(attempt++,8));}return false;}finally{clear(timeout);flight=null;notify();schedule(Math.max(2000,notBefore-clock()));}}
+ return {enabled,setConsent,enqueue,annotate,flush,stop,pause,schedule,status,pending:()=>read().length};
 }
-return {CONSENT,QUEUE,MAX,minimize,valid,create};
+return {CONSENT,QUEUE,RECEIPT,MAX,minimize,valid,create};
 });
