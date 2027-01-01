@@ -1,0 +1,109 @@
+{
+  "modello": "Furgosole",
+  "id": "furgosole_s10",
+  "indici": [
+    103,
+    92
+  ],
+  "atlanti": [
+    {
+      "file": "garage-HD.webp",
+      "cella": [
+        192,
+        144
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "pose": 192,
+      "inizio_gradi": 45,
+      "passo_gradi": 1.875,
+      "elevazione": 22,
+      "centro_al_suolo": [
+        96.0,
+        108.18353512674162
+      ],
+      "pixel_per_unita": 42.5,
+      "bordo_B_px": 1.0,
+      "alfa_invariata_campioni": [
+        0,
+        48,
+        96,
+        191
+      ],
+      "sha256": "610e357263d9fe8f190e492367fec26435eb3cb15515c323200ba305477b0f03",
+      "distinte": 192,
+      "margine_minimo_px": 15,
+      "IoU_ultima_prima": 0.98406,
+      "IoU_minimo_adiacenti": 0.96783,
+      "rgba_lossless": true
+    },
+    {
+      "file": "garage.webp",
+      "cella": [
+        80,
+        60
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "pose": 192,
+      "inizio_gradi": 45,
+      "passo_gradi": 1.875,
+      "elevazione": 22,
+      "centro_al_suolo": [
+        40.0,
+        45.076472969475674
+      ],
+      "pixel_per_unita": 17.708333333333336,
+      "bordo_B_px": 0.4166666666666667,
+      "alfa_invariata_campioni": [
+        0,
+        48,
+        96,
+        191
+      ],
+      "sha256": "f30a8db824098350ae7ee11e9a9febeb6eeee9072cbc3a296eb8001f064ee2f0",
+      "distinte": 192,
+      "margine_minimo_px": 6,
+      "IoU_ultima_prima": 0.98757,
+      "IoU_minimo_adiacenti": 0.96581,
+      "rgba_lossless": true
+    },
+    {
+      "file": "gara-70.webp",
+      "cella": [
+        128,
+        128
+      ],
+      "griglia": [
+        8,
+        4
+      ],
+      "pose": 32,
+      "inizio_gradi": -90,
+      "passo_gradi": -11.25,
+      "elevazione": 70,
+      "centro_al_suolo": [
+        64.0,
+        64.0
+      ],
+      "pixel_per_unita": 20.2375,
+      "bordo_B_px": 1.75,
+      "alfa_invariata_campioni": [
+        0,
+        8,
+        16,
+        31
+      ],
+      "sha256": "6d48d10e88de1d9d4ad783a1093363c3133e93b12cd6c99a0008e3eaa99f8718",
+      "distinte": 32,
+      "margine_minimo_px": 23,
+      "IoU_ultima_prima": 0.85476,
+      "IoU_minimo_adiacenti": 0.85447,
+      "rgba_lossless": true
+    }
+  ]
+}

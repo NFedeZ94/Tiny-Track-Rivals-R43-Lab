@@ -6558,7 +6558,7 @@ function ttrBehemothFlameMaterial(n,g){
 // These exact approved meshes have mirrored single-sided panels. At 50°
 // rear/side views otherwise lose actual paint, glass or detail (not a light
 // intensity problem). Keep the original material response on both faces.
-const TTRNativeDoubleSidedCars=new Set(["brezza","metrocab","volt","enduro","apex","lampo","tempesta","martello","neon"]);
+const TTRNativeDoubleSidedCars=new Set(["brezza","metrocab","volt","enduro","apex","lampo","tempesta","martello","neon","titan","campanella"]);
 function Hx(n,id){let e=new DataView(n);if(e.getUint32(0)!==1414812211)throw Error("modello non riconos\
 ciuto");let t=e.getUint32(4,!0),i=[8,12,16].map(p=>e.getUint32(p,!0)),r=20,a=new _e,s=new Float32Array(t*3),o=new Float32Array(t*3),l=new Float32Array(
 t*3),c=new Float32Array(t*3),h=new Uint8Array(t*4);for(let p=0;p<t;p++){let m=r+p*16;for(let f=0;f<3;f++)s[p*3+f]=e.getInt16(m+f*2,!0)/8192,o[p*3+f]=e.
@@ -6570,7 +6570,7 @@ u.computeBoundingSphere(),u.userData.crudi=h,u.userData.sourceDoubleSided=TTRNat
 has(t))return a.get(t);let{crudi:s}=n.userData,o=s.slice();if(!r(o,e,t,i))return n;let l=n.attributes.color.array.slice(),c=new _e,h=new Be;h.userData.sourceDoubleSided=n.userData.sourceDoubleSided;for(let d=0;d<
 o.length/4;d++)s[d*4+3]>200&&Lm(l,d,o,zm[255-s[d*4+3]],c);for(let d of["position","normal","liscia"])h.setAttribute(d,n.attributes[d]);if(n.userData.flame){h.setAttribute("ttrFlamePaint",n.attributes.ttrFlamePaint);h.userData.flame=String(t).replace(/^#/,"").toLowerCase();}h.setAttribute(
 "color",new lt(l,3)),h.setIndex(n.index);for(let d of n.groups)h.addGroup(d.start,d.count,d.materialIndex);return h.boundingBox=n.boundingBox,h.boundingSphere=
-n.boundingSphere,a.set(t,h),h}function oo(n,e,t=""){if(!Ql.has(n)){let i=fetch(`${e}${n}.bin${t&&"?v="+t+"-r25-catalogue"+(n==="tuono"?"-r38-glass":n==="lampo"?"-r47-s7":/^(apex|neon)$/.test(n)?"-r49-s9":/^(tempesta|martello)$/.test(n)?"-r47-s8":/^(?:apex|campanella|interceptor|martello|metrocab|neon|polvere|tempesta|titan)$/.test(n)?"-r42-models":"")}`).then(r=>{if(!r.ok)throw Error(`auto ${n}: ${r.
+n.boundingSphere,a.set(t,h),h}function oo(n,e,t=""){if(!Ql.has(n)){let i=fetch(`${e}${n}.bin${t&&"?v="+t+"-r25-catalogue"+(n==="tuono"?"-r38-glass":n==="lampo"?"-r47-s7":/^(titan|metrocab|campanella)$/.test(n)?"-r52-s10":/^(apex|neon)$/.test(n)?"-r49-s9":/^(tempesta|martello)$/.test(n)?"-r47-s8":/^(?:apex|campanella|interceptor|martello|metrocab|neon|polvere|tempesta|titan)$/.test(n)?"-r42-models":"")}`).then(r=>{if(!r.ok)throw Error(`auto ${n}: ${r.
 status}`);return r.arrayBuffer()}).then(data=>Hx(data,n));i.catch(()=>Ql.delete(n)),Ql.set(n,i)}return Ql.get(n)}var Xx=()=>it(64,64,n=>{let e=n.createRadialGradient(
 32,32,0,32,32,32);e.addColorStop(0,"rgba(255,255,255,1)"),e.addColorStop(.55,"rgba(255,255,255,.85)"),e.addColorStop(1,"rgba(255,255,255,0)"),n.fillStyle=
 e,n.fillRect(0,0,64,64)},{srgb:!1});function Wx(n){n.matAuto??(n.matAuto=[new we({vertexColors:!0,roughness:.38,metalness:.12}),

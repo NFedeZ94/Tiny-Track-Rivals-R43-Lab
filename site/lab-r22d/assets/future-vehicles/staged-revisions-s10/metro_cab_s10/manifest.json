@@ -1,0 +1,109 @@
+{
+  "modello": "Metro Cab",
+  "id": "metro_cab_s10",
+  "indici": [
+    110,
+    94
+  ],
+  "atlanti": [
+    {
+      "file": "garage-HD.webp",
+      "cella": [
+        192,
+        144
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "pose": 192,
+      "inizio_gradi": 45,
+      "passo_gradi": 1.875,
+      "elevazione": 22,
+      "centro_al_suolo": [
+        96.0,
+        104.80849723907615
+      ],
+      "pixel_per_unita": 43.313141,
+      "bordo_B_px": 1.0,
+      "alfa_invariata_campioni": [
+        0,
+        48,
+        96,
+        191
+      ],
+      "sha256": "8ca4277b605797d7c2df4e4c0cb149e916cfbeb5ad9fdc74520143ad6f05779c",
+      "distinte": 192,
+      "margine_minimo_px": 17,
+      "IoU_ultima_prima": 0.98247,
+      "IoU_minimo_adiacenti": 0.96576,
+      "rgba_lossless": true
+    },
+    {
+      "file": "garage.webp",
+      "cella": [
+        80,
+        60
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "pose": 192,
+      "inizio_gradi": 45,
+      "passo_gradi": 1.875,
+      "elevazione": 22,
+      "centro_al_suolo": [
+        40.0,
+        43.670207182948396
+      ],
+      "pixel_per_unita": 18.047142083333334,
+      "bordo_B_px": 0.4166666666666667,
+      "alfa_invariata_campioni": [
+        0,
+        48,
+        96,
+        191
+      ],
+      "sha256": "522253615517bac576e16e3f1d6fbc99cc3906e3ab98be5f84a004ab7c78665f",
+      "distinte": 192,
+      "margine_minimo_px": 7,
+      "IoU_ultima_prima": 0.97836,
+      "IoU_minimo_adiacenti": 0.96494,
+      "rgba_lossless": true
+    },
+    {
+      "file": "gara-70.webp",
+      "cella": [
+        128,
+        128
+      ],
+      "griglia": [
+        8,
+        4
+      ],
+      "pose": 32,
+      "inizio_gradi": -90,
+      "passo_gradi": -11.25,
+      "elevazione": 70,
+      "centro_al_suolo": [
+        64.0,
+        64.0
+      ],
+      "pixel_per_unita": 20.2375,
+      "bordo_B_px": 1.75,
+      "alfa_invariata_campioni": [
+        0,
+        8,
+        16,
+        31
+      ],
+      "sha256": "84867f0d164b53f7abe367afb832f2ddbf525f39933d36bb0719d701e0b3bc6e",
+      "distinte": 32,
+      "margine_minimo_px": 24,
+      "IoU_ultima_prima": 0.85081,
+      "IoU_minimo_adiacenti": 0.83755,
+      "rgba_lossless": true
+    }
+  ]
+}

@@ -669,6 +669,19 @@
         "studyId": "furgosole_s3",
         "manifest": "staged-revisions/manifest.json",
         "activationPending": true
+      },
+      "preferredStagedRevision": {
+        "studyId": "furgosole_s10",
+        "revision": "S10",
+        "sourceGlb": "staged-revisions-s10/furgosole_s10/furgosole_s10.glb",
+        "sourceSha256": "baf49bf739a94dedc84eb84edfa46f1a2caa112085f326b39ce64be043069759",
+        "activationPending": true,
+        "visualProportions": {
+          "scattoLength": 100,
+          "scattoWidth": 90,
+          "length": 103,
+          "width": 92
+        }
       }
     },
     {
@@ -1564,7 +1577,32 @@
     "staged-revisions-s9/vampa_vx_s91/asset/miniatura.png": "62b34a13cf81060ffc6a5f90c8341bda8be799cb265a6190f1f2507c30852040",
     "staged-revisions-s9/vampa_vx_s91/asset/gara-70.webp": "4aafd0d36e01bd09a80a2ed488d575a818c7f69ab640d3874a5272db7a04b2cc",
     "staged-revisions-s9/vampa_vx_s91/asset/garage-HD.webp": "6a39b82e8d3480a3ddf5eb118e5ed674eefc9c0e990f419d715cf1baca6446d1",
-    "staged-revisions-s9/manifest.json": "b08730cacd5be578a34e777e4531dc81610b44c76eab6c47e0f3581d325b24a0"
+    "staged-revisions-s9/manifest.json": "b08730cacd5be578a34e777e4531dc81610b44c76eab6c47e0f3581d325b24a0",
+    "staged-revisions-s10/titan_4x_s103/asset/gara-70.webp": "475c8469846235bd082379c102e38ad3a1788e7f378a7b4092ddd169c1a820ba",
+    "staged-revisions-s10/titan_4x_s103/asset/garage-HD.webp": "c7cb198fe561982a7a0c37acf6e67c6c55fda84e30ccf36aa307493965a232ba",
+    "staged-revisions-s10/titan_4x_s103/asset/garage.webp": "d66ff4e788129dddec68738e370a3b182f9d936aee3d101bebb0c15f5b31eb86",
+    "staged-revisions-s10/titan_4x_s103/asset/miniatura.png": "69eee5a2aa50d28cd986f54a059c32807ec9148f85452d321d4e68852a6d7c2b",
+    "staged-revisions-s10/titan_4x_s103/manifest.json": "d0ffeb61fb5b76db9e44a1fab34ea3e9d2b3474825478af5d829fd4a596c46a7",
+    "staged-revisions-s10/titan_4x_s103/titan_4x_s103.glb": "5566aa5054105e3b8e524df4afae6e8b60cccc57aa4b5fba486002c3da109703",
+    "staged-revisions-s10/metro_cab_s10/asset/gara-70.webp": "84867f0d164b53f7abe367afb832f2ddbf525f39933d36bb0719d701e0b3bc6e",
+    "staged-revisions-s10/metro_cab_s10/asset/garage-HD.webp": "8ca4277b605797d7c2df4e4c0cb149e916cfbeb5ad9fdc74520143ad6f05779c",
+    "staged-revisions-s10/metro_cab_s10/asset/garage.webp": "522253615517bac576e16e3f1d6fbc99cc3906e3ab98be5f84a004ab7c78665f",
+    "staged-revisions-s10/metro_cab_s10/asset/miniatura.png": "796d440a5277beeb4958404c722e11a476bca133e3e93e55299e23c6413960c3",
+    "staged-revisions-s10/metro_cab_s10/manifest.json": "606ed0024d1ed71946ce49b80722730c641256df4029fefe1093fd50e58ed2d4",
+    "staged-revisions-s10/metro_cab_s10/metro_cab_s10.glb": "6a4daa8ef9f38a41c1de1b0529c48f384c419fcf73ebbab11baa156aa1a6f8ec",
+    "staged-revisions-s10/campanella_s101/asset/gara-70.webp": "1b6a2960077ac0e108073799607abe93d6a6b3c1c389f89666d8581a888590bc",
+    "staged-revisions-s10/campanella_s101/asset/garage-HD.webp": "86e20e4be006f984d834f72c5881dca038c6717e76adb3b7367fdfc0c55f47ae",
+    "staged-revisions-s10/campanella_s101/asset/garage.webp": "c5bdeaf78446087c205e18dfadd0a2e3f53ab8aec06dda52d1415be7a455b9c7",
+    "staged-revisions-s10/campanella_s101/asset/miniatura.png": "8ff05a467516f6d65044b579dac25e1363780dfbaef7534fc23faaac4bd9c23d",
+    "staged-revisions-s10/campanella_s101/campanella_s101.glb": "961bb018930c2d7edea4fafc375a85bab15cdedfceb438850dcf807fe669431b",
+    "staged-revisions-s10/campanella_s101/manifest.json": "da9edd7296deb61646ddd5ed5ead8606d2eafdc6170a7e0d29a100e799bcfdfa",
+    "staged-revisions-s10/furgosole_s10/asset/gara-70.webp": "6d48d10e88de1d9d4ad783a1093363c3133e93b12cd6c99a0008e3eaa99f8718",
+    "staged-revisions-s10/furgosole_s10/asset/garage-HD.webp": "610e357263d9fe8f190e492367fec26435eb3cb15515c323200ba305477b0f03",
+    "staged-revisions-s10/furgosole_s10/asset/garage.webp": "f30a8db824098350ae7ee11e9a9febeb6eeee9072cbc3a296eb8001f064ee2f0",
+    "staged-revisions-s10/furgosole_s10/asset/miniatura.png": "d78d4970f1242be9a691fb45479971bc97f12dd28839b2c0533fa1ead87388a5",
+    "staged-revisions-s10/furgosole_s10/furgosole_s10.glb": "baf49bf739a94dedc84eb84edfa46f1a2caa112085f326b39ce64be043069759",
+    "staged-revisions-s10/furgosole_s10/manifest.json": "26a00b63ebe279f1d90fdccfae6e3a1fdd792f7bc64ea1684915e7d8ae9b8b56",
+    "staged-revisions-s10/manifest.json": "36be2b844f54fbef8e74def2d29b642139af5d9c81d0bd4ceae1c2911a2fe2f3"
   },
   "statsSchema": {
     "fields": [
@@ -1591,5 +1629,6 @@
     "historicalRuntimeKey": "roccia",
     "supersedes": "roccia_suv_s3"
   },
-  "preferredRevisionManifestS9": "staged-revisions-s9/manifest.json"
+  "preferredRevisionManifestS9": "staged-revisions-s9/manifest.json",
+  "preferredRevisionManifestS10": "staged-revisions-s10/manifest.json"
 }

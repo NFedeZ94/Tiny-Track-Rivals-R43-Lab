@@ -1,0 +1,121 @@
+{
+  "modello": "Titan 4X",
+  "id": "titan_4x_s103",
+  "indici": [
+    104,
+    95
+  ],
+  "atlanti": [
+    {
+      "file": "garage-HD.webp",
+      "cella": [
+        192,
+        144
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "pose": 192,
+      "inizio_gradi": 45,
+      "passo_gradi": 1.875,
+      "elevazione": 22,
+      "centro_al_suolo": [
+        96.0,
+        103.0213184422365
+      ],
+      "pixel_per_unita": 42.629101,
+      "bordo_B_px": 1.0,
+      "alfa_invariata_campioni": [
+        0,
+        48,
+        96,
+        191
+      ],
+      "sha256": "e55756b43ff0aeff45ae810223f9e7714ccb150579fb11c16db093207e2b374d",
+      "distinte": 192,
+      "margine_minimo_px": 19,
+      "IoU_ultima_prima": 0.98199,
+      "IoU_minimo_adiacenti": 0.96278,
+      "rgba_lossless": true,
+      "incluso": false,
+      "ricreazione": "bash ricrea-hd.sh"
+    },
+    {
+      "file": "garage.webp",
+      "cella": [
+        80,
+        60
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "pose": 192,
+      "inizio_gradi": 45,
+      "passo_gradi": 1.875,
+      "elevazione": 22,
+      "centro_al_suolo": [
+        40.0,
+        42.925549350931874
+      ],
+      "pixel_per_unita": 17.762125416666667,
+      "bordo_B_px": 0.4166666666666667,
+      "alfa_invariata_campioni": [
+        0,
+        48,
+        96,
+        191
+      ],
+      "sha256": "d66ff4e788129dddec68738e370a3b182f9d936aee3d101bebb0c15f5b31eb86",
+      "distinte": 192,
+      "margine_minimo_px": 8,
+      "IoU_ultima_prima": 0.98401,
+      "IoU_minimo_adiacenti": 0.9575,
+      "rgba_lossless": true,
+      "incluso": true
+    },
+    {
+      "file": "gara-70.webp",
+      "cella": [
+        128,
+        128
+      ],
+      "griglia": [
+        8,
+        4
+      ],
+      "pose": 32,
+      "inizio_gradi": -90,
+      "passo_gradi": -11.25,
+      "elevazione": 70,
+      "centro_al_suolo": [
+        64.0,
+        64.0
+      ],
+      "pixel_per_unita": 20.2375,
+      "bordo_B_px": 1.75,
+      "alfa_invariata_campioni": [
+        0,
+        8,
+        16,
+        31
+      ],
+      "sha256": "475c8469846235bd082379c102e38ad3a1788e7f378a7b4092ddd169c1a820ba",
+      "distinte": 32,
+      "margine_minimo_px": 24,
+      "IoU_ultima_prima": 0.837,
+      "IoU_minimo_adiacenti": 0.83593,
+      "rgba_lossless": true,
+      "incluso": true
+    }
+  ],
+  "stato": "Proposta separata. Nessuna integrazione.",
+  "file": {
+    "titan_4x_s103.glb": "5566aa5054105e3b8e524df4afae6e8b60cccc57aa4b5fba486002c3da109703",
+    "titan_4x_s103.blend": "85e306298d193ea385dd19c47b91a46d9d4acf0a26dff6b31bec76a5125e25d2",
+    "miniatura.png": "69eee5a2aa50d28cd986f54a059c32807ec9148f85452d321d4e68852a6d7c2b",
+    "gara-70.webp": "475c8469846235bd082379c102e38ad3a1788e7f378a7b4092ddd169c1a820ba",
+    "garage.webp": "d66ff4e788129dddec68738e370a3b182f9d936aee3d101bebb0c15f5b31eb86"
+  }
+}

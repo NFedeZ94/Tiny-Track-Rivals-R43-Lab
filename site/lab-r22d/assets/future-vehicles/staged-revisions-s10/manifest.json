@@ -1,0 +1,207 @@
+{
+  "schema": 1,
+  "baseBranch": "claude-rc35-r51-bagno",
+  "baseCommit": "230fd76a3866a16a67447c6674437486bb4690fc",
+  "sourceArchives": {
+    "S10": "0a73d32a635eed69b3aea8c9afc989b1f5650ced2ac4c8d54fc707abd02a5ac1",
+    "S10 HD": "ce74e676d9cb25c0f32031d15480a4229e8299758736a81a3bf6cc9b9ad4c675",
+    "S10.1": "bbf876f953ea398bbaad4f11e8afcb96dc91380d85202ad6f1bd7a3b481e0ecc",
+    "S10.3": "1b2ab43531e5d73a2118321f3ca0c59b3c4017401b38cbaf1a696c0ca02d4d60"
+  },
+  "activeRosterUnchanged": true,
+  "runtimeIdsUnchanged": true,
+  "offlinePreload": false,
+  "reviewVehicles": [
+    {
+      "studyId": "titan_4x_s103",
+      "displayName": "Titan 4X",
+      "revision": "S10.3",
+      "runtimeId": "titan",
+      "sourceExact": true,
+      "sourceGlb": "staged-revisions-s10/titan_4x_s103/titan_4x_s103.glb",
+      "sourceSha256": "5566aa5054105e3b8e524df4afae6e8b60cccc57aa4b5fba486002c3da109703",
+      "sourceAtlasManifest": "staged-revisions-s10/titan_4x_s103/manifest.json",
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 104,
+        "width": 95
+      },
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "runtimeReady": true,
+      "status": "approved-live-art-source",
+      "files": {
+        "staged-revisions-s10/titan_4x_s103/asset/gara-70.webp": {
+          "sha256": "475c8469846235bd082379c102e38ad3a1788e7f378a7b4092ddd169c1a820ba",
+          "bytes": 127762
+        },
+        "staged-revisions-s10/titan_4x_s103/asset/garage-HD.webp": {
+          "sha256": "c7cb198fe561982a7a0c37acf6e67c6c55fda84e30ccf36aa307493965a232ba",
+          "bytes": 2297412
+        },
+        "staged-revisions-s10/titan_4x_s103/asset/garage.webp": {
+          "sha256": "d66ff4e788129dddec68738e370a3b182f9d936aee3d101bebb0c15f5b31eb86",
+          "bytes": 578638
+        },
+        "staged-revisions-s10/titan_4x_s103/asset/miniatura.png": {
+          "sha256": "69eee5a2aa50d28cd986f54a059c32807ec9148f85452d321d4e68852a6d7c2b",
+          "bytes": 12191
+        },
+        "staged-revisions-s10/titan_4x_s103/manifest.json": {
+          "sha256": "d0ffeb61fb5b76db9e44a1fab34ea3e9d2b3474825478af5d829fd4a596c46a7",
+          "bytes": 2874
+        },
+        "staged-revisions-s10/titan_4x_s103/titan_4x_s103.glb": {
+          "sha256": "5566aa5054105e3b8e524df4afae6e8b60cccc57aa4b5fba486002c3da109703",
+          "bytes": 1336888
+        }
+      }
+    },
+    {
+      "studyId": "metro_cab_s10",
+      "displayName": "Metro Cab",
+      "revision": "S10",
+      "runtimeId": "metrocab",
+      "sourceExact": true,
+      "sourceGlb": "staged-revisions-s10/metro_cab_s10/metro_cab_s10.glb",
+      "sourceSha256": "6a4daa8ef9f38a41c1de1b0529c48f384c419fcf73ebbab11baa156aa1a6f8ec",
+      "sourceAtlasManifest": "staged-revisions-s10/metro_cab_s10/manifest.json",
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 110,
+        "width": 94
+      },
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "runtimeReady": true,
+      "status": "approved-live-art-source",
+      "files": {
+        "staged-revisions-s10/metro_cab_s10/asset/gara-70.webp": {
+          "sha256": "84867f0d164b53f7abe367afb832f2ddbf525f39933d36bb0719d701e0b3bc6e",
+          "bytes": 141454
+        },
+        "staged-revisions-s10/metro_cab_s10/asset/garage-HD.webp": {
+          "sha256": "8ca4277b605797d7c2df4e4c0cb149e916cfbeb5ad9fdc74520143ad6f05779c",
+          "bytes": 2561308
+        },
+        "staged-revisions-s10/metro_cab_s10/asset/garage.webp": {
+          "sha256": "522253615517bac576e16e3f1d6fbc99cc3906e3ab98be5f84a004ab7c78665f",
+          "bytes": 632124
+        },
+        "staged-revisions-s10/metro_cab_s10/asset/miniatura.png": {
+          "sha256": "796d440a5277beeb4958404c722e11a476bca133e3e93e55299e23c6413960c3",
+          "bytes": 12753
+        },
+        "staged-revisions-s10/metro_cab_s10/manifest.json": {
+          "sha256": "606ed0024d1ed71946ce49b80722730c641256df4029fefe1093fd50e58ed2d4",
+          "bytes": 2243
+        },
+        "staged-revisions-s10/metro_cab_s10/metro_cab_s10.glb": {
+          "sha256": "6a4daa8ef9f38a41c1de1b0529c48f384c419fcf73ebbab11baa156aa1a6f8ec",
+          "bytes": 858596
+        }
+      }
+    },
+    {
+      "studyId": "campanella_s101",
+      "displayName": "Campanella",
+      "revision": "S10.1",
+      "runtimeId": "campanella",
+      "sourceExact": true,
+      "sourceGlb": "staged-revisions-s10/campanella_s101/campanella_s101.glb",
+      "sourceSha256": "961bb018930c2d7edea4fafc375a85bab15cdedfceb438850dcf807fe669431b",
+      "sourceAtlasManifest": "staged-revisions-s10/campanella_s101/manifest.json",
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 150,
+        "width": 106
+      },
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "runtimeReady": true,
+      "status": "approved-live-art-source",
+      "files": {
+        "staged-revisions-s10/campanella_s101/asset/gara-70.webp": {
+          "sha256": "1b6a2960077ac0e108073799607abe93d6a6b3c1c389f89666d8581a888590bc",
+          "bytes": 210254
+        },
+        "staged-revisions-s10/campanella_s101/asset/garage-HD.webp": {
+          "sha256": "86e20e4be006f984d834f72c5881dca038c6717e76adb3b7367fdfc0c55f47ae",
+          "bytes": 4041534
+        },
+        "staged-revisions-s10/campanella_s101/asset/garage.webp": {
+          "sha256": "c5bdeaf78446087c205e18dfadd0a2e3f53ab8aec06dda52d1415be7a455b9c7",
+          "bytes": 702174
+        },
+        "staged-revisions-s10/campanella_s101/asset/miniatura.png": {
+          "sha256": "8ff05a467516f6d65044b579dac25e1363780dfbaef7534fc23faaac4bd9c23d",
+          "bytes": 13074
+        },
+        "staged-revisions-s10/campanella_s101/campanella_s101.glb": {
+          "sha256": "961bb018930c2d7edea4fafc375a85bab15cdedfceb438850dcf807fe669431b",
+          "bytes": 1052688
+        },
+        "staged-revisions-s10/campanella_s101/manifest.json": {
+          "sha256": "da9edd7296deb61646ddd5ed5ead8606d2eafdc6170a7e0d29a100e799bcfdfa",
+          "bytes": 2239
+        }
+      }
+    },
+    {
+      "studyId": "furgosole_s10",
+      "displayName": "Furgosole",
+      "revision": "S10",
+      "runtimeId": null,
+      "sourceExact": true,
+      "sourceGlb": "staged-revisions-s10/furgosole_s10/furgosole_s10.glb",
+      "sourceSha256": "baf49bf739a94dedc84eb84edfa46f1a2caa112085f326b39ce64be043069759",
+      "sourceAtlasManifest": "staged-revisions-s10/furgosole_s10/manifest.json",
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 103,
+        "width": 92
+      },
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "runtimeReady": false,
+      "status": "approved-catalogue-only",
+      "files": {
+        "staged-revisions-s10/furgosole_s10/asset/gara-70.webp": {
+          "sha256": "6d48d10e88de1d9d4ad783a1093363c3133e93b12cd6c99a0008e3eaa99f8718",
+          "bytes": 119980
+        },
+        "staged-revisions-s10/furgosole_s10/asset/garage-HD.webp": {
+          "sha256": "610e357263d9fe8f190e492367fec26435eb3cb15515c323200ba305477b0f03",
+          "bytes": 2594378
+        },
+        "staged-revisions-s10/furgosole_s10/asset/garage.webp": {
+          "sha256": "f30a8db824098350ae7ee11e9a9febeb6eeee9072cbc3a296eb8001f064ee2f0",
+          "bytes": 667158
+        },
+        "staged-revisions-s10/furgosole_s10/asset/miniatura.png": {
+          "sha256": "d78d4970f1242be9a691fb45479971bc97f12dd28839b2c0533fa1ead87388a5",
+          "bytes": 14418
+        },
+        "staged-revisions-s10/furgosole_s10/furgosole_s10.glb": {
+          "sha256": "baf49bf739a94dedc84eb84edfa46f1a2caa112085f326b39ce64be043069759",
+          "bytes": 1164756
+        },
+        "staged-revisions-s10/furgosole_s10/manifest.json": {
+          "sha256": "26a00b63ebe279f1d90fdccfae6e3a1fdd792f7bc64ea1684915e7d8ae9b8b56",
+          "bytes": 2238
+        }
+      }
+    }
+  ],
+  "activationRequirements": [
+    "Furgosole: future catalogue only; no activation without user selection."
+  ]
+}
