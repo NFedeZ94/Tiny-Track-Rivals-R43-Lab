@@ -100,7 +100,13 @@
  function back(){if(view==='home')close();else if(view==='event'&&!boss)navigate('tier');else if(view==='car')navigate('collection');else navigate('home');}
  function action(a){if(a.startsWith('mission:')){const k=a.split(':')[1];if(C.missionEvent(state,track,boss,k)){selectedMission=k;render();}return;}if(a==='missionPrev'||a==='missionNext'){missionPage=Math.max(0,Math.min(12,missionPage+(a==='missionNext'?1:-1)));return render();}if(a==='back')return back();if(a==='continue'){const i=C.trackNames.findIndex((_,i)=>C.event(state,i)&&['race','challenge','mastery'].some(m=>!state.medals[i+':'+m]));if(i<0){if(total()>=30&&!state.finalWon){boss=true;track=11;tier=2;return navigate('event');}return;}track=i;tier=Math.floor(i/4);boss=false;return navigate('event');}if(a.startsWith('tier:')){tier=Number(a.split(':')[1]);if(total()>=C.tiers[tier].medals)navigate('tier');return;}if(a.startsWith('track:')){track=Number(a.split(':')[1]);boss=false;tier=Math.floor(track/4);if(C.event(state,track))navigate('event');return;}if(a==='boss'){if(total()>=30){boss=true;track=11;tier=2;navigate('event');}return;}if(a==='start')return start();if(a==='prevCar'||a==='nextCar'){const v=chooseVehicle(),i=v.findIndex(v=>v.id===chosen);chosen=v[(i+(a==='nextCar'?1:-1)+v.length)%v.length].id;return render();}if(a.startsWith('car:')){const id=a.split(':')[1];if(owned().includes(id)){chosen=id;navigate('car');}return;}if(['collection','missions','stats'].includes(a))navigate(a);}
  root.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||b.disabled)return;sound?.sfx('select');action(b.dataset.action);});
- function recordResult(rec){const out=C.applyResult(state,activeEvent?.missionOrder===56?{...rec,missionOrder:56,mission:activeEvent.mission}:rec);if(out.accepted){state=out.state;save();}return out;}
+ function recordResult(rec){
+  const modern=activeEvent?.missionOrder===56,mission=activeEvent?.mission;
+  const out=C.applyResult(state,modern?{...rec,missionOrder:56,mission}:rec);
+  // Mark the measured attempt, not prior ownership. This field is local diagnostic evidence only.
+  if(modern&&out.accepted)rec.r57MissionOutcome=C.missionSatisfied(rec,mission)?'passed':'failed';
+  if(out.accepted){state=out.state;save();}return out;
+ }
  async function paintCar(canvas,id,status,valid){
   const token=++rewardToken,asset=window.TTRAssets,isReward=canvas.classList.contains('ttr-reward-preview-r13');
   const current=()=>token===rewardToken&&valid(),idx=window.TTRCore.profiles.findIndex(p=>p.id===id);

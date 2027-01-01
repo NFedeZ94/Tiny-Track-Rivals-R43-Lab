@@ -308,5 +308,5 @@ function quests(raw,scene){
   return {...q,title:old.trackNames[index]+' · '+title,car:rewards[q.id]||null,available:available(s,index,k)};
  });
 }
-root.TTRCareerCore=Object.freeze({...old,R56:true,normalize,activate,earned,applyResult,quests,missionEvent,defaultMission,availableMission:available,missionRewards:rewards,missionText,resultText});
+root.TTRCareerCore=Object.freeze({...old,R56:true,normalize,activate,earned,applyResult,quests,missionEvent,defaultMission,availableMission:available,missionRewards:rewards,missionText,resultText,missionSatisfied:(r,kind)=>qualifies(r,r.trackIndex,kind)});
 })(globalThis);
