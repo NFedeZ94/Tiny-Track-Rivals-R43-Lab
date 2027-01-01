@@ -510,3 +510,121 @@ html body #trackSelect .ttr-track-bottom #trackSelectBack {
 html body #r24Panel .r24-card.r44-tutorial-welcome footer button {
  font-style:normal!important;text-transform:uppercase!important;
 }
+
+/* R55 typography contract: same roles on every menu. Never apply to race HUD,
+   player-generated names, vehicle artwork, icon glyphs or input contents. */
+:root{
+ --ttr-type-display:Impact,'Arial Black','Arial Narrow',Arial,sans-serif;
+ --ttr-type-copy:system-ui,-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+ --ttr-type-label-spacing:.045em;
+}
+/* Page and modal titles: arcade face, uppercase italic. */
+html body :is(#screen,#garageScreen,#careerScreen,#trackSelect,#raceConfig,#onlineModal,#retroSettings,#r24Panel,#r28Panel,#r29Panel,#r30Panel,#r31Panel,.r45-board,.r45-rewards-panel,.ttr-trial-menu) :is(header h2,.v11-settings-head>b,.garage-header h2,.online-head h2,.trial-menu-panel>h2,.c19-head h2,.resultsPanel h2){
+ font-family:var(--ttr-type-display)!important;font-style:italic!important;font-weight:900!important;text-transform:uppercase!important;letter-spacing:var(--ttr-type-label-spacing)!important;
+}
+/* Static section/field labels and controls: same arcade face, upright caps.
+   Existing size, contrast, safe-area, disabled and selection rules remain. */
+html body :is(#screen,#garageScreen,#careerScreen,#trackSelect,#raceConfig,#onlineModal,#retroSettings,#r24Panel,#r28Panel,#r29Panel,#r30Panel,#r31Panel,.r45-board,.r45-rewards-panel,.ttr-trial-menu) :is(.eyebrow,.ttr-choice-label,.rc39s-label,.rc25-select-trigger,.ttr-online-choice-trigger,.r24-mode,.r24-primary,.rc39s-pref,.rc39s-launch),
+html body .rc25-select-card :is(h3,.rc25-select-options button),
+html body .r45-rewards-card :is(.r45-rewards-tile strong:not(.rc55-item-name),.rc39ui-drop b,button:not(.rc25-modal-x),.rc55-page-label){
+ font-family:var(--ttr-type-display)!important;font-weight:800!important;font-style:normal!important;text-transform:uppercase!important;letter-spacing:var(--ttr-type-label-spacing)!important;
+}
+html body .rc25-select-card>header h3{font-style:italic!important;}
+/* No unintended uppercase/cursive on readable copy or player/pilot names. */
+html body .r45-rewards-card :is(.r45-rewards-tile small,.r45-rewards-note){font-family:var(--ttr-type-copy)!important;font-weight:400!important;font-style:normal!important;text-transform:none!important;letter-spacing:normal!important;}
+html body .r45-rewards-card .rc55-item-name,html body .ttr-reveal-card strong{
+ font-family:var(--ttr-type-copy)!important;font-style:italic!important;font-weight:750!important;text-transform:none!important;letter-spacing:normal!important;
+}
+/* Use the established game-owned RC25 selector; no platform-native picker. */
+html body .r45-rewards-card.rc55-collection-card{width:min(100%,1050px)!important;}
+html body .r45-rewards-card .rc55-collection-filters{display:grid;grid-template-columns:minmax(0,clamp(112px,20vw,160px)) minmax(0,clamp(150px,30vw,245px));justify-items:stretch;justify-content:start;gap:clamp(4px,1.1vw,8px);padding:0 0 clamp(5px,1.6vh,9px);}
+html body .rc55-collection-filter{width:100%;min-width:0;}
+html body .rc55-collection-filter .rc25-select-trigger{min-height:clamp(27px,7vh,36px)!important;justify-content:center!important;position:relative;text-align:center!important;padding:4px 23px!important;font-size:clamp(11px,3vh,15px)!important;border-color:var(--ttr-ui-border)!important;}
+html body .rc55-collection-filter .rc25-select-trigger .rc25-select-value{max-width:100%;text-align:center;white-space:normal;overflow-wrap:normal;}
+html body .rc55-collection-filter .rc25-select-trigger span[aria-hidden=true]{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-family:var(--ttr-type-copy);font-size:12px;}
+html body .rc55-collection-filter .rc25-select-trigger[aria-expanded=true]{background:var(--ttr-ui-selected)!important;border-color:#fffad5!important;color:var(--ttr-ui-selected-text)!important;}
+html body .r45-rewards-panel .rc55-collection-card .r45-season-grid{gap:clamp(4px,1vw,8px)!important;}
+html body .r45-rewards-panel .rc55-collection-card .rc55-effect-tile{padding:clamp(4px,1.4vh,8px)!important;gap:4px!important;align-content:stretch!important;grid-template-rows:auto auto 1fr auto;}
+html body .rc55-collection-card .r45-fx-preview{width:100%;height:clamp(42px,17vh,84px);justify-self:center;max-width:100%;}
+html body .rc55-collection-card .rc55-page-label{text-align:center;flex:1 1 auto;font-size:clamp(12px,3.4vh,19px);}
+html body .rc55-collection-pages{margin-top:clamp(3px,1vh,7px);}
+html body .rc55-collection-pages>button:not([data-rc25-nav-hidden]){min-width:clamp(28px,7vh,42px);min-height:clamp(28px,7vh,42px);font-size:clamp(13px,3.4vh,18px)!important;}
+/* Retain exact approved crate art. Its transparent PNG/WebP canvas contains
+   the 132x86 model within a 240x160 image; frame the visible model, not padding. */
+html body .rc39-rewards-home .rc55-chest-summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(3px,1vw,9px);min-width:0;}
+html body .rc39-rewards-home .rc55-chest-copy{display:grid;gap:3px;min-width:0;}
+html body .rc39-rewards-home .rc55-chest-copy small{overflow-wrap:normal;}
+html body .rc39-rewards-home .rc55-chest-illustration{position:relative;height:clamp(54px,17vh,94px);aspect-ratio:132/86;max-width:100%;overflow:hidden;flex:none;}
+html body .r45-rewards-panel .rc39-rewards-home .rc55-chest-illustration .rc25-chest-art{
+ position:absolute!important;left:50%;top:50%;width:auto!important;height:186.0465%!important;max-width:none!important;max-height:none!important;margin:0!important;transform:translate(-49.5833%,-68.75%);object-fit:contain!important;
+}
+@media (orientation:landscape) and (max-height:340px){
+ html body .rc55-collection-filter .rc25-select-trigger{min-height:26px!important;padding-block:2px!important;}
+ html body .r45-rewards-card .rc55-collection-filters{gap:3px;padding-bottom:4px;}
+ html body .rc39-rewards-home .rc55-chest-illustration{height:clamp(44px,17vh,58px);}
+}
+@media (max-width:600px) and (orientation:portrait){
+ html body .rc55-collection-card .r45-season-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+}
+
+/* R55.1: compact left-aligned filters; one page for the full Season 1 trail set. */
+html body .r45-rewards-panel .rc55-collection-card .rc55-trail-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;}
+html body .r45-rewards-panel .rc55-collection-card .rc55-effect-tile{padding:clamp(3px,1vh,6px)!important;gap:3px!important;}
+html body .r45-rewards-panel .rc55-collection-card .rc55-effect-tile .r45-fx-preview{height:clamp(33px,12vh,56px);margin:0 auto 1px;}
+html body .r45-rewards-panel .rc55-collection-card .rc55-effect-tile strong{font-size:clamp(10px,2.9vh,15px)!important;overflow-wrap:anywhere;line-height:1.13!important;}
+html body .r45-rewards-panel .rc55-collection-card .rc55-effect-tile small{font-size:clamp(9px,2.4vh,12px)!important;overflow-wrap:anywhere;}
+html body .r45-rewards-panel .rc55-collection-card .rc55-effect-tile button{min-height:clamp(20px,5.6vh,27px)!important;padding:2px!important;font-size:clamp(9px,2.4vh,12px)!important;overflow-wrap:normal;}
+html body .rc55-collection-card .rc55-single-page{display:none!important;}
+html body .rc55-collection-card .r45-rewards-note:empty{display:none!important;}
+@media (orientation:portrait){html body .r45-rewards-panel .rc55-collection-card .rc55-trail-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;}}
+@media (orientation:landscape) and (max-height:340px){
+ html body .r45-rewards-panel .rc55-collection-card .rc55-effect-tile{gap:2px!important;padding:3px!important;}
+ html body .r45-rewards-panel .rc55-collection-card .rc55-effect-tile .r45-fx-preview{height:clamp(30px,10.5vh,36px);}
+}
+
+/* R55.2: stable collection geometry across selections. Locked cosmetics
+   retain the readable name/rarity but their art is a dark, outlined silhouette. */
+@media (orientation:landscape){
+ html body .r45-rewards-panel .rc55-collection-card{height:min(95dvh,360px)!important;}
+ html body .rc55-collection-card .r45-rewards-body{display:flex;flex-direction:column;min-height:0;}
+ html body .rc55-collection-filters{flex:0 0 auto;}
+ html body .rc55-collection-card .r45-season-grid{flex:1 0 auto;align-content:center;}
+}
+html body .r45-rewards-panel .rc55-collection-card .rc55-locked{background:#302747!important;}
+html body .rc55-collection-card .rc55-locked .r45-fx-preview{background:#37334a;}
+html body .rc55-collection-card .rc55-locked .r45-fx-preview :is(img,canvas){filter:brightness(0) drop-shadow(0 0 .65px #88749d);}
+html body .rc55-collection-card .rc55-locked .r45-fx-preview:not(:has(> img,> canvas)){filter:brightness(0);}
+
+/* R55.3 — concrete differences found in the interface audit. Static labels
+   share the arcade role; names and descriptive data stay in their own roles.
+   Scope rules to known view classes; never uppercase user content or results. */
+html body #screen .v11-prompt,
+html body #ttrRosterModal .ttr-roster-head>div>strong{
+ font-family:var(--ttr-type-display)!important;font-style:italic!important;font-weight:900!important;text-transform:uppercase!important;letter-spacing:var(--ttr-type-label-spacing)!important;
+}
+html body #careerScreen.c19 :is(.c19-back,.c19-foot button,.c19-tier b,.c19-boss b,.c19-tier em),
+html body #trackSelect :is(#trackSelectBack,#trackSelectNext),
+html body #raceConfig :is(#raceConfigCancel,#raceConfigStart),
+html body #garageScreen :is(.garage-stat-label,.ttr-pack-button),
+html body #ttrRosterModal :is(.ttr-roster-tab,.ttr-roster-stat-heading,.ttr-roster-design-row>span),
+html body :is(#r24Panel,#r30Panel,#r31Panel) .r24-card button:not(.rc25-modal-x):not(.r24-avatar):not(.r29-avatar-grid button),
+html body #r28Panel .rc39-preferences-card :is(.rc25-select-trigger,.rc39-preference-general .r28-settings label>span,.rc39-marker-controls button,.rc39-marker-controls strong,.rc39-marker-controls b,.mini-btn,.rc39-offline button,footer button),
+html body #screen .resultsPanel :is(.menu-row button,.resultCard b){
+ font-family:var(--ttr-type-display)!important;font-style:normal!important;text-transform:uppercase!important;
+}
+html body #careerScreen.c19 :is(.c19-tier,.c19-track,.c19-boss){font-style:normal!important;}
+html body #careerScreen.c19 :is(.c19-tier small,.c19-boss small,.c19-track small,.c19-objective span,.c19-save){
+ font-family:var(--ttr-type-copy)!important;font-style:normal!important;text-transform:none!important;
+}
+html body #careerScreen.c19 .c19-track-name{font-family:var(--ttr-type-display)!important;font-style:normal!important;text-transform:none!important;}
+html body #garageScreen :is(#garageName,.car-choice-info b),
+html body #ttrRosterModal :is(.ttr-roster-card b,.ttr-roster-detail h3){
+ font-family:var(--ttr-type-copy)!important;font-style:italic!important;text-transform:none!important;
+}
+/* Actual account labels, metadata and vehicle names must not inherit caps from their buttons. */
+html body :is(#r24Panel,#r30Panel,#r31Panel) .r24-card :is(input,textarea,select,.r24-sub,.r31-note){
+ font-family:var(--ttr-type-copy)!important;font-style:normal!important;text-transform:none!important;
+}
+html body #careerScreen.c19 .c19-head .c19-back{font-family:var(--ttr-type-display)!important;font-style:normal!important;text-transform:uppercase!important;}
+html body :is(.ttr-podium-stage,.trial-results,.ttr-trial-menu) :is(h3,.ttr-podium-skip,.trial-summary small){font-family:var(--ttr-type-display)!important;font-style:normal!important;text-transform:uppercase!important;}
+html body #screen .resultsPanel :is(.result-car-name,.trial-summary>div:first-child>strong){font-family:var(--ttr-type-copy)!important;font-style:italic!important;text-transform:none!important;}

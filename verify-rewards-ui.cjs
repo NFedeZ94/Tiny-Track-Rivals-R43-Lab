@@ -2,15 +2,16 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),{test}=require('node:test');
 const wait=()=>new Promise(r=>setTimeout(r,5));
 class Elem{
- constructor(tag){this.tagName=tag;this.children=[];this.style={};this.dataset={};this.attrs={};this.disabled=false;this.hidden=false;this.className='';this._text='';this.classList={add:(...c)=>this.className=[...new Set([...this.className.split(' '),...c])].join(' '),remove:c=>this.className=this.className.split(' ').filter(x=>x!==c).join(' ')};}
+ constructor(tag){this.tagName=tag;this.children=[];this.style={};this.dataset={};this.attrs={};this.events={};this.disabled=false;this.hidden=false;this.className='';this._text='';this.classList={add:(...c)=>this.className=[...new Set([...this.className.split(' '),...c])].join(' '),remove:c=>this.className=this.className.split(' ').filter(x=>x!==c).join(' '),toggle:(c,on)=>{if(on)this.classList.add(c);else this.classList.remove(c);return on;}};}
  get textContent(){return this._text+this.children.map(x=>x.textContent).join('');}set textContent(v){this._text=String(v??'');this.replaceChildren();}
+ get parentElement(){return this.parent;}get options(){return this.children;}
  get isConnected(){return this.tagName==='body'||!!this.parent?.isConnected;}
  append(...nodes){for(const x of nodes){x.parent=this;this.children.push(x);}}prepend(x){x.parent=this;this.children.unshift(x);}
  insertBefore(x,b){const i=this.children.indexOf(b);x.parent=this;this.children.splice(i<0?this.children.length:i,0,x);}
  replaceChildren(...n){for(const x of this.children)x.parent=null;this.children=[];this.append(...n);}
  remove(){if(this.parent){this.parent.children=this.parent.children.filter(x=>x!==this);this.parent=null;}}
  replaceWith(x){if(this.parent){this.parent.insertBefore(x,this);this.remove();}}
- setAttribute(k,v){this.attrs[k]=v;}addEventListener(){}focus(){}getContext(){return {drawImage(){},clearRect(){}};}
+ setAttribute(k,v){this.attrs[k]=v;}addEventListener(k,f){this.events[k]=f;}focus(){}getContext(){return {drawImage(){},clearRect(){}};}
  querySelector(q){return find(this,x=>x.tagName===q);}
 }
 function find(root,fn){if(fn(root))return root;for(const x of root.children){const y=find(x,fn);if(y)return y;}return null;}
@@ -24,8 +25,8 @@ async function fixture(dir,tier){
  ctx.window=ctx;for(const f of ['r45-rewards-art.js','r45-rewards-ui.js'])vm.runInContext(fs.readFileSync(dir+'/js/'+f,'utf8'),ctx);
  const button=label=>find(body,x=>x.tagName==='button'&&x.textContent===label);
  await ctx.TTRR45Rewards.open(()=>{});assert(button('APRI CASSA'));assert(body.textContent.includes('PS dalle gare classificate completate'));
- button('COLLEZIONE EFFETTI').onclick();await wait();assert(all(body,x=>x.className==='ttr-reward-preview-art').length===4);
- button('Banner 4/4').onclick();assert(body.textContent.includes('Bandiera a scacchi'));assert(all(body,x=>x.className==='ttr-reward-preview-art').length===4);
+ button('COLLEZIONE EFFETTI').onclick();await wait();assert(all(body,x=>x.className==='ttr-reward-preview-art').length===10);assert(find(body,x=>x.className.includes('rc55-single-page')));assert(!find(body,x=>x.className.split(' ').includes('rc55-locked')));
+ const selector=find(body,x=>x.tagName==='select'&&x.attrs['aria-label']==='CATEGORIA');assert(selector);selector.value='banner';selector.events.change();assert(body.textContent.includes('Bandiera a scacchi'));assert(all(body,x=>x.className==='ttr-reward-preview-art').length===4);
  button('INDIETRO').onclick();await wait();await button('APRI CASSA').onclick();for(let i=0;i<60&&!button('CONTINUA')||i<60&&button('CONTINUA')?.disabled;i++)await wait();
  assert(button('CONTINUA')&&!button('CONTINUA').disabled);assert(body.textContent.includes(C.byId(key).name));assert(body.textContent.includes('Doppione'));assert.deepEqual(audio,[tier]);assert.equal(opens,1);
  button('CONTINUA').onclick();await wait();assert(button('APRI CASSA').disabled);

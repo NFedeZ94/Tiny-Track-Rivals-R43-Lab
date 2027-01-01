@@ -1,6 +1,6 @@
 {
-  "build": "21b58ab1ce5122c9e0d9",
-  "bytes": 173269734,
+  "build": "92442dc32754f56c2d7e",
+  "bytes": 173285195,
   "files": [
     {
       "path": "RELEASE_NOTES.txt",
@@ -4239,8 +4239,8 @@
     },
     {
       "path": "css/rc25-ui-polish.css",
-      "size": 75690,
-      "sha256": "1c420caf0011909e9c55636530985fb646ddbc376a3778bcd4312f15b8c86188"
+      "size": 87276,
+      "sha256": "bc9d3711027463b402d1547bd5529b508be5c12446cc07f59a27fb4ef662a21c"
     },
     {
       "path": "css/rc3-polish.css",
@@ -4264,8 +4264,8 @@
     },
     {
       "path": "index.html",
-      "size": 45967,
-      "sha256": "22c2844c4af310ceac8d2a265da72bc2d1225d07ea1ebeaa1354b537f7da7809"
+      "size": 45991,
+      "sha256": "2b93175d1daf957ad5ed18ab8885b47e032ab4d0235323cf2f51bdccf50513f5"
     },
     {
       "path": "js/01-core.js",
@@ -5004,8 +5004,8 @@
     },
     {
       "path": "js/r45-localization.js",
-      "size": 16591,
-      "sha256": "b90fbda0b6e6971503b03a65ea9aa72bb9b2c555566da489725437287310f12c"
+      "size": 18864,
+      "sha256": "b2b52557582182d141c42b4e7ad9ca7d2744453c1d777bca5ae282eaffebb2c6"
     },
     {
       "path": "js/r45-race-markers.js",
@@ -5034,8 +5034,8 @@
     },
     {
       "path": "js/r45-rewards-ui.js",
-      "size": 15643,
-      "sha256": "ae2f52df85f425b14811aaff7d4f65e994bcf59212d206f299d6c6eaeeb59065"
+      "size": 17221,
+      "sha256": "1319c6cea5b177b047b17036a5bdc0a8cde67c1c0c6a1a929cdcaf8de9385d27"
     },
     {
       "path": "js/r45-trial-archive-ui.js",
