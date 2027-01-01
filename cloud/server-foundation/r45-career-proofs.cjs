@@ -14,19 +14,20 @@ function install({db,q,run,tx,clock,requireAuth,social,canRun=()=>false,moderati
  const fail=()=>{throw Error('Richiesta non valida');};
  function status(t,{id}={}){const p=requireAuth(t);if(typeof id!=='string'||id.length>80)fail();const row=q('SELECT id,status,result FROM r45_career_proofs WHERE pilot=? AND id=?',p,id);return row?view(p,row):{id,status:'missing'};}
  // The Career of today: the phone sends its commands only. Seed, rules, prerequisites and medals are all worked out here.
- function submitOnline(t,{id,index,boss,car,view:screen,grid,device=null,scene=null,trace}={}){
+ function submitOnline(t,{id,index,boss,car,view:screen,grid,device=null,scene=null,mission,missionOrder,trace}={}){
   const p=requireAuth(t);
   if(typeof id!=='string'||!UUID.test(id)||!Number.isInteger(index)||typeof boss!=='boolean'||typeof car!=='string')fail();
   if(!validView(screen)||!validGrid(grid)||!validRuns(trace)||device!==null&&!(typeof device==='string'&&UUID.test(device)))fail();
   if(scene!==null&&!isCareer3DScene(scene))fail();
+  if((mission!==undefined||missionOrder!==undefined)&&(missionOrder!==56||!["race","challenge","mastery","final"].includes(mission)))fail();
   if(scene!==null&&C.trackIds[index]&&!validCareerScene(scene,C.trackIds[index]))fail();
   const raw=JSON.stringify(trace);if(Buffer.byteLength(raw)>MAX_BYTES)fail();
-  const digest=createHash('sha256').update(JSON.stringify([2,id,index,boss,car,screen.w,screen.h,grid,device,trace,...(scene?[scene]:[])])).digest('hex');
+  const digest=createHash('sha256').update(JSON.stringify([2,id,index,boss,car,screen.w,screen.h,grid,device,trace,...(scene?[scene]:[]),...(missionOrder===56?[56,mission]:[])])).digest('hex');
   return tx(()=>{
    const previous=q('SELECT id,digest,status,result FROM r45_career_proofs WHERE pilot=? AND id=?',p,id);
    if(previous){if(previous.digest!==digest)fail();return view(p,previous);}
    if(social.flags().maintenance)return {id,status:'busy'};
-   const prior=state(p).state,config=Online.configFor(prior,{index,boss,car,view:screen,grid,scene:scene||undefined});
+   const prior=state(p).state,config=Online.configFor(prior,{index,boss,car,view:screen,grid,scene:scene||undefined,mission,missionOrder});
    if(!config)return {id,status:'prerequisite',...state(p)};
    if(scene){if(!validCareerScene(scene,config.trackId))fail();config.scene=scene;}
    if(Online.complete(prior,config))return {id,status:'already_certified',...state(p)};

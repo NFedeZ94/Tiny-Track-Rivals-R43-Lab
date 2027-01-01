@@ -6,7 +6,7 @@ const initial=Object.freeze(['scatto','tuono','polvere','turbovan']), retired=ne
 const enabled=process.env.TTR_R39_ROSTER!=='0'&&r39Ready();
 function currentCars(C,state,active=enabled){return [...new Set([...initial,...C.earned(state,active)])];}
 function proofCars(C,state,scene,track,active=enabled){
- if(withGarage(scene))return active&&validCareerScene(scene,track)?currentCars(C,state,true):[];
+ if(withGarage(scene))return active&&validCareerScene(scene,track)?currentCars(C,C.activate?C.activate(state,true):state,true):[];
  // Old proofs remain tied to the old scene and old medal slots even after retirement.
  if(!validCareerScene(scene,track))return [];
  return [...new Set([...initial,...C.legacyProofEarned(state)])];

@@ -36,7 +36,8 @@ function ttrRenderResultThumbnails(panel,completedRace){
 function careerLine(award,race,place){
  const cars=(award?.newUnlocks||[]).map(id=>(window.TTRVehicleRoster||[]).find(v=>v.id===id)?.name||id).join(', ');
  const medals=(award?.newMedals||[]).map(id=>id.split(':')[1].toUpperCase()).join(' · ');
- const text=cars?'🏆 MISSIONE COMPLETATA · '+cars:medals?'🏅 '+medals+' · NUOVE MEDAGLIE'
+ const modern=window.TTRCareerCore?.resultText?.(window.TTRCareer?.getEvent?.(),award,window.TTRI18N?.getLang?.());
+ const text=modern?(award?.newMedals?.length||cars?'🏅 ':'🏁 ')+modern+(cars?' · '+cars:''):cars?'🏆 MISSIONE COMPLETATA · '+cars:medals?'🏅 '+medals+' · NUOVE MEDAGLIE'
   :race.careerBoss&&place===1?'⚡ NEON SCONFITTO':'🏁 Progressi Carriera aggiornati';
  return `<div class="career-result"><span>${text}</span><span role="status" data-career-race></span></div>`;
 }
@@ -48,7 +49,7 @@ function showEliminationResults(){
  const panel=document.createElement('div');panel.className='panel resultsPanel compact elimResults';
  panel.innerHTML=`<div class="flag-tape"></div><p class="eyebrow">${window.TTRI18N.ui("ELIMINAZIONE")} · ${String(window.TTRTrackCatalog?.find(t=>t.id===race.trackId)?.name||'—').toUpperCase()}</p><h2>${won?window.TTRI18N.ui("VITTORIA!"):place<=3?window.TTRI18N.ui("PODIO"):window.TTRI18N.ui("FINE SFIDA")}</h2><p class="sub">${champion.profile.name} · ${e.points[champion.id]} ${window.TTRI18N.ui("punti")} · ${e.roundsCompleted} ${window.TTRI18N.ui("manche")}</p>${race.careerV2?careerLine(award,race,place):''}
  <table class="results compact"><tbody>${sorted.map((c,i)=>`<tr class="${c===race.player?'me':''}"><td>${i+1}°</td><td class="result-car-td">${ttrResultCarCell(c,c===race.player)}</td><td><b>${e.points[c.id]} / ${e.goal} pt.</b></td></tr>`).join('')}</tbody></table>
- <div class="menu-row"><button class="btn" id="again">${t('again')}</button><button class="btn secondary" id="toMenu">${t('menu')}</button></div>
+ <div class="menu-row"><button class="btn" id="again">${t('again')}</button>${race.careerV2?`<button class="btn secondary" id="resultMissions">${window.TTRI18N.ui("MISSIONI")}</button>`:''}<button class="btn secondary" id="toMenu">${t('menu')}</button></div>
  <p class="note">${window.TTRI18N.ui("Punteggio per manche")}</p>`;
  $('screen').innerHTML='';$('screen').appendChild(panel);$('screen').hidden=false;$('screen').style.display='flex';
  $('controls').style.display='none';$('hud').style.display='none';hideEliminationUI();
@@ -57,6 +58,7 @@ function showEliminationResults(){
  window.TTRPodiumR13?.decorate(panel,place,false);
  window.TTRPodiumR13?.show({race,order:sorted,panel,getRace,members:getMembers?.()});
  const actions=flow.resultActions(race.careerV2?'career':'elimination',navigation);$('again').onclick=actions.again;$('toMenu').onclick=actions.toMenu;
+ const missions=$('resultMissions');if(missions)missions.onclick=()=>{actions.toMenu();$('careerAllMissions')?.click();};
 }
 
 function showResults(){

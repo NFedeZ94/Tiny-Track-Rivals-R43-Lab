@@ -628,3 +628,20 @@ html body :is(#r24Panel,#r30Panel,#r31Panel) .r24-card :is(input,textarea,select
 html body #careerScreen.c19 .c19-head .c19-back{font-family:var(--ttr-type-display)!important;font-style:normal!important;text-transform:uppercase!important;}
 html body :is(.ttr-podium-stage,.trial-results,.ttr-trial-menu) :is(h3,.ttr-podium-skip,.trial-summary small){font-family:var(--ttr-type-display)!important;font-style:normal!important;text-transform:uppercase!important;}
 html body #screen .resultsPanel :is(.result-car-name,.trial-summary>div:first-child>strong){font-family:var(--ttr-type-copy)!important;font-style:italic!important;text-transform:none!important;}
+
+/* R56 explicit mission selection, retaining the shared R55 typography. */
+.c19 .c19-objectives .r56-objective{
+ width:100%; min-width:0; text-align:left; color:inherit; cursor:pointer;
+ display:flex; flex-direction:column; align-items:flex-start; gap:2px;
+ border:1px solid #8a73b5; border-radius:2px; padding:5px 8px;
+ background:#302659; box-shadow:none; white-space:normal;
+}
+html body #careerScreen.c19 .c19-objectives .r56-objective.selected{border:2px solid #ffe04c!important;background:#49396e!important;}
+.c19 .c19-objectives .r56-objective:disabled{opacity:.57;cursor:default;}
+.c19 .c19-objectives .r56-objective span{font-family:system-ui,sans-serif;font-style:normal;text-transform:none;font-weight:600;white-space:normal;line-height:1.15;}
+.c19 .c19-objectives .r56-objective small{font-family:system-ui,sans-serif;font-style:normal;font-size:clamp(8px,1.4vw,11px);text-transform:none;color:#ffe9a1;}
+html body #careerScreen.c19 .c19-objectives .r56-objective b{font-style:normal!important;text-transform:uppercase;line-height:1.05;}
+@media (max-width:680px), (max-height:350px){
+ html body #careerScreen.c19 .c19-objectives .r56-objective{padding:3px 6px;gap:1px;}
+ html body #careerScreen.c19 .c19-objectives .r56-objective span{font-size:clamp(9px,1.65vw,11px)!important;line-height:1.13!important;}
+}

@@ -3,7 +3,7 @@
 (()=>{'use strict';
  const C=window.TTRCareerCore,Seed=window.TTRR45ProofSeed,DB='ttr_r45_career_proofs_v1',CACHE='ttr_r45_proof_identity_v1',DEVICE='ttr_r45_device_v1';
  const STARTERS=['scatto','tuono','polvere','turbovan'],KINDS=['race','challenge','mastery'],SOON=5000,LATER=20000,REFUSED=3;
- let identity=null,certified=C.fresh(),kept=[],current=null,working=false,again=false,timer=0,last=0,sentAt=0;
+ let identity=null,certified=C.activate(C.fresh()),kept=[],current=null,working=false,again=false,timer=0,last=0,sentAt=0;
  const session=()=>{try{return localStorage.getItem(window.TTRR31Cloud.KEY);}catch{return null;}};
  const api=()=>window.TTRR31Cloud.create({url:window.TTR_R31_CONFIG?.url,store:localStorage});
  const signedIn=()=>!!identity&&identity.raw===session();
@@ -15,11 +15,11 @@
    return [...new Uint8Array(bytes)].map(x=>x.toString(16).padStart(2,'0')).join('');}catch{return null;}
  }
  async function adopt(id,raw,state){
-  identity={id,raw};certified=C.normalize(state);const mark=await fingerprint(raw);
+  identity={id,raw};certified=C.activate(state);const mark=await fingerprint(raw);
   if(mark)try{localStorage.setItem(CACHE,JSON.stringify({id,fingerprint:mark,certified}));}catch{}
  }
  async function profile(refresh=false){
-  const raw=session();if(!raw||!api().hasSession()){identity=null;certified=C.fresh();return null;}
+  const raw=session();if(!raw||!api().hasSession()){identity=null;certified=C.activate(C.fresh());return null;}
   if(!refresh&&signedIn())return identity;
   if(navigator.onLine)try{
    const all=await api().call('sync/state');if(session()!==raw)return null;
@@ -27,7 +27,7 @@
   }catch{}
   if(signedIn())return identity;
   let cached=null;try{cached=JSON.parse(localStorage.getItem(CACHE)||'null');}catch{}
-  if(cached?.id&&cached.fingerprint&&cached.fingerprint===await fingerprint(raw)){identity={id:cached.id,raw};certified=C.normalize(cached.certified);}
+  if(cached?.id&&cached.fingerprint&&cached.fingerprint===await fingerprint(raw)){identity={id:cached.id,raw};certified=C.activate(cached.certified);}
   return signedIn()?identity:null;
  }
  // Before a profile exists, races belong to this phone.
@@ -60,16 +60,17 @@
  // Every medal this race is worth, whatever was already won.
  function worth(event,record){
   const others=C.fresh();for(let i=0;i<12;i++)if(i!==event.index)for(const k of KINDS)others.medals[i+':'+k]=true;
-  const out=C.applyResult(others,record);return out.accepted?{medals:[...out.newMedals],final:out.state.finalWon}:{medals:[],final:false};
+  if(event.missionOrder===56){for(const k of KINDS.slice(0,KINDS.indexOf(event.mission)))others.medals[event.index+':'+k]=true;}
+  const out=C.applyResult(others,event.missionOrder===56?{...record,missionOrder:56,mission:event.mission}:record);return out.accepted?{medals:[...out.newMedals],final:out.state.finalWon}:{medals:[],final:false};
  }
  async function finished({ticket:t,runs,ticks,marks},record){
   const {medals,final}=worth(t.event,record),{index,boss}=t.event;
   const fresh=medals.some(k=>!certified.medals[k])||final&&!certified.finalWon;
   current=null;if(!fresh||!runs?.length){announce();return sync(true);}
-  const same=x=>x.state==='pending'&&x.pilot===t.pilot&&x.index===index&&x.boss===boss&&x.scene===t.scene&&(x.car===t.car||STARTERS.includes(x.car));
+  const same=x=>x.state==='pending'&&x.pilot===t.pilot&&x.index===index&&x.boss===boss&&x.scene===t.scene&&x.mission===t.event.mission&&(x.car===t.car||STARTERS.includes(x.car));
   current=kept.find(x=>same(x)&&medals.every(k=>x.medals.includes(k))&&(x.final||!final));
   if(!current){
-   const entry=current={id:t.id,version:2,pilot:t.pilot,device:t.device,index,boss,car:t.car,view:t.view,grid:t.grid,...(t.scene?{scene:t.scene}:{}),medals,final,runs,ticks,marks,
+   const entry=current={id:t.id,version:2,pilot:t.pilot,device:t.device,index,boss,car:t.car,view:t.view,grid:t.grid,...(t.scene?{scene:t.scene}:{}),...(t.event.missionOrder===56?{missionOrder:56,mission:t.event.mission}:{}),medals,final,runs,ticks,marks,
     state:'pending',created:Date.now()};
    kept.push(entry);await write(entry);
   }
@@ -79,7 +80,7 @@
  const garage=()=>[...STARTERS,...C.earned(certified)];
  const proofGarage=x=>[C.R39_CAREER_SCENE,C.R40_CAREER_SCENE,C.R41_CAREER_SCENE,C.R42_CAREER_SCENE,C.R43_CAREER_SCENE,C.R44_CAREER_SCENE,C.R45_CAREER_SCENE,C.R46_CAREER_SCENE,C.R51_CAREER_SCENE].includes(x.scene)?window.TTR_R39_ROSTER===true?garage():[]:[...STARTERS,...C.legacyProofEarned(certified)];
  // What the server would refuse for now stays here, without asking: earlier medals first, and only cars already valid online.
- function ready(x){const e=C.event(certified,x.index,x.boss);return !!e&&(e.forcedCar?x.car===e.forcedCar:proofGarage(x).includes(x.car));}
+ function ready(x){const e=x.missionOrder===56?C.missionEvent(certified,x.index,x.boss,x.mission):C.event(certified,x.index,x.boss);return !!e&&(e.forcedCar?x.car===e.forcedCar:proofGarage(x).includes(x.car));}
  const next=tried=>kept.filter(x=>x.state==='pending'&&!tried.has(x)&&mine(x)&&ready(x))
   .sort((a,b)=>a.boss-b.boss||Math.floor(a.index/4)-Math.floor(b.index/4)||a.created-b.created)[0];
  async function sync(force=false){
@@ -91,7 +92,7 @@
    for(let x=p&&next(tried);x&&session()===p.raw;x=next(tried)){
     tried.add(x);const cloud=api();let r=await cloud.call('career/proof/status',{id:x.id});
     if(r.status==='missing'){sentAt=Date.now();r=await cloud.call('career/proof/submit',{version:2,id:x.id,index:x.index,boss:x.boss,car:x.car,
-     view:x.view,grid:x.grid,device:x.device,...(x.scene?{scene:x.scene}:{}),trace:x.runs});}
+     view:x.view,grid:x.grid,device:x.device,...(x.scene?{scene:x.scene}:{}),...(x.missionOrder===56?{missionOrder:56,mission:x.mission}:{}),trace:x.runs});}
     if(session()!==p.raw)break;
     if(r.state)await adopt(p.id,p.raw,r.state);
     if(['verified','already_certified'].includes(r.status)){x.state='online';await drop(x);}

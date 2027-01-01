@@ -1,6 +1,6 @@
 {
-  "build": "92442dc32754f56c2d7e",
-  "bytes": 173285195,
+  "build": "d3df2c6aa6d638ad273f",
+  "bytes": 173305930,
   "files": [
     {
       "path": "RELEASE_NOTES.txt",
@@ -1206,6 +1206,56 @@
       "path": "assets/palco3d/auto/apex.bin",
       "size": 301026,
       "sha256": "937b67431518af18bf5d610c61875d0aedce66335d93b3039da570da2a093530"
+    },
+    {
+      "path": "assets/palco3d/auto/behemoth-s131-uv.bin",
+      "size": 385176,
+      "sha256": "63e4700906dc34973880ec601d63bced056e58653ea8dd1e3a5e4537373addc1"
+    },
+    {
+      "path": "assets/palco3d/auto/behemoth-s131/2f8bdf.png",
+      "size": 49351,
+      "sha256": "bfe231af2abb983dc596ff85b6112569984aa99b4446517eff0a4d6eafb8fffb"
+    },
+    {
+      "path": "assets/palco3d/auto/behemoth-s131/414856.png",
+      "size": 48512,
+      "sha256": "65cc4a0631fcff37a18a87a25fdf89b37f0a5854ea822d6ee77d31bda35338f3"
+    },
+    {
+      "path": "assets/palco3d/auto/behemoth-s131/69c518.png",
+      "size": 50570,
+      "sha256": "114d03d2e68b52842ebe4534cf70337fef65810968473ea63f5927a1e1039edd"
+    },
+    {
+      "path": "assets/palco3d/auto/behemoth-s131/a930e5.png",
+      "size": 51465,
+      "sha256": "717460f93bd6c3b0859267dc6e1c7ae2fa5243e91009ee0daa320cf52b45ae58"
+    },
+    {
+      "path": "assets/palco3d/auto/behemoth-s131/d6a53d.png",
+      "size": 45077,
+      "sha256": "66edfdd6ddd4056bc0e0717a82294b75b1a16ce631d9bb94eff702f24f6028ef"
+    },
+    {
+      "path": "assets/palco3d/auto/behemoth-s131/e8452e.png",
+      "size": 45661,
+      "sha256": "99fbc7d6aa875ce639495f8608babc686afe4b2079fceaaf73775d3c1faff597"
+    },
+    {
+      "path": "assets/palco3d/auto/behemoth-s131/eb3d93.png",
+      "size": 49787,
+      "sha256": "4396e28644d577b1b4d167bff4afa90045d57d7b0da7a838f16aa45e498aa085"
+    },
+    {
+      "path": "assets/palco3d/auto/behemoth-s131/f5eff0.png",
+      "size": 50296,
+      "sha256": "83b2feaac2a73ccd8c073d8e5651157134675a9625bf9a318ada5582f6ecfca7"
+    },
+    {
+      "path": "assets/palco3d/auto/behemoth-s131/f9b529.png",
+      "size": 51795,
+      "sha256": "d87501945cf11b7ff63fa57e996b90febad38770d2f340dbc088fa4c12f5678e"
     },
     {
       "path": "assets/palco3d/auto/behemoth.bin",
@@ -4239,8 +4289,8 @@
     },
     {
       "path": "css/rc25-ui-polish.css",
-      "size": 87276,
-      "sha256": "bc9d3711027463b402d1547bd5529b508be5c12446cc07f59a27fb4ef662a21c"
+      "size": 88596,
+      "sha256": "e66618821ed5d4bb0d596a6d3472ceca0027e7183624d386b5999fd405782b9e"
     },
     {
       "path": "css/rc3-polish.css",
@@ -4264,8 +4314,8 @@
     },
     {
       "path": "index.html",
-      "size": 45991,
-      "sha256": "2b93175d1daf957ad5ed18ab8885b47e032ab4d0235323cf2f51bdccf50513f5"
+      "size": 46056,
+      "sha256": "50a3c274d8597a698c12f7faa94b0a38139d9468f1edb92840e34482e772ea69"
     },
     {
       "path": "js/01-core.js",
@@ -4394,8 +4444,8 @@
     },
     {
       "path": "js/09-career-ui.js",
-      "size": 21328,
-      "sha256": "65a691a418de292c0f78aba788f70f57f4aeffd4c0248fca4ad4a994e362258e"
+      "size": 22617,
+      "sha256": "e9f087036837d52fbb4d64e7c961e43c2d3d8ba2398b72210ec2b7f69a0b1bda"
     },
     {
       "path": "js/09a-race-cpu-logic.js",
@@ -4449,8 +4499,8 @@
     },
     {
       "path": "js/11a-race-results.js",
-      "size": 11218,
-      "sha256": "9e4458eb63555d68e4eb67f805b1a9eb0b50e81a590ad05c753726c2b44db479"
+      "size": 11654,
+      "sha256": "33baef556b68a44434cea7b7304c828070d8dbd34264b787e0ed7c7bfaec3908"
     },
     {
       "path": "js/11b-race-flow.js",
@@ -4744,8 +4794,8 @@
     },
     {
       "path": "js/46-r33-career.js",
-      "size": 2879,
-      "sha256": "046cffac1ca63adcd5b375209f4122432892e1fa3af4a53d612f83621c588884"
+      "size": 3221,
+      "sha256": "4be35e67247eaa04b7cccb7c400b228d149c371b23c9cb7b6a080d455aaed40c"
     },
     {
       "path": "js/47-r33-ui.js",
@@ -4764,8 +4814,8 @@
     },
     {
       "path": "js/51-r34-career-sync.js",
-      "size": 3419,
-      "sha256": "679a4fccc184c6e4dc3155fdde58a2dbaf5df1fffbb7750c5171ccccb299de46"
+      "size": 3620,
+      "sha256": "d3222ea7fae5b455834eca66ca86436b524c094d8c27db0141fd990261e607ef"
     },
     {
       "path": "js/52-r34-sync-ui.js",
@@ -4984,8 +5034,8 @@
     },
     {
       "path": "js/r45-career-proof-client.js",
-      "size": 9446,
-      "sha256": "6379dc44324b40117e70b3fc7429c01771aca2c70d6f8b08f608f51f491c51cb"
+      "size": 9911,
+      "sha256": "1a0c3789acdc10e7671578486227afe47ce971cf7030e059dfc33b5bb8f341ae"
     },
     {
       "path": "js/r45-career-proof-seed.js",
@@ -5046,6 +5096,11 @@
       "path": "js/r45-trial-proof-client.js",
       "size": 7652,
       "sha256": "745b05e85aa5cfec3b87e3da8128044416dd494f6765fd63b3b48eff35569667"
+    },
+    {
+      "path": "js/r56-career-progression.js",
+      "size": 16617,
+      "sha256": "6a1c33c33b37d8af9f87642ccd6704bd3608b10204990899687581195f9abc61"
     },
     {
       "path": "js/rc25-ui-polish.js",
@@ -5161,56 +5216,6 @@
       "path": "version.txt",
       "size": 16,
       "sha256": "524459c5b18a29949cd5f02265a1ec2bd08492d76c0448e0bb4a15c93adba7d5"
-    },
-    {
-      "path": "assets/palco3d/auto/behemoth-s131-uv.bin",
-      "size": 385176,
-      "sha256": "63e4700906dc34973880ec601d63bced056e58653ea8dd1e3a5e4537373addc1"
-    },
-    {
-      "path": "assets/palco3d/auto/behemoth-s131/69c518.png",
-      "size": 50570,
-      "sha256": "114d03d2e68b52842ebe4534cf70337fef65810968473ea63f5927a1e1039edd"
-    },
-    {
-      "path": "assets/palco3d/auto/behemoth-s131/e8452e.png",
-      "size": 45661,
-      "sha256": "99fbc7d6aa875ce639495f8608babc686afe4b2079fceaaf73775d3c1faff597"
-    },
-    {
-      "path": "assets/palco3d/auto/behemoth-s131/2f8bdf.png",
-      "size": 49351,
-      "sha256": "bfe231af2abb983dc596ff85b6112569984aa99b4446517eff0a4d6eafb8fffb"
-    },
-    {
-      "path": "assets/palco3d/auto/behemoth-s131/f9b529.png",
-      "size": 51795,
-      "sha256": "d87501945cf11b7ff63fa57e996b90febad38770d2f340dbc088fa4c12f5678e"
-    },
-    {
-      "path": "assets/palco3d/auto/behemoth-s131/f5eff0.png",
-      "size": 50296,
-      "sha256": "83b2feaac2a73ccd8c073d8e5651157134675a9625bf9a318ada5582f6ecfca7"
-    },
-    {
-      "path": "assets/palco3d/auto/behemoth-s131/a930e5.png",
-      "size": 51465,
-      "sha256": "717460f93bd6c3b0859267dc6e1c7ae2fa5243e91009ee0daa320cf52b45ae58"
-    },
-    {
-      "path": "assets/palco3d/auto/behemoth-s131/414856.png",
-      "size": 48512,
-      "sha256": "65cc4a0631fcff37a18a87a25fdf89b37f0a5854ea822d6ee77d31bda35338f3"
-    },
-    {
-      "path": "assets/palco3d/auto/behemoth-s131/eb3d93.png",
-      "size": 49787,
-      "sha256": "4396e28644d577b1b4d167bff4afa90045d57d7b0da7a838f16aa45e498aa085"
-    },
-    {
-      "path": "assets/palco3d/auto/behemoth-s131/d6a53d.png",
-      "size": 45077,
-      "sha256": "66edfdd6ddd4056bc0e0717a82294b75b1a16ce631d9bb94eff702f24f6028ef"
     }
   ],
   "sharedGarage": [
