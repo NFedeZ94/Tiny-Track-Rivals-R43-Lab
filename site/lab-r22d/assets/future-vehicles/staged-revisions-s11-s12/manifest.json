@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "baseBranch": "dot-rc35-r52-modellini-qa",
+  "baseCommit": "1f00bb74d3c812a76f105b0a543b18bbbfe05192",
+  "activeRosterUnchanged": true,
+  "offlinePreload": false,
+  "reviewVehicles": [
+    {
+      "studyId": "doppio_rosso_s11",
+      "displayName": "Doppio Rosso",
+      "revision": "S11",
+      "runtimeId": null,
+      "sourceExact": true,
+      "sourceGlb": "staged-revisions-s11-s12/doppio_rosso_s11/doppio_rosso_s11.glb",
+      "sourceSha256": "bb1ca2d74f7839caf722a6537d39f69ce06ba8d7fec6afe1cfbadf9b2fac1fdc",
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 147,
+        "width": 106
+      },
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "runtimeReady": false,
+      "files": {
+        "staged-revisions-s11-s12/doppio_rosso_s11/asset/gara-70.webp": {
+          "sha256": "a07a3a0f7281d91bc53d024b929dd0d683e0e5d513d5a650bc6dce1af83f8cef",
+          "bytes": 201654
+        },
+        "staged-revisions-s11-s12/doppio_rosso_s11/asset/garage.webp": {
+          "sha256": "f07be06c697921de61202ece5d2e06e9c042147a4a2228a1d3cabe64de99d064",
+          "bytes": 645768
+        },
+        "staged-revisions-s11-s12/doppio_rosso_s11/asset/miniatura.png": {
+          "sha256": "bf5c1b896fce82d6e30bfa850bf267f650722c21e50b9ea05ab8b9f692017d42",
+          "bytes": 14348
+        },
+        "staged-revisions-s11-s12/doppio_rosso_s11/doppio_rosso_s11.glb": {
+          "sha256": "bb1ca2d74f7839caf722a6537d39f69ce06ba8d7fec6afe1cfbadf9b2fac1fdc",
+          "bytes": 1214160
+        },
+        "staged-revisions-s11-s12/doppio_rosso_s11/manifest.json": {
+          "sha256": "ee8f920b4923f2bc60de965facb91ca63c8811246f53879089cdd3af0b874ed4",
+          "bytes": 3308
+        }
+      }
+    },
+    {
+      "studyId": "cava_max_s12",
+      "displayName": "Cava Max",
+      "revision": "S12",
+      "runtimeId": "cava",
+      "sourceExact": true,
+      "sourceGlb": "staged-revisions-s11-s12/cava_max_s12/cava_max_s12.glb",
+      "sourceSha256": "0125472d06070e6640a37ed3d3ebb02b198629ea0a2798dfe9c3e7c18fa17ab5",
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 136,
+        "width": 134
+      },
+      "enabled": false,
+      "selectable": false,
+      "preload": false,
+      "runtimeReady": true,
+      "files": {
+        "staged-revisions-s11-s12/cava_max_s12/asset/gara-70.webp": {
+          "sha256": "ff4bf29f737db5cc2e78b9a895df4a480b65f249b5158782bc4a0b9b93e7896f",
+          "bytes": 202186
+        },
+        "staged-revisions-s11-s12/cava_max_s12/asset/garage-HD.webp": {
+          "sha256": "141956fbf16174ceeeeba84ca1dd9ab14560f60161969bd135421e5d1df077dc",
+          "bytes": 2910816
+        },
+        "staged-revisions-s11-s12/cava_max_s12/asset/garage.webp": {
+          "sha256": "d6dac4dd0baacb67d5b17be1919f736751d2a6f3234e3359bff05cbae4ec79a0",
+          "bytes": 685954
+        },
+        "staged-revisions-s11-s12/cava_max_s12/asset/miniatura.png": {
+          "sha256": "d43b6af1c818d67c95473c781c9863d9abb1f30ccc81db4ad4d68858c9e99806",
+          "bytes": 14820
+        },
+        "staged-revisions-s11-s12/cava_max_s12/cava_max_s12.glb": {
+          "sha256": "0125472d06070e6640a37ed3d3ebb02b198629ea0a2798dfe9c3e7c18fa17ab5",
+          "bytes": 1266804
+        },
+        "staged-revisions-s11-s12/cava_max_s12/manifest.json": {
+          "sha256": "27449867e5201769902b39501f425f1ca472598308725c015a3f550e45d4cc0d",
+          "bytes": 4050
+        }
+      }
+    }
+  ]
+}

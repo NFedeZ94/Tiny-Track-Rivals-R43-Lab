@@ -1,0 +1,334 @@
+{
+  "schema": 1,
+  "baseCommit": "1f00bb74d3c812a76f105b0a543b18bbbfe05192",
+  "models": [
+    {
+      "id": "cava",
+      "sourceSha": "0125472d06070e6640a37ed3d3ebb02b198629ea0a2798dfe9c3e7c18fa17ab5",
+      "previousNativeSha": "a55a45a57711c9d2b9611c91e40175585ad1f17c8a370c5bdacc52f4e37d1fb3",
+      "nativeSha": "9020c570f20c76905bd11b1f2660af4fd1884f88234606670b67193e2996ad03",
+      "sourceTriangles": 78514,
+      "nativeTriangles": 66230,
+      "vertices": 47627,
+      "rawBounds": [
+        1.360107421875,
+        0.87451171875,
+        0.9873046875
+      ],
+      "minSilhouetteIoU": 0.999160587095261,
+      "shapeQA": [
+        [
+          0,
+          22,
+          0.999593440845643
+        ],
+        [
+          0,
+          50,
+          0.9999717358431904
+        ],
+        [
+          0,
+          70,
+          0.9999605522682445
+        ],
+        [
+          45,
+          22,
+          0.9997456621262646
+        ],
+        [
+          45,
+          50,
+          0.9998915505856268
+        ],
+        [
+          45,
+          70,
+          0.999160587095261
+        ],
+        [
+          90,
+          22,
+          0.9996683479582671
+        ],
+        [
+          90,
+          50,
+          1.0
+        ],
+        [
+          90,
+          70,
+          0.9999259871464344
+        ],
+        [
+          135,
+          22,
+          0.9997247958902853
+        ],
+        [
+          135,
+          50,
+          0.9997937844198064
+        ],
+        [
+          135,
+          70,
+          0.9996041374026305
+        ],
+        [
+          180,
+          22,
+          0.9999334664005323
+        ],
+        [
+          180,
+          50,
+          0.9999721619063526
+        ],
+        [
+          180,
+          70,
+          0.9999450322935276
+        ],
+        [
+          225,
+          22,
+          0.9997649271274095
+        ],
+        [
+          225,
+          50,
+          0.9996724612715782
+        ],
+        [
+          225,
+          70,
+          0.9995019729533003
+        ],
+        [
+          270,
+          22,
+          0.9996392396281393
+        ],
+        [
+          270,
+          50,
+          0.9999639466410287
+        ],
+        [
+          270,
+          70,
+          0.999876419629506
+        ],
+        [
+          315,
+          22,
+          0.9994894123987689
+        ],
+        [
+          315,
+          50,
+          0.9999758634838647
+        ],
+        [
+          315,
+          70,
+          0.9995799565131449
+        ]
+      ],
+      "paints": {
+        "m_0_ombra": [
+          227,
+          151,
+          11
+        ],
+        "m_0_vernice": [
+          255,
+          186,
+          22
+        ],
+        "m_0_coronamento": [
+          255,
+          207,
+          61
+        ],
+        "m_0_giunto": [
+          174,
+          103,
+          18
+        ],
+        "m_0_tavolato": [
+          244,
+          162,
+          36
+        ],
+        "m_0_sotto": [
+          148,
+          81,
+          23
+        ],
+        "m_0_interno": [
+          214,
+          138,
+          18
+        ],
+        "m_0_bordo": [
+          255,
+          219,
+          85
+        ],
+        "m_0_battuta": [
+          255,
+          183,
+          19
+        ],
+        "m_0_spigoli": [
+          255,
+          225,
+          124
+        ]
+      },
+      "runtimeAssets": {
+        "assets/palco3d/auto/cava.bin": "9020c570f20c76905bd11b1f2660af4fd1884f88234606670b67193e2996ad03",
+        "assets/vehicles-r15/cava_70.webp": "a79528780766a72c00d82949da7cd6fcf9dd5d381970547e110a9c2012534b19",
+        "assets/images/cava.png": "c07804d97c4831d2bac56402aa06b597b53735efcaeefbd4e3b0c2272a6e5ac4",
+        "assets/vehicles-r15/cava_color1_70.webp": "f24a467610d0c570d660bd66a1286646f1f54c0b690832558587614d45dec5a5",
+        "assets/images/cava_color1.png": "3975737fe663cd0dc25d974b0627880c1772f769575a08c1ddc958f4cd7e1451",
+        "assets/vehicles-r15/cava_color2_70.webp": "3c862b533e71e663139b5c946f8afd65626f929f6b4b76aa42431e36295e3971",
+        "assets/images/cava_color2.png": "fcf32f74b06372db8586c945666f9ba77d4e41712b7a5acc0b02a5b0f7697d25",
+        "assets/vehicles-r15/cava_color3_70.webp": "7ae74884e346177fc04075c846650c7680feca87baec235033ccfdf2caa5db5d",
+        "assets/images/cava_color3.png": "dbeb6975ae93c38ff27657604b08e1cf069c3bd2a2ee02f092e032289978630c",
+        "assets/vehicles-r15/cava_color4_70.webp": "4bb0078d49cbd59b34d2f1270a446adfa2dee02e398957d4a5d1aa0c694788f0",
+        "assets/vehicles-r15/cava_color5_70.webp": "c4d69561ba4f292acf337c23e69caf1db4d30d6ae33b5cc7dc53b1e9cc7c9c12",
+        "assets/vehicles-r15/cava_color6_70.webp": "8ce28c4decfb18716c05ce82c5723fb2674a1c13d864f1cde251d20dd82c9eb9",
+        "assets/vehicles-r15/cava_color7_70.webp": "ed143f90b5fdfa9fe90e0fc2baf8d7351b86cf08a8d525578ac8b42eed7fa0dc",
+        "assets/r37/liveries/cava-gold-r45-race.webp": "6742a5708e3fb5ae148b4f997ec172fd8e8d2058565367a2de5d9a64f41d14d3",
+        "assets/r37/liveries/cava-gold-r45-garage-low.webp": "a6333f860bda2964261824ac6a0730e33eaea7952e3505ba957091913e70ffa4",
+        "assets/garage-r15k/cava.webp": "f603b5247f10bd90fc9e4e80b83fc4f611b5a2ca85c0275c66855137fa0e619f",
+        "assets/images/cava_turntable_compact.webp": "ae96e92938ceaa2ed93acfabf394df47fa53e751b715b7b655973f7cc33d52c9",
+        "assets/vehicles-r15/cava-result-paints.webp": "0157bce5d40938ce5ad84e5d40ab95e759ee1314f0e01ba4f8599bde7719f64d",
+        "assets/vehicles-r15/cava_preview.png": "d43b6af1c818d67c95473c781c9863d9abb1f30ccc81db4ad4d68858c9e99806",
+        "assets/showroom-r15i/cava.png": "e03f6a5b13ae7ec01a9044efa694ec31b6c699507272bc36380c860223a38e35"
+      },
+      "palette": {
+        "from": [
+          "e3970b",
+          "ffba16",
+          "ffcf3d",
+          "ae6712",
+          "f4a224",
+          "945117",
+          "d68a12",
+          "ffdb55",
+          "ffb713",
+          "ffe17c"
+        ],
+        "color1": [
+          "2963c1",
+          "356ad9",
+          "5076d9",
+          "265b94",
+          "3d7bd0",
+          "26577e",
+          "2c65b6",
+          "617ed9",
+          "336ad9",
+          "7d94d9"
+        ],
+        "color2": [
+          "c2303e",
+          "da3c43",
+          "da5756",
+          "952b40",
+          "d14458",
+          "7f2a42",
+          "b73244",
+          "da6b67",
+          "da3a42",
+          "da8381"
+        ],
+        "color3": [
+          "36a754",
+          "42bc69",
+          "56bc7c",
+          "2f803c",
+          "47b45f",
+          "2c6d31",
+          "379e4f",
+          "63bc87",
+          "40bc67",
+          "77bc92"
+        ],
+        "color4": [
+          "d7d5d1",
+          "f1f0eb",
+          "f1f0ec",
+          "a4a3a0",
+          "e7e5e1",
+          "8c8b89",
+          "cac9c5",
+          "f1f1ed",
+          "f1f0eb",
+          "f1f1ee"
+        ],
+        "color5": [
+          "8d3fca",
+          "a94de3",
+          "b966e3",
+          "64369b",
+          "9853d9",
+          "513384",
+          "8240bf",
+          "c276e3",
+          "a74be3",
+          "c88fe3"
+        ],
+        "color6": [
+          "39414d",
+          "414856",
+          "454956",
+          "2d343b",
+          "404852",
+          "272d32",
+          "373e48",
+          "474a56",
+          "414856",
+          "4a4d56"
+        ],
+        "color7": [
+          "1db8be",
+          "28c5d5",
+          "45c1d5",
+          "1e918a",
+          "31cccb",
+          "1f7c6e",
+          "21b3b3",
+          "57bfd5",
+          "26c6d5",
+          "74c5d5"
+        ],
+        "gold": [
+          "be872c",
+          "d5a338",
+          "d5b252",
+          "915f28",
+          "cc9140",
+          "7c4d27",
+          "b37d2f",
+          "d5ba62",
+          "d5a136",
+          "d5bf7d"
+        ]
+      },
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 136,
+        "width": 134
+      }
+    }
+  ],
+  "activeRosterUnchanged": true
+}

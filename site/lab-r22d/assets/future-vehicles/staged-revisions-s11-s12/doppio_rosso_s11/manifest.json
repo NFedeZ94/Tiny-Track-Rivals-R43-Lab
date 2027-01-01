@@ -1,0 +1,138 @@
+{
+  "modello": "Doppio Rosso",
+  "id": "doppio_rosso_s11",
+  "indici": [
+    147,
+    106
+  ],
+  "atlanti": [
+    {
+      "file": "garage-HD.webp",
+      "cella": [
+        192,
+        144
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "pose": 192,
+      "inizio_gradi": 45,
+      "passo_gradi": 1.875,
+      "elevazione": 22,
+      "centro_al_suolo": [
+        96.0,
+        107.70775782719736
+      ],
+      "pixel_per_unita": 28.1,
+      "bordo_B_px": 1.0,
+      "alfa_invariata_campioni": [
+        0,
+        48,
+        96,
+        191
+      ],
+      "sha256": "52d7aa7bb351386c865498cd98d4d13da1e82d595324cc8435b527ecc66500b6",
+      "distinte": 192,
+      "margine_minimo_px": 15,
+      "IoU_ultima_prima": 0.98219,
+      "IoU_minimo_adiacenti": 0.94812,
+      "rgba_lossless": true,
+      "incluso": false,
+      "ricreazione": "bash ricrea-hd.sh"
+    },
+    {
+      "file": "garage.webp",
+      "cella": [
+        80,
+        60
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "pose": 192,
+      "inizio_gradi": 45,
+      "passo_gradi": 1.875,
+      "elevazione": 22,
+      "centro_al_suolo": [
+        40.0,
+        44.878232427998896
+      ],
+      "pixel_per_unita": 11.708333333333334,
+      "bordo_B_px": 0.4166666666666667,
+      "alfa_invariata_campioni": [
+        0,
+        48,
+        96,
+        191
+      ],
+      "sha256": "f07be06c697921de61202ece5d2e06e9c042147a4a2228a1d3cabe64de99d064",
+      "distinte": 192,
+      "margine_minimo_px": 6,
+      "IoU_ultima_prima": 0.98073,
+      "IoU_minimo_adiacenti": 0.94327,
+      "rgba_lossless": true,
+      "incluso": true
+    },
+    {
+      "file": "gara-70.webp",
+      "cella": [
+        128,
+        128
+      ],
+      "griglia": [
+        8,
+        4
+      ],
+      "pose": 32,
+      "inizio_gradi": -90,
+      "passo_gradi": -11.25,
+      "elevazione": 70,
+      "centro_al_suolo": [
+        64.0,
+        64.0
+      ],
+      "pixel_per_unita": 20.2375,
+      "bordo_B_px": 1.75,
+      "alfa_invariata_campioni": [
+        0,
+        8,
+        16,
+        31
+      ],
+      "sha256": "a07a3a0f7281d91bc53d024b929dd0d683e0e5d513d5a650bc6dce1af83f8cef",
+      "distinte": 32,
+      "margine_minimo_px": 4,
+      "IoU_ultima_prima": 0.80629,
+      "IoU_minimo_adiacenti": 0.80629,
+      "rgba_lossless": true,
+      "incluso": true
+    }
+  ],
+  "stato": "Proposta separata. Nessuna integrazione.",
+  "file": {
+    "doppio_rosso_s11.blend": "a64b4dd87e9258efca5d34468e8c0cefb1e15fc2f87fa0b2f0b30e266f812b53",
+    "doppio_rosso_s11.glb": "bb1ca2d74f7839caf722a6537d39f69ce06ba8d7fec6afe1cfbadf9b2fac1fdc",
+    "miniatura.png": "bf5c1b896fce82d6e30bfa850bf267f650722c21e50b9ea05ab8b9f692017d42",
+    "gara-70.webp": "a07a3a0f7281d91bc53d024b929dd0d683e0e5d513d5a650bc6dce1af83f8cef",
+    "garage.webp": "f07be06c697921de61202ece5d2e06e9c042147a4a2228a1d3cabe64de99d064"
+  },
+  "misure": {
+    "L": 4.38501,
+    "W": 2.34103,
+    "H": 2.855283,
+    "passo": 2.560976,
+    "posteriore_pct": 19.657242,
+    "H_pct": 65.114633,
+    "triangoli": 78508.0,
+    "diametro_z": 0.861972,
+    "diametro_x": 0.861973
+  },
+  "mesh": "Muso +X e alto +Y nel GLB. Muso +X e alto +Z in Blender. Centro della pianta al suolo.",
+  "moltiplicatori_esterni": [
+    1,
+    1
+  ],
+  "riferimento": "AEC Routemaster RM"
+}

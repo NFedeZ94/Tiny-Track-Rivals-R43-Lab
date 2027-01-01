@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "baseCommit": "1f00bb74d3c812a76f105b0a543b18bbbfe05192",
+  "reviewVehicles": [
+    {
+      "studyId": "mini_behemoth_s131",
+      "revision": "S13.1",
+      "runtimeId": "behemoth",
+      "sourceExact": true,
+      "sourceGlb": "staged-revisions-s13-1/mini_behemoth_s131/mini_behemoth_s131.glb",
+      "sourceSha256": "012e2585f918b82994094bce0847247774f189feed263ace09896f96006431bc",
+      "visualProportions": {
+        "scattoLength": 100,
+        "scattoWidth": 90,
+        "length": 140,
+        "width": 144
+      },
+      "runtimeReady": true
+    }
+  ],
+  "activeRosterUnchanged": true
+}

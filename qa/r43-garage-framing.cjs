@@ -13,7 +13,7 @@ for(const [id,d] of Object.entries(data)){
   const file=path.join(root,'site',source.path);assert.equal(crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'),source.sha256,source.path);
   const [cw,ch]=source.cell;const sheet={complete:true,naturalWidth:cw*12,naturalHeight:ch*16};
   const isLivery=source.path.includes('/liveries/');
-  if(isLivery&&!win.TTRSizing.bakedShowroom(id)&&!['tuono','turbovan','campanella','cava'].includes(id)&&!/(?:apex|campanella|interceptor|martello|metrocab|neon|polvere|tempesta|titan)/.test(id)){skipped++;continue;}
+  if(isLivery&&!win.TTRSizing.bakedShowroom(id)&&!['tuono','turbovan','campanella','cava','behemoth'].includes(id)&&!/(?:apex|campanella|interceptor|martello|metrocab|neon|polvere|tempesta|titan)/.test(id)){skipped++;continue;}
   win.TTRR37Livery.showroom=()=>isLivery?sheet:null;win.TTRAssets.ensureTurntable=()=>sheet;
   for(const [w,h] of sizes){
    let rect,ellipse; const gradient={addColorStop(){}};

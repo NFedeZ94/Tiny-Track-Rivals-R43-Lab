@@ -103,11 +103,11 @@ const ttrBaseAtlasPPU=Object.freeze({
   neon:43.918812,
   behemoth: 29.979357,
   campanella:26.818638999999997,
-  cava: 26.818639
+  cava: 29.35
 });
 // Campanella and Cava Max (R39). Their sheets have wide margins, turn the other way round and start four frames before the common first view. What has to fit in the
 // canvas is the car, not the empty border: half width and half height of the car over those of the cell.
-const ttrWideSheets=Object.freeze({campanella:{fill:[.68,.69],first:0,forward:true},cava:{fill:[.68,.72],first:4}});
+const ttrWideSheets=Object.freeze({behemoth:{fill:[.80,.77],first:0,forward:true},campanella:{fill:[.68,.69],first:0,forward:true},cava:{fill:[.79,.84],first:0,forward:true}});
 const ttrSheetLimit=(key,x,y)=>{const f=ttrWideSheets[key]?.fill||[1,1];return Math.min(1.93*x/f[0],2.54*y/f[1]);};
 const ttrSheetCell=(key,frame,count)=>{const s=ttrWideSheets[key];return s&&!s.forward?((s.first-frame)%count+count)%count:frame;};
 // RC3: the main menu shows the R6.2 presentation poster (480x260), not the 80x60 garage cell.
@@ -187,9 +187,9 @@ const ttrGarageTyres=Object.freeze({
   apex:[-0.9972909986972809,0.8528135120868683,0.3779999911785126,0.9744700193405151,0.8849189877510071,0.34200000762939453,1.0809999704360962],
   tempesta:[-0.9497699737548828,0.8260000050067902,0.3569999933242798,0.9036250114440918,0.8260000050067902,0.3569999933242798,1.5640000104904175],
   neon:[-0.9607659876346588,0.8729999959468842,0.3699999749660492,0.8336789757013321,0.8440000116825104,0.3519999831914902,1.263069987297058],
-  behemoth:[-1.328,1.152,.95,1.314,1.152,.95,2.603],
+  behemoth:[-1.2861,1.167133,.802,1.236,1.167133,.802,2.802],
   campanella:[-1.4665,.8785,.5,1.2913,.8657,.5,2.501976728439331],
-  cava:[-1.0008,1.3095,.85,.9294,1.2742,.85,2.8868]
+  cava:[-.876,1.114834,.68,.945,1.0742745,.68,2.6083701]
 });
 // Soft spots under the tyres, seen from the camera of the sheets: 22 degrees above the floor, first view at 45. No pixels are read.
 function drawTyreSpots(ctx,key,x,y,unit,frame,count){
@@ -219,7 +219,7 @@ function ttrGarageFloor(key,w,h,livery,view='garage'){
 function ttrStudioLift(key,w,h,livery,view){const floor=ttrGarageFloor(key,w,h,livery,view),u=Math.min(h,w*.75);return view==='garage'&&Number.isFinite(floor)?Math.max(0,floor+.273*u-h):0;}
 // R43: fit the complete rotation silhouette and pedestal together. The same transform
 // is used for all 192 frames and native atlas resolutions; no per-frame tracking.
-const ttrStudioEnvelopes=Object.freeze({"scatto":[0.0625,0.0666,0.9375,0.8834],"tuono":[0.0625,0.1666,0.9375,0.8834],"polvere":[0.0625,0.1666,0.9375,0.9334],"lampo":[0.0875,0.11666666666666667,0.9125,0.85],"aero":[0.0375,0.1333,0.9625,0.8667],"enduro":[0.0125,0.1,0.9875,0.8834],"brezza":[0.05,0.2,0.95,0.8834],"volt":[0.05,0.0833,0.95,0.8834],"roccia":[0.125,0.1333,0.875,0.8667],"martello":[0.1,0.16666666666666666,0.9,0.8666666666666667],"turbovan":[0.0875,0.05,0.9125,0.9167],"titan":[0.1,0.13333333333333333,0.9,0.8680555555555556],"hotflash":[0.05,0.1333,0.95,0.8834],"metrocab":[0.0875,0.15,0.9125,0.8833333333333333],"interceptor":[0.0375,0.1833,0.9625,0.9],"retrosprint":[0.0375,0.2,0.9625,0.9],"apex":[0.05,0.13194444444444445,0.95,0.8666666666666667],"tempesta":[0.1,0.06666666666666667,0.9,0.8833333333333333],"neon":[0.075,0.1,0.925,0.85],"behemoth":[0.0875,0.15,0.9125,0.9167],"campanella":[0.09375,0.07291666666666667,0.90625,0.9010416666666666],"cava":[0.1562,0.1354,0.8438,0.8646]});
+const ttrStudioEnvelopes=Object.freeze({"scatto":[0.0625,0.0666,0.9375,0.8834],"tuono":[0.0625,0.1666,0.9375,0.8834],"polvere":[0.0625,0.1666,0.9375,0.9334],"lampo":[0.0875,0.11666666666666667,0.9125,0.85],"aero":[0.0375,0.1333,0.9625,0.8667],"enduro":[0.0125,0.1,0.9875,0.8834],"brezza":[0.05,0.2,0.95,0.8834],"volt":[0.05,0.0833,0.95,0.8834],"roccia":[0.125,0.1333,0.875,0.8667],"martello":[0.1,0.16666666666666666,0.9,0.8666666666666667],"turbovan":[0.0875,0.05,0.9125,0.9167],"titan":[0.1,0.13333333333333333,0.9,0.8680555555555556],"hotflash":[0.05,0.1333,0.95,0.8834],"metrocab":[0.0875,0.15,0.9125,0.8833333333333333],"interceptor":[0.0375,0.1833,0.9625,0.9],"retrosprint":[0.0375,0.2,0.9625,0.9],"apex":[0.05,0.13194444444444445,0.95,0.8666666666666667],"tempesta":[0.1,0.06666666666666667,0.9,0.8833333333333333],"neon":[0.075,0.1,0.925,0.85],"behemoth":[0.1,0.15,0.9,0.9166666666666666],"campanella":[0.09375,0.07291666666666667,0.90625,0.9010416666666666],"cava":[0.109375,0.052083333333333336,0.890625,0.8854166666666666]});
 function ttrStudioFraming(key,w,h,livery,view){
   const b=ttrStudioEnvelopes[key],t=ttrGarageTyres[key],m=window.TTRShowroomI.data[key],ppm=ttrBaseAtlasPPU[key];
   if(view!=='garage'||!(w>0&&h>0)||!b||!t||!m||!ppm||!window.TTRSizing?.rigidShowroom?.(key))return null;

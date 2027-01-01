@@ -473,6 +473,19 @@
         },
         "runtimeProfile": false,
         "requiresPlaytest": true
+      },
+      "preferredStagedRevision": {
+        "studyId": "cava_max_s12",
+        "revision": "S12",
+        "sourceGlb": "staged-revisions-s11-s12/cava_max_s12/cava_max_s12.glb",
+        "sourceSha256": "0125472d06070e6640a37ed3d3ebb02b198629ea0a2798dfe9c3e7c18fa17ab5",
+        "activationPending": false,
+        "visualProportions": {
+          "scattoLength": 100,
+          "scattoWidth": 90,
+          "length": 136,
+          "width": 134
+        }
       }
     },
     {
@@ -1335,6 +1348,19 @@
         "scattoWidth": 90,
         "length": 147,
         "width": 106
+      },
+      "preferredStagedRevision": {
+        "studyId": "doppio_rosso_s11",
+        "revision": "S11",
+        "sourceGlb": "staged-revisions-s11-s12/doppio_rosso_s11/doppio_rosso_s11.glb",
+        "sourceSha256": "bb1ca2d74f7839caf722a6537d39f69ce06ba8d7fec6afe1cfbadf9b2fac1fdc",
+        "activationPending": true,
+        "visualProportions": {
+          "scattoLength": 100,
+          "scattoWidth": 90,
+          "length": 147,
+          "width": 106
+        }
       }
     },
     {
@@ -1602,7 +1628,22 @@
     "staged-revisions-s10/furgosole_s10/asset/miniatura.png": "d78d4970f1242be9a691fb45479971bc97f12dd28839b2c0533fa1ead87388a5",
     "staged-revisions-s10/furgosole_s10/furgosole_s10.glb": "baf49bf739a94dedc84eb84edfa46f1a2caa112085f326b39ce64be043069759",
     "staged-revisions-s10/furgosole_s10/manifest.json": "26a00b63ebe279f1d90fdccfae6e3a1fdd792f7bc64ea1684915e7d8ae9b8b56",
-    "staged-revisions-s10/manifest.json": "36be2b844f54fbef8e74def2d29b642139af5d9c81d0bd4ceae1c2911a2fe2f3"
+    "staged-revisions-s10/manifest.json": "36be2b844f54fbef8e74def2d29b642139af5d9c81d0bd4ceae1c2911a2fe2f3",
+    "staged-revisions-s11-s12/doppio_rosso_s11/asset/gara-70.webp": "a07a3a0f7281d91bc53d024b929dd0d683e0e5d513d5a650bc6dce1af83f8cef",
+    "staged-revisions-s11-s12/doppio_rosso_s11/asset/garage.webp": "f07be06c697921de61202ece5d2e06e9c042147a4a2228a1d3cabe64de99d064",
+    "staged-revisions-s11-s12/doppio_rosso_s11/asset/miniatura.png": "bf5c1b896fce82d6e30bfa850bf267f650722c21e50b9ea05ab8b9f692017d42",
+    "staged-revisions-s11-s12/doppio_rosso_s11/doppio_rosso_s11.glb": "bb1ca2d74f7839caf722a6537d39f69ce06ba8d7fec6afe1cfbadf9b2fac1fdc",
+    "staged-revisions-s11-s12/doppio_rosso_s11/manifest.json": "ee8f920b4923f2bc60de965facb91ca63c8811246f53879089cdd3af0b874ed4",
+    "staged-revisions-s11-s12/cava_max_s12/asset/gara-70.webp": "ff4bf29f737db5cc2e78b9a895df4a480b65f249b5158782bc4a0b9b93e7896f",
+    "staged-revisions-s11-s12/cava_max_s12/asset/garage-HD.webp": "141956fbf16174ceeeeba84ca1dd9ab14560f60161969bd135421e5d1df077dc",
+    "staged-revisions-s11-s12/cava_max_s12/asset/garage.webp": "d6dac4dd0baacb67d5b17be1919f736751d2a6f3234e3359bff05cbae4ec79a0",
+    "staged-revisions-s11-s12/cava_max_s12/asset/miniatura.png": "d43b6af1c818d67c95473c781c9863d9abb1f30ccc81db4ad4d68858c9e99806",
+    "staged-revisions-s11-s12/cava_max_s12/cava_max_s12.glb": "0125472d06070e6640a37ed3d3ebb02b198629ea0a2798dfe9c3e7c18fa17ab5",
+    "staged-revisions-s11-s12/cava_max_s12/manifest.json": "27449867e5201769902b39501f425f1ca472598308725c015a3f550e45d4cc0d",
+    "staged-revisions-s13-1/mini_behemoth_s131/mini_behemoth_s131.glb": "012e2585f918b82994094bce0847247774f189feed263ace09896f96006431bc",
+    "staged-revisions-s13-1/mini_behemoth_s131/LEGGIMI.md": "49df95f6ee3b35eed3ecaaed9a533e99679651539cc9b6f1de92989a6fc57cdc",
+    "staged-revisions-s13-1/mini_behemoth_s131/manifest.json": "1ee92b6f0f6935a1e46894957f5b3a19944f1d5fe52fa57532b24e4bd2609b15",
+    "staged-revisions-s13-1/manifest.json": "3e9a2d1e6fa256e41cd7104048b205309df585dae11627f0023635f44aa256cb"
   },
   "statsSchema": {
     "fields": [
@@ -1630,5 +1671,7 @@
     "supersedes": "roccia_suv_s3"
   },
   "preferredRevisionManifestS9": "staged-revisions-s9/manifest.json",
-  "preferredRevisionManifestS10": "staged-revisions-s10/manifest.json"
+  "preferredRevisionManifestS10": "staged-revisions-s10/manifest.json",
+  "preferredRevisionManifestS11S12": "staged-revisions-s11-s12/manifest.json",
+  "preferredRevisionManifestS131": "staged-revisions-s13-1/manifest.json"
 }

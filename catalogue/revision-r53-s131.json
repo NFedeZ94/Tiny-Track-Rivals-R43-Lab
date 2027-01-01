@@ -1,0 +1,262 @@
+{
+  "id": "behemoth",
+  "sourceSha": "012e2585f918b82994094bce0847247774f189feed263ace09896f96006431bc",
+  "nativeSha": "61ec78b236ba7c1641f3a79cde9a6c9476ae534af69b6d07c6985f15fcbcf4e1",
+  "previousNativeSha": "6fcf7d35dcb39f3f0d4edbb8ca060c654acc63560fa6f818113c945b340ecda7",
+  "rawBounds": [
+    1.405029296875,
+    0.9427490234375,
+    1.0224609375
+  ],
+  "vertices": 48147,
+  "triangles": 67415,
+  "uvVertices": 3997,
+  "uvSha": "63e4700906dc34973880ec601d63bced056e58653ea8dd1e3a5e4537373addc1",
+  "sourceTriangles": 67415,
+  "textureSha": {
+    "69c518": "114d03d2e68b52842ebe4534cf70337fef65810968473ea63f5927a1e1039edd",
+    "e8452e": "99fbc7d6aa875ce639495f8608babc686afe4b2079fceaaf73775d3c1faff597",
+    "2f8bdf": "bfe231af2abb983dc596ff85b6112569984aa99b4446517eff0a4d6eafb8fffb",
+    "f9b529": "d87501945cf11b7ff63fa57e996b90febad38770d2f340dbc088fa4c12f5678e",
+    "f5eff0": "83b2feaac2a73ccd8c073d8e5651157134675a9625bf9a318ada5582f6ecfca7",
+    "a930e5": "717460f93bd6c3b0859267dc6e1c7ae2fa5243e91009ee0daa320cf52b45ae58",
+    "414856": "65cc4a0631fcff37a18a87a25fdf89b37f0a5854ea822d6ee77d31bda35338f3",
+    "eb3d93": "4396e28644d577b1b4d167bff4afa90045d57d7b0da7a838f16aa45e498aa085",
+    "d6a53d": "66edfdd6ddd4056bc0e0717a82294b75b1a16ce631d9bb94eff702f24f6028ef"
+  },
+  "palette": {
+    "from": [
+      "78cd1f",
+      "69c518",
+      "519514",
+      "315d13",
+      "87d13e"
+    ],
+    "color1": [
+      "ee5734",
+      "e8452e",
+      "b13425",
+      "6a231d",
+      "ea6d4f"
+    ],
+    "color2": [
+      "4398d7",
+      "2f8bdf",
+      "2569aa",
+      "17436c",
+      "5aa3d9"
+    ],
+    "color3": [
+      "febf2f",
+      "f9b529",
+      "be8921",
+      "72551a",
+      "f7c44b"
+    ],
+    "color4": [
+      "faf4e7",
+      "f5eff0",
+      "bbb4b7",
+      "707074",
+      "f4f1e6"
+    ],
+    "color5": [
+      "b343dd",
+      "a930e5",
+      "8224af",
+      "4e1a6f",
+      "b95cde"
+    ],
+    "color6": [
+      "535a59",
+      "414856",
+      "333643",
+      "1f242f",
+      "686f6e"
+    ],
+    "color7": [
+      "f14f91",
+      "eb3d93",
+      "b32e71",
+      "6c1f4a",
+      "ec679e"
+    ],
+    "gold": [
+      "ddb041",
+      "d6a53d",
+      "a47d30",
+      "624e23",
+      "dcb85b"
+    ],
+    "special": {
+      "69c518": [
+        "78cd1f",
+        "69c518",
+        "519514",
+        "315d13",
+        "87d13e"
+      ]
+    }
+  },
+  "runtimeAssets": {
+    "assets/palco3d/auto/behemoth.bin": "61ec78b236ba7c1641f3a79cde9a6c9476ae534af69b6d07c6985f15fcbcf4e1",
+    "assets/palco3d/auto/behemoth-s131-uv.bin": "63e4700906dc34973880ec601d63bced056e58653ea8dd1e3a5e4537373addc1",
+    "assets/palco3d/auto/behemoth-s131/69c518.png": "114d03d2e68b52842ebe4534cf70337fef65810968473ea63f5927a1e1039edd",
+    "assets/palco3d/auto/behemoth-s131/e8452e.png": "99fbc7d6aa875ce639495f8608babc686afe4b2079fceaaf73775d3c1faff597",
+    "assets/palco3d/auto/behemoth-s131/2f8bdf.png": "bfe231af2abb983dc596ff85b6112569984aa99b4446517eff0a4d6eafb8fffb",
+    "assets/palco3d/auto/behemoth-s131/f9b529.png": "d87501945cf11b7ff63fa57e996b90febad38770d2f340dbc088fa4c12f5678e",
+    "assets/palco3d/auto/behemoth-s131/f5eff0.png": "83b2feaac2a73ccd8c073d8e5651157134675a9625bf9a318ada5582f6ecfca7",
+    "assets/palco3d/auto/behemoth-s131/a930e5.png": "717460f93bd6c3b0859267dc6e1c7ae2fa5243e91009ee0daa320cf52b45ae58",
+    "assets/palco3d/auto/behemoth-s131/414856.png": "65cc4a0631fcff37a18a87a25fdf89b37f0a5854ea822d6ee77d31bda35338f3",
+    "assets/palco3d/auto/behemoth-s131/eb3d93.png": "4396e28644d577b1b4d167bff4afa90045d57d7b0da7a838f16aa45e498aa085",
+    "assets/palco3d/auto/behemoth-s131/d6a53d.png": "66edfdd6ddd4056bc0e0717a82294b75b1a16ce631d9bb94eff702f24f6028ef",
+    "assets/vehicles-r15/behemoth_70.webp": "24f19416c00217e1d1faf9ad580e3603d0c5d9c4cd24c5e183ea6657849277d4",
+    "assets/images/behemoth.png": "053230dd968875c7e4d74f629c09df4620a5c503e13de9ab50b5ab3c15b19256",
+    "assets/vehicles-r15/behemoth_color1_70.webp": "912d440bf7334cbfd9f511cb2a7b98833e507632cd1ce61ce216698265f4a1c0",
+    "assets/images/behemoth_color1.png": "38a45562698c3bceb88f72795652a10fbe08241e5927044ea97bc441d9a114b8",
+    "assets/vehicles-r15/behemoth_color2_70.webp": "4b340b07dc59d9675558b7e0e7330db3050ee1578066e2d165d358eee52004cf",
+    "assets/images/behemoth_color2.png": "f855480bb62e512136442748e68c57116a093a60a418c426e3294ffb3c7bf5f7",
+    "assets/vehicles-r15/behemoth_color3_70.webp": "f75530806b23c7b3d11456979d05633743de34db5d3e419b44079a767188f640",
+    "assets/images/behemoth_color3.png": "fdaec60b6cc07fff1f768e42224c06df4975d0014601086d6815fc8cc845c90d",
+    "assets/vehicles-r15/behemoth_color4_70.webp": "94c63c33122ff1756aa92f60fc5b6d7dd29ab5b10de1cc81b3f0057520b558f3",
+    "assets/vehicles-r15/behemoth_color5_70.webp": "47add8ab264ef5c715aedb85b365d086d60903d012a30bc4e7cacaa0e720b598",
+    "assets/vehicles-r15/behemoth_color6_70.webp": "13d7af57de04f8b70890b26d9c736ffee47389594b154ca229e98cdf4ee4b834",
+    "assets/vehicles-r15/behemoth_color7_70.webp": "b6916fd432716918af9e837e329e2971050147988a102c1ca0f1a0d192fcc2f3",
+    "assets/r37/liveries/behemoth-gold-r45-race.webp": "6f5b091aa4deda1aead7dfd8b4e669500735a827f34426a91872807cc6ec66d4",
+    "assets/vehicles-r15/behemoth_preview.png": "6d9d4a75c0f7aef42776d7601f5fda506d19ac11fd57b68eb3d65d1688765486",
+    "assets/garage-r15k/behemoth.webp": "90e2bccdc93d82768c76b03b0df493f17dfec00b2191f0722f6d1bee0f5ee90e",
+    "assets/images/behemoth_turntable_compact.webp": "49ae9aba7a84b352e620c844e50e72f25eb0c8383522287d8432c5ec5f121887",
+    "assets/r37/liveries/behemoth-gold-r45-garage-low.webp": "62fcab0e8df9c0cccb09ab71c5310893220d10c85f19b816fc60772f7d611a19",
+    "assets/vehicles-r15/behemoth-result-paints.webp": "db759141655eca24f4b06da73182579bf84e52e7797e765f7c5df470b0e63f9b",
+    "assets/showroom-r15i/behemoth.png": "87615adf65db001ec6daac4a763955b1789fd2f1cff6c82a61023d6c1bc0e2d8",
+    "assets/images/behemoth_showroom.png": "053230dd968875c7e4d74f629c09df4620a5c503e13de9ab50b5ab3c15b19256"
+  },
+  "visualProportions": {
+    "length": 140,
+    "width": 144
+  },
+  "sourcePackageSha": "a26669984870002022af1f9197134d587fd1f2566a2aaa00c6cb973fdf4a5140",
+  "shapeQA": [
+    [
+      0,
+      22,
+      0.9999229895458308
+    ],
+    [
+      0,
+      50,
+      0.9998518320961314
+    ],
+    [
+      0,
+      70,
+      0.9999727022083913
+    ],
+    [
+      45,
+      22,
+      0.999732118939191
+    ],
+    [
+      45,
+      50,
+      0.999738172998746
+    ],
+    [
+      45,
+      70,
+      0.9998543721453631
+    ],
+    [
+      90,
+      22,
+      0.9999214824120602
+    ],
+    [
+      90,
+      50,
+      0.9997392473856119
+    ],
+    [
+      90,
+      70,
+      0.9997237132933375
+    ],
+    [
+      135,
+      22,
+      0.9998644374152734
+    ],
+    [
+      135,
+      50,
+      0.9998070828165909
+    ],
+    [
+      135,
+      70,
+      0.9998810593645927
+    ],
+    [
+      180,
+      22,
+      0.9999204296797295
+    ],
+    [
+      180,
+      50,
+      0.9999703791469194
+    ],
+    [
+      180,
+      70,
+      0.999945419316104
+    ],
+    [
+      225,
+      22,
+      0.9998041844281432
+    ],
+    [
+      225,
+      50,
+      0.9997381405220651
+    ],
+    [
+      225,
+      70,
+      0.9998546242698173
+    ],
+    [
+      270,
+      22,
+      0.9997329773030708
+    ],
+    [
+      270,
+      50,
+      0.9996568950373298
+    ],
+    [
+      270,
+      70,
+      0.9997105491671711
+    ],
+    [
+      315,
+      22,
+      0.9998214099683003
+    ],
+    [
+      315,
+      50,
+      0.9997794472396444
+    ],
+    [
+      315,
+      70,
+      0.9999205603145812
+    ]
+  ],
+  "minSilhouetteIoU": 0.9996568950373298
+}

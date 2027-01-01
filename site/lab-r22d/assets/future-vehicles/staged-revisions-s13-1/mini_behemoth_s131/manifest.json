@@ -1,0 +1,1054 @@
+{
+  "modello": "Mini Behemoth",
+  "id": "mini_behemoth_s131",
+  "indici": [
+    140,
+    144
+  ],
+  "atlanti": [
+    {
+      "file": "gara-70.webp",
+      "cella": [
+        128,
+        128
+      ],
+      "griglia": [
+        8,
+        4
+      ],
+      "pose": 32,
+      "inizio_gradi": -90,
+      "passo_gradi": -11.25,
+      "elevazione": 70,
+      "centro_al_suolo": [
+        64.0,
+        64.0
+      ],
+      "pixel_per_unita": 20.2375,
+      "bordo_B_px": 1.75,
+      "alfa_invariata_campioni": [
+        0,
+        8,
+        16,
+        31
+      ],
+      "sha256": "24f19416c00217e1d1faf9ad580e3603d0c5d9c4cd24c5e183ea6657849277d4",
+      "distinte": 32,
+      "margine_minimo_px": 9,
+      "IoU_ultima_prima": 0.78932,
+      "IoU_minimo_adiacenti": 0.78932,
+      "rgba_lossless": true,
+      "alfa_s13_identica": true,
+      "alfa_sha256": "488c7f6c25c9ab8c822c07c790fc418fb374b003a5dca8c0819c904872ff9dd7",
+      "percorso": "asset/gara-70.webp"
+    },
+    {
+      "file": "garage-HD.webp",
+      "cella": [
+        192,
+        144
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "pose": 192,
+      "inizio_gradi": 45,
+      "passo_gradi": 1.875,
+      "elevazione": 22,
+      "centro_al_suolo": [
+        96.0,
+        109.38501418076214
+      ],
+      "pixel_per_unita": 29.979357,
+      "bordo_B_px": 1.0,
+      "alfa_invariata_campioni": [
+        0,
+        48,
+        96,
+        191
+      ],
+      "sha256": "49ae9aba7a84b352e620c844e50e72f25eb0c8383522287d8432c5ec5f121887",
+      "distinte": 192,
+      "margine_minimo_px": 13,
+      "IoU_ultima_prima": 0.97054,
+      "IoU_minimo_adiacenti": 0.94986,
+      "rgba_lossless": true,
+      "alfa_s13_identica": true,
+      "alfa_sha256": "60867a965143b788510346977f617436d96fdc825b1582af263124aa02fc2c83",
+      "percorso": "../../garage-hd/mini_behemoth_s131/garage-HD-verde.webp"
+    },
+    {
+      "file": "garage.webp",
+      "cella": [
+        80,
+        60
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "pose": 192,
+      "inizio_gradi": 45,
+      "passo_gradi": 1.875,
+      "elevazione": 22,
+      "centro_al_suolo": [
+        40.0,
+        45.577089241984226
+      ],
+      "pixel_per_unita": 12.49139875,
+      "bordo_B_px": 0.4166666666666667,
+      "alfa_invariata_campioni": [
+        0,
+        48,
+        96,
+        191
+      ],
+      "sha256": "90e2bccdc93d82768c76b03b0df493f17dfec00b2191f0722f6d1bee0f5ee90e",
+      "distinte": 192,
+      "margine_minimo_px": 5,
+      "IoU_ultima_prima": 0.97265,
+      "IoU_minimo_adiacenti": 0.94793,
+      "rgba_lossless": true,
+      "alfa_s13_identica": true,
+      "alfa_sha256": "48c8208430e14936ec68c51ff09fb23d6d4362674f07b5c2f923d26e7a5b1cb6",
+      "percorso": "asset/garage.webp"
+    }
+  ],
+  "id_catalogo": "behemoth",
+  "revisione": "S13.1",
+  "ruote": "Quattro perni indipendenti, modello statico in marcia.",
+  "stato": "Proposta separata. Nessuna integrazione.",
+  "misure": {
+    "L": 4.176199942684174,
+    "W": 3.180266015735626,
+    "H": 2.8020000319480896,
+    "H_pct": 67.09448949772163,
+    "posteriore_pct": 38.408122081255144,
+    "anteriore_pct": 38.408122081255144,
+    "passo": 2.5221,
+    "triangoli": 67415,
+    "ruote": {
+      "PD": {
+        "group": "Ruota posteriore • D",
+        "pivot": [
+          -1.2861000000000002,
+          -1.167133,
+          0.802
+        ],
+        "appoggio": 1.3828277634075903e-08,
+        "battistrada_lz": [
+          1.603999972343445,
+          1.6039999723434448
+        ],
+        "diametro_x": 1.603999972343445,
+        "diametro_z": 1.6039999723434448,
+        "rapporto_pct": 38.408122081255144,
+        "errore_diametri_pct": 2.220446049250313e-14
+      },
+      "PS": {
+        "group": "Ruota posteriore • S",
+        "pivot": [
+          -1.2861000000000002,
+          1.167133,
+          0.802
+        ],
+        "appoggio": 1.3828277634075903e-08,
+        "battistrada_lz": [
+          1.603999972343445,
+          1.6039999723434448
+        ],
+        "diametro_x": 1.603999972343445,
+        "diametro_z": 1.6039999723434448,
+        "rapporto_pct": 38.408122081255144,
+        "errore_diametri_pct": 2.220446049250313e-14
+      },
+      "AD": {
+        "group": "Ruota anteriore • D",
+        "pivot": [
+          1.236,
+          -1.167133,
+          0.802
+        ],
+        "appoggio": 1.3828277634075903e-08,
+        "battistrada_lz": [
+          1.6039999723434446,
+          1.6039999723434448
+        ],
+        "diametro_x": 1.6039999723434446,
+        "diametro_z": 1.6039999723434448,
+        "rapporto_pct": 38.408122081255144,
+        "errore_diametri_pct": -1.1102230246251565e-14
+      },
+      "AS": {
+        "group": "Ruota anteriore • S",
+        "pivot": [
+          1.236,
+          1.167133,
+          0.802
+        ],
+        "appoggio": 1.3828277634075903e-08,
+        "battistrada_lz": [
+          1.6039999723434446,
+          1.6039999723434448
+        ],
+        "diametro_x": 1.6039999723434446,
+        "diametro_z": 1.6039999723434448,
+        "rapporto_pct": 38.408122081255144,
+        "errore_diametri_pct": -1.1102230246251565e-14
+      }
+    }
+  },
+  "mesh": "Muso +X e alto +Y nel GLB. Muso +X e alto +Z in Blender. Centro della pianta al suolo.",
+  "moltiplicatori_esterni": [
+    1,
+    1
+  ],
+  "riferimento": "Bigfoot 1 su base Ford F-250",
+  "file": {
+    "mini_behemoth_s131.blend": "fa3815f7411fb1edb93c6decf35ef48288cd9088ee477b3de30cd559a1c58346",
+    "mini_behemoth_s131.glb": "012e2585f918b82994094bce0847247774f189feed263ace09896f96006431bc",
+    "livree/blu.glb": "f323730095a1daaac342bee67e1f209dc174ecfe756e7d5fe03c703969ea92c4",
+    "livree/rosa.glb": "296fc1a02456941b303cb8f84648b8fa547dacbb695f07b7dfe942fb1a17c9f8",
+    "livree/bianco.glb": "cd304600b70e56b37392a4a96d3c736f99f4901dbf92bcfea207e9ce5483866d",
+    "livree/giallo.glb": "a4a65c28794360d1859712c8bea18d6e18314fdcededec74f847f0396a6ce0b2",
+    "livree/grafite.glb": "1caac9ea585f03f697d4af62edaf2446f7909c804ecc15a4c3ad68d25647cb5f",
+    "livree/oro.glb": "a981669f91a7f649104b171f24115914091113d96ccccc562805a8e8bd6c7473",
+    "livree/rosso.glb": "ba77f9530b6e93d6083b0b493aaeec89b31a567a2b07972bde73f124bad5041c",
+    "livree/verde.glb": "cf1f628c7b0ab195017c736e6ed6e298c70d73f110a1b689e2f42d6cec6b75d0",
+    "livree/viola.glb": "a0d371c0562cc0c55b56578bf86574f2f233b78cadb7659436a3780c28642a51",
+    "asset/miniatura.png": "6d9d4a75c0f7aef42776d7601f5fda506d19ac11fd57b68eb3d65d1688765486",
+    "asset/gara-70.webp": "24f19416c00217e1d1faf9ad580e3603d0c5d9c4cd24c5e183ea6657849277d4",
+    "asset/garage.webp": "90e2bccdc93d82768c76b03b0df493f17dfec00b2191f0722f6d1bee0f5ee90e",
+    "colori/oro/miniatura.png": "6983c8fac96747b3fa7d5f054df528cad17bccd3b84f388fd2cf7a6443b91654",
+    "colori/oro/gara-70.webp": "6f5b091aa4deda1aead7dfd8b4e669500735a827f34426a91872807cc6ec66d4",
+    "colori/oro/garage.webp": "5a428d381a454f18773ad4460e4151ddff92f9714eb1608f7bd3fe06a73633a1",
+    "colori/bianco/miniatura.png": "39e3690276ae430c4846c021d6b03f47159c345d26a7295c4dd925da74d61e91",
+    "colori/bianco/gara-70.webp": "94c63c33122ff1756aa92f60fc5b6d7dd29ab5b10de1cc81b3f0057520b558f3",
+    "colori/bianco/garage.webp": "7ef4a9f86287e061c32184b11909c3fe662d03458df59da35e49e22dec8e92ef",
+    "colori/giallo/miniatura.png": "d2d27be2adea637e463eb9165cc1ccb319c2d4e74f0a609aad73bff18b3ab3e1",
+    "colori/giallo/gara-70.webp": "f75530806b23c7b3d11456979d05633743de34db5d3e419b44079a767188f640",
+    "colori/giallo/garage.webp": "b09951160291008a2919541bdca60c816013f03d7ac4a3711afe0fde705ff354",
+    "colori/grafite/miniatura.png": "bd00955c9bb478bd6b57e67b3dcde519f002e1cd64478fb8deab1043a8e0552c",
+    "colori/grafite/gara-70.webp": "13d7af57de04f8b70890b26d9c736ffee47389594b154ca229e98cdf4ee4b834",
+    "colori/grafite/garage.webp": "db22f17ccaf7a957d8883dba71924620c32fa715232d57d5b40d6bb84ebe61f2",
+    "colori/rosso/miniatura.png": "b8dcb468cd728196fc0d59a193569013ea3eb1914994223b8347d701d3b32eac",
+    "colori/rosso/gara-70.webp": "912d440bf7334cbfd9f511cb2a7b98833e507632cd1ce61ce216698265f4a1c0",
+    "colori/rosso/garage.webp": "848ec9659ac4e2f1d7c4bc09536e8cbcae41dd7ea184d8c14e852583ec3a9e8e",
+    "colori/blu/miniatura.png": "10f026a3ffc3e5ef25e4e63b1704c50fa536e3dcd3ebab427e12f3348b7baa4d",
+    "colori/blu/gara-70.webp": "4b340b07dc59d9675558b7e0e7330db3050ee1578066e2d165d358eee52004cf",
+    "colori/blu/garage.webp": "3c55d6da5baab14d3221467be8b68bd6f31eb0c1335bc4f900b18abc1fa3b8cc",
+    "colori/viola/miniatura.png": "90aa816df6d209d97065ebedccb9fa84b34947af11294891dbab849c0d35e7bf",
+    "colori/viola/gara-70.webp": "47add8ab264ef5c715aedb85b365d086d60903d012a30bc4e7cacaa0e720b598",
+    "colori/viola/garage.webp": "e496fc68e4abe92903f9265d2e5c0162636c159f4a4fa4b47dca3e5c496c790b",
+    "colori/rosa/miniatura.png": "63cd8dc902d8014617c9c2059616e48847ef46ce05fb2d1954d776207ddbe2a1",
+    "colori/rosa/gara-70.webp": "b6916fd432716918af9e837e329e2971050147988a102c1ca0f1a0d192fcc2f3",
+    "colori/rosa/garage.webp": "b2e4886cb80601fa837b3ef93b21fb527de20fee13933723b42cd658b993090d",
+    "../../garage-hd/mini_behemoth_s131/garage-HD-verde.webp": "49ae9aba7a84b352e620c844e50e72f25eb0c8383522287d8432c5ec5f121887",
+    "../../garage-hd/mini_behemoth_s131/garage-HD-oro.webp": "62fcab0e8df9c0cccb09ab71c5310893220d10c85f19b816fc60772f7d611a19"
+  },
+  "livree": {
+    "verde": {
+      "nome": "Verde e viola",
+      "variante_glb": 0,
+      "skin_oro": false,
+      "glb": "livree/verde.glb",
+      "cartella": "asset",
+      "miniatura": "miniatura.png",
+      "atlanti": [
+        {
+          "file": "gara-70.webp",
+          "cella": [
+            128,
+            128
+          ],
+          "griglia": [
+            8,
+            4
+          ],
+          "pose": 32,
+          "inizio_gradi": -90,
+          "passo_gradi": -11.25,
+          "elevazione": 70,
+          "centro_al_suolo": [
+            64.0,
+            64.0
+          ],
+          "pixel_per_unita": 20.2375,
+          "bordo_B_px": 1.75,
+          "alfa_invariata_campioni": [
+            0,
+            8,
+            16,
+            31
+          ],
+          "sha256": "24f19416c00217e1d1faf9ad580e3603d0c5d9c4cd24c5e183ea6657849277d4",
+          "distinte": 32,
+          "margine_minimo_px": 9,
+          "IoU_ultima_prima": 0.78932,
+          "IoU_minimo_adiacenti": 0.78932,
+          "rgba_lossless": true,
+          "alfa_s13_identica": true,
+          "alfa_sha256": "488c7f6c25c9ab8c822c07c790fc418fb374b003a5dca8c0819c904872ff9dd7"
+        },
+        {
+          "file": "garage-HD.webp",
+          "cella": [
+            192,
+            144
+          ],
+          "griglia": [
+            12,
+            16
+          ],
+          "pose": 192,
+          "inizio_gradi": 45,
+          "passo_gradi": 1.875,
+          "elevazione": 22,
+          "centro_al_suolo": [
+            96.0,
+            109.38501418076214
+          ],
+          "pixel_per_unita": 29.979357,
+          "bordo_B_px": 1.0,
+          "alfa_invariata_campioni": [
+            0,
+            48,
+            96,
+            191
+          ],
+          "sha256": "49ae9aba7a84b352e620c844e50e72f25eb0c8383522287d8432c5ec5f121887",
+          "distinte": 192,
+          "margine_minimo_px": 13,
+          "IoU_ultima_prima": 0.97054,
+          "IoU_minimo_adiacenti": 0.94986,
+          "rgba_lossless": true,
+          "alfa_s13_identica": true,
+          "alfa_sha256": "60867a965143b788510346977f617436d96fdc825b1582af263124aa02fc2c83",
+          "percorso": "../../garage-hd/mini_behemoth_s131/garage-HD-verde.webp"
+        },
+        {
+          "file": "garage.webp",
+          "cella": [
+            80,
+            60
+          ],
+          "griglia": [
+            12,
+            16
+          ],
+          "pose": 192,
+          "inizio_gradi": 45,
+          "passo_gradi": 1.875,
+          "elevazione": 22,
+          "centro_al_suolo": [
+            40.0,
+            45.577089241984226
+          ],
+          "pixel_per_unita": 12.49139875,
+          "bordo_B_px": 0.4166666666666667,
+          "alfa_invariata_campioni": [
+            0,
+            48,
+            96,
+            191
+          ],
+          "sha256": "90e2bccdc93d82768c76b03b0df493f17dfec00b2191f0722f6d1bee0f5ee90e",
+          "distinte": 192,
+          "margine_minimo_px": 5,
+          "IoU_ultima_prima": 0.97265,
+          "IoU_minimo_adiacenti": 0.94793,
+          "rgba_lossless": true,
+          "alfa_s13_identica": true,
+          "alfa_sha256": "48c8208430e14936ec68c51ff09fb23d6d4362674f07b5c2f923d26e7a5b1cb6"
+        }
+      ]
+    },
+    "rosso": {
+      "nome": "Rosso e oro",
+      "variante_glb": 1,
+      "skin_oro": false,
+      "glb": "livree/rosso.glb",
+      "cartella": "colori/rosso",
+      "miniatura": "miniatura.png",
+      "atlanti": [
+        {
+          "file": "gara-70.webp",
+          "cella": [
+            128,
+            128
+          ],
+          "griglia": [
+            8,
+            4
+          ],
+          "pose": 32,
+          "inizio_gradi": -90,
+          "passo_gradi": -11.25,
+          "elevazione": 70,
+          "centro_al_suolo": [
+            64.0,
+            64.0
+          ],
+          "pixel_per_unita": 20.2375,
+          "bordo_B_px": 1.75,
+          "alfa_invariata_campioni": [
+            0,
+            8,
+            16,
+            31
+          ],
+          "sha256": "912d440bf7334cbfd9f511cb2a7b98833e507632cd1ce61ce216698265f4a1c0",
+          "distinte": 32,
+          "margine_minimo_px": 9,
+          "IoU_ultima_prima": 0.78932,
+          "IoU_minimo_adiacenti": 0.78932,
+          "rgba_lossless": true,
+          "alfa_s13_identica": true,
+          "alfa_sha256": "488c7f6c25c9ab8c822c07c790fc418fb374b003a5dca8c0819c904872ff9dd7"
+        },
+        {
+          "file": "garage.webp",
+          "cella": [
+            80,
+            60
+          ],
+          "griglia": [
+            12,
+            16
+          ],
+          "pose": 192,
+          "inizio_gradi": 45,
+          "passo_gradi": 1.875,
+          "elevazione": 22,
+          "centro_al_suolo": [
+            40.0,
+            45.577089241984226
+          ],
+          "pixel_per_unita": 12.49139875,
+          "bordo_B_px": 0.4166666666666667,
+          "alfa_invariata_campioni": [
+            0,
+            48,
+            96,
+            191
+          ],
+          "sha256": "848ec9659ac4e2f1d7c4bc09536e8cbcae41dd7ea184d8c14e852583ec3a9e8e",
+          "distinte": 192,
+          "margine_minimo_px": 5,
+          "IoU_ultima_prima": 0.97265,
+          "IoU_minimo_adiacenti": 0.94793,
+          "rgba_lossless": true,
+          "alfa_s13_identica": true,
+          "alfa_sha256": "48c8208430e14936ec68c51ff09fb23d6d4362674f07b5c2f923d26e7a5b1cb6"
+        }
+      ]
+    },
+    "blu": {
+      "nome": "Blu e arancio",
+      "variante_glb": 2,
+      "skin_oro": false,
+      "glb": "livree/blu.glb",
+      "cartella": "colori/blu",
+      "miniatura": "miniatura.png",
+      "atlanti": [
+        {
+          "file": "gara-70.webp",
+          "cella": [
+            128,
+            128
+          ],
+          "griglia": [
+            8,
+            4
+          ],
+          "pose": 32,
+          "inizio_gradi": -90,
+          "passo_gradi": -11.25,
+          "elevazione": 70,
+          "centro_al_suolo": [
+            64.0,
+            64.0
+          ],
+          "pixel_per_unita": 20.2375,
+          "bordo_B_px": 1.75,
+          "alfa_invariata_campioni": [
+            0,
+            8,
+            16,
+            31
+          ],
+          "sha256": "4b340b07dc59d9675558b7e0e7330db3050ee1578066e2d165d358eee52004cf",
+          "distinte": 32,
+          "margine_minimo_px": 9,
+          "IoU_ultima_prima": 0.78932,
+          "IoU_minimo_adiacenti": 0.78932,
+          "rgba_lossless": true,
+          "alfa_s13_identica": true,
+          "alfa_sha256": "488c7f6c25c9ab8c822c07c790fc418fb374b003a5dca8c0819c904872ff9dd7"
+        },
+        {
+          "file": "garage.webp",
+          "cella": [
+            80,
+            60
+          ],
+          "griglia": [
+            12,
+            16
+          ],
+          "pose": 192,
+          "inizio_gradi": 45,
+          "passo_gradi": 1.875,
+          "elevazione": 22,
+          "centro_al_suolo": [
+            40.0,
+            45.577089241984226
+          ],
+          "pixel_per_unita": 12.49139875,
+          "bordo_B_px": 0.4166666666666667,
+          "alfa_invariata_campioni": [
+            0,
+            48,
+            96,
+            191
+          ],
+          "sha256": "3c55d6da5baab14d3221467be8b68bd6f31eb0c1335bc4f900b18abc1fa3b8cc",
+          "distinte": 192,
+          "margine_minimo_px": 5,
+          "IoU_ultima_prima": 0.97265,
+          "IoU_minimo_adiacenti": 0.94793,
+          "rgba_lossless": true,
+          "alfa_s13_identica": true,
+          "alfa_sha256": "48c8208430e14936ec68c51ff09fb23d6d4362674f07b5c2f923d26e7a5b1cb6"
+        }
+      ]
+    },
+    "giallo": {
+      "nome": "Giallo e viola",
+      "variante_glb": 3,
+      "skin_oro": false,
+      "glb": "livree/giallo.glb",
+      "cartella": "colori/giallo",
+      "miniatura": "miniatura.png",
+      "atlanti": [
+        {
+          "file": "gara-70.webp",
+          "cella": [
+            128,
+            128
+          ],
+          "griglia": [
+            8,
+            4
+          ],
+          "pose": 32,
+          "inizio_gradi": -90,
+          "passo_gradi": -11.25,
+          "elevazione": 70,
+          "centro_al_suolo": [
+            64.0,
+            64.0
+          ],
+          "pixel_per_unita": 20.2375,
+          "bordo_B_px": 1.75,
+          "alfa_invariata_campioni": [
+            0,
+            8,
+            16,
+            31
+          ],
+          "sha256": "f75530806b23c7b3d11456979d05633743de34db5d3e419b44079a767188f640",
+          "distinte": 32,
+          "margine_minimo_px": 9,
+          "IoU_ultima_prima": 0.78932,
+          "IoU_minimo_adiacenti": 0.78932,
+          "rgba_lossless": true,
+          "alfa_s13_identica": true,
+          "alfa_sha256": "488c7f6c25c9ab8c822c07c790fc418fb374b003a5dca8c0819c904872ff9dd7"
+        },
+        {
+          "file": "garage.webp",
+          "cella": [
+            80,
+            60
+          ],
+          "griglia": [
+            12,
+            16
+          ],
+          "pose": 192,
+          "inizio_gradi": 45,
+          "passo_gradi": 1.875,
+          "elevazione": 22,
+          "centro_al_suolo": [
+            40.0,
+            45.577089241984226
+          ],
+          "pixel_per_unita": 12.49139875,
+          "bordo_B_px": 0.4166666666666667,
+          "alfa_invariata_campioni": [
+            0,
+            48,
+            96,
+            191
+          ],
+          "sha256": "b09951160291008a2919541bdca60c816013f03d7ac4a3711afe0fde705ff354",
+          "distinte": 192,
+          "margine_minimo_px": 5,
+          "IoU_ultima_prima": 0.97265,
+          "IoU_minimo_adiacenti": 0.94793,
+          "rgba_lossless": true,
+          "alfa_s13_identica": true,
+          "alfa_sha256": "48c8208430e14936ec68c51ff09fb23d6d4362674f07b5c2f923d26e7a5b1cb6"
+        }
+      ]
+    },
+    "bianco": {
+      "nome": "Bianco e cremisi",
+      "variante_glb": 4,
+      "skin_oro": false,
+      "glb": "livree/bianco.glb",
+      "cartella": "colori/bianco",
+      "miniatura": "miniatura.png",
+      "atlanti": [
+        {
+          "file": "gara-70.webp",
+          "cella": [
+            128,
+            128
+          ],
+          "griglia": [
+            8,
+            4
+          ],
+          "pose": 32,
+          "inizio_gradi": -90,
+          "passo_gradi": -11.25,
+          "elevazione": 70,
+          "centro_al_suolo": [
+            64.0,
+            64.0
+          ],
+          "pixel_per_unita": 20.2375,
+          "bordo_B_px": 1.75,
+          "alfa_invariata_campioni": [
+            0,
+            8,
+            16,
+            31
+          ],
+          "sha256": "94c63c33122ff1756aa92f60fc5b6d7dd29ab5b10de1cc81b3f0057520b558f3",
+          "distinte": 32,
+          "margine_minimo_px": 9,
+          "IoU_ultima_prima": 0.78932,
+          "IoU_minimo_adiacenti": 0.78932,
+          "rgba_lossless": true,
+          "alfa_s13_identica": true,
+          "alfa_sha256": "488c7f6c25c9ab8c822c07c790fc418fb374b003a5dca8c0819c904872ff9dd7"
+        },
+        {
+          "file": "garage.webp",
+          "cella": [
+            80,
+            60
+          ],
+          "griglia": [
+            12,
+            16
+          ],
+          "pose": 192,
+          "inizio_gradi": 45,
+          "passo_gradi": 1.875,
+          "elevazione": 22,
+          "centro_al_suolo": [
+            40.0,
+            45.577089241984226
+          ],
+          "pixel_per_unita": 12.49139875,
+          "bordo_B_px": 0.4166666666666667,
+          "alfa_invariata_campioni": [
+            0,
+            48,
+            96,
+            191
+          ],
+          "sha256": "7ef4a9f86287e061c32184b11909c3fe662d03458df59da35e49e22dec8e92ef",
+          "distinte": 192,
+          "margine_minimo_px": 5,
+          "IoU_ultima_prima": 0.97265,
+          "IoU_minimo_adiacenti": 0.94793,
+          "rgba_lossless": true,
+          "alfa_s13_identica": true,
+          "alfa_sha256": "48c8208430e14936ec68c51ff09fb23d6d4362674f07b5c2f923d26e7a5b1cb6"
+        }
+      ]
+    },
+    "viola": {
+      "nome": "Viola e verde acido",
+      "variante_glb": 5,
+      "skin_oro": false,
+      "glb": "livree/viola.glb",
+      "cartella": "colori/viola",
+      "miniatura": "miniatura.png",
+      "atlanti": [
+        {
+          "file": "gara-70.webp",
+          "cella": [
+            128,
+            128
+          ],
+          "griglia": [
+            8,
+            4
+          ],
+          "pose": 32,
+          "inizio_gradi": -90,
+          "passo_gradi": -11.25,
+          "elevazione": 70,
+          "centro_al_suolo": [
+            64.0,
+            64.0
+          ],
+          "pixel_per_unita": 20.2375,
+          "bordo_B_px": 1.75,
+          "alfa_invariata_campioni": [
+            0,
+            8,
+            16,
+            31
+          ],
+          "sha256": "47add8ab264ef5c715aedb85b365d086d60903d012a30bc4e7cacaa0e720b598",
+          "distinte": 32,
+          "margine_minimo_px": 9,
+          "IoU_ultima_prima": 0.78932,
+          "IoU_minimo_adiacenti": 0.78932,
+          "rgba_lossless": true,
+          "alfa_s13_identica": true,
+          "alfa_sha256": "488c7f6c25c9ab8c822c07c790fc418fb374b003a5dca8c0819c904872ff9dd7"
+        },
+        {
+          "file": "garage.webp",
+          "cella": [
+            80,
+            60
+          ],
+          "griglia": [
+            12,
+            16
+          ],
+          "pose": 192,
+          "inizio_gradi": 45,
+          "passo_gradi": 1.875,
+          "elevazione": 22,
+          "centro_al_suolo": [
+            40.0,
+            45.577089241984226
+          ],
+          "pixel_per_unita": 12.49139875,
+          "bordo_B_px": 0.4166666666666667,
+          "alfa_invariata_campioni": [
+            0,
+            48,
+            96,
+            191
+          ],
+          "sha256": "e496fc68e4abe92903f9265d2e5c0162636c159f4a4fa4b47dca3e5c496c790b",
+          "distinte": 192,
+          "margine_minimo_px": 5,
+          "IoU_ultima_prima": 0.97265,
+          "IoU_minimo_adiacenti": 0.94793,
+          "rgba_lossless": true,
+          "alfa_s13_identica": true,
+          "alfa_sha256": "48c8208430e14936ec68c51ff09fb23d6d4362674f07b5c2f923d26e7a5b1cb6"
+        }
+      ]
+    },
+    "grafite": {
+      "nome": "Grafite e ciano",
+      "variante_glb": 6,
+      "skin_oro": false,
+      "glb": "livree/grafite.glb",
+      "cartella": "colori/grafite",
+      "miniatura": "miniatura.png",
+      "atlanti": [
+        {
+          "file": "gara-70.webp",
+          "cella": [
+            128,
+            128
+          ],
+          "griglia": [
+            8,
+            4
+          ],
+          "pose": 32,
+          "inizio_gradi": -90,
+          "passo_gradi": -11.25,
+          "elevazione": 70,
+          "centro_al_suolo": [
+            64.0,
+            64.0
+          ],
+          "pixel_per_unita": 20.2375,
+          "bordo_B_px": 1.75,
+          "alfa_invariata_campioni": [
+            0,
+            8,
+            16,
+            31
+          ],
+          "sha256": "13d7af57de04f8b70890b26d9c736ffee47389594b154ca229e98cdf4ee4b834",
+          "distinte": 32,
+          "margine_minimo_px": 9,
+          "IoU_ultima_prima": 0.78932,
+          "IoU_minimo_adiacenti": 0.78932,
+          "rgba_lossless": true,
+          "alfa_s13_identica": true,
+          "alfa_sha256": "488c7f6c25c9ab8c822c07c790fc418fb374b003a5dca8c0819c904872ff9dd7"
+        },
+        {
+          "file": "garage.webp",
+          "cella": [
+            80,
+            60
+          ],
+          "griglia": [
+            12,
+            16
+          ],
+          "pose": 192,
+          "inizio_gradi": 45,
+          "passo_gradi": 1.875,
+          "elevazione": 22,
+          "centro_al_suolo": [
+            40.0,
+            45.577089241984226
+          ],
+          "pixel_per_unita": 12.49139875,
+          "bordo_B_px": 0.4166666666666667,
+          "alfa_invariata_campioni": [
+            0,
+            48,
+            96,
+            191
+          ],
+          "sha256": "db22f17ccaf7a957d8883dba71924620c32fa715232d57d5b40d6bb84ebe61f2",
+          "distinte": 192,
+          "margine_minimo_px": 5,
+          "IoU_ultima_prima": 0.97265,
+          "IoU_minimo_adiacenti": 0.94793,
+          "rgba_lossless": true,
+          "alfa_s13_identica": true,
+          "alfa_sha256": "48c8208430e14936ec68c51ff09fb23d6d4362674f07b5c2f923d26e7a5b1cb6"
+        }
+      ]
+    },
+    "rosa": {
+      "nome": "Rosa e viola scuro",
+      "variante_glb": 7,
+      "skin_oro": false,
+      "glb": "livree/rosa.glb",
+      "cartella": "colori/rosa",
+      "miniatura": "miniatura.png",
+      "atlanti": [
+        {
+          "file": "gara-70.webp",
+          "cella": [
+            128,
+            128
+          ],
+          "griglia": [
+            8,
+            4
+          ],
+          "pose": 32,
+          "inizio_gradi": -90,
+          "passo_gradi": -11.25,
+          "elevazione": 70,
+          "centro_al_suolo": [
+            64.0,
+            64.0
+          ],
+          "pixel_per_unita": 20.2375,
+          "bordo_B_px": 1.75,
+          "alfa_invariata_campioni": [
+            0,
+            8,
+            16,
+            31
+          ],
+          "sha256": "b6916fd432716918af9e837e329e2971050147988a102c1ca0f1a0d192fcc2f3",
+          "distinte": 32,
+          "margine_minimo_px": 9,
+          "IoU_ultima_prima": 0.78932,
+          "IoU_minimo_adiacenti": 0.78932,
+          "rgba_lossless": true,
+          "alfa_s13_identica": true,
+          "alfa_sha256": "488c7f6c25c9ab8c822c07c790fc418fb374b003a5dca8c0819c904872ff9dd7"
+        },
+        {
+          "file": "garage.webp",
+          "cella": [
+            80,
+            60
+          ],
+          "griglia": [
+            12,
+            16
+          ],
+          "pose": 192,
+          "inizio_gradi": 45,
+          "passo_gradi": 1.875,
+          "elevazione": 22,
+          "centro_al_suolo": [
+            40.0,
+            45.577089241984226
+          ],
+          "pixel_per_unita": 12.49139875,
+          "bordo_B_px": 0.4166666666666667,
+          "alfa_invariata_campioni": [
+            0,
+            48,
+            96,
+            191
+          ],
+          "sha256": "b2e4886cb80601fa837b3ef93b21fb527de20fee13933723b42cd658b993090d",
+          "distinte": 192,
+          "margine_minimo_px": 5,
+          "IoU_ultima_prima": 0.97265,
+          "IoU_minimo_adiacenti": 0.94793,
+          "rgba_lossless": true,
+          "alfa_s13_identica": true,
+          "alfa_sha256": "48c8208430e14936ec68c51ff09fb23d6d4362674f07b5c2f923d26e7a5b1cb6"
+        }
+      ]
+    },
+    "oro": {
+      "nome": "Oro e nero",
+      "variante_glb": 8,
+      "skin_oro": true,
+      "glb": "livree/oro.glb",
+      "cartella": "colori/oro",
+      "miniatura": "miniatura.png",
+      "atlanti": [
+        {
+          "file": "gara-70.webp",
+          "cella": [
+            128,
+            128
+          ],
+          "griglia": [
+            8,
+            4
+          ],
+          "pose": 32,
+          "inizio_gradi": -90,
+          "passo_gradi": -11.25,
+          "elevazione": 70,
+          "centro_al_suolo": [
+            64.0,
+            64.0
+          ],
+          "pixel_per_unita": 20.2375,
+          "bordo_B_px": 1.75,
+          "alfa_invariata_campioni": [
+            0,
+            8,
+            16,
+            31
+          ],
+          "sha256": "6f5b091aa4deda1aead7dfd8b4e669500735a827f34426a91872807cc6ec66d4",
+          "distinte": 32,
+          "margine_minimo_px": 9,
+          "IoU_ultima_prima": 0.78932,
+          "IoU_minimo_adiacenti": 0.78932,
+          "rgba_lossless": true,
+          "alfa_s13_identica": true,
+          "alfa_sha256": "488c7f6c25c9ab8c822c07c790fc418fb374b003a5dca8c0819c904872ff9dd7"
+        },
+        {
+          "file": "garage-HD.webp",
+          "cella": [
+            192,
+            144
+          ],
+          "griglia": [
+            12,
+            16
+          ],
+          "pose": 192,
+          "inizio_gradi": 45,
+          "passo_gradi": 1.875,
+          "elevazione": 22,
+          "centro_al_suolo": [
+            96.0,
+            109.38501418076214
+          ],
+          "pixel_per_unita": 29.979357,
+          "bordo_B_px": 1.0,
+          "alfa_invariata_campioni": [
+            0,
+            48,
+            96,
+            191
+          ],
+          "sha256": "62fcab0e8df9c0cccb09ab71c5310893220d10c85f19b816fc60772f7d611a19",
+          "distinte": 192,
+          "margine_minimo_px": 13,
+          "IoU_ultima_prima": 0.97054,
+          "IoU_minimo_adiacenti": 0.94986,
+          "rgba_lossless": true,
+          "alfa_s13_identica": true,
+          "alfa_sha256": "60867a965143b788510346977f617436d96fdc825b1582af263124aa02fc2c83",
+          "percorso": "../../garage-hd/mini_behemoth_s131/garage-HD-oro.webp"
+        },
+        {
+          "file": "garage.webp",
+          "cella": [
+            80,
+            60
+          ],
+          "griglia": [
+            12,
+            16
+          ],
+          "pose": 192,
+          "inizio_gradi": 45,
+          "passo_gradi": 1.875,
+          "elevazione": 22,
+          "centro_al_suolo": [
+            40.0,
+            45.577089241984226
+          ],
+          "pixel_per_unita": 12.49139875,
+          "bordo_B_px": 0.4166666666666667,
+          "alfa_invariata_campioni": [
+            0,
+            48,
+            96,
+            191
+          ],
+          "sha256": "5a428d381a454f18773ad4460e4151ddff92f9714eb1608f7bd3fe06a73633a1",
+          "distinte": 192,
+          "margine_minimo_px": 5,
+          "IoU_ultima_prima": 0.97265,
+          "IoU_minimo_adiacenti": 0.94793,
+          "rgba_lossless": true,
+          "alfa_s13_identica": true,
+          "alfa_sha256": "48c8208430e14936ec68c51ff09fb23d6d4362674f07b5c2f923d26e7a5b1cb6"
+        }
+      ]
+    }
+  },
+  "colori_gara": [
+    "asset/gara-70.webp",
+    "colori/rosso/gara-70.webp",
+    "colori/blu/gara-70.webp",
+    "colori/giallo/gara-70.webp",
+    "colori/bianco/gara-70.webp",
+    "colori/viola/gara-70.webp",
+    "colori/grafite/gara-70.webp",
+    "colori/rosa/gara-70.webp"
+  ]
+}

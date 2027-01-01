@@ -1,6 +1,6 @@
 {
-  "build": "2415dff7dc0017a66d6d",
-  "bytes": 165464390,
+  "build": "d0361c921a87cf5c42fc",
+  "bytes": 173265884,
   "files": [
     {
       "path": "RELEASE_NOTES.txt",
@@ -164,8 +164,8 @@
     },
     {
       "path": "assets/garage-r15k/behemoth.webp",
-      "size": 242264,
-      "sha256": "b40557694081ba0509ecb33f9f18f223b3996b0e7ae0d62675d0c26c662365eb"
+      "size": 711666,
+      "sha256": "90e2bccdc93d82768c76b03b0df493f17dfec00b2191f0722f6d1bee0f5ee90e"
     },
     {
       "path": "assets/garage-r15k/brezza.webp",
@@ -179,8 +179,8 @@
     },
     {
       "path": "assets/garage-r15k/cava.webp",
-      "size": 1531792,
-      "sha256": "c08495249e695a0c9dc01f12225ff678d3a586396e71c0ca06d6a3d826f92351"
+      "size": 1940658,
+      "sha256": "f603b5247f10bd90fc9e4e80b83fc4f611b5a2ca85c0275c66855137fa0e619f"
     },
     {
       "path": "assets/garage-r15k/enduro.webp",
@@ -324,33 +324,33 @@
     },
     {
       "path": "assets/images/behemoth.png",
-      "size": 84343,
-      "sha256": "d83937020bfb5bc16c46e78abcd836cc4af9e825355fdd003376d307d0c308e0"
+      "size": 25303,
+      "sha256": "053230dd968875c7e4d74f629c09df4620a5c503e13de9ab50b5ab3c15b19256"
     },
     {
       "path": "assets/images/behemoth_color1.png",
-      "size": 77973,
-      "sha256": "54d667d308c99c4bd8723238a130a80da6e45482a0288ed5f17b5b423e87474a"
+      "size": 24970,
+      "sha256": "38a45562698c3bceb88f72795652a10fbe08241e5927044ea97bc441d9a114b8"
     },
     {
       "path": "assets/images/behemoth_color2.png",
-      "size": 83360,
-      "sha256": "d4a41c9400787e1e2753e32ecf81d15b90bf5e1cb5d01bfe1b7eb3091ecff6c5"
+      "size": 25366,
+      "sha256": "f855480bb62e512136442748e68c57116a093a60a418c426e3294ffb3c7bf5f7"
     },
     {
       "path": "assets/images/behemoth_color3.png",
-      "size": 82755,
-      "sha256": "a0d3850c179f841e2cf53f95e1cdf1515f2f70a5cfb1241a15e3059a2d4838be"
+      "size": 25395,
+      "sha256": "fdaec60b6cc07fff1f768e42224c06df4975d0014601086d6815fc8cc845c90d"
     },
     {
       "path": "assets/images/behemoth_showroom.png",
-      "size": 21588,
-      "sha256": "f4fbc23f5104dfd52c5c1cd97dd56c7dbd137e40e1a9730f03fa8ecaf4127283"
+      "size": 25303,
+      "sha256": "053230dd968875c7e4d74f629c09df4620a5c503e13de9ab50b5ab3c15b19256"
     },
     {
       "path": "assets/images/behemoth_turntable_compact.webp",
-      "size": 914574,
-      "sha256": "d5f2956102e7141b33fbf4c5d61b07bb7038dc131eb992f0aa2af856d6deedfc"
+      "size": 2989266,
+      "sha256": "49ae9aba7a84b352e620c844e50e72f25eb0c8383522287d8432c5ec5f121887"
     },
     {
       "path": "assets/images/brezza-rs-concept.png",
@@ -414,28 +414,28 @@
     },
     {
       "path": "assets/images/cava.png",
-      "size": 23148,
-      "sha256": "2a8e95515c5f8a29059d88e80b7ffea7218d25355ccaaee96b37c9f586a76b75"
+      "size": 24190,
+      "sha256": "c07804d97c4831d2bac56402aa06b597b53735efcaeefbd4e3b0c2272a6e5ac4"
     },
     {
       "path": "assets/images/cava_color1.png",
-      "size": 22932,
-      "sha256": "5b11b45b0e7ee2d12f59dbd6477dac722879ad884d7d99c277650654f45d9d6b"
+      "size": 23628,
+      "sha256": "3975737fe663cd0dc25d974b0627880c1772f769575a08c1ddc958f4cd7e1451"
     },
     {
       "path": "assets/images/cava_color2.png",
-      "size": 23629,
-      "sha256": "87dc82daf33e390da56a8dfb4af8eb5194e2219aad2fbe6d353ed25b7b99e23a"
+      "size": 23553,
+      "sha256": "fcf32f74b06372db8586c945666f9ba77d4e41712b7a5acc0b02a5b0f7697d25"
     },
     {
       "path": "assets/images/cava_color3.png",
-      "size": 23733,
-      "sha256": "9c5d9a75c812d142fdab56eae660f23ee7b7abe975e26cd5a9f012fca0889c27"
+      "size": 23566,
+      "sha256": "dbeb6975ae93c38ff27657604b08e1cf069c3bd2a2ee02f092e032289978630c"
     },
     {
       "path": "assets/images/cava_turntable_compact.webp",
-      "size": 4785776,
-      "sha256": "78a94b92ed9906ad6eacc96ebcb0cb8947e8ec7e91ce750968b7c740fae24050"
+      "size": 4492742,
+      "sha256": "ae96e92938ceaa2ed93acfabf394df47fa53e751b715b7b655973f7cc33d52c9"
     },
     {
       "path": "assets/images/cereal.png",
@@ -1209,8 +1209,8 @@
     },
     {
       "path": "assets/palco3d/auto/behemoth.bin",
-      "size": 201284,
-      "sha256": "6fcf7d35dcb39f3f0d4edbb8ca060c654acc63560fa6f818113c945b340ecda7"
+      "size": 1174862,
+      "sha256": "61ec78b236ba7c1641f3a79cde9a6c9476ae534af69b6d07c6985f15fcbcf4e1"
     },
     {
       "path": "assets/palco3d/auto/brezza.bin",
@@ -1224,8 +1224,8 @@
     },
     {
       "path": "assets/palco3d/auto/cava.bin",
-      "size": 975780,
-      "sha256": "a55a45a57711c9d2b9611c91e40175585ad1f17c8a370c5bdacc52f4e37d1fb3"
+      "size": 1159432,
+      "sha256": "9020c570f20c76905bd11b1f2660af4fd1884f88234606670b67193e2996ad03"
     },
     {
       "path": "assets/palco3d/auto/enduro.bin",
@@ -1329,8 +1329,8 @@
     },
     {
       "path": "assets/palco3d/palco3d.js",
-      "size": 1088479,
-      "sha256": "31b7efe1c9a9cf6244d67fe047326beb3825ad2a2d9018c12bf08d67f9c03232"
+      "size": 991623,
+      "sha256": "985005d2a6bc383342d4c846357d144c512f288c243d86c06cd94782e6052fd9"
     },
     {
       "path": "assets/palco3d/playroom.js",
@@ -1544,13 +1544,13 @@
     },
     {
       "path": "assets/r37/liveries/behemoth-gold-r45-garage-low.webp",
-      "size": 504932,
-      "sha256": "f5dac06ffc603c86b0fad2e483348a4408d52cb65ec81cc899d6c5bd1249ee01"
+      "size": 2791072,
+      "sha256": "62fcab0e8df9c0cccb09ab71c5310893220d10c85f19b816fc60772f7d611a19"
     },
     {
       "path": "assets/r37/liveries/behemoth-gold-r45-race.webp",
-      "size": 101246,
-      "sha256": "89938c295d02900871a74475028d12a3319d76a7ee77c5798abefa428d795462"
+      "size": 265604,
+      "sha256": "6f5b091aa4deda1aead7dfd8b4e669500735a827f34426a91872807cc6ec66d4"
     },
     {
       "path": "assets/r37/liveries/brezza-gold-r45-garage-low.webp",
@@ -1574,13 +1574,13 @@
     },
     {
       "path": "assets/r37/liveries/cava-gold-r45-garage-low.webp",
-      "size": 1474746,
-      "sha256": "feff4fab19f279233107fbd06c3eef4f9cd094691f18423d0d6c8251e3af3e06"
+      "size": 1829806,
+      "sha256": "a6333f860bda2964261824ac6a0730e33eaea7952e3505ba957091913e70ffa4"
     },
     {
       "path": "assets/r37/liveries/cava-gold-r45-race.webp",
-      "size": 291262,
-      "sha256": "a3a0cd4241042c7c3db8b768dbcb7fb6c1eb5fb3fee442a9dcf6760611615af9"
+      "size": 192642,
+      "sha256": "6742a5708e3fb5ae148b4f997ec172fd8e8d2058565367a2de5d9a64f41d14d3"
     },
     {
       "path": "assets/r37/liveries/enduro-gold-r45-garage-low.webp",
@@ -2704,8 +2704,8 @@
     },
     {
       "path": "assets/showroom-r15i/behemoth.png",
-      "size": 51386,
-      "sha256": "1ee755f3c2e9cf42737ef298fbd5c024e382c76caa5abc781859cdce72948121"
+      "size": 60309,
+      "sha256": "87615adf65db001ec6daac4a763955b1789fd2f1cff6c82a61023d6c1bc0e2d8"
     },
     {
       "path": "assets/showroom-r15i/brezza.png",
@@ -2719,8 +2719,8 @@
     },
     {
       "path": "assets/showroom-r15i/cava.png",
-      "size": 97324,
-      "sha256": "9c75b061b6f694af5f6820719defef8b8926d659af74a50b67d0cab6ee4a42d0"
+      "size": 87882,
+      "sha256": "e03f6a5b13ae7ec01a9044efa694ec31b6c699507272bc36380c860223a38e35"
     },
     {
       "path": "assets/showroom-r15i/enduro.png",
@@ -3119,53 +3119,53 @@
     },
     {
       "path": "assets/vehicles-r15/behemoth-result-paints.webp",
-      "size": 76186,
-      "sha256": "86f9c682083714cc2c5870ca21cc6bd1c9d79214725d2daa824f4fb578e5f3e2"
+      "size": 99060,
+      "sha256": "db759141655eca24f4b06da73182579bf84e52e7797e765f7c5df470b0e63f9b"
     },
     {
       "path": "assets/vehicles-r15/behemoth_70.webp",
-      "size": 93858,
-      "sha256": "d8532b0d5cca862feff665cbf687b1775be2600610219b41687649cd50fd95d3"
+      "size": 287802,
+      "sha256": "24f19416c00217e1d1faf9ad580e3603d0c5d9c4cd24c5e183ea6657849277d4"
     },
     {
       "path": "assets/vehicles-r15/behemoth_color1_70.webp",
-      "size": 95800,
-      "sha256": "125eeffd1e93819d4d9a00af90346efc1e448b56a9188b5fd49fc298b85f062b"
+      "size": 273154,
+      "sha256": "912d440bf7334cbfd9f511cb2a7b98833e507632cd1ce61ce216698265f4a1c0"
     },
     {
       "path": "assets/vehicles-r15/behemoth_color2_70.webp",
-      "size": 96054,
-      "sha256": "e99abc32a0fd68c5306e7c98c93ed6a96c85dfc40599517a8419c51fba939f3a"
+      "size": 261052,
+      "sha256": "4b340b07dc59d9675558b7e0e7330db3050ee1578066e2d165d358eee52004cf"
     },
     {
       "path": "assets/vehicles-r15/behemoth_color3_70.webp",
-      "size": 100546,
-      "sha256": "52ecc05d8330aafd3321e96b135eef14ed19c43bd3b68b68e7d986a4d4c97bf4"
+      "size": 280580,
+      "sha256": "f75530806b23c7b3d11456979d05633743de34db5d3e419b44079a767188f640"
     },
     {
       "path": "assets/vehicles-r15/behemoth_color4_70.webp",
-      "size": 97480,
-      "sha256": "b28e4f3cebd91f96b52d95e2e7bf7c24a5191d88edf5b0c59153ac28f5e0e008"
+      "size": 263368,
+      "sha256": "94c63c33122ff1756aa92f60fc5b6d7dd29ab5b10de1cc81b3f0057520b558f3"
     },
     {
       "path": "assets/vehicles-r15/behemoth_color5_70.webp",
-      "size": 95402,
-      "sha256": "97ea83f7461e000ec2baec6aec838241ab6d7eafb3a65da4d0ac2f560b6175a7"
+      "size": 284358,
+      "sha256": "47add8ab264ef5c715aedb85b365d086d60903d012a30bc4e7cacaa0e720b598"
     },
     {
       "path": "assets/vehicles-r15/behemoth_color6_70.webp",
-      "size": 84208,
-      "sha256": "eb6d70dd4d1652c58bec7e7a5af7a4b1a8e4d78b8edd6600b308178e46de3e93"
+      "size": 242480,
+      "sha256": "13d7af57de04f8b70890b26d9c736ffee47389594b154ca229e98cdf4ee4b834"
     },
     {
       "path": "assets/vehicles-r15/behemoth_color7_70.webp",
-      "size": 89746,
-      "sha256": "b47615e52afb8bd54470c11c4baf0ad1d6531de3c23aa694d696ef7eab50efba"
+      "size": 275438,
+      "sha256": "b6916fd432716918af9e837e329e2971050147988a102c1ca0f1a0d192fcc2f3"
     },
     {
       "path": "assets/vehicles-r15/behemoth_preview.png",
-      "size": 12847,
-      "sha256": "e73f92b1afcb269e7d3b0674da65100625ba8b0bbca83b0ca5b88ef266a95666"
+      "size": 13485,
+      "sha256": "6d9d4a75c0f7aef42776d7601f5fda506d19ac11fd57b68eb3d65d1688765486"
     },
     {
       "path": "assets/vehicles-r15/brezza-result-paints.webp",
@@ -3249,53 +3249,53 @@
     },
     {
       "path": "assets/vehicles-r15/cava-result-paints.webp",
-      "size": 148856,
-      "sha256": "100428392002744e4c5d5a6e4d2dc0dd6aaf4421ffadf10b91608e4a5e47b537"
+      "size": 126530,
+      "sha256": "0157bce5d40938ce5ad84e5d40ab95e759ee1314f0e01ba4f8599bde7719f64d"
     },
     {
       "path": "assets/vehicles-r15/cava_70.webp",
-      "size": 299156,
-      "sha256": "70d384c7397818f30c1e908448ea05ef4b4ca5aaea06b951b9cb5f0a229cf483"
+      "size": 208970,
+      "sha256": "a79528780766a72c00d82949da7cd6fcf9dd5d381970547e110a9c2012534b19"
     },
     {
       "path": "assets/vehicles-r15/cava_color1_70.webp",
-      "size": 269790,
-      "sha256": "d29429130a6743d0f9ccf3b16024c4b0c918a76763443aef61fb83f8c61f6ae9"
+      "size": 187282,
+      "sha256": "f24a467610d0c570d660bd66a1286646f1f54c0b690832558587614d45dec5a5"
     },
     {
       "path": "assets/vehicles-r15/cava_color2_70.webp",
-      "size": 273678,
-      "sha256": "d600ecdfc48be62af260ca38c7081f2f0a65c1feed68370c081266458f4201fd"
+      "size": 193800,
+      "sha256": "3c862b533e71e663139b5c946f8afd65626f929f6b4b76aa42431e36295e3971"
     },
     {
       "path": "assets/vehicles-r15/cava_color3_70.webp",
-      "size": 270130,
-      "sha256": "4cee88ca82a5708fac4db9f487b19a47fe2f96d39a51fc2f336e4255a6d20d15"
+      "size": 185874,
+      "sha256": "7ae74884e346177fc04075c846650c7680feca87baec235033ccfdf2caa5db5d"
     },
     {
       "path": "assets/vehicles-r15/cava_color4_70.webp",
-      "size": 218554,
-      "sha256": "da33039ee3681265bd9bc462c21426b1ff43f5220b6aa925c060c316eae69e5e"
+      "size": 162780,
+      "sha256": "4bb0078d49cbd59b34d2f1270a446adfa2dee02e398957d4a5d1aa0c694788f0"
     },
     {
       "path": "assets/vehicles-r15/cava_color5_70.webp",
-      "size": 284432,
-      "sha256": "b26b545e0dab4a9979d611eea71960c9ed004f7cf0aac4c113bcfb7f29613926"
+      "size": 196046,
+      "sha256": "c4d69561ba4f292acf337c23e69caf1db4d30d6ae33b5cc7dc53b1e9cc7c9c12"
     },
     {
       "path": "assets/vehicles-r15/cava_color6_70.webp",
-      "size": 213032,
-      "sha256": "b737b74b0978fd468500d4fe0fb516cc0c3dd96545a98c3059a25586e9c12b44"
+      "size": 141682,
+      "sha256": "8ce28c4decfb18716c05ce82c5723fb2674a1c13d864f1cde251d20dd82c9eb9"
     },
     {
       "path": "assets/vehicles-r15/cava_color7_70.webp",
-      "size": 281628,
-      "sha256": "6f69646b49bee84aebeaaeebb2c2898f176abc386bd3075e707633f65026bb43"
+      "size": 190520,
+      "sha256": "ed143f90b5fdfa9fe90e0fc2baf8d7351b86cf08a8d525578ac8b42eed7fa0dc"
     },
     {
       "path": "assets/vehicles-r15/cava_preview.png",
-      "size": 18106,
-      "sha256": "0d97ff096da5ce6e5203ac369d3a7a5270df639c0801aa10cea8e85c1069dff2"
+      "size": 14820,
+      "sha256": "d43b6af1c818d67c95473c781c9863d9abb1f30ccc81db4ad4d68858c9e99806"
     },
     {
       "path": "assets/vehicles-r15/enduro-result-paints.webp",
@@ -4264,8 +4264,8 @@
     },
     {
       "path": "index.html",
-      "size": 45989,
-      "sha256": "b7339f1a404c3299e9e333c2d9467702a8b456d22dede7cfb1890a7ebd4f57b5"
+      "size": 45961,
+      "sha256": "9263d16087a1d2beb02c4974f7c28ca5cc59b06368e610b89990ab51fd281852"
     },
     {
       "path": "js/01-core.js",
@@ -4284,8 +4284,8 @@
     },
     {
       "path": "js/04-assets.js",
-      "size": 28844,
-      "sha256": "b1ef8b1613f811b4ae0ef8ee638253a2897acb14543dec93511c349e104b70c6"
+      "size": 29045,
+      "sha256": "ba86681f144f530c2317b3f169565d3f02220b02fe860ab4171c54d04f1036a1"
     },
     {
       "path": "js/05-audio.js",
@@ -4309,8 +4309,8 @@
     },
     {
       "path": "js/06b-game-results-visuals.js",
-      "size": 24068,
-      "sha256": "a6e6682c4489407bb6925d2e3158f47c29d546e1c6efd8e5a8cee3a4da946978"
+      "size": 24566,
+      "sha256": "6a70ca0498d368f81f4b30a0c99eccbc7327fe7b1ff8c400c33205fb2929bf7a"
     },
     {
       "path": "js/06c-game-effects-visuals.js",
@@ -4329,8 +4329,8 @@
     },
     {
       "path": "js/06f-game-vehicle-visuals.js",
-      "size": 117200,
-      "sha256": "eda24d10f47184e239e7580686a7897027dfebe1bc02f001e19d1f9d6980e1a1"
+      "size": 117306,
+      "sha256": "c89c4d2e7e02ab0fc6b34b38cf5d3929c879f70710c6e0002b5b8b761c8cc1d0"
     },
     {
       "path": "js/06g-game-canvas-primitives.js",
@@ -4574,13 +4574,13 @@
     },
     {
       "path": "js/23-vehicle-art-70.js",
-      "size": 15193,
-      "sha256": "be4fb7a50e4f85a90439a97f42d721b661c3ffe670dc41731eca884f55d360f0"
+      "size": 15276,
+      "sha256": "19a1baa72162e2ec40097b7b728a6b971990331f8936126c5d51d0d3528f276e"
     },
     {
       "path": "js/24-showroom-r15i.js",
-      "size": 45399,
-      "sha256": "93f993f84b8a6a7fe4f32725cd7c7bed6dd5c4edd7fd02ed477091d92d980f16"
+      "size": 44143,
+      "sha256": "5ceacf3ec1ce506efcd155119895577fa2a62df5edbc8ed50eedbc5c6ab62618"
     },
     {
       "path": "js/24b-vehicle-reserve-26.js",
@@ -4779,8 +4779,8 @@
     },
     {
       "path": "js/55-r37-livery.js",
-      "size": 7774,
-      "sha256": "294efed5a1450ecb780216358e99063b2d8b107ad47cdb378d66cb13f1f64986"
+      "size": 7850,
+      "sha256": "f57a56a4ba25f7eca2fd2a033fa821cc73b3443406b341b985d125b8c247f662"
     },
     {
       "path": "js/56-r39-input.js",
@@ -5161,6 +5161,56 @@
       "path": "version.txt",
       "size": 16,
       "sha256": "524459c5b18a29949cd5f02265a1ec2bd08492d76c0448e0bb4a15c93adba7d5"
+    },
+    {
+      "path": "assets/palco3d/auto/behemoth-s131-uv.bin",
+      "size": 385176,
+      "sha256": "63e4700906dc34973880ec601d63bced056e58653ea8dd1e3a5e4537373addc1"
+    },
+    {
+      "path": "assets/palco3d/auto/behemoth-s131/69c518.png",
+      "size": 50570,
+      "sha256": "114d03d2e68b52842ebe4534cf70337fef65810968473ea63f5927a1e1039edd"
+    },
+    {
+      "path": "assets/palco3d/auto/behemoth-s131/e8452e.png",
+      "size": 45661,
+      "sha256": "99fbc7d6aa875ce639495f8608babc686afe4b2079fceaaf73775d3c1faff597"
+    },
+    {
+      "path": "assets/palco3d/auto/behemoth-s131/2f8bdf.png",
+      "size": 49351,
+      "sha256": "bfe231af2abb983dc596ff85b6112569984aa99b4446517eff0a4d6eafb8fffb"
+    },
+    {
+      "path": "assets/palco3d/auto/behemoth-s131/f9b529.png",
+      "size": 51795,
+      "sha256": "d87501945cf11b7ff63fa57e996b90febad38770d2f340dbc088fa4c12f5678e"
+    },
+    {
+      "path": "assets/palco3d/auto/behemoth-s131/f5eff0.png",
+      "size": 50296,
+      "sha256": "83b2feaac2a73ccd8c073d8e5651157134675a9625bf9a318ada5582f6ecfca7"
+    },
+    {
+      "path": "assets/palco3d/auto/behemoth-s131/a930e5.png",
+      "size": 51465,
+      "sha256": "717460f93bd6c3b0859267dc6e1c7ae2fa5243e91009ee0daa320cf52b45ae58"
+    },
+    {
+      "path": "assets/palco3d/auto/behemoth-s131/414856.png",
+      "size": 48512,
+      "sha256": "65cc4a0631fcff37a18a87a25fdf89b37f0a5854ea822d6ee77d31bda35338f3"
+    },
+    {
+      "path": "assets/palco3d/auto/behemoth-s131/eb3d93.png",
+      "size": 49787,
+      "sha256": "4396e28644d577b1b4d167bff4afa90045d57d7b0da7a838f16aa45e498aa085"
+    },
+    {
+      "path": "assets/palco3d/auto/behemoth-s131/d6a53d.png",
+      "size": 45077,
+      "sha256": "66edfdd6ddd4056bc0e0717a82294b75b1a16ce631d9bb94eff702f24f6028ef"
     }
   ],
   "sharedGarage": [

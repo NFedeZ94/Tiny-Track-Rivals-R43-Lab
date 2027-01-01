@@ -1,0 +1,166 @@
+{
+  "modello": "Cava Max",
+  "id": "cava_max_s12",
+  "indici": [
+    136,
+    134
+  ],
+  "atlanti": [
+    {
+      "file": "garage-HD.webp",
+      "cella": [
+        192,
+        144
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "pose": 192,
+      "inizio_gradi": 45,
+      "passo_gradi": 1.875,
+      "elevazione": 22,
+      "centro_al_suolo": [
+        96.0,
+        106.07096316081577
+      ],
+      "pixel_per_unita": 29.35,
+      "bordo_B_px": 1.0,
+      "alfa_invariata_campioni": [
+        0,
+        48,
+        96,
+        191
+      ],
+      "sha256": "141956fbf16174ceeeeba84ca1dd9ab14560f60161969bd135421e5d1df077dc",
+      "distinte": 192,
+      "margine_minimo_px": 11,
+      "IoU_ultima_prima": 0.97593,
+      "IoU_minimo_adiacenti": 0.95971,
+      "rgba_lossless": true,
+      "incluso": true,
+      "percorso": "../../garage-hd/cava_max_s12/garage-HD.webp"
+    },
+    {
+      "file": "garage.webp",
+      "cella": [
+        80,
+        60
+      ],
+      "griglia": [
+        12,
+        16
+      ],
+      "pose": 192,
+      "inizio_gradi": 45,
+      "passo_gradi": 1.875,
+      "elevazione": 22,
+      "centro_al_suolo": [
+        40.0,
+        44.1962346503399
+      ],
+      "pixel_per_unita": 12.229166666666668,
+      "bordo_B_px": 0.4166666666666667,
+      "alfa_invariata_campioni": [
+        0,
+        48,
+        96,
+        191
+      ],
+      "sha256": "d6dac4dd0baacb67d5b17be1919f736751d2a6f3234e3359bff05cbae4ec79a0",
+      "distinte": 192,
+      "margine_minimo_px": 4,
+      "IoU_ultima_prima": 0.97676,
+      "IoU_minimo_adiacenti": 0.954,
+      "rgba_lossless": true,
+      "incluso": true,
+      "percorso": "asset/garage.webp"
+    },
+    {
+      "file": "gara-70.webp",
+      "cella": [
+        128,
+        128
+      ],
+      "griglia": [
+        8,
+        4
+      ],
+      "pose": 32,
+      "inizio_gradi": -90,
+      "passo_gradi": -11.25,
+      "elevazione": 70,
+      "centro_al_suolo": [
+        64.0,
+        64.0
+      ],
+      "pixel_per_unita": 20.2375,
+      "bordo_B_px": 1.75,
+      "alfa_invariata_campioni": [
+        0,
+        8,
+        16,
+        31
+      ],
+      "sha256": "ff4bf29f737db5cc2e78b9a895df4a480b65f249b5158782bc4a0b9b93e7896f",
+      "distinte": 32,
+      "margine_minimo_px": 4,
+      "IoU_ultima_prima": 0.85014,
+      "IoU_minimo_adiacenti": 0.84103,
+      "rgba_lossless": true,
+      "incluso": true,
+      "percorso": "asset/gara-70.webp"
+    }
+  ],
+  "colori_gara": [
+    "asset/gara-70.webp",
+    "colori/gara-70-arancio.webp",
+    "colori/gara-70-azzurro.webp",
+    "colori/gara-70-lime.webp"
+  ],
+  "animazione": {
+    "sorgente": "cava_max_s12.blend",
+    "fotogrammi": [
+      1,
+      37,
+      49,
+      85
+    ],
+    "inclinazione_gradi": [
+      0,
+      42,
+      42,
+      0
+    ],
+    "fps": 24,
+    "glb_statico": true
+  },
+  "stato": "Proposta separata. Nessuna integrazione.",
+  "file": {
+    "cava_max_s12.blend": "26e74806dff6e693b0c7e91abd7d14badc0e4fb639f24b3a43e02bf5746d5f8a",
+    "cava_max_s12.glb": "0125472d06070e6640a37ed3d3ebb02b198629ea0a2798dfe9c3e7c18fa17ab5",
+    "gara-70-lime.webp": "45b7197ddfa7abb1f501561617e4630dd575dc177633ccf35fd920fb23792637",
+    "gara-70-arancio.webp": "5c1340660080f5c8913a3ec8129bc73d47ac82efae13d0d6109d242fa8725239",
+    "gara-70-azzurro.webp": "413df63303ae82ce9d22f6b3f5b452d7cda8703d7c551e1a6b962f9dce8ca8cc",
+    "miniatura.png": "d43b6af1c818d67c95473c781c9863d9abb1f30ccc81db4ad4d68858c9e99806",
+    "gara-70.webp": "ff4bf29f737db5cc2e78b9a895df4a480b65f249b5158782bc4a0b9b93e7896f",
+    "garage.webp": "d6dac4dd0baacb67d5b17be1919f736751d2a6f3234e3359bff05cbae4ec79a0"
+  },
+  "misure": {
+    "L": 4.05688,
+    "W": 2.959414,
+    "H": 2.60837,
+    "passo": 1.821,
+    "posteriore_pct": 33.523299,
+    "H_pct": 64.294977,
+    "triangoli": 78514.0,
+    "diametro_z": 1.36,
+    "diametro_x": 1.36
+  },
+  "mesh": "Muso +X e alto +Y nel GLB. Muso +X e alto +Z in Blender. Centro della pianta al suolo.",
+  "moltiplicatori_esterni": [
+    1,
+    1
+  ],
+  "riferimento": "Caterpillar 789D"
+}

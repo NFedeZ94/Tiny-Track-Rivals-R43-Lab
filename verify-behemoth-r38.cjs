@@ -8,7 +8,7 @@ for(const client of ['site','site/lab-r22d'])test(client+' Mini Behemoth eight r
  c.window=c;vm.runInContext(result,c);vm.runInContext(source,c);
  const ids=['behemoth',...Array.from({length:7},(_,i)=>'behemoth_color'+(i+1))];
  assert(await c.TTRArt70.prepareRace(ids));
- assert.equal(urls.length,8);for(const id of ids){assert(urls.includes('assets/vehicles-r15/'+id+'_70.webp?v=r38-flame-r4'));assert(c.TTRArt70.peek(id));}
+ assert.equal(urls.length,8);for(const id of ids){assert(urls.includes('assets/vehicles-r15/'+id+'_70.webp?v=r53-s131'));assert(c.TTRArt70.peek(id));}
  const calls=[];const canvas={save(){},restore(){},scale(){},rotate(){},drawImage(...a){calls.push(a);}};
  const shapes=[];
  for(const id of ids){const car={profile:{id:'behemoth'},variantSprite:id,a:.13,mini:false,physicsModern:true};assert(c.TTRArt70.raceBody(canvas,car,car.a));shapes.push(calls.at(-1).slice(1));}
