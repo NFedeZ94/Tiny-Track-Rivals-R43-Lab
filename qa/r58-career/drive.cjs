@@ -9,7 +9,7 @@ const event={kind:trial?'trial':'race',racers:trial?1:config.racers,mode:trial?'
 const g=trial?Trial.open(config.trackId,car,view,config.version):E.open({config,seed});if(!g)throw Error('initialization failed');
 const r=g.race(),page=g.page,P=page.TTRPilota3D,K=page.TTRCore,real=g.race().player;
 if(r.cars.length!==event.racers||r.mode!==(trial?'trial':event.mode==='race'?'career':'elimination')||!r.regole3d)throw Error('wrong mode, roster, or scene');
-if(trial){const scenes={0:'palco-r11-trial-v1',2:'palco-r11-trial-v1',5:'palco-r44-polish-v1',6:'palco-r33-market-v1',9:'palco-r44-polish-v1',11:'palco-r46-laboratorio-v1'};if(r.trialScene!==scenes[track])throw Error('wrong trial scene '+r.trialScene);console.error('TRIAL_SCENE',track,r.trialScene);}if(!trial&&(!r.shieldV1||!r.rankPickupV1||!r.clawRangeV2))throw Error('career powerups lost');
+if(trial){const scenes={0:'palco-r11-trial-v1',2:'palco-r11-trial-v1',3:'palco-r51-bagno-v1',10:'palco-r45-terrazza-v1',5:'palco-r44-polish-v1',6:'palco-r33-market-v1',9:'palco-r44-polish-v1',11:'palco-r46-laboratorio-v1'};if(r.trialScene!==scenes[track])throw Error('wrong trial scene '+r.trialScene);console.error('TRIAL_SCENE',track,r.trialScene);}if(!trial&&(!r.shieldV1||!r.rankPickupV1||!r.clawRangeV2))throw Error('career powerups lost');
 const trace=[];let last=null;function remember(n,s,b,i){if(!n)return;if(last&&last[1]===s&&last[2]===b&&!last[3]&&!i&&last[0]+n<=600)last[0]+=n;else trace.push(last=[n,s,b,i]);}
 let st=null,prevRound=-1,lastUse=-10,steps=0,commands=0,braked=0,lastMoveAt=0,lastPos={x:real.x,y:real.y},reverseUntil=0;
 const start=Date.now(),max=60*(boss?540:e.eventMode==='elimination'?600:240),interval=3;
@@ -41,7 +41,7 @@ function input(){
  if(r.time<reverseUntil){brake=1;steer=-steer||5}
  let item=0;
  if(c.item&&r.time-lastUse>.45&&!(c.jump>0||c.boxTransit>0)){
-  let use=c.item==='shield'||c.item==='oil'||c.item==='turbo'&&Math.abs(steer)<=3;
+  let use=c.item==='shield'||c.item==='oil'||c.item==='turbo'&&!config.noTurbo&&Math.abs(steer)<=3;
 
   if(c.item==='claw')use=r.cars.some(o=>o!==c&&!o.done&&!o.eliminated&&Math.hypot(c.x-o.x,c.y-o.y)<155&&Math.abs(angle(Math.atan2(o.y-c.y,o.x-c.x),c.a))<.32);
   if(use){item=1;lastUse=r.time}

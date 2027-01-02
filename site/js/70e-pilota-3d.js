@@ -333,10 +333,11 @@ function sceglie(S, c, race, st) {
  * fra loro (il più lento va piano di tanto), `taglio` quanto si stringono le curve rispetto alla traiettoria migliore. */
 const GUIDA = { sguardo: .18, sterzo: 3.1, scivola: .55, margine: 3 };
 const LIVELLI = [{ ...GUIDA, andatura: .885, sparsi: .045, taglio: .8, vento: .25 }, { ...GUIDA, andatura: .945, sparsi: .04, taglio: .92, vento: .7 },
-  { ...GUIDA, andatura: 1, sparsi: .03, taglio: 1, vento: 1 }];
+  { ...GUIDA, andatura: 1, sparsi: .03, taglio: 1, vento: 1 },
+  { ...GUIDA, andatura: .9725, sparsi: .035, taglio: .96, vento: .85 }]; // 3: new offline Hard; historic index 2 is unchanged
 const GUSTI = [0, -6, 6, -3, 3, -9, 9]; // non tutti in fila indiana: ognuno passa un po' più di qua o di là
 function guida(c, race, ctl) {
-  const f = race.aiFactor || 1, n = f < .95 ? 0 : f < 1.1 ? 1 : 2, L = LIVELLI[n], altrove = window.TTRRegole3D.di(race, 'altrove');
+  const f = race.aiFactor || 1, intermediate = f === 1.075 && ['race','elimination'].includes(race.mode) && !race.careerV2 && !race.careerParityV1 && !race.certifiedCareer && !race.tutorial, n = intermediate ? 3 : f < .95 ? 0 : f < 1.1 ? 1 : 2, L = LIVELLI[n], altrove = window.TTRRegole3D.di(race, 'altrove');
   const via = window.TTRRegole3D.di(race, 'traiettoria') || {}, corta = via.corte ? via.quale(c) || false : !!via.corta && race.regole3d.aperto && (via.corta.su ? via.corta.su(c) : !!c.onBridge || !!c.deskTry);
   const fermo = occupato(c, via.salti, corta), p = c.routeStableP ?? c.p;
   const scorcia = c.tryShortcut && !(p > .79) || c.boxTryPocket; // il ponte della colazione finisce a .79: da lì si torna a correre

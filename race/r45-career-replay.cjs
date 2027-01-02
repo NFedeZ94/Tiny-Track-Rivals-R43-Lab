@@ -106,6 +106,7 @@ function open({config,seed,before=''}){
  const page=browser(config.view);page.TTR_PAGELESS=true;if(withGarage(config.scene))page.TTR_R39_ROSTER=true;if(before)vm.runInContext(before,page);
  for(const s of scripts(withGarage(config.scene)?GARAGE[config.scene]:config.scene===R35?'r35':config.scene===R34_SOFA?'r34':config.scene===R33_MARKET?'r33':config.scene===R29_BATH?'r29':[R24,R24_CURB,R24_BOX].includes(config.scene)?'r24':config.scene===R23?'r23':config.scene===R22?'r22':config.scene===R21?'r21':config.scene===R19?'r19':config.scene===R11?'r11':'rc33'))s.runInContext(page,{timeout:20000});
  if(withGarage(config.scene)&&(page.TTRCore?.profiles?.[20]?.id!=='campanella'||page.TTRCore?.profiles?.[21]?.id!=='cava'||page.TTRCore?.profiles?.[4]?.id!=='aero'||page.TTRCore?.profiles?.[9]?.id!=='roccia'))return null;
+ if(config.legend===true&&require('../site/js/r58-legend-rules.js').byId(config.careerEvent)?.kind==='legend'){const old=page.TTRCareerCore;page.TTRCareerCore=Object.freeze({...old,parityAI:()=>1.13});}
  page.TTRCareer={getEvent:()=>config,getState:everyMedal,isUnlocked:()=>true,recordResult:()=>({accepted:true,newMedals:[],newUnlocks:[]})};
  const engine=page.TTRCareerReplay;
  if(!engine.start({seed,event:config,car:config.car,view:config.view,grid:config.grid,scene:config.scene}))return null;

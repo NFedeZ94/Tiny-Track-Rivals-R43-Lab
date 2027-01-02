@@ -8,7 +8,7 @@ window.TTRRaceCPU=Object.freeze({create(deps){
   const race=getRace(),session=getOnlineSession(),K=window.TTRCore;
   if(race.mode==='online'?session?.members[c.id]:c===race.player){c.aiArcadeRecovery=null;c.reverseRecovery=0;return;}
   if(c.done||c.eliminated){c.aiArcadeRecovery=null;c.reverseRecovery=0;return;}
-  const time=race.time,level=(race.aiFactor||1)<.95?0:(race.aiFactor||1)<1.1?1:2;
+  const time=race.time,level=(race.aiFactor||1)<.95?0:(race.aiFactor||1)<1.1?1:2,mid=race.aiFactor===1.075&&['race','elimination'].includes(race.mode)&&!race.careerV2&&!race.careerParityV1&&!race.certifiedCareer&&!race.tutorial;
   const key=(race.elim?.round??0)+':'+c.lapsCompleted+':'+(c.shortcutRespawns||0);
   const phase=K.mod(c.routeResolvedNear?.p??c.routeStableP??c.p,1);
   const T=window.TTRSeason?.has(race.trackId)?window.TTRSeason.get(race.trackId).track:({
@@ -56,10 +56,10 @@ window.TTRRaceCPU=Object.freeze({create(deps){
       turn+=Math.abs(K.angleDiff(b.a,a.a));radius=Math.max(radius,Math.hypot(b.x-first.x,b.y-first.y));}
     const net=Math.hypot(sample.x-first.x,sample.y-first.y);return {elapsed,path,progress,turn,radius,net,efficiency:net/Math.max(1,path)};
   };
-  const observe=[1.8,1.6,1.4][level],m=measure(observe);
-  const slow=measure([1.2,1.0,.8][level]);
+  const observe=(mid?1.5:[1.8,1.6,1.4][level]),m=measure(observe);
+  const slow=measure((mid?.9:[1.2,1.0,.8][level]));
   const useful=q=>q.progress>Math.max(3,Math.min(size*.22,q.path*.13))&&q.net>size*.10;
-  const blockedSlow=slow.elapsed>=[1.2,1.0,.8][level]-.001&&slow.net<size*.20&&slow.radius<size*.32&&!useful(slow);
+  const blockedSlow=slow.elapsed>=(mid?.9:[1.2,1.0,.8][level])-.001&&slow.net<size*.20&&slow.radius<size*.32&&!useful(slow);
   const ineffective=m.elapsed>=observe-.001&&!useful(m)&&(
     m.radius<size*.55 || (m.efficiency<.36&&m.net<size*.85) || (m.turn>2.4&&m.net<size*.90&&m.efficiency<.70));
   const blocked=blockedSlow||ineffective;
@@ -72,7 +72,7 @@ window.TTRRaceCPU=Object.freeze({create(deps){
   }
   if(s.stage==='brake'){
     if(rearBlocked()||queued()||time>s.until){forward();return;}
-    if(c.speed<=limit){s.stage='reverse';c.aiReverseStarts=(c.aiReverseStarts||0)+1;c.reverseRecovery=[.65,.75,.85][level];return;}
+    if(c.speed<=limit){s.stage='reverse';c.aiReverseStarts=(c.aiReverseStarts||0)+1;c.reverseRecovery=(mid?.8:[.65,.75,.85][level]);return;}
     return;
   }
   if(s.stage==='forward'){
@@ -87,7 +87,7 @@ window.TTRRaceCPU=Object.freeze({create(deps){
   s.still+=dt;c.stuckTime=s.still;
   if(s.tries<2&&!rearBlocked()){
     s.tries++;rejoin();
-    if(c.speed<=limit){s.stage='reverse';c.aiReverseStarts=(c.aiReverseStarts||0)+1;c.reverseRecovery=[.65,.75,.85][level];}
+    if(c.speed<=limit){s.stage='reverse';c.aiReverseStarts=(c.aiReverseStarts||0)+1;c.reverseRecovery=(mid?.8:[.65,.75,.85][level]);}
     else{s.stage='brake';s.until=time+1.25;}
     return;
   }
@@ -118,17 +118,18 @@ function useTacticalPowerup(c) {
  const race=getRace(),onlineSession=getOnlineSession();
  if(c===race.player||(race.mode==='online'&&onlineSession?.members[c.id])||!c.item)return;
  const level=race.careerBoss===true&&race.trackId==='lab-finale'&&c.profile.id==='neon'?2:race.aiFactor<.95?0:race.aiFactor<1.1?1:2;
+ const mid=race.aiFactor===1.075&&['race','elimination'].includes(race.mode)&&!race.careerV2&&!race.careerParityV1&&!race.certifiedCareer&&!race.tutorial;
  if((c.aiItemCheckAt||0)>race.time)return;
- c.aiItemCheckAt=race.time+[.95,.48,.10][level]+Math.random()*.12;
+ c.aiItemCheckAt=race.time+(mid?.29:[.95,.48,.10][level])+Math.random()*.12;
  if(c.item==='turbo'){
-   const aligned=Math.abs(c.steer||0)<[.35,.48,.58][level];
-   if(c.speed>95&&aligned&&!c.onBridge&&(level===2?tacticalTurboSafe(c,race):Math.random()<[.25,.65][level]))useItem(c);
+   const aligned=Math.abs(c.steer||0)<(mid?.53:[.35,.48,.58][level]);
+   if(c.speed>95&&aligned&&!c.onBridge&&(level===2?tacticalTurboSafe(c,race):mid?tacticalTurboSafe(c,race)&&Math.random()<.85:Math.random()<[.25,.65][level]))useItem(c);
  }else if(c.item==='oil'){
    const behind=race.cars.some(o=>o!==c&&!o.done&&!o.eliminated&&!o.onBridge&&Math.hypot(o.x-c.x,o.y-c.y)<175&&(o.x-c.x)*Math.cos(c.a)+(o.y-c.y)*Math.sin(c.a)<-20);
-   const pursuing=level===2&&race.cars.some(o=>o!==c&&!o.done&&!o.eliminated&&!o.boxTransit&&!!o.onBridge===!!c.onBridge&&distance(c,o)<245&&(o.x-c.x)*Math.cos(c.a)+(o.y-c.y)*Math.sin(c.a)<-20&&Math.abs(-(o.x-c.x)*Math.sin(c.a)+(o.y-c.y)*Math.cos(c.a))<65);
-   if((!c.onBridge&&behind||pursuing&&(race.trackId==='desk-drift'||!c.onBridge))&&Math.random()<[.25,.65,.95][level])useItem(c);
+   const pursuing=(level===2||mid)&&race.cars.some(o=>o!==c&&!o.done&&!o.eliminated&&!o.boxTransit&&!!o.onBridge===!!c.onBridge&&distance(c,o)<245&&(o.x-c.x)*Math.cos(c.a)+(o.y-c.y)*Math.sin(c.a)<-20&&Math.abs(-(o.x-c.x)*Math.sin(c.a)+(o.y-c.y)*Math.cos(c.a))<65);
+   if((!c.onBridge&&behind||pursuing&&(race.trackId==='desk-drift'||!c.onBridge))&&Math.random()<(mid?.80:[.25,.65,.95][level]))useItem(c);
  }else if(c.item==='shield'){if(window.TTRRacePowerups.shieldThreat(c,race,level))useItem(c);
- }else if(c.item==='claw'&&clawTarget(c,race.cars,props,race.clawRangeV2?260:race.powerBalanceV1?184:162,.30)&&Math.random()<[.25,.65,.95][level])useItem(c);
+ }else if(c.item==='claw'&&clawTarget(c,race.cars,props,race.clawRangeV2?260:race.powerBalanceV1?184:162,.30)&&Math.random()<(mid?.80:[.25,.65,.95][level]))useItem(c);
 }
  return Object.freeze({updateRecovery,useTacticalPowerup});
 }});

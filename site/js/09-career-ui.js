@@ -75,7 +75,7 @@
  function chooseVehicle(){const e=selectedEvent(),v=r58?(e?.boss?roster.filter(x=>x.status==='playable'&&x.id!=='neon'&&(owned().includes(x.id)||x.id==='volt')):roster.filter(x=>x.id===e?.car&&x.status==='playable')):e?.forcedCar?roster.filter(x=>x.id===e.forcedCar&&x.status==='playable'):available();if(!v.some(x=>x.id===chosen))chosen=v[0]?.id||'scatto';return v;}
  function render(){
   const m=total();let body='';root.classList.add('c19');missionsScreen.hidden=true;
-  if(r58&&['home','tier','event','missions','masteryRewards'].includes(view)){body=CupUI.render({state,view,tier,tab:tierTab,selection,chosen,title,button,icon,esc,medalRow,name,thumb,masteryNote});if(view==='event')activeView=selectedEvent();}
+  if(r58&&['home','tier','event','missions','masteryRewards','legend'].includes(view)){body=CupUI.render({state,view,tier,tab:tierTab,selection,chosen,title,button,icon,esc,medalRow,name,thumb,masteryNote});if(view==='event')activeView=selectedEvent();}
   else if(view==='home'){
    body=title(window.TTRI18N.ui("CARRIERA"))+`<div class="c19-tiers">${C.tiers.map((t,i)=>`<button class="c19-tier t${i}" data-action="tier:${i}" ${m<t.medals?'disabled':''}><span class="c19-trophy">${icon(['trophy','shield','crown'][i])}${m<t.medals?icon('lock','c19-tier-lock'):''}</span><b>${t.name.toUpperCase()}</b><small>${t.racers} ${window.TTRI18N.ui("concorrenti")} · ${count(i)}/12 ${window.TTRI18N.ui("medaglie")}</small><span class="c19-progress"><i style="width:${100*count(i)/12}%"></i></span><em>${m<t.medals?'Richiede '+t.medals+' medaglie':window.TTRI18N.ui("ENTRA")}</em></button>`).join('')}</div><button class="c19-boss" data-action="boss" ${m<30?'disabled':''}><span class="c19-boss-icon">${icon('neon')}</span><span><b>NEON CHALLENGE</b><small>${state.finalWon?window.TTRI18N.ui("Sfida vinta · Neon EV sbloccata"):m<30?'Richiede 30 medaglie · '+m+'/30':'Lab Finale · Duello 1 contro 1'}</small></span><strong>${icon(m<30?'lock':'next')}</strong></button><footer class="c19-foot">${button('continue',window.TTRI18N.ui("CONTINUA"))}${button('collection',window.TTRI18N.ui("COLLEZIONE"))}${button('missions',window.TTRI18N.ui("MISSIONI"))}${button('stats',window.TTRI18N.ui("STATISTICHE"))}</footer>`;
   }else if(view==='tier'){
@@ -103,8 +103,8 @@
  async function start(){if(starting58)return;const e=selectedEvent(),v=chooseVehicle().find(v=>v.id===chosen);if(!e||!v)return;activeEvent=e;
  if(r58&&e.kind==='trial'){starting58=true;try{const ticket=await window.TTRR45CareerProofs?.trialTicket(e);if(!ticket||!window.TTRR58StartTrial?.(ticket))throw Error('Trial unavailable');}catch{activeEvent=null;render();}finally{starting58=false;}return;}
  window.dispatchEvent(new CustomEvent('ttr:career-start',{detail:{carId:v.id,vehicleIndex:window.TTRCore.profiles.findIndex(p=>p.id===v.id),trackIndex:e.index,boss:e.boss}}));}
- function back(){if(view==='home')close();else if(view==='event'&&!boss)navigate('tier');else if(view==='car')navigate('collection');else navigate('home');}
- function select58(id,retry=false){if(!Cups.available(state,id,retry))return;const p=Cups.parse(id);selection={id,retry};tier=p.tier;track=p.index;boss=p.kind==='final';chosen=boss?(owned().includes('volt')?'volt':'volt'):Cups.cars[p.index];navigate('event');}
+ function back(){if(view==='home')close();else if(view==='event'&&r58&&Cups.parse(selection?.id)?.legend)navigate('legend');else if(view==='event'&&!boss)navigate('tier');else if(view==='car')navigate('collection');else navigate('home');}
+ function select58(id,retry=false){if(!Cups.available(state,id,retry))return;const p=Cups.parse(id);selection={id,retry};tier=p.tier;track=p.index;boss=p.kind==='final';chosen=boss?(owned().includes('volt')?'volt':'volt'):p.car||Cups.cars[p.index];navigate('event');}
  async function equipMastery(id){
   if(masteryBusy)return;const M=window.TTRMasteryRewards,R=window.TTRR45RewardCatalog,item=R.byId(id);
   if(!item?.career||!M.earned(state).includes(id))return;
@@ -123,12 +123,13 @@
   }catch{masteryNote=CupUI.w('device');}finally{masteryBusy=false;if(view==='masteryRewards'&&!root.hidden)render();}
  }
  function action(a){if(r58){
+  if(a==='legend'&&state.finalWon)return navigate('legend');
   if(a==='masteryRewards'){masteryNote='';return navigate('masteryRewards');}
   if(a.startsWith('masteryEquip:'))return void equipMastery(a.split(':')[1]);
 
   if(a.startsWith('r58tab:')){tierTab=a.split(':')[1];return render();}
   if(a.startsWith('r58event:')){const [,id,kind]=a.split(':');return select58(id,kind==='retry');}
-  if(a==='continue'){const n=Cups.next(state);if(n)select58(n.id,n.retry);return;}
+  if(a==='continue'){const n=Cups.next(state);if(n)return select58(n.id,n.retry);if(state.finalWon)return navigate(window.TTRLegendRules.complete(state)?'masteryRewards':'legend');return;}
   if(a==='boss')return select58('final');
   if(a.startsWith('tier:')){const i=Number(a.split(':')[1]);if(i>=0&&i<3&&Cups.cupOpen(state,i)){tier=i;tierTab='cup';navigate('tier');}return;}
  }
@@ -145,7 +146,7 @@
   if(modern&&out.accepted)rec.r57MissionOutcome=C.missionSatisfied(rec,mission)?'passed':'failed';
   if(out.accepted){state=out.state;save();}return out;
  }
- function recordTrialResult(receipt){if(!r58||activeEvent?.kind!=='trial')return null;const e=activeEvent,out=Cups.award(state,e.careerEvent,false,e.car,receipt);if(out.accepted){state=out.state;save();}return out;}
+ function recordTrialResult(receipt){if(!r58||activeEvent?.kind!=='trial')return null;const e=activeEvent,out=Cups.award(state,e.careerEvent,false,e.car,receipt);if(out.accepted){out.newRewards=window.TTRMasteryRewards.earned(out.state).filter(id=>!window.TTRMasteryRewards.earned(state).includes(id));state=out.state;save();}return out;}
  async function paintCar(canvas,id,status,valid){
   const token=++rewardToken,asset=window.TTRAssets,isReward=canvas.classList.contains('ttr-reward-preview-r13');
   const current=()=>token===rewardToken&&valid(),idx=window.TTRCore.profiles.findIndex(p=>p.id===id);

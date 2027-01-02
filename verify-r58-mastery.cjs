@@ -2,7 +2,7 @@
 const A=require('node:assert/strict'),{test}=require('node:test'),fs=require('node:fs'),path=require('node:path');
 const M=require('./site/js/r58-mastery-rewards.js'),C=require('./site/js/r45-reward-catalog.js');
 const mk=n=>({medals:Object.fromEntries(Array.from({length:n},(_,i)=>[i+':mastery',true]))});
-test('four, eight and twelve unique masteries, trail only at twelve; Leggenda remains unavailable pending calibration',()=>{
+test('four, eight and twelve unique masteries, trail only at twelve; Leggenda requires Neon and six certified challenges',()=>{
  for(let n=0;n<=12;n++){const expected=[...M.ids.slice(0,Math.floor(n/4)),...(n===12?['mastery-traguardo']:[])];A.deepEqual(M.earned(mk(n)),expected);}
  A.equal(M.count({medals:{'0:mastery':1,'12:mastery':true,'-1:mastery':true,'1:race':true}}),0);
  A.ok(!M.earned({...mk(12),finalWon:true,r58:{legend:{fake:true}}}).includes('mastery-leggenda'));

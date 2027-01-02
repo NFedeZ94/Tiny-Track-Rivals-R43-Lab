@@ -249,7 +249,7 @@ const duplicateColourSchemes={
  volt:["#ee4843","#ff7814","#5071d7"],
  neon:['#36b5ce','#ce9436','#36ce7d'],
  roccia:['#254770','#7b3c2a','#cdcfd1'],martello:['#264e87','#d38b1f','#3f4a43'],turbovan:['#2972b3','#c32e36','#dbddd5'],titan:['#775f37','#304d6f','#b7b9b3'],
- hotflash:["#3971d1","#ff7814","#373b3f"],metrocab:["#ff7814","#f8fbfd","#4677ab"],interceptor:["#29427a", "#4a565c", "#1f5238"],retrosprint:["#c4282e","#ff7814","#d1d6da"],apex:["#192f72","#ff7814","#444958"],tempesta:["#c6242b", "#28965e", "#682aac"],behemoth:["#db3a23", "#247fd2", "#eca91f"]
+ hotflash:["#3971d1","#ff7814","#373b3f"],metrocab:["#ff7814","#f8fbfd","#4677ab"],interceptor:["#29427a", "#4a565c", "#1f5238"],retrosprint:["#c4282e","#ff7814","#d1d6da"],apex:["#192f72","#ff7814","#444958"],tempesta:["#c6242b", "#28965e", "#682aac"],behemoth:["#db3a23", "#247fd2", "#f78224"]
 };
 
 const duplicateColourOffsets={scatto:0,tuono:1,polvere:1,lampo:2};

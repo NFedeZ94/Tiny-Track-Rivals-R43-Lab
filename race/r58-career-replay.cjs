@@ -1,11 +1,14 @@
 'use strict';
 // R58 uses archived R51 simulation or the previously validated physical trial version.
 // No client time, finishing order, claimed medal or coordinates are trusted.
+const L=require('../site/js/r58-legend-rules.js');
 const Career=require('./r45-career-replay.cjs'),Trial=require('./r58-trial-replay.cjs');
 const {traceReview}=require('./r45-automation-review.cjs');
 function verify({config,seed,trace}={}){
  if(config?.missionOrder!==58||config.ruleset!=='R45-DRIVING-C6'||config.scene!==Career.R51||!Career.validRuns(trace)||!Career.validView(config.view))return {valid:false,reason:'invalid_input'};
+ const legend=L.byId(config.careerEvent);if((config.legend===true||legend)&&(!legend||config.legend!==true||legend.car!==config.car||legend.index!==config.index||legend.kind!==config.kind))return {valid:false,reason:'invalid_config'};
  if(config.kind==='trial'){
+  if(legend&&(legend.kind!=='trial'||legend.version!==config.version||legend.targetMs!==config.targetMs))return {valid:false,reason:'invalid_config'};
   const game=Trial.open(config.trackId,config.car,{w:926,h:428},config.version);if(!game)return {valid:false,reason:'invalid_config'};
   const {ticks,over}=game.run(trace),r=game.result();if(over||!r||r.laps.length!==3||!r.ghost)return {valid:false,reason:over?'trailing_input':'unfinished',ticks};
   const lapMs=r.laps.map(l=>Math.round(l.time*1000)),ms=Math.round(r.total*1000),respawns=game.race().player.shortcutRespawns||0;
@@ -15,8 +18,8 @@ function verify({config,seed,trace}={}){
  if(!Number.isInteger(seed)||seed<0||seed>0xffffffff||!Career.validGrid(config.grid)||!Career.validCareerScene(config.scene,config.trackId)||!Career.r39Ready())return {valid:false,reason:'invalid_config'};
  const base=Career.event(config.index,config.boss),rival=config.careerEvent?.startsWith('rival-');
  if(!base)return {valid:false,reason:'invalid_config'};
- const expected=rival?{...base,eventMode:'race',racers:2,laps:3,goal:0,forcedCar:config.car}:base;
- if(Object.keys(expected).some(k=>expected[k]!==config[k]))return {valid:false,reason:'invalid_config'};
+ const expected=legend?L.raceConfig(config.careerEvent,base):rival?{...base,eventMode:'race',racers:2,laps:3,goal:0,forcedCar:config.car}:base;
+ if(!expected||Object.keys(expected).some(k=>expected[k]!==config[k]))return {valid:false,reason:'invalid_config'};
  const game=Career.open({config,seed});if(!game)return {valid:false,reason:'invalid_config'};
  const {ticks,over}=game.run(trace),r=game.record(),race=game.race();
  if(over||!r||r.scene!==config.scene)return {valid:false,reason:over?'trailing_input':'unfinished',ticks};

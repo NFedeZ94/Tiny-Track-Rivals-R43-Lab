@@ -79,3 +79,6 @@ html body #raceConfig .ttr-mode-fields #difficultyArcadeChoices button{font-size
 html body #ttrRosterModal .ttr-roster-detail:not(.rc25-roster-locked) > .ttr-roster-img{background:linear-gradient(112deg,transparent 58%,#ffffff30 59%,#ffffff30 61%,transparent 62%),linear-gradient(145deg,#fcfbff,#c4c6ec)!important;border-radius:2px!important;}
 /* Keep the same slot width and label position: fill the transparent poster margin of Mini Behemoth only. */
 html body #onlineChoiceLayer .r44-car-picker .r44-online-car-thumb[data-vehicle=behemoth]{transform:scale(1.26);transform-origin:center center;}
+
+/* R58: four offline difficulty choices, two readable columns on every viewport. */
+html body #raceConfig #difficultyArcadeChoices{grid-template-columns:repeat(2,minmax(0,1fr));}

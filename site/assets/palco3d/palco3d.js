@@ -6491,12 +6491,12 @@ function ttrFixApexWheelWinding(id,positions,normals,smooth,indices){
  }
 }
 // S13.1: exact printed UV and textures from the approved GLB. No R4 projection.
-const TTRBehemothS131Paints=Object.freeze(["69c518","e8452e","2f8bdf","f9b529","f5eff0","a930e5","414856","eb3d93","d6a53d"]);
+const TTRBehemothS131Paints=Object.freeze(["69c518","e8452e","2f8bdf","f78224","f5eff0","a930e5","414856","eb3d93","d6a53d"]);
 async function ttrLoadBehemothS131(data,root){
  const uvRequest=fetch(root+"behemoth-s131-uv.bin?v=r53-s131").then(r=>{if(!r.ok)throw Error("Mini Behemoth UV "+r.status);return r.arrayBuffer()});
  const textures=new Map();
  await Promise.all(TTRBehemothS131Paints.map(key=>new Promise((resolve,reject)=>{
-  const image=new Image();image.onload=()=>{const tex=new Ol(image);tex.colorSpace=cn;tex.flipY=false;tex.needsUpdate=true;textures.set(key,tex);resolve();};image.onerror=()=>reject(Error("Mini Behemoth paint "+key));image.src=root+"behemoth-s131/"+key+".png?v=r53-s131";
+  const image=new Image();image.onload=()=>{const tex=new Ol(image);tex.colorSpace=cn;tex.flipY=false;tex.needsUpdate=true;textures.set(key,tex);resolve();};image.onerror=()=>reject(Error("Mini Behemoth paint "+key));image.src=root+"behemoth-s131/"+(key==="f78224"?"f9b529":key)+".png?v=r58-palette";
  })));
  return Hx(data,"behemoth",await uvRequest,textures);
 }
@@ -6546,7 +6546,7 @@ has(t))return a.get(t);let{crudi:s}=n.userData,o=s.slice();if(!r(o,e,t,i))return
   h.setAttribute("ttrGold",new lt(gold,1));
  }
  for(let d=0;d<
-o.length/4;d++)s[d*4+3]>200&&Lm(l,d,o,zm[255-s[d*4+3]],c);for(let d of["position","normal","liscia"])h.setAttribute(d,n.attributes[d]);if(n.userData.flame){h.setAttribute("ttrS131UV",n.attributes.ttrS131UV);h.userData.flameTextures=n.userData.flameTextures;h.userData.flame=String(t).replace(/^#/,"").toLowerCase();}h.setAttribute(
+o.length/4;d++)s[d*4+3]>200&&Lm(l,d,o,zm[255-s[d*4+3]],c);for(let d of["position","normal","liscia"])h.setAttribute(d,n.attributes[d]);if(n.userData.flame){h.setAttribute("ttrS131UV",n.attributes.ttrS131UV);h.userData.flameTextures=n.userData.flameTextures;h.userData.flame=String(t).replace(/^#/,"").toLowerCase();if(/^(f9b529|eca91f)$/.test(h.userData.flame))h.userData.flame="f78224";}h.setAttribute(
 "color",new lt(l,3)),h.setIndex(n.index);for(let d of n.groups)h.addGroup(d.start,d.count,d.materialIndex);return h.boundingBox=n.boundingBox,h.boundingSphere=
 n.boundingSphere,a.set(t,h),h}function oo(n,e,t=""){if(!Ql.has(n)){let i=fetch(`${e}${n}.bin${t&&"?v="+t+"-r25-catalogue"+(n==="turbovan"?"-s15-lamiera":n==="roccia"?"-s15-ruote":n==="titan"?"-s16-seam":n==="tuono"?"-s17-scoop":n==="polvere"?"-s17-azzurro":n==="retrosprint"?"-s161-centre":/^(lampo|metrocab|tempesta|neon|campanella)$/.test(n)?"-s18-front":n==="behemoth"?"-r53-s131":n==="cava"?"-r53-s12":n==="apex"?"-r49-s9":n==="martello"?"-r47-s8":/^(?:apex|campanella|interceptor|martello|metrocab|neon|polvere|tempesta|titan)$/.test(n)?"-r42-models":"")}`).then(r=>{if(!r.ok)throw Error(`auto ${n}: ${r.
 status}`);return r.arrayBuffer()}).then(data=>n==="behemoth"?ttrLoadBehemothS131(data,e):Hx(data,n));i.catch(()=>Ql.delete(n)),Ql.set(n,i)}return Ql.get(n)}var Xx=()=>it(64,64,n=>{let e=n.createRadialGradient(

@@ -47,7 +47,7 @@ function perfCareerInfo(session){
  const local=session.mode==='career'||!!session.careerV2||(session.proof&&(session.proof.ticket?.kind!=='trial'||session.proof.ticket?.event?.missionOrder===58)&&!!session.proof.ticket?.event),remote=session.diagnosticCareer;
  if(!local&&!remote)return null;
  const event=session.careerV2||session.proof?.ticket?.event||remote||{};
- const stage=event.missionOrder===58?(event.retryLeg?'cup-retry':window.TTRCareerCups?.parse(event.careerEvent)?.kind):event.missionOrder===56&&['race','challenge','mastery','final'].includes(event.mission)?event.mission:null;
+ const stage=event.missionOrder===58?(event.legend===true?'legend':event.retryLeg?'cup-retry':window.TTRCareerCups?.parse(event.careerEvent)?.kind):event.missionOrder===56&&['race','challenge','mastery','final'].includes(event.mission)?event.mission:null;
  const outcome=stage?(!session.finished?'incomplete':['passed','failed'].includes(session.careerRecord?.r57MissionOutcome)?session.careerRecord.r57MissionOutcome:session.r58TrialAward?.accepted?(session.r58TrialAward.success?'passed':'failed'):'unknown'):null;
  return {discipline:session.mode==='trial'?'trial':session.mode==='elimination'||session.r40Elimination||event.eventMode==='elimination'?'elimination':'race',eventIndex:Number.isInteger(event.index)?event.index:null,boss:!!(session.careerBoss||event.boss),certified:!!(session.proof||remote),...(stage?{mission:{stage,outcome}}:{})};
 }
@@ -1474,7 +1474,7 @@ if(window.TTR_PAGELESS)window.TTRCareerReplay=Object.freeze({
  race:()=>race,runs:()=>race.proof.runs
 });
 let pendingTrialProof=null;
-const r58TrialScene=v=>v==='r45-trial-r11-local-v1'?TTR_TRIAL_R11_SCENE:v==='r45-trial-r33-market-v1'?TTR_R33_MARKET_SCENE:v==='r45-trial-r44-polish-v1'?TTR_R43_TRACK_SCENE:v==='r45-trial-r46-laboratorio-v1'?TTR_R46_SCENE:null;
+const r58TrialScene=v=>v==='r45-trial-r51-bagno-v1'?TTR_R51_SCENE:v==='r45-trial-r45-terrazza-v1'?TTR_R45_SCENE:v==='r45-trial-r11-local-v1'?TTR_TRIAL_R11_SCENE:v==='r45-trial-r33-market-v1'?TTR_R33_MARKET_SCENE:v==='r45-trial-r44-polish-v1'?TTR_R43_TRACK_SCENE:v==='r45-trial-r46-laboratorio-v1'?TTR_R46_SCENE:null;
 window.TTRR58StartTrial=ticket=>{
  if(race&&!race.finished||onlineSession||r24Training||r28Cup||r36Ghost||r39Pending||pendingTrialProof||ticket?.event?.missionOrder!==58||!r58TrialScene(ticket.version)||!window.TTRRegole3D?.supportato(ticket.track))return false;
  const pi=profiles.findIndex(p=>p.id===ticket.car);if(pi<0)return false;selectedCar=pi;selectedTrackId=ticket.track;trialScene3D=true;trialSceneFixed=true;pendingTrialProof=ticket;
@@ -1749,7 +1749,7 @@ function inputFor(c){
  if(c.aiArcadeRecovery?.stage==='brake'&&allowed)return {...ctl,gas:false,brake:false,pedal:true,reverseActive:false,reverseDenied:false};
  // In a race seen in 3D the CPU at Hard has a driver of its own; where that has nothing to say the usual one goes on.
  const mine=race.regole3d&&!race.garagePilot&&!race.gardenPilot&&!race.extraPilot?window.TTRPilota3D.guida(c,race,ctl):null;if(mine)return mine;
- const factor=race.aiFactor||1,skill=factor>=1.1?1.08:factor>=.95?.94:((race.mode==='race'||race.mode==='elimination')&&!race.tutorial&&factor>=.9?.89:.81);
+ const factor=race.aiFactor||1,intermediate=factor===1.075&&['race','elimination'].includes(race.mode)&&!race.careerV2&&!race.careerParityV1&&!race.certifiedCareer&&!race.tutorial,skill=intermediate?1.01:factor>=1.1?1.08:factor>=.95?.94:((race.mode==='race'||race.mode==='elimination')&&!race.tutorial&&factor>=.9?.89:.81);
  if(circuitId==='desk-drift'){
   const technical=race.regole3d?window.TTRRegole3D.di(race,'pilota')(c,race,factor):window.TTRR45Desk.plan(c,D,factor);
   if(technical)return technical;
@@ -1759,7 +1759,7 @@ function inputFor(c){
  const cap=protectedPath?Infinity:K.r45CurveCap(trackPoint,tangent,c.routeStableP??c.p,Math.max(0,c.speed),c.profile,skill,TRACK_LENGTH,surface);
  const traffic=(!protectedPath&&['colazione-turbo','bagno-sprint','playroom-panic'].includes(race.trackId))?cpuTrafficPace(c,ctl,race.cars,o=>Base.contactHeight(o,collisionSurface(o))):ctl;
  // Respect circuit-specific limits as well as the curvature envelope, without turning a normal brake into reverse.
- const desired=Math.min(cap,traffic.targetSpeed??Infinity);const curveBrake=Number.isFinite(desired)&&c.speed>desired+(c.rc39CurveBrake?3:(factor>=1.1?16:factor>=.95?11:7));c.rc39CurveBrake=curveBrake;const pedal=!(c.jump>0)&&(traffic.brake===true||curveBrake);
+ const desired=Math.min(cap,traffic.targetSpeed??Infinity);const curveBrake=Number.isFinite(desired)&&c.speed>desired+(c.rc39CurveBrake?3:(intermediate?13.5:factor>=1.1?16:factor>=.95?11:7));c.rc39CurveBrake=curveBrake;const pedal=!(c.jump>0)&&(traffic.brake===true||curveBrake);
  return {...traffic,brake:false,pedal,gas:!pedal&&!!traffic.gas,reverseActive:false,reverseDenied:false};
  }
 
@@ -2460,7 +2460,7 @@ function TTRAdvanceTrackSelect(){const c=TTRCircuitCatalog.find(t=>t.id===select
 const TTRModeDefaults=Object.freeze({race:Object.freeze({racers:'4',difficulty:'1',elimGoal:'5'}),
  elimination:Object.freeze({racers:'4',difficulty:'1',elimGoal:'5'})});
 let TTRModeConfigs={race:{...TTRModeDefaults.race},elimination:{...TTRModeDefaults.elimination}},activeConfigMode=null;
-try{const saved=JSON.parse(localStorage.getItem('ttr_mode_config_v67')||'null');if(saved&&typeof saved==='object')for(const m of ['race','elimination'])if(saved[m])for(const k of Object.keys(TTRModeDefaults[m])){const old=String(saved[m][k]),val=k==='difficulty'&&old==='0.8'?'0.9':old;if(({racers:['4','6','8'],difficulty:['0.9','1','1.13'],elimGoal:['3','5','7']})[k].includes(val))TTRModeConfigs[m][k]=val;}}catch(_){}
+try{const saved=JSON.parse(localStorage.getItem('ttr_mode_config_v67')||'null');if(saved&&typeof saved==='object')for(const m of ['race','elimination'])if(saved[m])for(const k of Object.keys(TTRModeDefaults[m])){const old=String(saved[m][k]),val=k==='difficulty'&&old==='0.8'?'0.9':old;if(({racers:['4','6','8'],difficulty:['0.9','1','1.075','1.13'],elimGoal:['3','5','7']})[k].includes(val))TTRModeConfigs[m][k]=val;}}catch(_){}
 function TTRCareerDifficulty(){const state=window.TTRCareer?.getState?.()||{};return window.TTRRaceFlow.careerDifficulty(state,window.TTRCareerCore?.medalCount);}
 function TTRSyncRaceChoices(){for(const id of ['racers','difficulty','elimGoal']){const sel=$(id);if(!sel)continue;let group=$(id+'ArcadeChoices');if(!group){group=document.createElement('div');group.id=id+'ArcadeChoices';group.className='ttr-mode-choice-group';group.setAttribute('role','group');sel.after(group);sel.hidden=true;sel.tabIndex=-1;}group.setAttribute('aria-label',sel.parentElement.querySelector('span')?.textContent||id);group.replaceChildren(...Array.from(sel.options,opt=>{const b=document.createElement('button');b.type='button';b.textContent=opt.textContent.toLocaleUpperCase(I18N.getLang());b.dataset.value=opt.value;b.setAttribute('aria-pressed',String(opt.value===sel.value));b.onclick=()=>{sel.value=opt.value;sel.dispatchEvent(new Event('change',{bubbles:true}));for(const choice of group.children)choice.setAttribute('aria-pressed',String(choice.dataset.value===sel.value));SND.sfx('select');};return b;}));}}
 function TTRCloseRaceConfig(returnToTracks=false){const mode=activeConfigMode;const panel=$('raceConfig');if(panel)panel.hidden=true;activeConfigMode=null;if(returnToTracks&&mode)TTROpenTrackSelect(mode);}

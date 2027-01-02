@@ -1,11 +1,11 @@
 {
-  "build": "cb2972d7914f1c3e0c59",
-  "bytes": 176269264,
+  "build": "518d0a0a64c4cb296800",
+  "bytes": 176263665,
   "files": [
     {
       "path": "RELEASE_NOTES.txt",
-      "size": 558,
-      "sha256": "de927462a75d4f2eed7d187b58a77c1c6968ec9a3cd30ed5fa410d6ffe819b20"
+      "size": 613,
+      "sha256": "8e1007214b3437d72bd7a93708bfc8df2a95b3ecd30a1c9ef3efb4d9f7f314a9"
     },
     {
       "path": "apple-touch-icon.png",
@@ -339,8 +339,8 @@
     },
     {
       "path": "assets/images/behemoth_color3.png",
-      "size": 25395,
-      "sha256": "fdaec60b6cc07fff1f768e42224c06df4975d0014601086d6815fc8cc845c90d"
+      "size": 25157,
+      "sha256": "6a540515b788c4faee48bafbd8647bc47b48bc6937019197028dd2fd939df3d7"
     },
     {
       "path": "assets/images/behemoth_showroom.png",
@@ -1254,8 +1254,8 @@
     },
     {
       "path": "assets/palco3d/auto/behemoth-s131/f9b529.png",
-      "size": 51795,
-      "sha256": "d87501945cf11b7ff63fa57e996b90febad38770d2f340dbc088fa4c12f5678e"
+      "size": 51620,
+      "sha256": "c190fdca7ceadd22d6de66e7265dc5ee78cd1dea70ce440ecbf93f94376df79f"
     },
     {
       "path": "assets/palco3d/auto/behemoth.bin",
@@ -1379,8 +1379,8 @@
     },
     {
       "path": "assets/palco3d/palco3d.js",
-      "size": 994319,
-      "sha256": "f1e73a0b593460bd9eefe5a1d3511b64c80230bbb85a4845f00ba22eb7e25423"
+      "size": 994420,
+      "sha256": "ec79d472a5e4674c67586ddbf4e9c261fefefcc7469d3c50c94b8bc8cbec62e8"
     },
     {
       "path": "assets/palco3d/playroom.js",
@@ -3149,8 +3149,8 @@
     },
     {
       "path": "assets/vehicles-r15/apex-result-paints.webp",
-      "size": 76958,
-      "sha256": "ea620aac57f662cf8088fff0f107d091ab58ad69c4e1b76e359885e9a7cee20d"
+      "size": 72302,
+      "sha256": "d580a006c192c5194c75807cdb2ec13c4855d021261731ee6dc4f8e236719ea1"
     },
     {
       "path": "assets/vehicles-r15/apex_70.webp",
@@ -3184,8 +3184,8 @@
     },
     {
       "path": "assets/vehicles-r15/apex_color6_70.webp",
-      "size": 174974,
-      "sha256": "22523657086a266efd4a0f5e5f874f7ad65a4c749a7f08b16cb63dc584a7edaa"
+      "size": 172892,
+      "sha256": "8f78aedde519cdc26bd4c4764691de0c744c18007b1c68b257339fb9319067b5"
     },
     {
       "path": "assets/vehicles-r15/apex_color7_70.webp",
@@ -3199,8 +3199,8 @@
     },
     {
       "path": "assets/vehicles-r15/behemoth-result-paints.webp",
-      "size": 99060,
-      "sha256": "db759141655eca24f4b06da73182579bf84e52e7797e765f7c5df470b0e63f9b"
+      "size": 93604,
+      "sha256": "368fec4e8708940002f145f6b3fe4d4feae8d1ab9899f8c5723b812cc661edbc"
     },
     {
       "path": "assets/vehicles-r15/behemoth_70.webp",
@@ -3219,8 +3219,8 @@
     },
     {
       "path": "assets/vehicles-r15/behemoth_color3_70.webp",
-      "size": 280580,
-      "sha256": "f75530806b23c7b3d11456979d05633743de34db5d3e419b44079a767188f640"
+      "size": 276176,
+      "sha256": "fc43d4f44868160ea1af296632137de25b64f3017ddfd1b811dfbc91b9430609"
     },
     {
       "path": "assets/vehicles-r15/behemoth_color4_70.webp",
@@ -4279,8 +4279,8 @@
     },
     {
       "path": "css/30-career-edition.css",
-      "size": 10401,
-      "sha256": "03c8ef2ae56a835a722ce15e7ea5a245bb98165ac5d56c518aebc08b8ce3cf40"
+      "size": 11657,
+      "sha256": "5f621431e8aa937e1ddec58728cad025d3be4b5e77f704a7bcd581fa9e49edc0"
     },
     {
       "path": "css/32-r24.css",
@@ -4359,8 +4359,8 @@
     },
     {
       "path": "css/rc3-polish.css",
-      "size": 6670,
-      "sha256": "5215a87dc0d9d3a70351ad0cbbdccdeefcc89d3e0b1e548b541c2b9215b07cd5"
+      "size": 6850,
+      "sha256": "14dd08d831ce37e2973d84f46d5ca4681ec15c13f177ab4e68e083b500f3e90b"
     },
     {
       "path": "favicon-64.png",
@@ -4379,8 +4379,8 @@
     },
     {
       "path": "index.html",
-      "size": 46326,
-      "sha256": "35cab4a2ffa2424c0275963dfa523abbf5e129b691c67528b4df006f9f1e8cc7"
+      "size": 46581,
+      "sha256": "eabd38a3b7fca0505931430ccc164e2073ae791519bf01a3207a1d7f96a3458a"
     },
     {
       "path": "js/01-core.js",
@@ -4389,8 +4389,8 @@
     },
     {
       "path": "js/02-i18n.js",
-      "size": 137150,
-      "sha256": "e268b4b599125cfa9250b72d87db2a5b4eb5d779ac6e4ea819564d955e306613"
+      "size": 137380,
+      "sha256": "2e8e909e0abdf8cd690ee6a9a59900996c8c67b876f16ff823e320615157ec23"
     },
     {
       "path": "js/03-vehicle-art.js",
@@ -4399,8 +4399,8 @@
     },
     {
       "path": "js/04-assets.js",
-      "size": 29832,
-      "sha256": "9c4d67b11cc51731dff5d04fb8a45d58116f62d8ed195e6dac3ed63c7cbbfa8d"
+      "size": 29839,
+      "sha256": "35ce96f51c09ce19621407d0364b24638037dbaef1f275385be7e94618ff4614"
     },
     {
       "path": "js/05-audio.js",
@@ -4414,8 +4414,8 @@
     },
     {
       "path": "js/06-game-legacy.js",
-      "size": 466378,
-      "sha256": "fc8c3d03bcb242afcaaa3e684f2ad4580b3a255a7e6e0a665cffbe55797b9cd4"
+      "size": 466689,
+      "sha256": "863ad74f17535cb7d0dd0b2fdc7df5427eff1cc1efe91d2e016a4279e95c8216"
     },
     {
       "path": "js/06a-game-draw-utils.js",
@@ -4424,8 +4424,8 @@
     },
     {
       "path": "js/06b-game-results-visuals.js",
-      "size": 30077,
-      "sha256": "2f1af28612679defcfd8916908b59a9434d9e825d44271402ee53b9d659e62fd"
+      "size": 30367,
+      "sha256": "bf6dcd824490e1c8eef05922b1dd266f48f65505c035c78b6c2bb0fcf79cbbe8"
     },
     {
       "path": "js/06c-game-effects-visuals.js",
@@ -4470,7 +4470,7 @@
     {
       "path": "js/07a-race-grid-logic.js",
       "size": 23269,
-      "sha256": "58233d3e3e1cd3644a299ccfaf76d53c55b3a088266bd4a5db58663bf06727d5"
+      "sha256": "c2fcc76b6c8c1cec8a84aafa57d9afc6075f85d97223690cc646611c9e44597a"
     },
     {
       "path": "js/07b-race-powerups-logic.js",
@@ -4479,8 +4479,8 @@
     },
     {
       "path": "js/07c-race-driver-logic.js",
-      "size": 21377,
-      "sha256": "1c5119808c6449017630e9bb78e1f085d192ab73dcdbe08f7ae767dffa4b9538"
+      "size": 21735,
+      "sha256": "46e9d4271780d20394ecc45b9df7ea15143752409f5c9ae5066dec186d5bbd61"
     },
     {
       "path": "js/07d-race-safety-logic.js",
@@ -4509,13 +4509,13 @@
     },
     {
       "path": "js/09-career-ui.js",
-      "size": 26844,
-      "sha256": "54b6cde2f52dd90e76b893729a8598731bcc60c7a2ea11f409295288267d81df"
+      "size": 27232,
+      "sha256": "d91a62f942d665a1e6a619ce62ee272958744ebd546898caf1770093026f3f6b"
     },
     {
       "path": "js/09a-race-cpu-logic.js",
-      "size": 10496,
-      "sha256": "c359d7a798bd034e0c3abaac564fd9b11a607d510b80326a9650fa77049efff1"
+      "size": 10940,
+      "sha256": "02a40796d497d47c5101576ecec51d25ee549566a61bfcb96513b1e55b982196"
     },
     {
       "path": "js/09b-race-oil-logic.js",
@@ -4664,8 +4664,8 @@
     },
     {
       "path": "js/18-diagnostics-upload.js",
-      "size": 14853,
-      "sha256": "357a95acf8ed8568d1747812e0abfa948190d0b36766834167fa3bd645ff1135"
+      "size": 14862,
+      "sha256": "45c63dd9fa4acb7213fbbc320346f1c22221b51eb0bc377310cad3b7004b0afb"
     },
     {
       "path": "js/19-environment-events.js",
@@ -4689,8 +4689,8 @@
     },
     {
       "path": "js/23-vehicle-art-70.js",
-      "size": 15788,
-      "sha256": "c9f4d4f73ff36eab77ee3beb2501a2b74db7d34579e1c5e5c269225e969a1f10"
+      "size": 15795,
+      "sha256": "a443c4c28f1c8558d2ecffb6cd4c6657f8bfc4cd752a0b7fb944fa6fe52e8788"
     },
     {
       "path": "js/24-showroom-r15i.js",
@@ -4859,8 +4859,8 @@
     },
     {
       "path": "js/46-r33-career.js",
-      "size": 5052,
-      "sha256": "261d3d7c17bd11b2010d93a891e86b7554beacef5ff6baf1fff2c436c27ec874"
+      "size": 5357,
+      "sha256": "cb2357d56de807a9337f60d8ad35f7c692298af56e43f4fa95b81b4ead227c89"
     },
     {
       "path": "js/47-r33-ui.js",
@@ -5014,8 +5014,8 @@
     },
     {
       "path": "js/70e-pilota-3d.js",
-      "size": 28637,
-      "sha256": "2ea8b2cd2f1283b4085c6dd2b8e7e036a66a0dcd5d9f4e62849011237e5433fd"
+      "size": 28941,
+      "sha256": "7e58c38587db820e1e55b8762f3b4d0e583e40bdda6fc5d96b9b47b738800589"
     },
     {
       "path": "js/70f-bagno-3d.js",
@@ -5169,18 +5169,23 @@
     },
     {
       "path": "js/r58-career-cups.js",
-      "size": 11477,
-      "sha256": "2152da609e86d0ad3e29bb7466b02d06ce5a5a5fd3c4b09ea610f8c020a5fd3d"
+      "size": 12181,
+      "sha256": "25329e1d43303ed362fbac7ab27651137352ddb8076d6e01015bacee3099a9b2"
     },
     {
       "path": "js/r58-career-ui.js",
-      "size": 14509,
-      "sha256": "c34f4530b6c2d161270a9fb5241d68dc37e21355a44551cf12220be38c2710a3"
+      "size": 18107,
+      "sha256": "b48c6bf3b9161a10485f1620c2ef6f4f4ba454326ee4d42138d0c882a5519ef9"
+    },
+    {
+      "path": "js/r58-legend-rules.js",
+      "size": 2395,
+      "sha256": "e2f2e87b704e5a5cb16c2a43f8e9d4977afb1ed7b4d8827143121482cd140e6a"
     },
     {
       "path": "js/r58-mastery-rewards.js",
-      "size": 1710,
-      "sha256": "330cc53342e5f8be1477133eda3852affffa3ba62854924acb521abc18532588"
+      "size": 1925,
+      "sha256": "abfbb2d5ea09d964ed8334784f98508c1165ed7cfaaaf99bb895f14838abc94b"
     },
     {
       "path": "js/rc25-ui-polish.js",

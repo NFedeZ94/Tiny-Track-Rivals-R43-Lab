@@ -1,7 +1,7 @@
 /* R58 Career Cups: versioned progression only. Never changes the historic replay rules. */
 (function(root){
 'use strict';
-const old=root.TTRCareerCore;if(!old||root.TTRCareerCups)return;
+const old=root.TTRCareerCore,L=root.TTRLegendRules;if(!old||!L||root.TTRCareerCups)return;
 const KINDS=['race','challenge','mastery'],START=['scatto','tuono','polvere','turbovan'];
 const PTS=[25,18,15,12,10,8,6,4],SCENE=old.R51_CAREER_SCENE;
 const CUPS=['Rookie','Pro','Master'].map((name,tier)=>({id:'cup-'+tier,name,tier,racers:4+2*tier,tracks:Array.from({length:4},(_,j)=>tier*4+j)}));
@@ -41,7 +41,7 @@ function state58(raw,active=true){
    const bestRank=legs.length===4?score(legs,c.racers).order.indexOf(0)+1:null;
    return {legs,passed:bestRank!==null&&bestRank<=2,champion:bestRank===1,bestRank,attempt:Number.isSafeInteger(x.attempt)&&x.attempt>=1?x.attempt:1};
   }),bonus:Object.fromEntries(SPECIAL.flat().filter(id=>had&&r.bonus?.[id]===true).map(id=>[id,true])),
-  visited:[]};
+  legend:L.normalize(had?r.legend:null),visited:[]};
  r58.visited=[...new Set(r58.cups.flatMap(c=>c.legs.map(l=>l.track)))];
  s.r58=r58;
  return s;
@@ -64,6 +64,7 @@ const finalOpen=s=>!s.finalWon&&CUPS.every(c=>certified(s,c.tier));
 const missing=(s,i)=>KINDS.filter(k=>!s.medals[i+':'+k]);
 const complete=s=>s.finalWon&&ALL.every(id=>owned(s).includes(id))&&count(s)===36&&CUPS.every(c=>s.r58.cups[c.tier].champion&&SPECIAL[c.tier].every(k=>proof(s,k)));
 function parse(id){
+ const legend=L.byId(id);if(legend)return legend;
  if(id==='final')return {id,kind:'final',index:11,tier:2};
  let m=/^cup-([0-2])-([0-3])$/.exec(id);
  if(m)return {id,kind:'cup',tier:+m[1],leg:+m[2],index:+m[1]*4+ +m[2]};
@@ -76,6 +77,7 @@ function parse(id){
 function available(s,id,retry=false){
  const e=parse(id);if(!e)return false;
  if(e.kind==='final')return !retry&&finalOpen(s);
+ if(e.legend)return s.finalWon===true&&!retry&&!s.r58.legend[id];
  if(!cupOpen(s,e.tier))return false;
  if(e.kind==='cup'){
   const c=s.r58.cups[e.tier];
@@ -95,17 +97,18 @@ function next(s){
 }
 function event(raw,id,retry=false,car=null){
  const s=state58(raw),p=parse(id);if(!p||!available(s,id,retry))return null;
- const index=p.index,boss=p.kind==='final',fixed=car||cars[index];
- if(p.kind==='trial'&&fixed!==cars[index])return null;
- if(p.kind==='trial')return {...p,trackId:old.trackIds[index],car:cars[index],missionOrder:58,careerEvent:id,retryLeg:false,scene:SCENE};
+ const index=p.index,boss=p.kind==='final',fixed=car||p.car||cars[index];
+ if(p.kind==='trial'&&fixed!==(p.car||cars[index]))return null;
+ if(p.kind==='trial')return {...p,trackId:old.trackIds[index],car:p.car||cars[index],missionOrder:58,careerEvent:id,retryLeg:false,scene:SCENE};
  if(boss){if(!owned(s).includes(fixed)&&fixed!=='volt'||fixed==='neon')return null;}
- else if(fixed!==cars[index])return null;
+ else if(fixed!==(p.car||cars[index]))return null;
  const base=old.event(fullMedals(),index,boss);
- return {...base,...(p.kind==='rival'?{eventMode:'race',racers:2,laps:3,goal:0,forcedCar:fixed}:{}),
+ return {...(p.legend?L.raceConfig(id,base):base),...(p.kind==='rival'?{eventMode:'race',racers:2,laps:3,goal:0,forcedCar:fixed}:{}),
   missionOrder:58,careerEvent:id,retryLeg:retry===true,car:fixed,fixedSelection:boss?null:fixed,scene:SCENE};
 }
 function recordOK(e,r,order){
  if(!r||r.mode!=='career'||r.finished!==true||r.careerVersion!==2||r.scene!==SCENE||r.trackIndex!==e.index||r.trackId!==e.trackId||r.carId!==e.car||r.boss!==e.boss||r.eventMode!==e.eventMode||r.racerCount!==e.racers||r.laps!==e.laps||!validOrder(order,e.racers)||r.place!==order.indexOf(0)+1||!Number.isSafeInteger(r.respawns)||r.respawns<0)return false;
+ if(e.legend)return e.eventMode==='race'?r.laps===3&&(!L.byId(e.careerEvent)?.monomarca||r.opponentId===e.car):Array.isArray(r.scores)&&r.scores.length===e.racers&&r.scores.every(x=>Number.isSafeInteger(x)&&x>=0)&&Array.isArray(r.roundRows)&&r.roundRows.length>0;
  if(e.careerEvent.startsWith('rival-'))return r.laps===3&&r.opponentId===e.car;
  return old.applyResult(fullMedals(),r,true).accepted===true;
 }
@@ -124,11 +127,12 @@ function award(raw,id,retry,car,receipt){
   const ms=receipt?.ms,lapMs=receipt?.lapMs;
   if(!receipt||receipt.track!==e.trackId||receipt.car!==e.car||receipt.version!==e.version||!Number.isSafeInteger(ms)||ms<1||!Array.isArray(lapMs)||lapMs.length!==3||!lapMs.every(x=>Number.isSafeInteger(x)&&x>0)||Math.abs(lapMs.reduce((a,b)=>a+b,0)-ms)>2||!Number.isSafeInteger(receipt.respawns)||receipt.respawns<0)return bad;
   s.finishes++;success=ms<=p.targetMs&&receipt.respawns===0;
-  if(success)s.r58.bonus[id]=true;
+  if(success)(p.legend?s.r58.legend:s.r58.bonus)[id]=true;
  }else{
   if(!recordOK(e,r,order))return bad;
   s.finishes++;if(r.place<=3)s.podiums++;if(r.place===1)s.wins++;
   if(p.kind==='final'){success=r.place===1;if(success)s.finalWon=true;}
+  else if(p.legend){success=L.satisfied(id,r);if(success)s.r58.legend[id]=true;}
   else if(p.kind==='rival'){success=r.place===1;if(success)s.r58.bonus[id]=true;}
   else {
    const i=p.index;
@@ -156,6 +160,6 @@ function applyResult(raw,r,on=root.TTR_R39_ROSTER===true){
  const r58=copy(raw.r58);r58.preserved=[...new Set([...r58.preserved,...old.earned(out.state,on).filter(id=>!before.includes(id))])];
  const s=state58({...out.state,r58},on),newUnlocks=earned(s,on).filter(id=>!earned(raw,on).includes(id));s.lastEarned=newUnlocks;s.pendingUnlocks=[...new Set([...normalize(raw,on).pendingUnlocks,...newUnlocks])];return {...out,state:s,newUnlocks};
 }
-root.TTRCareerCore=Object.freeze({...old,normalize,activate,earned,applyResult});
+root.TTRCareerCore=Object.freeze({...old,normalize,activate,earned,applyResult,parityAI:e=>e?.legend===true&&L.byId(e.careerEvent)?.kind==='legend'?1.13:old.parityAI(e)});
 root.TTRCareerCups=Object.freeze({version:58,SCENE,CUPS,SPECIAL,RULES,ALL,START,PTS,cars,state58,score,validOrder,owned,eligible,certified,cupOpen,finalOpen,complete,missing,parse,available,next,event,award,satisfied});
 })(globalThis);

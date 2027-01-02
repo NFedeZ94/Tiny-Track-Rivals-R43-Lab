@@ -28,7 +28,7 @@ remain separate release gates.
 ## Mastery prize candidate
 The R7 steering wheel badges and Traguardo 12-frame trail are native assets, not generated at runtime.
 Specialista at 4, Maestro at 8, Campione and Traguardo at 12 distinct mastery medals.
-Leggenda art is included but intentionally not awardable before the six advanced challenges are calibrated.
+Leggenda is awardable only after Neon and six certified optional advanced challenges.
 The Career > Premi panel and offline choices work with local progress; online requires certified server
 progress and authenticated selection. No career prize enters seasonal crates or changes car performance.
 The server derives monotonic grants only from certified_career, never from a cloud backup.
@@ -40,6 +40,21 @@ Imported the validated S17 + S18 delta from the exact R57 base; S15 and S16.1 ar
 S18 package adds corrected geometry, paints, result previews and a single navy outline.
 Preserved the 20 active vehicles, physical parameters, current career, protocol and prior replay archives;
 merged only the image-loader changes into the mastery-capable loader and only colors into the embedded grid.
-Two requested color touch-ups (Behemoth orange and Apex turquoise/yellow) are still awaiting the next Chat package.
+Final paint corrections: Behemoth orange #F78224; Apex turquoise-blue #249BD2 and yellow #FFDB17. Geometry, alpha mask, UVs and other paint cells unchanged.
 The scene renderer is detached after 12 idle seconds after main menu; starting loading cancels the timer.
 Browser cache and decoded vehicle stock remain available. No production changes.
+
+## Leggenda and offline CPU calibration
+After Neon, six optional events unlock the unique Leggenda badge. Colazione clean win,
+Bagno clean trial <=95s, Garage top two with two clean elimination rounds and no
+respawns/failed shortcuts, Market monomarca duel win, Terrazza clean trial <=94s,
+and Laboratorio clean podium without turbo. All six have actual deterministic engine
+proofs; server validates canonical configuration and replays, not client claims.
+The ordinary 36 medals, cups, specializations, final and old saves are unaffected.
+Offline quick race and elimination: Facile 0.90, Media 1.00, Difficile 1.075,
+Leggenda 1.13 (the previous Difficile), without altering vehicle physics/online.
+Certified ordinary career AI factors stay unchanged. Four tracks, 36 sampled CPU finishes;
+mean Media/Difficile/Leggenda times 98.17/94.89/90.86s; not a human benchmark.
+23 automated progression, proof, reward, diagnostics and gateway tests passed;
+54 native WebGL palette draws, 48 CPU UI and 24 Legend UI viewport/language checks,
+two actual Legend 3D launches. Physical iPhone/Android tests and Altare rollout remain separate.

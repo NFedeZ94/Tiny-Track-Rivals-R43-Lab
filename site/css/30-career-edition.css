@@ -31,3 +31,15 @@
 .r58-mastery-card small{font-size:clamp(8px,2.4vh,12px);line-height:1.13;color:#e3daf3}
 .r58-mastery-card button{width:100%;font-size:clamp(8px,2.3vh,12px);padding:4px 2px;white-space:normal}
 .r58-mastery-foot{justify-content:space-between}.r58-mastery-foot>span{font-size:clamp(10px,2.8vh,15px);font-weight:800;color:#efe6ff}.r58-mastery-foot>button{flex:0 1 32%}
+/* Leggenda: optional post-Neon six-event board, same game-native controls. */
+.r58-final-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;flex-shrink:0}
+.r58-final-grid .c19-boss{min-width:0;padding:5px 8px!important;gap:6px}
+.r58-final-grid .c19-boss small{font-size:clamp(8px,2.1vh,12px);line-height:1.13}
+.r58-legend-boss{background:linear-gradient(100deg,#382466,#473278)!important;border-color:#ffdb78!important}
+.r58-legend-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(4px,.9vw,8px);flex:1;min-height:0}
+.r58-legend-grid .r58-legend-card{display:flex;flex-direction:row;align-items:center;text-align:left;justify-content:flex-start;gap:6px;border-color:#a386d3!important}
+.r58-legend-card canvas{width:37%;min-width:0;max-height:90%;flex-shrink:0}
+.r58-legend-card>div{display:flex;flex-direction:column;min-width:0;gap:3px}
+.r58-legend-card b{font-size:clamp(10px,2.8vh,16px);color:#ffdc79;line-height:1.05}
+.r58-legend-card small{font-size:clamp(8px,2vh,12px);line-height:1.1;white-space:normal}
+.r58-legend-foot{justify-content:space-between}.r58-legend-foot>span{font-size:clamp(10px,2.8vh,15px);font-weight:800}.r58-legend-foot>button{flex:0 1 32%}

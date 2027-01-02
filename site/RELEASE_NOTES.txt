@@ -2,4 +2,4 @@ R58 CANDIDATO QA: coppe Rookie/Pro/Master, specializzazioni e maestrie, progress
 
 R58 MAESTRIA QA: quattro stemmi R7, scia Traguardo, premi a 4/8/12 maestrie. Leggenda in preparazione. Nessuna modifica ai drop o alla fisica.
 
-S18: modelli e livree cumulativi S15–S18 verificati; rilascio scena dopo 12 secondi di menu. Due ritocchi cromatici richiesti in Chat ancora da consolidare. Leggenda: sfide avanzate da definire.
+S18: modelli e livree cumulativi S15–S18 verificati; rilascio scena dopo 12 secondi di menu. Ritocchi cromatici completati: arancio Mini Behemoth e azzurro/giallo Apex. Leggenda: sei sfide opzionali dopo Neon, nuova difficoltà Difficile intermedia.
