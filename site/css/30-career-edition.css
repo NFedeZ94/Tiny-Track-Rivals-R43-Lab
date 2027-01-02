@@ -5,3 +5,18 @@
 .c19-objectives{overflow-y:auto;justify-content:flex-start;padding:2px 3px}.c19-objective{flex-shrink:0}.c19-objective span{line-height:1.24}
 /* RC3: uppercase like the rest of the career screens (track name above the title, save status). */
 .c19-head>div:not(.c19-totals)>small,.c19-save{text-transform:uppercase;letter-spacing:.05em}
+
+/* R58, within the established career panel. No global menu changes. */
+.r58-tabs{display:flex;gap:.45rem;justify-content:center;flex:0 0 auto;margin:.1rem 0}
+.r58-tabs button{font:inherit;font-weight:800;font-size:clamp(10px,1.3vw,15px);padding:.35rem .7rem;border:1px solid #6c57bf;border-radius:8px;color:#eee9ff;background:#392279}
+.r58-tabs button.selected{color:#2b174f;background:#ffe158;border-color:#ffe158}
+.r58-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;min-height:0;flex:1}
+.r58-card-grid .c19-track{min-width:0;min-height:0}
+.r58-standing{display:flex;align-items:center;justify-content:center;gap:.5rem;flex-wrap:wrap;font-size:clamp(9px,1.15vw,14px);padding:.3rem;flex:0 0 auto}
+.r58-standing span{padding:.2rem .35rem;background:#3a2a65;border-radius:5px}
+.r58-standing span.me{color:#211747;background:#ffe158;font-weight:800}
+.r58-unlocks{overflow-y:auto;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;flex:1}
+.r58-unlocks article{display:flex;flex-direction:row;align-items:center;gap:.6rem;padding:.4rem}
+.r58-unlocks img{width:3.4rem;object-fit:contain;flex:0 0 auto}
+.r58-unlocks article>div{min-width:0;display:flex;flex-direction:column}
+.r58-unlocks span{white-space:normal}

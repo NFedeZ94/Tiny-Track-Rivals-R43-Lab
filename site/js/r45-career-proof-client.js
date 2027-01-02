@@ -46,7 +46,7 @@
  // The page may lose its storage (private browsing): the race then still counts while the game stays open.
  const write=x=>disk('readwrite',s=>s.put(x)).catch(()=>{}),erase=id=>disk('readwrite',s=>s.delete(id)).catch(()=>{});
  const drop=x=>{kept=kept.filter(y=>y!==x);return erase(x.id);};
- const loaded=disk('readonly',s=>s.getAll()).then(all=>{kept=[...all.filter(x=>x.version===2),...kept];},()=>{});
+ const loaded=disk('readonly',s=>s.getAll()).then(all=>{kept=[...all.filter(x=>x.version===2||x.version===3),...kept];},()=>{});
 
  // The game asks for a ticket when a Career race starts: its number decides opponents and chance, the same way here and on the server.
  // "grid" is where the rotation of the opponents has got to: they are announced, and their cars loaded, before the start.
@@ -55,7 +55,23 @@
   const id=crypto.randomUUID(),pilot=signedIn()?identity.id:null,device=pilot?null:phone();if(!pilot&&!device)return null;
   const between=(x,a,b)=>Math.max(a,Math.min(b,Math.round(x))),h=between(Math.min(innerWidth,innerHeight),200,2400);
   const view={w:between(Math.max(innerWidth,innerHeight),Math.max(400,h),Math.min(4000,h*4)),h};
-  return {id,seed:Seed.online(pilot||'device:'+device,{index:event.index,boss:event.boss,car},id),event,car,view,grid,pilot,device};
+  const p=window.TTRCareerCups?.parse(event.careerEvent);
+  const fixedGrid=event.missionOrder===58?(p?.kind==='cup'||p?.kind==='technical'?p.tier*4:0):grid;
+  return {id,seed:Seed.online(pilot||'device:'+device,{index:event.index,boss:event.boss,car},id),event,car,view,grid:fixedGrid,pilot,device};
+ }
+ async function trialTicket(event){
+  if(event?.missionOrder!==58||event.kind!=='trial')return null;
+  const t=ticket({...event,careerVersion:2,boss:false},event.car,0);if(!t)return null;
+  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([event.version,event.trackId,event.car])));
+  return {...t,kind:'trial',track:event.trackId,version:event.version,seed:new DataView(bytes).getUint32(0,true),event};
+ }
+ async function finish58({ticket:t,runs},receipt){
+  if(!t?.event||t.event.missionOrder!==58||!Array.isArray(runs)||!runs.length){announce();return;}
+  if(kept.some(x=>x.id===t.id))return;
+  const entry=current={id:t.id,version:3,pilot:t.pilot,device:t.device,index:t.event.index,boss:t.event.boss===true,car:t.car,
+   view:t.view,grid:t.grid,careerEvent:t.event.careerEvent,retryLeg:t.event.retryLeg===true,medals:receipt?.record?.r58NewMedals||[],final:t.event.boss===true&&receipt?.record?.place===1,
+   runs,state:'pending',created:Date.now()};
+  kept.push(entry);await write(entry);announce();return sync(true);
  }
  // Every medal this race is worth, whatever was already won.
  function worth(event,record){
@@ -64,6 +80,7 @@
   const out=C.applyResult(others,event.missionOrder===56?{...record,missionOrder:56,mission:event.mission}:record);return out.accepted?{medals:[...out.newMedals],final:out.state.finalWon}:{medals:[],final:false};
  }
  async function finished({ticket:t,runs,ticks,marks},record){
+  if(t.event.missionOrder===58)return finish58({ticket:t,runs},{record});
   const {medals,final}=worth(t.event,record),{index,boss}=t.event;
   const fresh=medals.some(k=>!certified.medals[k])||final&&!certified.finalWon;
   current=null;if(!fresh||!runs?.length){announce();return sync(true);}
@@ -80,9 +97,9 @@
  const garage=()=>[...STARTERS,...C.earned(certified)];
  const proofGarage=x=>[C.R39_CAREER_SCENE,C.R40_CAREER_SCENE,C.R41_CAREER_SCENE,C.R42_CAREER_SCENE,C.R43_CAREER_SCENE,C.R44_CAREER_SCENE,C.R45_CAREER_SCENE,C.R46_CAREER_SCENE,C.R51_CAREER_SCENE].includes(x.scene)?window.TTR_R39_ROSTER===true?garage():[]:[...STARTERS,...C.legacyProofEarned(certified)];
  // What the server would refuse for now stays here, without asking: earlier medals first, and only cars already valid online.
- function ready(x){const e=x.missionOrder===56?C.missionEvent(certified,x.index,x.boss,x.mission):C.event(certified,x.index,x.boss);return !!e&&(e.forcedCar?x.car===e.forcedCar:proofGarage(x).includes(x.car));}
+ function ready(x){if(x.version===3)return true;const e=x.missionOrder===56?C.missionEvent(certified,x.index,x.boss,x.mission):C.event(certified,x.index,x.boss);return !!e&&(e.forcedCar?x.car===e.forcedCar:proofGarage(x).includes(x.car));}
  const next=tried=>kept.filter(x=>x.state==='pending'&&!tried.has(x)&&mine(x)&&ready(x))
-  .sort((a,b)=>a.boss-b.boss||Math.floor(a.index/4)-Math.floor(b.index/4)||a.created-b.created)[0];
+  .sort((a,b)=>a.version-b.version||(a.version===3?a.created-b.created:a.boss-b.boss||Math.floor(a.index/4)-Math.floor(b.index/4)||a.created-b.created))[0];
  async function sync(force=false){
   if(working){again=again||force;return;}
   if(!navigator.onLine||!force&&(document.hidden||window.TTRRacing?.()||Date.now()-last<3000)){plan();return;}
@@ -91,7 +108,7 @@
    await loaded;const p=await profile(),tried=new Set();
    for(let x=p&&next(tried);x&&session()===p.raw;x=next(tried)){
     tried.add(x);const cloud=api();let r=await cloud.call('career/proof/status',{id:x.id});
-    if(r.status==='missing'){sentAt=Date.now();r=await cloud.call('career/proof/submit',{version:2,id:x.id,index:x.index,boss:x.boss,car:x.car,
+    if(r.status==='missing'){sentAt=Date.now();r=await cloud.call('career/proof/submit',x.version===3?{version:3,id:x.id,careerEvent:x.careerEvent,retryLeg:x.retryLeg,car:x.car,view:x.view,grid:x.grid,device:x.device,trace:x.runs}:{version:2,id:x.id,index:x.index,boss:x.boss,car:x.car,
      view:x.view,grid:x.grid,device:x.device,...(x.scene?{scene:x.scene}:{}),...(x.missionOrder===56?{missionOrder:56,mission:x.mission}:{}),trace:x.runs});}
     if(session()!==p.raw)break;
     if(r.state)await adopt(p.id,p.raw,r.state);
@@ -128,6 +145,6 @@
  window.addEventListener('online',()=>refresh());window.addEventListener('focus',()=>sync());
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});
  window.addEventListener('ttr:r45-account-ready',()=>refresh());
- window.TTRR45CareerProofs=Object.freeze({ticket,finished,sync,refresh,returned:()=>refresh(),status,medal,latest,report});
+ window.TTRR45CareerProofs=Object.freeze({ticket,trialTicket,finish58,finished,sync,refresh,returned:()=>refresh(),status,medal,latest,report});
  refresh();
 })();

@@ -6,6 +6,7 @@ const {CAREER_GATE_SCENE,CAREER_FIXED_SCENE,validCareerScene,R51}=require('../..
 const RULES='site/js/08-career-core.js',box=vm.createContext({TTR_R39_ROSTER:Roster.enabled});
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../..',RULES),'utf8'),box,{filename:RULES});
 vm.runInContext(fs.readFileSync(path.join(__dirname,"../../site/js/r56-career-progression.js"),"utf8"),box);
+vm.runInContext(fs.readFileSync(path.join(__dirname,"../../site/js/r58-career-cups.js"),"utf8"),box);
 const C=box.TTRCareerCore,KINDS=['race','challenge','mastery'],plain=x=>JSON.parse(JSON.stringify(x));
 function configFor(state,{index,boss=false,car,view,grid,scene,mission,missionOrder}={},active=Roster.enabled){
  const modern=mission!==undefined||missionOrder!==undefined;

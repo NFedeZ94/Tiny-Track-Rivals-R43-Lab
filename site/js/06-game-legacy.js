@@ -44,12 +44,12 @@ window.addEventListener('ttr:podium-diagnostic',event=>{const session=event.deta
 const perfCareerRounds=new WeakMap();
 function perfCareerInfo(session){
  if(!session)return null;
- const local=session.mode==='career'||!!session.careerV2||(session.proof&&session.proof.ticket?.kind!=='trial'&&!!session.proof.ticket?.event),remote=session.diagnosticCareer;
+ const local=session.mode==='career'||!!session.careerV2||(session.proof&&(session.proof.ticket?.kind!=='trial'||session.proof.ticket?.event?.missionOrder===58)&&!!session.proof.ticket?.event),remote=session.diagnosticCareer;
  if(!local&&!remote)return null;
  const event=session.careerV2||session.proof?.ticket?.event||remote||{};
- const stage=event.missionOrder===56&&['race','challenge','mastery','final'].includes(event.mission)?event.mission:null;
- const outcome=stage?(!session.finished?'incomplete':['passed','failed'].includes(session.careerRecord?.r57MissionOutcome)?session.careerRecord.r57MissionOutcome:'unknown'):null;
- return {discipline:session.mode==='elimination'||session.r40Elimination||event.eventMode==='elimination'?'elimination':'race',eventIndex:Number.isInteger(event.index)?event.index:null,boss:!!(session.careerBoss||event.boss),certified:!!(session.proof||remote),...(stage?{mission:{stage,outcome}}:{})};
+ const stage=event.missionOrder===58?(event.retryLeg?'cup-retry':window.TTRCareerCups?.parse(event.careerEvent)?.kind):event.missionOrder===56&&['race','challenge','mastery','final'].includes(event.mission)?event.mission:null;
+ const outcome=stage?(!session.finished?'incomplete':['passed','failed'].includes(session.careerRecord?.r57MissionOutcome)?session.careerRecord.r57MissionOutcome:session.r58TrialAward?.accepted?(session.r58TrialAward.success?'passed':'failed'):'unknown'):null;
+ return {discipline:session.mode==='trial'?'trial':session.mode==='elimination'||session.r40Elimination||event.eventMode==='elimination'?'elimination':'race',eventIndex:Number.isInteger(event.index)?event.index:null,boss:!!(session.careerBoss||event.boss),certified:!!(session.proof||remote),...(stage?{mission:{stage,outcome}}:{})};
 }
 function perfCareerRound(session){
  if(window.TTR_PAGELESS||!perfCareerInfo(session))return null;
@@ -62,7 +62,7 @@ function perfArchiveCompleted(session,finalizing=false){if(!session||session.tut
  // A standard R56 finish precedes its result screen by 850 ms. Wait for the
  // validated result once, so the archived report reflects the selected attempt.
  // On leaving a race or runtime failure still retain diagnostic evidence.
- if(!finalizing&&session.finished&&session.careerV2?.missionOrder===56&&!session.careerRecord&&!session.runtimeFault)return;
+ if(!finalizing&&session.finished&&(session.careerV2?.missionOrder===56||session.careerV2?.missionOrder===58||session.proof?.ticket?.event?.missionOrder===58)&&!session.careerRecord&&!session.r58TrialAward&&!session.runtimeFault)return;
  try{const id=globalThis.crypto?.randomUUID?.()||('podium-'+Date.now()+'-'+Math.random().toString(36).slice(2));const report=perfSnapshot(session);report.podiumReportId=id;report.podiumDiagnostic=session.podiumDiagnostic??null;if(perfHistory.add(report)){perfPodiumIds.set(session,id);perfArchived.add(session);if(perfEnabled&&globalThis.crypto?.randomUUID)window.TTRDiagnosticAuto?.archive({...report,diagnosticRemote:session.mode==='online'},id);refreshPerfHistoryUI();}}catch(e){console.warn('Diagnostic archive failed',e);}}
 function refreshPerfHistoryUI(){const el=$('ttrPerfHistoryStatus');if(!el)return;const st=perfHistory.status();el.textContent=`Report: ${st.count}/${st.limit}${st.trimmed?' · rimossi: '+st.trimmed:''}${st.persistent?'':' · solo memoria (salvataggio non disponibile)'}`;}
 function recordPerf(bucket,raw,sim,draw,steps,detail=null){bucket.frames++;bucket.elapsed+=raw;bucket.physics+=sim;bucket.render+=draw;bucket.steps+=steps;const ms=raw*1000;bucket.maxFrameMs=Math.max(bucket.maxFrameMs,ms);if(ms>40)bucket.slow++;if(detail&&ms>35){if(bucket.slowFrames.length<160)bucket.slowFrames.push({ms:+ms.toFixed(2),simMs:+sim.toFixed(3),renderJsMs:+draw.toFixed(3),steps,...detail});else bucket.slowFramesDropped++;}bucket.bins[ms<=18?0:ms<=25?1:ms<=35?2:ms<=45?3:ms<=60?4:5]++;}
@@ -1252,7 +1252,7 @@ const ttrCurrentTrialScene=id=>id==='bagno-sprint'?TTR_R51_SCENE:id==='lab-final
 const ttrLocalTrialRevision=id=>id==='bagno-sprint'?'r51-bagno-v1':id==='lab-finale'?'r46-laboratorio-v1':id==='terrazza-veloce'?'r45-terrazza-v1':ttrR43Trial(id)?'r44-polish-v1':id==='box-di-biliardo'?'r24-billiard-unique-v1':id==='market-rush'?'r33-market-v1':id==='sofa-loop'?'r34-sofa-v1':id==='playroom-panic'?'r41-playroom-v1':ttrR24Curbs(id)?'r24-curb-spacing-v1':ttrR22Track(id)?'r23-polish-v1':ttrChatTrack(id)?'r21-chat-tracks-v1':'r11-local-v1';
 const isTrialFixedVersion=version=>version==='r45-trial-palco-r4-v2';
 let trialScene3D=true,trialSceneFixed=true;
-const ttrVista3DWanted=(mode,id=selectedTrackId)=>ttrR11CareerWanted(mode,id)||ttrR11TrialWanted(mode,id)||(!['giardino-mini-gp',...(window.TTRExtraPilot?.ids||[])].includes(id)||['race','elimination'].includes(mode))&&['race','career','trial','elimination'].includes(mode)&&(TTRModeConfigs.race.vista!=='2d'||mode==='trial'&&!!pendingTrialProof)&&
+const ttrVista3DWanted=(mode,id=selectedTrackId)=>mode==='trial'&&pendingTrialProof?.event?.missionOrder===58&&!!window.TTRRegole3D?.supportato(id)||ttrR11CareerWanted(mode,id)||ttrR11TrialWanted(mode,id)||(!['giardino-mini-gp',...(window.TTRExtraPilot?.ids||[])].includes(id)||['race','elimination'].includes(mode))&&['race','career','trial','elimination'].includes(mode)&&(TTRModeConfigs.race.vista!=='2d'||mode==='trial'&&!!pendingTrialProof)&&
  (mode!=='trial'||(trialScene3D&&!r36Ghost&&!r39Pending&&(!!pendingTrialProof||!window.TTRR45TrialProofs?.hasPractice?.(id,profiles[selectedCar]?.id))))&&!!window.TTRRegole3D?.supportato(id);
 window.TTRCareerMissionScene=()=>window.TTR_R11_CAREER===true?ttrCurrentCareerScene():ttrVista3DWanted('career','colazione-turbo')?TTR_CAREER_FIXED_SCENE:undefined;
 const ttrPalcoUsable=mode=>ttrPalcoReady&&ttrVista3DWanted(mode)&&!!window.TTRPalco3D?.pronto({trackId:selectedTrackId,chatTracksV1:ttrChatTracksPreview(mode,selectedTrackId)});
@@ -1290,7 +1290,7 @@ let loadingToken=0;
 function loadingAssetFailure(mode,token,button,scene3D=false){if(token!==loadingToken)return;$('loadingStateLabel').textContent=scene3D?ttrVista3DText():assetCopy()[1];button.hidden=false;button.disabled=false;button.textContent=assetCopy()[2];button.onclick=()=>openCircuitLoading(mode);}
 
 async function openCircuitLoading(mode){
- if(mode==='career'){const e=window.TTRCareer?.getEvent();if(!e||!window.TTRCareerCore.event(window.TTRCareer.getState(),e.index,e.boss))return;selectedTrackId=e.trackId;}
+ if(mode==='career'){const e=window.TTRCareer?.getEvent();if(!e||!(e.missionOrder===58?window.TTRCareerCups?.event(window.TTRCareer.getState(),e.careerEvent,e.retryLeg,e.car):window.TTRCareerCore.event(window.TTRCareer.getState(),e.index,e.boss)))return;selectedTrackId=e.trackId;}
  if(mode==='online'&&(!onlineSession?.started||!ONLINE_TRACKS.includes(onlineSession.trackId)))return;
  if(mode==='online')selectedTrackId=onlineSession?.trackId||'colazione-turbo';
  ttrRaceResults.cancelMusicTimer();
@@ -1300,7 +1300,7 @@ async function openCircuitLoading(mode){
  const startButton=$('ttrLaunchRace'),copy=TTRLoadText(),chosen=TTRCircuitCatalog.find(c=>c.id===selectedTrackId);
  startButton.hidden=false;startButton.disabled=true;
  $('loadingStateLabel').textContent=t('loading');
- startButton.textContent=copy[6];const back=$('ttrLoadingBack');if(back){back.textContent=assetCopy()[3];back.onclick=()=>{if(mode==='online')onlineQuit();mainMenu();};}
+ startButton.textContent=copy[6];const back=$('ttrLoadingBack');if(back){back.textContent=assetCopy()[3];back.onclick=()=>{if(mode==='online')onlineQuit();if(mode==='trial'&&pendingTrialProof?.event?.missionOrder===58)pendingTrialProof=null;mainMenu();};}
  startButton.onclick=()=>{if(token!==loadingToken||startButton.disabled)return;if(ttrVista3DWanted(mode)&&!ttrPalcoUsable(mode)){loadingAssetFailure(mode,token,startButton,true);return;}startButton.disabled=true;try{initRace(mode);}catch(err){console.error('Race start failed',selectedTrackId,mode,err);race=null;preparedCircuitId=null;wrap.hidden=false;$('hud').style.display='none';$('controls').style.display='none';loadingAssetFailure(mode,token,startButton);}};
  race=null;syncAudio();wrap.hidden=false;$('screen').hidden=true;$('screen').style.display='none';$('garageScreen').hidden=true;if($('careerScreen'))$('careerScreen').hidden=true;if($('careerMissionsScreen'))$('careerMissionsScreen').hidden=true;
  const bar=$('loadingRaceFill'),paint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
@@ -1334,7 +1334,7 @@ async function openCircuitLoading(mode){
  }
  const power=$('loadingPowerups');power.replaceChildren();
  const guideCopy=TTRGuideText();
- const shieldAvailable=mode==='online'?onlineSession?.powerBalanceV1===true&&onlineSession?.shieldV1===true:!window.TTR_PAGELESS&&['race','elimination'].includes(mode)&&!r28Cup;
+ const shieldAvailable=mode==='online'?onlineSession?.powerBalanceV1===true&&onlineSession?.shieldV1===true:!window.TTR_PAGELESS&&(['race','elimination'].includes(mode)&&!r28Cup||mode==='career'&&window.TTRCareer?.getEvent()?.missionOrder===58);
  for(const [i,k] of ['turbo','oil','claw','shield'].entries()){
   const off=(mode==='trial'&&i>0)||(k==='shield'&&!shieldAvailable),chip=document.createElement('div');chip.className='power-chip'+(off?' unavailable':'');
   const ico=document.createElement('span');ico.className='up-icon';ico.innerHTML=window.TTRHudVisuals.icon(k);
@@ -1441,6 +1441,7 @@ function proofDone(){
  const x=race?.proof;if(!x||x.sent||!race.finished||race.runtimeFault)return;
  if(x.ticket.kind==='trial'){
   const record=race.trialSession?.result();if(!record||race.scene3d!==TTR_PALCO_SCENE)return;x.sent=true;
+  if(x.ticket.event?.missionOrder===58){window.TTRR45CareerProofs?.finish58({ticket:x.ticket,runs:x.full?null:x.runs},{record:null});return;}
   window.TTRR45TrialProofs?.finish3D(x.ticket,x.full?null:x.runs);return;
  }
  if(!race.careerRecord)return;x.sent=true;
@@ -1457,6 +1458,12 @@ if(window.TTR_PAGELESS)window.TTRCareerReplay=Object.freeze({
  race:()=>race,runs:()=>race.proof.runs
 });
 let pendingTrialProof=null;
+const r58TrialScene=v=>v==='r45-trial-r11-local-v1'?TTR_TRIAL_R11_SCENE:v==='r45-trial-r33-market-v1'?TTR_R33_MARKET_SCENE:v==='r45-trial-r44-polish-v1'?TTR_R43_TRACK_SCENE:v==='r45-trial-r46-laboratorio-v1'?TTR_R46_SCENE:null;
+window.TTRR58StartTrial=ticket=>{
+ if(race&&!race.finished||onlineSession||r24Training||r28Cup||r36Ghost||r39Pending||pendingTrialProof||ticket?.event?.missionOrder!==58||!r58TrialScene(ticket.version)||!window.TTRRegole3D?.supportato(ticket.track))return false;
+ const pi=profiles.findIndex(p=>p.id===ticket.car);if(pi<0)return false;selectedCar=pi;selectedTrackId=ticket.track;trialScene3D=true;trialSceneFixed=true;pendingTrialProof=ticket;
+ SND.unlock();openCircuitLoading('trial');return true;
+};
 window.TTRR45Start3DTrialProof=ticket=>{
  if(race&&!race.finished||onlineSession||r24Training||r28Cup||r36Ghost||r39Pending||pendingTrialProof||
  !['r45-trial-palco-r4-v1','r45-trial-palco-r4-v2','r45-trial-r44-polish-v1','r45-trial-r45-terrazza-v1','r45-trial-r46-laboratorio-v1','r45-trial-r51-bagno-v1'].includes(ticket?.version)||ticket.version==='r45-trial-r51-bagno-v1'&&ticket.track!=='bagno-sprint'||ticket.version==='r45-trial-r46-laboratorio-v1'&&ticket.track!=='lab-finale'||ticket.version==='r45-trial-r45-terrazza-v1'&&ticket.track!=='terrazza-veloce'||ticket.version==='r45-trial-r44-polish-v1'&&!ttrR43Trial(ticket.track)||!window.TTRRegole3D?.supportato(ticket.track))return false;
@@ -1470,10 +1477,11 @@ if(window.TTR_PAGELESS)window.TTRTrialReplay=Object.freeze({
  race:()=>race
 });
 function initRace(mode){
- if(mode==='trial'&&pendingTrialProof){const pending=pendingTrialProof;try{if(ttrAuthoredUsable(mode)&&proofStart({...pending,kind:'trial',scene:pending.version==='r45-trial-r51-bagno-v1'?TTR_R51_SCENE:pending.version==='r45-trial-r46-laboratorio-v1'?TTR_R46_SCENE:pending.version==='r45-trial-r45-terrazza-v1'?TTR_R45_SCENE:pending.version==='r45-trial-r44-polish-v1'?TTR_R43_TRACK_SCENE:isTrialFixedVersion(pending.version)?TTR_TRIAL_FIXED_SCENE:TTR_PALCO_SCENE},'trial'))return;}catch(err){window.TTRR45TrialProofs?.returned();throw err;}finally{pendingTrialProof=null;}
+ if(mode==='trial'&&pendingTrialProof){const pending=pendingTrialProof;try{if(pending.event?.missionOrder===58){if(!ttrAuthoredUsable(mode)||!proofStart({...pending,kind:'trial',scene:r58TrialScene(pending.version)},'trial'))throw Error('R58 trial scene not prepared');return;}if(ttrAuthoredUsable(mode)&&proofStart({...pending,kind:'trial',scene:pending.version==='r45-trial-r51-bagno-v1'?TTR_R51_SCENE:pending.version==='r45-trial-r46-laboratorio-v1'?TTR_R46_SCENE:pending.version==='r45-trial-r45-terrazza-v1'?TTR_R45_SCENE:pending.version==='r45-trial-r44-polish-v1'?TTR_R43_TRACK_SCENE:isTrialFixedVersion(pending.version)?TTR_TRIAL_FIXED_SCENE:TTR_PALCO_SCENE},'trial'))return;}catch(err){window.TTRR45TrialProofs?.returned();throw err;}finally{pendingTrialProof=null;}
   window.TTRR45TrialProofs?.returned();return initRaceR39Base('trial','2d');
  }
  const ticket=mode==='career'&&window.TTRR45CareerProofs?.ticket(window.TTRCareer?.getEvent(),profiles[selectedCar]?.id,offlineGridCursor);
+ if(ticket?.event?.missionOrder===58){if(!ttrAuthoredUsable(mode)||!proofStart({...ticket,scene:TTR_R51_SCENE}))throw Error('R58 career scene not prepared');return;}
  if(ticket&&proofStart({...ticket,scene:ttrR11CareerWanted(mode)&&ttrPalcoPreparedTrack===selectedTrackId?ttrCurrentCareerScene(selectedTrackId):ttrAuthoredUsable(mode)?TTR_CAREER_FIXED_SCENE:undefined}))return;
  const pending=mode==='trial'&&r39Pending;
  if(!pending)return initRaceR39Base(mode,ttrR11CareerWanted(mode)&&ttrPalcoPreparedTrack===selectedTrackId?ttrCurrentCareerScene(selectedTrackId):ttrR11TrialWanted(mode)?ttrCurrentTrialScene(selectedTrackId):null,window.TTR_R10_BALANCE===true&&!r36Ghost);
@@ -1492,7 +1500,7 @@ function r39Tick(dt,command=null){
 }
 function r39Result(){const r=race,x=r?.r39;if(!x||x.bad||!r.finished||r.runtimeFault||!r.trialSession?.result()||x.reported)return;x.reported=true;const data=x.rec.finish();if(!data)return;const b=document.createElement('button');b.type='button';b.className='btn secondary';b.textContent=r39Words()[2];b.onclick=()=>{const url=URL.createObjectURL(new Blob([data],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='TTR-record-'+r.trackId+'-'+r.player.profile.id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};const row=$('screen').querySelector('.menu-row');if(row){row.append(b);if(window.TTR_R31_CONFIG?.verifiedGhostUpload===true&&window.TTRR42GhostPolicy.allowed(r.trackId,r.player.profile.id,window.TTRR41Certified,window.TTR_R31_CONFIG?.allGhostPairs===true)){const upload=document.createElement('button');upload.type='button';upload.className='btn secondary';upload.textContent=({it:'INVIA RECORD',en:'SUBMIT RECORD',es:'ENVIAR RÉCORD',fr:'ENVOYER RECORD',de:'REKORD SENDEN',pt:'ENVIAR RECORDE'})[I18N.getLang()]||'SUBMIT RECORD';upload.onclick=async()=>{if(upload.disabled)return;upload.disabled=true;const original=upload.textContent;try{const api=window.TTRR31Cloud.create({url:window.TTR_R31_CONFIG.url,store:localStorage});const payload=btoa(data);const v=await api.call('ghosts/submit',{track:r.trackId,car:r.player.profile.id,version:window.TTRR39Input.VERSION,bytes:payload});if(!v?.accepted)throw Error('Record non verificato');upload.textContent=(v.ms/1000).toFixed(3)+' s ✓';}catch(e){upload.textContent=original;upload.title=String(e.message||'Record non disponibile');upload.disabled=false;const note=document.createElement('small');note.textContent=upload.title;upload.after(note);}};row.append(upload);}}}
 function initRaceR39Base(mode,scene=null,balanceV1=false){
- if(mode==='career'){const e=window.TTRCareer?.getEvent();if(!e||e.trackId!==selectedTrackId||!window.TTRCareerCore.event(window.TTRCareer.getState(),e.index,e.boss)||e.boss&&profiles[selectedCar]?.id==='neon')return;}
+ if(mode==='career'){const e=window.TTRCareer?.getEvent();if(!e||e.trackId!==selectedTrackId||!(e.missionOrder===58?window.TTRCareerCups?.event(window.TTRCareer.getState(),e.careerEvent,e.retryLeg,e.car):window.TTRCareerCore.event(window.TTRCareer.getState(),e.index,e.boss))||e.boss&&profiles[selectedCar]?.id==='neon')return;}
  if(mode==='online'&&(!onlineSession?.started||!ONLINE_TRACKS.includes(onlineSession.trackId)))return;
  if(mode==='online')selectedTrackId=onlineSession?.trackId||'colazione-turbo';
  const careerParity=mode==='career'&&[TTR_R35_CAREER_SCENE,TTR_R39_CAREER_SCENE,TTR_R40_CAREER_SCENE,TTR_R41_SCENE,TTR_R42_CAREER_SCENE,TTR_R43_TRACK_SCENE,TTR_R45_SCENE,TTR_R46_SCENE,TTR_R51_SCENE].includes(scene);
@@ -2308,7 +2316,7 @@ function update(dt,refreshHud=true){clock+=dt;if(!race)return;if(race.mode==='on
  }else if(race.player.done){if(race.mode==='race'||race.mode==='career')window.TTRClassification.freeze(race);race.finished=true;syncAudio();SND.stopMusic();SND.sfx('finish');const completedRace=race;setTimeout(()=>{if(race===completedRace&&race.finished)showResults();},850);}else syncAudio();
  if(refreshHud)hud();
 }
-function showResults(){window.TTRR33Spectator?.hide();const out=ttrRaceResults.showResults();if(!ttrCircuitDemo(race))perfArchiveCompleted(race);if(ttrCircuitDemo(race)||[TTR_TRIAL_R11_SCENE,TTR_TRIAL_R19_SCENE,TTR_CHAT_TRACKS_SCENE,TTR_R22_SCENE,TTR_R23_SCENE,TTR_R24_MARKET_SCENE,TTR_R24_CURB_SCENE,TTR_R24_BOX_SCENE,TTR_R29_BATH_SCENE,TTR_R33_MARKET_SCENE,TTR_R34_SOFA_SCENE].includes(race?.trialScene))return out;window.TTRR29?.result(race);r28Result();r39Result();proofDone();if(race?.mode==='career'&&race.finished&&!race.runtimeFault&&!race.r34BackupAttempted){race.r34BackupAttempted=true;setTimeout(()=>{if(!window.TTRR42SyncUI?.enabled())window.TTRR34SyncUI?.run();},0);}return out;}
+function showResults(){window.TTRR33Spectator?.hide();const out=ttrRaceResults.showResults();if(!ttrCircuitDemo(race))perfArchiveCompleted(race);if(ttrCircuitDemo(race)||race?.proof?.ticket?.event?.missionOrder!==58&&[TTR_TRIAL_R11_SCENE,TTR_TRIAL_R19_SCENE,TTR_CHAT_TRACKS_SCENE,TTR_R22_SCENE,TTR_R23_SCENE,TTR_R24_MARKET_SCENE,TTR_R24_CURB_SCENE,TTR_R24_BOX_SCENE,TTR_R29_BATH_SCENE,TTR_R33_MARKET_SCENE,TTR_R34_SOFA_SCENE].includes(race?.trialScene))return out;window.TTRR29?.result(race);r28Result();r39Result();proofDone();if(race?.mode==='career'&&race.finished&&!race.runtimeFault&&!race.r34BackupAttempted){race.r34BackupAttempted=true;setTimeout(()=>{if(!window.TTRR42SyncUI?.enabled())window.TTRR34SyncUI?.run();},0);}return out;}
 const I18N=window.TTRI18N;
 const t=I18N.t;
 const ttrRaceResults=window.TTRRaceResults.create({
@@ -3214,7 +3222,7 @@ function frame(t){
   if(race){race.runtimeFault=String(error);race.paused=true;resetSim();releaseAllControls();SND.stopMusic();syncAudio();$("pauseOverlay").hidden=false;showHint("Errore di gara · Riavvia / Esci",999);}
  }finally{requestAnimationFrame(frame);}
 }
-let fix16LoanCar=null;window.addEventListener('ttr:career-start',e=>{const v=(window.TTRVehicleRoster||[]).find(x=>x.id===e.detail?.carId);const pi=profiles.findIndex(p=>p.id===v?.id);if(!v||v.status!=='playable'||pi<0||pi!==e.detail.vehicleIndex)return;const ce=window.TTRCareerCore?.event(window.TTRCareer.getState(),e.detail.trackIndex,e.detail.boss===true);if(!ce||ce.boss&&v.id==='neon'||ce.forcedCar&&v.id!==ce.forcedCar)return;const loan=v.availability!=='initial'&&!window.TTRCareer?.isUnlocked(v.id);if(loan&&ce.forcedCar!==v.id)return;if(loan&&fix16LoanCar===null)fix16LoanCar=selectedCar;selectedCar=pi;if(!loan)try{localStorage.setItem('ttr_selected_car',String(selectedCar))}catch(_){}selectedTrackId=ce.trackId;SND.unlock();openCircuitLoading('career');});
+let fix16LoanCar=null;window.addEventListener('ttr:career-start',e=>{const v=(window.TTRVehicleRoster||[]).find(x=>x.id===e.detail?.carId);const pi=profiles.findIndex(p=>p.id===v?.id);if(!v||v.status!=='playable'||pi<0||pi!==e.detail.vehicleIndex)return;const active=window.TTRCareer.getEvent(),ce=active?.missionOrder===58?window.TTRCareerCups?.event(window.TTRCareer.getState(),active.careerEvent,active.retryLeg,v.id):window.TTRCareerCore?.event(window.TTRCareer.getState(),e.detail.trackIndex,e.detail.boss===true);if(!ce||ce.index!==e.detail.trackIndex||ce.boss&&v.id==='neon'||ce.forcedCar&&v.id!==ce.forcedCar)return;const loan=v.availability!=='initial'&&!window.TTRCareer?.isUnlocked(v.id);if(loan&&ce.forcedCar!==v.id&&!(ce.missionOrder===58&&ce.boss&&v.id==='volt'))return;if(loan&&fix16LoanCar===null)fix16LoanCar=selectedCar;selectedCar=pi;if(!loan)try{localStorage.setItem('ttr_selected_car',String(selectedCar))}catch(_){}selectedTrackId=ce.trackId;if(ce.missionOrder===58){const p=window.TTRCareerCups.parse(ce.careerEvent);offlineGridCursor=p.kind==='cup'||p.kind==='technical'?p.tier*4:0;}SND.unlock();openCircuitLoading('career');});
 window.addEventListener('ttr:career-close',()=>mainMenu());
 // R24 training adapter. A standard offline race with a transient curriculum; no changes to vehicle physics.
 function r24Restore(){if(!r24Training)return;window.TTRR24UI.resetHud();window.TTRR24UI.close();if(r24Saved){selectedCar=r24Saved.car;TTRModeConfigs.race=r24Saved.cfg;offlineGridCursor=r24Saved.grid;}r24Saved=null;r24Training=null;}

@@ -1,0 +1,26 @@
+# R58 Career Cups — QA candidate
+Base: `dot-rc35-r57-report-missioni-qa` (c0eebd1832c500712b04fe8723c84250ef8de318).
+Local candidate only; no main merge, GitHub push or Altare deployment.
+
+Three four-stage cups. Top two qualifies, then one of three independent specializations
+unlocks the next cup. Medals are independently awarded during each cup leg. A non-winning
+leg may be replayed to recover qualification or gold, only replacing a result that improves
+the player's place without degrading the overall rank. Technical events are optional.
+Neon final requires three qualified cups and one specialty per cup; Volt loan never
+grants normal ownership. 100% requires all 36 medals, 9 specializations, 3 golds and the final.
+Legacy progression remains normalized and historical cars/medals remain owned.
+
+Version 3 proofs use canonical server configuration and actual replay classification.
+The server does not trust local result/medal claims. Historical versions retain their
+exact source hashes; 11b overlays preserve the original bytes. R58 trial proof is
+separated from public leaderboard proof. Diagnostic data adds only enum stage/outcome.
+No additional personal fields, no opt-in bypass.
+
+Fixtures: R57 variety-lab synthetic controller outputs recorded by the actual archived
+R51 physics engine and checked on a second deterministic replay. Fixtures are not human
+times or device performance. In particular rival-10 ended second twice in archived trials.
+Both other Master options can qualify; physical playtest needed before changing AI.
+Tests: Node 22 `node --test verify-r58-career.cjs`; browser viewport / language and
+3D launch `python verify-r58-career-browser.py` (Chromium/WebGL2).
+A real user career run and verified report, phone test, and production authorization
+remain separate release gates.

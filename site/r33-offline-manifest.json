@@ -1,11 +1,11 @@
 {
-  "build": "4978788aa241f55631b4",
-  "bytes": 173308315,
+  "build": "d7b760580dd5e6e82a0d",
+  "bytes": 173344055,
   "files": [
     {
       "path": "RELEASE_NOTES.txt",
-      "size": 157,
-      "sha256": "2932be774be979b39f14efd197ee3438d7131331500ea25776806d593bfd09d9"
+      "size": 216,
+      "sha256": "06d2bec1154813c57dbbdd5919636e86351032d66bcbd3fe717818dd426474e3"
     },
     {
       "path": "apple-touch-icon.png",
@@ -4214,8 +4214,8 @@
     },
     {
       "path": "css/30-career-edition.css",
-      "size": 7713,
-      "sha256": "66909b23c018465c68671ee86eb52beac8082d47bb2c18c8ac258fe63bce86c4"
+      "size": 8985,
+      "sha256": "a954cefdae3c8918779f60b89e4f24e130f0171cac2547a9cb31e20d2f331b82"
     },
     {
       "path": "css/32-r24.css",
@@ -4314,8 +4314,8 @@
     },
     {
       "path": "index.html",
-      "size": 46096,
-      "sha256": "1570dc2c1ee007e758f0801a10ebfd239eb969029eabc8fd52cec6a88e7560ad"
+      "size": 46191,
+      "sha256": "9a17bfd11f48159d1630856fbf39dc2139ad175e03a0de781259e8f55fdec317"
     },
     {
       "path": "js/01-core.js",
@@ -4349,8 +4349,8 @@
     },
     {
       "path": "js/06-game-legacy.js",
-      "size": 463078,
-      "sha256": "b896cc0467e1d8d53531e3b8ebdc6eae809c9038a39c83a49fe6e9310d505881"
+      "size": 465601,
+      "sha256": "f673d3a4a30394f80986a23dea0b72eacb4d24fe8d70d411300788e90db78bf6"
     },
     {
       "path": "js/06a-game-draw-utils.js",
@@ -4444,8 +4444,8 @@
     },
     {
       "path": "js/09-career-ui.js",
-      "size": 22855,
-      "sha256": "aa53e5a3c48952ed0e2a17ff08e7ea31a4adb9fd8334e3b80e4fb257e353c5ef"
+      "size": 25373,
+      "sha256": "b98ede2ff5f4f078897fe3582fef4407c3dbb52671e721e559ae40c7544c5218"
     },
     {
       "path": "js/09a-race-cpu-logic.js",
@@ -4499,13 +4499,13 @@
     },
     {
       "path": "js/11a-race-results.js",
-      "size": 11654,
-      "sha256": "33baef556b68a44434cea7b7304c828070d8dbd34264b787e0ed7c7bfaec3908"
+      "size": 13380,
+      "sha256": "4e48e562b9a2d8b9d6fdc44b6be2dbbbc6ff981504de186b9f31d78a38c586cf"
     },
     {
       "path": "js/11b-race-flow.js",
-      "size": 4480,
-      "sha256": "aa825d47ec468d6fee7e288b84d7388093d474e7077592723502d993e972aa31"
+      "size": 4584,
+      "sha256": "c4621ef8b87dfc8948e3871270a0a755f1a6e54823338e04a97372b3f4086b41"
     },
     {
       "path": "js/12-patch56-visual-audit.js",
@@ -4599,8 +4599,8 @@
     },
     {
       "path": "js/18-diagnostics-upload.js",
-      "size": 14807,
-      "sha256": "1f36c3bc29e912f1c93e858dae662fa50554471cbbc65343028fdb318f5fa145"
+      "size": 14853,
+      "sha256": "357a95acf8ed8568d1747812e0abfa948190d0b36766834167fa3bd645ff1135"
     },
     {
       "path": "js/19-environment-events.js",
@@ -4794,8 +4794,8 @@
     },
     {
       "path": "js/46-r33-career.js",
-      "size": 3221,
-      "sha256": "4be35e67247eaa04b7cccb7c400b228d149c371b23c9cb7b6a080d455aaed40c"
+      "size": 5052,
+      "sha256": "261d3d7c17bd11b2010d93a891e86b7554beacef5ff6baf1fff2c436c27ec874"
     },
     {
       "path": "js/47-r33-ui.js",
@@ -4814,8 +4814,8 @@
     },
     {
       "path": "js/51-r34-career-sync.js",
-      "size": 3620,
-      "sha256": "d3222ea7fae5b455834eca66ca86436b524c094d8c27db0141fd990261e607ef"
+      "size": 4015,
+      "sha256": "cbd42a279ef1ff6fc35f6d03ff374e3d29d6e757c1a58778e18db1a44784118a"
     },
     {
       "path": "js/52-r34-sync-ui.js",
@@ -5034,8 +5034,8 @@
     },
     {
       "path": "js/r45-career-proof-client.js",
-      "size": 9911,
-      "sha256": "1a0c3789acdc10e7671578486227afe47ce971cf7030e059dfc33b5bb8f341ae"
+      "size": 11485,
+      "sha256": "0d33886a221b9971270132651662003449d0f2e901a1c08eb164f27ff35a04cd"
     },
     {
       "path": "js/r45-career-proof-seed.js",
@@ -5101,6 +5101,16 @@
       "path": "js/r56-career-progression.js",
       "size": 16675,
       "sha256": "af5fd568b8dbc4bf083bbd505b008419069c498b7e0158bb4f6454da6ed8a691"
+    },
+    {
+      "path": "js/r58-career-cups.js",
+      "size": 11477,
+      "sha256": "2152da609e86d0ad3e29bb7466b02d06ce5a5a5fd3c4b09ea610f8c020a5fd3d"
+    },
+    {
+      "path": "js/r58-career-ui.js",
+      "size": 12120,
+      "sha256": "00f8412bdc48b5e857ff03fa4a472e791970f5ca046ddcd036b85a7d06a6cc57"
     },
     {
       "path": "js/rc25-ui-polish.js",

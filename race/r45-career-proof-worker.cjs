@@ -19,5 +19,5 @@ function verify(stage,{config,seed,trace}){
  }
  const record=sim.careerResult();return record?{valid:true,record,ticks,automation:traceReview(trace)}:{valid:false,reason:'unfinished',ticks};
 }
-if(parentPort)try{const job=workerData.job;if(job.config?.kind==='trial'){const r=require('./r45-trial-verifier.cjs').verify({...job.config,trace:job.trace});if(!job.config.event)delete r.ghost;parentPort.postMessage(r);}else parentPort.postMessage(verify(workerData.stage,job));}catch(e){parentPort.postMessage({valid:false,error:String(e.message).slice(0,200)});}
+if(parentPort)try{const job=workerData.job;if(job.config?.missionOrder===58){parentPort.postMessage(require('./r58-career-replay.cjs').verify(job));}else if(job.config?.kind==='trial'){const r=require('./r45-trial-verifier.cjs').verify({...job.config,trace:job.trace});if(!job.config.event)delete r.ghost;parentPort.postMessage(r);}else parentPort.postMessage(verify(workerData.stage,job));}catch(e){parentPort.postMessage({valid:false,error:String(e.message).slice(0,200)});}
 module.exports={verify};
