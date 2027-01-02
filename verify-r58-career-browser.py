@@ -45,19 +45,19 @@ with sync_playwright() as pw:
  result=page.evaluate('window.__start');assert result and result['event']['careerEvent']=='cup-0-0' and result['event']['missionOrder']==58,result
  print('PASS selected event launch',result,flush=True)
  page.wait_for_function('!document.querySelector("#ttrLaunchRace").disabled && !document.querySelector("#loadingTrack").hidden',timeout=90000)
- page.locator('#ttrLaunchRace').click(force=True)
+ page.locator('#ttrLaunchRace').evaluate('e=>e.click()')
  page.wait_for_function('window.TTRRacing?.()===true',timeout=90000)
  print('PASS actual 3D career race started',flush=True)
  # New browser state exercises a specialization on a visited track.
  page.evaluate('''() => {let C=TTRCareerCore,P=TTRCareerCups,s=P.state58(C.fresh());s.r58.cups[0].legs=[{track:0,order:[0,1,2,3]}];localStorage.setItem(C.STORAGE_KEY,JSON.stringify(P.state58(s)));}''')
  page.reload(wait_until='domcontentloaded',timeout=90000);page.wait_for_function('window.TTRCareer&&window.TTRCareerCups')
- page.evaluate('TTRCareer.open()')
+ page.evaluate("""() => {document.querySelectorAll('#orientationLock,#splash,#startupOverlay').forEach(e=>e.hidden=true);TTRCareer.open()}""")
  page.locator('#careerScreen [data-action="tier:0"]').click(force=True)
  page.locator('#careerScreen [data-action="r58tab:special"]').click(force=True)
  page.locator('#careerScreen [data-action="r58event:trial-0"]').click(force=True)
  page.locator('#careerScreen [data-action=start]').click(force=True)
  page.wait_for_function('!document.querySelector("#ttrLaunchRace").disabled && !document.querySelector("#loadingTrack").hidden',timeout=90000)
- page.locator('#ttrLaunchRace').click(force=True)
+ page.locator('#ttrLaunchRace').evaluate('e=>e.click()')
  page.wait_for_function('window.TTRRacing?.()===true',timeout=90000)
  print('PASS actual 3D specialization started',flush=True)
  assert not errors,errors

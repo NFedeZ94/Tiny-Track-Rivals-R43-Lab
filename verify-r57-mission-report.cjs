@@ -6,7 +6,7 @@ const sample=(mission=null,completed=true,mode='career')=>({htmlBuild:build,trac
 const plain=x=>JSON.parse(JSON.stringify(x));
 test('optional two-enum schema; all legacy reports remain accepted; no new identifiers',()=>{
  const legacy=Schema.minimize(sample(),randomUUID());A.ok(Schema.valid(legacy));A.ok(!Object.hasOwn(legacy,'careerMission'));
- for(const stage of ['race','challenge','mastery','final'])for(const outcome of ['passed','failed','unknown','incomplete']){
+ for(const stage of ['race','challenge','mastery','final','cup','cup-retry','technical','trial','rival'])for(const outcome of ['passed','failed','unknown','incomplete']){
   const r=Schema.minimize(sample({stage,outcome,username:'DO_NOT_SEND',extra:123},outcome!=='incomplete'),randomUUID());
   A.deepEqual(r.careerMission,{stage,outcome});A.ok(Schema.valid(r));
   A.ok(!JSON.stringify(r).includes('DO_NOT_SEND'));

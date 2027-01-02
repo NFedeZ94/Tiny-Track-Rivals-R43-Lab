@@ -42,7 +42,7 @@ function input(){
  let item=0;
  if(c.item&&r.time-lastUse>.45&&!(c.jump>0||c.boxTransit>0)){
   let use=c.item==='shield'||c.item==='oil'||c.item==='turbo'&&Math.abs(steer)<=3;
-  
+
   if(c.item==='claw')use=r.cars.some(o=>o!==c&&!o.done&&!o.eliminated&&Math.hypot(c.x-o.x,c.y-o.y)<155&&Math.abs(angle(Math.atan2(o.y-c.y,o.x-c.x),c.a))<.32);
   if(use){item=1;lastUse=r.time}
  }
