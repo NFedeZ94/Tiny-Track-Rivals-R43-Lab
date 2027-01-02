@@ -1230,6 +1230,21 @@ const TTRVista3DCopy={it:'Circuito 3D non pronto. Riprova il caricamento.',en:'3
  de:'3D-Strecke nicht bereit. Erneut laden.',fr:'Circuit 3D non prêt. Réessaie le chargement.',pt:'Pista 3D não pronta. Tenta carregar novamente.'};
 const ttrVista3DText=()=>TTRVista3DCopy[I18N.getLang()]||TTRVista3DCopy.it;
 let ttrPalcoScript=null,ttrPalcoReady=false,ttrPalcoLights=null,ttrPalcoPreparedTrack=null,ttrPalcoPrepareSeq=0;
+// Let a player restart immediately; release only the idle, hidden scene after the grace period.
+// The browser's HTTP/service-worker cache and decoded vehicle stock remain available.
+let ttrMenuSceneTimer=0;
+function ttrCancelMenuSceneRelease(){if(ttrMenuSceneTimer){clearTimeout(ttrMenuSceneTimer);ttrMenuSceneTimer=0;}}
+function ttrScheduleMenuSceneRelease(){
+ ttrCancelMenuSceneRelease();
+ if(window.TTR_PAGELESS||!window.TTRPalco3D?.smonta)return;
+ ttrMenuSceneTimer=setTimeout(()=>{
+  ttrMenuSceneTimer=0;
+  if(race||!$('loadingTrack')?.hidden)return;
+  window.TTRPalco3D.cancelPrecache?.();
+  window.TTRPalco3D.smonta();ttrPalcoReady=false;ttrPalcoPreparedTrack=null;
+ },12000);
+}
+
 if(!window.TTR_PAGELESS)window.TTR_R10_BALANCE=document.querySelector('meta[name="ttr-balance-release"]')?.content==='r10-v1';
 const TTR_R35_CAREER_SCENE='palco-r35-career-parity-v1',TTR_R39_CAREER_SCENE='palco-r39-roster-v1',TTR_R40_CAREER_SCENE='palco-r40-duel-v1',TTR_R41_SCENE='palco-r41-playroom-v1',TTR_R42_CAREER_SCENE='palco-r42-tail-pickups-v1',TTR_R43_TRACK_SCENE='palco-r44-polish-v1',TTR_R45_SCENE='palco-r45-terrazza-v1',TTR_R46_SCENE='palco-r46-laboratorio-v1',TTR_R51_SCENE='palco-r51-bagno-v1',TTR_R42_GARDEN_TRIAL_SCENE='palco-r42-garden-rocks-v1';
 const TTR_PALCO_SCENE='palco-r4',TTR_CAREER_GATE_SCENE='palco-r4-gate-v2',TTR_CAREER_FIXED_SCENE='palco-r4-gate-v3',TTR_TRIAL_FIXED_SCENE='palco-r4-fixed-v2',TTR_CAREER_R11_SCENE='palco-r11-gate-v1',TTR_CAREER_R19_SCENE='palco-r19-gate-v1',TTR_CHAT_TRACKS_SCENE='palco-r21-chat-tracks-v1',TTR_R22_SCENE='palco-r22-low-curbs-v1',TTR_R23_SCENE='palco-r23-polish-v1',TTR_R24_MARKET_SCENE='palco-r24-market-cart-v1',TTR_R24_CURB_SCENE='palco-r24-curb-spacing-v1',TTR_R24_BOX_SCENE='palco-r24-billiard-unique-v1',TTR_R29_BATH_SCENE='palco-r29-bagno-v1',TTR_R33_MARKET_SCENE='palco-r33-market-v1',TTR_R34_SOFA_SCENE='palco-r34-sofa-v1';
@@ -1273,7 +1288,7 @@ const ttrDrawn2D={};
 function ttrDrawn2DLoad(id=selectedTrackId){const want=TTRDrawn2D[id];if(!want||window[want[1]])return Promise.resolve(true);
  return ttrDrawn2D[id]??=new Promise(resolve=>{const s=document.createElement('script');let done=false;const finish=ok=>{if(done)return;done=true;clearTimeout(timer);if(!ok){ttrDrawn2D[id]=null;s.remove();}resolve(ok);};
  s.src='js/'+want[0];const timer=setTimeout(()=>finish(false),20000);s.onload=()=>finish(!!window[want[1]]);s.onerror=()=>finish(false);document.head.append(s);});}
-async function ttrPalcoPrepare(mode,models,step){const seq=++ttrPalcoPrepareSeq,id=selectedTrackId;ttrPalcoReady=false;ttrPalcoPreparedTrack=null;if(!ttrVista3DWanted(mode)){window.TTRPalco3D?.cancelPrecache?.();window.TTRPalco3D?.smonta();return false;}
+async function ttrPalcoPrepare(mode,models,step){ttrCancelMenuSceneRelease();const seq=++ttrPalcoPrepareSeq,id=selectedTrackId;ttrPalcoReady=false;ttrPalcoPreparedTrack=null;if(!ttrVista3DWanted(mode)){window.TTRPalco3D?.cancelPrecache?.();window.TTRPalco3D?.smonta();return false;}
  // A failed WebGL load must not silently swap the physical track to its old map.
  const fallback=ttrDrawn2DLoad(id);let ready=false;try{ready=await ttrPalcoLoad().then(P=>P.prepara(id,mode==='trial'?[...models,models[0]]:models,step,ttrChatTracksPreview(mode,id)));}catch(e){console.warn('3D view skipped:',e);}
  const prepared=await fallback;if(seq!==ttrPalcoPrepareSeq)return false;if(!prepared){window.TTRPalco3D?.smonta();return false;}ttrPalcoPreparedTrack=id;return ttrPalcoReady=!!ready;}
@@ -1290,6 +1305,7 @@ let loadingToken=0;
 function loadingAssetFailure(mode,token,button,scene3D=false){if(token!==loadingToken)return;$('loadingStateLabel').textContent=scene3D?ttrVista3DText():assetCopy()[1];button.hidden=false;button.disabled=false;button.textContent=assetCopy()[2];button.onclick=()=>openCircuitLoading(mode);}
 
 async function openCircuitLoading(mode){
+ ttrCancelMenuSceneRelease();
  if(mode==='career'){const e=window.TTRCareer?.getEvent();if(!e||!(e.missionOrder===58?window.TTRCareerCups?.event(window.TTRCareer.getState(),e.careerEvent,e.retryLeg,e.car):window.TTRCareerCore.event(window.TTRCareer.getState(),e.index,e.boss)))return;selectedTrackId=e.trackId;}
  if(mode==='online'&&(!onlineSession?.started||!ONLINE_TRACKS.includes(onlineSession.trackId)))return;
  if(mode==='online')selectedTrackId=onlineSession?.trackId||'colazione-turbo';
@@ -2476,7 +2492,7 @@ function mainMenu(){window.TTRPalco3D?.cancelPrecache?.();if(pendingTrialProof||
  loadingToken++;$('loadingTrack').hidden=true;if(race){perfArchiveCompleted(race,true);perfContext.completed=!!race.finished;perfContext.serverAuthority=race.serverAuthority??null;perfContext.serverTick=race.serverTick??null;perfContext.eliminationEvents=race.elim?.events||[];perfContext.eliminationEventsDropped=race.elim?.eventsDropped||0;perfContext.bridgeEvents=race.bridgeEvents||[];perfContext.bridgeEventsDropped=race.bridgeEventsDropped||0;perfContext.runtimeFault=race.runtimeFault??null;perfContext.environmentEvents=perfEnvironmentSnapshot(race);perfRecoveries=race.recoveryHistory||[];perfRecoveryDropped=race.recoveryHistoryDropped||0;}race=null;releaseAllControls();hideEliminationUI();$('pauseOverlay').hidden=true;syncAudio();$('garageScreen').hidden=true;$('languageScreen').hidden=true;if($('careerScreen'))$('careerScreen').hidden=true;if($('careerMissionsScreen'))$('careerMissionsScreen').hidden=true;
  const oldSettings=$('retroSettings');if(oldSettings)oldSettings.remove();const oldRaceConfig=$('raceConfig');if(oldRaceConfig)oldRaceConfig.remove();const oldTrackSelect=$('trackSelect');if(oldTrackSelect)oldTrackSelect.remove();
  $('screen').innerHTML=initialMenu;$('screen').hidden=false;$('screen').style.display='flex';$('controls').style.display='none';$('hud').style.display='none';
- I18N.apply();wireMenu();window.TTRMenu44?.refresh();startMenuMusic();refreshAudioUI();if($('menuCarName'))$('menuCarName').textContent=profiles[selectedCar].name.toUpperCase();drawShowroom($('menuCar'),selectedCar,'menu');warmGarageFromMenu();void SND.preloadCues?.();window.TTRR24UI.firstRun();setTimeout(()=>{window.TTRR42SyncUI?.run();window.TTRDiagnosticAuto?.prompt?.();},0);
+ I18N.apply();wireMenu();window.TTRMenu44?.refresh();startMenuMusic();refreshAudioUI();if($('menuCarName'))$('menuCarName').textContent=profiles[selectedCar].name.toUpperCase();drawShowroom($('menuCar'),selectedCar,'menu');warmGarageFromMenu();void SND.preloadCues?.();window.TTRR24UI.firstRun();ttrScheduleMenuSceneRelease();setTimeout(()=>{window.TTRR42SyncUI?.run();window.TTRDiagnosticAuto?.prompt?.();},0);
 }
 function showLanguage(){stopMenuMusic();$('screen').hidden=true;$('screen').style.display='none';$('garageScreen').hidden=true;$('languageScreen').hidden=false;}
 // Fase 6f: wrapper di compatibilità; l'intera pittura delle vetture vive nel modulo 06f.

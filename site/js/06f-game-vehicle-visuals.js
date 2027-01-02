@@ -211,7 +211,7 @@ function ttrGarageFloor(key,w,h,livery,view='garage'){
   const t=ttrGarageTyres[key],m=window.TTRShowroomI.data[key];if(!t||!m)return;
   const unit=window.TTRShowroomI.scale(key,w,h,view)*m.maxW*100/m.length/2.983; // canvas pixels per model unit
   const center=h*(view==='menu'?.585:.5);
-  if(livery&&!window.TTRSizing?.bakedShowroom?.(key)&&key!=='tuono'&&key!=='turbovan'&&!ttrWideSheets[key]&&!/(?:apex|campanella|interceptor|martello|metrocab|neon|polvere|tempesta|titan)/.test(key))return center+unit*ttrLiveryFloor[key];
+  if(livery&&!window.TTRSizing?.bakedShowroom?.(key)&&key!=='tuono'&&key!=='turbovan'&&key!=='hotflash'&&key!=='enduro'&&!ttrWideSheets[key]&&!/(?:apex|campanella|interceptor|martello|metrocab|neon|polvere|tempesta|titan)/.test(key))return center+unit*ttrLiveryFloor[key];
   const fit=Math.min(unit,ttrBaseAtlasPPU[key]/192*ttrSheetLimit(key,w*.5,h*.5)),[along,across]=window.TTRSizing.rigidShowroom(key)?[1,1]:window.TTRSizing.factors(key);
   return center+fit*.48*t[6]*.927184*(along+across)*.5;
 }
@@ -226,7 +226,7 @@ function ttrStudioFraming(key,w,h,livery,view){
   if(livery){
     const cw=livery.naturalWidth/12,ch=livery.naturalHeight/16;
     if(!((cw===80&&ch===60)||(cw===192&&ch===144)||ttrWideSheets[key]&&((cw===128&&ch===96)||(cw===256&&ch===192))))return null;
-    if(!window.TTRSizing?.bakedShowroom?.(key)&&key!=='tuono'&&key!=='turbovan'&&!ttrWideSheets[key]&&!/(?:apex|campanella|interceptor|martello|metrocab|neon|polvere|tempesta|titan)/.test(key))return null;
+    if(!window.TTRSizing?.bakedShowroom?.(key)&&key!=='tuono'&&key!=='turbovan'&&key!=='hotflash'&&key!=='enduro'&&!ttrWideSheets[key]&&!/(?:apex|campanella|interceptor|martello|metrocab|neon|polvere|tempesta|titan)/.test(key))return null;
   }
   const u=Math.min(h,w*.75),pad=Math.min(w*.05,h*.05,Math.max(2,h*.025)),x=w*.5;
   const ideal=window.TTRShowroomI.scale(key,w,h,view)*m.maxW*100/m.length*192/(ppm*2.983);
@@ -315,7 +315,7 @@ function drawShowroom(canvas,index,view='menu',clock,garageRotationOrigin,profil
  }
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  if(menu&&drawMenuPoster(ctx,key,w,h,drive,hop))return;
- if(valid&&(!specialSheet||window.TTRSizing?.bakedShowroom?.(key)||key==='tuono'||key==='turbovan'||ttrWideSheets[key]||/(?:apex|campanella|interceptor|martello|metrocab|neon|polvere|tempesta|titan)/.test(key))&&drawBaseTurntable(ctx,key,sheet,w,h,clock,garageRotationOrigin,menu,drive,hop,view,specialSheet))return;
+ if(valid&&(!specialSheet||window.TTRSizing?.bakedShowroom?.(key)||key==='tuono'||key==='turbovan'||key==='hotflash'||key==='enduro'||ttrWideSheets[key]||/(?:apex|campanella|interceptor|martello|metrocab|neon|polvere|tempesta|titan)/.test(key))&&drawBaseTurntable(ctx,key,sheet,w,h,clock,garageRotationOrigin,menu,drive,hop,view,specialSheet))return;
  if(reward)return; // only the native 192-frame HD atlas, no generic fallback
  if(menu&&window.TTRShowroomI.draw(ctx,key,sheet,w,h,clock,garageRotationOrigin,menu,drive,hop,TTRShowroom60.drivePixels))return;
  if(menu){const poster=assets?.[key+'_presentation'];if(poster?.complete&&poster.naturalWidth){const z=Math.min(w/480,h/260)*.85;ctx.drawImage(poster,w/2-240*z+drive*TTRShowroom60.drivePixels,h*.585-130*z-hop,480*z,260*z);return;}}

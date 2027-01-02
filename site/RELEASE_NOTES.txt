@@ -1,3 +1,5 @@
 R58 CANDIDATO QA: coppe Rookie/Pro/Master, specializzazioni e maestrie, progressione versionata. Prove certificate, salvataggi storici e diagnostica anonima compatibili. Nessun cambiamento a fisica, rete o circuiti.
 
 R58 MAESTRIA QA: quattro stemmi R7, scia Traguardo, premi a 4/8/12 maestrie. Leggenda in preparazione. Nessuna modifica ai drop o alla fisica.
+
+S18: modelli e livree cumulativi S15–S18 verificati; rilascio scena dopo 12 secondi di menu. Due ritocchi cromatici richiesti in Chat ancora da consolidare. Leggenda: sfide avanzate da definire.

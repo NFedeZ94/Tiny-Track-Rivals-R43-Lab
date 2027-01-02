@@ -34,3 +34,12 @@ progress and authenticated selection. No career prize enters seasonal crates or 
 The server derives monotonic grants only from certified_career, never from a cloud backup.
 The replay overlays preserve exact original catalogue/art bytes. All 2,504 archive entries verified.
 Node 22 test: verify-r58-mastery.cjs. Actual browser: verify-r58-mastery-browser.py.
+
+## Cumulative S18 geometry, paint and menu scene
+Imported the validated S17 + S18 delta from the exact R57 base; S15 and S16.1 are cumulative.
+S18 package adds corrected geometry, paints, result previews and a single navy outline.
+Preserved the 20 active vehicles, physical parameters, current career, protocol and prior replay archives;
+merged only the image-loader changes into the mastery-capable loader and only colors into the embedded grid.
+Two requested color touch-ups (Behemoth orange and Apex turquoise/yellow) are still awaiting the next Chat package.
+The scene renderer is detached after 12 idle seconds after main menu; starting loading cancels the timer.
+Browser cache and decoded vehicle stock remain available. No production changes.

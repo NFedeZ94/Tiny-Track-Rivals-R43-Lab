@@ -238,17 +238,17 @@ window.TTRRaceGrid=Object.freeze({GRID_VISUAL,gridCorners,separatedGridBoxes,fai
   const {profiles,ttrCalibratedProfile,trackPoint,tangent,mod,getRace}=deps;
 
 const duplicateColourSchemes={
- scatto:['#9544eb','#3cb8ad','#dfad5a'],
- tuono:['#ad62e3','#e89b50','#4bbb91'],
- polvere:['#b759d9','#3bbba9','#de597f'],
+ scatto:["#9743f0","#40f0f0","#ff7814"],
+ tuono:["#a628ff","#ff9228","#28ffb1"],
+ polvere:["#ff7814","#da4a3a","#823ada"],
  lampo:['#e29a46','#9068df','#e65b88'],
  aero:['#33a7ce','#f5d760','#bd7adb'],
  enduro:['#9951d6','#3cbdad','#e5a14e'],
  brezza:['#eb9254','#9d6be0','#70bf63'],
- volt:['#e8433e','#e5bb35','#4b6cd1'],
+ volt:["#ee4843","#ff7814","#5071d7"],
  neon:['#36b5ce','#ce9436','#36ce7d'],
  roccia:['#254770','#7b3c2a','#cdcfd1'],martello:['#264e87','#d38b1f','#3f4a43'],turbovan:['#2972b3','#c32e36','#dbddd5'],titan:['#775f37','#304d6f','#b7b9b3'],
- hotflash:["#2b62c0", "#e7b11e", "#292d31"],metrocab:["#dead2c", "#e5e8ea", "#37679a"],interceptor:["#29427a", "#4a565c", "#1f5238"],retrosprint:["#c5272c", "#e0b93e", "#d2d7db"],apex:["#1e5bd6", "#f0b51f", "#2c2c33"],tempesta:["#c6242b", "#28965e", "#682aac"],behemoth:["#db3a23", "#247fd2", "#eca91f"]
+ hotflash:["#3971d1","#ff7814","#373b3f"],metrocab:["#ff7814","#f8fbfd","#4677ab"],interceptor:["#29427a", "#4a565c", "#1f5238"],retrosprint:["#c4282e","#ff7814","#d1d6da"],apex:["#192f72","#ff7814","#444958"],tempesta:["#c6242b", "#28965e", "#682aac"],behemoth:["#db3a23", "#247fd2", "#eca91f"]
 };
 
 const duplicateColourOffsets={scatto:0,tuono:1,polvere:1,lampo:2};

@@ -6522,7 +6522,7 @@ function ttrBehemothFlameMaterial(n,g){
 // These exact approved meshes have mirrored single-sided panels. At 50°
 // rear/side views otherwise lose actual paint, glass or detail (not a light
 // intensity problem). Keep the original material response on both faces.
-const TTRNativeDoubleSidedCars=new Set(["brezza","metrocab","volt","enduro","apex","lampo","tempesta","martello","neon","titan","campanella","cava"]);
+const TTRNativeDoubleSidedCars=new Set(["tuono","turbovan","retrosprint","brezza","metrocab","volt","enduro","apex","lampo","tempesta","martello","neon","titan","campanella","cava"]);
 function Hx(n,id,uv,textures){let e=new DataView(n);if(e.getUint32(0)!==1414812211)throw Error("modello non riconos\
 ciuto");let t=e.getUint32(4,!0),i=[8,12,16].map(p=>e.getUint32(p,!0)),r=20,a=new _e,s=new Float32Array(t*3),o=new Float32Array(t*3),l=new Float32Array(
 t*3),c=new Float32Array(t*3),h=new Uint8Array(t*4);for(let p=0;p<t;p++){let m=r+p*16;for(let f=0;f<3;f++)s[p*3+f]=e.getInt16(m+f*2,!0)/8192,o[p*3+f]=e.
@@ -6530,18 +6530,33 @@ getInt8(m+6+f)/127,l[p*3+f]=e.getInt8(m+9+f)/127;let g=e.getUint8(m+15);for(let 
 zm[g],a)}const ix=new Uint16Array(n.slice(r+t*16));ttrFixApexWheelWinding(id,s,o,l,ix);TTRAlignVisualMesh(id,s,o,l);let u=new Be;u.setAttribute("position",new lt(s,3)),u.setAttribute("normal",new lt(o,3)),u.setAttribute("liscia",new lt(l,3)),u.setAttribute(
 "color",new lt(c,3)),u.setIndex(new lt(ix,1));let d=0;return i.forEach((p,m)=>{p&&u.addGroup(d,p,m),d+=p}),u.computeBoundingBox(),
 u.computeBoundingSphere(),u.userData.crudi=h,u.userData.sourceDoubleSided=TTRNativeDoubleSidedCars.has(id),id==="behemoth"&&ttrBehemothFlameGeometry(u,uv,textures),u.userData.ruote=wm(s.subarray(0,(TTRNativeWheelBaseCounts[id]??t)*3)),u}var Lm=(n,e,t,i,r)=>{r.setRGB(t[e*4]/255,t[e*4+1]/255,t[e*4+2]/255,cn),n[e*3]=r.r*i,n[e*3+1]=r.g*i,n[e*
-3+2]=r.b*i};function Dm(n,e,t,i){var u;let r=window.TTRResultVisuals?.tintMesh,a=(u=n.userData).vernici??(u.vernici=new Map);if(!t||!r)return n;if(a.
-has(t))return a.get(t);let{crudi:s}=n.userData,o=s.slice();if(!r(o,e,t,i))return n;let l=n.attributes.color.array.slice(),c=new _e,h=new Be;h.userData.sourceDoubleSided=n.userData.sourceDoubleSided;for(let d=0;d<
+3+2]=r.b*i};function ttrS16Paint(car){
+ const id=car.profile.id;
+ if(car.r37Livery===id+"-gold-r45")return id==="behemoth"?"#d6a53d":"#d5a338";
+ return car.variantAccent;
+}
+function Dm(n,e,t,i){var u;let r=window.TTRResultVisuals?.tintMesh,a=(u=n.userData).vernici??(u.vernici=new Map);if(!t||!r)return n;if(a.
+has(t))return a.get(t);let{crudi:s}=n.userData,o=s.slice();if(!r(o,e,t,i))return n;let l=n.attributes.color.array.slice(),c=new _e,h=new Be;h.userData.sourceDoubleSided=n.userData.sourceDoubleSided;
+ if(t==="#d5a338"||t==="#d6a53d"){
+  const gold=new Uint8Array(s.length/4);
+  for(let k=0;k<s.length;k+=4){
+   if(s[k+3]!==255||o[k]<=o[k+2]+24||o[k]<o[k+1]||o[k+1]<o[k+2])continue;
+   if(s[k]!==o[k]||s[k+1]!==o[k+1]||s[k+2]!==o[k+2])gold[k/4]=1;
+  }
+  h.setAttribute("ttrGold",new lt(gold,1));
+ }
+ for(let d=0;d<
 o.length/4;d++)s[d*4+3]>200&&Lm(l,d,o,zm[255-s[d*4+3]],c);for(let d of["position","normal","liscia"])h.setAttribute(d,n.attributes[d]);if(n.userData.flame){h.setAttribute("ttrS131UV",n.attributes.ttrS131UV);h.userData.flameTextures=n.userData.flameTextures;h.userData.flame=String(t).replace(/^#/,"").toLowerCase();}h.setAttribute(
 "color",new lt(l,3)),h.setIndex(n.index);for(let d of n.groups)h.addGroup(d.start,d.count,d.materialIndex);return h.boundingBox=n.boundingBox,h.boundingSphere=
-n.boundingSphere,a.set(t,h),h}function oo(n,e,t=""){if(!Ql.has(n)){let i=fetch(`${e}${n}.bin${t&&"?v="+t+"-r25-catalogue"+(n==="tuono"?"-r38-glass":n==="lampo"?"-r47-s7":n==="behemoth"?"-r53-s131":n==="cava"?"-r53-s12":/^(titan|metrocab|campanella)$/.test(n)?"-r52-s10":/^(apex|neon)$/.test(n)?"-r49-s9":/^(tempesta|martello)$/.test(n)?"-r47-s8":/^(?:apex|campanella|interceptor|martello|metrocab|neon|polvere|tempesta|titan)$/.test(n)?"-r42-models":"")}`).then(r=>{if(!r.ok)throw Error(`auto ${n}: ${r.
+n.boundingSphere,a.set(t,h),h}function oo(n,e,t=""){if(!Ql.has(n)){let i=fetch(`${e}${n}.bin${t&&"?v="+t+"-r25-catalogue"+(n==="turbovan"?"-s15-lamiera":n==="roccia"?"-s15-ruote":n==="titan"?"-s16-seam":n==="tuono"?"-s17-scoop":n==="polvere"?"-s17-azzurro":n==="retrosprint"?"-s161-centre":/^(lampo|metrocab|tempesta|neon|campanella)$/.test(n)?"-s18-front":n==="behemoth"?"-r53-s131":n==="cava"?"-r53-s12":n==="apex"?"-r49-s9":n==="martello"?"-r47-s8":/^(?:apex|campanella|interceptor|martello|metrocab|neon|polvere|tempesta|titan)$/.test(n)?"-r42-models":"")}`).then(r=>{if(!r.ok)throw Error(`auto ${n}: ${r.
 status}`);return r.arrayBuffer()}).then(data=>n==="behemoth"?ttrLoadBehemothS131(data,e):Hx(data,n));i.catch(()=>Ql.delete(n)),Ql.set(n,i)}return Ql.get(n)}var Xx=()=>it(64,64,n=>{let e=n.createRadialGradient(
 32,32,0,32,32,32);e.addColorStop(0,"rgba(255,255,255,1)"),e.addColorStop(.55,"rgba(255,255,255,.85)"),e.addColorStop(1,"rgba(255,255,255,0)"),n.fillStyle=
-e,n.fillRect(0,0,64,64)},{srgb:!1});function Wx(n){n.matAuto??(n.matAuto=[new we({vertexColors:!0,roughness:.38,metalness:.12}),
+e,n.fillRect(0,0,64,64)},{srgb:!1});/* S16. One exterior ink pass per car. B uses 1.75 px at 60 px per world unit. */
+function Wx(n){n.matAuto??(n.matAuto=[new we({vertexColors:!0,roughness:.38,metalness:.12}),
 new we({vertexColors:!0,roughness:.75}),new je({vertexColors:!0})]);for(let e of n.matAuto)Object.assign(e,{stencilWrite:!0,stencilFunc:cm,stencilZPass:om});
 n.contorno??(n.contorno=new yn({side:Ot,stencilWrite:!0,stencilFunc:lm,uniforms:{s:{value:.00175}},vertexShader:"attribute vec3 liscia;uniform float s;\
-void main(){vec4 q=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*liscia);q.xyz+=n*s*-q.z;q.xyz*=1.-.1/length(q.xyz);gl_Position=proj\
-ectionMatrix*q;}",fragmentShader:"void main(){gl_FragColor=vec4(.009,.011,.03,1.);}"})),n.contornoForte??(n.contornoForte=n.contorno.clone()),n.matSagoma??
+void main(){vec4 q=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*liscia);q.xyz+=n*(s*16.666667);q.xyz*=1.-.1/length(q.xyz);gl_Position=proj\
+ectionMatrix*q;}",fragmentShader:"void main(){gl_FragColor=vec4(.004,.006,.014,1.);\n#include <colorspace_fragment>\n}"})),n.contornoForte??(n.contornoForte=n.contorno),n.matSagoma??
 (n.matSagoma=new yn({uniforms:{c:{value:new _e(n.C.scena.freccia||"#5dffd0")}},vertexShader:"void main(){vec4 q=modelViewMatrix*vec4(position,1.);q.xy\
 z*=1.-1./length(q.xyz);gl_Position=projectionMatrix*q;}",fragmentShader:"uniform vec3 c;void main(){gl_FragColor=vec4(c,.5);}",blending:Jf,depthFunc:hd,
 depthWrite:!1})),n.matOmbra??(n.matOmbra=new je({map:Xx(),color:"#1a0c08",transparent:!0,opacity:.62,depthWrite:!1,polygonOffset:!0,polygonOffsetFactor:-3}))}
@@ -6566,14 +6581,50 @@ function makeShieldBubble(body){
 // Some approved native meshes contain mirrored paint/glass/detail faces.
  // Restore their surface visibility selectively; Three corrects
  // back-face lighting, while stencil contour and cast/receive shadows remain.
+// S16. Gold is restricted to the selected paint slots. A single additional
+// byte per vertex drives roughness and reflection in the existing body pass.
+function ttrFinishGold(source,flames){
+ const materials=source.slice();
+ const body=source[0].clone(),previous=source[0].onBeforeCompile.bind(source[0]);
+ body.customProgramCacheKey=()=>flames?"s16-gold-flames":"s16-gold";
+ body.onBeforeCompile=(shader,renderer)=>{
+  previous(shader,renderer);
+  shader.vertexShader=shader.vertexShader
+   .replace("#include <common>","#include <common>\nattribute float ttrGold; varying float ttrCoat;")
+   .replace("#include <begin_vertex>","#include <begin_vertex>\nttrCoat=ttrGold;");
+  const mask=flames?"(ttrS131V.x>=0.0 ? smoothstep(0.06,0.28,diffuseColor.r-diffuseColor.b) : ttrCoat)":"ttrCoat";
+  shader.fragmentShader=shader.fragmentShader
+   .replace("#include <common>","#include <common>\nvarying float ttrCoat;")
+   .replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\nfloat ttrMetal="+mask+";roughnessFactor=mix(roughnessFactor,0.235,ttrMetal);")
+   .replace("#include <metalnessmap_fragment>","#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,0.46,ttrMetal);")
+   .replace("#include <opaque_fragment>",`if(ttrMetal>0.0){
+    vec3 shine=reflect(-normalize(vViewPosition),normal);
+    float band=1.0-smoothstep(0.03,0.27,abs(shine.y+0.38*shine.x-0.37));
+    float edge=pow(1.0-clamp(dot(normal,normalize(vViewPosition)),0.0,1.0),2.6);
+    vec3 gold=outgoingLight*vec3(1.17,1.12,0.95)+diffuseColor.rgb*0.36+vec3(1.0,0.84,0.46)*(0.31*band+0.34*edge);
+    outgoingLight=mix(outgoingLight,gold,ttrMetal);
+   }
+   #include <opaque_fragment>`);
+ };
+ materials[0]=body;
+ return materials;
+}
 function ttrNativeCarMaterial(n,g){
- if(g.userData.flame)return ttrBehemothFlameMaterial(n,g);
- if(g.userData.sourceDoubleSided)return n.matAutoDoubleSided??(n.matAutoDoubleSided=n.matAuto.map(source=>{const m=source.clone();m.side=Ot;return m;}));
- return n.matAuto;
+ const flame=g.userData.flame;
+ const source=flame?ttrBehemothFlameMaterial(n,g):g.userData.sourceDoubleSided?
+  (n.matAutoDoubleSided??=n.matAuto.map(source=>{const m=source.clone();m.side=Ot;return m;})):n.matAuto;
+ if(!g.attributes.ttrGold)return source;
+ const cache=n.matS16Gold??=new Map();
+ if(!cache.has(source))cache.set(source,ttrFinishGold(source,!!flame));
+ return cache.get(source);
 }
 // Circuit-specific prepara() recalibrates the common body material after
 // Um creates the cars; copy those exact values into the double-sided variant.
 function ttrSyncNativeCarMaterials(n){
+ if(n.matS16Gold)for(const m of n.matS16Gold.values()){
+  const body=m[0],side=body.side;
+  body.copy(n.matAuto[0]);body.side=side;body.needsUpdate=true;
+ }
  for(const mats of [n.matAutoDoubleSided,...(n.matBehemothFlames?.values()||[])])if(mats)for(let k=0;k<mats.length;k++){const m=mats[k];m.copy(n.matAuto[k]);m.side=Ot;m.needsUpdate=true;}
 }
 function Um(n,e,t=1){var u;Wx(n);let i=new Mt,r=new xe(e,ttrNativeCarMaterial(n,e)),
@@ -6893,7 +6944,7 @@ setPixelRatio(1),c.setSize(ke,Ze,!1);for(let ve of[D,O,B,U,F])ve?.dispose();D=ne
 D);let be=c.getContext();T.type===_r&&be.checkFramebufferStatus(be.FRAMEBUFFER)!==be.FRAMEBUFFER_COMPLETE&&(T.type=Ai,D.dispose(),D=new Bn(ke,Ze,{samples:V?
 4:0,stencilBuffer:!0}));let Ne=ve=>new Bn(Math.max(8,ke/ve|0),Math.max(8,Ze/ve|0),T);O=Ne(4),B=Ne(4),U=Ne(10),F=Ne(10),g.aspect=pe/Re}let ee=(pe,Re)=>{
 y.material=pe,c.setRenderTarget(Re),c.render(y,x)},Q=[],W=[],te=Bm(h,{quota:n.terreno,tracce:s.tracce}),de=()=>{for(let pe of W){if(pe.userData.r16EdgeMesh)u.remove(pe.userData.r16EdgeMesh);for(const m of pe.userData.fantasmaMat||[])m.dispose();if(pe.userData.shieldBubble){pe.userData.shieldBubble.geometry.dispose();pe.userData.shieldBubble.material.dispose();}pe.userData.libera();}W.length=0};async function he(pe){let Re=await Promise.all(pe.map(ke=>oo(ke,t,i)));return de(),Re.forEach((ke,Ze)=>W.push(Um(h,ke,Ze+1))),Q=Re,s.prepara?.(
-Oe),ttrSyncNativeCarMaterials(h),!0}let R=pe=>pe.forEach((Re,ke)=>Q[ke]&&W[ke]?.userData.vesti(Dm(Q[ke],Re.profile.color,Re.profile.id==="behemoth"&&Re.r37Livery==="behemoth-gold-r45"?"#d6a53d":Re.variantAccent,Re.profile.id))),E=new xe(new Zn(.17,.34,
+Oe),ttrSyncNativeCarMaterials(h),!0}let R=pe=>pe.forEach((Re,ke)=>Q[ke]&&W[ke]?.userData.vesti(Dm(Q[ke],Re.profile.color,ttrS16Paint(Re),Re.profile.id))),E=new xe(new Zn(.17,.34,
 4),new je({color:new _e("#62f5d2").multiplyScalar(1.5)}));E.rotation.x=Math.PI;E.scale.setScalar(1.15);// This is still the original world-anchored 3D pointer, enlarged by 15%.
 Object.assign(E.material,{depthTest:!1,depthWrite:!1});E.renderOrder=10;
 const markerLocal=[],markerVertexSet=new Set,markerPos=E.geometry.attributes.position,markerVector=new C,markerView=new C;

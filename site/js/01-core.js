@@ -238,7 +238,7 @@
   const profiles=[
     {id:'scatto',name:'Scatto GT',color:'#ef333b',accent:'#20232d',shape:'hatch',max:257,acc:195,turn:2.65,mass:1.0},
     {id:'tuono',name:'Tuono V8',color:'#2b73db',accent:'#c9e9ff',shape:'muscle',max:268,acc:180,turn:2.24,mass:1.28},
-    {id:'polvere',name:'Polvere X',color:'#e5ae3b',accent:'#3e2d19',shape:'buggy',max:249,acc:194,turn:2.82,mass:0.87},
+    {id:'polvere',name:'Polvere X',color:'#3a9cda',accent:'#3e2d19',shape:'buggy',max:249,acc:194,turn:2.82,mass:0.87},
     {id:'lampo',name:'Lampo ZX',color:'#69e337',accent:'#e5ffd0',shape:'sport',max:266,acc:201,turn:2.52,mass:0.94},
     {id:'aero',name:'Aero R',color:'#f57927',accent:'#202b33',shape:'sport',max:273,acc:183,turn:2.32,mass:1.09},
      {id:'enduro',name:'Enduro SP',color:'#e93a49',accent:'#f5f5f1',shape:'sport',max:267,acc:195,turn:2.75,mass:.88},
