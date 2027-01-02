@@ -2,7 +2,7 @@
 (()=>{'use strict';
  const C=window.TTRCareerCore,roster=window.TTRVehicleRoster||[], $=id=>document.getElementById(id),root=$('careerScreen'),missionsScreen=$('careerMissionsScreen');
  if(!C||!roster.length||!root)return;
- const Cups=window.TTRCareerCups,CupUI=window.TTRCareerCupUI,r58=!!Cups&&!!CupUI&&window.TTR_R39_ROSTER===true;let selection=null,tierTab='cup';
+ const Cups=window.TTRCareerCups,CupUI=window.TTRCareerCupUI,r58=!!Cups&&!!CupUI&&window.TTR_R39_ROSTER===true;let selection=null,tierTab='cup',masteryNote='',masteryBusy=false;
  let activeView=null,state,storageOK=true,view='home',tier=0,track=0,boss=false,chosen='scatto',selectedMission='race',activeEvent=null,raf=0,rewardToken=0;
  try{state=C.activate(JSON.parse(localStorage.getItem(C.STORAGE_KEY)||'null'));}catch(_){state=C.activate(C.fresh());storageOK=false;}
  if(r58)state=Cups.state58(state);
@@ -75,7 +75,7 @@
  function chooseVehicle(){const e=selectedEvent(),v=r58?(e?.boss?roster.filter(x=>x.status==='playable'&&x.id!=='neon'&&(owned().includes(x.id)||x.id==='volt')):roster.filter(x=>x.id===e?.car&&x.status==='playable')):e?.forcedCar?roster.filter(x=>x.id===e.forcedCar&&x.status==='playable'):available();if(!v.some(x=>x.id===chosen))chosen=v[0]?.id||'scatto';return v;}
  function render(){
   const m=total();let body='';root.classList.add('c19');missionsScreen.hidden=true;
-  if(r58&&['home','tier','event','missions'].includes(view)){body=CupUI.render({state,view,tier,tab:tierTab,selection,chosen,title,button,icon,esc,medalRow,name,thumb});if(view==='event')activeView=selectedEvent();}
+  if(r58&&['home','tier','event','missions','masteryRewards'].includes(view)){body=CupUI.render({state,view,tier,tab:tierTab,selection,chosen,title,button,icon,esc,medalRow,name,thumb,masteryNote});if(view==='event')activeView=selectedEvent();}
   else if(view==='home'){
    body=title(window.TTRI18N.ui("CARRIERA"))+`<div class="c19-tiers">${C.tiers.map((t,i)=>`<button class="c19-tier t${i}" data-action="tier:${i}" ${m<t.medals?'disabled':''}><span class="c19-trophy">${icon(['trophy','shield','crown'][i])}${m<t.medals?icon('lock','c19-tier-lock'):''}</span><b>${t.name.toUpperCase()}</b><small>${t.racers} ${window.TTRI18N.ui("concorrenti")} · ${count(i)}/12 ${window.TTRI18N.ui("medaglie")}</small><span class="c19-progress"><i style="width:${100*count(i)/12}%"></i></span><em>${m<t.medals?'Richiede '+t.medals+' medaglie':window.TTRI18N.ui("ENTRA")}</em></button>`).join('')}</div><button class="c19-boss" data-action="boss" ${m<30?'disabled':''}><span class="c19-boss-icon">${icon('neon')}</span><span><b>NEON CHALLENGE</b><small>${state.finalWon?window.TTRI18N.ui("Sfida vinta · Neon EV sbloccata"):m<30?'Richiede 30 medaglie · '+m+'/30':'Lab Finale · Duello 1 contro 1'}</small></span><strong>${icon(m<30?'lock':'next')}</strong></button><footer class="c19-foot">${button('continue',window.TTRI18N.ui("CONTINUA"))}${button('collection',window.TTRI18N.ui("COLLEZIONE"))}${button('missions',window.TTRI18N.ui("MISSIONI"))}${button('stats',window.TTRI18N.ui("STATISTICHE"))}</footer>`;
   }else if(view==='tier'){
@@ -105,7 +105,27 @@
  window.dispatchEvent(new CustomEvent('ttr:career-start',{detail:{carId:v.id,vehicleIndex:window.TTRCore.profiles.findIndex(p=>p.id===v.id),trackIndex:e.index,boss:e.boss}}));}
  function back(){if(view==='home')close();else if(view==='event'&&!boss)navigate('tier');else if(view==='car')navigate('collection');else navigate('home');}
  function select58(id,retry=false){if(!Cups.available(state,id,retry))return;const p=Cups.parse(id);selection={id,retry};tier=p.tier;track=p.index;boss=p.kind==='final';chosen=boss?(owned().includes('volt')?'volt':'volt'):Cups.cars[p.index];navigate('event');}
+ async function equipMastery(id){
+  if(masteryBusy)return;const M=window.TTRMasteryRewards,R=window.TTRR45RewardCatalog,item=R.byId(id);
+  if(!item?.career||!M.earned(state).includes(id))return;
+  const previous=M.choices(state)[item.kind],removing=previous===id;
+  if(!M.select(state,id))return;
+  masteryNote=removing?CupUI.w('remove'):CupUI.w('equipped');render();
+  // Local choice never authorizes multiplayer cosmetic ownership. Only authenticated server profile may equip it online.
+  const a=window.TTRR31Cloud?.create({url:window.TTR_R31_CONFIG?.url,store:localStorage});
+  if(!a?.hasSession()||navigator.onLine===false)return;
+  masteryBusy=true;try{
+   const p=await a.call('profile');
+   if(removing&&p.cosmetic?.effects?.[item.kind]!==id)return;
+   if(!removing&&!p.rewards.includes(id)){masteryNote=CupUI.w('device');return;}
+   const next=await a.call('rewards/equip',{kind:item.kind,id:removing?null:id});
+   window.TTRR37Livery?.accept(next);masteryNote=CupUI.w('online');
+  }catch{masteryNote=CupUI.w('device');}finally{masteryBusy=false;if(view==='masteryRewards'&&!root.hidden)render();}
+ }
  function action(a){if(r58){
+  if(a==='masteryRewards'){masteryNote='';return navigate('masteryRewards');}
+  if(a.startsWith('masteryEquip:'))return void equipMastery(a.split(':')[1]);
+
   if(a.startsWith('r58tab:')){tierTab=a.split(':')[1];return render();}
   if(a.startsWith('r58event:')){const [,id,kind]=a.split(':');return select58(id,kind==='retry');}
   if(a==='continue'){const n=Cups.next(state);if(n)select58(n.id,n.retry);return;}
@@ -117,7 +137,7 @@
  function recordResult(rec){
   if(activeEvent?.missionOrder===58){
    const e=activeEvent,out=Cups.award(state,e.careerEvent,e.retryLeg,e.car,{record:rec,order:rec.r58Order});
-   if(out.accepted){rec.r58NewMedals=out.newMedals;rec.r57MissionOutcome=out.success?'passed':'failed';state=out.state;save();}return out;
+   if(out.accepted){out.newRewards=rec.r58NewRewards=window.TTRMasteryRewards.earned(out.state).filter(id=>!window.TTRMasteryRewards.earned(state).includes(id));rec.r58NewMedals=out.newMedals;rec.r57MissionOutcome=out.success?'passed':'failed';state=out.state;save();}return out;
   }
   const modern=activeEvent?.missionOrder===56,mission=activeEvent?.mission;
   const out=C.applyResult(state,modern?{...rec,missionOrder:56,mission}:rec);

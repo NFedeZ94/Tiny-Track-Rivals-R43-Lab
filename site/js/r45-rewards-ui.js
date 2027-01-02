@@ -38,7 +38,7 @@ async function collection(back){
   const list=visible.filter(x=>x.season===season&&x.kind===kind),size=10,pages=Math.max(1,Math.ceil(list.length/size));page=Math.max(0,Math.min(page,pages-1));grid.replaceChildren();grid.classList.toggle('rc55-trail-grid',kind==='trail');v.foot.classList.toggle('rc55-single-page',pages===1);
   label.textContent=(page+1)+' / '+pages;label.setAttribute('aria-label',T('Pagina {n} di {p}',{n:page+1,p:pages}));prev.disabled=busy||page===0;next.disabled=busy||page+1===pages;
   for(const x of list.slice(page*size,(page+1)*size)){const owned=p.rewards.includes(x.id),on=p.cosmetic?.effects?.[x.kind]===x.id;
-   const item=tile(x.name,T(x.label)+' · '+T(owned?'Sbloccato':'Bloccato')),b=B(on?'RIMUOVI':'EQUIPAGGIA',async()=>{if(busy)return;busy=true;draw();try{p=await a.call('rewards/equip',{kind:x.kind,id:on?null:x.id});L.accept(p);if(v.alive())v.note.textContent=T('Personalizzazione salvata.');}catch(e){if(v.alive())v.note.textContent=e.message;}finally{busy=false;draw();}});
+   const item=tile(x.name,T(x.label)+' · '+T(owned?'Sbloccato':'Bloccato')),b=B(on?'RIMUOVI':'EQUIPAGGIA',async()=>{if(busy)return;busy=true;draw();try{p=await a.call('rewards/equip',{kind:x.kind,id:on?null:x.id});window.TTRMasteryRewards?.clear(x.kind);L.accept(p);if(v.alive())v.note.textContent=T('Personalizzazione salvata.');}catch(e){if(v.alive())v.note.textContent=e.message;}finally{busy=false;draw();}});
    item.classList.add('rc55-effect-tile');item.classList.toggle('rc55-locked',!owned);item.querySelector('strong').classList.add('rc55-item-name');b.disabled=busy||!owned;item.prepend(previewEffect(x));item.append(b);grid.append(item);
   }
  }

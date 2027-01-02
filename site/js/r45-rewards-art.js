@@ -3,7 +3,7 @@
 if(globalThis.TTR_PAGELESS||typeof document==='undefined'||!document.currentScript?.src)return;
 const C=window.TTRR45RewardCatalog;
 const base=new URL(document.currentScript.src.includes('/lab-r22d/js/')?'../../assets/rewards-s1-r1/':'../assets/rewards-s1-r1/',document.currentScript.src);
-const supported=x=>x?.season===1&&!x.legacy&&['trail','drift','banner','frame','emblem'].includes(x.kind);
+const supported=x=>(x?.season===1||x?.career===true)&&!x.legacy&&['trail','drift','banner','frame','emblem'].includes(x.kind);
 const url=(name)=>new URL(name,base).href;
 const cache=new Map();
 function load(name){if(cache.has(name))return cache.get(name).promise;const im=new Image();im.decoding='async';const item={im,ready:false};item.promise=new Promise(resolve=>{let done=false;const finish=ok=>{if(done)return;done=true;clearTimeout(timer);item.ready=ok;if(!ok)cache.delete(name);resolve(ok?im:null);};const timer=setTimeout(()=>finish(false),2500);im.onload=()=>finish(true);im.onerror=()=>finish(false);im.src=url(name);});cache.set(name,item);return item.promise;}
@@ -21,7 +21,7 @@ function decorate(el,selected){if(!el||!selected)return;const data=C.normalizeEf
  if(supported(frame)){el.classList.add('ttr-portrait-framed');const rim=preview(frame);rim.className='ttr-profile-frame';el.append(rim);}
  if(supported(emblem)){const badge=preview(emblem);badge.className='ttr-profile-emblem';badge.title=emblem.name;el.append(badge);}
 }
-function local(){return Object.fromEntries(['banner','frame','emblem'].map(k=>[k,window.TTRR37Livery?.effect(k)?.id]));}
+function local(){return Object.fromEntries(['banner','frame','emblem'].map(k=>[k,(window.TTRMasteryRewards?.localEffect(k)||window.TTRR37Livery?.effect(k))?.id]));}
 function portraitMarkup(driver){const e=C.normalizeEffects(driver.effects);const f=C.byId(e.frame),b=C.byId(e.banner),m=C.byId(e.emblem);const src=window.TTRR29Core.avatarPath(driver.avatar),bg=window.TTRR45Drivers.backgroundColor(driver.background);return '<span class="ttr-result-portrait'+(supported(f)?' ttr-portrait-framed':'')+'" style="background-color:'+bg+(supported(b)?';background-image:url('+url(b.id+'.webp')+')':'')+'"><img class="r45-driver-avatar" src="'+src+'" alt="">'+(supported(f)?'<img class="ttr-profile-frame" src="'+url(f.id+'.webp')+'" alt="">':'')+(supported(m)?'<img class="ttr-profile-emblem" src="'+url(m.id+'.webp')+'" alt="">':'')+'</span>';}
 window.TTRRewardArt=Object.freeze({supported,url,load,peek,frame,drawFrame,preview,crate,prepCrate,opening,decorate,local,portraitMarkup});
 })();

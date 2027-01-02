@@ -1,11 +1,11 @@
 {
-  "build": "d7b760580dd5e6e82a0d",
-  "bytes": 173344055,
+  "build": "092d0eb0a454f7788546",
+  "bytes": 173472545,
   "files": [
     {
       "path": "RELEASE_NOTES.txt",
-      "size": 216,
-      "sha256": "06d2bec1154813c57dbbdd5919636e86351032d66bcbd3fe717818dd426474e3"
+      "size": 360,
+      "sha256": "2e6f4fcb0ffce6fae015443dd71687167d55a43d40a8b783fe8a54eb5f6ac95e"
     },
     {
       "path": "apple-touch-icon.png",
@@ -2208,6 +2208,36 @@
       "sha256": "60be54e5d66b5448acac7412fb9ddd27d86c4a487bd4528ba5f36edf0cea7806"
     },
     {
+      "path": "assets/rewards-s1-r1/mastery-campione.webp",
+      "size": 11772,
+      "sha256": "43bc684c6f92c1338ecb5a10bb0effccda08e7dd4b424b2d7d62a1e0fc58e3a8"
+    },
+    {
+      "path": "assets/rewards-s1-r1/mastery-leggenda.webp",
+      "size": 11842,
+      "sha256": "fdd336365ed319f97269b747fcdde817ea9cbbdd9f42b3f8e685e027ffdc5842"
+    },
+    {
+      "path": "assets/rewards-s1-r1/mastery-maestro.webp",
+      "size": 10300,
+      "sha256": "3f9bd7f8c0984345071e1aad781ae08e7985cf7e2693ade1d9272dcd92e6c487"
+    },
+    {
+      "path": "assets/rewards-s1-r1/mastery-specialista.webp",
+      "size": 11416,
+      "sha256": "9ecc2e8e57d5fadf4aff5c3e43deaa1a4aa9d3ba28c5832b0d405c18a7a55695"
+    },
+    {
+      "path": "assets/rewards-s1-r1/mastery-traguardo-loop.webp",
+      "size": 67616,
+      "sha256": "271c74d03bf0b31a4b03e3f3f18bff157cdc4b35bf13f4cd1b0688735cb3b84a"
+    },
+    {
+      "path": "assets/rewards-s1-r1/mastery-traguardo.webp",
+      "size": 7108,
+      "sha256": "cf50b4fc12c29e0fe8eb37a73bec19e55876804baae8ad9791150ce85d0c8cc7"
+    },
+    {
       "path": "assets/rewards-s1-r1/rare-closed.webp",
       "size": 5174,
       "sha256": "3855592036c9efe8c2d3573de292d61c925c7828823d6d182429e4942db13185"
@@ -4214,8 +4244,8 @@
     },
     {
       "path": "css/30-career-edition.css",
-      "size": 8985,
-      "sha256": "a954cefdae3c8918779f60b89e4f24e130f0171cac2547a9cb31e20d2f331b82"
+      "size": 10401,
+      "sha256": "03c8ef2ae56a835a722ce15e7ea5a245bb98165ac5d56c518aebc08b8ce3cf40"
     },
     {
       "path": "css/32-r24.css",
@@ -4314,8 +4344,8 @@
     },
     {
       "path": "index.html",
-      "size": 46191,
-      "sha256": "9a17bfd11f48159d1630856fbf39dc2139ad175e03a0de781259e8f55fdec317"
+      "size": 46276,
+      "sha256": "9d217cef350324e98d1390997426f1b33191cd26439e452e48567f095b2130de"
     },
     {
       "path": "js/01-core.js",
@@ -4444,8 +4474,8 @@
     },
     {
       "path": "js/09-career-ui.js",
-      "size": 25373,
-      "sha256": "b98ede2ff5f4f078897fe3582fef4407c3dbb52671e721e559ae40c7544c5218"
+      "size": 26844,
+      "sha256": "54b6cde2f52dd90e76b893729a8598731bcc60c7a2ea11f409295288267d81df"
     },
     {
       "path": "js/09a-race-cpu-logic.js",
@@ -4499,8 +4529,8 @@
     },
     {
       "path": "js/11a-race-results.js",
-      "size": 13380,
-      "sha256": "4e48e562b9a2d8b9d6fdc44b6be2dbbbc6ff981504de186b9f31d78a38c586cf"
+      "size": 13563,
+      "sha256": "63eb138c81375b5bc73baf317d12a76a185245c7310250170ea06d93d7f99396"
     },
     {
       "path": "js/11b-race-flow.js",
@@ -4829,8 +4859,8 @@
     },
     {
       "path": "js/55-r37-livery.js",
-      "size": 7850,
-      "sha256": "f57a56a4ba25f7eca2fd2a033fa821cc73b3443406b341b985d125b8c247f662"
+      "size": 7954,
+      "sha256": "f27c5b28b13ad2b572adc0647de352ba6232ac920e8c4c4d74296a55ee36246c"
     },
     {
       "path": "js/56-r39-input.js",
@@ -5074,18 +5104,18 @@
     },
     {
       "path": "js/r45-reward-catalog.js",
-      "size": 30845,
-      "sha256": "68573715689dfc2abc46021cb0173efbc330909a9b252a4855ea9712affc7192"
+      "size": 31675,
+      "sha256": "58a4c31398de3b82bc199c3b2430261fbd0572f0da6d17f98d85d21f39f51e4b"
     },
     {
       "path": "js/r45-rewards-art.js",
-      "size": 4141,
-      "sha256": "f213ff63e69360d02b84660aaabf0c9be5d0370c1ed98538c689a16ba3dec451"
+      "size": 4205,
+      "sha256": "371ad0b6676693c7bc5825daca546b2d92bdf930633e45cc61b00bdd974b1832"
     },
     {
       "path": "js/r45-rewards-ui.js",
-      "size": 17221,
-      "sha256": "1319c6cea5b177b047b17036a5bdc0a8cde67c1c0c6a1a929cdcaf8de9385d27"
+      "size": 17261,
+      "sha256": "e04875459001af75acfdfd972ff436974208c0085aa9c0c5d86491e8b6d645a2"
     },
     {
       "path": "js/r45-trial-archive-ui.js",
@@ -5109,8 +5139,13 @@
     },
     {
       "path": "js/r58-career-ui.js",
-      "size": 12120,
-      "sha256": "00f8412bdc48b5e857ff03fa4a472e791970f5ca046ddcd036b85a7d06a6cc57"
+      "size": 14509,
+      "sha256": "c34f4530b6c2d161270a9fb5241d68dc37e21355a44551cf12220be38c2710a3"
+    },
+    {
+      "path": "js/r58-mastery-rewards.js",
+      "size": 1710,
+      "sha256": "330cc53342e5f8be1477133eda3852affffa3ba62854924acb521abc18532588"
     },
     {
       "path": "js/rc25-ui-polish.js",

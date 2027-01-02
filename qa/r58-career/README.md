@@ -24,3 +24,13 @@ Tests: Node 22 `node --test verify-r58-career.cjs`; browser viewport / language 
 3D launch `python verify-r58-career-browser.py` (Chromium/WebGL2).
 A real user career run and verified report, phone test, and production authorization
 remain separate release gates.
+
+## Mastery prize candidate
+The R7 steering wheel badges and Traguardo 12-frame trail are native assets, not generated at runtime.
+Specialista at 4, Maestro at 8, Campione and Traguardo at 12 distinct mastery medals.
+Leggenda art is included but intentionally not awardable before the six advanced challenges are calibrated.
+The Career > Premi panel and offline choices work with local progress; online requires certified server
+progress and authenticated selection. No career prize enters seasonal crates or changes car performance.
+The server derives monotonic grants only from certified_career, never from a cloud backup.
+The replay overlays preserve exact original catalogue/art bytes. All 2,504 archive entries verified.
+Node 22 test: verify-r58-mastery.cjs. Actual browser: verify-r58-mastery-browser.py.

@@ -4,6 +4,15 @@
 const P=root.TTRCareerCups,C=root.TTRCareerCore;if(!P||!C)return;
 const langs=['it','en','es','de','fr','pt'];
 const words={
+ prizes:['PREMI','REWARDS','PREMIOS','BELOHNUNGEN','RÉCOMPENSES','PRÉMIOS'],
+ masteryPrizes:['PREMI MAESTRIA','MASTERY REWARDS','PREMIOS DE MAESTRÍA','MEISTERSCHAFTSBELOHNUNGEN','RÉCOMPENSES MAÎTRISE','PRÉMIOS DE MAESTRIA'],
+ equipped:['EQUIPAGGIATO','EQUIPPED','EQUIPADO','AUSGERÜSTET','ÉQUIPÉ','EQUIPADO'],
+ equip:['EQUIPAGGIA','EQUIP','EQUIPAR','AUSRÜSTEN','ÉQUIPER','EQUIPAR'],
+ remove:['RIMUOVI','REMOVE','QUITAR','ENTFERNEN','RETIRER','REMOVER'],
+ planned:['IN PREPARAZIONE','IN DEVELOPMENT','EN PREPARACIÓN','IN ENTWICKLUNG','EN PRÉPARATION','EM PREPARAÇÃO'],
+ device:['Valido sul dispositivo','Available on this device','Disponible en este dispositivo','Auf diesem Gerät verfügbar','Disponible sur cet appareil','Disponível neste dispositivo'],
+ online:['Valido online','Available online','Disponible en línea','Online verfügbar','Disponible en ligne','Disponível online'],
+ cosmeticsOnly:['SOLO PREMI ESTETICI · NON NELLE CASSE','COSMETIC REWARDS ONLY · NOT IN CRATES','SOLO COSMÉTICOS · NO EN CAJAS','NUR KOSMETIK · NICHT IN KISTEN','COSMÉTIQUES UNIQUEMENT · HORS CAISSES','SÓ COSMÉTICOS · NÃO NAS CAIXAS'],
  cup:['COPPA','CUP','COPA','POKAL','COUPE','TAÇA'],special:['SPECIALIZZAZIONI','SPECIALIZATIONS','ESPECIALIZACIONES','SPEZIALISIERUNGEN','SPÉCIALISATIONS','ESPECIALIZAÇÕES'],
  mastery:['MAESTRIE','MASTERIES','MAESTRÍAS','MEISTERSCHAFTEN','MAÎTRISES','MAESTRIAS'],
  stages:['TAPPE','STAGES','ETAPAS','ETAPPEN','ÉTAPES','ETAPAS'],
@@ -45,11 +54,19 @@ function descriptions(s,i,esc){
   return '<div class="c19-objective '+(s.medals[q.id]?'done':'')+'"><b>'+esc(C.missionText(({race:'VITTORIA',challenge:'SFIDA',mastery:'MAESTRIA'})[k],root.TTRI18N.getLang?.()))+(s.medals[q.id]?' ✓':'')+'</b><span>'+esc(desc.split(' · ').map(x=>C.missionText(T(x),root.TTRI18N.getLang?.())).join(' · '))+'</span></div>';
  }).join('');
 }
-function render({state:s,view,tier,tab,selection,chosen,title,button,icon,esc,medalRow,name,thumb}){
+function render({state:s,view,tier,tab,selection,chosen,title,button,icon,esc,medalRow,name,thumb,masteryNote=''}){
  const c=P.CUPS[tier],progress=s.r58.cups[tier];
  if(view==='home'){
   const tiers=P.CUPS.map((c,i)=>{const a=s.r58.cups[i],open=P.cupOpen(s,i);return '<button class="c19-tier t'+i+'" data-action="tier:'+i+'" '+(open?'':'disabled')+'><span class="c19-trophy">'+icon(['trophy','shield','crown'][i])+(open?'':icon('lock','c19-tier-lock'))+'</span><b>'+w('cup')+' '+c.name.toUpperCase()+'</b><small>'+a.legs.length+'/4 '+w('stages')+' · '+(a.champion?w('gold'):a.passed?w('qualified'):w('top'))+'</small><span class="c19-progress"><i style="width:'+25*a.legs.length+'%"></i></span><em>'+SPECIALtext(s,i,esc)+'</em></button>';}).join('');
-  return title(T('CARRIERA'))+'<div class="c19-tiers">'+tiers+'</div><button class="c19-boss" data-action="boss" '+(P.finalOpen(s)?'':'disabled')+'><span class="c19-boss-icon">'+icon('neon')+'</span><span><b>NEON CHALLENGE</b><small>'+esc(s.finalWon?T('Sfida vinta · Neon EV sbloccata'):w('finalGate'))+'</small></span><strong>'+icon(P.finalOpen(s)?'next':'lock')+'</strong></button><footer class="c19-foot">'+button('continue',T('CONTINUA'))+button('collection',T('COLLEZIONE'))+button('missions',T('MISSIONI'))+button('stats',T('STATISTICHE'))+'</footer>';
+  return title(T('CARRIERA'))+'<div class="c19-tiers">'+tiers+'</div><button class="c19-boss" data-action="boss" '+(P.finalOpen(s)?'':'disabled')+'><span class="c19-boss-icon">'+icon('neon')+'</span><span><b>NEON CHALLENGE</b><small>'+esc(s.finalWon?T('Sfida vinta · Neon EV sbloccata'):w('finalGate'))+'</small></span><strong>'+icon(P.finalOpen(s)?'next':'lock')+'</strong></button><footer class="c19-foot">'+button('continue',T('CONTINUA'))+button('collection',T('COLLEZIONE'))+button('missions',T('MISSIONI'))+button('stats',T('STATISTICHE'))+button('masteryRewards',w('prizes'))+'</footer>';
+ }
+ if(view==='masteryRewards'){
+  const M=root.TTRMasteryRewards,R=root.TTRR45RewardCatalog,n=M.count(s),owned=M.earned(s),chosen=M.choices(s),cert=root.TTRR45CareerProofs?.status?.()?.certified,verified=M.earned(cert);
+  const cards=M.ids.map((id,i)=>{const a=R.byId(id),isOwned=owned.includes(id),on=chosen[a.kind]===id,threshold=M.thresholds[i];
+   const subtitle=threshold===null?w('planned'):Math.min(n,threshold)+'/'+threshold+' '+w('mastery').toLowerCase();
+   return '<article class="r58-mastery-card '+(isOwned?'':'locked')+'"><div class="r58-mastery-art"><img alt="" src="assets/rewards-s1-r1/'+id+'.webp" '+(isOwned?'':'class="locked-art"')+'>'+(isOwned?'':icon('lock','r58-mastery-lock'))+'</div><b>'+esc(a.name)+'</b><small>'+esc(subtitle)+'</small><small>'+esc(isOwned?(verified.includes(id)?w('online'):w('device')):w('locked'))+'</small>'+button('masteryEquip:'+id,on?w('remove'):w('equip'),isOwned?'':'disabled')+'</article>';
+  }).join('');
+  return title(w('masteryPrizes'),w('cosmeticsOnly'))+'<div class="r58-mastery-grid">'+cards+'</div><footer class="c19-foot r58-mastery-foot"><span role="status">'+esc(masteryNote||n+'/12 '+w('mastery'))+'</span>'+'</footer>';
  }
  if(view==='tier'){
   const nav='<div class="r58-tabs">'+[['cup','cup'],['special','special'],['mastery','mastery']].map(([k,v])=>button('r58tab:'+k,w(v),'class="'+(tab===k?'selected':'')+'"')).join('')+'</div>';

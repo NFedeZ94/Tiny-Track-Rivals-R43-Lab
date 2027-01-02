@@ -39,8 +39,9 @@ function careerLine(award,race,place){
  const event=window.TTRCareer?.getEvent?.();
  if(event?.missionOrder===58||race.proof?.ticket?.event?.missionOrder===58){
   const W=window.TTRCareerCupUI?.w||((x)=>x),ev=event?.missionOrder===58?event:race.proof.ticket.event,kind=window.TTRCareerCups?.parse(ev.careerEvent)?.kind;
+  const prizes=(award?.newRewards||[]).map(id=>window.TTRR45RewardCatalog?.byId(id)?.name||'').filter(Boolean).join(' + ');
   const label=award?.accepted?(kind==='cup'&&!ev.retryLeg?W('recorded'):W(award.success?'passed':'failed')):W('failed');
-  return `<div class="career-result"><span>${label}${medals?' · '+medals:''}${cars?' · '+cars:''}</span><span role="status" data-career-race></span></div>`;
+  return `<div class="career-result"><span>${label}${medals?' · '+medals:''}${cars?' · '+cars:''}${prizes?' · '+window.TTRI18N.ui('Premio:')+' '+prizes:''}</span><span role="status" data-career-race></span></div>`;
  }
  const modern=window.TTRCareerCore?.resultText?.(window.TTRCareer?.getEvent?.(),award,window.TTRI18N?.getLang?.());
  const text=modern?(award?.newMedals?.length||cars?'🏅 ':'🏁 ')+modern+(cars?' · '+cars:''):cars?'🏆 MISSIONE COMPLETATA · '+cars:medals?'🏅 '+medals+' · NUOVE MEDAGLIE'

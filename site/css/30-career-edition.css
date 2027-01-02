@@ -20,3 +20,14 @@
 .r58-unlocks img{width:3.4rem;object-fit:contain;flex:0 0 auto}
 .r58-unlocks article>div{min-width:0;display:flex;flex-direction:column}
 .r58-unlocks span{white-space:normal}
+/* R58 mastery prizes: same fixed cards, uppercase categories, black silhouette until earned. */
+.r58-mastery-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,1vw,10px);flex:1;min-height:0;align-items:stretch}
+.r58-mastery-card{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:clamp(3px,.9vh,7px);min-width:0;min-height:0;padding:clamp(4px,1vh,8px);border:2px solid #6c57bf;border-radius:10px;background:linear-gradient(180deg,#362560,#252047)}
+.r58-mastery-card .r58-mastery-art{width:100%;height:min(24vh,120px);position:relative;display:grid;place-items:center;min-height:0}
+.r58-mastery-art img{width:100%;height:100%;max-width:122px;object-fit:contain;min-height:0}
+.r58-mastery-art img.locked-art{filter:brightness(0)}
+.r58-mastery-lock{position:absolute;width:clamp(20px,6vh,32px);height:clamp(20px,6vh,32px);color:#e2c8ff;filter:drop-shadow(0 1px 2px #121a31)}
+.r58-mastery-card b{font-size:clamp(11px,3.8vh,22px);font-style:italic;line-height:1.04;color:#ffdc79}
+.r58-mastery-card small{font-size:clamp(8px,2.4vh,12px);line-height:1.13;color:#e3daf3}
+.r58-mastery-card button{width:100%;font-size:clamp(8px,2.3vh,12px);padding:4px 2px;white-space:normal}
+.r58-mastery-foot{justify-content:space-between}.r58-mastery-foot>span{font-size:clamp(10px,2.8vh,15px);font-weight:800;color:#efe6ff}.r58-mastery-foot>button{flex:0 1 32%}

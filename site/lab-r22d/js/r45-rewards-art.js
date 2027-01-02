@@ -3,7 +3,7 @@
 if(globalThis.TTR_PAGELESS||typeof document==='undefined'||!document.currentScript?.src)return;
 const C=window.TTRR45RewardCatalog;
 const base=new URL(document.currentScript.src.includes('/lab-r22d/js/')?'../../assets/rewards-s1-r1/':'../assets/rewards-s1-r1/',document.currentScript.src);
-const supported=x=>x?.season===1&&!x.legacy&&['trail','drift','banner','frame','emblem'].includes(x.kind);
+const supported=x=>(x?.season===1||x?.career===true)&&!x.legacy&&['trail','drift','banner','frame','emblem'].includes(x.kind);
 const url=(name)=>new URL(name,base).href;
 const cache=new Map();
 function load(name){if(cache.has(name))return cache.get(name).promise;const im=new Image();im.decoding='async';const item={im,ready:false};item.promise=new Promise(resolve=>{let done=false;const finish=ok=>{if(done)return;done=true;clearTimeout(timer);item.ready=ok;if(!ok)cache.delete(name);resolve(ok?im:null);};const timer=setTimeout(()=>finish(false),2500);im.onload=()=>finish(true);im.onerror=()=>finish(false);im.src=url(name);});cache.set(name,item);return item.promise;}
